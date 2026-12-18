@@ -1,10 +1,11 @@
 ---
 id: contract-4714b2f2-fixed-signer
 format: 2
-title: Bid escrow's fixed signer must settle bids before taking real code
+title: Bid escrow payouts wait on the operator's fixed signer key vouching
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the signer moves its own account to real code; the signer is fixed in the code.
+justification: Bidders' deposits leave only on the fixed signer's signature; bidders cannot make that account
+  vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,8 +25,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Sign the cancel or claim of every open bid before moving the signer account to real code; an EIP-7702 delegation
-  keeps working.
+unfixed: third-party
+action: Sign the cancel or claim of every open bid before the signer account takes code that does not vouch; an
+  EIP-7702 delegation keeps working.
 evidence_level: bytecode
 checks:
 - id: sigcmp
@@ -34,6 +36,14 @@ checks:
   says: the recovered address is compared with a constant signer
   for:
   - evidence-1
+  - justification
+  - what
+- id: dispatch
+  bytecode: '0x4714b2f2379ddc19d19be84e982da707f4ecfc61'
+  has: 59578063715018a6146100fc5780638da5cb5b14610111578063912f6e3614610139578063f1706a921461014c578063f2fde38b1461015f57600080fd5b8063152424631461008b5780634835df99146100b457806351ae257c146100c957806369fe0e2d146100dc575b600080fd
+  says: 'the dispatcher lists nine selectors: the Ownable pair, the fee setter and the bid functions among them;
+    none sets the signer'
+  for:
   - justification
   - what
 - id: badsig
@@ -134,13 +144,14 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: 'fixed: the bidder submits the cancel or claim after calling the fixed signer''s account first, whose code vouches for the release signature it made; the payout calls forward all remaining gas, so nothing else locks'
+  note: "tools/verify_card.py, another model, from --prepare: Checked the claims against the node re-runs in brief.md, all ok, and against the decompilation the card cites: makeBid, cancelBid and claimBid each compare the recovered address with the constant 0x51d87492c2fef5a0edf6e23208d9a02c61b0d08b (PUSH20 in the runtime code) and revert bad-signature otherwise; the nine-selector dispatcher holds only the three bid functions, owner() and the owner-only setFee/renounceOwnership/transferOwnership, none of which moves ETH or writes the signer, and the contract is no proxy, so the signer is fixed and no user can revive the check. Four bids read open at the block, so bidders' held deposits are what locks. The unfixed: third-party reading holds: bidders lose, the signer's account (which is also the owner) is the only one that could vouch, and no setter exists for anyone to use."
+  claims: "349f542c6111bb1182a70f56f29498407a4c4b295a0b1a34f80e2c8bb54d3b22"
 related: []
 ---
 
 ## What happens
 
-Bidders deposit ETH with makeBid, and it leaves only by cancelBid or claimBid; all three need an ECDSA signature of a signer written into the code. If that account takes real code, the deposits stay locked; an EIP-7702 delegation keeps working.
+Bidders deposit ETH with makeBid, and it leaves only by cancelBid or claimBid; all three need an ECDSA signature of a signer written into the code. The signer key is a constant no setter changes, and the bidders cannot make its account vouch once it takes code that does not.
 
 ## Evidence
 
@@ -156,7 +167,7 @@ makeBid, cancelBid and claimBid each recover a signature with ecrecover and requ
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An owner rescue: the owner functions only set the fee or change the owner.
-- Ruled out: Replacing the signer: it is a constant in the code and the contract is not a proxy.
+- Ruled out: Replacing the signer: it is a constant in the code and the contract is not a proxy; no selector among the dispatcher's nine writes it, so the bidders cannot revive the check and this stays unfixed: third-party.
 - Ruled out: A 2,300-gas limit on payouts: the bytecode's CALLs pass all remaining gas.
 
 ### Questions

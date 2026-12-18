@@ -158,6 +158,13 @@ checks:
   - evidence-2
   - what
   - whose
+- id: payout
+  bytecode: '0x8d2f40a6170295a6d1333db73a52ec8ee04eae12'
+  has: 6001600160a01b038d165af1
+  says: 'the ETH withdrawal''s payout CALL forwards all remaining gas (GAS before the CALL) to the recipient the
+    call names, no fixed stipend'
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -191,6 +198,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: 'fixed: the bag''s holder submits the withdrawal or key change after calling the bag key''s account first, whose code vouches for the signature it made; the key is replaceable before or after the migration by the signed rotation, and the payout goes to a recipient the holder names, so nothing else locks'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I checked the move's three elements. Who submits: the bag's holder - all seven signed functions require ownerOf(tokenId), the rotation reverts NotOwner for a non-holder (rotate-holder), and the cited USDT withdrawal was sent by the holder and signed by the bag's key. Whose account vouches: the bag key's account, called first in the holder's transaction; the key is also holder-replaceable by the signed rotation (rotate) before the migration, and with the vouch after it. Nothing else locks: the recovery forwards all gas (recover) and the ETH payout CALL forwards all remaining gas to a holder-named recipient with no fixed stipend (payout). All five bag keys are codeless, nonce 0."
+  claims: "9fac0890c1cf92f30710a0a28d424005a5af9343794a9ce377abb4e622b701f4"
 related: []
 ---
 

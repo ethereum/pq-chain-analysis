@@ -141,6 +141,11 @@ reviews:
   note: 're-rated: Unverified 2-of-2 wallet (0.001 ETH): both owners fixed in storage, no setter, no ERC-1271, no
     direct-call bypass. Locks once either owner takes real code. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter
     agreed with no objection (second refuter after a refused session).'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: whoever holds the owners'' signatures submits the spend after calling each signing owner''s account first in the same transaction, whose code vouches for that signature; the 2,300-gas transfer pays the destination the owners name in what they sign, so they can name an account that accepts the stipend, and nothing else locks'
 related: []
 ---
 

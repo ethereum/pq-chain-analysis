@@ -1,11 +1,11 @@
 ---
 id: bridge-4b2a8376-rotate-signer-before-migrating
 format: 2
-title: NFT bridge halts if either of its two validators moves to real code
+title: NFT bridge claims wait on its two validators vouching or changing the list
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a validator moves its account to real code; both can replace a key together before
-  that.
+justification: Users' NFTs leave only on both validators' signatures; users cannot make the validators' accounts
+  vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,8 +25,9 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-action: Before a validator moves its account to real code, add its new key with addValidator and remove the old
-  one with blackListValidator.
+unfixed: third-party
+action: Have both validators vouch for their signatures or add a new key before either account takes code that
+  does not vouch.
 evidence_level: source
 checks:
 - id: recover
@@ -237,13 +238,14 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: 'fixed: whoever submits a claim, key change or upgrade calls both validators'' accounts first, whose code vouches for their signatures, so the 2-of-2 check passes and the validator set can change after a migration; the unlock paths make general calls, so nothing else locks'
+  note: "tools/verify_card.py, another model, from --prepare: Checked every claim against the node re-runs in brief.md (all source, call, storage and bytecode checks ok) and against the implementation source: verifySignature recovers with ECDSA and requires validatorsCount*2/3+1, which is both of the two validators at the block, and it gates every exit \u2014 claimNFT721 (line 438), claimNFT1155 (602), addValidator (248), blackListValidator (269) and _authorizeUpgrade (227) \u2014 with no onlyOwner function in Bridge.sol and the only unsigned transfers being private deposit helpers; the three bridge-owned storage contracts hold users' NFTs (ownerOf 26076 re-run) whose unlockToken reverts for anyone but the bridge and which has no transferOwnership selector, so an unprepared migration locks them. The unfixed: third-party reading holds: users lose NFTs they cannot unlock and can neither make a validator vouch nor call the validator setters, which need the validators' own signatures."
+  claims: "492b6ce91353eb3b84dd020ed7d3a75d4b9bcf8ed9ea6c1a0713a2196cc89575"
 related: []
 ---
 
 ## What happens
 
-This NFT bridge releases claims, adds or removes validators and approves upgrades only when its validators sign with ECDSA. It needs both of its two validators. If one moves to real code, all of these stop for good and users' NFTs it holds stay locked; an EIP-7702 delegation still works.
+This NFT bridge releases claims and changes its validator list only when its validators sign with ECDSA; it needs both of its two validators. The claims release users' NFTs, and no user can make the validators' accounts vouch once one takes code that does not.
 
 ## Evidence
 
@@ -264,6 +266,7 @@ The proxy runs Bridge (UUPS). verifySignature (lines 886-916) recovers each sign
 - Ruled out: a gas amount fixed in the code: recovery is a plain ecrecover through OpenZeppelin ECDSA.
 - Ruled out: unused implementation: this address is the initialized proxy (initializer slot 1, validatorsCount 2, selfChain ETHEREUM).
 - Ruled out: claimValidatorRewards needs no signature but pays with a 2,300-gas transfer (line 289); a validator whose new code rejects such a transfer cannot collect its pending reward. Not part of this notice's rating.
+- Ruled out: a fix the users can run: addValidator and blackListValidator themselves go through verifySignature (lines 248, 269), so once a validator's account has code that does not vouch, only the validators can change the list; hence unfixed: third-party.
 
 ### History
 

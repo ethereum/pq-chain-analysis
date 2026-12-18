@@ -75,6 +75,19 @@ checks:
   - evidence-2
   - justification
   - what
+- id: send-call
+  bytecode: '0x0d424072d658e6abd92c36f8fc16fd6479ae15a0'
+  has: 60008973ffffffffffffffffffffffffffffffffffffffff1689898960405161066892919061173b565b60006040518083038185875af1
+  says: 'the ETH send pays the address the call names with all remaining gas (GAS before the CALL), a general call'
+  for:
+  - what
+- id: no-stipend
+  bytecode: '0x0d424072d658e6abd92c36f8fc16fd6479ae15a0'
+  has: 6108fc
+  absent: true
+  says: 'the implementation holds no PUSH2 0x08fc, the 2,300-gas transfer stipend'
+  for:
+  - what
 - id: five
   bytecode: '0x0d424072d658e6abd92c36f8fc16fd6479ae15a0'
   has: '60058282905014610445'
@@ -167,6 +180,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: 'fixed: a signer still submits the payout (the caller check is a plain storage lookup) and calls the two signing signers'' wallets first in the same transaction, whose code vouches for their signatures; the sends make general calls, so nothing else locks'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I checked the move's three elements against the re-run checks. Who submits: a signer - the send-eth probe reverts 'Non-signer in onlySigner method' and the caller gate is a plain storage lookup with no recovery, so a migrated signer's account can still send. Whose wallet vouches: the two signing signers' accounts, called first in the same transaction - exactly PQ-17's fixed-by-vouch case ('a wallet with a fixed list of owners stays usable by owners that migrated, once their wallets vouch and whoever sends the transaction calls them first'). Nothing else locks: the ETH send is a general CALL with all remaining gas to a caller-named recipient (send-call) and no 2,300 stipend (no-stipend). The signer set is provably fixed (init-closed), and the other filed card for this address is the PQ-12 forgery issue, not a duplicate."
+  claims: "2c1dfd5c9379f221249a78253641ecd02db1cf585676ef2dd5d2901593ebf9fd"
 related: []
 ---
 

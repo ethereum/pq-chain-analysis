@@ -118,6 +118,19 @@ checks:
   says: the setup flag and safe-mode byte are both zero
   for:
   - what
+- id: callergate
+  bytecode: '0x75462291e6fcf7250cd7c6feaea678b59ec7c0fc'
+  has: 33610bcf56
+  says: 'the four signature-gated paths pass CALLER to the signers-array lookup, a plain storage read with no
+    recovery, so a signer submits the spend'
+  for:
+  - what
+- id: payout
+  bytecode: '0x75462291e6fcf7250cd7c6feaea678b59ec7c0fc'
+  has: 156108fc02
+  says: 'the ETH payout computes the 2,300-gas transfer stipend for the destination the signed operation names'
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -156,7 +169,13 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: 'fixed: the submitting signer still passes the caller check (a plain storage lookup; an account with real code sends its own frame transaction) and calls the co-signer''s wallet first in the same transaction, whose code vouches for the second signature; the payout call forwards all remaining gas, so nothing else locks'
+  note: 'fixed: the submitting signer still passes the caller check (a plain storage lookup; an account with real code sends its own frame transaction) and calls the co-signer''s account first in the same transaction, whose code vouches for the second signature; the ETH payout computes the 2,300-gas transfer stipend for a destination the signed operation names, which the signers can point at an account that accepts it, so nothing else locks'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I checked the move's three elements. Who submits: the spend paths gate on isSigner(CALLER), a plain storage read with no recovery (callergate), so a migrated signer still submits and calls the co-signer's wallet first in the same transaction to vouch for the second signature. Signers are provably fixed: addSigners reverts for the creator and for a signer and its setup flag is spent, with no delegatecall. Nothing else locks: the recipient is named by the signed operation, so the signers can always direct the payout to a receivable destination. The card's own payout check shows a 2,300-gas stipend rather than the all-remaining-gas the fixed note claims, but that changes no outcome."
+  claims: "29b6f45dfe3368ae3468189c41c07e226c4b9cb961a858c0412b34906deffc1d"
 related: []
 ---
 
@@ -173,7 +192,7 @@ The wallet moves funds on ECDSA signatures from its three stored signers. The si
 
 ### Mechanism
 
-Unverified BitGo-style 2-of-3 wallet, read from bytecode. Spend path: calls the ecrecover precompile (STATICCALL to address 1 with hash, v, r, s), then loops over the signers array (slot 1, three entries) and requires a match. addSigners(address[]) (0xe8906a2d) needs the caller to be the creator in slot 0, the length to be 3 and a flag (byte 1 of slot 2) to be set; it clears the flag. Flag is 0 at the block, so it reverts. The only writes to the signers array are in that function. No delegatecall, no proxy slots.
+Unverified BitGo-style 2-of-3 wallet, read from bytecode. Spend path: calls the ecrecover precompile (STATICCALL to address 1 with hash, v, r, s), then loops over the signers array (slot 1, three entries) and requires a match. addSigners(address[]) (0xe8906a2d) needs the caller to be the creator in slot 0, the length to be 3 and a flag (byte 1 of slot 2) to be set; it clears the flag. The spend paths gate on isSigner(CALLER) (CALLER passed to the signers-array scan), a plain storage read, and the ETH payout computes the 2,300-gas transfer stipend for a destination the signed operation names. Flag is 0 at the block, so it reverts. The only writes to the signers array are in that function. No delegatecall, no proxy slots.
 
 ### Checks
 

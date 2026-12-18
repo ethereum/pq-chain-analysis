@@ -182,6 +182,11 @@ reviews:
     site; none of 11 selectors sets owners or threshold; active() moves no funds; the ETH exit is a 2,300-gas transfer,
     as the action says. Locks only once all three owners take real code. Re-rated HIGH to INFORMATIONAL, PQ-17.
     Refuter agreed with no objection.'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: whoever holds the owners'' signatures submits the spend or spendAny after calling each signing owner''s account first, whose code vouches for that signature; the 2,300-gas transfer pays the destination the owners name in what they sign, and spendAny is a second signed exit, so nothing else locks'
 related: []
 ---
 

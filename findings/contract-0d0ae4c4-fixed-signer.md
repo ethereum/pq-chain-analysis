@@ -1,11 +1,11 @@
 ---
 id: contract-0d0ae4c4-fixed-signer
 format: 2
-title: Holder reward claims stop if the fixed signer's account takes real code
+title: Holder reward claims wait on the operator's fixed signer key vouching
 status: candidate
 severity: INFORMATIONAL
-justification: Works until the signer's account takes real code; nothing can then replace the signer, so holders
-  cannot claim.
+justification: Holders' rewards leave only on the fixed signer's signature; holders cannot make that account
+  vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Keep the signer account 0x240a…948d free of real code (an EIP-7702 delegation is fine), or move holders
   to a new deployment first.
 evidence_level: bytecode
@@ -179,13 +180,14 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: 'fixed: the holder submits the signed claim after calling the signer''s account first (it already carries an EIP-7702 delegation), whose code vouches for the claim signature it made; the claim pays the caller in a general call, so nothing else locks'
+  note: "tools/verify_card.py, another model, from --prepare: Checked the claims against the node re-runs in brief.md, all ok: the implementation code recovers with an all-gas ecrecover call, compares against slot 9 and jumps to the Invalid proof revert, claim() re-runs reverting with ProofRequired so the signed claim is the only exit, authorizedSigner() and slot 9 both read 0x240acf16b5401e2edb543b798aca6bc3041b948d, initialize (the only slot-9 writer) re-runs reverting Already initialized, the clone is initialized with its own signer and collection so the code is in use here, and neither ERC-1271 selector is in the code. The unfixed: third-party reading holds: holders lose their rewards, cannot make the signer's account vouch, and with the one writer closed and no upgrade path no user can revive the check; the signer currently holds only an EIP-7702 delegation, which the card correctly treats as still recovering."
+  claims: "de6d917d5f624dfe3857e340e7bc27abd7812935f07e43fc9cc8e9cb46ccda34"
 related: []
 ---
 
 ## What happens
 
-This clone pays holders of an NFT collection their rewards only on a claim signed by one stored signer, recovered with ECDSA. The signer was set once, at initialization; if its account takes real code, every claim fails. Its EIP-7702 delegation keeps working.
+This clone pays holders of an NFT collection their rewards only on a claim signed by one stored signer, recovered with ECDSA. The signer was set once, at initialization, and nothing replaces it; holders cannot make its account vouch once it takes code that does not.
 
 ## Evidence
 
@@ -204,6 +206,7 @@ The address is a minimal clone of unverified code at 0xe79f98f0. Selector 0xcecd
 - Ruled out: an ERC-1271 path for a signer with code: neither 0x1626ba7e nor 0x20c13b0b is in the code.
 - Ruled out: a fixed gas amount for the recovery: the call to the precompile forwards GAS, so nothing breaks with nobody migrating.
 - Ruled out: a function that replaces the signer: slot 9 is written only in initialize, which reverts "Already initialized" at the block; so the row's rotate-signer issue is wrong and this is a fixed signer.
+- Ruled out: a fix the holders can run: with that writer closed, holders cannot revive the check and this stays unfixed: third-party.
 - Ruled out: the signer already unable to sign: 0x240a…948d holds only an EIP-7702 delegation, which still recovers under the change.
 - Ruled out: an unused implementation: this clone is initialized itself and stores its own signer and collection.
 

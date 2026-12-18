@@ -149,6 +149,11 @@ reviews:
     transfer or compoundAction''s mint call, both needing two owner signatures. Locks once two owners take real
     code. Re-rated HIGH to INFORMATIONAL, PQ-17. Refuter agreed with no objection (second refuter after a refused
     session).'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: whoever holds the owners'' signatures submits the spend or compoundAction after calling each signing owner''s account first, whose code vouches for that signature; the 2,300-gas transfer pays a destination the owners name in what they sign, and compoundAction sends the ETH with 250,000 gas to a contract the signed call names, so nothing else locks'
 related: []
 ---
 

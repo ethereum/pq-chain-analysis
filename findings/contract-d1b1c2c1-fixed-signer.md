@@ -1,11 +1,11 @@
 ---
 id: contract-d1b1c2c1-fixed-signer
 format: 2
-title: Bid escrow signer must release open bids before its account takes real code
+title: Bid escrow payouts wait on the operator's fixed signer key vouching
 status: candidate
 severity: INFORMATIONAL
-justification: Works until the signer key, fixed in the code, moves its account to real code; the key holder can
-  act first.
+justification: Bidders' deposits leave only on the fixed signer's signature; bidders cannot make that account
+  vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +24,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Sign cancelBid or claimBid for every open bid before the fixed signer account moves to real code.
+unfixed: third-party
+action: Sign cancelBid or claimBid for every open bid before the fixed signer account takes code that does not
+  vouch.
 evidence_level: bytecode
 checks:
 - id: cmp
@@ -33,6 +35,14 @@ checks:
   says: the recovered address is loaded and compared with the fixed constant
   for:
   - evidence-1
+  - justification
+  - what
+- id: dispatch
+  bytecode: '0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e'
+  has: 59578063715018a6146101175780638da5cb5b1461012e578063912f6e3614610159578063f1706a9214610175578063f2fde38b1461019157610086565b8063152424631461008b5780634835df99146100b657806351ae257c146100d257806369fe0e2d146100ee575b600080fd
+  says: 'the dispatcher lists nine selectors: the Ownable pair, the fee setter and the bid functions among them;
+    none sets the signer'
+  for:
   - justification
   - what
 - id: cancel
@@ -108,13 +118,14 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: 'fixed: the bidder submits the cancel or claim after calling the fixed signer''s account first, whose code vouches for the release signature it made; the payout calls forward all remaining gas, so nothing else locks'
+  note: "tools/verify_card.py, another model, from --prepare: Checked the claims against the node re-runs in brief.md, all ok: the bytecode embeds the constant 0x51d87492c2fef5a0edf6e23208d9a02c61b0d08b in a recovered-address comparison, the nine-selector dispatcher holds only the bid functions, the Ownable pair and the fee setter with no signer setter and no withdraw or rescue selector, owner() returns the same key, that key has no code, and the bal check re-verified the about-0.008-ETH figure stated in the what, with CALLVALUE shown added to the bids' stored amounts so the balance is bidders' deposits. The unfixed: third-party reading holds: bidders lose, the fixed signer's account (also the owner) is the only one that could vouch, and being a code constant on a non-proxy with no setter, no user can revive the check."
+  claims: "470e4bf16bdf420b9a129808005c07f242a0d21258fb4b6c824aaa58ac7cdc19"
 related: []
 ---
 
 ## What happens
 
-This bid escrow holds about 0.008 ETH and pays it out through cancelBid and claimBid, which require a signature recovered to one address fixed in the code. That address is also the owner and has no code today; once its account takes real code, no bid can leave. An EIP-7702 delegation keeps working.
+This bid escrow holds about 0.008 ETH and pays it out through cancelBid and claimBid, which require a signature recovered to one address fixed in the code. That address is also the owner; the bidders cannot make its account vouch once it takes code that does not.
 
 ## Evidence
 
@@ -130,7 +141,7 @@ Unverified code, read from the disassembly. At pc 0xe30 a STATICCALL (all gas) t
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a 2,300-gas payout: all three CALLs pass GAS, so recipients need not accept a 2,300-gas transfer.
-- Ruled out: an owner rescue: no selector beyond the nine listed; owner functions set fee and owner only.
+- Ruled out: an owner rescue: no selector beyond the nine listed; owner functions set fee and owner only, and none writes the signer constant, so the bidders cannot revive the check and this stays unfixed: third-party.
 
 ### Questions
 
