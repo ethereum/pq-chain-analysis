@@ -2,7 +2,7 @@
 id: contract-41ee28ee-7702-own-key-only
 format: 2
 title: Account's own-key signatures stop if it takes this unverified logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: the delegation, the fixed-caller signed path, and the five executors named in the block 26,577,077 transaction with isExecutor true for each."
   claims: "b678b118bfff6d8e9ec534855a6d46af0f235befa57a93fc447dc5a3951d7232"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Its delegate runs the account's signed calls only from one fixed contract, and only with a signature that recovers to the account. All 16 checks re-ran ok on the node at block 26,590,000."
+  claims: "fe66a461792de4b6bac79b1fcaea939e72ef142a2b176cfb91f4f2031ecd6b92"
 related: []
 ---
 
@@ -212,3 +218,4 @@ At the block five executors are set, all named true in one transaction at block 
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: answered the open question (parithosh:01a25f3a-cd7a, Zhipu GLM): five executors are set at the block — 0x1b59718eafa2bffe5318e07c1c3cb2edde354f9c, 0x74a4c2e957747fddee20d251fd75a75e8b63ba8f, 0xbe75079fd259a82054caab2ce007cd0c20b177a8, 0xd07477d008280afb437706fd3f7d4561b87512a8, 0xff764b36272177d5fb4e5f17c8fa3d27b2323a84, all named in one transaction at block 26,577,077 — and they would keep acting after a migration. Moved to findings/ as a candidate; the finder's own check cannot confirm (left for another participant).
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

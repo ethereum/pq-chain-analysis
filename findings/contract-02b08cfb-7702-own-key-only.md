@@ -101,6 +101,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the delegate compares the recovered signer with the account itself and relays only its own orders (self-sig, own-code, relay-only, eip1271-self); account delegates to it (delegated); ETH held (eth)"
   claims: "c71ce729c59f9c94c5529c6039b0eb08679e4d199f295c9ec6463cb2cf44d420"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The delegate compares the recovery with ADDRESS, relays only from the delegation target and its ERC-1271 uses the same helper; the ETH balance is read; the gas-margin doubt stays a question."
+  claims: "9eebff93411a0e377df2b2464fa79a95458e363587d9d85e910dd6a999a4899a"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The delegate compares the recovery with ADDRESS, relays only from the delegation target and its ERC-1271 uses the same helper; the ETH balance is read; the gas-margin doubt stays a question."
+  claims: "c71ce729c59f9c94c5529c6039b0eb08679e4d199f295c9ec6463cb2cf44d420"
 related: []
 ---
 

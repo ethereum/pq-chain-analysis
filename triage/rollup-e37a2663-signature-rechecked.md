@@ -4,7 +4,7 @@ format: 2
 title: Aztec checkpoints can be voided by an attester moving to real code before proof
 status: candidate
 severity: HIGH
-justification: "Attestations are checked again after a proposer relied on them; one attester with real code voids the checkpoint."
+justification: "Attestations are checked after the proposer relied on them; only a new rollup version the owner registers fixes it."
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -162,13 +162,80 @@ checks:
   says: the proven chain reaches checkpoint 59,836, so 25 checkpoints wait for a proof
   for:
   - evidence-3
+- id: open-stake
+  source: '0xe37a2663cc9c119ba41572c40fab0bbb23a5402f'
+  file: src/core/libraries/rollup/StakingLib.sol
+  line: 392
+  has: store.stakingAsset.safeTransferFrom(msg.sender, address(this), amount);
+  says: any caller that pays the activation stake can queue an attester
+  for:
+  - notes
+- id: owner
+  call: '0xe37a2663cc9c119ba41572c40fab0bbb23a5402f'
+  fn: owner()(address)
+  is: '0x1102471eb3378fee427121c9efcea452e4b6b75e'
+  says: the rollup's owner is 0x1102...b75e
+  for:
+  - notes
+  - justification
+- id: owner-code
+  code: '0x1102471eb3378fee427121c9efcea452e4b6b75e'
+  is: contract
+  bytes: 13457
+  says: the owner is a contract
+  for:
+  - notes
+- id: gse
+  call: '0xe37a2663cc9c119ba41572c40fab0bbb23a5402f'
+  fn: getGSE()(address)
+  is: '0xa92ecfd0e70c9cd5e5cd76c50af0f7da93567a4f'
+  says: the rollup's staking escrow is 0xa92e...7a4f
+  for:
+  - notes
+  - justification
+- id: gse-owner
+  call: '0xa92ecfd0e70c9cd5e5cd76c50af0f7da93567a4f'
+  fn: owner()(address)
+  is: '0x1102471eb3378fee427121c9efcea452e4b6b75e'
+  says: the escrow has the same owner
+  for:
+  - notes
+  - justification
+  - action
+- id: gse-add
+  source: '0xe37a2663cc9c119ba41572c40fab0bbb23a5402f'
+  file: src/governance/GSE.sol
+  line: 281
+  has: 'function addRollup(address _rollup) external override(IGSECore) onlyOwner {'
+  says: only that owner registers a new rollup version in the escrow
+  for:
+  - justification
+  - action
+  - notes
+- id: gse-latest
+  call: '0xa92ecfd0e70c9cd5e5cd76c50af0f7da93567a4f'
+  fn: getLatestRollup()(address)
+  is: '0xe37a2663cc9c119ba41572c40fab0bbb23a5402f'
+  says: this rollup is the escrow's latest version at the block
+  for:
+  - notes
+  - action
 sources:
 - who: "parithosh:01a257b2-46d3, Anthropic Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
-related: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: propose stores only a hash (ProposeLib:309); anyone's invalidation prunes on one non-recovering signature (InvalidateLib:108-111,262); only the owner adds a rollup (GSE:281)"
+  claims: "ac0eb799eb619ab3c8817f2701d040ac2c37e3630042f1b35e88a9d5b92d2a15"
+related:
+- rollup-e37a2663-blob-kzg
+- rollup-e37a2663-committee-attestations
+- rollup-e37a2663-rotate-signer-before-migrating
 ---
 
 ## What happens
@@ -185,22 +252,16 @@ A proposer posts a checkpoint with the committee's signed attestations, and the 
 
 ### Mechanism
 
-propose (ProposeLib) verifies the proposer's signature (line 259) and stores keccak256 of the attestations (line 309); the attesters' signatures are not recovered then. The epoch proof calls verifyAttestations for the last checkpoint (EpochProofLib line 273), which recovers each one with ECDSA.recover (ValidatorSelectionLib line 375) and reverts on a mismatch. Before the proof, anyone may call invalidateBadAttestation (RollupCore line 620, through a linked library): it recovers the named attestation with tryRecover (InvalidateLib line 108) and, if the result is not the committee member (line 111), rolls the pending tip back to the checkpoint before it (line 262). Under EIP-8151 an attester whose account has real code recovers to nothing, so a checkpoint its signature helped pass, which the proposer built and published in good faith, is removed, and the proposer's reward and fees, credited only when the epoch is proven (RewardLib line 274), are lost. The proposer cannot vouch for another account, and an attester who migrates gains from the failure. An EIP-7702 delegation keeps recovery working.
+propose (ProposeLib) verifies the proposer's signature (line 259) and stores keccak256 of the attestations (line 309); the attesters' signatures are not recovered then. The epoch proof calls verifyAttestations for the last checkpoint (EpochProofLib line 273), which recovers each one with ECDSA.recover (ValidatorSelectionLib line 375) and reverts on a mismatch. Before the proof, anyone may call invalidateBadAttestation (RollupCore line 620, through a linked library): it recovers the named attestation with tryRecover (InvalidateLib line 108) and, if the result is not the committee member (line 111), rolls the pending tip back to the checkpoint before it (line 262). Under EIP-8151 an attester whose account has real code recovers to nothing, so a checkpoint its signature helped pass, which the proposer built and published in good faith, is removed, and the proposer's reward and fees, credited only when the epoch is proven (RewardLib line 274), are lost, and so are those of every pending checkpoint after it. Anyone who pays the activation stake can become an attester (StakingLib line 392). The rollup's owner, a contract, also owns its staking escrow, where only it registers a new rollup version (GSE line 281); this rollup is the escrow's latest version.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,650,000.
-- Scan: the rollup reaches ECDSA through linked external libraries (DELEGATECALL to fixed addresses); not a row of review/ under this pattern. Its PQ-5, PQ-8 and PQ-17 cards cover other issues.
+- Not a row of review/ under this pattern; its PQ-5, PQ-8 and PQ-17 cards (related) cover other issues.
 - Ruled out: an attester taking back its attestation without migrating: invalidation needs a signature that does not recover to the committee member, which a key holder without code cannot produce for an attestation already made.
-- Ruled out as cards: Rollup 0x91ff8bbd (25 attesters, last proposal at block 26,539,019) and Rollup 0xae2001f7 (no attesters, nothing pending) cannot fill a 48-member committee, so neither takes new checkpoints.
-- No CheckpointInvalidated event in this rollup's logs from block 26,400,000 to the block.
-
-### Questions
-
-- Whether staking an attester is open to anyone, and whether the nodes' slashing votes also punish the proposer of an invalidated checkpoint: both decide how much the proposer loses.
-- How Aztec governance would move stake to a rollup version that checks attestations once.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: judged for discover task #3460.
+- 2026-12-18: checked by a second reader, of the Claude family like the finder; HIGH kept. A HIGH entry waits for a reader of another model family before it is confirmed.

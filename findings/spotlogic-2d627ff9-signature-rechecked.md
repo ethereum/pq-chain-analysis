@@ -2,7 +2,7 @@
 id: spotlogic-2d627ff9-signature-rechecked
 format: 2
 title: Gluon spot exits stop if the operator's account takes real code
-status: candidate
+status: confirmed
 severity: HIGH
 justification: Halted-app exits recheck old operator signatures; no upgrade runs while off, so funds lock.
 category: voided-by-migration
@@ -112,6 +112,56 @@ checks:
   for:
   - what
   - whose
+- id: bal-dai
+  call: '0x75ace7a086ea0fb1a79e43cc6331ad053d8c67cb'
+  fn: getBalance(uint32,address)(uint256)
+  args:
+  - '2'
+  - '0x6b175474e89094c44da98b954eedeac495271d0f'
+  is: '4032103700000000000000'
+  says: Gluon holds 4,032.10 DAI for app 2
+  for:
+  - notes
+- id: bal-usdc
+  call: '0x75ace7a086ea0fb1a79e43cc6331ad053d8c67cb'
+  fn: getBalance(uint32,address)(uint256)
+  args:
+  - '2'
+  - '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  is: '745494600'
+  says: Gluon holds 745.49 USDC for app 2
+  for:
+  - notes
+- id: bal-wbtc
+  call: '0x75ace7a086ea0fb1a79e43cc6331ad053d8c67cb'
+  fn: getBalance(uint32,address)(uint256)
+  args:
+  - '2'
+  - '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  is: '8590000'
+  says: Gluon holds 0.0859 WBTC for app 2
+  for:
+  - notes
+- id: bal-l2
+  call: '0x75ace7a086ea0fb1a79e43cc6331ad053d8c67cb'
+  fn: getBalance(uint32,address)(uint256)
+  args:
+  - '2'
+  - '0xbbff34e47e559ef680067a6b1c980639eeb64d24'
+  is: '71822299899995000000000'
+  says: Gluon holds 71,822.3 L2 tokens for app 2
+  for:
+  - notes
+- id: bal-lev
+  call: '0x75ace7a086ea0fb1a79e43cc6331ad053d8c67cb'
+  fn: getBalance(uint32,address)(uint256)
+  args:
+  - '2'
+  - '0x0f4ca92660efad97a9a70cb0fe969c755439772c'
+  is: '62379791300006'
+  says: Gluon holds 62,379.79 LEV for app 2
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -134,6 +184,19 @@ reviews:
     takes real code app 2''s 6.56 ETH stays locked and nobody gains. Moved to signature-rechecked, PQ-15, HIGH funds-locked
     (as the Gluon Custodian 0xce00901a). Candidate: app 2''s ERC-20 balances need the Deposited logs. Refuter agreed
     with no objection.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  rating: HIGH
+  note: "tools/verify_card.py, another model, from --prepare: Source re-read at 26,438,999: with the app off, exitOnHalt is the only exit and needs an entry whose ecrecover signer is the constructor-fixed operator; upgrade is whenOn. Question answered by calls: Gluon holds 6.56 ETH, 4,032 DAI, 745 USDC, 0.0859 WBTC, L2 and LEV for app 2."
+  claims: "cfcaf72dd0cc67af02acfcdfcefba99b6871ae9debe35b8def66a8d9e7097216"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Agree HIGH: the halted app's only exit rechecks an operator-signed balance entry with ecrecover; upgrade is whenOn, so the operator's real code locks users' 6.56 ETH with no update path."
+  claims: "cfcaf72dd0cc67af02acfcdfcefba99b6871ae9debe35b8def66a8d9e7097216"
 related: []
 ---
 
@@ -155,12 +218,9 @@ Gluon.withdraw(appId 2) calls SpotLogic.debit; with the app OFF (state 0, isOn f
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Tokens of app 2: of the tokens ever sent to Gluon (XATU transfers, to the block), getBalance(2, token) is 4,032.10 DAI, 745.49 USDC, 0.0859 WBTC, 71,822.3 L2 and 62,379.79 LEV, beside the 6.56 ETH; all leave only by the same signed exit.
 - Ruled out: an upgrade path: upgrade is whenOn and upgradeOperator is zero; Gluon.activate needs the current logic as caller.
 - Ruled out: the replay of 0x06751d741f6d9bfeff3982352049ccc3e72afe0e87d5421c8c8229dea656335a fails under EIP-8151 with no code at the signer; that transaction calls Gluon 0x75ace7a086ea0fb1a79e43cc6331ad053d8c67cb, so a sender-gas-limit notice belongs there.
-
-### Questions
-
-- Which ERC-20 balances does Gluon hold for app 2 at the block (getBalance(2, token) for each deposited token, from the Deposited logs of 0x2d627ff93d32f5febb04d68409a889895b4aef2d)?
 
 ### History
 

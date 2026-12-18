@@ -2,7 +2,7 @@
 id: contract-1f553519-7702-own-key-only
 format: 2
 title: Installing this delegate as real code stops signed calls
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The account can keep its delegation. Installing this logic as real code breaks its own signature
   check.
@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The delegation and unlocked guard at the pinned block, plus the recovery comparison to ADDRESS before CALL, support the account-specific migration notice."
   claims: "9a0be58367b24e5f596810e5a663c9f0dd33b42274e55517c8ceeb6bd5841966"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account points to the delegate through EIP-7702. All 11 checks re-ran ok on the node at block 26,438,999."
+  claims: "2ed11363d29d0376c8f1cf969efa1234a2cf4caf8e619aa0370f91ac7e3123c7"
 related: []
 ---
 
@@ -172,3 +178,4 @@ Selector 0x2df486cc enters at 0x14c. Slot 2 is zero, so the guard at 0x534 permi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

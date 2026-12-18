@@ -2,7 +2,7 @@
 id: channelmastercopy-7433279d-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -23,6 +23,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1000
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -285,6 +286,7 @@ checks:
   for:
   - evidence-3
   - what
+  - whose
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -336,6 +338,7 @@ checks:
   says: the channel has transferred out 1,935.99 DAI
   for:
   - notes
+  - whose
 - id: deposits-alice
   call: '0x7433279de9ef26899816d8dbea36b6d307d31b22'
   fn: getTotalDepositsAlice(address)(uint256)
@@ -345,6 +348,7 @@ checks:
   says: alice deposited 1,935.99 DAI through depositAlice
   for:
   - notes
+  - whose
 - id: deposits-bob
   call: '0x7433279de9ef26899816d8dbea36b6d307d31b22'
   fn: getTotalDepositsBob(address)(uint256)
@@ -354,6 +358,7 @@ checks:
   says: the code counts 1,000 DAI as bob's deposits
   for:
   - notes
+  - whose
 - id: last-wd
   tx: '0xd3db59e48a490e22d4b42598d0d7850bea1e9e05bbe65a09c02acd37f161d982'
   to: '0x7433279de9ef26899816d8dbea36b6d307d31b22'
@@ -515,6 +520,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358), no ERC-1271; clone fixed; no dispute open, 1,000 DAI held: path live"
   claims: "fdde11968b7e729ff046ee377d5dd39c4ec6b4a901dec59d978aefa9e32ead34"
+- who: "skylenet:T-01a2880a-6cd6-7002-ae2d-5d9f6d66c435, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Withdraw and disputeChannel require both participants' ECDSA signatures, no ERC-1271, the clone cannot upgrade, no dispute is open, and the 1,000 DAI held is bob's deposit (users)."
+  claims: "f33a65fff0aeca917e1ac13e402b9205591a9b199a5d2d4124bccc5b052e9dc2"
 related: []
 ---
 
@@ -544,13 +555,10 @@ A 45-byte clone delegating to ChannelMastercopy 0xd105b6b4...0476. alice (0xe688
 - Ruled out: an unused implementation: this is a clone with its own state; the mastercopy refuses direct calls (ONLY_VIA_PROXY).
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (GAS, STATICCALL); the dossier lists no replay for this code.
 - Ruled out: value: the 1,000 DAI is this address's own; the other clones were not read. alice has sent nothing since block 16,000,000; bob never sent a transaction.
-
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-- Who is owed the 1,000 DAI is set by the latest state both signed off chain, which the chain does not show; whether either participant still holds a newer co-signed state or withdrawal that pays it is open, and so is whose money it is.
+- Whose: the 1,000 DAI held equals bob's recorded deposits (deposits-bob), and alice's deposits equal what has been transferred out (deposits-alice, out), so the held DAI is a participant's deposit: users. The card does not depend on whether a newer co-signed state exists (off chain): the balance held and the path are read at the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed (#3520).

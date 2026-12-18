@@ -2,7 +2,7 @@
 id: contract-6b750547-signature-rechecked
 format: 2
 title: Swap providers can lose a claim if the user moves to real code mid-swap
-status: candidate
+status: confirmed
 severity: LOW
 justification: A user who takes real code mid-swap voids the provider's claim; the live owner can fix it with an
   upgrade.
@@ -21,6 +21,7 @@ contract:
   admin: '0x00c8b032c76bc8e669ce43b2ba03705fd52a8ede'
 value:
   usd: 17
+  whose: mixed
   basis: held
 activity:
   txs_90d: 0
@@ -148,6 +149,7 @@ checks:
   says: 12.007 USDT of collected fees are recorded
   for:
   - notes
+  - whose
 - id: usdt
   call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
   fn: balanceOf(address)(uint256)
@@ -157,6 +159,7 @@ checks:
   says: the address holds 12.007 USDT, equal to the collected fees
   for:
   - notes
+  - whose
 - id: usdc
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
@@ -165,6 +168,32 @@ checks:
   is: 5000000
   says: the address holds 5 USDC
   for:
+  - notes
+  - whose
+- id: posted-swap
+  call: '0x6b75054748bd46fc33999d2062696209fc159456'
+  fn: getPostedSwap(uint256)(address,address,bool)
+  args:
+  - '0x4c4b40c8f00000000033cd65dc00002dc6c00063062b57026601003c02'
+  is:
+  - '0xe976cc107d1bbde1ba146d08b58a6947225f49e8'
+  - '0x13b0a18505a7c03aae841c527ecbe72836275e54'
+  - false
+  says: a posted swap of 5 USDC is stored for initiator 0xe976cc107d1bbde1ba146d08b58a6947225f49e8 (expired in August 2022)
+  for:
+  - whose
+  - what
+  - notes
+- id: cancel-swap
+  call: '0x6b75054748bd46fc33999d2062696209fc159456'
+  fn: cancelSwap(uint256)()
+  args:
+  - '0x4c4b40c8f00000000033cd65dc00002dc6c00063062b57026601003c02'
+  from: '0x0000000000000000000000000000000000001234'
+  is: '0x'
+  says: cancelSwap succeeds at the block and returns the posted 5 USDC to its initiator
+  for:
+  - whose
   - notes
 - id: bc-chain
   bytecode: '0xcb91d10796bb55eac5c048c4de6f660a94acc7a9'
@@ -214,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Early Meson-style swap proxy (unverified, bytecode): no stored signer; each swap's initiator signature is recovered with ECDSA and checked again by executeSwap after a provider has paid on the targ..."
   claims: "0874567b0173bc3e6c3bd3c64a7bdb861520073269a43683f72a2a4a668b03a4"
+- who: "skylenet:T-01a2880a-6cd6-7002-ae2d-5d9f6d66c435, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSwap recovers the release signature and requires the stored initiator (no ERC-1271, all gas); a user with real code voids the claim, and the live owner can upgrade."
+  claims: "69710c3cd30e8c21d81b1caa331fa20573c7df22ae52ec55c04863f1417fbcd5"
 related: []
 ---
 
@@ -240,13 +275,11 @@ Unverified implementation 0xcb91…c7a9 behind an EIP-1967 proxy; read from its 
 - Ruled out: a fixed gas amount: the recovery calls forward all gas (GAS before STATICCALL) and no PUSH2 3000 appears in the code.
 - Ruled out: a loss on the target-chain side here: if a user takes real code after a provider locks, release fails and the provider gets its funds back with unlock after the lock period.
 - Ruled out: postSwap by the user's own request signature is a separate notice (a user with real code cannot post a swap here), not part of this card.
-
-### Questions
-
-- Whose are the 5 USDC this address holds at the block (a pending posted swap, a provider's deposit, or a stray transfer)? Only the contract's logs can tell.
-- Is this a retired contract of the Meson team? No verified source line or chain read names the team, so project is left empty.
+- Whose: the 5 USDC held is a posted swap of 5 USDC (expired August 2022) stored for initiator 0xe976cc107d1bbde1ba146d08b58a6947225f49e8, which cancelSwap returns to that user; the 12.007 USDT equals mesonFeeCollected(1), the collected fees: mixed.
+- Project left empty: no verified source line or chain read names the team.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed (#3520).
