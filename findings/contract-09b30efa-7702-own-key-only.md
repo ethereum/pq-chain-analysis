@@ -2,7 +2,7 @@
 id: contract-09b30efa-7702-own-key-only
 format: 2
 title: DelegateTransfer account stops working if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -117,7 +117,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: transferAll, transferAllNative and batchPayout each require ecrecover == address(this) (DelegateTransfer.sol:115,148,183); no owner, key, guard or ERC-1271"
+  claims: "6f6829cb421817ae019509ce96f147055f6d9a635dc3cf895fa02d30478cba13"
 related: []
 ---
 
@@ -127,7 +133,7 @@ This account runs DelegateTransfer through an EIP-7702 delegation, which keeps w
 
 ## Evidence
 
-- The [verified logic](https://etherscan.io/address/0xeab26646e92d96fa434c9748ad99e4a43623c944#code) moves tokens or ETH only when the signature recovers the account itself.
+- The [verified logic](https://sourcify.dev/#/lookup/0xeab26646e92d96fa434c9748ad99e4a43623c944) moves tokens or ETH only when the signature recovers the account itself.
 - The [account](https://etherscan.io/address/0x09b30efa98f8ca71929a5bd2391c30c8d7c36684) delegates to this logic, has nonce 1 and holds no ETH.
 
 ## Reviewer notes
@@ -154,8 +160,4 @@ The address is an EOA whose code is the EIP-7702 indicator to DelegateTransfer 0
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The delegate's source is verified on Sourcify/Blockscout/Routescan but not on Etherscan, which the Evidence links; is the Etherscan link the right one for readers?
+- 2026-12-18: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the Evidence now links the delegate's verified source on Sourcify; `copies` (74) is the finder's scan count and stays unconfirmed until its list is published.
