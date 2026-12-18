@@ -131,7 +131,11 @@ The account's code is the EIP-7702 delegation to 0x11c222991bfb46a14653babf3bea0
 
 ### Checks
 
-Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0.00000623 ETH; value.usd rounds to 0); nonce 13. The logic's call checks were re-run at the block. The study's delegate scan lists 1 account delegated to this logic at the block; this card is it and has no copies. Ruled out: an ERC-1271 path (no isValidSignature selector); a direct unsigned path (the signed entry checks the signature against the account; another key reverts).
+Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0.00000623 ETH; value.usd rounds to 0); nonce 13. The logic's call checks were re-run at the block. The study's delegate scan lists 1 account delegated to this logic at the block; this card is it and has no copies. Ruled out: an ERC-1271 path (no isValidSignature selector).
+
+### Questions
+
+- Reviewer (#3522): performUpkeep (0x4585e33b) has no caller check and, while the guardian is active (it expires 2027-06-16), sweeps the listed tokens and ETH above 0.001 to the destination the account stored (0xc770f2ee1d4730b5a724574421be077a81c90334), with no signature. Until then the funds do not lock if the account takes real code; after expiry they would. Is the card's impact funds-locked, or liveness until expiry? It needs a call check of performUpkeep from a stranger and a read of the expiry before it can be confirmed.
 
 ### History
 

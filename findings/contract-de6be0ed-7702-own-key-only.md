@@ -2,7 +2,7 @@
 id: contract-de6be0ed-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -25,7 +25,7 @@ contract:
   admin: null
 value:
   usd: 1
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -39,7 +39,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ivs and vuo bytecode compare the recovered address with ADDRESS; guard plus exec-stranger (reverts 0xa7300adb) show execute is only for self or EntryPoint; deleg, bal, nonce read"
+  claims: "55ef7231f55fc59e0d2314f498c775e56a07cf6e45579953e3c237edaf638549"
 related: []
 checks:
 - id: ivs
@@ -130,6 +136,15 @@ checks:
   says: the account has a nonce of 24
   for:
   - evidence-3
+  - notes
+- id: exec-stranger
+  call: '0xde6be0ed98d9420e63821642de96c3b44bcc7e24'
+  data: '0xb61d27f6000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0xa7300adb000000000000000000000000000000000000000000000000000000000000dead'
+  says: execute on the account, called by an address that is neither the account nor the EntryPoint, reverts
+  for:
+  - evidence-2
   - notes
 ---
 ## What happens

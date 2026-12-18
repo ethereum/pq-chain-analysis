@@ -2,7 +2,7 @@
 id: contract-861099bc-7702-own-key-only
 format: 2
 title: Account's signed batches stop if it takes batch logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -39,7 +39,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the own and other calls show execute(bytes32,bytes) runs a batch for the account's own key and reverts 0x8baa579f for another; no1271 absent; deleg and bal read"
+  claims: "3574eeb20f3841dabb185f92477d06be9533d709613fe4679072774b2cad330d"
 related: []
 checks:
 - id: logiccode
@@ -117,6 +123,24 @@ checks:
   says: the account has a nonce of 19
   for:
   - notes
+- id: cat
+  call: '0x53fdca91fd33b9131b5ceade42a3edbd9b38edff'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x861099bc8e64dd1b82b320b0420ef39f341dfa6c'
+  is: '1000000000000000000'
+  says: the account holds 1 Royal Cat (CAT), an unpriced token
+  for:
+  - notes
+- id: dog
+  call: '0x00e2b6d170740c15bf9fb01d0b6e77c0d4510e32'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x861099bc8e64dd1b82b320b0420ef39f341dfa6c'
+  is: '1000000000000000000'
+  says: the account holds 1 Royal Dog (DOG), an unpriced token
+  for:
+  - notes
 ---
 ## What happens
 
@@ -136,10 +160,7 @@ The account's code is the EIP-7702 delegation to 0x02ee251b0cf63d5f9a17134ad9cf3
 ### Checks
 
 Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0 ETH and no priced tokens); nonce 19. The logic's call checks were re-run at the block. The study's delegate scan lists 6 accounts delegated to this logic at the block; this card is the one with the most activity and the other 5 are its copies. Ruled out: an ERC-1271 path (no isValidSignature selector); a direct unsigned path (the entry runs a batch only when the signature recovers the account; another key reverts).
-
-### Questions
-
-- Does the account hold any token outside the priced list at block 26,650,000? Only ETH and the priced tokens were read, so impact stays liveness until that is known.
+- Reviewer (#3522): of the tokens the account ever received (XATU ERC-20 transfers up to the block), it still holds 1 CAT and 1 DOG, unpriced tokens of no established value; impact stays liveness.
 
 ### History
 

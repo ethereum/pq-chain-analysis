@@ -82,6 +82,27 @@ checks:
   for:
   - evidence-1
   - what
+- id: execsel
+  bytecode: '0x5875d41c1261002786005199dab0cbfc396c680f'
+  has: '633b9d435a'
+  says: the dispatcher routes selector 0x3b9d435a, the logic's execute of a call batch
+  for:
+  - what
+- id: execself
+  bytecode: '0x5875d41c1261002786005199dab0cbfc396c680f'
+  has: '303303610636'
+  says: execute compares ADDRESS with CALLER and runs the batch directly only for the account's own call
+  for:
+  - what
+  - action
+- id: execsig
+  bytecode: '0x5875d41c1261002786005199dab0cbfc396c680f'
+  has: '9060018060a01b03163014'
+  says: otherwise the masked recovered signer must equal ADDRESS, the account itself
+  for:
+  - what
+  - justification
+  - action
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -137,17 +158,22 @@ This account delegates to unverified DeBox logic at 0x5875d41c through EIP-7702,
 ## Evidence
 
 - The [logic](https://etherscan.io/address/0x5875d41c1261002786005199dab0cbfc396c680f#code) answers the ERC-1271 success value to the account's own key and refuses another key's signature.
-- The [account](https://etherscan.io/address/0x6d15d581026927a859d33d83754b28339f5c6960) delegates to this logic, has a nonce of 1 and holds 0.304689 USDT.
+- The [account](https://etherscan.io/address/0x6d15d581026927a859d33d83754b28339f5c6960) delegates to this logic, has a nonce of 1 and holds 0.305089 USDT.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The account's code is the EIP-7702 delegation to 0x5875d41c1261002786005199dab0cbfc396c680f, unverified DeBox7702Account v0.4.0 (5,002 bytes). Its isValidSignature(bytes32,bytes) entry (selector 0x1626ba7e) returns the ERC-1271 magic value when the signature recovers address(this) and 0xffffffff for another key; the call checks own and other differ only in the signing key. As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; as real code the account's own signature would recover nothing, and EIP-3607 stops it sending, so the account's 0.304689 USDT locks.
+The account's code is the EIP-7702 delegation to 0x5875d41c1261002786005199dab0cbfc396c680f, unverified DeBox7702Account v0.4.0 (5,002 bytes). Its isValidSignature(bytes32,bytes) entry (selector 0x1626ba7e) returns the ERC-1271 magic value when the signature recovers address(this) and 0xffffffff for another key; the call checks own and other differ only in the signing key. As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; as real code the account's own signature would recover nothing, and EIP-3607 stops it sending, so the account's 0.305089 USDT locks.
 
 ### Checks
 
-Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0 ETH and 0.304689 USDT; value.usd rounds to 0); nonce 1. The logic's call checks and selector check were re-run at the block. The study's delegate scan lists 1 account delegated to this logic at the block; this card is it and has no copies. Ruled out: another key path (own and other differ only in the signing key); a fixed gas amount (the logic's recovery is ECDSA.recover from Solidity).
+Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0 ETH and 0.305089 USDT; value.usd rounds to 0); nonce 1. The logic's call checks and selector check were re-run at the block. The study's delegate scan lists 1 account delegated to this logic at the block; this card is it and has no copies. Ruled out: another key path (own and other differ only in the signing key); a fixed gas amount (the logic's recovery is ECDSA.recover from Solidity).
+- Reviewer (#3522): execute 0x3b9d435a runs a call batch for the account's own call, or for a caller submitting a signature that must recover ADDRESS (bytecode 0x4dc and 0xcde).
+
+### Questions
+
+- Do the logic's six other entry points (selectors 19dd1228, 309e2330, 541d5548, a2c575fb, ecd8dc3a, feb61724) move nothing from the account, whoever calls them, including the logic's fixed owner 0xc248edad808faa531e7fd0b64ea5f97d122f0ab5? Only execute and isValidSignature are backed by checks; "so its funds lock" waits on calls of each one, with the logic at the account, from the owner and from a stranger.
 
 ### History
 

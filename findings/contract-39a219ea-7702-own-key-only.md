@@ -2,7 +2,7 @@
 id: contract-39a219ea-7702-own-key-only
 format: 2
 title: Account's signed calls stop if it takes VaultGuard7702 logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -39,7 +39,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: VaultGuard7702.sol:322 and :360 return signer == address(this) in both executes; foreign-key reverts 0x8baa579f and own-key-runs passes; deleg, bal and usdt0 read at the block"
+  claims: "c262bc14e0c42ae76158c0ee585647ac15fde78f0546da0034d2105df63d8da7"
 related: []
 checks:
 - id: logiccode
@@ -202,6 +208,15 @@ checks:
   says: the account has a nonce of 1
   for:
   - notes
+- id: usdt0
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x39a219ead70246b479351f388d94ff91b7f34576'
+  is: '0'
+  says: the account holds no USDT, the only token it ever received
+  for:
+  - notes
 ---
 ## What happens
 
@@ -222,10 +237,7 @@ The account's code is the EIP-7702 delegation to 0x00000000484fb1df9c6682ac252c1
 ### Checks
 
 Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0 ETH and no priced tokens); nonce 1. The logic's source checks, selector checks and call checks were re-run at the block. The study's delegate scan lists 3 accounts delegated to this logic at the block; this card is one of them and the other 2 are its copies. Ruled out: an ERC-1271 path (no isValidSignature selector); a stored key, owner or admin (no owner() selector; the only storage is a nonce map); a fixed gas amount for ecrecover (ECDSA forwards all gas); another entry point (receive and fallback do nothing).
-
-### Questions
-
-- Does the account hold any token outside the priced list at block 26,650,000? Only ETH and the priced tokens were read, so impact stays liveness until that is known.
+- Reviewer (#3522): the only token the account ever received is USDT (XATU ERC-20 transfers up to the block), and it holds 0 of it, so nothing is held beyond the priced list.
 
 ### History
 
