@@ -273,3 +273,11 @@ at	key	who	step	outcome	detail
 2026-12-17T23:42:17Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	r-93ac1e54-2	refuter	agree	
 2026-12-17T23:42:32Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	reader-154	reader	removed	Not used on its own; its proxy runs it: 0x20f780a973856b93f63670377900c1d2a50a77c4.
 2026-12-17T23:42:33Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	reader-154	file	removed	findings/matchorderfeature-93ac1e54-signed-shortcut-lost.md
+2026-12-17T23:44:02Z	signed-shortcut-lost|0x93ca78ff235649a98319612378405dc5170a95dd	reader-154	take		
+2026-12-17T23:44:02Z	signed-shortcut-lost|0x94849485f470f78bdc5dac828c9fff70349f4ec7	reader-154	take		
+2026-12-17T23:50:36Z	signed-shortcut-lost|0x93ca78ff235649a98319612378405dc5170a95dd	a-93ca78ff	author	finding	confirmed INFORMATIONAL PQ-19 as multichainsharesmaster-93ca78ff-signed-shortcut-lost
+2026-12-17T23:54:42Z	signed-shortcut-lost|0x94849485f470f78bdc5dac828c9fff70349f4ec7	a-94849485	author	question	question
+2026-12-17T23:55:37Z	signed-shortcut-lost|0x94849485f470f78bdc5dac828c9fff70349f4ec7	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-18T00:00:03Z	signed-shortcut-lost|0x93ca78ff235649a98319612378405dc5170a95dd	r-93ca78ff	refuter	agree	
+2026-12-18T00:00:27Z	signed-shortcut-lost|0x93ca78ff235649a98319612378405dc5170a95dd	reader-154	reader	re-rated	MultichainSharesMaster permit is ECDSA-only and approve remains; re-rated PQ-19 INFORMATIONAL with a new card.
+2026-12-18T00:01:07Z	signed-shortcut-lost|0x93ca78ff235649a98319612378405dc5170a95dd	reader-154	file	re-rated	findings/multichainsharesmaster-93ca78ff-signed-shortcut-lost.md
