@@ -144,41 +144,6 @@ checks:
   for:
   - action
   - what
-- id: claims
-  logs: '0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1'
-  topic: '0xd8138f8a3f377c5259ca548e70e4c2de94f129f5a11036a15b69513cba2b426a'
-  from: 18464428
-  count: 804
-  says: 804 claims were paid from the contract's creation to the block
-  for:
-  - notes
-- id: claimer-1-not-operator
-  call: '0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1'
-  fn: isOperator(address)(bool)
-  args:
-  - '0xf6337b38141c019cf7cd7a5752cbdf041a270bbb'
-  is: false
-  says: claimer 0xf6337b38… does not hold the operator role
-  for:
-  - notes
-- id: claimer-2-not-operator
-  call: '0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1'
-  fn: isOperator(address)(bool)
-  args:
-  - '0x3391aade96c1b96e23ef7f910b58b5c708b96ce5'
-  is: false
-  says: claimer 0x3391aade… does not hold the operator role
-  for:
-  - notes
-- id: claimer-3-not-operator
-  call: '0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1'
-  fn: isOperator(address)(bool)
-  args:
-  - '0x5da10ca988e6eae47d3748b5fda95e0d85ffa408'
-  is: false
-  says: claimer 0x5da10ca9… does not hold the operator role
-  for:
-  - notes
 - id: team-line
   source: "0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1"
   file: contracts/PaymentChannels.sol
@@ -186,6 +151,11 @@ checks:
   has: "* @notice Copyright (c) 2023 Special Mechanisms Group"
   says: the verified source carries Special Mechanisms Group's copyright
   for: [project]
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -232,12 +202,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settle and unstake check the notary's ECDSA signature over the commitment; the verified source carries Special Mechanisms Group's copyright, backing the project"
   claims: "caa3730a480c430faac8399adb0f3518167253038d50ab92ce1e2e0eba7f2d7f"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settle-staker (634) and timelock-staker (708) recheck the staker's ECDSA; execute-timelock pays without one; eip-amended: only the staker's code vouches, the notary cannot; all-gas ECDSA.recover"
+  claims: "de19aa5737501214f3b448d52aa8179b36dc5eae5c36580074a5c3e4b743011b"
 related: []
 ---
 
 ## What happens
 
-It holds stakers' WETH and settles spends they co-sign with a notary. Real code at a staker's account voids its signatures. If it starts a timed exit first, the notary cannot prove a newer spend; after seven days the staker withdraws the stored unspent balance without another signature.
+It holds stakers' WETH; they co-sign spends with a notary. If a staker starts a timed exit and then takes real code, the notary cannot prove a newer spend; after seven days the staker withdraws the stored unspent balance. Only the staker's own code could vouch, which the notary cannot make it do.
 
 ## Evidence
 
@@ -256,12 +232,10 @@ A staker stakes WETH (stake, 534). Off chain the staker and stake notary co-sign
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: taken back without migrating: a staker can start a timelocked unstake with an older commitment, but the notary can challenge it with a newer one for 7 days (lines 672-676, 701), so the staker cannot take back spends alone.
 - Ruled out: an ERC-1271 path: the runtime code has no isValidSignature selector.
-- Ruled out: the notaries: both stake and claim notary keys are EOAs that the operator can replace (setStakeNotaryAddress, setClaimNotaryAddress); that is a separate rotate-before-migrating notice.
-- Ruled out: use: one call in the 90 days to the block, a claim that reverted (0xc4af99046619b98a95b05347b0453cc616d4cc3dcb0423ffed35823119db5d8c); 20,247 recoveries to block 24,674,864 are a lead only.
-- Ruled out: Claimers are the operator's own: 804 Claimed events since creation; the three largest claimers (0xf6337b38…, 0x3391aade…, 0x5da10ca9…) are Safe proxies with overlapping owners, and none of them holds the operator role (isOperator false). No check shows the claimers belong to the operator, so others' money is at stake and the rating stays CRITICAL.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-27: reviewed again and rewritten from checks that were re-run.
 - 2026-12-08: OpenAI second reading corrects the exit claim: an already-started timelock pays without another signature.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
