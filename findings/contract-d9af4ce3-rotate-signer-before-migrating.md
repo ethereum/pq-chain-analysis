@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Grant the operator role to a new key and revoke the old one before the operator's account moves to real
   code.
 evidence_level: bytecode
@@ -201,6 +202,18 @@ checks:
   says: the EntryPoint logged the operation in that block with this address as its paymaster
   for:
   - evidence-2
+- id: validate-sel
+  bytecode: '0xd9af4ce37ce36bbfb120cd60987b43ca2c86c143'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -227,12 +240,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover then OPERATOR_ROLE lookup in bytecode, no 1271 selector; one codeless operator, role admin is a live 7702 EOA holding grantRole/revokeRole: all checks pass at block"
   claims: "ed10531bc57fd1c7d5ef7f1b93fbb93a7c0f97c32173e3482f242e11b206abcf"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "2509bc7c41ac265ce04674ebc36593aa1557b5ef809d47322a7efa13afce8c88"
 related: []
 ---
 
 ## What happens
 
-TeaFi's paymaster sponsors a user operation only if it carries an ECDSA signature from an account with the operator role, held by one key. If that account moves to real code, sponsorship fails until the admin grants the role to a new key; an EIP-7702 delegation keeps working.
+TeaFi's paymaster sponsors a user operation only if it carries an ECDSA signature from an account with the operator role, held by one key. If that account moves to real code, sponsorship fails until the admin grants the role to a new key; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -257,3 +276,4 @@ Unverified code, read from bytecode. validatePaymasterUserOp (selector 0x52b7512
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

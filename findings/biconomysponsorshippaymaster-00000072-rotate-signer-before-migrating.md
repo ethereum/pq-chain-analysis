@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Replace the verifying signer with setSigner before moving the signer's account to real code.
 evidence_level: source
 checks:
@@ -104,6 +105,18 @@ checks:
   says: the owner address holds no code
   for:
   - what
+- id: validate-sel
+  bytecode: '0x00000072a5f551d6e80b2f6ad4fb256a27841bbc'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -131,12 +144,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover/cmp (BiconomySponsorshipPaymaster.sol:416-422 in _validatePaymasterUserOp) and setSigner onlyOwner (103) are source-checked; signer/owner have no code, signer nonce 0."
   claims: "3eaf9413449cbcff036494b41f37d4a7aacaf72ac740d0e8172be2f7d54927a0"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored verifying signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "97df1098160d1c392f3fe7f0ed45c5ea34e19d1ff42b6f94e6627022bc025847"
 related: []
 ---
 
 ## What happens
 
-The paymaster recovers a signature with ECDSA and compares it with its stored verifying signer. The signer reads an address with no code and no sent transactions; the owner can replace it with setSigner. A signer whose account took real code could no longer sign for it.
+The paymaster recovers a signature with ECDSA and compares it with its stored verifying signer, an address with no code and no sent transactions; the owner can replace it with setSigner. If it takes real code, its signatures stop; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -156,3 +175,4 @@ recover and cmp show the recovery and the compare with the stored signer. setter
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -24,12 +24,13 @@ contract:
   admin:
 value:
   usd: 213
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: no-vouch
 action: Call executeBySender directly once the key's account takes real code.
 evidence_level: onchain
 checks:
@@ -50,7 +51,7 @@ checks:
   from: "0x7a21ddbf6a56e5a7bd0c6040dc12b68d064a2614"
   is: "0x"
   says: the key can call executeBySender directly
-  for: [what, evidence-2, justification, action, notes]
+  for: [what, evidence-2, justification, action, notes, whose]
 - id: direct-other
   call: "0x0e35f76b8a05d0405915003f95f5baff76249948"
   data: "0xabc5345e00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
@@ -91,6 +92,18 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000002"
   says: the key 0x7a21...2614 holds a privilege on the account
   for: [what, evidence-1, evidence-2, notes]
+- id: validate-sel
+  bytecode: '0x0fe32a0323223abeb91cab533eed1f317458f6b4'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -108,13 +121,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Ambire-style clone: an EthSign batch from an unprivileged key reverts INSUFFICIENT_PRIVILEGE; the key holds privilege 2 and executeBySender from it succeeds at the block."
   claims: "b36d9bddc45be961e203546e9cabb9e6ac22155367168966173da1ceb6d9bc25"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the privileged key in the bundler's transaction, before the key's code can run, so no vouch can be set; the direct executeBySender path is the card's own PQ-19 point."
+  claims: "662e04281847f63fb57e0ece679e60dbfd01447f1c3c5e10c1f0e8449e0a1217"
 related: []
 ---
 
 ## What happens
 
-This account runs batches signed by its privileged key, recovered with ecrecover, through execute or ERC-4337. Its key
-can also call executeBySender directly. If the key's account takes real code, only the signed way stops.
+This account runs batches signed by its privileged key, recovered with ecrecover, through execute or ERC-4337. Its key can also call executeBySender directly. If the key's account takes real code, only the signed way stops; the bundler's validation runs first, so no vouch can be set.
 
 ## Evidence
 
@@ -145,3 +163,4 @@ reasoning as the filed `ambireaccount-b4a59669-signed-shortcut-lost`, for anothe
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the deployed code (task #534).
 - 2026-12-09: checked by parithosh:01a257b2-46d3: the key recovered in the cited trace could not be re-read (no trace through the gateway), so the signed path now rests on a privilege read and a refused batch signed by another key.
+- 2026-12-18: rewritten for the amended EIP-8151.

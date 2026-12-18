@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 232
 impact: liveness
+unfixed: no-vouch
 action: Rotate the voucher signer with setVoucherSigner and transfer ownership to another key before the signer's
   account takes real code.
 evidence_level: bytecode
@@ -244,6 +245,11 @@ checks:
   says: the paymaster holds no ETH
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -283,12 +289,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at the level the card states: voucherSigner() and slot 3 both read 0x978e9247, owner() is the same account, setVoucherSigner writes slot 3 and only the owner can call it (a non-owner reverts 0x118cdaa7), transferOwnership is owner-only, the code holds one ecrecover given all gas and the wrong-signer revert 0xc9d4e063, and the paymaster is dormant with three sponsored user operations and a zero EntryPoint deposit."
   claims: "4937fe15f319a366b9d99b6c5bdd35f9adf166156bce89de93c100e64bc81154"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the voucher signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "4180b724e0450b32db15b779412300920d0d5a44be08d3020942cb0bff595d6d"
 related: []
 ---
 
 ## What happens
 
-An ERC-4337 token paymaster sponsors user operations through the EntryPoint and takes USDC. Its voucher branch calls ecrecover and has a wrong-signer revert; the stored voucher signer is in slot 3, and the owner is the same account. An EIP-7702 delegation still recovers. Its deposit is empty.
+An ERC-4337 token paymaster sponsors operations through the EntryPoint and takes USDC. Its voucher branch calls ecrecover with a wrong-signer revert; the voucher signer is in slot 3, and the owner is the same account. The check runs in the bundler's transaction, so no vouch can be set.
 
 ## Evidence
 
@@ -320,3 +332,4 @@ validatePaymasterUserOp (0x52b7512c) requires msg.sender to be the EntryPoint (0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

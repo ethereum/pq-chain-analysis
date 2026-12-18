@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: no-vouch
 action: "Propose a new signer early: the re-key applies after a delay, so schedule it before the signer's account takes code."
 evidence_level: bytecode
 checks:
@@ -103,6 +104,11 @@ checks:
   reverts_with: '0x118cdaa7'
   says: only the owner can propose a new signer (OwnableUnauthorizedAccount for anyone else)
   for: [justification, action]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -115,12 +121,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the real sponsored operation replayed validates, and with one signature byte changed its failure bit is set (replay-good, replay-badsig); the signer is a plain key; only the owner proposes a new one"
   claims: "b5f9d5aa2b5902c0e9f0fa09fd4a19c75dfe84a2d266a77d2ca0d7fb880eae4a"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "52e8e94e8eb367c5f35b0e34d5ce1635b67b1d97a345e69468a4de6b774ca85c"
 related: []
 ---
 
 ## What happens
 
-An unverified ERC-4337-style sponsorship paymaster (addStake, deposit, withdraw, linked accounts with a qualification window) carries a live signer that authorizes its sponsored operations, with the re-key running through a scheduled delay.
+An unverified ERC-4337-style sponsorship paymaster (addStake, deposit, withdraw, linked accounts) carries a live signer that authorizes its sponsored operations, with the re-key running through a scheduled delay. no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -145,3 +157,4 @@ The same paymaster design as 0x05b07f49, deployed live: the stored `signer` auth
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
 - 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the signature is the last 65 bytes of paymasterAndData; the real operation replayed with and without a valid signature settles the signer check; question closed.
+- 2026-12-18: rewritten for the amended EIP-8151.
