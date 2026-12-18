@@ -105,7 +105,7 @@ checks:
   - '0x297d33e17e61c2ddd812389c2105193f8348188a'
   - '0x0000000000000000000000000000000000000000000000000000000000000000'
   reverts_with: only $TRDL lockable
-  says: from any other caller the deposit call is refused at the first token gate, so the locked token is 0x297d33e17e61c2ddd812389c2105193f8348188a
+  says: from any other sender the deposit call is refused at the first token gate, so the locked token is 0x297d33e17e61c2ddd812389c2105193f8348188a
   for:
   - notes
 - id: permit-fn
@@ -301,7 +301,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the proxy runs the cited implementation, its permit recovers a plain ECDSA signature matched to the holder with no ERC-1271 path, and the live-state checks re-ran ok at the block"
-  claims: "eb3d49bf7c2bd8ae345b7d326ba558f8a96e910be65930e1ab5bbdfa3b02fa77"
+  claims: "678c0f54cc2c0e9f27b76ce85f2f1207ce6b564a12650be26353b939ec10321c"
 related: []
 ---
 
