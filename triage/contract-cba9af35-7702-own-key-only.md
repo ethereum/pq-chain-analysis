@@ -1,5 +1,5 @@
 ---
-id: contract-24b3f420-7702-own-key-only
+id: contract-cba9af35-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes IthacaAccount logic as real code
 status: candidate
@@ -12,19 +12,19 @@ study: eip-8151-impact
 as_of: 2026-12-17
 block: 26650000
 contract:
-  address: '0x24b3f420a3662b89819a5b03dbb56ccd9acda35a'
+  address: '0xcba9af358b3e667c118a91ea03e16433114ddf71'
   name: null
   project: null
   label: null
   code: verified
-  code_url: https://etherscan.io/address/0xaeefb95c15330aefa29ef71a432e9f9cf9b3bd0c#code
+  code_url: https://etherscan.io/address/0xcba9af358b3e667c118a91ea03e16433114ddf71#code
   proxy_of: null
   copies: 11
   family: '0x8215cf701b868eafa83cc5808479a9f229f861601257caab696483a08c0c34a9'
   upgradeable: null
   admin: null
 value:
-  usd: 2
+  usd: 0
   whose: null
   basis: held
 activity:
@@ -40,7 +40,8 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews: []
-related: []
+related:
+- contract-24b3f420-7702-own-key-only
 checks:
 - id: own
   call: '0xd2431ca38735c2fd438e2caa23f094191d89675b'
@@ -103,7 +104,7 @@ checks:
   for:
   - what
 - id: deleg
-  code: '0x24b3f420a3662b89819a5b03dbb56ccd9acda35a'
+  code: '0xcba9af358b3e667c118a91ea03e16433114ddf71'
   is: delegation
   target: '0xaeefb95c15330aefa29ef71a432e9f9cf9b3bd0c'
   says: the account's code is an EIP-7702 delegation to the logic at 0xaeef…bd0c
@@ -112,17 +113,18 @@ checks:
   - justification
   - action
   - evidence-3
+  - name
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x24b3f420a3662b89819a5b03dbb56ccd9acda35a'
-  is: '1468152525475141'
-  says: the account holds 0.00147 ETH
+  - '0xcba9af358b3e667c118a91ea03e16433114ddf71'
+  is: '0'
+  says: it holds no ETH at the block
   for:
   - evidence-3
 - id: nonce
-  nonce: '0x24b3f420a3662b89819a5b03dbb56ccd9acda35a'
+  nonce: '0xcba9af358b3e667c118a91ea03e16433114ddf71'
   is: 1
   says: the account has a nonce of 1
   for:
@@ -136,19 +138,19 @@ This account delegates to IthacaAccount logic through EIP-7702, which keeps work
 
 - The [IthacaAccount logic](https://etherscan.io/address/0x63b976ed1428d2f26bc64cdf12643a86ca0f8c00#code) accepts a 65-byte signature only when it recovers to the account itself.
 - Placed at a test account, its [unwrapAndValidateSignature](https://etherscan.io/address/0xaeefb95c15330aefa29ef71a432e9f9cf9b3bd0c#code) accepts the account's own key and refuses another key's signature.
-- The [account](https://etherscan.io/address/0x24b3f420a3662b89819a5b03dbb56ccd9acda35a) delegates to this logic and holds 0.00147 ETH.
+- The [account](https://etherscan.io/address/0xcba9af358b3e667c118a91ea03e16433114ddf71) delegates to this logic and holds 0 ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The account's code is the EIP-7702 delegation to 0xaeefb95c15330aefa29ef71a432e9f9cf9b3bd0c, the IthacaAccount proxy (verified implementation 0x63b976ed1428d2f26bc64cdf12643a86ca0f8c00). Its unwrapAndValidateSignature returns true only when a 64- or 65-byte signature recovers address(this) (IthacaAccount.sol line 515); the call checks own and other differ only in the signing key. As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; an account that took this logic as real code would get nothing back from ecrecover and EIP-3607 stops it sending, so its funds lock.
+The same code family as 0x24b3f420a3662b89819a5b03dbb56ccd9acda35a (the same code), whose reviewed card (contract-24b3f420-7702-own-key-only) gives the path through the code and the judgment.
 
 ### Checks
 
-Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $2 (0.00147 ETH and no priced tokens); nonce 1. The logic's source check and call checks were re-run at the block. The study's delegate scan lists 11 accounts delegated to this logic at the block; this card is the one holding the most and the other 10 are its copies. Ruled out: another key path (own and other differ only in the signing key); a fixed gas amount (ECDSA.recover from Solidity).
+- Every other check of that card was asked here at block 26,650,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (bal) from this one, the others unchanged.
+- Header facts read at this address by tools/new_finding.py; not read here: activity.
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-18: re-filed on this delegating account from the delegate-logic card (task #3490); scaffolded at block 26,650,000.
+- 2026-12-18: Written by script from the reviewed card of the same code (contract-24b3f420-7702-own-key-only), by tools/copies.py; no reader has read this address.
