@@ -2,7 +2,7 @@
 id: contract-21b004f8-signature-rechecked
 format: 2
 title: Relay hub can no longer slash cheating relays whose accounts take real code
-status: candidate
+status: confirmed
 severity: LOW
 justification: A cheating relay with real code escapes its penalty; the live owner of the hub's admin can upgrade
   it.
@@ -216,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: penalize calls with test keys return Unstaked relay / Different signer / Different nonce; states 1-3 accepted; ProxyAdmin owner is a live EOA (76 txs)"
   claims: "18e2def0f795bb1783f66f42f160b4ea392fbd0b1d1b511be0f8184d5d1b47c1"
+- who: "skylenet:T-01a2880a-6cd6-7002-ae2d-5d9f6d66c435, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: penalize functions recover relay-signed transactions with ecrecover (all gas, no ERC-1271); a relay with real code escapes the penalty, and the live ProxyAdmin owner can upgrade."
+  claims: "a4a5bcf494080597301ef1066836bb0bf187017f96aab2ae7d56fcde729580be"
 related: []
 ---
 
@@ -242,12 +248,10 @@ The proxy runs unverified implementation 0xe5737bad, a GSN v1 style relay hub. p
 - Ruled out: a fixed gas amount: the precompile call passes all remaining gas.
 - Ruled out: the relayed call's user signature (canRelay): checked in the same call that relays; filed separately as a migration notice on this address.
 - Ruled out: an unused implementation: the proxy is initialized and has a registered relay with its stake.
-
-### Questions
-
-- Which team runs this hub? No verified source or page names it; the proxy admin owner is 0x5c27e70195d7010b0805c8da113df41f793b4ac9.
+- Project left empty: no verified source or page names the team; the ProxyAdmin owner is 0x5c27e70195d7010b0805c8da113df41f793b4ac9.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed (#3520).
