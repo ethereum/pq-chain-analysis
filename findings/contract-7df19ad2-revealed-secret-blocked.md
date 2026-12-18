@@ -144,6 +144,11 @@ checks:
   reverts: true
   says: the contract answers no owner
   for: [justification, action]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -163,12 +168,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
   claims: "4860d0f154185251790c458a5de4691ab65c8eeb48aec104f6c83c077e204021"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
+  claims: "539e612b589065a5da2dc2ec9d2910f8aeff66e5619940995fe907329acc03e8"
 related: []
 ---
 
 ## What happens
 
-Swaps here pay the claimer when it reveals a secret key, checked with ecrecover.
+Swaps here pay the claimer when it reveals a secret key, checked with ecrecover. Whoever sees that secret first can give its address code, and the claim then fails. No amendment helps: whoever gave the address code gains from the failure, and the answer is empty from code, not gas.
 
 ## Evidence
 
@@ -195,9 +206,9 @@ secret is the private key of the commitment's address.
   and `TooLateToClaim()` between the second and third deadlines, and passes again after the third; `0x6e5e7ad8`, the
   owner's refund, reverts `NotTimeToRefund()` outside that window and reaches only `InvalidSecret()` inside it. So a
   blocked claim leaves the deposit to the owner's refund.
-- Use (node logs, Blockscout): seven swaps by the block, from 2026-11-26 to 2026-12-07, of 0.0011 to 0.235 ETH, among
-  nine accounts, and an eighth on 2026-12-09; `0xce65a32e` claimed three of all eight and deposited one. Not
-  upgradeable: no proxy slot, no upgrade function, no owner.
+- Use (node logs, Blockscout): 7 swaps by the block, from 2026-11-26 to 2026-12-07, of 0.0011 to 0.235 ETH, among
+  9 accounts, and an eighth on 2026-12-09; `0xce65a32e` claimed three of all eight and deposited one. Not
+  upgradeable: no proxy slot, upgrade function or owner.
 - Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
   (task #282): it was created at 26,484,856, after the study's code snapshot.
 
@@ -211,6 +222,7 @@ secret is the private key of the commitment's address.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282).
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)). Who runs
+- 2026-12-18: rewritten for the amended EIP-8151.
   it and what a claimer delivers on the other chain are off this contract and change neither the finding nor the
   rating, which rests on what the checks show (no update path; claimers other than the swap's depositor lose a
   blocked claim); the mempool question settled: it decides how easily a secret is seen early, not whether the check
