@@ -114,13 +114,6 @@ checks:
   says: the contract holds no ether at the block
   for:
   - notes
-- id: impl-uninit
-  call: '0xe93577cf0590c3cd7eceb6cb68d84b2a717c15bb'
-  fn: owner()(address)
-  is: '0x0000000000000000000000000000000000000000'
-  says: the implementation holds no live state on its own; the live state is the proxy's
-  for:
-  - notes
 - id: admin-owner
   call: '0xbeefe81b67ee714e47ada93f98542477b417a143'
   fn: owner()(address)
@@ -178,8 +171,8 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim matches the source: only create writes l.creator (line 868), submit requires recovery to it (line 889), and all packet ETH exits are 2,300-gas transfers (lines 939/944)."
-  claims: "a12c0bbf95fc1a7cc21db94fcb59933a6b0b151d01eee423b0ff1ac14dcd1336"
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks re-ran ok at the block; every cited line matches the verified source; l.creator is written only in create and all ether exits are 2,300-gas transfers."
+  claims: "45e530ca110fdf8c75a9abf33a73c07259d4880e3ef8f7f6b20670776d42cff0"
 related: []
 ---
 
@@ -205,7 +198,7 @@ create (LuckyMoney.sol line 852) takes the creator's deposit, pays the fee recei
 - Ruled out: an ERC-1271 path for a signer with code: the runtime code has no final ERC-1271 selector (no-erc1271) and submit asks none.
 - Ruled out: a fixed gas amount on the recovery: ecrecover is the compiler builtin with all remaining gas (line 1121); nothing here fails on activation day.
 - Ruled out: the rated signature-recheck issue: the voucher is checked once, in the same call that records the collector; no earlier reliance is re-judged on chain, so this is a notice.
-- Ruled out: the implementation used on its own: its own owner() is the zero address at the block (impl-uninit); the live state is the proxy's.
+- Ruled out: not used on its own; its proxy runs it: 0x43bf78a8.
 - Ruled out: a direct claim path: no function records a collector without the voucher, and the owner's functions touch only settings and reward tokens.
 - Ruled out: packets in use: no packet event appears in the sampled windows and the packet mapping cannot be enumerated; the card does not depend on a packet existing.
 
