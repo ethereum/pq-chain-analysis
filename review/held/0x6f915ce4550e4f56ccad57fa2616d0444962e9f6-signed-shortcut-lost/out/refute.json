@@ -1,0 +1,291 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Every read behind the disproof re-ran at block 26,438,999 and says what the author says. This address is a 14,523-byte contract, not a delegation. Its EIP-1967 implementation and beacon slots are empty and an unknown selector reverts, so it is not itself a proxy; the UUPS upgradeTo and upgradeToAndCall functions revert 'Function must be called through delegatecall' when called directly on it. The ERC-1967 proxy 0xb532959edb7f83666e999485b7ffc905e9feb5b7 has this address in its EIP-1967 implementation slot, its runtime code carries the slot constant, and through it name(), symbol(), decimals() and totalSupply() answer kekeDAO, kk, 18 and 10,000 tokens. At this address itself, totalSupply() is 0, name() is empty, it holds 0 ETH, storage slot 0 holds 0xff and initialize() reverts with 'Initializable: contract is already initialized'. The runtime code carries the permit and delegateBySig selectors the row names. An implementation not used on its own is not affected at its address; the proxy is the copy in use and already has its own row (review/added/reader-153.jsonl; state.db state todo).",
+   "checks": [
+    "impl-code",
+    "impl-not-proxy",
+    "impl-beacon-empty",
+    "impl-init-locked",
+    "impl-initialize-reverts",
+    "impl-totalSupply-zero",
+    "impl-name-empty",
+    "impl-eth-zero",
+    "proxy-slot",
+    "proxy-code",
+    "proxy-name",
+    "proxy-symbol",
+    "proxy-decimals",
+    "proxy-supply",
+    "permit-sel",
+    "bysig-sel",
+    "ecdsa-const",
+    "upgradeTo-reverts",
+    "upgradeToAndCall-reverts",
+    "fallback-reverts",
+    "no-transfer-logs"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier holds no scan or use block (both are empty objects) and no replays: this row was added in review with no study leads, so there are no trace or replay records of a recovery by this address. The row's 90-day transaction count is 0, and at the block this address has totalSupply() 0, an empty name() and holds 0 ETH, so no token state exists at this address for a recovery to act on; a 2,000-block log read to the pinned block returns no Transfer event from it.",
+   "checks": [
+    "impl-totalSupply-zero",
+    "impl-name-empty",
+    "impl-eth-zero",
+    "no-transfer-logs"
+   ]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The disproof does not rest on the absence of a recovery call: the code carries permit and delegateBySig (selectors 0xd505accf and 0xc3cda520 present), and its ECDSA recovery code is in the runtime code (the secp256k1 half-order constant of ECDSA.tryRecover). The recovery is a direct staticcall to precompile 0x01, not an unnamed target. The one DELEGATECALL in the code is the UUPS upgrade path: upgradeTo and upgradeToAndCall called directly on this address revert 'Function must be called through delegatecall', and an unknown selector reverts (no fallback delegatecall). Neither makes this address used on its own.",
+   "checks": [
+    "permit-sel",
+    "bysig-sel",
+    "ecdsa-const",
+    "upgradeTo-reverts",
+    "upgradeToAndCall-reverts",
+    "fallback-reverts"
+   ]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "No other contract checks a signature on this address's behalf: permit and delegateBySig run in this runtime code and call the ecrecover precompile directly. The proxy delegate-calls into this code with its own storage, which is this code checking signatures for the proxy, not another contract checking them for this address. The dossier lists no dependents.",
+   "checks": [
+    "permit-sel",
+    "bysig-sel",
+    "ecdsa-const"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The ERC-1967 proxy 0xb532959edb7f83666e999485b7ffc905e9feb5b7 does run this code with its own state: its implementation slot names this address, its code carries the EIP-1967 implementation slot constant, and through it name(), symbol(), decimals() and totalSupply() answer kekeDAO, kk, 18 and 10,000 tokens. That is the author's own premise and does not refute the removal: the rule gives each address in use its own finding, the reader has already added the proxy's row (signed-shortcut-lost|0xb532959edb7f83666e999485b7ffc905e9feb5b7 in review/added/reader-153.jsonl and state.db as todo), and this address itself is not a proxy, holds 0 ETH, and has its own totalSupply() of 0 and its own name() empty. The study's runs table has proxies_here=1, run_by_proxy=1 and copies_direct=0 for this address.",
+   "checks": [
+    "proxy-slot",
+    "proxy-code",
+    "proxy-name",
+    "proxy-symbol",
+    "proxy-decimals",
+    "proxy-supply",
+    "impl-code",
+    "impl-not-proxy",
+    "impl-beacon-empty",
+    "impl-totalSupply-zero",
+    "impl-name-empty",
+    "impl-eth-zero",
+    "fallback-reverts"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every read that decides the disproof re-ran at block 26,438,999 and says what the author says: this address is a 14,523-byte contract (not a delegation); the proxy's implementation slot names this address; the proxy answers kekeDAO, kk, 18 decimals and total supply 10,000e18; this address's own EIP-1967 implementation and beacon slots are empty and an unknown selector reverts; its own totalSupply() is 0 and its name() is empty; it holds 0 ETH; storage slot 0 holds 0xff and initialize() reverts 'Initializable: contract is already initialized'; the permit and delegateBySig selectors are present; a 2,000-block log read to the pinned block returns no Transfer event from it.",
+   "checks": [
+    "impl-code",
+    "impl-not-proxy",
+    "impl-beacon-empty",
+    "impl-init-locked",
+    "impl-initialize-reverts",
+    "impl-totalSupply-zero",
+    "impl-name-empty",
+    "impl-eth-zero",
+    "proxy-slot",
+    "proxy-code",
+    "proxy-name",
+    "proxy-symbol",
+    "proxy-decimals",
+    "proxy-supply",
+    "permit-sel",
+    "bysig-sel",
+    "ecdsa-const",
+    "fallback-reverts",
+    "no-transfer-logs"
+   ]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "I tried to make this address usable on its own. Storage slot 0 holds 0xff: the Initializable version is at its maximum (255), so initialize() reverts 'Initializable: contract is already initialized' and no initializer or reinitializer version can run here; the runtime code carries the Initializable revert text once, beside only the single initialize() selector. Its UUPS upgradeTo and upgradeToAndCall revert 'Function must be called through delegatecall' when called directly on this address, its EIP-1967 implementation slot is empty, and unknown calldata reverts, so no one can turn it into a live proxy or token instance at this address. Its own totalSupply() stays 0, its name() is empty, and it holds 0 ETH.",
+   "checks": [
+    "impl-init-locked",
+    "impl-initialize-reverts",
+    "init-revert-text",
+    "upgradeTo-reverts",
+    "upgradeToAndCall-reverts",
+    "impl-not-proxy",
+    "impl-beacon-empty",
+    "fallback-reverts",
+    "impl-totalSupply-zero",
+    "impl-name-empty",
+    "impl-eth-zero"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "impl-code",
+   "code": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "is": "contract",
+   "bytes": 14523,
+   "says": "this address holds a 14,523-byte contract, not a delegation"
+  },
+  {
+   "id": "impl-not-proxy",
+   "storage": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the EIP-1967 implementation slot at this address is empty, so it is not a proxy"
+  },
+  {
+   "id": "impl-beacon-empty",
+   "storage": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "slot": "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the EIP-1967 beacon slot at this address is empty"
+  },
+  {
+   "id": "impl-init-locked",
+   "storage": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "slot": "0x0",
+   "is": "0xff",
+   "says": "storage slot 0 holds 0xff: the Initializable version is at its maximum, 255"
+  },
+  {
+   "id": "impl-initialize-reverts",
+   "call": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "fn": "initialize()",
+   "reverts_with": "Initializable: contract is already initialized",
+   "says": "calling the setup entry point on this address reverts: it cannot be set up here"
+  },
+  {
+   "id": "init-revert-text",
+   "bytecode": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "has": "496e697469616c697a61626c653a20636f6e747261637420697320616c726561",
+   "says": "the runtime code carries the Initializable revert text"
+  },
+  {
+   "id": "impl-totalSupply-zero",
+   "call": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "fn": "totalSupply()(uint256)",
+   "is": "0",
+   "says": "this address's own token supply is zero"
+  },
+  {
+   "id": "impl-name-empty",
+   "call": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "fn": "name()(string)",
+   "is": "",
+   "says": "this address's own name storage is empty: the token's name lives in the proxy"
+  },
+  {
+   "id": "impl-eth-zero",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6"
+   ],
+   "is": "0",
+   "says": "this address holds 0 ETH"
+  },
+  {
+   "id": "proxy-slot",
+   "storage": "0xb532959edb7f83666e999485b7ffc905e9feb5b7",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000006f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "says": "the proxy's EIP-1967 implementation slot names this address"
+  },
+  {
+   "id": "proxy-code",
+   "bytecode": "0xb532959edb7f83666e999485b7ffc905e9feb5b7",
+   "has": "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "says": "the proxy's runtime code carries the EIP-1967 implementation slot constant"
+  },
+  {
+   "id": "proxy-name",
+   "call": "0xb532959edb7f83666e999485b7ffc905e9feb5b7",
+   "fn": "name()(string)",
+   "is": "kekeDAO",
+   "says": "through this implementation the proxy answers the token name kekeDAO"
+  },
+  {
+   "id": "proxy-symbol",
+   "call": "0xb532959edb7f83666e999485b7ffc905e9feb5b7",
+   "fn": "symbol()(string)",
+   "is": "kk",
+   "says": "through this implementation the proxy answers the token symbol kk"
+  },
+  {
+   "id": "proxy-decimals",
+   "call": "0xb532959edb7f83666e999485b7ffc905e9feb5b7",
+   "fn": "decimals()(uint8)",
+   "is": 18,
+   "says": "through this implementation the proxy answers 18 decimals"
+  },
+  {
+   "id": "proxy-supply",
+   "call": "0xb532959edb7f83666e999485b7ffc905e9feb5b7",
+   "fn": "totalSupply()(uint256)",
+   "is": "10000000000000000000000",
+   "says": "the proxy's total supply is 10,000 tokens at 18 decimals"
+  },
+  {
+   "id": "permit-sel",
+   "selector": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the code carries the permit function the row names"
+  },
+  {
+   "id": "bysig-sel",
+   "selector": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "fn": "delegateBySig(address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the code carries the delegateBySig function the row names"
+  },
+  {
+   "id": "ecdsa-const",
+   "bytecode": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "has": "7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0",
+   "says": "the runtime code carries the secp256k1 half-order bound of ECDSA.tryRecover"
+  },
+  {
+   "id": "upgradeTo-reverts",
+   "call": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "fn": "upgradeTo(address)",
+   "args": [
+    "0x000000000000000000000000000000000000dead"
+   ],
+   "reverts_with": "Function must be called through delegatecall",
+   "says": "upgradeTo called directly on this address reverts: the UUPS path cannot run here"
+  },
+  {
+   "id": "upgradeToAndCall-reverts",
+   "call": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "args": [
+    "0x000000000000000000000000000000000000dead",
+    "0x"
+   ],
+   "reverts_with": "Function must be called through delegatecall",
+   "says": "upgradeToAndCall called directly on this address reverts: the delegatecall path cannot run here"
+  },
+  {
+   "id": "fallback-reverts",
+   "call": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "data": "0xdeadbeef",
+   "reverts": true,
+   "says": "an unknown selector reverts: this address has no fallback delegatecall"
+  },
+  {
+   "id": "no-transfer-logs",
+   "logs": "0x6f915ce4550e4f56ccad57fa2616d0444962e9f6",
+   "topic": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+   "from": 26437000,
+   "to": 26438999,
+   "count": 0,
+   "says": "no Transfer event from this address in the 2,000 blocks to the pinned block"
+  }
+ ]
+}

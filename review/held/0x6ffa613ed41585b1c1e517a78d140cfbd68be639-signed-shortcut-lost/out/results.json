@@ -1,0 +1,80 @@
+[
+ {
+  "id": "code-here",
+  "says": "this address holds the 16,166-byte RewardEthToken implementation code",
+  "status": "ok",
+  "found": "contract, 16,166 bytes"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's implementation slot reads this address: the proxy runs this code",
+  "status": "ok",
+  "found": "0x0000000000000000000000006ffa613ed41585b1c1e517a78d140cfbd68be639"
+ },
+ {
+  "id": "proxy-erc1967",
+  "says": "the proxy's code holds the EIP-1967 implementation slot constant: it is an ERC-1967 proxy",
+  "status": "ok",
+  "found": "present in 2,141 bytes"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy answers the token name Reward ETH Harbour through this code",
+  "status": "ok",
+  "found": "Reward ETH Harbour"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "the proxy answers the token symbol rETH-h through this code",
+  "status": "ok",
+  "found": "rETH-h"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy holds the token supply: 923.756070105114596218 rETH-h at 18 decimals",
+  "status": "ok",
+  "found": "923756070105114596218"
+ },
+ {
+  "id": "not-a-proxy",
+  "says": "this address is not itself a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-supply",
+  "says": "no token supply exists at this address itself",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-eth",
+  "says": "this address holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-nonce",
+  "says": "its transaction count is 1, its deployment: it never created a contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "permit-recover",
+  "says": "permit checks the holder's ECDSA signature in this code",
+  "status": "ok",
+  "found": "contracts/tokens/ERC20PermitUpgradeable.sol lines 67-67: address signer = ECDSAUpgradeable.recover(hash, v, r, s);"
+ },
+ {
+  "id": "permit-match",
+  "says": "permit reverts unless the recovered address equals the owner named in the call",
+  "status": "ok",
+  "found": "contracts/tokens/ERC20PermitUpgradeable.sol lines 68-68: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "approve",
+  "says": "approve sets the caller's allowance by a direct call, beside permit",
+  "status": "ok",
+  "found": "contracts/tokens/ERC20Upgradeable.sol lines 124-127: function approve(address spender, uint256 amount) public virtual override returns (bool) { _approve(msg.sender, spender,"
+ }
+]

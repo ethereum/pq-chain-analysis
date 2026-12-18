@@ -1,0 +1,150 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Re-read at block 26,438,999: 0x6ffa613ed41585b1c1e517a78d140cfbd68be639 is a 16,166-byte contract whose verified source is RewardEthToken; the EIP-1967 implementation slot of 0xcbe26dbc91b05c160050167107154780f36ceaab reads this address and the proxy bytecode contains the EIP-1967 implementation slot constant. Calls to the proxy return name 'Reward ETH Harbour', symbol 'rETH-h', decimals 18 and totalSupply 923756070105114596218, while this address returns totalSupply 0, holds 0 ETH and has nonce 1; this address is not itself a proxy and its runtime code has no DELEGATECALL opcode. The verified source contains permit (ECDSAUpgradeable.recover at line 67, signer == owner at line 68) and approve (ERC20Upgradeable.sol lines 124-127), and the token supply is in the proxy's storage. The proxy has its own added row signed-shortcut-lost|0xcbe26dbc91b05c160050167107154780f36ceaab in review/added/reader-153.jsonl. So the implementation address is not used on its own and the row is correctly removed.",
+   "checks": ["code-here", "proxy-slot", "proxy-erc1967", "proxy-name", "proxy-symbol", "proxy-decimals", "proxy-supply", "not-a-proxy", "impl-supply", "impl-eth", "impl-nonce", "permit-recover", "permit-match", "approve"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier has no scan or use block and no replays (the row was added in review), the study's results/replays.tsv has no line for this address or its family, and review/data/dossiers.jsonl.gz has no entry for it. Nothing on record shows a recovery at this address; the permit path runs only in the proxy's context through delegatecall, and this address's own totalSupply is 0."
+  },
+  "unnamed-call": {
+   "result": "does-not-apply",
+   "note": "The dossier has no scan.codes. The verified source's only signature recovery is ECDSAUpgradeable.recover, which calls the ecrecover precompile directly (ECDSAUpgradeable.sol line 67); a linear disassembly of the 16,166-byte runtime code has no DELEGATECALL opcode and no unnamed call of the recovery shape."
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "ECDSAUpgradeable is an internal library compiled into this contract; permit calls the ecrecover precompile directly and the verified source has no call to another contract that checks signatures. The proxy 0xcbe26dbc91b05c160050167107154780f36ceaab delegatecalls this code and does not check signatures on its behalf."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The single proxy 0xcbe26dbc91b05c160050167107154780f36ceaab runs this code: its EIP-1967 implementation slot reads this address and its calls answer the token name, symbol, decimals and total supply. That matches the disproof: the token supply is in the proxy's storage, so the address in use is the proxy, which has its own added row signed-shortcut-lost|0xcbe26dbc91b05c160050167107154780f36ceaab (review/added/reader-153.jsonl). This address is not itself a proxy and holds no supply or ETH, so the removal stands.",
+   "checks": ["proxy-slot", "proxy-erc1967", "not-a-proxy", "impl-supply", "impl-eth", "proxy-supply", "proxy-name", "proxy-symbol", "proxy-decimals"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Every read in the disproof was re-run at block 26,438,999: code here is 16,166 bytes; the proxy's implementation slot reads this address and the proxy bytecode holds the EIP-1967 slot constant; the proxy returns name Reward ETH Harbour, symbol rETH-h, 18 decimals and supply 923756070105114596218; this address returns totalSupply 0, holds 0 ETH and has nonce 1; permit line 67 recovers with ECDSAUpgradeable.recover and line 68 requires signer == owner; approve is at ERC20Upgradeable.sol lines 124-127. The decimals figure is 18 as stated.",
+   "checks": ["code-here", "proxy-slot", "proxy-erc1967", "proxy-name", "proxy-symbol", "proxy-decimals", "proxy-supply", "not-a-proxy", "impl-supply", "impl-eth", "impl-nonce", "permit-recover", "permit-match", "approve"]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "The disproof names no state that is closed or unset and that someone could reopen; it rests on which address runs the code and where the token supply sits. Nothing in the verified source makes this address the token users call, and the proxy's state and its own row are separate."
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "code-here",
+   "code": "0x6ffa613ed41585b1c1e517a78d140cfbd68be639",
+   "is": "contract",
+   "bytes": 16166,
+   "says": "this address holds the 16,166-byte RewardEthToken implementation code"
+  },
+  {
+   "id": "proxy-slot",
+   "storage": "0xcbe26dbc91b05c160050167107154780f36ceaab",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000006ffa613ed41585b1c1e517a78d140cfbd68be639",
+   "says": "the proxy's EIP-1967 implementation slot reads this address: the proxy runs this code"
+  },
+  {
+   "id": "proxy-erc1967",
+   "bytecode": "0xcbe26dbc91b05c160050167107154780f36ceaab",
+   "has": "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "says": "the proxy's code holds the EIP-1967 implementation slot constant"
+  },
+  {
+   "id": "proxy-name",
+   "call": "0xcbe26dbc91b05c160050167107154780f36ceaab",
+   "fn": "name()(string)",
+   "is": "Reward ETH Harbour",
+   "says": "the proxy answers the token name Reward ETH Harbour"
+  },
+  {
+   "id": "proxy-symbol",
+   "call": "0xcbe26dbc91b05c160050167107154780f36ceaab",
+   "fn": "symbol()(string)",
+   "is": "rETH-h",
+   "says": "the proxy answers the token symbol rETH-h"
+  },
+  {
+   "id": "proxy-decimals",
+   "call": "0xcbe26dbc91b05c160050167107154780f36ceaab",
+   "fn": "decimals()(uint8)",
+   "is": 18,
+   "says": "the proxy answers 18 decimals"
+  },
+  {
+   "id": "proxy-supply",
+   "call": "0xcbe26dbc91b05c160050167107154780f36ceaab",
+   "fn": "totalSupply()(uint256)",
+   "is": "923756070105114596218",
+   "says": "the proxy holds the token supply: 923.756070105114596218 rETH-h at 18 decimals"
+  },
+  {
+   "id": "not-a-proxy",
+   "storage": "0x6ffa613ed41585b1c1e517a78d140cfbd68be639",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": 0,
+   "says": "this address is not itself a proxy"
+  },
+  {
+   "id": "impl-supply",
+   "call": "0x6ffa613ed41585b1c1e517a78d140cfbd68be639",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "no token supply exists at this address itself"
+  },
+  {
+   "id": "impl-eth",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x6ffa613ed41585b1c1e517a78d140cfbd68be639"],
+   "is": 0,
+   "says": "this address holds no ETH"
+  },
+  {
+   "id": "impl-nonce",
+   "nonce": "0x6ffa613ed41585b1c1e517a78d140cfbd68be639",
+   "is": 1,
+   "says": "this address's transaction count is 1, its deployment"
+  },
+  {
+   "id": "permit-recover",
+   "source": "0x6ffa613ed41585b1c1e517a78d140cfbd68be639",
+   "file": "contracts/tokens/ERC20PermitUpgradeable.sol",
+   "line": 67,
+   "has": "address signer = ECDSAUpgradeable.recover(hash, v, r, s);",
+   "says": "permit checks the holder's ECDSA signature in this code"
+  },
+  {
+   "id": "permit-match",
+   "source": "0x6ffa613ed41585b1c1e517a78d140cfbd68be639",
+   "file": "contracts/tokens/ERC20PermitUpgradeable.sol",
+   "line": 68,
+   "has": "require(signer == owner, \"ERC20Permit: invalid signature\");",
+   "says": "permit reverts unless the recovered address equals the owner named in the call"
+  },
+  {
+   "id": "approve",
+   "source": "0x6ffa613ed41585b1c1e517a78d140cfbd68be639",
+   "file": "contracts/tokens/ERC20Upgradeable.sol",
+   "lines": [124, 127],
+   "has": "function approve(address spender, uint256 amount) public virtual override returns (bool) { _approve(msg.sender, spender, amount); return true; }",
+   "says": "approve sets the caller's allowance by a direct call, beside permit"
+  },
+  {
+   "id": "permit-ecrecover",
+   "source": "0x6ffa613ed41585b1c1e517a78d140cfbd68be639",
+   "file": "@openzeppelin/contracts-upgradeable/cryptography/ECDSAUpgradeable.sol",
+   "line": 67,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the recovery is the standard ecrecover precompile call, not another contract"
+  }
+ ]
+}

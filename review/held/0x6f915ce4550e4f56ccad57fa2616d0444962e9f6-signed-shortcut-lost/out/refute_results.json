@@ -1,0 +1,134 @@
+[
+ {
+  "id": "impl-code",
+  "says": "this address holds a 14,523-byte contract, not a delegation",
+  "status": "ok",
+  "found": "contract, 14,523 bytes"
+ },
+ {
+  "id": "impl-not-proxy",
+  "says": "the EIP-1967 implementation slot at this address is empty, so it is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-beacon-empty",
+  "says": "the EIP-1967 beacon slot at this address is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "impl-init-locked",
+  "says": "storage slot 0 holds 0xff: the Initializable version is at its maximum, 255",
+  "status": "ok",
+  "found": "0x00000000000000000000000000000000000000000000000000000000000000ff"
+ },
+ {
+  "id": "impl-initialize-reverts",
+  "says": "calling the setup entry point on this address reverts: it cannot be set up here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "init-revert-text",
+  "says": "the runtime code carries the Initializable revert text",
+  "status": "ok",
+  "found": "present in 14,523 bytes"
+ },
+ {
+  "id": "impl-totalSupply-zero",
+  "says": "this address's own token supply is zero",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-name-empty",
+  "says": "this address's own name storage is empty: the token's name lives in the proxy",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-eth-zero",
+  "says": "this address holds 0 ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's EIP-1967 implementation slot names this address",
+  "status": "ok",
+  "found": "0x0000000000000000000000006f915ce4550e4f56ccad57fa2616d0444962e9f6"
+ },
+ {
+  "id": "proxy-code",
+  "says": "the proxy's runtime code carries the EIP-1967 implementation slot constant",
+  "status": "ok",
+  "found": "present in 1,115 bytes"
+ },
+ {
+  "id": "proxy-name",
+  "says": "through this implementation the proxy answers the token name kekeDAO",
+  "status": "ok",
+  "found": "kekeDAO"
+ },
+ {
+  "id": "proxy-symbol",
+  "says": "through this implementation the proxy answers the token symbol kk",
+  "status": "ok",
+  "found": "kk"
+ },
+ {
+  "id": "proxy-decimals",
+  "says": "through this implementation the proxy answers 18 decimals",
+  "status": "ok",
+  "found": "18"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy's total supply is 10,000 tokens at 18 decimals",
+  "status": "ok",
+  "found": "10000000000000000000000"
+ },
+ {
+  "id": "permit-sel",
+  "says": "the code carries the permit function the row names",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "bysig-sel",
+  "says": "the code carries the delegateBySig function the row names",
+  "status": "ok",
+  "found": "0xc3cda520 present"
+ },
+ {
+  "id": "ecdsa-const",
+  "says": "the runtime code carries the secp256k1 half-order bound of ECDSA.tryRecover",
+  "status": "ok",
+  "found": "present in 14,523 bytes"
+ },
+ {
+  "id": "upgradeTo-reverts",
+  "says": "upgradeTo called directly on this address reverts: the UUPS path cannot run here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Function must be called through delegatecall', 'data': '0x08c379a00000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "upgradeToAndCall-reverts",
+  "says": "upgradeToAndCall called directly on this address reverts: the delegatecall path cannot run here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Function must be called through delegatecall', 'data': '0x08c379a00000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "fallback-reverts",
+  "says": "an unknown selector reverts: this address has no fallback delegatecall",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "no-transfer-logs",
+  "says": "no Transfer event from this address in the 2,000 blocks to the pinned block",
+  "status": "ok",
+  "found": "0 logs in blocks 26,437,000 to 26,438,999"
+ }
+]

@@ -479,3 +479,9 @@ at	key	who	step	outcome	detail
 2026-12-18T00:33:10Z	signed-shortcut-lost|0x6ffa613ed41585b1c1e517a78d140cfbd68be639	a-6ffa613e	author	not-affected	not-affected
 2026-12-18T00:34:12Z	signed-shortcut-lost|0xb532959edb7f83666e999485b7ffc905e9feb5b7	reader-153	add		proxy running 0x6f915ce4: kekeDAO (kk) token; the implementation row 0x6f915ce4 is not used on its own.
 2026-12-18T00:34:13Z	signed-shortcut-lost|0xcbe26dbc91b05c160050167107154780f36ceaab	reader-153	add		proxy running 0x6ffa613e: Reward ETH Harbour (rETH-h), 923.75 supply; the implementation row 0x6ffa613e is not used on its own.
+2026-12-18T00:41:19Z	signed-shortcut-lost|0x6f915ce4550e4f56ccad57fa2616d0444962e9f6	r-6f915ce4	refuter	agree	
+2026-12-18T00:41:58Z	signed-shortcut-lost|0x6ffa613ed41585b1c1e517a78d140cfbd68be639	r-6ffa613e	refuter	agree	
+2026-12-18T00:50:09Z	signed-shortcut-lost|0x6f915ce4550e4f56ccad57fa2616d0444962e9f6	r-6f915ce4-2	refuter	agree	
+2026-12-18T00:50:55Z	signed-shortcut-lost|0x6ffa613ed41585b1c1e517a78d140cfbd68be639	r-6ffa613e-2	refuter	agree	
+2026-12-18T00:51:31Z	signed-shortcut-lost|0x6f915ce4550e4f56ccad57fa2616d0444962e9f6	reader-153	reader	removed	0x6f915ce4 is the implementation behind the ERC-1967 proxy 0xb532959edb7f83666e999485b7ffc905e9feb5b7 (kekeDAO, kk, 10,000 supply): it is not used on its own (own name and supply empty, ETH 0, not a proxy); the proxy is added as its own row. Two refuters agree.
+2026-12-18T00:51:32Z	signed-shortcut-lost|0x6ffa613ed41585b1c1e517a78d140cfbd68be639	reader-153	reader	removed	0x6ffa613e is the implementation behind the ERC-1967 proxy 0xcbe26dbc91b05c160050167107154780f36ceaab (Reward ETH Harbour, rETH-h, 923.756 supply): it is not used on its own (own supply 0, ETH 0, not a proxy); the proxy is added as its own row. Two refuters agree.
