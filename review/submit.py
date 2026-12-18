@@ -263,7 +263,8 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
         "activity": drop({"txs_90d": ((d.get("use") or {}).get("calls_in_90_days") or {}).get("transactions")
                           if (d.get("use") or {}).get("calls_in_90_days") else
                           int(float(r["txs"])) if solo and r.get("txs") not in (None, "") and r.get("txs_window") == "90d" else None}),
-        "impact": draft.get("impact"), "action": (draft.get("action") or {}).get("text"), "evidence_level": draft.get("evidence_level"),
+        "impact": draft.get("impact"), "unfixed": draft.get("unfixed"),  # why the amended EIP-8151 does not cover it (AUTHOR.md)
+        "action": (draft.get("action") or {}).get("text"), "evidence_level": draft.get("evidence_level"),
     })
     head.update({"checks": checks, "sources": sources, "reviews": reviews(R.db(), d["key"], draft.get("severity")), "related": []})
     first = (sources[0].get("date"), sources[0].get("study"))
@@ -282,7 +283,8 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
 
 
 def card(head: dict, text: str) -> str:
-    """What a reader of the site sees: nothing of the reviewer notes, the checks or the working fields."""
+    """What a reader of the site sees: nothing of the reviewer notes, the checks or the working fields. A card that
+    says `unfixed` shows it too: the refuter judges it (REFUTER.md)."""
     patterns, studies, cats = registry()
     c, v, a = head.get("contract") or {}, head.get("value") or {}, head.get("activity") or {}
     body = text.split("\n---\n", 1)[1]
@@ -306,6 +308,7 @@ def card(head: dict, text: str) -> str:
              f"Upgradeable: {c.get('upgradeable') or 'not established'}",
              f"Code: {c.get('code')} ({c.get('code_url')})", "",
              f"Why this severity: {head.get('justification')}", "",
+             *([f"Not fixed by the amended EIP-8151: {head['unfixed']}", ""] if head.get("unfixed") else []),
              f"What happens: {what}", "",
              f"What the team can do: {head.get('action') or '(left empty)'}", "", "Evidence:", ev]
     return "\n".join(lines) + "\n"
