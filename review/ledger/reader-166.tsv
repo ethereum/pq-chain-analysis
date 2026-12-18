@@ -142,3 +142,67 @@ at	key	who	step	outcome	detail
 2026-12-18T14:52:16Z	7702-own-key-only|0x71c84e81a777fd6b45d090a1054015677f6b3d95	reader-166	file	re-rated	findings/contract-71c84e81-7702-own-key-only.md
 2026-12-18T14:52:16Z	7702-own-key-only|0x78f806eadc6c72f64002c55b440ebae4ecfdfdbb	reader-166	file	removed	findings/78f806ea-7702-own-key-only.md
 2026-12-18T14:52:16Z	7702-own-key-only|0xbce6ebd4f1ebab01ca7636f70206ecd64f0a6d4a	reader-166	file	removed	
+2026-12-18T14:53:25Z	7702-own-key-only|0x7ff3c31e1155aca9e73691021be67af3dad48b3c	reader-166	take		
+2026-12-18T14:53:25Z	7702-own-key-only|0x85bb292af8ab89645aaf552869c15c768a5f99e2	reader-166	take		
+2026-12-18T15:14:24Z	7702-own-key-only|0x7ff3c31e1155aca9e73691021be67af3dad48b3c	a-7ff3c31e	author	finding	candidate INFORMATIONAL PQ-20 as contract-7ff3c31e-7702-own-key-only
+2026-12-18T15:33:50Z	7702-own-key-only|0x7ff3c31e1155aca9e73691021be67af3dad48b3c	r-7ff3c31e	refuter	agree	
+2026-12-18T15:34:14Z	7702-own-key-only|0x7ff3c31e1155aca9e73691021be67af3dad48b3c	reader-166	reader	re-rated	LOW->INFORMATIONAL: EIP-7702 account in use delegating to unverified own-key-only logic; breaks only if it takes the logic as real code (PQ-20 migration notice). Refuter agrees; card contract-7ff3c31e-7702-own-key-only.
+2026-12-18T15:43:53Z	7702-own-key-only|0x85bb292af8ab89645aaf552869c15c768a5f99e2	a-85bb292a	author	not-affected	not-affected
+2026-12-18T15:53:13Z	7702-own-key-only|0x85bb292af8ab89645aaf552869c15c768a5f99e2	r-85bb292a	refuter	agree	
+2026-12-18T16:05:35Z	7702-own-key-only|0x85bb292af8ab89645aaf552869c15c768a5f99e2	r-85bb292a-2	refuter	agree	
+2026-12-18T16:05:51Z	7702-own-key-only|0x85bb292af8ab89645aaf552869c15c768a5f99e2	reader-166	reader	removed	Not affected: 0x85bb292a is the unverified 1,467-byte EIP-7702 delegate logic contract itself (not a delegation, not a proxy, nonce 0, 0 ETH). Its only ecrecover path, isValidSignature, returns the magic value only when the recovered address equals ADDRESS, a keyless contract here; execute reverts 0x82b42900 unless called by the fixed BUNDLER 0x59b4...e544; no owner, upgrade selector, DELEGATECALL or initializer exists. The study's runs table records proxies_here, run_by_proxy, run_by_delegate and run_by_7702 all 0 (copies_direct 1, copies_same_deployer 1); any delegating account is its own row. Two refuters agreed with no objections.
+2026-12-18T16:05:56Z	7702-own-key-only|0x8bf13c5d612eda66d3aea954c95cb77362b4a868	reader-166	take		
+2026-12-18T16:05:56Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	take		
+2026-12-18T16:06:26Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	release		
+2026-12-18T16:14:49Z	7702-own-key-only|0x8bf13c5d612eda66d3aea954c95cb77362b4a868	a-8bf13c5d	author	not-affected	not-affected
+2026-12-18T16:24:28Z	7702-own-key-only|0x8bf13c5d612eda66d3aea954c95cb77362b4a868	r-8bf13c5d	refuter	agree	
+2026-12-18T16:35:26Z	7702-own-key-only|0x8bf13c5d612eda66d3aea954c95cb77362b4a868	r-8bf13c5d-2	refuter	agree	
+2026-12-18T16:35:38Z	7702-own-key-only|0x8bf13c5d612eda66d3aea954c95cb77362b4a868	reader-166	reader	removed	Not affected: 0x8bf13c5d is the unverified 3,216-byte EIP-7702 delegate logic contract itself (not a delegation, not a proxy, nonce 1, 0 ETH). Its signed paths and ERC-1271 check compare the recovered signer with ADDRESS, a keyless contract here; a foreign-key signature reverts NotAccountOwner 0xfcfdb9b5 or returns 0xffffffff, and cancelNonce reverts NotSelf. No proxy, delegate caller, copy or EIP-7702 account runs this code: the study's runs table records proxies_here, copies_direct, copies_same_deployer, run_by_proxy, run_by_delegate and run_by_7702 all 0. Two refuters agreed with no objections.
+2026-12-18T16:35:39Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	take		
+2026-12-18T16:35:39Z	7702-own-key-only|0x91ea8547b73dcaa02fa5088179b59211a998bfe0	reader-166	take		
+2026-12-18T16:35:45Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	release		
+2026-12-18T16:46:32Z	7702-own-key-only|0x91ea8547b73dcaa02fa5088179b59211a998bfe0	a-91ea8547	author	not-affected	not-affected
+2026-12-18T16:54:39Z	7702-own-key-only|0x91ea8547b73dcaa02fa5088179b59211a998bfe0	r-91ea8547	refuter	agree	
+2026-12-18T17:00:11Z	7702-own-key-only|0x91ea8547b73dcaa02fa5088179b59211a998bfe0	r-91ea8547-2	refuter	agree	
+2026-12-18T17:00:31Z	7702-own-key-only|0x91ea8547b73dcaa02fa5088179b59211a998bfe0	reader-166	reader	removed	Not affected: 0x91ea8547 is the unverified 4,444-byte implementation contract itself (not an EIP-7702 delegation), its Initializable slot is at its maximum version (initialize reverts InvalidInitialization), entryPoint is zero and it holds 0 ETH. It has no DELEGATECALL and its only SSTOREs are in initialize, so it is not an account in use on its own. The initialized EIP-1967 proxy 0xdad18b5b2417a938c04d4e34742e18726fe41b0b runs its code and gets its own row. Two refuters agreed with no objections.
+2026-12-18T17:00:32Z	7702-own-key-only|0xdad18b5b2417a938c04d4e34742e18726fe41b0b	reader-166	add		Added in review: Copy in use of 0x91ea8547: EIP-1967 proxy 0xdad18b5b2417a938c04d4e34742e18726fe41b0b whose implementation slot is 0x91ea8547, initialized (Initializable version 1), entryPoint 0x5fc67c5786d92cef6e1d083fa5d048ecfc97615d, 0 ETH at block 26,438,999; found while reviewing the implementation row.
+2026-12-18T17:00:37Z	7702-own-key-only|0x9a8e04215242d3f075c83df1364171c140d9a29b	reader-166	take		
+2026-12-18T17:10:15Z	7702-own-key-only|0x9a8e04215242d3f075c83df1364171c140d9a29b	a-9a8e0421	author	not-affected	not-affected
+2026-12-18T17:20:50Z	7702-own-key-only|0x9a8e04215242d3f075c83df1364171c140d9a29b	r-9a8e0421	refuter	agree	
+2026-12-18T17:28:41Z	7702-own-key-only|0x9a8e04215242d3f075c83df1364171c140d9a29b	r-9a8e0421-2	refuter	agree	
+2026-12-18T17:28:54Z	7702-own-key-only|0x9a8e04215242d3f075c83df1364171c140d9a29b	reader-166	reader	removed	Not affected: 0x9a8e0421 is the unverified 9,030-byte EIP-7702 delegate logic contract itself (not a delegation, not a proxy, 0 ETH). All three ecrecover sites compare the recovered signer with ADDRESS, a keyless contract here; a foreign-key signature reverts 'Only admin'; the code has no SSTORE/SLOAD, CALLER, DELEGATECALL or ERC-1271 selector. No proxy, delegate caller, copy or EIP-7702 account runs this code: the study's runs table records proxies_here, copies_direct, copies_same_deployer, run_by_proxy, run_by_delegate and run_by_7702 all 0. Two refuters agreed with no objections.
+2026-12-18T17:28:54Z	7702-own-key-only|0xa20e19bcc53090a6408ff9b93baa906b8bfc3864	reader-166	take		
+2026-12-18T17:28:54Z	7702-own-key-only|0xa84ab6d750b329883cee330250842e4a659e5976	reader-166	take		
+2026-12-18T17:41:42Z	7702-own-key-only|0xa20e19bcc53090a6408ff9b93baa906b8bfc3864	a-a20e19bc	author	not-affected	not-affected
+2026-12-18T17:55:45Z	7702-own-key-only|0xa20e19bcc53090a6408ff9b93baa906b8bfc3864	r-a20e19bc	refuter	agree	
+2026-12-18T18:11:21Z	7702-own-key-only|0xa20e19bcc53090a6408ff9b93baa906b8bfc3864	r-a20e19bc-2	refuter	agree	
+2026-12-18T18:11:36Z	7702-own-key-only|0xa20e19bcc53090a6408ff9b93baa906b8bfc3864	reader-166	reader	removed	Not affected: 0xa20e19bc is the unverified 9,364-byte EIP-7702 delegate logic contract itself (not a delegation, not a proxy, nonce 1, 0 ETH); its getMainStorage() address 0x5b732cf1e6ab7a6781570fef38ceb8662dfab621 has no code, so it holds no account storage. Its signed paths and isValidSignature compare the recovered signer with ADDRESS, a keyless contract here, and executeFromSelf requires msg.sender == address(this). No proxy, delegate caller, copy or EIP-7702 account runs this code: the study's runs table records proxies_here, copies_direct, copies_same_deployer, run_by_proxy, run_by_delegate and run_by_7702 all 0. Two refuters agreed with no objections.
+2026-12-18T18:23:38Z	7702-own-key-only|0xa84ab6d750b329883cee330250842e4a659e5976	a-a84ab6d7	author	question	question
+2026-12-18T18:37:38Z	7702-own-key-only|0xad3fb5c509a8bc04e6555a39e7817aa73af43401	reader-166	take		
+2026-12-18T18:37:38Z	7702-own-key-only|0xb16c794bb9e7ab4a2f1a4033515d994f6715d7f1	reader-166	take		
+2026-12-18T18:42:27Z	7702-own-key-only|0xa84ab6d750b329883cee330250842e4a659e5976	r-a84ab6d7	refuter	agree	
+2026-12-18T18:42:40Z	7702-own-key-only|0xa84ab6d750b329883cee330250842e4a659e5976	reader-166	reader	question	Not settled here; released unsettled.
+2026-12-18T18:52:21Z	7702-own-key-only|0x85bb292af8ab89645aaf552869c15c768a5f99e2	reader-166	file	removed	findings/85bb292a-7702-own-key-only.md
+2026-12-18T18:52:21Z	7702-own-key-only|0x8bf13c5d612eda66d3aea954c95cb77362b4a868	reader-166	file	removed	findings/8bf13c5d-7702-own-key-only.md
+2026-12-18T18:52:21Z	7702-own-key-only|0x91ea8547b73dcaa02fa5088179b59211a998bfe0	reader-166	file	removed	findings/91ea8547-7702-own-key-only.md
+2026-12-18T18:52:21Z	7702-own-key-only|0x9a8e04215242d3f075c83df1364171c140d9a29b	reader-166	file	removed	findings/9a8e0421-7702-own-key-only.md
+2026-12-18T18:52:21Z	7702-own-key-only|0xa20e19bcc53090a6408ff9b93baa906b8bfc3864	reader-166	file	removed	findings/a20e19bc-7702-own-key-only.md
+2026-12-18T19:03:44Z	7702-own-key-only|0xad3fb5c509a8bc04e6555a39e7817aa73af43401	a-ad3fb5c5	author	not-affected	not-affected
+2026-12-18T19:11:34Z	7702-own-key-only|0xad3fb5c509a8bc04e6555a39e7817aa73af43401	r-ad3fb5c5	refuter	agree	
+2026-12-18T19:24:06Z	7702-own-key-only|0xad3fb5c509a8bc04e6555a39e7817aa73af43401	r-ad3fb5c5-2	refuter	agree	
+2026-12-18T19:24:20Z	7702-own-key-only|0xad3fb5c509a8bc04e6555a39e7817aa73af43401	reader-166	reader	removed	Not affected: 0xad3fb5c5 is the unverified 2,655-byte EIP-7702 delegate logic contract itself (not a delegation, not a proxy, nonce 1, 0 ETH). Its only state-changing selector, 0x5df4c239, recovers the signer with ecrecover and requires it to equal ADDRESS, a keyless contract here; a foreign-key signature reverts 'bad signature'; the other selectors are views and there is no DELEGATECALL. No proxy, copy, delegate caller or EIP-7702 account runs this code: the study's runs table records proxies_here, copies_direct, copies_same_deployer, run_by_proxy, run_by_delegate and run_by_7702 all 0. Two refuters agreed with no objections.
+2026-12-18T19:36:44Z	7702-own-key-only|0xb16c794bb9e7ab4a2f1a4033515d994f6715d7f1	a-b16c794b	author	not-affected	not-affected
+2026-12-18T19:45:37Z	7702-own-key-only|0xb16c794bb9e7ab4a2f1a4033515d994f6715d7f1	r-b16c794b	refuter	agree	
+2026-12-18T19:56:23Z	7702-own-key-only|0xb16c794bb9e7ab4a2f1a4033515d994f6715d7f1	r-b16c794b-2	refuter	agree	
+2026-12-18T19:56:37Z	7702-own-key-only|0xb16c794bb9e7ab4a2f1a4033515d994f6715d7f1	reader-166	reader	removed	Not affected: 0xb16c794b is the unverified 4,511-byte EIP-7702 delegate logic contract itself (not a delegation, not a proxy, 0 ETH and 0 USDT, sweep nonce 0). Its signed sweep recovers the signer and requires it to equal address(this), a keyless contract here (a foreign-key signature reverts 'bad signer'); execute requires msg.sender == address(this) and the code makes no self-call or delegatecall. No proxy, copy, delegate caller or EIP-7702 account runs this code: the study's runs table records proxies_here, copies_direct, copies_same_deployer, run_by_proxy, run_by_delegate and run_by_7702 all 0. Two refuters agreed with no objections.
+2026-12-18T19:56:41Z	7702-own-key-only|0xad3fb5c509a8bc04e6555a39e7817aa73af43401	reader-166	file	removed	findings/ad3fb5c5-7702-own-key-only.md
+2026-12-18T19:56:41Z	7702-own-key-only|0xb16c794bb9e7ab4a2f1a4033515d994f6715d7f1	reader-166	file	removed	findings/b16c794b-7702-own-key-only.md
+2026-12-18T19:57:14Z	7702-own-key-only|0xb7c7b57ef042fe6dc59437915bdf4e8e4e6d0c81	reader-166	take		
+2026-12-18T19:57:14Z	7702-own-key-only|0xbc1304b5193d14a029417d0ddefcbc7014ee1380	reader-166	take		
+2026-12-18T20:05:47Z	7702-own-key-only|0xb7c7b57ef042fe6dc59437915bdf4e8e4e6d0c81	a-b7c7b57e	author	finding	candidate INFORMATIONAL PQ-20 as contract-b7c7b57e-7702-own-key-only
+2026-12-18T20:16:33Z	7702-own-key-only|0xb7c7b57ef042fe6dc59437915bdf4e8e4e6d0c81	r-b7c7b57e	refuter	agree	
+2026-12-18T20:16:46Z	7702-own-key-only|0xb7c7b57ef042fe6dc59437915bdf4e8e4e6d0c81	reader-166	reader	re-rated	LOW->INFORMATIONAL: EIP-7702 account in use delegating to unverified own-key-only logic; breaks only if it takes the logic as real code (PQ-20 migration notice). Refuter agrees; card contract-b7c7b57e-7702-own-key-only.
+2026-12-18T20:19:46Z	7702-own-key-only|0x7ff3c31e1155aca9e73691021be67af3dad48b3c	reader-166	reopen		the same address's card contract-7ff3c31e-7702-own-key-only is already confirmed on main at block 26,590,000; settle covered by it
+2026-12-18T20:19:47Z	7702-own-key-only|0x7ff3c31e1155aca9e73691021be67af3dad48b3c	reader-166	reader	covered	by contract-7ff3c31e-7702-own-key-only. Covered by the card already filed for this address (contract-7ff3c31e-7702-own-key-only, confirmed at block 26,590,000, from the PQ-20 delegate scan): the same PQ-20 reading of the same unverified delegate 0x97b9fde5 behind the account's 23-byte EIP-7702 delegation. This lane's author and refuter read it at block 26,438,999 and agreed; no second issue here.
+2026-12-18T20:20:51Z	7702-own-key-only|0x7ff3c31e1155aca9e73691021be67af3dad48b3c	reader-166	file	covered	findings/7ff3c31e-7702-own-key-only.md
+2026-12-18T20:20:51Z	7702-own-key-only|0xb7c7b57ef042fe6dc59437915bdf4e8e4e6d0c81	reader-166	file	re-rated	findings/contract-b7c7b57e-7702-own-key-only.md
