@@ -166,6 +166,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
   claims: "760bb69274d2ac2353c0c5e724511e08722260cdfd52961dc56dcea82d1bf923"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what and evidence-2 settled: the real claim's secret maps via the router's own scalarToAddress to the commitment in the swap struct, its address holds no code, and no upgrade or owner path exists"
+  claims: "89e14ebaea1246e4bcfb13c89f6ae299730e9d38c78263fc564bfc31f236a5f4"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by re-run checks: scalarToAddress computes a key's address (key 1 verifies), the real claim's secret maps to its commitment, codeless, with only swap, fee and admin selectors in code."
+  claims: "b61f09e10aa987ce1108dd8ce8a548c471a9fce3fa6edc96c160b77223aec294"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run checks settle every claim: scalarToAddress maps the real claim's revealed secret to its codeless commitment (the trace's ecrecover agrees); no owner, upgrade or rescue path exists."
+  claims: "6628001b08ef1867420d9430293b6eb3932caa148944cfc739497986357543fd"
 related: []
 ---
 

@@ -138,6 +138,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
   claims: "7b08614a58f787a7ad846a0a7970cd377a7e4707457a84bd6372f3cd88cf0636"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Kept claims all re-ran ok at the block, and the trace shows the real claim recovering the secret's address by ecrecover and paying the deploying operator; the PQ-19 card is a different issue."
+  claims: "b3e19798fcb60d81fe36e314bb20ac91bf515b54cb500d87ee2b8e5020bd6456"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim settles: the trace and re-run checks show the claim checking its revealed secret with ecrecover and paying the deploying operator; my reads add zero ETH/USDT at the block."
+  claims: "e7b5e8240cb54afc8be250adbbe4e6ca62274b6163105b9d8c394e47de8db7e5"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Kept claims all re-ran ok at the block: the real claim's ecrecover check maps the revealed secret to its commitment address and paid the deploying operator; replay-backed sentences stay Questions."
+  claims: "00f7af938a86a507d2dac5b25c13090c5716cf329822c666c9af583c32a6461c"
 related: []
 ---
 

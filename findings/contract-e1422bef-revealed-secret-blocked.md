@@ -166,6 +166,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
   claims: "dc1ba97593aa1db052970e054793442f2290513375a2277db00817c29eee7f56"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claims hold: the real claim's trace shows ecrecover returning its commitment, the router's scalarToAddress maps the revealed secret to that empty address, and no upgrade or owner path exists"
+  claims: "c5b5078381cf6c8bcbe875806e6ea66b36107fea4898286bc6210c440dfda2eb"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The re-run checks settle every claim: the claim's calldata holds the secret mapping to its empty-code commitment, the trace pays the claimer after an ecrecover check, and the admin reaches no escrow."
+  claims: "bbbd2ea41895bd1ceddccc9b922e844005248df1cbbbe0a820db8cd48b3481b5"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and the trace settle every claim: the claim's calldata secret maps to its empty-code commitment and ecrecover gates the payout; the replay-only reading stays in Questions on a candidate."
+  claims: "896274226af416164691d2c7ece55c977370a8341d577ad52d3a87abe9770791"
 related: []
 ---
 
