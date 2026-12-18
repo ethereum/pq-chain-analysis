@@ -2,7 +2,7 @@
 id: contract-d7647aa9-signature-rechecked
 format: 2
 title: A participant's migration voids the channel state its counterparty holds
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: a counterparty that holds a co-signed state loses its deposit when its peer takes
   real code.'
@@ -245,6 +245,13 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-runs: the 13,536-byte code with seven entries, register accepting one participant's signature and refusing another key's, conclude refusing an unregistered channel, concludeFinal requiring one signature per participant, the real conclusion at block 26,256,663 with the asset holder settled only after it, both ERC-1271 selectors absent, the all-gas ecrecover, zero implementation and admin slots, no owner(), the asset holder naming this adjudicator and refusing setOutcome from others, zero ETH here, and both participants without code. PQ-15 and CRITICAL follow: a counterparty that holds the co-signed state loses its deposit, and there is no update path."
   claims: "a88e3d2864c6ee08ff131fe62a7d6bf8d835baff5f014f6be04c7b42c3079a40"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode re-read at 26,438,999: register/concludeFinal need each participant's ECDSA signature (GAS STATICCALL to 1), no ERC-1271, no CALLER or ORIGIN read, no upgrade path; a counterparty holding a co-signed state relies on it later: PQ-15. Called 55 times in 90 days."
+  claims: "5f7a0790af3f0e4c3adcd02e7ec61eeda487c31395922ba1b5da4cd17f5f40c4"
 related: []
 ---
 
