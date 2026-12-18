@@ -2,7 +2,7 @@
 id: swapcreator-63ec4864-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this copy's claim for good
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: A blocked claim leaves the deposit to its owner; its one swap so far was a test between two linked accounts.
 category: voided-by-migration
@@ -177,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Settled by re-run checks and source: claim and refund verify each revealed secret via ecrecover (Secp256k1.sol:17), the claim's secret is the key of empty 0xa4e305e1, refund still pays the owner."
   claims: "720d370f464760758e69ff61924ef99e032880f24e73f214f250f603f57a9dad"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by source and node: claim and refund check each revealed secret with ecrecover, the only Claimed event through block 26588000 is the recorded one, and its secret's address holds no code."
+  claims: "323de1fa05ca518d0a87e7e42debd9dbe6c9ee6c57a48a1174867653a8af79a3"
 related: []
 ---
 
@@ -213,6 +219,10 @@ a builder) gives the address `0xef0101||delegate`, and the claim reverts from th
 - Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
   (task #282): created after the study's code snapshot.
 
+### Questions
+
+- Rests on replays of tx 0x41b891e5eed47140f0fa6abb0266cff746512cf8b00b84cfb5292198a6234dff, which the published record lacks: that the claim, replayed, succeeds today; under EIP-8151 as sent runs out of gas (its sender's limit); with 300,000 more gas succeeds, reverts with ordinary code or `0xef0101` at the secret's address, and succeeds with `0xef0100` there.
+
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
@@ -221,4 +231,3 @@ a builder) gives the address `0xef0101||delegate`, and the claim reverts from th
   question is answered by the card's own check: its one swap ran between the deployer's linked test accounts, so only
   their own money was at stake at the block, and the rating stands as of the block.
 - 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)
-- 2026-12-18: the tx-0x41b891e5 replay reading stays unestablished (the published record lacks the run); the card's confirmed claims rest on its re-run checks.

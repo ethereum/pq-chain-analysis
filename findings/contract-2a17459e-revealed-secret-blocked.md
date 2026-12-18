@@ -2,7 +2,7 @@
 id: contract-2a17459e-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this router's claim or refund
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: A blocked claim leaves the deposit to the owner, a blocked refund to the claimer later; the admin sets only fees.
 category: voided-by-migration
@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Settled by re-run checks: scalarToAddress computes a key's address (key 1 verifies), the real claim's secret maps to its commitment, codeless, with only swap, fee and admin selectors in code."
   claims: "b61f09e10aa987ce1108dd8ce8a548c471a9fce3fa6edc96c160b77223aec294"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run checks settle every claim: scalarToAddress maps the real claim's revealed secret to its codeless commitment (the trace's ecrecover agrees); no owner, upgrade or rescue path exists."
+  claims: "6628001b08ef1867420d9430293b6eb3932caa148944cfc739497986357543fd"
 related: []
 ---
 
@@ -203,6 +209,10 @@ pays it out); a blocked refund leaves it to the claimer after `timeout2`. Its pr
 - Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
   (task #282): created after the study's code snapshot.
 
+### Questions
+
+- Rests on replays of tx 0x95a09d5af680b450134aad30b18b364f001583db6eec0a282942d2068b1f26b8, which the published record lacks: whoever sees a secret first can give its address code (EIP-8151 with EIP-7851), so that claim or refund fails for good; the real claim, replayed, succeeds today and under EIP-8151, reverts with code or `0xef0101` at the key's address, succeeds with `0xef0100`.
+
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
@@ -213,4 +223,3 @@ pays it out); a blocked refund leaves it to the claimer after `timeout2`. Its pr
   swap surface, the fee and admin set, constants and the ready-signature set; none touches escrowed funds or the
   secret checks.
 - 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)
-- 2026-12-18: the tx-0x95a09d5a replay reading stays unestablished (the published record lacks the run); the card's confirmed claims rest on its re-run checks.

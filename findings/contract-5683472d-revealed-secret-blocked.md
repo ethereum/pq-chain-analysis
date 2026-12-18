@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the claim checks the revealed secret's address by ecrecover, replays pass without code and revert with it, and refund and user-claim txs confirm the operator-deposit loss path."
   claims: "1191fb17bccd2dff1dabe64584741d3dd1abc44871db430744285634a2466cec"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by the brief's node results and calldata I decoded: both cited swaps name depositor 0x693baed4 and recipient 0x857077c2, and the replays show the claim pass with no code and revert with code."
+  claims: "d0ce3b44ea1c0cd24dc596c56ba9c4a1b1dca5522d814eb66ecde07cb2874c45"
 related: []
 ---
 

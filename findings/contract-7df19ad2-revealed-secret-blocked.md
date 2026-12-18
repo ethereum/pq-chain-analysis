@@ -2,7 +2,7 @@
 id: contract-7df19ad2-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this contract's claim
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: A blocked claim leaves the deposit to the owner's refund and the claimer loses; the contract cannot be changed.
 category: voided-by-migration
@@ -175,6 +175,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim rests on re-run checks: the claim's ecrecover secret scheme and payout (generator, mulVerify, traces), the 2026-12-05 claim paid a non-depositor, no owner, proxy or upgrade; the skipped replays back no shown claim"
   claims: "b66a222892753d55f2c126f0a5752ff596c1f6f992d74f0f0af53bbc331113eb"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run checks settle it: the claim's secret is the key of its commitment's empty-code address, the trace pays the claimer, and no owner, proxy or upgrade exists; the unrecorded replays stay Questions."
+  claims: "d78b212309ab6d990802ac7315bcc3111bc6dda5e711f3801cae0381a25a30af"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims settled: the claim's calldata names owner 0xce65a32e, so it paid a claimer other than its depositor; the secret is the key of the empty-code commitment address; no owner, proxy or upgrade."
+  claims: "4860d0f154185251790c458a5de4691ab65c8eeb48aec104f6c83c077e204021"
 related: []
 ---
 
@@ -213,6 +225,9 @@ secret is the private key of the commitment's address.
 - Found by a scan of every block from 24,700,000 to 26,589,000 for transactions whose input holds the generator's x
   (task #282): it was created at 26,484,856, after the study's code snapshot.
 
+### Questions
+
+- Rests on replays of tx 0x9bf4ab7c42d49cf7453d0b9a5e23097b0a6d95452eeb5061e008217b3edf9726, which the published record lacks: whoever sees the secret first can give its address code (EIP-8151 with EIP-7851), so the claim fails for good and the owner can take the deposit back by refund; the real claim, replayed, succeeds today and under EIP-8151, reverts with code or `0xef0101` at the secret's address, succeeds with `0xef0100`.
 - Rests on a replay of tx 0x7640e7fda80ecd929f60329ef62fdb23fe8015e00f90b249d3fcbec5f8748b9e which the published record lacks: the claim of 2026-12-07 reverts the same way.
 
 ### History
@@ -225,4 +240,3 @@ secret is the private key of the commitment's address.
   blocked claim); the mempool question settled: it decides how easily a secret is seen early, not whether the check
   can be blocked.
 - 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)
-- 2026-12-18: the replay readings (txs 0x9bf4ab7c and 0x7640e7fd) stay unestablished (the published record lacks the runs); the card's confirmed claims rest on its re-run checks.

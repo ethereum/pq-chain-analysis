@@ -2,7 +2,7 @@
 id: swapcreator-377ed3a6-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block the claim for good
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: A blocked claim lets the other side refund and also take the swapped funds; the contract cannot be changed.
 category: voided-by-migration
@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All claims hold: verifySecret reverts when ecrecover returns nothing, the real claim paid and revealed the key of the empty address 0xc94cd68e, and no upgrade, proxy or second claim path exists."
   claims: "46e4d70c962d8991a9e904eb4568324e85986c2347386bbcb19794e217f278e8"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims hold: mulVerify checks the revealed secret with ecrecover against the commitment, the real claim paid and its key's address is empty, with no exit but claim and refund."
+  claims: "d7810a5371509368600566384ea7665533e831dd6e3a8acc3a285777f70792f1"
 related: []
 ---
 
@@ -208,6 +214,10 @@ claim and refund windows apart precisely so that a secret seen in the mempool ca
   swaps, the last on 2026-11-29; first use June 2023.
 - `mulVerify(secret, commitment)` returns true for the secrets of the claims of 2026-10-16 and 2026-11-29.
 
+### Questions
+
+- Rests on replays of tx 0x52c0cda4cd14f1f2fee2fd9ed8eba4662d2395f03e0beea59cb00d7979268677, which the published record lacks: that the claim, replayed, succeeds today and under EIP-8151, reverts with ordinary code or `0xef0101` at the secret's address, and succeeds with `0xef0100` there. The claims of 2026-10-15, 2026-10-10, 2026-10-09 and 2026-11-29, said to behave the same with 300,000 more gas, have no published run either.
+
 ### History
 
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
@@ -215,4 +225,3 @@ claim and refund windows apart precisely so that a secret seen in the mempool ca
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)); the
   mempool question settled: it decides how easily a secret is seen early, not whether the check can be blocked.
 - 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)
-- 2026-12-18: the replay readings (tx 0x52c0cda4 and the four later claims) stay unestablished (the published record lacks the runs); the card's confirmed claims rest on its re-run checks.
