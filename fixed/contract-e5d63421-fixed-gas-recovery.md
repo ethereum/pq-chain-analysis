@@ -242,6 +242,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code at the block has one STATICCALL(3072, 0x01) then INVALID on every recovery, no DELEGATECALL, self-call-only setters; keys 0x871228dd, 0x40fd8aee hold flag 3: path live"
   claims: "bf9733be5af54befd36777bbeffe24a6131759aab80df1a6f2b674809eaebeb5"
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the wallet''s key holders, or a relayer they choose, send the signed payout (no caller check); the sender warms both recovered signer addresses with an access list, and the fixed 3,072 gas then covers the 3,000-gas warm recovery.'
 related: []
 ---
 

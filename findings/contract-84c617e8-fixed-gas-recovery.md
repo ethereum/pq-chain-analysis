@@ -1,11 +1,11 @@
 ---
 id: contract-84c617e8-fixed-gas-recovery
 format: 2
-title: This Fuel v1 rollup lets anyone prove an honest block invalid under EIP-8151
+title: 'Fuel v1 rollup: a prover who leaves the signer cold voids honest blocks'
 status: candidate
 severity: CRITICAL
-justification: The 3,000 gas is fixed in code that cannot change, and a wrong fraud verdict pays the caller half
-  of a block's bond.
+justification: The fraud prover gains from a failed recovery and leaves the signer cold, so the fixed 3,000 gas fails for
+  good.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
+unfixed: third-party
 action: Commit no block of signed transactions within 93,046 blocks (about 13 days) before EIP-8151 activates, or
   after; the code cannot change.
 evidence_level: bytecode
@@ -52,10 +53,10 @@ checks:
   - justification
   - what
 - id: price
-  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
-  says: 'EIP-8151 at the study''s pinned commit: a successful recovery costs 200 (warm) or 3,100 (cold) gas more
-    than 3,000'
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: 'the amended EIP-8151: a recovery costs 2,800 gas, plus 200 for a warm signer (3,000) or 3,100 for a cold one (5,900)'
   for:
+  - justification
   - what
 - id: prove-fn
   selector: '0x84c617e83d37e784727e61671a00685e624581cb'
@@ -152,12 +153,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node at 26438999: the code has the fixed 3,000-gas ecrecover call, the zero-signer fraud assertion, the half-bond payout and proveInvalidWitness; no proxy slot or upgradeTo; reads match"
   claims: "528d8564f55b050494abc9d11c4bffbffa74ce8f5eef271cd7c19d9c211ea39b"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: null-fraud and fraud-pay bytecode checks show a zero signer is fraud paying the caller half the bond; the prover sends and gains, the bonded producer loses"
+  claims: "658301149a1ce828e081b2bfa582491aaa6bfe78f70c1468ee12c15e3de57ea0"
 related: []
 ---
 
 ## What happens
 
-This Fuel v1 rollup recovers witness signatures with a fixed 3,000 gas and reads a cleared word on failure. Its fraud proof counts a zero signer as fraud, paying the caller half the block's 0.5 ETH bond. Under EIP-8151 a block not yet final could be proved invalid; at the block read it is idle.
+This Fuel v1 rollup gives each recovery a fixed 3,000 gas and counts a zero signer as fraud. The fraud prover takes half the block's 0.5 ETH bond, so it leaves the signer cold (5,900 gas); a block not yet final could be proved invalid. It is idle.
 
 ## Evidence
 
@@ -168,7 +175,7 @@ This Fuel v1 rollup recovers witness signatures with a fixed 3,000 gas and reads
 
 ### Mechanism
 
-Unverified code. The witness routine at 0x2a09 switches on the witness type; for a Signature witness it stores the transaction hash, v, r and s at memory 0-127, clears the word at 0xa0, runs CALL(3000, 0x01, 0, 0, 128, 0xa0, 32) at 0x2a74, pops the success flag and returns mload(0xa0). Under EIP-8151 a recovery that returns an address costs 3,200 or 6,100 gas, so the call fails and the routine returns zero. Its caller at 0x489c passes the result to the fraud assertion at 0x3383 with code 0x96 and the condition result != 0, so a zero signer is fraud. When that assertion fails it checks the block is not yet final, moves the tip back (slot 6), clears the commitment and transfers to CALLER half (DIV by 2 via 0x0b67) of the bond, then stops. proveInvalidWitness(bytes) and commitBlock are in the dispatcher; there is no upgrade selector, no DELEGATECALL, and the EIP-1967 slot is empty, so 3,000 is a code literal with no update path.
+Unverified code. The witness routine at 0x2a09 switches on the witness type; for a Signature witness it stores the transaction hash, v, r and s at memory 0-127, clears the word at 0xa0, runs CALL(3000, 0x01, 0, 0, 128, 0xa0, 32) at 0x2a74, pops the success flag and returns mload(0xa0). Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the fraud prover warms it, which it does not; so the call fails and the routine returns zero. Its caller at 0x489c passes the result to the fraud assertion at 0x3383 with code 0x96 and the condition result != 0, so a zero signer is fraud. When that assertion fails it checks the block is not yet final, moves the tip back (slot 6), clears the commitment and transfers to CALLER half (DIV by 2 via 0x0b67) of the bond, then stops. proveInvalidWitness(bytes) and commitBlock are in the dispatcher; there is no upgrade selector, no DELEGATECALL, and the EIP-1967 slot is empty, so 3,000 is a code literal with no update path.
 
 ### Checks
 
@@ -178,6 +185,7 @@ Unverified code. The witness routine at 0x2a09 switches on the witness type; for
 - Ruled out: not in use as such: this is a standalone deployment, not an implementation behind a proxy; it is idle (blockTip() is 0, BOND_SIZE() 0.5 ETH, 0 ETH held) but its operator contract, or any account after the submission window, can commit blocks again.
 - Ruled out: the same card as 0x6880f6fd960d1581c2730a451a22eed1081cfd72 (Fuel's v1 mainnet bridge): the runtime is byte-identical in length and differs only in the embedded operator address (0xf87ac6f7... here, 0xfa99...e39c there); this card is about this address and its own state.
 - Ruled out: a replay: none exists for this address; the effect is read from the bytecode, not executed.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): the fixed 3,000 passes only if the sender warms the signer. The fraud prover sends the proof and gains from a failed recovery, so it leaves the signer cold.
 
 ### Questions
 
@@ -187,3 +195,4 @@ Unverified code. The witness routine at 0x2a09 switches on the witness type; for
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

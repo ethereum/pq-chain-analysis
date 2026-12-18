@@ -1,10 +1,11 @@
 ---
 id: contract-ca09b7f7-fixed-gas-recovery
 format: 2
-title: Oraclize betting game's proof check fails for everyone under EIP-8151
+title: 'This betting game: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas given to the signature check is a constant in code that cannot be upgraded.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -23,6 +24,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
+action: 'Tell players not to bet: a draw pays only if Provable answers again and warms the signer; the code cannot change.'
 evidence_level: bytecode
 checks:
 - id: fixed-gas
@@ -30,6 +33,7 @@ checks:
   has: 60208160808360006001610bb8f1
   says: the call to the signature-recovery precompile (address 1) gets a constant 3,000 gas
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -175,6 +179,13 @@ checks:
   says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
   for:
   - what
+- id: cb-sender
+  bytecode: '0xca09b7f77739c9c7868d20f8e3c7965321549746'
+  has: 6112a0565b600160a060020a0316331461048257fe5b
+  says: the callback compares the caller with the cbAddress() result and stops when they differ
+  for:
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -201,12 +212,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytes 60208160808360006001610bb8f1 are the one call to 0x01, a literal 3,000 gas in the proof check; no proxy, no upgrade or kill selector, so the bet stays once proofs fail."
   claims: "fbb6c5379a226003d893160d2764a13c8f32acdd005593c937640b7f77d2726b"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cb-sender (0x046a) checks CALLER against subroutine 0x12a0, whose only cbAddress() call follows getAddress; both callbacks reach it, so only Provable's sender pays a draw"
+  claims: "34b6afa2310c8fac6d1f61cc4f2d0c059662334d77bedf9e111f2f7ac6d245ea"
 related: []
 ---
 
 ## What happens
 
-This game draws its number in an Oraclize callback that checks a proof with a fixed 3,000 gas. Under EIP-8151 every proof fails; the 0.1 ETH bet (one of five) stays. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+This betting game's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and the 0.1 ETH bet stays. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -216,7 +233,7 @@ This game draws its number in an Oraclize callback that checks a proof with a fi
 
 ### Mechanism
 
-Unverified code. The bytecode holds one call to precompile 1 with a constant 3,000 gas (6001610bb8f1 at pc 9076-9083), the Oraclize safer_ecrecover idiom: out of gas, the call leaves the hash in the output word, so the recovered address never matches the proof key and the proof fails. Both callback selectors (0x27dc297e, 0x38bbfa50) verify the Ledger proof before the number is set (decompiled lines 260-300, a lead). bet() takes up to maxAmountOfBets (5) bets on numbers 1-10; generateNumberWinner() asks Oraclize for a random number once the game is full; distributePrizes() (0x7ce52eb6) pays the bettors on numberWinner only when the game is full (decompiled lines 139-155). The only value-carrying CALL is that transfer; there is no SELFDESTRUCT and no kill selector. Slot 5 (the deployer, 0x662dbb56…) is never read by the runtime code. No proxy slot, no upgrade function. At the block: numberOfBets 1, maxAmountOfBets 5, numberWinner 0, totalBet 0.1 ETH equal to the balance. Under EIP-8151 a recovery costs at least 3,200 gas, so the call fails even if the game fills and Oraclize answers.
+Unverified code. The bytecode holds one call to precompile 1 with a constant 3,000 gas (6001610bb8f1 at pc 9076-9083), the Oraclize safer_ecrecover idiom: out of gas, the call leaves the hash in the output word, so the recovered address never matches the proof key and the proof fails. Both callback selectors (0x27dc297e, 0x38bbfa50) verify the Ledger proof before the number is set (decompiled lines 260-300, a lead). bet() takes up to maxAmountOfBets (5) bets on numbers 1-10; generateNumberWinner() asks Oraclize for a random number once the game is full; distributePrizes() (0x7ce52eb6) pays the bettors on numberWinner only when the game is full (decompiled lines 139-155). The only value-carrying CALL is that transfer; there is no SELFDESTRUCT and no kill selector. Slot 5 (the deployer, 0x662dbb56…) is never read by the runtime code. No proxy slot, no upgrade function. At the block: numberOfBets 1, maxAmountOfBets 5, numberWinner 0, totalBet 0.1 ETH equal to the balance. Under the amended EIP-8151 a cold signer costs 5,900 gas, so unless the callback's sender warms it the call fails even if the game fills and Oraclize answers.
 
 ### Checks
 
@@ -225,8 +242,10 @@ Unverified code. The bytecode holds one call to precompile 1 with a constant 3,0
 - Ruled out: an owner path that moves the bet: no kill selector, and the stored deployer address (slot 5) is never read by the runtime code.
 - Ruled out: the fixed-signer row on this address: the proof key comparison follows this same failing call; it is covered by this card.
 - Ruled out: The draw path is dormant, not closed for good: the connector's admin can register a callback sender again.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

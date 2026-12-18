@@ -210,6 +210,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every stealth-balance debit (transferSAtoEOA/SAtoSA/SAtoExistingSA/SAToHandler) goes through _verifySASig's raw ecrecover == saSrc (SAClientERC20.sol:228-229); no ERC-1271 path or owner rescue"
   claims: "cb3dc3ec7e4d38557723f9ef44a24518a03e08e30926bbaafd277e605062ddc5"
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the relayed request accepts any sender, so the stealth address''s owner sends it from that account, whose code vouches for its own signature first in the same transaction.'
 related: []
 ---
 

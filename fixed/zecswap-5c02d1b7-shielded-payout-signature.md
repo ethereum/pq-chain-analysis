@@ -88,6 +88,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: payout checks the user's signature even from the user (ZecSwap.sol 388); payoutTo refuses swaps with a payout note (399); refundPayout needs the maker's (341-343); ecrecover only, no 1626ba7e."
   claims: "5bd44b4bfaeb94752d3ce8b30bd3b7227c9a104ca651e836dcdfed659f344184"
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the shielded payout takes any sender, so the swap user sends it from the signing account, whose code vouches for its own signature first.'
 related: []
 ---
 

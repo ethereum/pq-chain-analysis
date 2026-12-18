@@ -195,6 +195,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode tries ecrecover with v 27 and 28 and reverts InvalidSignature, no ERC-1271; claims open (paused false), 5.87M NIL held; the study's replay reverts with code at the claiming key's account"
   claims: "c8c9b7e921ad0b902cf3b26ed11b42e5dab3c95ec9eaeae37984113ff0a265a7"
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the claimant sends the claim from the account the Nillion key recovers to, whose code vouches for that signature first in the same transaction.'
 related: []
 ---
 
