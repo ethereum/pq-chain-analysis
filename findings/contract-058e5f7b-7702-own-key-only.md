@@ -2,7 +2,7 @@
 id: contract-058e5f7b-7702-own-key-only
 format: 2
 title: EIP-7702 account's own-key batches stop if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works while the account stays delegated; breaks only if it takes this logic as real code with no
   validator.
@@ -23,6 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
+impact: funds-locked
 action: Enable a validator module with addValidator before giving this account the logic as real code, or keep the
   EIP-7702 delegation.
 evidence_level: source
@@ -96,6 +97,16 @@ checks:
   for:
   - what
   - whose
+- id: vadd
+  logs: '0x058e5f7b00621b549d7dc2b4d7600b616b41634c'
+  topic: '0xe366c1c0452ed8eec96861e9e54141ebff23c9ec89fe27b996b45f5ec3884987'
+  from: 24174559
+  to: 26438999
+  count: 0
+  says: the account logged no ValidatorAdded from its delegation at block 24,174,559 to the block
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -121,12 +132,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own-key check holds: _verifySignature returns signer == address(this) (src/Delegation.sol:391-397), delegation to 0x5af4\u2026f0e0 and 1 USDT confirmed on node; no other card"
   claims: "784039ea6ba4fcc29cf904fceb3f0f79ddf1e71b3318236279a0342424488494"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: the account's ValidatorAdded logs from its delegation (block 24,174,559) to the block are none (vadd), so only its own key signs; _verifySignature requires signer == address(this). All 8 checks re-ran ok on the node at block 26,438,999."
+  claims: "37c694969c7b83f28102de7b01b38edc383dbbefa5f7209e34c80a88862eb9f5"
 related: []
 ---
 
 ## What happens
 
-This account delegates to logic that runs signed batches when a 65-byte signature recovers to the account itself. As real code that signature stops counting; an EIP-7702 delegation keeps working. A validator enabled beforehand still authorises batches; the account holds 1 USDT.
+This account delegates to logic that runs signed batches when a 65-byte signature recovers to the account itself. As real code that signature stops counting; an EIP-7702 delegation keeps working. It enabled no validator beforehand; the account holds 1 USDT.
 
 ## Evidence
 
@@ -136,19 +153,17 @@ This account delegates to logic that runs signed batches when a 65-byte signatur
 
 ### Mechanism
 
-The account 0x058e…634c holds an EIP-7702 designator to 0x5af4…f0e0 (Delegation). execute(bytes32,bytes) with op data takes a signature: a 65-byte one goes to _verifySignature (lines 379-398), which recovers with ecrecover and requires signer == address(this); any other signature names a validator module that must be enabled (lines 270-283). isValidSignature and validateUserOp follow the same split. Without op data, execute needs msg.sender == address(this). addValidator is onlyThis (lines 194-196), so after the account takes real code a validator can only be enabled by a batch the account already authorises. Under EIP-8151 a delegated account still recovers, so nothing changes while the delegation stays. Reader correction from the refuter: the title no longer says a validator must be enabled, and impact is left empty, because whether a validator is already enabled is not established (see Questions).
+The account 0x058e…634c holds an EIP-7702 designator to 0x5af4…f0e0 (Delegation). execute(bytes32,bytes) with op data takes a signature: a 65-byte one goes to _verifySignature (lines 379-398), which recovers with ecrecover and requires signer == address(this); any other signature names a validator module that must be enabled (lines 270-283). isValidSignature and validateUserOp follow the same split. Without op data, execute needs msg.sender == address(this). addValidator is onlyThis (lines 194-196), so after the account takes real code a validator can only be enabled by a batch the account already authorises. Under EIP-8151 a delegated account still recovers, so nothing changes while the delegation stays. Reader correction from the refuter: the title no longer says a validator must be enabled. The account's ValidatorAdded logs since its delegation are none (vadd), so no validator is enabled and impact is funds-locked.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 68 addresses run this code.
 - Ruled out: a path that works while delegated: the address is a delegation (0xef0100…), which EIP-8151 exempts, so today's signatures keep working.
-- Ruled out: the validator path as a full disproof: it works only for a validator enabled before migration; which validators this account enabled is known only from logs.
-
-### Questions
-
-- Is a validator module already enabled on this account? Its own two transactions emitted no ValidatorAdded, but a relayed batch under a nonce key other than 0 could have enabled one; only the delegate's logs from block 24,174,559 on can tell, beyond the gateway's log range.
+- Ruled out: a validator enabled on the account: no ValidatorAdded log from the account since its delegation at block 24,174,559 (vadd), so only its own key signs.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: the account's ValidatorAdded logs from its delegation (block 24,174,559) to the block are none (vadd): no validator is enabled, so its funds lock.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
