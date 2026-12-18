@@ -2,7 +2,7 @@
 id: contract-61c0756d-7702-own-key-only
 format: 2
 title: Own-key-only account logic stops working if an account takes it as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an account takes this logic as real code; a delegation to it accepts the account's
   own signature.
@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ok-deleg/ok-real accept the account's own signature; bad-key and bad-acct revert 'Invalid signature'; direct-other reverts 'Invalid authority'; no1271 absent; fits PQ-20."
   claims: "b5cc2ef29f7a6e26091e2ae9c273793e444efeed60c35de20de0a212c7d9d84c"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The code compares a recovered address with the address it runs at: another key's signature reverts, and so does the same signature on another account. All 13 checks re-ran ok on the node at block 26,438,999."
+  claims: "d49bf24609595d1e69b9b0220d5f44544af2dd23c2459573d733e073be389ce4"
 related: []
 ---
 
@@ -202,3 +208,4 @@ sel-sig is the signed entry: bad-key and bad-acct refuse a signature that does n
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

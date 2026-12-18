@@ -2,7 +2,7 @@
 id: contract-53e4934a-7702-own-key-only
 format: 2
 title: Account's signed relay calls stop if it takes its delegate logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping the EIP-7702 delegation keeps
   it working.
@@ -114,6 +114,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim passes its checks on the node: the account delegates to code that compares the recovered address only with ADDRESS, with a relay function and ERC-1271, and the cited tx is a third party's call to selector 0xfc0eba29. INFORMATIONAL PQ-20 with impact liveness fits the rules for an account that holds no ETH and has value.usd 0."
   claims: "b69d939307e982f39ae32e886d578ee064b175b3eacd46e2c5cead66963cbbdc"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's code recovers the signer and compares it with the account's own address. All 8 checks re-ran ok on the node at block 26,438,999."
+  claims: "1bee16874f54d47cdc3bc75dbaf94a35a7a8030ee6481236d3e849f26a1b96eb"
 related: []
 ---
 
@@ -144,3 +150,4 @@ The account's code is an EIP-7702 delegation to 0xd4a9a268. Its relay function (
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

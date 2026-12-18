@@ -2,7 +2,7 @@
 id: contract-373660e3-7702-own-key-only
 format: 2
 title: Account logic accepts a signed request only when the account itself signed
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A call signed by the account's own key passes; one signed by another key reverts.
 category: migration-notice
@@ -94,6 +94,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Differential calls on an account given the delegate: own key's signature returns 0x, another key's and the own signature sent to another account revert with Invalid sig; claims stay within that."
   claims: "b16930c72a7f486f96155de234ac4238e3cf771cddd33fb920c070d3c5930933"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Code at the address run by a delegated account takes its own key's signature and reverts for another key's. All 4 checks re-ran ok on the node at block 26,438,999."
+  claims: "682da5e999db7ac2d0add8d20a555fd5128d1191c0656e724624a4a024784d57"
 related: []
 ---
 
@@ -120,3 +126,4 @@ own: a signed call to an account that was given this delegate returns with no da
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -2,7 +2,7 @@
 id: contract-add6a02e-7702-own-key-only
 format: 2
 title: Account logic checks signatures against the account's own address
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; real code at the account would stop its own signatures counting.
 category: migration-notice
@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own, wrong-key and other-acct each change one variable under the delegation; cmp reads ADDRESS EQ bytes; eip and eip3607 back the real-code claims."
   claims: "e8e7326f665b1f001276990db961691ecf2c283aa304534be0546dc22ca6c17c"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic compares a value with the address it runs at; own, wrong-key and other-acct differ in one variable each. All 8 checks re-ran ok on the node at block 26,438,999."
+  claims: "77a7081ff3c8636493cfd5cb85e0095b02fb2f3202676ac1cb660c85095a773f"
 related: []
 ---
 
@@ -147,3 +153,4 @@ own and wrong-key differ only in the signature; own and other-acct differ only i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -2,7 +2,7 @@
 id: contract-960d716a-7702-own-key-only
 format: 2
 title: Account logic accepts a call signed by its own key and refuses another
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Notice: an account given this logic accepts a call signed by its own key and reverts for one signed
   by another key.'
@@ -82,6 +82,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks own and other call 0x1a64 with the delegation placed: own signature returns 0x, the other reverts 0x5cd5d233; calldata differs only in two signature words; no 'only' or real-code claim."
   claims: "093a4c513e4f15c19971fa935aca0ba88f12cf578c2f963064d0842f39e7f8aa"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Code at this address: the call, signed by the account's own key, passes; signed by another key, it reverts. All 3 checks re-ran ok on the node at block 26,438,999."
+  claims: "618ea2dd9bf629dd1aec3256773e96bf1fb66888a5428c29b769cd8129892d6f"
 related: []
 ---
 
@@ -108,3 +114,4 @@ Differential calls on a throwaway account given the delegation: checks own and o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

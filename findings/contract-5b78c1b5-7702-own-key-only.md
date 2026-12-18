@@ -2,7 +2,7 @@
 id: contract-5b78c1b5-7702-own-key-only
 format: 2
 title: Account logic that checks a signature against the account itself
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Notice only: an account given only this delegation accepts its own key''s signature and refuses
   another key''s.'
@@ -110,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own1/other1 vary only the signature and own2/other2 swap the accounts, so isValidSignature returns 0x1626ba7e for the account's own key and 0xffffffff for the other key's signature."
   claims: "6749bfa84015706431d169d3e17960061998ed1dab0a5572b8da6fed40f40150"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Code is unverified bytecode. All 4 checks re-ran ok on the node at block 26,438,999."
+  claims: "511d5b0c22a54db5c084789283b185154ac40902862ab126cf1aa457d108995b"
 related: []
 ---
 
@@ -136,3 +142,4 @@ own1 and own2: a throwaway account given the delegation accepts the signature of
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

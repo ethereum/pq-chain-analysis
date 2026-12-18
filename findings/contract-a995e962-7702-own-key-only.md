@@ -2,7 +2,7 @@
 id: contract-a995e962-7702-own-key-only
 format: 2
 title: Account logic that accepts a signed request only from its own key
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Notice only: in a test the signed entry accepts the account''s own key and refuses another key.'
 category: migration-notice
@@ -110,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own1/own2 return empty (accepted) for each account's own-key signature and other1 reverts 0x5cd5d233 with only the signature changed; sel finds executeSigned."
   claims: "0d02bc6c84bee3ee136d2d4ce455f5147fbd3281d1789f5b7610d41bc7c399df"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Contract page on Etherscan; the test accounts are in the checks. All 4 checks re-ran ok on the node at block 26,438,999."
+  claims: "1ddd30819bb105cbc1c667eaec756ddc4505779bf0798d03d8683fcbf40523c7"
 related: []
 ---
 
@@ -136,3 +142,4 @@ own1 and own2: an account given the delegation accepts a request signed by its o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

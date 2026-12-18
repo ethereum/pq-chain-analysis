@@ -2,7 +2,7 @@
 id: contract-8d57d0e6-7702-own-key-only
 format: 2
 title: Account logic that accepts a signature by the account's own key
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: An account given the delegation accepts its own key's signature and refuses one other key's; a notice
   for holders.
@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: a1own/a1other and the swapped a2own/a2other (same hash, one variable: signer) show each delegated account accepts only its own key's signature of the two tried, as the card states."
   claims: "91978efdfd070077a498bbab98f7601ba94d431e3a80e3a533097ccf8d851504"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The code is unverified; the delegated account answers 0x1626ba7e to its own key's signature and 0xffffffff to another key's. All 7 checks re-ran ok on the node at block 26,438,999."
+  claims: "bfe2549c553ce145883d7d72b09af42048eece26177c3b1f8ca308a7560849b5"
 related: []
 ---
 
@@ -151,3 +157,4 @@ Checks a1own and a1other differ only in the signing key; a2own and a2other repea
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

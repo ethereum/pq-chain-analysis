@@ -2,7 +2,7 @@
 id: contract-1d299439-7702-own-key-only
 format: 2
 title: Signed-call account's funds lock if it takes its logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping the EIP-7702 delegation keeps
   it working.
@@ -116,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "75a26c3409a9162d65d9de14e499e629ea2016f285b6606aee113f6fd11541ab"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic compares the recovered signer with the account's own address and reverts when they differ. All 7 checks re-ran ok on the node at block 26,438,999."
+  claims: "3ea795f0b6a9d2c45cc224352600630e4b4e5a555e2e06f78924cebc9f572af8"
 related: []
 ---
 
@@ -147,3 +153,4 @@ The account's code is an EIP-7702 delegation to unverified logic at 0xa644850b57
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
