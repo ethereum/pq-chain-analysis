@@ -2,7 +2,7 @@
 id: contract-9823cf0d-7702-own-key-only
 format: 2
 title: Account's signed calls stop if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -114,7 +114,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own, own-b and own-1271 show both execute entries and isValidSignature go on only when the recovered signer equals ADDRESS; deleg, nonce 1 and bal 0 confirm evidence-3"
+  claims: "0ba598bd56d0215822f7e32bedbe1d453003347dc09e35fa47604ec75cf33825"
 related: []
 ---
 
@@ -132,7 +138,7 @@ This account runs unverified signed-call logic through an EIP-7702 delegation, w
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to logic 0x0518f137d60dd867e57cab0b5e6fab424e800ed5 (no verified source). Both execute paths (0x0e72e0f7, 0x407a6153) require TIMESTAMP below a deadline, hash chainid, CALLER and the arguments, recover the signer and go on only when it equals ADDRESS (0x1e5, 0x4a7). isValidSignature recovers with ecrecover (0x388) and compares with ADDRESS (0x3a4). The code has no storage; replay is limited to the same caller before the deadline. No stored key, owner or other ERC-1271 signer was found. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending. 200 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to logic 0x0518f137d60dd867e57cab0b5e6fab424e800ed5 (no verified source). Both execute paths (0x0e72e0f7, 0x407a6153) require TIMESTAMP below a deadline and sign a message that covers CALLER and the deadline (0x176, 0x438), EIP-191 wrapped with the decimal length (0x631), but not the call arguments, so a signature lets the caller it names run any call or batch until the deadline. Each recovers the signer (helper 0x789, STATICCALL to precompile 1 at 0x818) and goes on only when it equals ADDRESS (0x1e5, 0x4a7), before its CALL (0x288, 0x5bd). isValidSignature recovers with ecrecover (0x388) and compares with ADDRESS (0x3a4). The code has no storage. No stored key, owner or other ERC-1271 signer was found. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending. 200 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -150,7 +156,4 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x0518f137d6
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: the signed message covers the caller and a deadline, not the call arguments; `copies` (200) is the finder's scan count and stays unconfirmed until its list is published.

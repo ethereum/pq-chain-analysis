@@ -2,7 +2,7 @@
 id: contract-e9bdb7ce-7702-own-key-only
 format: 2
 title: Signed-multicall account stops working if it takes its logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -103,7 +103,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: addr, own and signed show multicall runs only when the recovery equals ADDRESS; no1271 shows there is no ERC-1271 answer; deleg, nonce 13 and bal 0 confirm evidence-3"
+  claims: "12888b904ece98687cbae1787d1c7fe1491ae19288dd860c2472132978628c27"
 related: []
 ---
 
@@ -121,7 +127,7 @@ This account runs unverified multicall logic through an EIP-7702 delegation, whi
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0xa83ef42b21412da662a707d1a762d85f5fcbb55e (2,638 bytes). The dispatcher has two selectors: multicall(bytes,bytes) (0x53d4e0d5) and 0x2ced0188, which decodes its input and reverts. multicall hashes a namespace constant, ADDRESS and the data (offsets 0x8c-0xcf), recovers the signature with precompile 1 (offset 0x5a7, all gas) and requires the result to equal ADDRESS (offsets 0x10b-0x119, else custom error 0xf9010f3a); each call then checks a deadline against TIMESTAMP, the chain id and a used flag in storage. There is no stored key, owner or module. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so it could no longer act. 5 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0xa83ef42b21412da662a707d1a762d85f5fcbb55e (2,638 bytes). The dispatcher has two selectors: multicall(bytes,bytes) (0x53d4e0d5) and 0x2ced0188, which decodes its input and reverts. multicall's digest is keccak256 of the data bytes alone (copied at 0x78d, SHA3 at 0xc7); the namespace constant pushed with ADDRESS is the storage base of the used-id mapping (used at 0x372), and ADDRESS is only kept on the stack for the compare. It recovers the signature with precompile 1 (offset 0x5a7, all gas) and requires the result to equal ADDRESS (offsets 0x10b-0x119, else custom error 0xf9010f3a); each call then checks a deadline against TIMESTAMP, the chain id and a used flag in storage. There is no stored key, owner or module. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so it could no longer act. 5 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -139,7 +145,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: the digest hashes the data alone, and the namespace constant is a storage base; `copies` (5) is the finder's scan count and stays unconfirmed until its list is published.

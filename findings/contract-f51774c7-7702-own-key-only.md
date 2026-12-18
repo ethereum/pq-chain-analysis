@@ -2,7 +2,7 @@
 id: contract-f51774c7-7702-own-key-only
 format: 2
 title: Sweep-signing account can no longer act if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -95,7 +95,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own decodes to ADDRESS minus the masked signer, jumping to the revert at 0x09b4 when they differ; ecrecover STATICCALL and selector 0x29b94888 present"
+  claims: "5057949848a03b4302ffdafbfacd63a9e58bd592f86c83a1ab33ac2b3930f846"
 related: []
 ---
 
@@ -113,7 +119,7 @@ This account runs an unverified claim-and-sweep helper through an EIP-7702 deleg
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x532ba46934e877585b293d582ab6a6b62f0cee44 (bytecode only, 5,456 bytes; its NAME constant reads UniversalClaimSweeper). Read from a disassembly: the signed sweep 0x29b94888 recovers a signer through a helper (STATICCALL to 0x01 at pc 0x142f), masks it and subtracts it from ADDRESS (pc 0x54f-0x553), reverting at 0x9b4 when they differ; only then it bumps the sweep nonce (SSTORE at pc 0x571). The code has no CALLER opcode, and its calls are limited to allowed targets (including the immutable pool 0xd94e5264cb3af8b9255fff5af6cb89ade2f29e04). No stored key or ERC-1271 path was found. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending, so it could no longer act through this logic. 261 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to 0x532ba46934e877585b293d582ab6a6b62f0cee44 (bytecode only, 5,456 bytes; its NAME constant reads UniversalClaimSweeper). Read from a disassembly: the signed sweep 0x29b94888 recovers a signer through a helper (STATICCALL to 0x01 at pc 0x142f), masks it and subtracts it from ADDRESS (pc 0x54f-0x553), reverting at 0x9b4 when they differ; only then it bumps the sweep nonce (SSTORE at pc 0x571). Then it runs its calls (pc 0x5fa) and sweeps (ETH 0x6e3, ERC-20 0x833). Call targets pass a deny check, not an allow-list: not zero, ADDRESS, the delegate, two struct fields or any sweep token (0xa13-0xa8e, 0xb2a-0xb90, revert 0xe356c1d3/0x437a40b1). The immutable pool 0xd94e5264cb3af8b9255fff5af6cb89ade2f29e04 must instead equal the struct field at +0x44 (0x46e-0x4a7, revert 0x20b26ad9 at 0xc30). The code has no CALLER opcode. No stored key or ERC-1271 path was found. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending, so it could no longer act through this logic. 261 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -131,7 +137,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x532ba46934e87758
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: call targets pass a deny check, not an allow-list, and the pool must equal a struct field; `copies` (261) is the finder's scan count and stays unconfirmed until its list is published.

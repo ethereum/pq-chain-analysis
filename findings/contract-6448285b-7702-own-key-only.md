@@ -1,8 +1,8 @@
 ---
 id: contract-6448285b-7702-own-key-only
 format: 2
-title: 'Intent account''s funds lock if it takes its logic as real code'
-status: candidate
+title: 'Intent account can no longer act if it takes its logic as real code'
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -116,7 +116,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: acct, own, unauth and self show the intent runs only for ADDRESS on a recovery equal to it; deleg, nonce and bal confirm the delegation, nonce 8 and 0.00000262 ETH"
+  claims: "33fb512edc029d56794581a7a4241b11bb3133ce8e793ec3a9636878023cb6eb"
 related: []
 ---
 
@@ -134,7 +140,7 @@ This account runs unverified intent logic through an EIP-7702 delegation, which 
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0x46f84f62feaf4a0a2aead5f5c1ed0a7e509da19b (5,286 bytes), which also runs as a router at its own address. The account side, 0xe823cb41, requires CALLER to be that address (immutable, offset 0x114), the intent's account field to equal ADDRESS (offsets 0x877-0x88b) and the chain id to be 1; it recovers the signature with precompile 1 (offset 0x1461, all gas) and requires the result to equal the intent's account, else Unauthorized() (offsets 0x1a3-0x1cb). Storage holds a nonce bitmap. The router, 0x8c6b8831, runs only at the logic's own address, requires CALLER to be the intent's account (offset 0x92c) and that account's code to hash like 0xef0100 followed by the logic's address (offsets 0x93c-0x99e). No stored key, owner or module exists. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, the router would refuse it, and EIP-3607 would stop it sending, so it could no longer act. 28 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0x46f84f62feaf4a0a2aead5f5c1ed0a7e509da19b (5,286 bytes), which also runs as a router at its own address. The account side, 0xe823cb41, requires CALLER to be that address (immutable, offset 0x114), the intent's account field to equal ADDRESS (offsets 0x877-0x88b) and the chain id to be 1; it recovers the signature with precompile 1 (offset 0x1461, all gas) and requires the result to equal the intent's account, else Unauthorized() (offsets 0x1a3-0x1cb). Storage holds a nonce bitmap and a flag slot set and cleared at 0x23e and 0x363. The other selectors are views: 0xcd0d0096 returns an immutable constant, and 0xec9a712b runs the hash routine 0xf2d and returns. The router, 0x8c6b8831, runs only at the logic's own address, requires CALLER to be the intent's account (offset 0x92c) and that account's code to hash like 0xef0100 followed by the logic's address (offsets 0x93c-0x99e). No stored key, owner or module exists. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, the router would refuse it, and EIP-3607 would stop it sending, so it could no longer act. 28 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -152,8 +158,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The dispatcher has four selectors; 0xcd0d0096 was not traced, and 0xec9a712b looks like a view that returns a hash.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: the title no longer says funds lock, storage also holds a flag slot, 0xcd0d0096 and 0xec9a712b are views; `copies` (28) is the finder's scan count and stays unconfirmed until its list is published.
