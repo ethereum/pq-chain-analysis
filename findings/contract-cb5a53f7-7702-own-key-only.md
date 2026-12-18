@@ -2,7 +2,7 @@
 id: contract-cb5a53f7-7702-own-key-only
 format: 2
 title: Account's signed calls stop if it takes its delegate logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes the logic as real code; its holder can keep the delegation first.
 category: migration-notice
@@ -83,6 +83,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg, recover, selfcmp and revert checks pass: account delegates to 0xef40ac.. whose ecrecover result is compared with ADDRESS and reverts otherwise; fits PQ-20, delegation keeps working."
   claims: "04bf7f3da8c71b1e860fd6aa5e8b85fdff03472ef107a87c413019a1294d2678"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the logic staticcalls precompile 1 and compares recovery with ADDRESS, reverting on mismatch; its isValidSignature is the same own-key check; no other finding filed."
+  claims: "c08dea64d6b7b19af70568c2c4e5743828aabc21733209e60673ba474ad7083b"
 related: []
 ---
 

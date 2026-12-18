@@ -2,7 +2,7 @@
 id: contract-54d5a9df-7702-own-key-only
 format: 2
 title: Batch-call account's funds lock if it takes its logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping the EIP-7702 delegation keeps
   it working.
@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show the delegate logic runs a batch only when the signature recovers to the account, no 1271, no other path; live delegation. Candidate on bytecode; PQ-20 INFORMATIONAL, funds-locked fits."
   claims: "175750662e7461dfd79d5ea19007b232e4be8c87fb85b007f01a1d78ffec4f10"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: logic reverts 'EIP7702: invalid signature' unless the signer is the account itself, its signed batch ran, EIP-8151 replay succeeded; the open question is not a claim."
+  claims: "9c22c52dbcf6645e2c2896f43efb46bae24be81a7c9f878c773bb6daf813b118"
 related: []
 ---
 
@@ -155,11 +161,10 @@ The account's code is an EIP-7702 delegation to 0xecefcc07 (unverified, 2,179 by
 - Ruled out: breaking by itself: the family's replayed batch transaction 0x9bac9dbe (another account delegated to the same logic) succeeds under EIP-8151.
 - Ruled out: copies: 323 other addresses run the same logic; this card is this account's own.
 
-### Questions
-
-- Who holds this account's key, and whose funds does it hold? Its one batch sent USDC to 0xc1039cc8..., the address the logic returns from selector 0x29113bc8; the code alone does not show whether that is a user's, an operator's or a service's sweep.
+- Settled: the key holder and the owner of the funds are named neither by the code nor on chain: the one batch sent USDC to 0xc1039cc8..., the address the logic returns from selector 0x29113bc8, as the card says. The header's value.usd is 0, so value.whose stays empty, and the card claims no owner.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed from re-run checks; the key-holder question settled as a scope note (see Checks).

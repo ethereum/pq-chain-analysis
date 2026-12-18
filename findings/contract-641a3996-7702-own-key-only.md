@@ -2,7 +2,7 @@
 id: contract-641a3996-7702-own-key-only
 format: 2
 title: 7702 account's signature check accepts only its own key
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Delegated, it keeps working; with real code its own key is no longer recovered and the check fails.
 category: migration-notice
@@ -92,6 +92,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation to 0x96a2db19 read; isValidSignature returns magic only for the key's own signature and rejects another's (own/other simulations); fits PQ-20, INFORMATIONAL, candidate."
   claims: "76911b22191cc424ebb1e1d86d206870f8038bf0b9521cfee35736050e6aa840"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: with the delegate code placed at a key's address, that key's signature gives 0x1626ba7e and another key's gives 0xffffffff; no other finding filed."
+  claims: "2298d27240db06eddedbe08f064642f8fbe978a7ca2ffeb80c7acd9500d84b8c"
 related: []
 ---
 

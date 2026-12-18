@@ -2,7 +2,7 @@
 id: contract-1c2b1d69-7702-own-key-only
 format: 2
 title: Batch-call account logic accepts only its own key, not real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account takes this logic as real code.
 category: migration-notice
@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EOA delegated (EIP-7702) to unverified batch-call logic 0x9831fd65: signed execute runs only when the signature recovers the account itself, unsigned execute only on a self-call; no ERC-1271, no st..."
   claims: "7b4b938bc9568dd46127a904efe6ae62c3bedffed272c0a4c1ab9e55b0e2e3ef"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok: both execute paths gated by the account own key or own call, no 1271 selectors, nonce 4 shows batches ran, ETH 0; no duplicate."
+  claims: "6cc91d34f9dc6b6336fde0845fae33a90bac17b77b520915fccc92bceddc5583"
 related: []
 ---
 

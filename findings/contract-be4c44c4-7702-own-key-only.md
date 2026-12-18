@@ -2,7 +2,7 @@
 id: contract-be4c44c4-7702-own-key-only
 format: 2
 title: Account's payment logic stops accepting its own key once it has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the holder gives the account this logic as real code.
 category: migration-notice
@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Account's payment logic stops accepting its own key once it has real code: all 10 checks hold on the node; the signer comparison and its remaining path are read from the cited code; no other card cove"
   claims: "f4bec1ec6cb1d573e829233cb1b77759fc1c7d4aab6f9b3231310d34dea26108"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the intent logic compares recovery with ADDRESS (no ERC-1271), a signed payment succeeded and still succeeds under EIP-8151 as a delegation; no other finding filed."
+  claims: "1e8c56633ec9b420f10768a4ba9222c86bcaf36c5aab4581fe100c6a9ea83d41"
 related: []
 ---
 
