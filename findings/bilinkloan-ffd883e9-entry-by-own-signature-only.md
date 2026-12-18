@@ -156,7 +156,37 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-0xffd883e9, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-2: ''can neither lend nor borrow'' is false - the taker side of trade needs no signature
+    (259-265 with 311), so an account with real code can still lend (_borrowOrLend=false, caller is the lender)
+    and borrow (true, caller is the borrower) by taking an order the counterparty signed; only posting its own order
+    stops.; title: ''can no longer lend or borrow here'' overstates the same way; it should say makers can no longer
+    post orders, while taking the other side of a signed order and repaying stay (the card was edited after this
+    answer)'
+- who: reader-123, the reader who settled the row (also its author)
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: A BiLinkLoan order book: the author moved the row off its PQ-19 template placement to PQ-21 (entry-by-own-signature-only,
+    like AirSwap''s settled precedent) at INFORMATIONAL, and the refuter''s objection that the effect was overstated
+    is resolved by the correction: only posting one''s own order stops for a maker whose account takes real code
+    (the recovery returns nothing and the zero-check reverts the match), while taking a counterparty''s order needs
+    no signature from the taker on either side, and repaying is direct. The card also now states the contract''s
+    idle state at the block (the study''s read holds no transaction in the 90 days, nothing held) with its live
+    owner able to reopen activity. The one-way isLegacy switch is off and the owner is a live EOA, so the path is
+    open; a trade additionally needs the owner-set pledge ratio for its pair. Kept as refute-before-edit.json. Author
+    and refuter agree after the correction.'
+- who: "reader-123"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim settled: trade's only signature check (line 311 ecrecover) must return the maker, with no ERC-1271 and no direct order path; flag off and live owner keep the path open."
+  claims: "64d035dc0fa9fbc3f98cc74638612fceb024be4924cfe13ec9fb33b830bc2646"
 related: []
 ---
 
@@ -190,4 +220,4 @@ trade (lines 255-293) requires the legacy flag off and the owner's pledge ratio 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: reviewed again and rewritten from checks that were re-run.
