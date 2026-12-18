@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: no-vouch
 action: Upgrade the account to code that accepts a new owner, or move its funds out, before the owner key's account
   takes real code.
 evidence_level: bytecode
@@ -160,6 +161,13 @@ checks:
   has: 000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000001
   for:
   - evidence-2
+- id: validate-sel
+  bytecode: '0x56d3544eb3aa0b4520b2985b45f8b78317b9c747'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -192,12 +200,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: the EIP-1967 slot names 0x56d3544e; the code compares ecrecover (all gas) with the owner in slot 1, calls come only from EntryPoint v0.6, it has no owner transfer or ERC-1271, upgrade needs the account itself; the owner has no code; the Jan 2026 user operation succeeded. No other card covers this address."
   claims: "dec638fb4352aa8891eb624ba66ebb86ed39c7c9f3e9706db96236ee3a9b54ba"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "d0525500a09b264b63a1fd4e3c49651792f2b97517c72c9c283567847f3e52cb"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account runs a user operation only when its signature recovers the stored owner key; its calls must come through the EntryPoint. If the owner's account takes real code, the owner can no longer move the account's funds; an EIP-7702 delegation keeps working.
+This ERC-4337 smart account runs calls only through the EntryPoint when ECDSA recovers its stored owner key. If the owner's account takes real code, the owner cannot move the account's funds; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 
