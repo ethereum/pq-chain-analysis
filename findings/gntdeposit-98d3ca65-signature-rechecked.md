@@ -2,7 +2,7 @@
 id: gntdeposit-98d3ca65-signature-rechecked
 format: 2
 title: Golem providers go unpaid if a requestor moves its account to real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "No update path: a requestor that moves to real code voids its signed payments, and providers who did the work go unpaid."
 category: voided-by-migration
@@ -80,6 +80,109 @@ checks:
   for:
   - what
   - justification
+- id: comm
+  source: "0x98d3ca6528a2532ffd9bdef50f92189568932570"
+  file: GNTDeposit.sol
+  line: 246
+  has: _reimburse(_from, coldwallet, _amount);
+  says: reimburseForCommunication moves a depositor's balance to the coldwallet with no signature
+  for:
+  - what
+  - justification
+- id: comm-concent
+  source: "0x98d3ca6528a2532ffd9bdef50f92189568932570"
+  file: GNTDeposit.sol
+  lines:
+  - 239
+  - 245
+  has: onlyConcent
+  says: that function, too, is Concent's alone
+  for:
+  - justification
+- id: concent
+  call: "0x98d3ca6528a2532ffd9bdef50f92189568932570"
+  fn: concent()(address)
+  is: "0x9a7dcf55e2caaa85026cf65e5375a89d430f48e7"
+  says: Concent is the account 0x9a7d...48e7
+  for:
+  - what
+  - justification
+  - notes
+- id: coldwallet
+  call: "0x98d3ca6528a2532ffd9bdef50f92189568932570"
+  fn: coldwallet()(address)
+  is: "0x9a7dcf55e2caaa85026cf65e5375a89d430f48e7"
+  says: the coldwallet is the same account
+  for:
+  - what
+  - justification
+- id: concent-code
+  code: "0x9a7dcf55e2caaa85026cf65e5375a89d430f48e7"
+  is: empty
+  says: that account has no code
+  for:
+  - notes
+- id: concent-nonce
+  nonce: "0x9a7dcf55e2caaa85026cf65e5375a89d430f48e7"
+  is: 2504
+  says: it has sent 2,504 transactions
+  for:
+  - what
+  - notes
+- id: concent-nonce-2020
+  nonce: "0x9a7dcf55e2caaa85026cf65e5375a89d430f48e7"
+  is: 2504
+  at: 9600000
+  says: 'the same count at block 9,600,000 (March 2020): silent since then'
+  for:
+  - what
+  - notes
+- id: set-concent
+  source: "0x98d3ca6528a2532ffd9bdef50f92189568932570"
+  file: GNTDeposit.sol
+  line: 106
+  has: function transferConcent(address _newConcent) onlyOwner external {
+  says: the owner can replace Concent
+  for:
+  - notes
+- id: owner-code
+  code: "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9"
+  is: contract
+  bytes: 4694
+  says: the owner is a contract
+  for:
+  - notes
+- id: no-upgrade
+  selector: "0x98d3ca6528a2532ffd9bdef50f92189568932570"
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for:
+  - justification
+  - notes
+- id: no-impl
+  storage: "0x98d3ca6528a2532ffd9bdef50f92189568932570"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - justification
+  - notes
+- id: no-1271
+  bytecode: "0x98d3ca6528a2532ffd9bdef50f92189568932570"
+  has: 1626ba7e
+  absent: true
+  says: the code never asks a signer through ERC-1271
+  for:
+  - notes
+- id: withdraw-gate
+  source: "0x98d3ca6528a2532ffd9bdef50f92189568932570"
+  file: GNTDeposit.sol
+  line: 152
+  has: function withdraw(address _to) onlyUnlocked external {
+  says: a requestor withdraws only after its unlock wait has passed
+  for:
+  - notes
 - id: unlock-delay
   source: "0x98d3ca6528a2532ffd9bdef50f92189568932570"
   file: GNTDeposit.sol
@@ -152,36 +255,41 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Payout needs requestor ecrecover only (GNTDeposit.sol:183,300; no 1271 bytes); no upgradeTo, empty EIP-1967 slot; unsigned path pays coldwallet=Concent, not provider; unlock waits 172,800 s"
+  claims: "f292ceea675f242d96a73f5ca4234786c9c00758756273291cadbd749d8b5b08"
 related: []
 ---
 
 ## What happens
 
-A Golem requestor signs a payment to a provider for a subtask. Once the work is done, Golem's Concent service has the contract pay the provider from the requestor's locked deposit, checking the signature with ecrecover only. If the requestor's account has real code by then, the provider goes unpaid.
+A requestor signs a payment for a provider's subtask; Concent pays it from the requestor's locked deposit, checking ecrecover only. If the requestor's account has real code by then, the payout fails, but Concent can still move the deposit to its own wallet unsigned. Concent is silent since 2020.
 
 ## Evidence
 
 - [reimburseForSubtask](https://repo.sourcify.dev/1/0x98d3ca6528a2532ffd9bdef50f92189568932570) pays a provider from the requestor's deposit only when ecrecover returns the requestor.
-- [A provider was reimbursed](https://etherscan.io/tx/0x3e9a319ee6dcd9428d3d86d4e6bfda09303b6a3007f50c64666c612903be708f) from a requestor's deposit through this path in February 2020.
+- [A provider was reimbursed](https://etherscan.io/tx/0x3e9a319ee6dcd9428d3d86d4e6bfda09303b6a3007f50c64666c612903be708f) from a requestor's deposit through this path at block 9,583,950.
 - [The contract](https://etherscan.io/address/0x98d3ca6528a2532ffd9bdef50f92189568932570) holds about 151.8 GNTB of deposits; one locked deposit alone is 41.6 GNTB.
 
 ## Reviewer notes
 
 ### Mechanism
 
-reimburseForSubtask (lines 170-187) and reimburseForNoPayment (lines 189-219), callable only by the Concent address (line 69), check the requestor's signature over (this contract, requestor, provider, amount, subtask id) with _isValidSignature (lines 283-301), which compares the requestor with a plain ecrecover (line 300), then move the amount from the requestor's balance to the provider (lines 252-267). There is no ERC-1271 path and no upgrade path; the owner can only replace the Concent address and limits (lines 106-129). Under EIP-8151 a requestor whose account has real code recovers to nothing, so a signed payment the provider already worked for stops paying. The requestor gains from that and will not vouch, and Concent, which sends the call, cannot vouch for it, so the amended text does not help the provider. A requestor cannot take its deposit back at once: it must call unlock and wait 172,800 seconds (lines 132-135, 152-157), so migrating gives it a way out that the lock does not.
+reimburseForSubtask (lines 170-187) and reimburseForNoPayment (lines 189-219), callable only by the Concent address (line 69), check the requestor's signature over (this contract, requestor, provider, amount, subtask id) with _isValidSignature (lines 283-301), which compares the requestor with a plain ecrecover (line 300), then move the amount from the requestor's balance to the provider (lines 252-267). There is no ERC-1271 path and no upgrade path (no upgradeTo, an empty EIP-1967 slot); the owner can only replace the Concent address and limits (lines 106-129). Under EIP-8151 a requestor whose account has real code recovers to nothing, so a signed payment the provider already worked for stops paying. The requestor gains from that and will not vouch, and Concent, which sends the call, cannot vouch for it, so the amended text does not help the provider. Concent is also the coldwallet (0x9a7d...48e7, no code, silent since block 9,600,000), and reimburseForCommunication (lines 239-248) moves any requestor's balance to it with no signature. That moves the money to Concent's own wallet, not to the provider who relied on the signature, so the rating stays CRITICAL: a party that relied on a signature loses unless Concent chooses to pay it. The owner, a contract, can replace Concent (line 106). A requestor cannot take its deposit back at once: it must call unlock and wait 172,800 seconds (lines 132-135, 152-157), so migrating gives it a way out that the lock does not.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,650,000.
 - Scan: not a row of review/ and no card or triage entry names it (tools/find.py). Found by reading Golem's Concent deposit, a contract that pays one party on another party's earlier signature.
-- Logs read through Blockscout for this address: 2,266 ReimburseForSubtask and 132 ReimburseForNoPayment events, from block 9,088,586 to 9,583,950; 65 depositors, 61 with a balance at the block, most of them locked.
-- The only calls in the 90 days to the block: none; the last successful call was an unlock in January 2024, and five calls in September 2025 failed.
 - Ruled out: an ERC-1271 path or a second signer: _isValidSignature uses ecrecover only (lines 283-301).
-- Ruled out: a fix by the owner: no function replaces the signature check.
+- Ruled out: a fix by the owner: no function replaces the signature check; the owner can only replace Concent.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: judged for discover task #3424.
+- 2026-12-18: confirmed by a second reader; CRITICAL kept: Concent's unsigned path pays Concent's own wallet, not the provider.
