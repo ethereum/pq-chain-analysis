@@ -3,9 +3,9 @@ id: transactionmanager-31efc4ae-signature-rechecked
 format: 2
 title: Connext NXTP routers go unpaid if a user's account takes real code mid-transfer
 status: confirmed
-severity: CRITICAL
-justification: No update path; a router that already paid the user loses the deposit if the user's account takes
-  real code.
+severity: MEDIUM
+justification: 'No update path, and only the router''s own liquidity is at stake: the user''s deposit returns after
+  expiry.'
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -147,6 +147,12 @@ reviews:
   rating: CRITICAL
   note: "tools/verify_card.py, another model, from --prepare: Source re-read at 26,438,999: sending-chain fulfill credits the router only when ECDSA.recover returns the user; the router paid on the receiving chain first; no proxy or setter. Question answered: 11 open prepared transactions all expired by May 2023 (fulfill line 461 refuses them); the issue appli"
   claims: "5d6f2ca7d214c7bdc695bc36f6790f159fd3a6daecde8dc12afbd92508cbb977"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Corrected to MEDIUM: the router's own liquidity is at stake after it pays the user; the user's deposit returns after expiry, and no update path changes the ECDSA check."
+  claims: "0e7ebac8f772061a33f2ba2a5946f94825cefbf5eb78bf9d1f9d059c82c9fa50"
 related: []
 ---
 
@@ -177,3 +183,4 @@ fulfill (TransactionManager.sol 443-550): on the sending chain (490-511) only th
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-rated CRITICAL to MEDIUM by another-family reading: step 3 of the protocol-change rubric, only the router's own liquidity is at stake (the user's deposit returns after expiry).

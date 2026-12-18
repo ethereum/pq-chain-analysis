@@ -191,6 +191,12 @@ reviews:
   rating: HIGH
   note: "tools/verify_card.py, another model, from --prepare: Source re-read at 26,438,999: with the app off, exitOnHalt is the only exit and needs an entry whose ecrecover signer is the constructor-fixed operator; upgrade is whenOn. Question answered by calls: Gluon holds 6.56 ETH, 4,032 DAI, 745 USDC, 0.0859 WBTC, L2 and LEV for app 2."
   claims: "cfcaf72dd0cc67af02acfcdfcefba99b6871ae9debe35b8def66a8d9e7097216"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Agree HIGH: the halted app's only exit rechecks an operator-signed balance entry with ecrecover; upgrade is whenOn, so the operator's real code locks users' 6.56 ETH with no update path."
+  claims: "cfcaf72dd0cc67af02acfcdfcefba99b6871ae9debe35b8def66a8d9e7097216"
 related: []
 ---
 
