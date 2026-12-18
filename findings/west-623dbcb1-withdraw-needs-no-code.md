@@ -1,10 +1,10 @@
 ---
 id: west-623dbcb1-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: Players whose account takes code can no longer withdraw from this game
+status: confirmed
 severity: INFORMATIONAL
-justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
+justification: Nothing breaks unless a player's account takes code; then withdraw, its only payout, refuses it.
 category: migration-notice
 pattern: PQ-26
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: Tell players to withdraw their vaults before their accounts take code.
 evidence_level: onchain
 checks:
 - id: gate
@@ -185,18 +185,89 @@ checks:
   for:
   - evidence-2
   - notes
+- id: vaults
+  source: '0x623dbcb14e4f6f9d74fe987a6c0718467722062c'
+  file: West.sol
+  line: 1457
+  has: uint256 _earnings = (plyr_[_pID].win).add(plyr_[_pID].gen).add(plyr_[_pID].aff);
+  says: withdraw pays the sum of the player's own vaults
+  for:
+  - what
+  - notes
+  - whose
+- id: fee-1
+  source: '0x623dbcb14e4f6f9d74fe987a6c0718467722062c'
+  file: West.sol
+  line: 1257
+  has: community_addr.transfer(_com);
+  says: this ETH send pays a fee address the game fixes, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: fee-2
+  source: '0x623dbcb14e4f6f9d74fe987a6c0718467722062c'
+  file: West.sol
+  line: 1371
+  has: community_addr.transfer(_com);
+  says: this ETH send pays a fee address the game fixes, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: pb-only
+  source: '0x623dbcb14e4f6f9d74fe987a6c0718467722062c'
+  file: West.sol
+  line: 1120
+  has: require (msg.sender == address(PlayerBook)
+  says: only the PlayerBook may send the game a player's address
+  for:
+  - notes
+- id: addr-new
+  source: '0x623dbcb14e4f6f9d74fe987a6c0718467722062c'
+  file: West.sol
+  line: 1165
+  has: plyr_[_pID].addr = msg.sender;
+  says: the game writes a player's address when a new caller first plays
+  for:
+  - notes
+- id: pb-new
+  source: '0xe9d1153e644edab768ed27602a963d01405570d3'
+  file: PlayerBook.sol
+  lines:
+  - 394
+  - 398
+  has: plyr_[pID_].addr = _addr;
+  says: the PlayerBook gives an address only to a player id it has just created
+  for:
+  - notes
+- id: fee-to-1
+  source: '0x623dbcb14e4f6f9d74fe987a6c0718467722062c'
+  file: West.sol
+  line: 128
+  has: address community_addr = 0x
+  says: the game sets this fee address when it is deployed, and no function changes it
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman gates withdraw, the only payout of the vaults; every other ETH send and admin path the card names pays no player; node checks all pass"
+  claims: "58ab92d37b46975703dd93d731baca303f997bdce8c3f0b92904083c954647c3"
 related: []
 ---
 
 ## What happens
 
-West is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+West keeps each player's winnings, dividends and referral rewards and pays them only through withdraw, which refuses any caller that has code. A player whose account takes code can no longer withdraw.
 
 ## Evidence
 
@@ -207,14 +278,15 @@ West is a FoMo3D-style game that keeps players' winnings, dividends and referral
 
 ### Mechanism
 
-withdraw (lines 502-504) carries isHuman, which reads extcodesize of the caller (lines 215-216) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 534 and 563). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (lines 502-504) carries isHuman, which reads the caller's code size (lines 215-216) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's stored address the vaults summed at line 1457 (lines 534 and 563). The game's other ETH sends pay fee addresses set when it was deployed (line 128; lines 1257 and 1371). The game writes a player's address when a new caller first plays (line 1165); only the PlayerBook at 0xe9d1153e644edab768ed27602a963d01405570d3 may also send one (line 1120), and it gives an address only to a player id it has just created (PlayerBook lines 394-398).
 
 ### Checks
 
+- Header facts: this address alone, at block 26,653,800.
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 7 (0xdb845a997186ee76bfa7dbaf8e5789cfe48a6195), which has no code and has sent 18 transactions, it succeeds. Its vaults: 0.0005 ETH.
 - Upgradeability: the scaffold left it open because a 0xf4 byte appears outside push data; that byte sits in the compiler metadata at the end of the code. The source has no delegatecall, the code no upgrade selector, and the EIP-1967 implementation slot is empty.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 10 players, 3 with a balance.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-18: #3558: confirmed by a second reader.
