@@ -140,6 +140,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 23-byte delegation, masked self-compare with revert 0x05312688, both ERC-1271 selectors absent, counter at 46; live eth_calls confirm no unsigned path moves the ETH."
   claims: "8eb959ec07ce76c37be68c63d96a4fe58a30587aa806161b382d47d48d4ee8ff"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading: corrected the digest note: the code builds an EIP-712 digest itself (struct hash over the call's fields, domain over CHAINID and the account's address, 0x1901 prefix), so the signature binds the arguments and is not a caller-supplied digest; own-key compare holds. All 11 checks re-ran ok on the node at block 26,438,999."
+  claims: "86a313cf08af95823714e256e607ceed00e6c9e4388bb72365c47f7865a6358f"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading: corrected the digest note: the code builds an EIP-712 digest itself (struct hash over the call's fields, domain over CHAINID and the account's address, 0x1901 prefix), so the signature binds the arguments and is not a caller-supplied digest; own-key compare holds. All 11 checks re-ran ok on the node at block 26,438,999."
+  claims: "42ba01b2e5c885c2174e84e0674b79a5d19168c9d81b55c3688b90368df50cd9"
 related: []
 ---
 
@@ -156,7 +168,7 @@ This account runs its transfer logic through an EIP-7702 delegation, which keeps
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 4,147 bytes of unverified transfer logic. Two functions move assets out: one sends ether to a given address and amount, the other calls a token with transfer(address,uint256) after a deadline check. Both run the same guard: the per-account counter (the code's only storage, at 46) must not already equal the given nonce plus one; then a 65-byte signature is recovered with all gas forwarded and must return the code's own address, or the call reverts with custom error 0x05312688; only then is the counter bumped and the movement made. The digest the signature is over is itself an argument; the code computes none of its own. Three more selectors are wrappers that repack the arguments and call a calldata-given target with the signed selectors and zero value, so the check still happens at the target account. No caller check exists, both ERC-1271 selectors are absent, and the only value-bearing call is the signed ether transfer. Under the change the delegation still recovers. If the account took this logic as real code, its own signature would recover nothing and EIP-3607 would stop its sending: its ether sits behind a check that can no longer pass.
+The address is an EOA whose code is the EIP-7702 indicator to 4,147 bytes of unverified transfer logic. Two functions move assets out: one sends ether to a given address and amount, the other calls a token with transfer(address,uint256) after a deadline check. Both run the same guard: the per-account counter (the code's only storage, at 46) must not already equal the given nonce plus one; then a 65-byte signature is recovered with all gas forwarded and must return the code's own address, or the call reverts with custom error 0x05312688; only then is the counter bumped and the movement made. The code builds the digest itself: an EIP-712 struct hash over the call's fields, a domain separator over CHAINID and ADDRESS, and the 0x1901 prefix. Three more selectors are wrappers that repack the arguments and call a calldata-given target with the signed selectors and zero value, so the check still happens at the target account. No caller check exists, both ERC-1271 selectors are absent, and the only value-bearing call is the signed ether transfer. Under the change the delegation still recovers. If the account took this logic as real code, its own signature would recover nothing and EIP-3607 would stop its sending: its ether sits behind a check that can no longer pass.
 
 ### Checks
 
@@ -168,12 +180,12 @@ The address is an EOA whose code is the EIP-7702 indicator to 4,147 bytes of unv
 - Ruled out: an unsigned exit: the wrappers forward zero value; the only value-bearing call follows the own-address check.
 - Ruled out: wrong code: the dossier's example transaction is a failed EIP-7702 delegation from another sender naming a different delegate; not cited here.
 - Ruled out: copies: three other addresses run this code (the study prices the four at about $96); each is its own row; this address holds dust.
+- Ruled out: a caller-supplied digest: the code builds it itself (pc 0xa24, 0xa9c, 0xb45).
 
 ### Questions
 
 - Who holds the account's key is not shown by the code or the chain; the action addresses the holder.
 - Whether the study's recorded recoveries ran under this delegate or the earlier one the example transaction names needs traces; the counter does not settle it.
-- The signed digest is a caller-supplied argument, so what it binds is set off chain; the scheme's specification was not found, and only the own-key requirement is established here.
 
 ### History
 

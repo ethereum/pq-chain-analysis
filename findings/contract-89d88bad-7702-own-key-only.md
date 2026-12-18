@@ -2,7 +2,7 @@
 id: contract-89d88bad-7702-own-key-only
 format: 2
 title: Account accepts only its own key; real code would lock its funds
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works while the account keeps its delegation; as real code this logic would lock what the account
   holds.
@@ -19,6 +19,7 @@ contract:
   family: f3c6715aad046e6b934d4e033daa876d
 value:
   usd: 4
+  whose: users
   basis: held
 activity:
   txs_90d: 2
@@ -37,6 +38,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - whose
 - id: ecrec
   bytecode: '0x5d5f27872742a38745e9563f3b02f34982887d7a'
   has: 60019060a0016020604051602081039080840390855afa
@@ -90,12 +92,14 @@ checks:
   says: the account holds 0.00241 ETH
   for:
   - what
+  - whose
 - id: used
   nonce: '0x89d88badb85f061b3a1e2c4f7ee218b7a2f9f3dc'
   is: 2
   says: 'the account has sent transactions: it is in use'
   for:
   - notes
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -123,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: relay and isValidSignature accept only signatures recovering to the account itself (ecrec, relaycmp, erc1271cmp); other movers need CALLER == ADDRESS (selfguard); delegated (code); whose open"
   claims: "bd13631bec14ebb9fcbd150d2b934c2c89b807e14f8789c6882d4b28245ac483"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: the relay and isValidSignature accept only signatures recovering to the account itself, other movers need CALLER == ADDRESS; whose set to users: an EOA in use holding its own ETH. All 9 checks re-ran ok on the node at block 26,438,999."
+  claims: "820197e175caf6ca0c65730e27d917c91667ea58cd63a38a549e71c4bc9251ee"
 related: []
 ---
 
@@ -150,11 +160,10 @@ The account holds an EIP-7702 delegation to unverified code (12,409 bytes). The 
 - Ruled out: a function that moves funds without the account: every such function starts with CALLER == ADDRESS, and the relay reaches them only through its self-call after the signature check.
 - Ruled out: the family's replay 0xf60cdf192fe3dc8d2bf277591021213f3608129783ab864feebe991430472007 is another account's (0x68bfc12aeb120781f9a0a913743b6781cad26d78) and succeeds under EIP-8151; it is not cited for this address.
 
-### Questions
-
-- Whose money is the 0.00241 ETH the account holds at the block (users, operator or mixed)? No deposit transaction or verified source line shows it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: whose answered: the account is an EOA that has sent transactions and holds its own ETH (used, bal), so whose is users.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -2,7 +2,7 @@
 id: contract-992db005-7702-own-key-only
 format: 2
 title: DeBox account logic would refuse this account's key once it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account itself moves to real code.
 category: migration-notice
@@ -127,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node checks pass; bytecode shows execute runs on CALLER==ADDRESS or a relayer with a signature recovering to ADDRESS; owner fn ecd8dc3a only sets relayers at the logic address"
   claims: "528c31b44ff613a07b979e33e83336b57383e7501234517ba50256adca2df77b"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account logic compares every recovered signer, for execute and ERC-1271, with the account's own address. All 9 checks re-ran ok on the node at block 26,438,999."
+  claims: "0f391a603fce78b9939e3955acfee61eeed586989ca4a35397e73117c9db54db"
 related: []
 ---
 
@@ -158,3 +164,4 @@ The account's code is 0xef0100 plus 0x15737ecf (unverified; its EIP-712 domain n
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
