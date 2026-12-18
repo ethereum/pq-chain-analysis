@@ -1,8 +1,8 @@
 ---
 id: star3dlong-df100fa9-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: "Players who move their account to code cannot withdraw from this game"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -24,13 +24,13 @@ contract:
   admin:
 value:
   usd: 1849
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: "Tell players to withdraw their vaults before they move their accounts to code."
 evidence_level: onchain
 checks:
 - id: gate
@@ -187,36 +187,116 @@ checks:
   for:
   - evidence-3
   - notes
+- id: pid-new
+  source: "0xdf100fa9a871669f1c99649fe7852ff45228a83b"
+  file: "Star3Dlong.sol"
+  line: 1249
+  has: "if (_pID == 0)"
+  says: "determinePID gives an address an id only when it has none"
+  for:
+  - notes
+- id: pid-addr
+  source: "0xdf100fa9a871669f1c99649fe7852ff45228a83b"
+  file: "Star3Dlong.sol"
+  line: 1258
+  has: "plyr_[_pID].addr = msg.sender;"
+  says: "the new id gets the caller's address"
+  for:
+  - notes
+- id: com-pot
+  source: "0xdf100fa9a871669f1c99649fe7852ff45228a83b"
+  file: "Star3Dlong.sol"
+  line: 1332
+  has: "uint256 _com = (_pot / 50);"
+  says: "when a round ends, 2% of the pot is the developer's"
+  for:
+  - whose
+  - notes
+- id: com-send
+  source: "0xdf100fa9a871669f1c99649fe7852ff45228a83b"
+  file: "Star3Dlong.sol"
+  line: 1350
+  has: "devAddress.transfer(_com);"
+  says: "the round's developer share goes to an address fixed in the code"
+  for:
+  - whose
+  - notes
+- id: dev-address
+  source: "0xdf100fa9a871669f1c99649fe7852ff45228a83b"
+  file: "Star3Dlong.sol"
+  line: 1349
+  has: "address devAddress = 0xAdD148Cc4F7B1b7520325a7C5934C002420Ab3d5;"
+  says: "the developer address is fixed in the code"
+  for:
+  - notes
+- id: send-767
+  source: "0xdf100fa9a871669f1c99649fe7852ff45228a83b"
+  file: "Star3Dlong.sol"
+  line: 767
+  has: "affAddreess.transfer(msg.value);"
+  says: "a name fee goes to an address fixed in the code"
+  for:
+  - notes
+- id: send-1433
+  source: "0xdf100fa9a871669f1c99649fe7852ff45228a83b"
+  file: "Star3Dlong.sol"
+  line: 1433
+  has: "affAddreess.transfer(_aff);"
+  says: "an unclaimed affiliate share goes to an address fixed in the code"
+  for:
+  - notes
+- id: send-1462
+  source: "0xdf100fa9a871669f1c99649fe7852ff45228a83b"
+  file: "Star3Dlong.sol"
+  line: 1462
+  has: "devAddress.transfer(_dev);"
+  says: "each buy sends the developer its fee"
+  for:
+  - notes
+- id: activate
+  source: "0xdf100fa9a871669f1c99649fe7852ff45228a83b"
+  file: "Star3Dlong.sol"
+  line: 1562
+  has: "function activate()"
+  says: "activate starts the game"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman (Star3Dlong.sol 273-274) gates withdraw, the only payout to a player (590, 618); other sends go to fixed addresses; ids are written only when new (1212-1215, 1249-1258); node calls agree"
+  claims: "885d0809e5f556b7dff4f4436b169a282205765cf9d954019a97e9493855e822"
 related: []
 ---
 
 ## What happens
 
-Star3Dlong is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+This game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can no longer withdraw what the game keeps for it.
 
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0xdf100fa9a871669f1c99649fe7852ff45228a83b#code) pays players only in withdraw, whose isHuman check reverts unless the caller has no code.
-- Called from a contract, withdraw reverts with "sorry humans only"; [player 131](https://etherscan.io/address/0x15d1d50d2e74e679679bb6ddca3ebddfe9ff9c73), holding 0.3004 ETH, succeeds.
-- [Player 106](https://etherscan.io/address/0x295a522b345a6e3f1e993b8db992afa933737840), whose account already holds an EIP-7702 delegation, is refused today with 0.0000531032 ETH in its vaults.
+- Called from a contract, withdraw reverts with "sorry humans only"; [player 131](https://etherscan.io/address/0x15d1d50d2e74e679679bb6ddca3ebddfe9ff9c73), with no code, can withdraw 0.3004 ETH.
+- [Player 106](https://etherscan.io/address/0x295a522b345a6e3f1e993b8db992afa933737840), whose account holds an EIP-7702 delegation, is refused today with 0.0000531032 ETH in its vaults.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw (lines 558-560) carries isHuman, which reads extcodesize of the caller (lines 273-274) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 590 and 618). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (Star3Dlong.sol lines 558-560) carries isActivated and isHuman. isHuman reads the code size of the caller and reverts with "sorry humans only" unless it is zero (lines 273-274). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 590 and 618). The game registers players itself, with no PlayerBook: determinePID gives a caller without an id a new one and writes the caller's address to it (lines 1249 and 1258), so an id keeps the address it was created for. The other sends of ETH pay addresses fixed in the code: name fees and unclaimed affiliate shares (lines 767, 1433), the developer's fee on each buy (line 1462), and 2% of the pot to the developer when a round ends (lines 1332, 1349-1350). activate (line 1562) starts the game. That round-end share makes part of what the game holds the operator's.
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 131 (0x15d1d50d2e74e679679bb6ddca3ebddfe9ff9c73), which has no code and has sent 13 transactions, it succeeds. Its vaults: 0.3004 ETH. Player 106 (0x295a522b345a6e3f1e993b8db992afa933737840) already holds an EIP-7702 delegation to 0x7570fd41cbec8ecd46758c6c107248cf022de8f9 and is refused today with 0.0000531032 ETH in its vaults; 11 delegated players with a balance in all.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 249 players, 85 with a balance.
+- At block 26,653,800: activated_ is true; withdraw from WETH (a contract) reverts with "sorry humans only"; from player 131 (0x15d1d50d2e74e679679bb6ddca3ebddfe9ff9c73), which has no code and has sent 13 transactions, it succeeds. Its vaults: 0.3004 ETH. Player 106 (0x295a522b345a6e3f1e993b8db992afa933737840) holds an EIP-7702 delegation and is refused today with 0.0000531032 ETH in its vaults.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-18: #3557: confirmed.
