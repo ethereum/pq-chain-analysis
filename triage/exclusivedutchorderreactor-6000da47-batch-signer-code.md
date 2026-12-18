@@ -102,7 +102,12 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: refuted
+  note: "refuted: not affected by EIP-8151. Permit2 calls ecrecover only when the swapper has no code (SignatureVerification.sol 26, 39-41); a swapper with code is asked through its own isValidSignature (42-44), whatever the precompile does, exactly as today for any swapper with a contract wallet or an EIP-7702 delegation. If that code rejects an old ECDSA signature, it is the account's own logic, and code that recovers its own address can vouch for itself because it is the code running. The swapper can also void an order today (Permit2 invalidateUnorderedNonces, SignatureTransfer.sol 132-136; an allowance or balance change), so a filler's reverted batch is a risk it already bears, costing its gas, not user funds. A question for the lead before removal."
 related: []
 ---
 
