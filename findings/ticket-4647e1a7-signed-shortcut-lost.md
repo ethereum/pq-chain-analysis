@@ -90,7 +90,7 @@ checks:
   - 139
   - 140
   has: function approve(address spender, uint256 amount) public virtual override returns (bool)
-  says: approve sets the caller's allowance by direct call, with no signature
+  says: approve sets the message sender's allowance by direct call, with no signature
   for:
   - action
   - evidence-2
@@ -179,7 +179,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the clone runs the cited implementation, permit recovers a plain ECDSA signature matched to the holder with no ERC-1271 path, a live permit call succeeded at the block, and the supply checks re-ran ok"
-  claims: "b32b13727de765d1a083808f24a52aed36a0d099cc45ba89af1852b00dff0453"
+  claims: "4750724eba699257e71138391d2c933049b345918649ef18e78b0a4a7e531299"
 related: []
 ---
 
