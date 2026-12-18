@@ -101,6 +101,11 @@ checks:
   has: "(address signer, ECDSA.RecoverError err,) = ECDSA.tryRecover(digest, signature);"
   says: a leak proof is an ECDSA signature by the share key, with no ERC-1271 path
   for: [notes]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -114,14 +119,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims settled for this second deployment: deliver's key check is ecrecover (616-619, 418), reportLate slashes after the 3-day window, and no admin, proxy or upgrade exists"
   claims: "dd6378b9c656988ce7959ec59e3725597cea6452eb88eb2b9d6b33c75e7b6d83"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
+  claims: "638b0787c23bd1d9d715045ca7849b0a62fda2bc2644ffbd231e47922854643f"
 related: []
 ---
 
 ## What happens
 
-Keepers stake a bond and, once a switch is released, publish each share's private key, checked with ecrecover. Under
-EIP-8151 with EIP-7851, whoever sees that key first can give its address real code: the delivery then fails for good,
-and the keeper can be slashed as late.
+Keepers stake a bond and, once a switch is released, publish each share's private key, checked with ecrecover. Whoever sees it first can give its address code: delivery fails and the keeper can be slashed. No amendment helps: who gave it code gains, and code, not gas, empties the answer.
 
 ## Evidence
 
@@ -158,6 +167,7 @@ ERC-1271 path, so whoever holds a leaked key can also give its address code firs
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282).
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)). Which
+- 2026-12-18: rewritten for the amended EIP-8151.
   deployment the project sends users to decides neither filing nor rating (the owner's rule of 2026-12-07: "file
   everything we find"; both deployments stand as their own entries). The leak-proof question is a separate issue of
   the same contract (`reportLeak`'s ECDSA check, voidable the same way), left for its own entry under a signature

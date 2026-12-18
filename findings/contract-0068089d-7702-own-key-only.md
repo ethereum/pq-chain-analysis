@@ -2,7 +2,7 @@
 id: contract-0068089d-7702-own-key-only
 format: 2
 title: This account's batch logic stops working if the account takes it as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the holder gives the account this logic as real code; its own signatures then stop
   counting.
@@ -106,6 +106,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check: the delegated batch logic runs only on a signature recovering to the account itself, with no other path, and the account holds ETH that real code would lock. PQ-20 at INFORMATIONAL with funds-locked impact, candidate on bytecode evidence."
   claims: "ee7e06a8373a93f0bd39056c52c7a86e5404f42f7326c09621a64dd57614bdd5"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode checks: execute compares the recovery with ADDRESS and even a self-call with a bad signature reverts; only three selectors exist; the ETH balance is read."
+  claims: "488d30a03a93f88a524a6e9d98d7e4372d4f07d08fd5bd53734dccfe3f6970ae"
 related: []
 ---
 

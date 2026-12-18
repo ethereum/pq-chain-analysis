@@ -149,6 +149,11 @@ checks:
   for:
   - action
   - justification
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -180,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: secret-key call maps the claim's secret to its committed address, generator x is in code, claim/refund txs and USDT transfers check out; replay-code (not re-run here) states the revert"
   claims: "1b3e0d4748210ab574202cfae82c6fb5977833fdda676c6295e5cd3a23f1719c"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
+  claims: "b7eb23a1efaa74932f9ddd656000dad43c5963b35abcf2fa67e54304451d6d35"
 - who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
   date: 2026-12-18
   by: ai-assisted
@@ -197,7 +208,7 @@ related: []
 
 ## What happens
 
-Swaps here pay the claimer when it reveals a secret key, checked with ecrecover against a committed address. Under EIP-8151 with EIP-7851, whoever sees that secret first can give its address real code: the claim then fails for good, and after the deadline the deposit goes back to the depositor.
+Swaps pay the claimer when it reveals a secret key, checked with ecrecover. Whoever sees that secret first can give its address code: the claim fails, and after the deadline the deposit returns to the depositor. No amendment helps: who gave it code gains, and code, not gas, empties the answer.
 
 ## Evidence
 
@@ -227,3 +238,4 @@ Unverified code. The claim (0x5d868bc8) takes a swap of ten words (token, amount
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

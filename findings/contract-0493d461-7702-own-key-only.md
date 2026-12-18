@@ -2,7 +2,7 @@
 id: contract-0493d461-7702-own-key-only
 format: 2
 title: This account's batch logic stops working if the account takes it as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the holder gives the account this logic as real code; its own signatures then stop
   counting.
@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegate disassembly: three selectors, useNonce on 0xcb07 (unguarded per-sender counter), eth-signed hash, ecrecover == ADDRESS else 0x8baa579f, and no CALLER use, as claimed."
   claims: "7fee8f9f835508bd0cfbc917d45eba4b8022763e9804d7e7ab95451546edf9f0"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code recovers the signer with ecrecover and reverts unless it is the account's own address. All 9 checks re-ran ok on the node at block 26,438,999."
+  claims: "93027b8cadc1ffa5526863e91917865af30dc30ea44ebf349e548f9445ec102b"
 related: []
 ---
 
@@ -168,3 +174,4 @@ The address holds an EIP-7702 delegation to unverified code (no verified source)
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

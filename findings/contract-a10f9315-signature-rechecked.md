@@ -2,7 +2,7 @@
 id: contract-a10f9315-signature-rechecked
 format: 2
 title: Payment channel spends stop settling once a staker's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A staker who moves to real code voids its co-signed spends; the contract has no upgrade path.
 category: voided-by-migration
@@ -27,7 +27,7 @@ activity:
 impact: funds-loss
 action: Settle every held staker commitment promptly, and deploy a version that asks stakers with real code through
   ERC-1271.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: staker-req
   bytecode: '0xa10f931578b4e1107958c85619de683153741ed2'
@@ -38,12 +38,12 @@ checks:
   - evidence-1
   - justification
   - what
-- id: staker-req-twin
-  source: '0xd60eea947aae39e507430b30ce11f142304d9cb1'
+- id: staker-req-source
+  source: '0xa10f931578b4e1107958c85619de683153741ed2'
   file: src/PaymentChannels.sol
-  line: 782
+  line: 788
   has: require(recoveredStakerAddress == commitment.stakerAddress
-  says: in the verified twin that revert follows the staker-signature check in settlement
+  says: in the verified source at this address that revert follows the staker-signature check in settlement
   for:
   - evidence-1
   - justification
@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: special-mechanisms-group: PaymentChannels.sol:24 reads \"Copyright (c) 2023 Special Mechanisms Group\"; all 10 checks and the header facts hold on the node"
   claims: "0ca71e02fdd9de5fa6828f0af53b14430e8f9d2f067ea8bda560922a3ccb432b"
+- who: "skylenet:T-01a2880a-6cd6-7002-ae2d-5d9f6d66c435, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source line 788 requires the recovered staker to match the commitment's staker (no ERC-1271, no upgrade); dormant but stake() can reopen."
+  claims: "27e72cd7a6c312116e8a548e975e4c57d5745c2b380b1d01c0fd0da9b71fd3bb"
 related: []
 ---
 
@@ -163,7 +169,7 @@ Dormant at the block: no stake is open, its 0.0001 ETH equals what is settled fo
 
 ### Mechanism
 
-Unverified. Its selectors equal those of the verified native-ETH PaymentChannels at 0xd60eea94 except one (0x567e98f9, only here), and it carries the same revert strings (staker signature mismatch, timelock, reserve commitment, claim notary). In the twin, settleStakeCommitments recovers the staker's signature with ECDSA and requires it to equal commitment.stakerAddress before adding the spend to totalClaimableAmount, from which claims are paid. Under EIP-8151 a staker whose account has real code recovers to nothing, so its unsettled commitments can no longer settle. At the block the balance (99,999,999,999,990 wei) equals totalClaimableAmount and totalReserveChannelBalance is 0, so no stake is held; stake() is still in the code and the stake notary 0x694d3f75... is an account without code, so new channels can open.
+Verified. Its selectors equal those of the verified native-ETH PaymentChannels at 0xd60eea94 except one (0x567e98f9, only here), and it carries the same revert strings (staker signature mismatch, timelock, reserve commitment, claim notary). In its verified source, settleStakeCommitments recovers the staker's signature with ECDSA (line 784) and requires it to equal commitment.stakerAddress (line 788) before adding the spend to totalClaimableAmount, from which claims are paid. Under EIP-8151 a staker whose account has real code recovers to nothing, so its pending commitments can no longer settle. At the block the balance (99,999,999,999,990 wei) equals totalClaimableAmount and totalReserveChannelBalance is 0, so no stake is held; stake() is still in the code and the stake notary 0x694d3f75... is an account without code, so new channels can open.
 
 ### Checks
 
@@ -177,3 +183,4 @@ Unverified. Its selectors equal those of the verified native-ETH PaymentChannels
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed (#3520); the source at this address is now verified and the staker check uses line 788.

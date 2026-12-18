@@ -2,7 +2,7 @@
 id: contract-0072af6c-7702-own-key-only
 format: 2
 title: Wallet's built-in signature check stops working if the account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works under its EIP-7702 delegation; breaks only if the account itself moves to real code.
 category: migration-notice
@@ -129,6 +129,16 @@ checks:
   says: the account holds about 0.13 USD1
   for:
   - whose
+- id: vstat
+  logs: '0x897b3ec8b3332b027f5350dc51d8130754757a19'
+  topic: '0xbb6b4490fc9cad217d8a40bdd2173384b86ce8730334d4755538867fea3c0afa'
+  from: 24949337
+  to: 26438999
+  count: 0
+  says: the storage clone logged no ValidatorStatusUpdated from its creation to the block, so the account registered no validator
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -164,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSelf and the 65-byte ERC-1271 path accept only address(this) (WalletCoreLib.sol:79-80, WalletCore.sol:206-208) and the account holds a live delegation; all 12 checks re-read ok"
   claims: "14292fdd533636175ce5e9d420ae079cdcf8e6d89702d000c01d1eb0b8de5f36"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: the storage clone logged no ValidatorStatusUpdated from its creation (block 24,949,337) to the block (vstat), so only the built-in ECDSA validator is registered. All 12 checks re-ran ok on the node at block 26,438,999."
+  claims: "b519233fd166d3347e2cab72ddd4e1931b6212a7dfed2705f0b30ed5dc25a8a2"
 related: []
 ---
 
@@ -187,13 +203,12 @@ The account (an EOA with an EIP-7702 delegation to WalletCore) runs batches thro
 - Header facts: this address alone, at block 26,438,999; 16 addresses run this code.
 - Ruled out: an ERC-1271 call to a signer with code: the built-in path recovers and compares with address(this) only (WalletCoreLib.sol 79-80).
 - Ruled out: nothing fails under EIP-8151 alone: the recovery forwards all gas through OpenZeppelin tryRecover, and the dossier lists no replays or recoveries for this address.
+- Ruled out: another validator registered: the storage clone 0x897b…7a19 logged no ValidatorStatusUpdated from its creation (block 24,949,337) to the block (vstat).
 - Ruled out: the 15 other addresses running this code are separate accounts with their own keys and are not described here.
-
-### Questions
-
-- Has this account registered any validator other than the built-in ECDSA one (ValidatorStatusUpdated events of its storage clone 0x897b3ec8b3332b027f5350dc51d8130754757a19)? If so, that validator would keep working after a move to real code, and impact funds-locked would not hold.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: the storage clone's ValidatorStatusUpdated logs from its creation (block 24,949,337) to the block are none (vstat): no validator other than the built-in ECDSA one is registered.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

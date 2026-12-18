@@ -175,6 +175,11 @@ checks:
   for:
   - action
   - what
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -200,12 +205,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at block 26438999 and back every part. Raiden TokenNetwork: settlement rechecks partners' balance-proof signatures, no update path; moved to signature-rechecked, PQ-15 CRITICAL. Refuter agreed."
   claims: "88b7e5ce8949fc1057419af9ff2d9b1de40e9afa3a523f47e0f3a6c48fdbba2f"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: closeChannel (868-880) and update (950-957) recover the partner with plain ecrecover; the payee cannot make it vouch; switch on and channels 5 and 23 Opened are checked."
+  claims: "b550645e90adcccde069cffbbb7dba1a5ca9b7868a8e33cf655b71ad6a16fa0a"
 related: []
 ---
 
 ## What happens
 
-This Raiden token network holds 32.1 DAI for payment channels; it takes no new ones, but some are still open. At close it checks again the partner's signature on a balance proof taken as payment. If that partner's account takes real code first, the proof fails and those payments go back to it.
+This Raiden token network holds 32.1 DAI and takes no new channels. At close it checks again the partner's signature on a balance proof taken as payment, so real code at the partner's account returns those payments to it. Only the partner's own code could vouch, which the payee cannot make it do.
 
 ## Evidence
 
@@ -222,15 +233,15 @@ Participants deposit DAI into a channel (setTotalDepositFor, line 1437) and pay 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 or code-size branch: ECVerify.ecverify (lines 10-45) only calls ecrecover.
-- Ruled out: a stored, rotatable signer key (the earlier claim): the controller set by changeController (246-251) signs nothing; it can only deprecate (495-497) and removeLimits (1957-1963). The recovered addresses are the channel's two participants named in the call and bound by getChannelIdentifier.
-- Ruled out: an upgrade or admin fix: no EIP-1967 implementation slot, no upgradeTo; the controller is an EOA with a nonce of 13.
+- Ruled out: an ERC-1271 or code-size branch: ecverify only calls ecrecover.
+- Ruled out: a stored, rotatable signer key (the earlier claim): the controller set by changeController (246-251) signs nothing; it can only deprecate (495-497) and removeLimits (1957-1963). The recovered addresses are the channel's two participants bound by getChannelIdentifier.
+- Ruled out: an upgrade or admin fix: no EIP-1967 slot, no upgradeTo; the controller is an EOA, nonce 13.
 - Ruled out: taken back without migrating: in an open channel a payer that closes with a stale proof is answered by the payee's update with the payer's latest proof; no timeout lets the payer alone withdraw, and setTotalWithdraw needs both participants' signatures (663-677).
-- Ruled out: path closed: the deprecation switch is on, but closeChannel and updateNonClosingBalanceProof do not carry isSafe, and channels 5 and 23 are Opened.
-- Ruled out: a separate own-signature hazard: closeChannel also needs the closer's own counter-signature (852-862), so a participant that moves to real code cannot close itself; it is not folded in here.
+- Ruled out: a separate own-signature hazard: a participant that moves to real code cannot close itself (counter-signature, 852-862); not folded in here.
 - Ruled out: a fixed-gas issue: Solidity ecrecover forwards all gas; no replay exists, so evidence stays source. The dossier lists no copies of this code and no proxy pointing here.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

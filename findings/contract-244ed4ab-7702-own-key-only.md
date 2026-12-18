@@ -2,7 +2,7 @@
 id: contract-244ed4ab-7702-own-key-only
 format: 2
 title: Delegated account's own signatures stop counting if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -225,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EOA delegated (EIP-7702) to unverified logic 0x4a39daa3: execute runs only when the signature recovers the account itself, called by a listed paymaster (registry owner can add more); smartSwap and ..."
   claims: "9a5eaedaa219fc2439626fb76076cd62be0a0bc15acbf8d5e3aeb5dd37d54896"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed at block: paymaster execute refuses other-key and unlisted callers, self-call functions enforced, registry owner and paymaster list read; no 1271; no duplicate."
+  claims: "b9be19885e555f097e1f6b093721022a5f8fddb14cebd707407cf49a8b8b8278"
 related: []
 ---
 

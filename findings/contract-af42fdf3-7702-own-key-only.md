@@ -2,7 +2,7 @@
 id: contract-af42fdf3-7702-own-key-only
 format: 2
 title: This account's signed messages fail if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -103,6 +103,12 @@ reviews:
   note: 'kept: Author and refuter agree; sheet read by Claude. A 7702-delegated account whose wallet code accepts
     only its own key; signed messages to other contracts stop if it takes this logic as real code. Stays a candidate
     (bytecode). Wording pass: say that the second copy is the unused wallet code.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code answers isValidSignature as valid only when the recovered signer is the account's own address. All 7 checks re-ran ok on the node at block 26,438,999."
+  claims: "c81a6f342c836ff963d9f4e86a20232e4ac7b2d02ffcb023e29df6811c6d0990"
 related: []
 ---
 
@@ -134,3 +140,4 @@ The address is an EOA (nonce 103) with an EIP-7702 delegation to 0x4daadb76ce569
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

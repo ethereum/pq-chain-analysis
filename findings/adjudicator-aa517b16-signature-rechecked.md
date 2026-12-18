@@ -2,7 +2,7 @@
 id: adjudicator-aa517b16-signature-rechecked
 format: 2
 title: any.sender Adjudicator rejects receipts once its receipt key takes real code
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: The receipt key has no setter; the contract holds no ETH, so a dead claim path locks nothing here.
 category: voided-by-migration
@@ -140,6 +140,13 @@ checks:
   says: no ERC-1271 call in the code
   for:
   - what
+- id: factory-no-islocked
+  selector: '0xabe00dae9b74cfabfef306e59d14914749e647a1'
+  fn: isLocked()
+  absent: true
+  says: the factory that created this Adjudicator and its Relay never calls isLocked either
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -173,6 +180,13 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: requestCompensation requires the receipt to recover to receiptSigner (Adjudicator.sol:687) after customers relied on it; receiptSigner is set only in initialize (639-643), and the key has no code"
   claims: "150d103043446ca6a58f05176c9c7c802024018fd42177144ef96f14f7d33198"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  rating: MEDIUM
+  note: "tools/verify_card.py, another model, from --prepare: Source re-read at 26,438,999: requestCompensation recovers the relayer's receipt signature and requires the fixed receiptSigner (set only in initialize). Question answered: no contract reads isLocked (only call ever is initialize; factory and Relay lack the selector), so nothing is locked: MEDIUM, l"
+  claims: "d6758f0e15fed5949ae963b18e90e40e2d113548013bf6f345f1558433460bb3"
 related: []
 ---
 
@@ -193,13 +207,10 @@ requestCompensation (lines 649-696) takes a RelayTx and the relayer's signature 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Who reads isLocked: no contract. XATU traces to the block show one call ever into this address, initialize from its creator 0xabe00dae at block 10,224,273, and neither that factory nor the Relay holds the isLocked selector; so no deposit sits behind the flag, and a failed claim costs only the customer's compensation path (impact liveness).
 - Ruled out: another way to set or change receiptSigner: it is assigned only in initialize (line 642), and the initializer has run (slot 0 is 1).
 - Ruled out: an ERC-1271 path for a receipt signer with code: recover calls ecrecover only (line 559).
 - Ruled out: the relayer taking back a receipt without migrating: nothing in the contract revokes a receipt; only a record in the relay before the deadline defeats a claim (lines 690, 702-722).
-
-### Questions
-
-- Which deposit contract reads isLocked from this Adjudicator, and what does it hold at block 26,438,999? Only creation transactions or event logs show it, and the relayer's deposit is what a claim protects.
 
 ### History
 

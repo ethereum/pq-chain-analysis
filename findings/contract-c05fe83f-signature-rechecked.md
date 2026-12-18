@@ -216,6 +216,11 @@ checks:
   absent: true
   says: nor is that selector built by a shift there
   for: [notes]
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -228,12 +233,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all checks re-ran ok at the block; the payout bytecode checks plus the dummy call settle the payout path, the Repair key checks settle the 12-hour upgrade"
   claims: "a1bdf6fb338c7586dd264b8057507ea870ff0e89a680279a98d8e468f076e42c"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim needs the buyer as caller and keys the record by the recovered seller (claim, claim-looks-up-signer); the buyer loses and only the seller's code could vouch"
+  claims: "30b0ee12859e389664815d10c031d9917d4d2b59512a21e1763cadd20713580b"
 related: []
 ---
 
 ## What happens
 
-The escrow holds a buyer's deposit for a seller's work. The buyer's claim carries the seller's signed receipt, recovered with ECDSA, and its payout later pays the token to the address the claim's call carries. If the seller's account takes code first, the claim fails and the payment never opens.
+The escrow holds a buyer's deposit for a seller's work; the buyer's claim recovers the seller's receipt, so a seller whose account takes code first makes it fail. Neither amended rule helps: only the seller's own code could vouch, which the buyer cannot force, and warming it changes only the price.
 
 ## Evidence
 
@@ -244,7 +255,7 @@ The escrow holds a buyer's deposit for a seller's work. The buyer's claim carrie
 
 ### Mechanism
 
-One tryRecover (0x59ec) at pc 3679 in c23ef28b, after require(buyer == CALLER) ("Escrow: only the buyer claims"); the recovered signer indexes mapping slot 3 [buyer][signer]. Settle's voucher path (6eab61db) reaches the same recovery. The payout (0xa4546053) delegatecalls library 0x3beb2aca with the token constant 0x7277e204, the caller's two address words and seven amount words; the library requires a recorded claim to match the digest ("Escrow: no such claim"), the record's epoch (uint64 at bits 136) to equal the call's, and now to be past the deadline ("Escrow: the backer may still answer"), marks the claim answered and lowers its uint32 open-claim count (bits 200), then settles the records' balances or transfers the token to the call's second address, emitting Slashed. So the payment a recorded claim opens relies on the seller's receipt: with the seller's account under code the claim cannot be recorded and no payout opens. Transparent proxy, admin 0x4841eb2b (live); same code as 0xbbe96e35 apart from immutables; its only incoming call at the block was its setup's wire. The Repair admin's one key 0x594aa03b announces a set; 43,200 s later anyone applies it by upgradeToAndCall; announcing closes on giveUp, at LATEST (2028-01-01), or seven days after a takeover report.
+One tryRecover (0x59ec) at pc 3679 in c23ef28b, after require(buyer == CALLER) ("Escrow: only the buyer claims"); the recovered signer indexes mapping slot 3 [buyer][signer]. Settle's voucher path (6eab61db) reaches the same recovery. The payout (0xa4546053) delegatecalls library 0x3beb2aca with the token constant 0x7277e204, the caller's two address words and seven amount words; the library requires a recorded claim to match the digest ("Escrow: no such claim"), the record's epoch (uint64 at bits 136) to equal the call's, and now to be past the deadline ("Escrow: the backer may still answer"), marks the claim answered and lowers its uint32 open-claim count (bits 200), then settles the records' balances or transfers the token to the call's second address, emitting Slashed. So the payment a recorded claim opens relies on the seller's receipt: with the seller's account under code the claim cannot be recorded and no payout opens. Transparent proxy, admin 0x4841eb2b (live); same code as 0xbbe96e35 apart from immutables. The Repair admin's one key 0x594aa03b announces a set; 43,200 s later anyone applies it by upgradeToAndCall; announcing closes on giveUp, at LATEST (2028-01-01), or seven days after a takeover report.
 
 ### Checks
 
@@ -262,3 +273,4 @@ One tryRecover (0x59ec) at pc 3679 in c23ef28b, after require(buyer == CALLER) (
 - 2026-12-10: #1040: the receipt is the seller's; the recovered signer must be the seller who settled. PQ-15 stands.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code for issue #562.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

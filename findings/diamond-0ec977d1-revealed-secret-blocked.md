@@ -126,6 +126,11 @@ checks:
   min: 1
   says: the owner is an account that has sent transactions
   for: [action, justification]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-08
@@ -139,14 +144,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims settled: the publish check is ecrecover (LibPrivateKeys 39-52), clean slashes and pays the embalmer (139-165), a bond stays locked, and the owner can cut the facet"
   claims: "f018a21a09bfdcbad38e3969f1c8d3ff362d331c0058efe2ef176e1c7a381de4"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
+  claims: "ba1930e603c32e8c7ae98fbb4530aeda558127851eee9303a0dcc94e964b9a4a"
 related: []
 ---
 
 ## What happens
 
-Archaeologists must publish a private key here after the resurrection time, checked with ecrecover. Under EIP-8151
-with EIP-7851, whoever sees the key first can give its address code: the publish then fails for good, and after the
-grace period the embalmer collects the archaeologist's bond and fees.
+Archaeologists publish a private key here after the resurrection time, checked with ecrecover. Whoever sees it first can give its address code: the publish fails, and the embalmer later takes the bond. No amendment helps: who gave it code gains, and code, not gas, empties the answer.
 
 ## Evidence
 
@@ -184,6 +193,7 @@ digging fees to the embalmer, who is the one that gains.
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282).
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)). Which
+- 2026-12-18: rewritten for the amended EIP-8151.
   sarcophagi still wait is not needed for the rating, which rests on the live owner's facet upgrade; the locked
   bonds show the exposure exists. The accuse question is a separate issue of the same contract (a leaked key's
   recovered signature), left for its own entry; not part of this card's check.

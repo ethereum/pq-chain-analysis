@@ -2,7 +2,7 @@
 id: contract-80b71de6-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its unverified batch logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -173,6 +173,12 @@ reviews:
     no stored key, ERC-1271 or validateUserOp. As real code the account could neither sign nor send: INFORMATIONAL
     PQ-20, funds-locked, candidate (bytecode); re-rated from LOW. Refuter objected only to whose being empty; the
     reader set users (only the account''s own key moves the balance) and resubmitted ACCEPTED.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic reverts a signed batch unless the recovered signer is the account; anyone may submit it. All 15 checks re-ran ok on the node at block 26,438,999."
+  claims: "93b3493fd229577f8e87ba7a5b1487b808eb65d3bf1341033d13c99cb9fd345c"
 related: []
 ---
 
@@ -206,3 +212,4 @@ The address is an EOA (nonce 56) whose code is the EIP-7702 indicator to 0x34fff
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

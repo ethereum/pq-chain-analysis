@@ -2,7 +2,7 @@
 id: contract-01976045-7702-own-key-only
 format: 2
 title: Account can no longer change its factory if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; as real code the account's own signature is refused, so it cannot
   change its factory.
@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: the account is an EOA (nonce 2) with a 23-byte EIP-7702 delegation to the 2,977-byte logic, whose authorizeFactory recovers with ecrecover, rejects a zero answer and requires the result to equal the account itself (a foreign signature at the current nonce reverts), only the stored factory can execute for it, and no ERC-1271 entry point exists."
   claims: "40471a3397ce24e4774a6d00659546f572f8c8f45a54d038e4bfa0544ba1c31d"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account is an EIP-7702 delegation to 0x5e0e959a1a1975a41ad2a7a47a86138408e52020. All 14 checks re-ran ok on the node at block 26,438,999."
+  claims: "c07452fcc5eebc0c099948f25fb746237db1e6a8facdd0cc0fe632578926656b"
 related: []
 ---
 
@@ -215,3 +221,4 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 delegation indicator 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

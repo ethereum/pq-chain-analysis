@@ -2,7 +2,7 @@
 id: contract-13fd38ef-7702-own-key-only
 format: 2
 title: Account's signatures stop counting if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account moves to real code; as an EIP-7702 delegation its signatures still count.
 category: migration-notice
@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation, ERC-1271 self-compare and refusal, self-only guard and 0.0025 ETH all re-read on the node; callbacks gated to the account's own flows; header facts match the re-read (decompiled, no name)."
   claims: "133507d879294405e0773786b349b01dc7c188ed26e1d8246dce5530837e6231"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate answers ERC-1271 with success only when ECDSA recovers the account itself; another key's signature gets 0xffffffff. All 11 checks re-ran ok on the node at block 26,438,999."
+  claims: "dfef6198da6062f8264d0dbeeb9a0da09e1dc7e42e38c0337b1bc9a0bbbc2097"
 related: []
 ---
 
@@ -170,3 +176,4 @@ The address is an EOA (nonce 3) whose code is the EIP-7702 indicator to unverifi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

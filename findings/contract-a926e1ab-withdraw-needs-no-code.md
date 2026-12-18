@@ -131,6 +131,11 @@ checks:
   says: the pause byte above the address in slot 6 is clear
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -162,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both withdrawals revert 'No contract calls allowed' from a caller with code and pass that check from one without; the sweep succeeds only from the live hard-coded key; slot 6 shows unpaused."
   claims: "011cb32e55fc926b348975aeb029004ebb2166f77a59cfbfe659c9002eb2b061"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The payout is gated on the caller's code (the gate checks), and no signature is checked on it, so neither the vouch nor a warm address changes the outcome. The rating is unchanged."
+  claims: "c92c201a34737b495d33500b5e4284d0ae49cbc62f1c917fdfbb6db45fd0f124"
 - who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
   date: 2026-12-18
   by: ai-assisted
@@ -179,7 +190,7 @@ related: []
 
 ## What happens
 
-This unverified game takes ETH deposits and pays them out only to a caller that has no code. A player whose account takes real code is refused for good; an EIP-7702 delegation is refused only until the player clears it. Its balance can then move only through the operator key's sweep.
+This unverified game pays ETH deposits out only to a caller with no code. A player whose account takes real code is refused for good (a 7702 delegation until cleared), and its balance moves only by the operator's sweep. The check reads code, so neither amendment helps.
 
 ## Evidence
 
@@ -205,3 +216,4 @@ Decompiled code. Deposit 0x336d477f and the two withdrawals 0x973cbcd8 and 0x419
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

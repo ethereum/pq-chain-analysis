@@ -2,7 +2,7 @@
 id: contract-a7e73607-7702-own-key-only
 format: 2
 title: Account's signatures stop counting if it takes its wallet logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the holder installs this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: node shows a 7702 delegation to 0xb7d0a95b whose isValidSignature recovers via the precompile and compares with ADDRESS before returning 0x1626ba7e; balances match"
   claims: "ed7dc1870277657c820e91cb3536193420033fa9db7aba61bda49a7411a3f5fb"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account is an EIP-7702 delegation to unverified wallet logic, and holds about 0.0035 ETH and 2.77 USDT. All 11 checks re-ran ok on the node at block 26,438,999."
+  claims: "1d676285ad92ea9d3206b3ee247169cb302c099b6af306dceae038add1443692"
 related: []
 ---
 
@@ -174,3 +180,4 @@ The account (nonce 17) holds an EIP-7702 delegation to 0xb7d0a95b. In that code,
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

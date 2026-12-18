@@ -2,7 +2,7 @@
 id: coinbasesmartwallet-003717b4-7702-own-key-only
 format: 2
 title: Account's EIP-7702 delegate stops working if the account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes real code; its holder can keep the delegation. A guardian can still
   act.
@@ -14,11 +14,11 @@ block: 26438999
 contract:
   address: '0x003717b41801f3444ef79bc9c704e28200c5f9d0'
   name: CoinbaseSmartWallet
-  code: verified
-  code_url: https://etherscan.io/address/0x000100abaad02f1cfc8bbe32bd5a564817339e72#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0x37f0f29696cf81b41ed5a35ea7a278f6c8409a90#code
   copies: 21
   family: df402de6f653536b20d6d101c5842669
-  upgradeable: 'yes'
+  upgradeable: null
 value:
   usd: 0
   basis: held
@@ -113,6 +113,15 @@ checks:
   for:
   - action
   - what
+- id: name
+  source: '0x000100abaad02f1cfc8bbe32bd5a564817339e72'
+  file: src/CoinbaseSmartWallet.sol
+  line: 22
+  has: contract CoinbaseSmartWallet is ERC1271, IAccount, MultiOwnable, UUPSUpgradeable, Receiver {
+  says: the wallet's verified implementation 0x000100abaad02f1cfc8bbe32bd5a564817339e72 names the contract
+    CoinbaseSmartWallet in its source
+  for:
+  - name
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -148,6 +157,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok: 7702 delegation to a delegate with a signed batch path recovering to address(this), no ERC-1271 (0x1626ba7e absent); guardian acts unsigned, a different party; no duplicate."
   claims: "48379aae5bdc4bba3842d7bd696494603fdde9e6bfcf947e68fb097a9718c180"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks re-ran ok: the account is a 7702 delegation to a delegate whose signed batch recovers to address(this) with no ERC-1271, and the registry guardian acts unsigned as the card says."
+  claims: "ed382f88b909d79ed28392589f353a19fdc25dd2b7ece97647c98a6f0d14fddf"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block all ok: 7702 delegation to a delegate whose only signed path recovers to address(this), no ERC-1271; guardian path stated; no duplicate filed."
+  claims: "08537a81ada8a81713a3ce26805d8878d8cdac4180e5836389702ff364263161"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block all ok: 7702 delegation to a delegate whose only signed path recovers to address(this), no ERC-1271; guardian path stated; no duplicate filed."
+  claims: "954227482bd687286495a5f3d7cf39510cea7e7d251bfd41ec96caabd601d9c0"
 related: []
 ---
 

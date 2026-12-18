@@ -86,6 +86,11 @@ checks:
   is: empty
   says: that owner has no code
   for: [notes]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -98,14 +103,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: notContract (DCBVault.sol:84) gates withdraw (313), withdrawAll (197), harvest (352); withdraw pays msg.sender (343); a call from code reverts; no other exit path in source"
   claims: "6c797e3f4acc0a837641ffeac85a980126dd1c5b8fd2e8132306b7e0aeef609e"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The payout is gated on the caller's code (the gate checks), and no signature is checked on it, so neither the vouch nor a warm address changes the outcome. The rating is unchanged."
+  claims: "129e9b7dc84d4ef584c1cf30cd2271f00ff20006b4954245a8a558c27b580332"
 related: []
 ---
 
 ## What happens
 
-This Decubate staking vault pays stakers out only through functions that refuse any caller with code. A staker whose
-account moves to code, as accounts moving to post-quantum keys do, can no longer withdraw; only an upgrade by the
-proxy's owner could free its stake.
+This Decubate staking vault pays stakers out only through functions that refuse any caller with code. A staker whose account moves to code can no longer withdraw; only an upgrade by the proxy's owner could free its stake. No signature is checked, so neither amendment helps.
 
 ## Evidence
 
@@ -134,3 +143,4 @@ by 0xe1a3...a4d2 (no code, 109 transactions), so an upgrade can free a stake: im
 
 - 2026-12-09: filed from issue #204 (code-size gates) by parithosh:01a257ba-645f.
 - 2026-12-09: read in full against main's patterns.md and confirmed by CPerezz:01a257ad (task #674).
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -77,6 +77,11 @@ checks:
   says: the game is no EIP-1967 proxy
   for:
   - action
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -105,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The two calls show the withdrawal refuses a caller with code and lets a caller without code through to the signature check; the runtime code does CALLER EXTCODESIZE ISZERO and never reads ORIGIN, so this is PQ-26 and an INFORMATIONAL migration notice with funds-locked impact, as the rules say."
   claims: "3c932a7edb8ca2146f67fd3cca48703bb35393f53cfd4c6344668040a996c8ba"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The payout is gated on the caller's code (the gate checks), and no signature is checked on it, so neither the vouch nor a warm address changes the outcome. The rating is unchanged."
+  claims: "e2eb81b9ec067cd8131d8be56cd50dcabc11a2e7af9763ee1a1f524d966dafc5"
 - who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
   date: 2026-12-18
   by: ai-assisted
@@ -122,7 +133,7 @@ related: []
 
 ## What happens
 
-This unverified game takes ETH deposits and pays them out only to a caller that has no code. A player whose account takes real code, or an EIP-7702 delegation, is refused at that check, so its balance here stays out of its reach.
+This unverified game takes ETH deposits and pays them out only to a caller that has no code. A player whose account takes real code, or an EIP-7702 delegation, is refused at that check, so its balance stays out of reach. The check reads code, not a signature, so neither amendment helps.
 
 ## Evidence
 
@@ -147,3 +158,4 @@ Decompiled code. Deposit 0x336d477f, withdraw 0x973cbcd8 and payout 0x7be8f3c7 e
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

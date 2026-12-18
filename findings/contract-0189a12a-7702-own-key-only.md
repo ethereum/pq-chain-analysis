@@ -2,7 +2,7 @@
 id: contract-0189a12a-7702-own-key-only
 format: 2
 title: Account's signed batches stop if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account moves to real code; as an EIP-7702 delegation its signatures still count.
 category: migration-notice
@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the delegate's batch and isValidSignature compare the ecrecover result with ADDRESS (own, own1271 bytecode); junk-signed batch reverts \"bad signature\", junk 1271 returns 0xffffffff; delegation confirmed"
   claims: "2200c1692cd0c4d767c5ea4dbc48b44969cd59c05b9b89a6153f90c774626546"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed: a batch and both ERC-1271 checks refuse a foreign signature; the dispatcher reverts on unknown selectors; 0 ETH read; with real code the delegate is gone and nothing runs."
+  claims: "60030738201ea5ad4f12b1ccffcdb7a73988811d00851a9d834f35a76893ca70"
 related: []
 ---
 

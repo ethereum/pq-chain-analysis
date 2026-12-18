@@ -2,7 +2,7 @@
 id: contract-09c32b8f-7702-own-key-only
 format: 2
 title: Account's own signatures stop counting if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode compares the recovered signer with ADDRESS (ownrelay, own1271); all three CALLs target the registry; the cited tx calls 0x802b2246 and the registry logs an event."
   claims: "fcc1a292faea838acf962a7f01989eeecb979af9ace6c1c940f2b547a2199083"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled code confirms: only registry-posting, 1271 and nonce-cancel functions, all self-key guarded; no transfer path; USDC balance matches; no duplicate."
+  claims: "2d36e799a43c04c57c1bfae6ed80c87eeeb798753276e2db2c130e3368e03567"
 related: []
 ---
 
