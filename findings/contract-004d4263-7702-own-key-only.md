@@ -2,7 +2,7 @@
 id: contract-004d4263-7702-own-key-only
 format: 2
 title: Account logic runs signed batches only for the account's own key
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: An account given this logic accepts a signed batch only from its own key.
 category: migration-notice
@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg reads the 23-byte delegation to 0x3fb5b354; ownone/owntwo accept own-key signatures and otherone/othertwo revert 'Invalid signature' with only the signature changed; no1271 reads isValidSignature absent."
   claims: "6388020b1a32baed507a0b3723fddf88ce3dff7c74246924f735922c846e4a45"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed checks with the delegation placed on two accounts: the own-key batch passes and the other-key batch reverts 'Invalid signature'; the logic has no ERC-1271 function."
+  claims: "0ee7bc300e06608438657ac9b3a415f99fa584174d2428cdefc62d2e312c3cb5"
 related: []
 ---
 
