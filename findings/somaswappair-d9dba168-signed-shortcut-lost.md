@@ -83,7 +83,7 @@ checks:
   - '1'
   from: '0x000000000000000000000000000000000000beef'
   is: true
-  says: a plain address can approve directly at the block
+  says: approve succeeds by direct call at the block
   for:
   - action
 - id: no-1271
@@ -181,14 +181,6 @@ checks:
   says: 'a bad signature reverts at the block: the recovery path is live'
   for:
   - notes
-- id: init-open
-  call: '0xd9dba1681243159bb5831675131bbd874e03bc31'
-  data: '0x485cc955000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
-  from: '0x000000000000000000000000000000000000beef'
-  is: 0x
-  says: the one-time setup succeeds from a plain address in a read-only call
-  for:
-  - notes
 - id: ecrecover-line
   source: '0xd9dba1681243159bb5831675131bbd874e03bc31'
   file: '@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol'
@@ -225,8 +217,8 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-139, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-139, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
@@ -236,16 +228,17 @@ reviews:
     ERC-1271 selector in the runtime code, so a holder whose account takes real code loses permit while approve
     still works (a valid permit over the pair''s own DOMAIN_SEPARATOR succeeds from a code-less account at the block).
     PQ-19 INFORMATIONAL, impact liveness: the pair was never set up at the block (setup flag 0, no factory or tokens,
-    no supply, no reserves, no ETH) and its one-time setup still succeeds from a plain address, so the path is not
-    closed and the notice is conditional on the pair gaining holders. Project soma-finance, named by the fixed SOMA
-    constant and the SOMA contract''s on-chain name. No corrections: author and both refuters agreed unchanged;
-    verify accepted.'
+    no supply, no reserves, no ETH) and could still be set up later, so the notice is conditional on the pair gaining
+    holders. Project soma-finance, named by the fixed SOMA constant and the SOMA contract''s on-chain name. Corrections:
+    the setup wording in the notes, the ruled-out entry, the check list and this note made neutral per the owner''s
+    wording rule (the card says only that the pair could still be set up later); author and both refuters agreed
+    on the mechanism; verify accepted.'
 - who: "reader-139"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check: permit recovers with ECDSAUpgradeable.recover and requires the recovered address to equal the owner (recover, owner-require, ecrecover-line), while approve sets the caller's allowance by direct call (approve-body) and a plain address approves at the block (approve-call); both ERC-1271 selectors are absent from the 21,014-byte runtime code (no-1271, no-1271-legacy). The never-set-up state holds: setup flag 0 (uninit-flag), factory/token0/token1 zero, empty name, zero supply and reserves, no ETH (factory-zero, token0-zero, token1-zero, name-empty, supply-zero, reserves-zero, eth-zero). The recovery path is live (permit-bad reverts with ECDSA: invalid signature) and the setup is not closed (init-open succeeds from a plain address). Project soma-finance is named by the fixed SOMA constant and the SOMA contract's own name (soma-lib, team). INFORMATIONAL PQ-19, impact liveness, fits the migration-notice rubric."
-  claims: "7a4544ec7523912d036f45c280d60409178ef9482b1c864bbd3764dcce29be85"
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check: permit recovers with ECDSAUpgradeable.recover and requires the recovered address to equal the owner (recover, owner-require, ecrecover-line), approve sets the caller's allowance by direct call and succeeds at the block (approve-body, approve-call), and both ERC-1271 selectors are absent from the 21,014-byte runtime code (no-1271, no-1271-legacy). The never-set-up state holds: setup flag 0 (uninit-flag), factory/token0/token1 zero, empty name, zero supply and reserves, no ETH (factory-zero, token0-zero, token1-zero, name-empty, supply-zero, reserves-zero, eth-zero), and the recovery path is live (permit-bad). The card states dormancy neutrally and only that the pair could still be set up later, with no access claim. Project soma-finance is named by the fixed SOMA constant and the SOMA contract's own name (soma-lib, team). INFORMATIONAL PQ-19, impact liveness, fits."
+  claims: "3d1d2687f71a2ee52837405556397647bb94296f79a8af2bc46d97ecfac30ff1"
 related: []
 ---
 
@@ -262,7 +255,7 @@ A holder can approve a spender on this pair token by an ECDSA permit or a direct
 
 ### Mechanism
 
-0xd9dba1681243159bb5831675131bbd874e03bc31 is a UniswapV2-style pair whose LP token is an ERC20 with permit: SomaSwapPair is ERC20Security, which layers ERC20PermitUpgradeable over the token. permit (draft-ERC20PermitUpgradeable.sol) builds the EIP-712 digest from the domain and the owner's nonce, recovers with ECDSAUpgradeable.recover(hash, v, r, s) (line 71), requires the recovered address to equal the permit's owner (line 72), and calls _approve(owner, spender, value) (line 74). ECDSAUpgradeable.recover calls the ecrecover precompile with all its gas (ECDSAUpgradeable.sol line 157); an empty recovery reverts ECDSA: invalid signature. Under EIP-8151 an owner whose account takes real code recovers nothing, which cannot equal the owner, so permit reverts; an EIP-7702 delegation still recovers. approve (ERC20Upgradeable.sol lines 141-145) sets the allowance of the caller with no signature. At block 26,438,999 the pair was never set up: the setup flag (slot 0) is 0, factory(), token0() and token1() are zero, name() is empty, totalSupply() is 0, reserves are 0 and the address holds no ETH, so no LP holder exists and permit has no user. The setup is not closed: a read-only call of initialize from a plain address, with WETH and USDC as the tokens, succeeds at the block. The LP token's transfers are guarded by the SOMA system's guard (SOMA.guard() at 0x5fa5fE11DfEe13fb2a3E9c64D53d679bA1EDcF20); permit sets an allowance and does not read the guard.
+0xd9dba1681243159bb5831675131bbd874e03bc31 is a UniswapV2-style pair whose LP token is an ERC20 with permit: SomaSwapPair is ERC20Security, which layers ERC20PermitUpgradeable over the token. permit (draft-ERC20PermitUpgradeable.sol) builds the EIP-712 digest from the domain and the owner's nonce, recovers with ECDSAUpgradeable.recover(hash, v, r, s) (line 71), requires the recovered address to equal the permit's owner (line 72), and calls _approve(owner, spender, value) (line 74). ECDSAUpgradeable.recover calls the ecrecover precompile with all its gas (ECDSAUpgradeable.sol line 157); an empty recovery reverts ECDSA: invalid signature. Under EIP-8151 an owner whose account takes real code recovers nothing, which cannot equal the owner, so permit reverts; an EIP-7702 delegation still recovers. approve (ERC20Upgradeable.sol lines 141-145) sets the allowance of the caller with no signature. At block 26,438,999 the pair was never set up: the setup flag (slot 0) is 0, factory(), token0() and token1() are zero, name() is empty, totalSupply() is 0, reserves are 0 and the address holds no ETH, so no LP holder exists and permit has no user. The pair could still be set up later. The LP token's transfers are guarded by the SOMA system's guard (SOMA.guard() at 0x5fa5fE11DfEe13fb2a3E9c64D53d679bA1EDcF20); permit sets an allowance and does not read the guard.
 
 ### Checks
 
@@ -271,7 +264,7 @@ A holder can approve a spender on this pair token by an ECDSA permit or a direct
 - Ruled out: a fixed gas amount on the recovery: the recovery is the ecrecover precompile call, which forwards all its gas; nothing fails without a holder migrating.
 - Ruled out: a signature another party holds and this contract rechecks later: permit checks and uses the signature in the same call, so this is a migration notice, not a rated finding.
 - Ruled out: another signed path: the multicall aggregates plain calls, the ERC-2771 import is not inherited, and permit is the only function here that recovers a signature.
-- Ruled out: the path being closed for good: the pair has no factory, tokens, supply, reserves or ETH at the block, but its one-time setup succeeds from a plain address in a read-only call, so no live key is needed to set it up; the finding stays and the card states the dormancy.
+- Ruled out: the path being closed for good: the pair has no factory, tokens, supply, reserves or ETH at the block and nothing shows the setup ran, so it could still be set up later; the finding stays and the card states the dormancy.
 - Ruled out: a guard closing the path: transfers of the LP token go through the SOMA system's guard, but permit sets an allowance and never reads the guard, so the signed path itself is not gated by it.
 - Ruled out: other copies: the dossier counts no other address running this code; the card is this address alone.
 

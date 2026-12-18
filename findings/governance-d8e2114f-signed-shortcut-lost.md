@@ -153,8 +153,8 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-139, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-139, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
@@ -165,19 +165,21 @@ reviews:
     PQ-19 INFORMATIONAL, impact liveness: nothing fails by itself under the change and only a voter who migrates
     unprepared loses the shortcut; action is to cast votes by direct call first. Votes token is EUL and the governor
     holds the timelock''s proposer role, so the setup is live; log queries return empty on the node, so recent activity
-    could not be read and the card says so. No corrections: author and both refuters agreed unchanged; verify accepted.'
+    could not be read and the card says so. Correction: the relay description now names the signature-vote function
+    instead of who may submit a signed vote, per the owner''s wording rule; author and both refuters agreed unchanged;
+    verify accepted.'
 - who: "reader-139"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check: castVoteBySig and castVoteWithReasonAndParamsBySig make the ECDSA-recovered address the voter (sigvote, sigvote2), the direct castVote counts _msgSender with no signature (direct), the counted weight comes from the votes token at the proposal start (weight), and the deployed code shows the signature-vote selector with no permit or delegateBySig of its own (onchain, nopermit, nodelegatebysig). The live setup holds at the block: votes token EUL (token, tokenname), timelock with 172,800-second delay (timelock, delay) and the governor's proposer role (proposer). The project fact euler is named on chain by name(). The verdict INFORMATIONAL PQ-19 fits: nothing fails by itself under the change; only a voter whose account takes real code loses the signed vote while the direct call stays. Reader-visible text is neutral (holds nothing, no proxy)."
-  claims: "777412782d8db1e89019021bba8769034374f06520225a8130b49fa12c2bdc6d"
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check: castVoteBySig and castVoteWithReasonAndParamsBySig make the ECDSA-recovered address the voter (sigvote, sigvote2), the direct castVote counts _msgSender with no signature (direct), the counted weight comes from the votes token at the proposal start (weight), and the deployed code shows the signature-vote selector with no permit or delegateBySig of its own (onchain, nopermit, nodelegatebysig). The live setup holds at the block: votes token EUL (token, tokenname), timelock with 172,800-second delay (timelock, delay) and the governor's proposer role (proposer). The project fact euler is named on chain by name(). The verdict INFORMATIONAL PQ-19 fits: nothing fails by itself under the change; only a voter whose account takes real code loses the signed vote while the direct call stays. The relay is described by naming the signature-vote function, with no claim about who may submit."
+  claims: "2959c18db7fcd72eee67395386f7a1a1fbc35996b8ede71ad91e4a6a2b305d77"
 related: []
 ---
 
 ## What happens
 
-Euler's governor counts an EUL holder's vote sent directly, or signed with ECDSA and relayed by anyone. A voter whose account takes real code loses the signed vote; an EIP-7702 delegation keeps working. Votes still decide operations the governor schedules on a two-day timelock.
+Euler's governor counts an EUL holder's vote sent directly, or signed with ECDSA through the signature-vote function. A voter whose account takes real code loses the signed vote; an EIP-7702 delegation keeps working. Votes still decide operations the governor schedules on a two-day timelock.
 
 ## Evidence
 
