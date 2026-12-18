@@ -2,7 +2,7 @@
 id: contract-f6473b1d-7702-own-key-only
 format: 2
 title: Sweep-logic account stops working if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -105,7 +105,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs CALLER == the immutable executor together with a signature recovering ADDRESS (the account); checks ok at 26650000"
+  claims: "0331f9fd6c475c68b498d88e6475488a9ded820e573dc9c96c77634a0b2668d6"
 related: []
 ---
 
@@ -136,12 +142,10 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic 0
 - Bytecode read (disassembly of the runtime code at the block): the dispatcher, the executor check, the recovery and its comparison with ADDRESS. Each checked byte sequence occurs once in the code.
 - Ruled out: another key, owner or module: the code has no SLOAD or SSTORE; the executor is a constant.
 - Ruled out: a fixed gas amount: the ecrecover call forwards GAS.
+- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs CALLER == the immutable executor together with a signature recovering ADDRESS (the account). As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.

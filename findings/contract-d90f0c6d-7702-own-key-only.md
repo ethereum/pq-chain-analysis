@@ -2,7 +2,7 @@
 id: contract-d90f0c6d-7702-own-key-only
 format: 2
 title: Signed-call account stops working if it takes its logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -103,7 +103,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS; checks ok at 26650000"
+  claims: "22e76dab5d385357d4605fffc6d8bd3e4f04e2b58947748880537d83f58cdb15"
 related: []
 ---
 
@@ -134,12 +140,10 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 - Ruled out: another key or owner: the only recovery is compared with ADDRESS, and storage holds only the used-digest map.
 - Ruled out: a fixed gas amount for the recovery: the STATICCALL to precompile 1 forwards GAS (offset 0x589).
 - Copies: 2 accounts delegate to 0x799c65997a5cfacdd0fb2b2cc5874c4103e485b7 at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
+- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS. As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.
