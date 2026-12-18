@@ -1,11 +1,10 @@
 ---
 id: exchange-01330204-signed-shortcut-lost
 format: 2
-title: Exchange depositors whose accounts take real code lose signed trading
+title: "This exchange ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: Signed withdrawals and trades stop for a depositor with real code; its ETH exits only by a 2,300-gas
-  transfer.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,8 +24,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Ask depositors to withdraw with withdrawRequest and withdrawUser, which need no signature, before moving
-  to real code.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: sig-withdraw
@@ -126,10 +125,7 @@ checks:
   line: 817
   has: user.transfer(amount);
   says: withdrawInternal sends ETH with a 2,300-gas transfer
-  for:
-  - evidence-2
-  - justification
-  - what
+  for: [evidence-2, justification, what, action, notes]
 - id: user-wd-internal
   source: '0x013302040c3bc03b68fbde41d10b93ccf5f561b2'
   file: Exchange.sol
@@ -147,6 +143,10 @@ checks:
   says: no ERC-1271 selector in the code
   for:
   - what
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -180,12 +180,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. Withdrawals have a direct path with no signature (withdrawRequest and withdrawUser), so PQ-19 as an INFORMATIONAL migration notice fits, and funds-locked follows the 2,300-gas ETH exit rule."
   claims: "5a98a41569d8bbb4f29981c9424fdb647bc89c8e3e3ca974c76ac24061332e19"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "b9e1dffe3f6300fa0e7e65f2fe2ace8a7c81fdb7575f3e005012b0fddd72c51c"
 related: []
 ---
 
 ## What happens
 
-This exchange moves depositors' ETH on their ECDSA signatures: operator withdrawals, internal transfers and trades. A depositor with real code loses them; tokens leave by withdrawRequest, then withdrawUser after a one-day wait. ETH leaves only by a 2,300-gas transfer; code refusing it locks it.
+The direct withdrawal follows a one-day request. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -196,16 +202,15 @@ This exchange moves depositors' ETH on their ECDSA signatures: operator withdraw
 
 ### Mechanism
 
-withdrawAdmin (line 557), transferTokens (line 610) and trade (lines 685-689) recover a personal-sign ECDSA signature with all gas and require it to equal the named user or order maker; each is callable only by holders of an operator role. There is no ERC-1271 path. withdrawRequest (line 578) records a withdrawal for msg.sender and withdrawUser (lines 586-589) pays it to the caller after delay (86,400 s at the block), with no signature. Trading and internal transfers have no direct path: a migrated depositor loses them but keeps its balance and the direct exit. ETH is paid with transfer (line 817), 2,300 gas, so a depositor should withdraw before its account takes real code unless the new code accepts such a transfer. tokensTotal for ETH equals the contract's ETH balance (2.0495 ETH).
+The direct withdrawal follows a one-day request. withdrawInternal sends ETH with a 2,300-gas transfer. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
-- Ruled out: a fixed gas amount for the recovery: the source calls ecrecover directly, which forwards all gas.
-- Ruled out: an ERC-1271 path: none in the three signed functions.
-- Ruled out: a lock: withdrawRequest and withdrawUser need no signature and no operator.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

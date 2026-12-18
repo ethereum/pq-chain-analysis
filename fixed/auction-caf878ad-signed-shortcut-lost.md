@@ -235,6 +235,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Auction.sol 476-499 and 868-873 require ecrecover == user (operator-only); direct buy (377), withdraw (793-799, send) and withdrawToken (852) remain; eth_call withdraw(0.05 ETH) succeeds at the block."
   claims: "7214cccf1950e73996f1f7c9ce9dab67d89b14631d43fc2be0a461c133d99ad2"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: The depositor vouches for the withdrawal signature. The operator sends withdrawForUser, which pays with call.value and forwards the remaining gas (Auction.sol 868-881). The 2,300-gas direct withdraw is not the only payout."
 related: []
 ---
 

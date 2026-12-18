@@ -1,11 +1,10 @@
 ---
 id: biteyeexchange-39fbd114-entry-by-own-signature-only
 format: 2
-title: BitEye traders whose accounts take real code can no longer place orders
+title: "BitEye ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: Moving to real code unprepared stops a trader trading and locks its ETH unless its new code accepts
-  a 2,300-gas send.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -28,7 +27,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Tell traders to withdraw their ETH and finish trading here before their accounts take real code.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: sender
@@ -161,11 +161,11 @@ checks:
   - 141
   has: require(msg.sender.send(amount));
   says: withdraw pays ETH with send (2,300 gas) and tokens with the token's transfer
-  for:
-  - action
-  - evidence-2
-  - justification
-  - what
+  for: [action, evidence-2, justification, what, notes]
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -198,12 +198,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trade (lines 222, 227-228) checks buyer and seller ECDSA signatures whoever sends it; isValidSignature is bare ecrecover; withdraw pays ETH by send (line 139)"
   claims: "e883822a90c419749456358d135f032398eb2d19ab4b4d2c8a7eac8a73ebf5ed"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "f12ec83e74e95983fbf5260adf4c5aed782bb16b6f53207c219306ad1a60dd79"
 related: []
 ---
 
 ## What happens
 
-BitEye's exchange fills a trade only when the buyer, the seller and an exchange signer each sign it with ECDSA. A trader whose account takes real code can no longer trade, and its ETH leaves only by a 2,300-gas send, unless the new code accepts one.
+The withdrawal also needs the exchange signer. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -215,19 +221,15 @@ BitEye's exchange fills a trade only when the buyer, the seller and an exchange 
 
 ### Mechanism
 
-trade (lines 172-282) requires the sender to be the buyer, the seller or the exchange signer (line 222), then recovers the buyer's order hash to addrs[2] and the seller's to addrs[3] (lines 227-228) and the trade hash to addrs[4], which must be a trusted signer (lines 216, 231). isValidSignature (lines 325-341) is a bare ecrecover over the eth_sign prefix, with no ERC-1271 path. Only trade moves balances between traders, so no direct call does the same. withdraw (lines 129-144) debits balances[token][msg.sender] and checks only an exchange signer's signature over (this, msg.sender, token, amount, nonce), and pays ETH with msg.sender.send (2,300 gas, line 139) and tokens with the token's transfer (line 141). The only other way ETH leaves a trader's balance is trade, which needs the trader's own signature; claim and claimByTeam pay only BEY. A trader whose new code needs more than 2,300 gas to receive ETH cannot get its ETH out. cancel is onlySigner and checks the trader's signature; updateCancels (lines 150-153) lets a signer raise a trader's cancel nonce without any trader signature. Deposits are credited to msg.sender (line 125); fees are credited to feeAccount's balance (lines 257-258).
+The withdrawal also needs the exchange signer. withdraw pays ETH with send (2,300 gas) and tokens with the token's transfer. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
-- Ruled out: signed-shortcut-lost (the row's old issue): no function lets a trader trade by a direct call; even a trader that sends trade must sign its order (lines 222, 227-228), so the trader's loss is entry by its own signature only.
-- Ruled out: The exchange signer's key (lines 131, 216, 231) is a stored key the owner replaces with addSigner and removeSigner (lines 79-85); the owner 0xbbbc...8083 is an account without real code at the block. That is the separate rotate-signer-before-migrating row of this address, not this card.
-- Ruled out: an ERC-1271 or code-size branch for signers with code: isValidSignature has none (lines 325-341).
-- Ruled out: path closed: paused() is false at the block and the 2018 exchange signer 0xa026...9d88 is still trusted and has no real code; setPaused could stop trading but has not.
-- Ruled out: proxy or upgrade: the tool reads no proxy and upgradeable no; the code has no delegatecall. Two other addresses run the same code; this card is this address's own state.
-- Ruled out: Of the 1.2219 ETH held, 0.4647 ETH is one trader's balance and 0.0611 ETH the fee account's; the rest was not attributed.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

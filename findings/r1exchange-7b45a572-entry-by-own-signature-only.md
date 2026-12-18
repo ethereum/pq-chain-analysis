@@ -1,11 +1,10 @@
 ---
 id: r1exchange-7b45a572-entry-by-own-signature-only
 format: 2
-title: R1Exchange depositors whose accounts take real code can no longer trade
+title: "R1Exchange ETH payments stay limited to 2,300 gas"
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if a depositor moves to real code; its ETH here is stuck if that code needs over 2,300
-  gas.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -25,8 +24,8 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-action: Tell depositors to finish trading before moving to real code, and to withdraw ETH first unless the new code
-  accepts a 2,300-gas transfer.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: ec-maker
@@ -143,10 +142,7 @@ checks:
   line: 200
   has: require(msg.sender.send(amount));
   says: withdraw pays ETH with send, which forwards 2,300 gas
-  for:
-  - action
-  - evidence-3
-  - justification
+  for: [action, evidence-3, justification, what, notes]
 - id: send-nolimit
   source: '0x7b45a572ea991887a01fd919c05edf1cac79c311'
   file: R1Exchange.sol
@@ -221,6 +217,10 @@ checks:
   - action
   - evidence-3
   - justification
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -242,12 +242,18 @@ reviews:
     trading needs both traders'' ECDSA signatures and has no direct call; impact funds-locked for ETH (every ETH
     payout is a 2,300-gas send); whose empty (fee accounts share the depositors'' ledger). A fresh refuter agrees;
     sheet read by Claude. INFORMATIONAL; candidate (admins cannot be listed without logs).'
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "aa7a42b6e96c572addb0af13155efc01d09d1b4444426dbe6906da47f2d3f5fc"
 related: []
 ---
 
 ## What happens
 
-R1Exchange trades only when its admin submits two orders that both traders signed with ECDSA; no direct call trades. A depositor whose account takes real code can no longer trade or sign a withdrawal, but can still withdraw by a direct call. An EIP-7702 delegation keeps working.
+Direct withdrawal is switched on. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -259,17 +265,12 @@ R1Exchange trades only when its admin submits two orders that both traders signe
 
 ### Mechanism
 
-trade (lines 314-366) is onlyAdmin, isFeeAccount and notStop; it hashes each order with getOrderHash and requires ecrecover of the eth-signed hash to equal makerOrder.user (line 361) and takerOrder.user (line 362), then calls the internal balance() (line 367) to swap both users' tokenList balances. batchTrade (421-431) is onlyAdmin and only loops trade. There is no on-chain order posting and no public function that moves balances between users, so trading needs both signatures. adminWithdraw (231-257) is onlyAdmin and requires ecrecover(...) == user (line 247): this is the signed shortcut beside the direct exits withdraw (187-205, after applyWithdraw and applyWait, 86,400 s at the copy, capped at 7 days by line 124) and withdrawNoLimit (209-218, when withdrawEnabled: true here, false at the copy 0xe18898c76a39ba4cd46a544b87ebe1166fbe7052). Every ETH payout is send with 2,300 gas (lines 200, 213, 252, 440). A depositor with ETH whose new code needs more gas to receive cannot withdraw it, and trading the ETH into a token is the signed path it lost, so that ETH is locked.
+Direct withdrawal is switched on. withdraw pays ETH with send, which forwards 2,300 gas. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: an ERC-1271 or code-size path for signers with code: trade and adminWithdraw compare ecrecover with the user directly (lines 247, 361, 362); the selector 1626ba7e is absent from the code.
-- Ruled out: a direct way to trade: trade and batchTrade are onlyAdmin (lines 321, 427) and balance() is internal (line 367); the signed withdrawal does have direct alternatives (withdraw, withdrawNoLimit), so it is named in a sentence, not as the root issue.
-- Ruled out: a fixed gas amount for the precompile: each of the three recoveries forwards all gas but 25,710 (PUSH2 0x646e GAS SUB CALL), not a constant.
-- Ruled out: a closed path: stop() is false at this address at the block; whether any admin still submits trades is not read (the admins mapping cannot be listed without logs), and the owner can appoint admins with setAdmin (line 112).
-- Ruled out: the 2,300-gas ETH transfer is not caused by EIP-8151: it fails today for any receiver whose code needs more gas; it makes the ETH locked only together with the lost signed trading.
-- Ruled out: a signature checked again after others relied on it: each order and withdrawal signature is checked once, in the transaction that moves the balances.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### Questions
 
@@ -279,3 +280,4 @@ trade (lines 314-366) is onlyAdmin, isFeeAccount and notStop; it hashes each ord
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

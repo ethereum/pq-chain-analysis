@@ -1,11 +1,10 @@
 ---
 id: tokedoexchange-c3dc5b72-signed-shortcut-lost
 format: 2
-title: Tokedo users whose accounts take real code lose signed trades and withdrawals
+title: "Tokedo ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a user moves to real code; a direct withdrawal stays, but it sends ether with only
-  2,300 gas.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -27,8 +26,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Tell depositors to withdraw before moving their accounts to real code; the direct exit sends ether with
-  only 2,300 gas.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: withdraw-sig
@@ -142,11 +141,7 @@ checks:
   line: 234
   has: require(msg.sender.send(_amount), "msg.sender.send(_amount)");
   says: the direct exit pays ether by send, which forwards 2,300 gas
-  for:
-  - action
-  - evidence-2
-  - justification
-  - what
+  for: [action, evidence-2, justification, what, notes]
 - id: team
   source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
   file: TokedoExchange.sol
@@ -155,6 +150,10 @@ checks:
   says: the verified source names the contract Tokedo's exchange
   for:
   - project
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -187,12 +186,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: adminWithdraw/adminTrade require ecrecover == the named user (TokedoExchange.sol:260,390,579); emergencyWithdraw (226-241) pays unsigned after inactivityReleasePeriod (1209600 at block), ether by send"
   claims: "05336e774b9734d9575f1239411277e7cf9ea14c2af7a09506bf9baf7c529314"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "d2964015168d1e696e8841eaa46840c5d21d01272d1f83fbcfc3504cdc9e28d1"
 related: []
 ---
 
 ## What happens
 
-Tokedo's exchange holds users' deposits; its admin trades and withdraws them only with the user's ECDSA signature. A user whose account takes real code loses both; an EIP-7702 delegation still works. After two idle weeks the user can still withdraw directly, but ether comes by a 2,300-gas transfer.
+The direct withdrawal opens after two idle weeks. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -203,17 +208,15 @@ Tokedo's exchange holds users' deposits; its admin trades and withdraws them onl
 
 ### Mechanism
 
-adminWithdraw (lines 245-289, onlyAdmin) hashes the withdrawal, requires ecrecover of the prefixed hash to equal _user (line 260), then pays _user, ether by send (line 280). adminTrade (lines 300-598, onlyAdmin) requires each maker's order signature to recover to the maker (line 390) and the taker's trade signature to recover to the taker (line 579). adminUpdateAccountActivity (line 161) does the same for activity updates; updateAccountActivity is its direct form. emergencyWithdraw (lines 226-241) takes no signature: once lastActiveTransaction is older than inactivityReleasePeriod (1,209,600 s at the block; an admin can set it below 26 weeks), it pays the caller its balance, tokens by transfer, ether by msg.sender.send (2,300 gas). Under EIP-8151 a user whose account has real code can no longer trade or use the relayed withdrawal; tokens still leave by emergencyWithdraw, ether only if the new code accepts a 2,300-gas transfer. Admin 0x2331...1d3d, an account without code, still holds admins() = true at the block; owner 0x644a...0053 has no code.
+The direct withdrawal opens after two idle weeks. The direct exit pays ether by send, which forwards 2,300 gas. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 or code-size path for users with code: the four recoveries (lines 161, 260, 390, 579) compare ecrecover with the address directly.
-- Ruled out: a fixed gas amount: the recoveries are plain Solidity ecrecover calls, which forward all gas.
-- Ruled out: a direct trade path: no function trades without both signatures; trading is lost for such a user, while funds keep the direct exit.
-- Ruled out: dormancy closing the path: the dossier counts no calls in the 90 days to the block and recoveries end at block 8,395,340, but admin 0x2331...1d3d is still set and has no code, so the signed paths can run again.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

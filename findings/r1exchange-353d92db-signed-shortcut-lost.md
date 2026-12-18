@@ -1,11 +1,10 @@
 ---
 id: r1exchange-353d92db-signed-shortcut-lost
 format: 2
-title: R1Exchange users whose accounts take real code lose signed withdrawals
+title: "R1Exchange ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until a user moves to real code; tokens still withdraw directly, but ETH only by a 2,300-gas
-  send.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -27,8 +26,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Withdraw deposits, ETH above all, before moving an account to real code; the direct withdrawal waits up
-  to seven days.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: sig-withdraw
@@ -106,10 +105,7 @@ checks:
   line: 166
   has: require(msg.sender.send(amount));
   says: the direct withdrawal pays ETH by a 2,300-gas send
-  for:
-  - action
-  - justification
-  - what
+  for: [action, justification, what, notes]
 - id: eth-send-nolimit
   source: '0x353d92db08564500d812ddfd23a668d2f405ed85'
   file: R1Exchange.sol
@@ -142,6 +138,10 @@ checks:
   says: the unrestricted withdrawal is switched off at the block
   for:
   - what
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -175,12 +175,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: adminWithdraw requires ecrecover == user (R1Exchange.sol:213); applyWithdraw (133-137) and withdraw (153-171) pay msg.sender directly after applyWait of 604800 s; ETH leaves only by send"
   claims: "36efc3f6b007489c5e054aa8c48d083b78b968c440bb06ee96245e389c8def0f"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "9aaccf363b22717dea559e9a2f8320cca75530ada9b86f723b194377cb5e5bd1"
 related: []
 ---
 
 ## What happens
 
-R1Exchange pays out a deposit when an admin submits a withdrawal the user signed with ECDSA. If the user's account takes real code, that signature stops counting; a 7702 delegation keeps working. Tokens still withdraw directly after seven days; ETH only by a 2,300-gas send, which code may refuse.
+Every ETH payout uses the same send. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -191,18 +197,15 @@ R1Exchange pays out a deposit when an admin submits a withdrawal the user signed
 
 ### Mechanism
 
-adminWithdraw (lines 197-223, onlyAdmin) recovers an eth_sign signature over (user, token, amount, nonce) and requires it to equal the user named in the call (line 213), then debits the user's balance and pays the user, less a fee. No ERC-1271 path. Direct path: applyWithdraw (lines 133-139) records an application; withdraw (lines 153-171) pays msg.sender once an admin approved it or applyWait (604,800 s at the block) has passed. ETH goes out by send (2,300 gas) on every path: withdraw (line 166), withdrawNoLimit (179), adminWithdraw (218) and the admin refund (394), so a user whose new code rejects a 2,300-gas transfer cannot take ETH out at all; tokens go out by transfer. withdrawNoLimit is off (withdrawEnabled false). trade (lines 317-318) recovers both orders' signers the same way and has no direct counterpart: a user with real code can no longer trade here, but its token balance stays reachable by withdraw.
+Every ETH payout uses the same send. The direct withdrawal pays ETH by a 2,300-gas send. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: an ERC-1271 or code-size branch: adminWithdraw and trade compare ecrecover with the user only (lines 213, 317-318).
-- Ruled out: a fixed gas amount: ecrecover is called as a Solidity builtin, which forwards the gas it needs.
-- Ruled out: PQ-15: the signature is checked in the same call that uses it; the user can withdraw directly without migrating.
-- Ruled out: trade's signed orders have no direct path (a possible separate entry-type notice); not folded into this card.
-- Ruled out: Not a fixed-gas break: ETH payouts use send with 2,300 gas, which needs no change to keep working for an account without code; a user with real code that rejects it can take tokens out directly, never ETH, so impact is funds-locked.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

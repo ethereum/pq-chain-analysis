@@ -1,10 +1,10 @@
 ---
 id: ethen-f4c27b8b-entry-by-own-signature-only
 format: 2
-title: 'Ethen: a trader whose account takes real code can no longer post orders'
+title: "Ethen traders may be unable to receive ETH after migration"
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only for a trader who moves its own account to real code.
+justification: "The risk starts when a trader adopts code that cannot receive the separate 2,300-gas ETH payment."
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -25,8 +25,8 @@ value:
 activity:
   txs_90d: 9
 impact: funds-locked
-action: Tell traders to withdraw their ETH before their accounts take real code, or make sure the new code accepts
-  a 2,300-gas transfer.
+unfixed: no-signature
+action: "Tell traders to use withdrawEther before migration unless their new wallet accepts ETH with 2,300 gas."
 evidence_level: source
 checks:
 - id: order-recover
@@ -53,10 +53,7 @@ checks:
   line: 367
   has: msg.sender.transfer(_amount);
   says: withdrawEther pays with a 2,300-gas transfer
-  for:
-  - action
-  - evidence-2
-  - what
+  for: [action, evidence-2, what, justification, notes]
 - id: trade-signer
   source: '0xf4c27b8b002389864ac214cb13bfeef4cc5c4e8d'
   file: Ethen.sol
@@ -99,6 +96,10 @@ checks:
   says: no legacy isValidSignature selector
   for:
   - what
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -125,12 +126,18 @@ reviews:
     a claim on the trader''s balance); the reader kept PQ-21 for consistency with EtherDelta 1 0x4aea7cf5 and DEx.top
     0x7600977e (the balance itself leaves by direct withdraw, so no own-signature-only exit); left as a question
     for the owner.'
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Ethen.sol:365\u2013367 transfer ETH to the caller without the order recovery at 885."
+  claims: "0c0a9e0ec935ef07c6c8e7b1a1abaf7c8667bb5f4d8b4d3a145fd3038c5672cd"
 related: []
 ---
 
 ## What happens
 
-Ethen fills or cancels an order only with its owner's ECDSA signature; a trader whose account takes real code can no longer post orders (an EIP-7702 delegation keeps working). Tokens still leave by withdrawToken; ETH leaves by a 2,300-gas transfer, so it locks unless the new code accepts one.
+Ethen checks a trader’s signature to fill or cancel an order. A wallet can vouch for that signature. It cannot change withdrawEther, which takes no signature and gives the caller 2,300 gas to receive ETH. A wallet that needs more cannot collect.
 
 ## Evidence
 
@@ -141,17 +148,15 @@ Ethen fills or cancels an order only with its owner's ECDSA signature; a trader 
 
 ### Mechanism
 
-verifyOrder passes each maker order to getVerifiedHash, which requires ecrecover to return the order owner (Ethen.sol, lines 885, 890). cancel (line 392) runs the same check with msg.sender as owner. Posting an order has no direct equivalent. Taking an order through trade also needs the platform signer's signature (checkTradeSignature, line 589), which is the separate rotate-signer card. withdrawToken (379) pays the caller's tokens with no signature; withdrawEther (365) pays with msg.sender.transfer (367), a 2,300-gas stipend that code at the trader's account may refuse.
+getVerifiedHash recovers the order owner (885, 890); cancel uses the same check. The platform signature is separate. withdrawEther debits the caller and uses transfer (365–367). withdrawToken is a separate call (379).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for a trader with code: neither isValidSignature selector is in the code.
-- Ruled out: PQ-19: posting and cancelling an order have no direct-call twin, and ETH can lock.
-- Ruled out: PQ-16: funds leave by a direct withdraw, not by the trader's signature.
-- Ruled out: the platform signer's dependency is the filed card ethen-f4c27b8b-rotate-signer-before-migrating.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

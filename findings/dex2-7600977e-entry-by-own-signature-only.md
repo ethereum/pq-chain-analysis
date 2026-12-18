@@ -1,10 +1,10 @@
 ---
 id: dex2-7600977e-entry-by-own-signature-only
 format: 2
-title: DEx.top traders whose accounts take real code can no longer place orders
+title: "A trader’s fixed payout address may reject ETH from Dex2"
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a trader moves its own account to real code; ETH out is a 2,300-gas transfer.
+justification: "Moving a fixed payee to code that needs more than 2,300 gas can block ETH even when an order signature passes."
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -25,8 +25,8 @@ value:
 activity:
   txs_90d: 2
 impact: funds-locked
-action: Tell traders to set a withdraw address or withdraw ETH before moving to real code, unless it accepts a 2,300-gas
-  transfer.
+unfixed: no-signature
+action: "Tell traders to check the payout address before migration. If unset, choose one that accepts ETH with 2,300 gas."
 evidence_level: source
 checks:
 - id: adminonly
@@ -73,11 +73,7 @@ checks:
   line: 208
   has: withdrawAddr.transfer(truncatedWei);
   says: ETH is paid out with a 2,300-gas transfer
-  for:
-  - action
-  - evidence-2
-  - justification
-  - what
+  for: [action, evidence-2, justification, what, notes]
 - id: setwa
   source: '0x7600977eb9effa627d6bd0da2e5be35e11566341'
   file: Dex2.sol
@@ -86,9 +82,7 @@ checks:
   - 148
   has: traders[msg.sender].withdrawAddr = withdrawAddr;
   says: a trader sets its withdraw address once by its own call
-  for:
-  - action
-  - what
+  for: [action, what, justification, notes]
 - id: admin
   call: '0x7600977eb9effa627d6bd0da2e5be35e11566341'
   fn: admin()(address)
@@ -109,6 +103,17 @@ checks:
   says: the market is active
   for:
   - what
+- id: payout
+  source: "0x7600977eb9effa627d6bd0da2e5be35e11566341"
+  file: Dex2.sol
+  lines: [194, 208]
+  has: "if (withdrawAddr == 0) withdrawAddr = traderAddr;"
+  says: "withdrawEth defaults to the trader when no withdrawal address has been set"
+  for: [what, justification, action, notes]
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -131,12 +136,18 @@ reviews:
     submissions; the market is active. ETH leaves by a 2,300-gas transfer (funds-locked for code that refuses it;
     the action names setting a withdraw address). Moved to entry-by-own-signature-only, PQ-21, INFORMATIONAL. Refuter
     agreed with no objection.'
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Dex2.sol:145\u2013148 and 194\u2013208 show that the selected payee cannot be reset and withdrawEth uses transfer independently of order recovery."
+  claims: "1391ee6264729d02857a3afdda2f32b348cd12721072905c81f3638e48271e67"
 related: []
 ---
 
 ## What happens
 
-DEx.top's admin submits trades; each new order counts only if its ECDSA signature recovers to the trader named in it. A trader whose account takes real code can place no new order; an EIP-7702 delegation keeps working. ETH leaves by a 2,300-gas transfer to the trader or its withdraw address.
+The admin submits orders. Even if a trader’s new wallet vouches for its order signature, withdrawEth still sends ETH with 2,300 gas to the trader or a one-time payout address. If the chosen address gains code that needs more gas, the payment fails.
 
 ## Evidence
 
@@ -147,15 +158,15 @@ DEx.top's admin submits trades; each new order counts only if its ECDSA signatur
 
 ### Mechanism
 
-exeSequence (lines 261-350) is admin-only. Its MatchOrders operation reads a stored order or parses a new one with parseNewOrder (lines 551-574), which recovers the signature under two message formats and reverts unless one equals the trader in the order key (lines 560-563). No other function creates an order, and no caller comparison bypasses the recovery. An order already stored keeps matching without a new signature. Withdrawals: the admin initiates them in exeSequence (0xDE02) without an on-chain signature, then anyone calls withdrawEth, which pays the trader or its one-time withdraw address with transfer (line 208). The admin at the block is an account with no code and nonce 234,368; the market status is 0, active.
+Only the admin submits exeSequence. parseNewOrder checks the trader under two hash formats (560–563); marketStatus is 0. A separate withdrawEth call pays a pending withdrawal without checking a signature. The default recipient is the trader. setWithdrawAddr can replace that default once, not change an address already set (145–149).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
-- Ruled out: a direct order path (PQ-19): orders enter only through parseNewOrder inside admin-only exeSequence.
-- Ruled out: a closed market: marketStatus is 0 (active) and the admin key is live.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

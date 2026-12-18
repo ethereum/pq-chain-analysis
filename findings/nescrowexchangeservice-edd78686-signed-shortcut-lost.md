@@ -1,11 +1,10 @@
 ---
 id: nescrowexchangeservice-edd78686-signed-shortcut-lost
 format: 2
-title: Nescrow depositors whose accounts take real code lose signed trades
+title: "Nescrow ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: Signed trades, transfers and admin withdrawals stop for a depositor with real code; ETH exits only
-  by send.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -24,7 +23,8 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-action: Tell depositors with real code to exit with withdraw after tradesLock; ETH leaves only by a 2,300-gas send.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: no-1271
@@ -115,15 +115,11 @@ checks:
   line: 151
   has: require(msg.sender.send(toTokenAmount(address(0), amount)));
   says: ETH leaves by send
-  for:
-  - action
-  - justification
-  - what
+  for: [action, justification, what, notes]
 - id: eip
-  ref: https://raw.githubusercontent.com/ethereum/EIPs/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
-  says: the change keeps a recovery for an EIP-7702 delegation and drops it for real code
-  for:
-  - what
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: Delegation still recovers. Real code needs a prior vouch in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -156,31 +152,37 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trade checks maker and taker ecrecover at 252 and 255, transfer, transferTips and withdrawAdmin the depositor at 117, 101 and 133; withdraw at 144 pays the caller after tradesLock, ETH by send at 151"
   claims: "047d48ade4497b3de8130bc40d4c8138981e36fc60595993ab9c7b765819a3fd"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "8b38ba48753a2e0a5a5ea7b977db2f7b93881c9182d83e30041a71d8d67d22be"
 related: []
 ---
 
 ## What happens
 
-Nescrow settles trades, internal transfers and admin withdrawals on the depositor's ECDSA signature. A depositor whose account takes real code loses those signed paths; it can still withdraw after tradesLock. That withdrawal pays ETH with send (2,300 gas), which some accounts with code refuse.
+withdraw pays while the caller's lock is open. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
 - [trade](https://etherscan.io/address/0xedd7868662f1ae17c53ddaea63469b4c1292ea7c#code) requires the maker's and the taker's recovered signatures and is limited to admins; [transfer](https://etherscan.io/address/0xedd7868662f1ae17c53ddaea63469b4c1292ea7c#code), transferTips and withdrawAdmin likewise need the depositor's signature.
-- [withdraw](https://etherscan.io/address/0xedd7868662f1ae17c53ddaea63469b4c1292ea7c#code) pays the caller its own balance with no signature, once tradesLocked of the caller is past the current block.
+- [withdraw](https://etherscan.io/address/0xedd7868662f1ae17c53ddaea63469b4c1292ea7c#code) pays the caller its own balance with no signature while its trade lock remains open.
 
 ## Reviewer notes
 
 ### Mechanism
 
-trade (NescrowExchangeService.sol 238) requires ecrecover of the order hash to be the maker (252) and of the trade hash to be the taker (255); tradeWithTips does the same (309, 314). transfer (107), transferTips (91) and withdrawAdmin (123) each require the recovered signer to be the depositor (117, 101, 133). All five are onlyAdmin. withdraw (144) reduces the caller's own balance (148) and pays ETH with msg.sender.send (151) or tokens with transfer (153); it requires tradesLocked[msg.sender] > block.number (147), which tradesLock sets to block.number + 20000 for the caller only (219-220). Neither isValidSignature selector is in the runtime code, so a depositor with real code has no contract-signature path. Under EIP-8151 the recovery fails for such an account, so its signed trades, transfers and admin withdrawals stop; the direct withdrawal remains, with ETH paid by a 2,300-gas send.
+withdraw pays while the caller's lock is open. ETH leaves by send. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: an ERC-1271 path for depositors with code: neither selector is in the runtime code.
-- Ruled out: a proxy: no DELEGATECALL and no upgrade selector.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

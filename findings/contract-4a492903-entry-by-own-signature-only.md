@@ -1,10 +1,10 @@
 ---
 id: contract-4a492903-entry-by-own-signature-only
 format: 2
-title: Exchange makers whose accounts take real code can no longer place orders
+title: "This exchange ETH payments stay limited to 2,300 gas"
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only for a maker who moves its own account to real code; orders exist only as ECDSA signatures.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -25,7 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Tell makers to withdraw their ETH and stop signing orders before moving their accounts to real code.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: bytecode
 checks:
 - id: trade-fn
@@ -83,9 +84,7 @@ checks:
   bytecode: '0x4a4929036fdad5bfb88cb8556ae79d13229c0c74'
   has: 3373ffffffffffffffffffffffffffffffffffffffff166108fc8290811502
   says: ETH is sent to the caller with the 2,300-gas stipend of transfer
-  for:
-  - action
-  - what
+  for: [action, what, justification, notes]
 - id: eth-held
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -115,6 +114,10 @@ checks:
   for:
   - evidence-2
   - whose
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -140,12 +143,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode trade requires recovery to the maker, no order() and no 1271; withdraw sends 2,300 gas"
   claims: "3ad42138c9a85954ad91dcacda89f5f607eae92fc4de865f2dd98b414d695c0d"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "aee8ffbd5cb22b4e2ca6e63d1cd16a41a2ca57e62f1bb1a7fb6d9b7f101844d5"
 related: []
 ---
 
 ## What happens
 
-This exchange fills an order only when its ECDSA signature recovers to the maker; no function places an order on chain. A maker whose account takes real code can no longer place orders; an EIP-7702 delegation keeps working. ETH is withdrawn by a 2,300-gas transfer, which the new code must accept.
+The published bytecode has no on-chain order. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -156,19 +165,15 @@ This exchange fills an order only when its ECDSA signature recovers to the maker
 
 ### Mechanism
 
-Unverified code, read from a heimdall decompilation and the bytecode. trade (0x0a19b14a) hashes the order fields, calls the ecrecover precompile with all gas but a constant, and requires the recovered address to equal the user argument (the maker); the taker is msg.sender and signs nothing. availableVolume applies the same test; cancelOrder requires the recovered address to equal msg.sender. There is no order() function (0x0b927666 absent), so an order exists only as a maker's signature, and no ERC-1271 selector. withdraw (0x2e1a7d4d) pays msg.sender its ETH balance with a 2,300-gas transfer (CALLER ... PUSH2 0x08fc in the bytecode); withdrawToken calls the token with all gas. The owner may change fees, the fee account, feeModifiers and tradeTracker; none of these reaches the signature check. At the block feeMake and feeTake are 0, feeModifiers and tradeTracker are unset, and the contract's 0.01 ETH is entirely the owner's ETH balance in the exchange.
+The published bytecode has no on-chain order. ETH is sent to the caller with the 2,300-gas stipend of transfer. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: a direct path to place an order: order(address,uint256,address,uint256,uint256,uint256) is absent from the code, so the signed-shortcut pattern (direct call beside) does not fit; the maker named in the call must sign, so this is entry by own signature.
-- Ruled out: an ERC-1271 path: selectors 0x1626ba7e and 0x20c13b0b are absent.
-- Ruled out: a fixed gas amount: each ecrecover call passes GAS minus 0x646e, all remaining gas but a constant.
-- Ruled out: an implementation used only behind proxies: the address is not a proxy target in the dossier and holds a deposit made to it directly (tokens(0x0, owner) equals its whole ETH balance).
-- Ruled out: a pause or deprecation flag: the code has no such selector; trade stays open.
-- Ruled out: another copy: the study counts 2 addresses with this code; the dossier names no other address, so the other copy is not covered here.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

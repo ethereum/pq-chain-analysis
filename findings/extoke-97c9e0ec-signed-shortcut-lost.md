@@ -1,11 +1,10 @@
 ---
 id: extoke-97c9e0ec-signed-shortcut-lost
 format: 2
-title: ExToke makers whose accounts take real code can no longer trade by signed order
+title: "ExToke ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: Only a maker that moves its own account to real code loses the signed path; it can still post the
-  same order on chain.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -26,7 +25,8 @@ value:
 activity:
   txs_90d: 1
 impact: funds-locked
-action: Withdraw ETH and post orders on chain with order() before moving a maker's account to real code.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: trade-sig
@@ -70,9 +70,7 @@ checks:
   - 331
   has: msg.sender.transfer(amount);
   says: withdraw() pays the caller with a 2,300-gas transfer and takes no signature
-  for:
-  - action
-  - what
+  for: [action, what, justification, notes]
 - id: no-proxy
   storage: '0x97c9e0eccc27efef7330e89a8c9414623ba2ee0f'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -89,6 +87,10 @@ checks:
   says: the contract holds about 0.9 ETH
   for:
   - notes
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -118,12 +120,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trade-sig (ExToke.sol:366) takes on-chain order or maker ecrecover; order() (356-358) is the surviving direct path, as PQ-19 defines"
   claims: "9431da13bcac450e27c35a6577b6016d195a37482d8ae6b621160748811af9f0"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "f3e38c0c1d89133fd157328e1f07cce35ef484d9f6e2b25e45d1a22bc4ede4e3"
 related: []
 ---
 
 ## What happens
 
-ExToke, a 2018 exchange, fills an order if its maker posted it on chain or signed it with ECDSA. A maker whose account takes real code can no longer sign orders, and its ETH leaves only by a 2,300-gas transfer; an EIP-7702 delegation keeps working.
+A maker can post the same order on chain. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -133,16 +141,15 @@ ExToke, a 2018 exchange, fills an order if its maker posted it on chain or signe
 
 ### Mechanism
 
-trade() (lines 363-372) hashes the order with keccak256(this, ...) and accepts it if orders[user][hash] is set or ecrecover(prefixed hash, v, r, s) == user; tradeBalances then moves balances between maker and taker. order() (lines 356-360) sets orders[msg.sender][hash] with no signature, so a maker with real code can post the same order directly. cancelOrder (line 422) accepts the caller's on-chain order or the caller's own signature; a signed order of a maker with code also stops being fillable. availableVolume uses the same test as trade(). Deposits are credited to the depositor; withdraw() pays the caller with transfer (2,300 gas) and withdrawToken() calls the token's transfer; neither takes a signature. No ERC-1271. No proxy (EIP-1967 slot empty, no upgrade function); the owner can change the admin, fee account and account-levels address and lower fees only. Impact (reader): funds-locked per AGENTS.md, as on the lead's DMEX ruling (#874): withdraw() (line 331) is the only ETH exit and pays by a 2,300-gas transfer.
+A maker can post the same order on chain. withdraw() pays the caller with a 2,300-gas transfer and takes no signature. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: funds locked: withdraw() and withdrawToken() pay the caller with no signature, and order() is a direct path; withdraw() sends ETH with a 2,300-gas transfer, which a depositor's new code must accept (line 331).
-- Ruled out: an ERC-1271 path for makers with code: trade(), availableVolume() and cancelOrder() have none.
-- Ruled out: a proxy or upgrade: the EIP-1967 implementation slot is empty and the source has no upgrade function.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

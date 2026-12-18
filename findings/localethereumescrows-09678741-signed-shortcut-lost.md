@@ -1,11 +1,10 @@
 ---
 id: localethereumescrows-09678741-signed-shortcut-lost
 format: 2
-title: Escrow traders who take real code lose relayed calls and maybe payouts
+title: "LocalEthereum ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: A trader with real code loses only the relayed calls; every payout is a 2,300-gas transfer its code
-  may refuse.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -29,8 +28,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Finish open trades before migrating, or keep account code that accepts a 2,300-gas ETH transfer; then use
-  direct calls.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: recover
@@ -176,10 +175,7 @@ checks:
   line: 375
   has: _to.transfer(_value - _totalFees);
   says: every release or cancel pays the trader with a 2,300-gas transfer
-  for:
-  - action
-  - justification
-  - what
+  for: [action, justification, what, notes]
 - id: dispute-transfer
   source: '0x09678741bd50c3e74301f38fbd0136307099ae5d'
   file: LocalEthereumEscrows.sol
@@ -200,6 +196,10 @@ checks:
   says: the arbitrator resolves a dispute only with the buyer's or seller's ECDSA signature
   for:
   - notes
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -234,12 +234,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: relay (lines 308-339) acts only when ecrecover (line 64) gives _buyer or _seller; direct twins at lines 271-290 do the same acts; payouts use transfer (lines 375, 267-268)"
   claims: "fb53e979628105a588c4c2d3024cdcc44ce63c9bc7c53a99cb8bf6a2405612bc"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "f056f8df8e8f591eb91da3e22c9c4af3d4be0de31344f7818d1ae2e5dd2ea703"
 related: []
 ---
 
 ## What happens
 
-LocalEthereum's escrow holds ETH for peer-to-peer trades. Traders release or cancel a trade by a relayed signed message or by a direct call. A trader with real code loses the signed ways. Every payout is a 2,300-gas transfer, which its code may refuse.
+Release and cancel stay open as direct calls. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -250,19 +256,15 @@ LocalEthereum's escrow holds ETH for peer-to-peer trades. Traders release or can
 
 ### Mechanism
 
-relayRelease, relayBuyerCancel, relaySellerCancel, relaySellerCannotCancel and relaySellerRequestCancel (lines 292-306) and batchRelay (lines 342-363) call relay (lines 308-339), which takes the signer from getRelayedSender: ecrecover over keccak256(tradeID, action, maximumGasPrice) (line 64). Buyer actions run when the signer equals _buyer (line 322), seller actions when it equals _seller (line 328); otherwise nothing happens. Each relayed act has a direct twin gated on msg.sender: release and sellerCancel/sellerRequestCancel by the seller, buyerCancel and disableSellerCancel by the buyer (lines 271-290). Anyone may submit a relay; the relayer only gets its gas charged to the trade. Under EIP-8151 a party with real code recovers nothing, so the relayed call returns false; the direct call still works. The contract holds 4.854955895 ETH at the block, of which 0.001495895 ETH is fees owed to the operator (feesAvailableForWithdraw); ETH enters only through createEscrow with msg.value equal to the trade value (line 113).
+Release and cancel stay open as direct calls. every release or cancel pays the trader with a 2,300-gas transfer. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: a fixed gas amount for the recovery: the precompile call gets all gas left minus 25,710 (GAS - 0x646e before CALL), not a constant.
-- Ruled out: a direct path missing for a relayed act: all five relayed actions have direct functions gated on msg.sender (lines 271-290).
-- Ruled out: the dispute path is a separate issue: resolveDispute (lines 239-269) is callable only by the arbitrator and needs a dispute signature of the buyer or the seller (lines 254-255), with no direct alternative; a party with real code cannot supply it. That belongs to its own notice, not this card.
-- Ruled out: the relayer key in createEscrow (line 111) is a stored key the owner multisig can replace with setRelayer (lines 403-409); that is a separate rotate-before-migrating notice, not this card.
-- Ruled out: the other address running this code is not described here; this card covers this address only.
-- Ruled out: Disputes: raising one needs the trader's own signature, which is a separate card on this address (own-signature-only exit); this card does not cover it.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

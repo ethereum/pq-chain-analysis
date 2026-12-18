@@ -1,10 +1,10 @@
 ---
 id: swisscryptoexchange-beeb6558-signed-shortcut-lost
 format: 2
-title: SwissCryptoExchange makers should post orders on chain before taking real code
+title: "SwissCryptoExchange traders may be unable to receive ETH"
 status: confirmed
 severity: INFORMATIONAL
-justification: A maker whose account takes real code loses signed orders; on-chain orders still work.
+justification: "Posting an order directly does not help a new wallet that cannot receive ETH with 2,300 gas."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,7 +25,8 @@ value:
 activity:
   txs_90d: 5
 impact: funds-locked
-action: Post open orders with order() and withdraw your ETH balance before moving the maker account to real code.
+unfixed: no-signature
+action: "Tell traders to withdraw ETH before migrating unless their new wallet accepts it with 2,300 gas."
 evidence_level: source
 checks:
 - id: validate
@@ -64,19 +65,14 @@ checks:
   line: 404
   has: orders[msg.sender][hash] = true;
   says: order() records the caller's order on chain with no signature
-  for:
-  - action
-  - evidence-2
-  - justification
-  - what
+  for: [action, evidence-2, justification, what, notes]
 - id: whitelist
   source: '0xbeeb655808e3bdb83b6998f09dfe1e0f2c66a9be'
   file: SwissCryptoExchange.sol
   line: 395
   has: require(whitelistedUsers[msg.sender]);
   says: order() needs only that the caller's address is whitelisted
-  for:
-  - what
+  for: [what, justification, action, notes]
 - id: deposit
   source: '0xbeeb655808e3bdb83b6998f09dfe1e0f2c66a9be'
   file: SwissCryptoExchange.sol
@@ -91,10 +87,7 @@ checks:
   line: 307
   has: msg.sender.transfer(amount);
   says: withdraw() pays the caller its own balance and takes no signature
-  for:
-  - action
-  - what
-  - whose
+  for: [action, what, whose, justification, notes]
 - id: withdraw-transfer
   source: '0xbeeb655808e3bdb83b6998f09dfe1e0f2c66a9be'
   file: SwissCryptoExchange.sol
@@ -103,6 +96,10 @@ checks:
   says: withdraw() pays ETH with a 2,300-gas transfer
   for:
   - what
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -135,12 +132,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all source checks ok: validateOrderHash (708-709) accepts orders[user][hash] or ecrecover; order() posts on chain without signature"
   claims: "3bb4b61c26c8494bf58a8184a2564c8003907cc85c1c04552dd52894dd860177"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SwissCryptoExchange.sol:307 uses transfer for ETH; the posted or signed order choice at 708\u2013709 does not change it."
+  claims: "c8768c845edd21c06d8ecad922e243cfe3763e1614760abe1e5ec7de012a7bb6"
 related: []
 ---
 
 ## What happens
 
-It fills a trade when the maker's order was posted on chain or signed with ECDSA. A maker whose account takes real code can no longer sign orders; an EIP-7702 delegation keeps working. order() still posts one on chain. Its ETH exit is withdraw(), a 2,300-gas transfer that new code may refuse.
+A whitelisted maker can post an order directly or have a wallet vouch for a signed order. Neither route changes withdraw. It pays the caller without a signature, using a 2,300-gas transfer that fails if the trader’s new wallet needs more gas.
 
 ## Evidence
 
@@ -151,18 +154,15 @@ It fills a trade when the maker's order was posted on chain or signed with ECDSA
 
 ### Mechanism
 
-validateOrderHash (lines 696-710) returns true when orders[user][hash] is set, or when ecrecover of the order hash equals user. trade() (line 490) and availableVolume (line 592) call it for the maker; cancelOrder (line 439) calls it for msg.sender. order() (lines 384-408) sets orders[msg.sender][hash] for a whitelisted caller, the same order a signature would carry. Under EIP-8151 ecrecover returns nothing for an account with real code, so only the orders[][] branch is left for that maker. Whitelisting is by address (addWhitelistedUserAddr, admin only), so a whitelisted maker stays whitelisted after migrating. cancelOrder of an on-chain order also still passes through the first branch. Impact follows the 2,300-gas rule (the only ETH exit is withdraw() with msg.sender.transfer, line 307): funds-locked unless the new code accepts a 2,300-gas transfer; the refuter objected to liveness. Dormancy: the last signed-order recovery is block 6,359,356 (2018); recent transactions are withdrawals; no re-runnable check backs a sentence about it.
+validateOrderHash accepts a stored order or recovers the maker (708–709). order records the caller’s order after the whitelist check (395, 404). Neither path controls withdraw, which pays the caller by transfer (299–307).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: ERC-1271: validateOrderHash has no contract-signature path (lines 696-710).
-- Ruled out: A path that is lost with no alternative: order() and cancelOrder with an on-chain order still work for a maker with real code, so this is a notice, not a loss.
-- Ruled out: withdraw() pays with transfer (2,300 gas, line 307) and needs no signature; a maker whose new code does not accept 2,300 gas would need to check that separately, which is not an EIP-8151 effect.
-- Ruled out: No other recovery in the contract: the only ecrecover is line 709.
-- Ruled out: Not a code-upgrade or setter question: the contract has no signer to rotate.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

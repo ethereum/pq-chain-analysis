@@ -1,10 +1,10 @@
 ---
 id: trexdexmain-2fca5f25-signed-shortcut-lost
 format: 2
-title: TrexDex makers whose accounts take real code lose signed orders
+title: "TrexDex ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: Only a maker that moves its account to real code loses signed orders; it can still post them on chain.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,8 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Tell makers whose accounts take real code to post orders with order(), and to check the new code accepts
-  2,300-gas ETH before withdrawing.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: signed
@@ -83,10 +83,7 @@ checks:
   line: 168
   has: msg.sender.transfer(_amount - fee);
   says: ETH leaves by transfer to the caller, which forwards 2,300 gas
-  for:
-  - action
-  - evidence-3
-  - what
+  for: [action, evidence-3, what, justification, notes]
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -209,6 +206,10 @@ checks:
   says: 'and 226 at the pinned block: the owner sent nothing since'
   for:
   - what
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -241,12 +242,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass: _checkHash accepts posted or ecrecover-signed orders (TrexDexMain.sol:328), order() posts without signature (:198), withdraw uses transfer (:168), no 1271."
   claims: "4ce2868c0c1ec0cb068b235917cd28e49b307dc0c402d361e8258b0ad64f509e"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "972da02bd8ba56fe0598fef4c851251d9f639767e2645289dac9dca7537d0bad"
 related: []
 ---
 
 ## What happens
 
-This exchange holds 0.31 ETH and 15.2 BNB, 4.85 BNB the owner's own; it fills orders a maker posted or signed. A maker whose account takes real code loses signed orders but can post them; ETH withdrawals send only 2,300 gas. Its ETH, BNB and owner nonce are unchanged since 18M, 10M, 24M.
+A maker can post the same order directly. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -258,17 +265,15 @@ This exchange holds 0.31 ETH and 15.2 BNB, 4.85 BNB the owner's own; it fills or
 
 ### Mechanism
 
-trade (TrexDexMain.sol lines 209-218) requires _checkHash(hash, _makeAddress, v, r, s) (line 214). _checkHash (lines 327-329) is true when orders[maker][hash] is set or ecrecover of the eth_sign-prefixed sha256 order hash equals the named maker. The taker is msg.sender and needs no signature. order (lines 194-201) sets orders[msg.sender][hash] with no signature after the same _checkTrade pair test as trade, so a maker can post the same order directly. Under EIP-8151 ecrecover returns nothing for a maker whose account has real code, so its signed orders stop filling; posted orders still fill, and an EIP-7702 delegation still recovers. cancelOrder (line 317) uses the same test for msg.sender. withdraw (line 168) uses msg.sender.transfer, 2,300 gas; withdrawToken calls the token. State: the study's data show no call to this address in the 90 days before the block, and its last signed-order recoveries date from blocks 6.5M-9.1M (not re-run here); an enabled-pair state (tokenTrades) was not read.
+A maker can post the same order directly. ETH leaves by transfer to the caller, which forwards 2,300 gas. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for a maker with code: _checkHash calls only ecrecover (lines 327-329) and neither ERC-1271 selector is in the runtime code.
-- Ruled out: an owner path that changes the signed check: the owner (an account with no code) can set fees, pairs, token flags and the owner, none of which touches _checkHash; the code is not upgradeable (no delegatecall).
-- Ruled out: a signature another party relies on later: the order signature is checked in the same call that fills it.
-- Ruled out: a fee-account share of the holdings: the fee account holds zero ETH and zero BNB inside the exchange.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

@@ -1,10 +1,10 @@
 ---
 id: hydro-241e82c7-entry-by-own-signature-only
 format: 2
-title: Hydro traders whose accounts take real code can no longer place orders
+title: "Hydro traders may be unable to withdraw ETH after migration"
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only for a trader moving its own account to real code; ETH out needs a 2,300-gas-ready address.
+justification: "A trader can still authorize orders, but new wallet code may reject the separate 2,300-gas ETH payment."
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -25,8 +25,8 @@ activity:
   txs_90d: 71
   last: 2026-11-10
 impact: funds-locked
-action: Tell traders an account with real code cannot have orders matched; withdraw ETH first unless the new code
-  accepts a 2,300-gas transfer.
+unfixed: no-signature
+action: "Ask traders to withdraw ETH through batch before migrating unless their new wallet accepts ETH with 2,300 gas."
 evidence_level: source
 checks:
 - id: taker-sig
@@ -97,11 +97,7 @@ checks:
   - 1730
   has: Transfer.withdraw( state, msg.sender, asset, amount );
   says: withdraw in batch pays the caller from its own balance, with no signature
-  for:
-  - action
-  - evidence-3
-  - justification
-  - what
+  for: [action, evidence-3, justification, what, notes]
 - id: batch-transfer
   source: '0x241e82c79452f51fbfc89fac6d912e021db1a3b7'
   file: Hydro.sol
@@ -144,21 +140,16 @@ checks:
   for:
   - notes
 - id: eip
-  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
-  says: EIP-8151 returns no address for an account with real code and still recovers one with an EIP-7702 delegation
-  for:
-  - what
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: Delegation still recovers. Real code needs a prior vouch in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 - id: eth-transfer
   source: '0x241e82c79452f51fbfc89fac6d912e021db1a3b7'
   file: Hydro.sol
   line: 4481
   has: payableUser.transfer(amount);
   says: ETH withdrawal pays with a plain transfer, which forwards only a 2,300-gas stipend
-  for:
-  - action
-  - evidence-3
-  - justification
-  - what
+  for: [action, evidence-3, justification, what, notes]
 - id: insurance-grow
   source: '0x241e82c79452f51fbfc89fac6d912e021db1a3b7'
   file: Hydro.sol
@@ -199,37 +190,38 @@ reviews:
     transfer, trading needs the trader''s signature). A fresh refuter agrees on every part; Claude read the changed
     field. Kept; INFORMATIONAL. Another refuter drafted replay checks it never ran and removed them before submitting
     (the fourth such case).'
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Hydro.sol:1725\u20131730 and 4481 pay the caller by transfer independently of order checks at 810\u2013813."
+  claims: "8ee51716c9106bea94bbb5eda4c33f8e5fbeda639b9909d188aa86fc8840bab3"
 related: []
 ---
 
 ## What happens
 
-Hydro matches a trade only if each order carries its trader's ECDSA signature. A trader whose account takes real code can no longer have orders matched; an EIP-7702 delegation still works. Tokens still withdraw by direct call; ETH only if the account's new code accepts a 2,300-gas transfer.
+Hydro checks each trader’s signature when matching orders. A wallet can vouch for its signature, but batch withdrawals do not check one. They send ETH to the caller with 2,300 gas. A trader whose new wallet needs more cannot receive the ETH.
 
 ## Evidence
 
 - [matchOrders](https://etherscan.io/address/0x241e82c79452f51fbfc89fac6d912e021db1a3b7#code) checks the taker order and each maker order, and rejects any whose signature does not recover to its trader.
-- The [signature check](https://etherscan.io/address/0x241e82c79452f51fbfc89fac6d912e021db1a3b7#code) takes only ECDSA (signed message or EIP-712) and has no path for an account with real code.
+- The [signature check](https://etherscan.io/address/0x241e82c79452f51fbfc89fac6d912e021db1a3b7#code) takes only ECDSA (signed message or EIP-712) and compares the recovered address with the trader.
 - [batch](https://etherscan.io/address/0x241e82c79452f51fbfc89fac6d912e021db1a3b7#code) withdraws only to the caller, with no signature; ETH goes out by a transfer that forwards 2,300 gas.
 
 ## Reviewer notes
 
 ### Mechanism
 
-matchOrders (external, lines 384-389) calls Exchange.matchOrders (702-746): the caller must be the relayer or its delegate (708), then getOrderInfo is called for the taker order (713) and for every maker order (723). getOrderInfo (781-819) requires Signature.isValidSignature(orderHash, orderParam.trader, signature) (809-812). Signature.isValidSignature (4264-4291) recovers with ecrecover, either over the eth_sign prefix or the raw EIP-712 hash, and returns signerAddress == recovered; any other method reverts. There is no on-chain order book, no exemption when the trader is the caller, and no ERC-1271 path. Balances move through batch (ExternalFunctions 32-39, BatchActions 1649-1681): deposit credits msg.sender (4442-4466), withdraw pays msg.sender only (1708-1730), transfer requires both paths to belong to msg.sender (1754-1755), borrow, repay, supply and unsupply act for msg.sender. Transfer.withdraw (4469-4489) sends ETH with payableUser.transfer (4481), a 2,300-gas stipend, so an account needing more gas cannot take ETH out; tokens go by safeTransfer.
+getOrderInfo checks the maker and taker through Signature.isValidSignature (713, 723, 810–813, 4277–4290). A delegation still passes the code check. The batch withdrawal pays the caller, not a recipient chosen in the order. Transfer.withdraw uses transfer for ETH (4481).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: erc1271 / direct-path: Signature.isValidSignature has only two ECDSA methods (4264-4291); matchOrders checks every order even when the trader is the caller; no on-chain order book. Auction fills buy collateral only, not an order.
-- Ruled out: own-signature-only-exit: funds are not behind the signature; withdraw, transfer and repay in batch act for msg.sender, no signature. ETH withdrawal uses a 2,300-gas transfer (4481) paying msg.sender only, so an account needing more gas cannot take ETH out; noted in the card and action.
-- Ruled out: rechecked-later: an order's signature is checked at each match, but a later failure only leaves the rest of the order unfilled; no party that already relied on it loses.
-- Ruled out: path-closed: no pause or trading switch in matchOrders. The trace window has one Hydro match (0xc0f23392...c47, block 26,377,003, succeeded); its trader, 0x8f13...320d, holds an EIP-7702 delegation, which still recovers.
-- Ruled out: gas / breaks-by-itself: the scanner found no constant gas on the recovery (ec_gas_const null) and the dossier has no replays; real match gas limits were not measured.
-- Ruled out: wrong-code / unused-implementation: not a proxy; the address holds 120.33 ETH and tokens at the block and emits its own events. The delegate-called libraries do not recover.
-- Ruled out: whose / value-whose: deposits credit the depositing user (4462). The insurance balance (0.74 ETH) grows from the interest spread (2320) and leaves only via claimInsurance (2209-2227), from an expired auction (1465), covering lenders' bad debt; no owner payout exists, so whose = users.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

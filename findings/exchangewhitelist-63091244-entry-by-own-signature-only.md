@@ -1,11 +1,10 @@
 ---
 id: exchangewhitelist-63091244-entry-by-own-signature-only
 format: 2
-title: Exchange makers whose accounts take real code can no longer place orders
+title: "This exchange ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: Orders exist only as the maker's ECDSA signature; a maker whose account takes real code cannot place
-  one.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -26,7 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Ask depositors to withdraw their ETH before moving their accounts to real code.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: recover
@@ -72,9 +72,11 @@ checks:
   line: 152
   has: if (!msg.sender.send(amount)) throw;
   says: ETH leaves only by a 2,300-gas send to the caller
-  for:
-  - action
-  - what
+  for: [action, what, justification, notes]
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -105,12 +107,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass and the verified source confirms trade accepts maker orders only by ecrecover == user with no direct order function (PQ-21, INFORMATIONAL migration notice); funds-locked follows the rule since the only ETH exit is a 2,300-gas send and other paths need the signature."
   claims: "6da69a61600315d7ed51df6bedefd471713747fd12109ed6f58f3203e24afbfc"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "31f3c3615314f66937a39bc7a4cbf8c54db58d425869af5626bf9dbb8b75e984"
 related: []
 ---
 
 ## What happens
 
-This exchange fills an order only if its maker signed it with ECDSA, and no function places one directly, so a maker with real code can no longer trade as maker. It holds about 1.76 ETH of deposits; ETH leaves only by a 2,300-gas send to the caller, which code may refuse.
+The caller's deposit needs no signature. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -120,17 +128,15 @@ This exchange fills an order only if its maker signed it with ECDSA, and no func
 
 ### Mechanism
 
-trade (lines 167-192) hashes the order fields and requires ecrecover(hash,v,r,s) == user (line 171), then moves balances between the maker (user) and the whitelisted taker. cancelOrder (lines 209-214) requires the recovered signer to be msg.sender. There is no function that records an order by the maker's own call. Deposits and withdrawals (lines 137-157) are direct calls by the balance holder and need no signature; ETH leaves by send (2,300 gas, line 152).
+The caller's deposit needs no signature. ETH leaves only by a 2,300-gas send to the caller. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
-- Ruled out: an ERC-1271 path: trade and cancelOrder call ecrecover only (lines 171, 211)
-- Ruled out: a fixed gas for the recovery: the scanner found no constant gas given to the precompile
-- Ruled out: loss of deposits: withdraw needs no signature (lines 148-157), though its ETH send forwards 2,300 gas, which a maker's new code must accept
-- Ruled out: 4 other addresses run the same code; this card covers this address only
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

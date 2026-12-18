@@ -1,10 +1,10 @@
 ---
 id: contract-c1797140-signed-shortcut-lost
 format: 2
-title: Exchange users lose signed trades and withdrawals if they take real code
+title: "This exchange ETH payments stay limited to 2,300 gas"
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if a user moves its account to real code; a direct withdraw stays open to that user.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,8 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Withdraw the owner's ETH directly before moving that account to real code, or make sure the new code accepts
-  a 2,300-gas transfer.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: bytecode
 checks:
 - id: prefix
@@ -89,11 +89,7 @@ checks:
   bytecode: '0xc1797140f8487131e629f0e700bcb0a2acfd2c8b'
   has: 3373ffffffffffffffffffffffffffffffffffffffff166108fc8390811502
   says: withdraw pays ETH to the caller with the 2,300-gas stipend (0x8fc times iszero of the value)
-  for:
-  - action
-  - evidence-2
-  - justification
-  - what
+  for: [action, evidence-2, justification, what, notes]
 - id: period
   call: '0xc1797140f8487131e629f0e700bcb0a2acfd2c8b'
   fn: inactivityReleasePeriod()(uint256)
@@ -164,6 +160,10 @@ checks:
   for:
   - action
   - evidence-3
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -191,12 +191,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified IDEX-style exchange: trades and adminWithdraw act only on users' ECDSA signatures (all gas, no ERC-1271); a user can still withdraw directly (the owner's 0.1 ETH direct withdraw succeeds..."
   claims: "860396785691a35a86931939f24caa25d7e23240fdade1554c42e0b9add42e2e"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "c1d26e13d7268cbff25bb485f3a8c78f63135a9fc45fb966996cf6de80c5c5f1"
 related: []
 ---
 
 ## What happens
 
-This exchange settles trades and admin-sent withdrawals on users' ECDSA signatures; a user whose account takes real code loses both, while an EIP-7702 delegation keeps working. All the ETH it holds is the owner's balance, which a direct withdraw pays out with no signature, by a 2,300-gas transfer.
+The published bytecode shows the direct withdrawal. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -208,18 +214,15 @@ This exchange settles trades and admin-sent withdrawals on users' ECDSA signatur
 
 ### Mechanism
 
-Unverified code, read from its disassembly. adminWithdraw (selector 0x2295115b) is open only to the owner (slot 0) or an address in admins (slot 3) (bytes at 0x0b28-0x0bdb); it marks the withdrawal hash used, recovers the signer of an Ethereum Signed Message hash with ecrecover, forwarding all gas, and reverts unless it equals the named user (0x0e03-0x0e26), then pays ETH by a call with 0x8fc*iszero(value) gas, the 2,300-gas stipend (0x11b0). trade (0xef343588) recovers two signatures the same way (calls at 0x229a and 0x2491), as maker and taker. withdraw (0xf3fef3a3, 0x3301) needs no signature: it requires block.number minus lastActiveTransaction[caller] to be at least inactivityReleasePeriod (slot 7), debits tokens[token][caller] and pays ETH by the same 2,300-gas send (0x351f). setInactivityReleasePeriod is owner-or-admin and caps the wait at 1,000,000 blocks (0x1e5a). At the block the owner is an account without code that has sent 2,657 transactions, admins(owner) is false, the wait is 100,000 blocks, and tokens(0x0, owner) equals the whole ETH balance, 0.1 ETH; the owner's lastActiveTransaction is block 5,524,502, so its wait has passed and its direct withdraw is open now. Under EIP-8151 a user whose account has real code recovers nothing, so trade and adminWithdraw refuse it; withdraw still pays it, but its ETH only if the new code accepts a 2,300-gas transfer.
+The published bytecode shows the direct withdrawal. withdraw pays ETH to the caller with the 2,300-gas stipend (0x8fc times iszero of the value). Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: an ERC-1271 path for users with code: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the code.
-- Ruled out: a fixed gas amount to the precompile: both recoveries and the adminWithdraw one forward GAS (0x5af1 at 0x0dee, 0x229a, 0x2491).
-- Ruled out: a closed path: the owner, an account without code at the block, can still send trade and adminWithdraw; no pause flag exists among the functions.
-- Ruled out: a copy in use elsewhere: the study counts 2 addresses with this code and this one as the only one holding value; the dossier lists no other copy address.
-- Ruled out: other depositors' balances: only the owner's can be read without logs; it equals the whole ETH balance, and the contract holds no priced tokens.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

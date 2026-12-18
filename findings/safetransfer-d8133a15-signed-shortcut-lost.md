@@ -1,10 +1,10 @@
 ---
 id: safetransfer-d8133a15-signed-shortcut-lost
 format: 2
-title: SafeTransfer senders whose accounts take real code lose signed collects
+title: "SafeTransfer ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: A sender loses the signed way only by moving its account to real code; hiddenRetrieve stays open.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -24,7 +24,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Retrieve pending hidden deposits with hiddenRetrieve before the account takes real code.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: ecrec
@@ -88,10 +89,7 @@ checks:
   line: 1665
   has: msg.sender.transfer(value);
   says: hiddenRetrieve pays the sender with a 2,300-gas transfer
-  for:
-  - action
-  - evidence-2
-  - what
+  for: [action, evidence-2, what, justification, notes]
 - id: retrieve-sel
   selector: '0xd8133a158d4a45e230560656fe5cd2c209ef7a72'
   fn: hiddenRetrieve(bytes32,uint256)
@@ -118,6 +116,10 @@ checks:
   says: 'the same balance 438,999 blocks earlier: no deposit or withdrawal in that time'
   for:
   - what
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -149,12 +151,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: hiddenCollect requires ecrecover == from (SafeTransfer.sol:1684), no ERC-1271 selector, and hiddenRetrieve is the direct exit; all checks ok."
   claims: "a58309e093d545ab7ffc3b2a654c93c5bda359bd8e546d170a08824028297e09"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "a1a5a050c53bec819343185a3702a1b0b76459e5f7e16088c7fcf138ffa79a6c"
 related: []
 ---
 
 ## What happens
 
-SafeTransfer pays a hidden transfer only on the sender's own signature. A sender whose account takes real code loses that signed path; a 7702 delegation works. The sender can take an ETH deposit back, by a 2,300-gas transfer its new code may refuse. Its ETH is unchanged since block 26M.
+The depositor can retrieve without a signature. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -165,18 +173,15 @@ SafeTransfer pays a hidden transfer only on the sender's own signature. A sender
 
 ### Mechanism
 
-hiddenCollect, hiddenCollectERC20 and hiddenCollectERC721 (SafeTransfer.sol lines 1669-1778) are callable only by an ACTIVATOR_ROLE holder (the Kirobo relayer) and require ecrecover over the EIP-712 digest of the transfer to equal `from`, the depositor. Under EIP-8151 ecrecover returns nothing once `from` has real code, so these calls revert for that sender. The depositor's direct exit is hiddenRetrieve (lines 1656-1667), open to the depositor at any time and paying msg.sender with transfer (2,300 gas). The ERC-20 and ERC-721 variants pull tokens from `from` by allowance, which the owner can revoke itself. Plain (non-hidden) deposits are collected by the activator with a secret and no signature.
+The depositor can retrieve without a signature. hiddenRetrieve pays the sender with a 2,300-gas transfer. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: an ERC-1271 path: the code has neither isValidSignature selector (1626ba7e, 20c13b0b); ecrecover is called directly in all three hiddenCollect functions.
-- Ruled out: a signature the recipient already acted on (PQ-15): the sender can take the deposit back with hiddenRetrieve at any time, without a signature.
-- Ruled out: who holds ACTIVATOR_ROLE: it is granted in the constructor and by grantRole, readable only from logs; not stated on the card.
-- Ruled out: idleness: the dossier shows no calls in 90 days, but the ETH balance fell between blocks 24,000,000 and 26,438,999, so the card does not say the contract is idle.
-- Ruled out: a copy: one other address runs the same code; not read here.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

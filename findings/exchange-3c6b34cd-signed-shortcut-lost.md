@@ -1,10 +1,10 @@
 ---
 id: exchange-3c6b34cd-signed-shortcut-lost
 format: 2
-title: Exchange signed trades and withdrawals stop for accounts moved to real code
+title: "This exchange ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: Signed trades and withdrawals stop for a user with real code; ETH leaves only by a 2,300-gas send.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,8 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Withdraw your balance with withdraw() before moving the account to real code, unless the new code accepts
-  a 2,300-gas transfer.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: sig-withdraw
@@ -89,10 +89,7 @@ checks:
   line: 119
   has: if (!msg.sender.send(amount)) throw;
   says: withdraw pays ETH with send, which forwards 2,300 gas
-  for:
-  - action
-  - justification
-  - what
+  for: [action, justification, what, notes]
 - id: send-admin
   source: '0x3c6b34cdc91e0d37d04da994bf16bd4551e7975d'
   file: Exchange.sol
@@ -108,6 +105,10 @@ checks:
   says: the owner is an account that has sent transactions
   for:
   - what
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -140,12 +141,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: adminWithdraw and trade need ecrecover == user (Exchange.sol:130,168,170); withdraw (116-119) pays the caller with no signature via 2,300-gas send, no ERC-1271 path."
   claims: "50144a8b9100b9201a7c681ce79711882d81591321c69e2a481b56c1c4e3ec17"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "5c6c5a91ee6c9e59097fbbb3569f7bf6a5be9da4bae4cf37837e212aa614f422"
 related: []
 ---
 
 ## What happens
 
-The operator settles trades and withdrawals only on each user's ECDSA signature. A user whose account takes real code can't sign; a 7702 delegation still can. Direct withdraw() pays ETH by a 2,300-gas send, which code may refuse. No call came in the 90 days to the block; the owner could restart it.
+The idle wait is one block. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -156,17 +163,15 @@ The operator settles trades and withdrawals only on each user's ECDSA signature.
 
 ### Mechanism
 
-adminWithdraw (lines 126-143) hashes (this, token, amount, user, nonce) and requires ecrecover(...) == user; trade (lines 149-187) requires the maker's and the taker's ecrecover to equal tradeAddresses[2] and [3]. Both are onlyAdmin (line 93: the owner or an address the owner set), so users cannot submit them. A user whose account takes real code (not an EIP-7702 delegation) no longer recovers under EIP-8151, so neither path accepts it. withdraw (lines 114-124) takes no signature: it requires block.number - lastActiveTransaction[msg.sender] >= inactivityReleasePeriod (1 at the block) and pays msg.sender by send (2,300 gas), so the new code must accept a 2,300-gas transfer. The owner can raise the period up to 1,000,000 blocks (lines 76-79). Trading has no direct path.
+The idle wait is one block. withdraw pays ETH with send, which forwards 2,300 gas. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: an ERC-1271 path for signers with code: the contract has no isValidSignature, and both recoveries are plain ecrecover (lines 130, 168, 170).
-- Ruled out: a proxy: the EIP-1967 implementation slot is empty and the code is verified as is.
-- Ruled out: a fixed gas amount: the ecrecover calls are inline, with no gas argument.
-- Ruled out: the owner changing a signing key: nothing in the code stores a signing key; the signatures are compared with the user named in the call.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

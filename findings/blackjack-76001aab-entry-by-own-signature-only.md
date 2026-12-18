@@ -1,11 +1,10 @@
 ---
 id: blackjack-76001aab-entry-by-own-signature-only
 format: 2
-title: BlackJack players whose accounts take real code can no longer place bets
+title: "BlackJack ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: A bet needs the player's own ECDSA signature; it breaks only if the player moves its account to real
-  code.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -25,7 +24,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Withdraw your balance with apply and withdraw before moving your account to real code.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: sig
@@ -110,8 +110,7 @@ checks:
   line: 288
   has: from.transfer(value.sub(fee));
   says: player payouts go by a 2,300-gas transfer
-  for:
-  - what
+  for: [what, justification, action, notes]
 - id: no-1271
   bytecode: '0x76001aab10f8a77e4f719deceddf980b4c687ae7'
   has: 1626ba7e
@@ -119,6 +118,10 @@ checks:
   says: no ERC-1271 selector
   for:
   - notes
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -150,12 +153,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source matches every cited line: deal is onlyCroupier, it requires gambler == ecrecover and is the only path that creates a bet, while every payout (withdraw, withdrawProxy) goes through a 2,300-gas transfer, so INFORMATIONAL PQ-21 with funds-locked follows the migration-notice rules. The balances (0.405 ETH of users' book balances against 0.436 ETH held) back whose: mixed, and the action names the direct exit path."
   claims: "cfb0e64130f706bc6673379c1030ef0d1b431851a59d35fe9c74b90c2fe04d4b"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "2696930ccc586d1a4533fad3811766f89699900e53639c1b8792306a3e810027"
 related: []
 ---
 
 ## What happens
 
-This BlackJack game starts a bet only when its croupier submits the player's ECDSA signature over it; no function lets a player bet directly. A player whose account takes real code can no longer bet; an EIP-7702 delegation keeps working. Withdrawals are direct calls but pay by a 2,300-gas transfer.
+A player withdraws after the stated wait. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -165,16 +174,15 @@ This BlackJack game starts a bet only when its croupier submits the player's ECD
 
 ### Mechanism
 
-deal (BlackJack.sol lines 132-141) is onlyCroupier; it hashes amount, cutCard and commit, requires gambler == ecrecover(...), then _dealCore locks 25% of the bet from the gambler's balance. ecrecover gets all gas. No other function creates a bet. deposit, apply and withdraw are direct calls by the player (lines 218-248), and withdrawProxy lets a croupier pay out a player's balance. The croupier that dealt in 2019 is still a croupier at the block. Gamblers' book balances total about 0.405 ETH; the contract holds about 0.436 ETH.
+A player withdraws after the stated wait. Player payouts go by a 2,300-gas transfer. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path: deal has none (line 138).
-- Ruled out: a fixed gas for the recovery: it is the plain ecrecover builtin.
-- Ruled out: impact liveness: the only payout is a 2,300-gas transfer (line 288), so a player whose code needs more gas to receive cannot get its balance out; funds-locked by the rule for migration notices.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

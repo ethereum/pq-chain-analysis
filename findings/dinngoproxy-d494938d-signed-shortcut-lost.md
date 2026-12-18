@@ -1,11 +1,10 @@
 ---
 id: dinngoproxy-d494938d-signed-shortcut-lost
 format: 2
-title: Dinngo depositors moving to real code lose signed trades and must exit first
+title: "Dinngo ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a depositor moves its account to real code; its ETH then leaves only by a 2,300-gas
-  transfer.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -26,8 +25,8 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-action: Withdraw every balance before moving the depositor's account to real code, unless the new code accepts a
-  2,300-gas ETH transfer.
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: sig-recover
@@ -88,11 +87,7 @@ checks:
   line: 1271
   has: msg.sender.transfer(amount);
   says: the direct ETH withdrawal pays with a 2,300-gas transfer
-  for:
-  - action
-  - evidence-2
-  - justification
-  - what
+  for: [action, evidence-2, justification, what, notes]
 - id: withdraw-locked
   source: '0x451239b6d8f3c3767612aed9fc681afe186aa145'
   file: Dinngo.sol
@@ -216,6 +211,10 @@ checks:
   says: the owner is a key without code, not a dead or zero address
   for:
   - upgradeable
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -245,12 +244,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _verifySig (Dinngo.sol:1517-1526) is ECDSA only, used by _trade, withdrawByAdmin, migrateByAdmin; withdraw pays ETH by transfer after lock (1265-1271), withdrawToken (1280)"
   claims: "e8b22ed23db5b57d81377dd6fb6af8479bcc1a2f367cb2ac963a9d240575648a"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "ed56a506ae912769fb0ae1f7598e6e5d9c3ecfa589cbdb34220da6c7ba7b590d"
 related: []
 ---
 
 ## What happens
 
-This exchange settles trades, relayed withdrawals and migrations on a depositor's ECDSA signature, without ERC-1271. A depositor whose account takes real code loses these; an EIP-7702 delegation keeps working. It can still withdraw after a 90-day lock, but ETH leaves only by a 2,300-gas transfer.
+The direct withdrawal follows a 90-day lock. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -262,17 +267,15 @@ This exchange settles trades, relayed withdrawals and migrations on a depositor'
 
 ### Mechanism
 
-The proxy keeps all state and forwards each call by delegatecall to the implementation named in the slot keccak256("dinngo.proxy.implementation"). In the implementation, _verifySig (lines 1517-1526) recovers the signer of the eth-signed hash with ecrecover and requires it to equal the user named in the payload; it has no ERC-1271 branch. settle (admin only, via _trade line 1448), withdrawByAdmin (lines 1296-1326) and migrateByAdmin (lines 1333-1357) call it. There is no direct trade function, so trading needs the signature. The direct exit is lock() (sets lockTimes to now + processTime, 90 days at the block), then withdraw (ETH, msg.sender.transfer, 2,300 gas) or withdrawToken (safeTransfer). withdrawByAdmin also pays ETH with transfer. A depositor whose account takes real code keeps tokens via withdrawToken, but ETH reaches it only if the new code accepts a 2,300-gas transfer. The owner (an EOA) can register a new implementation and apply it after 14 days (register, upgradeAnnounced).
+The direct withdrawal follows a 90-day lock. The direct ETH withdrawal pays with a 2,300-gas transfer. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path: _verifySig is pure and only compares the recovered address (lines 1517-1526).
-- Ruled out: a rated issue that breaks with nobody migrating: ecrecover is the Solidity built-in, which forwards all gas, so no fixed gas amount is given to the precompile.
-- Ruled out: an unused address: the proxy holds about 0.29 ETH credited to depositors, and the fee wallet's in-exchange ETH balance is 0; its implementation 0x451239b6 was removed as never used alone.
-- Ruled out: a signature another party already acted on: orders are checked in the same settle call that fills them, and a depositor can leave by lock and withdraw without signing.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.

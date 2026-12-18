@@ -1,11 +1,10 @@
 ---
 id: exchangev2-ccb8bb39-entry-by-own-signature-only
 format: 2
-title: Traders whose accounts take real code can no longer trade on this exchange
+title: "A trading wallet ETH payments stay limited to 2,300 gas"
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a trader moves its account to real code; ETH then leaves its trading wallet only by
-  a 2,300-gas transfer.
+justification: "A vouch can authorize a signature, but it cannot raise the 2,300-gas limit on an ETH payment."
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -23,8 +22,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: 'Withdraw ETH from the trading wallet before moving a trader account to real code: it is sent with a 2,300-gas
-  transfer.'
+unfixed: no-signature
+action: "Withdraw ETH before the account takes code that needs more than 2,300 gas to receive it."
 evidence_level: source
 checks:
 - id: sig
@@ -145,10 +144,7 @@ checks:
   has: 339083156108fc02
   says: the latest logic sends ETH to CALLER with the 2,300-gas stipend (CALLER ... ISZERO PUSH2 0x08fc MUL), i.e.
     msg.sender.transfer
-  for:
-  - action
-  - evidence-2
-  - justification
+  for: [action, evidence-2, justification, what, notes]
 - id: v1
   call: '0x03d6e7b2f48120fd57a89ff0bbd56e9ec39af21c'
   fn: getLogic(uint256)(address)
@@ -209,6 +205,10 @@ checks:
   says: version 4 also pays ETH to the caller with a 2,300-gas transfer
   for:
   - evidence-2
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -244,12 +244,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check of the source or the node at the block; the signature path, the fix path and the rating hold."
   claims: "de30044a2d192f65f2026662c7cb2f58a9adc880705d3782380f44993aaa9955"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published payout forwards 2,300 gas, and a vouch cannot increase it."
+  claims: "05d5be263ca461e6f81ccef72d349606b8b8eaddeb1a4bcbad1ba5c2e9a63468"
 related: []
 ---
 
 ## What happens
 
-This exchange fills a trade only if maker and taker both signed it with ECDSA, and only its order book account may submit it. A trader whose account takes real code can no longer trade here; an EIP-7702 delegation keeps working. The order book account has sent nothing since block 15,000,000.
+Every published wallet version pays the caller. A signature can be vouched for in the same transaction, but the ETH payment still forwards only 2,300 gas. A vouch cannot add gas to it.
 
 ## Evidence
 
@@ -260,18 +266,15 @@ This exchange fills a trade only if maker and taker both signed it with ECDSA, a
 
 ### Mechanism
 
-executeOrder (lines 653-830) first checks __executeOrderInputIsValid__ (line 1034: msg.sender must be the stored order book account; order expiry blocks; both trading wallets must exist; a quote token; non-zero amounts), then __signatureIsValid__ (lines 1417-1435) for the maker (ownedExternalAddressesAndTokenAddresses[0]) and the taker ([2]): ecrecover over the eth_sign-prefixed order hash must equal that address. No ERC-1271 or code-size branch. A failed check returns false through error() without reverting. On success __executeTokenTransfer__ moves balances between the two users' WalletV2 contracts. No function trades without both signatures. The owner (an account with no code, nonce 110) can replace the order book account with setOrderBookAcount (lines 881-891). The WalletV2 code in the same source lets its owner withdraw by a direct call (lines 312-317, msg.sender == owner_).
+Every published wallet version pays the caller. The latest logic sends ETH to CALLER with the 2,300-gas stipend (CALLER ... ISZERO PUSH2 0x08fc MUL), i.e. msg.sender.transfer. Warm recovery costs 3,000 gas and cold recovery 5,900. Neither changes this payment.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: a direct-call trade that would make this a signed shortcut: executeOrder and batchExecuteOrder are the only trade paths and both require the two signatures.
-- Ruled out: a closed path: the order book account and the owner hold no code and are presumed live keys; the owner can also set a new order book account.
-- Ruled out: sampled LogOrderFilled windows of 2,000 blocks from 7,600,000, 8,500,000 and 9,500,000 hold no fills from this address; this says nothing about use outside them.
-- Ruled out: the exchange's own nonce is 1, so addNewUser never created a trading wallet here; wallets could still come from the previous exchange through retrieveWallet.
-- Ruled out: no fill on record: an index of mainnet transactions and internal calls (XATU, a lead read by the reader) shows only 4 calls to this address, all in blocks 7,032,684 to 7,069,855 and none of them a trade; nothing here rests on it.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the ETH payment.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the payout against the amended EIP-8151.
