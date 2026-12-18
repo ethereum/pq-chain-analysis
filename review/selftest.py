@@ -218,6 +218,110 @@ def clean_leaves_no_pointer():
         assert "disclosures" not in out and "-lead.md" not in out and " md" not in out and "private" not in out, f"{note!r} -> {out!r}"
 
 
+@contextmanager
+def queue_files():
+    """An isolated queue and real Git ref, with invented rows only."""
+    import gzip
+    import subprocess
+    from unittest.mock import patch
+    with tempfile.TemporaryDirectory(prefix="review-selftest-queue-") as tmp:
+        reg = Path(tmp)
+        here = reg / "review"
+        here.mkdir()
+        paths = {"REGISTRY": reg, "HERE": here, "WORK": here / "work", "DATA": here / "data",
+                 "QUEUE": here / "queue.tsv", "LEDGER": here / "ledger.tsv", "ADDED": here / "added.jsonl",
+                 "STATE": here / "state", "STEPS": here / "ledger", "ADDS": here / "added",
+                 "HELD": here / "held", "LANES": here / "lanes.tsv", "_ROWS": {}}
+        with patch.multiple(R, **paths):
+            R.DATA.mkdir()
+            with gzip.open(R.DATA / "rows.jsonl.gz", "wt") as f:
+                f.write("")
+            R.LANES.write_text(f"who\tfirst\tlast\n{WHO}\t1\t10\nother-reader\t11\t20\n")
+            def git(*args):
+                return subprocess.run(["git", "-C", str(reg), *args], check=True, capture_output=True, text=True).stdout
+            git("init", "-q")
+            git("config", "user.name", "Selftest")
+            git("config", "user.email", "selftest@example.invalid")
+            git("config", "commit.gpgsign", "false")
+            yield git
+
+
+def save_keeps_neutral_notes():
+    """Every step and added-row note stays neutral, on repeat saves and in a fresh database; other rows stay intact."""
+    for who in (WHO, "shared-reader"):
+        with queue_files():
+            c = R.db()
+            added = R.ADDS / f"{who}.jsonl" if who == WHO else R.ADDED
+            ledger = R.STEPS / f"{who}.tsv" if who == WHO else R.LEDGER
+            records = []
+            for i, (note, outcome) in enumerate(((R.NEUTRAL, "question"), ("a check cannot settle it", "question"),
+                                                ("A scratch question remains.", "question"), ("a check cannot settle it", "kept")), 1):
+                key = f"scratch-{i}|{ADDRESS}"
+                records.append({"key": key, "src": "review", "issue": "scratch", "address": ADDRESS,
+                                "wave": 1, "ord": i, "who": who, "old_note": "Invented addition note."})
+                c.execute("INSERT INTO rows (key, wave, ord, state, who, outcome, reason) VALUES (?, 1, ?, 'settled', ?, ?, ?)",
+                          (key, i, who, outcome, note))
+                for n, (actor, step, result, detail) in enumerate(((who, "take", None, None),
+                        ("a-scratch", "author", "kept", "Invented author note."),
+                        ("r-scratch", "refuter", "agree", "Invented refuter note."), (who, "reader", outcome, note))):
+                    c.execute("INSERT INTO ledger VALUES (?, ?, ?, ?, ?, ?)", (key, str(n), actor, step, result, detail))
+            added.parent.mkdir(exist_ok=True)
+            added.write_text("".join(json.dumps(r) + "\n" for r in records))
+            other = R.STEPS / "other-reader.tsv"
+            other.parent.mkdir(exist_ok=True)
+            other.write_text(R.LEDGER_HEAD + "0\tother\tother-reader\ttake\t\tInvented other lane.\n")
+            for fresh in (False, False, True):
+                if fresh:
+                    c.close()
+                    (R.WORK / "state.db").unlink()
+                R.save(who)
+                got = R.steps({"": ledger.read_text()})
+                assert len(got) == 16
+                for entry in got:
+                    if entry[1] in (f"scratch-1|{ADDRESS}", f"scratch-2|{ADDRESS}"):
+                        assert entry[5] == R.NEUTRAL
+                        if entry[3] in R.SUB:
+                            assert entry[4] == "question"
+                    elif entry[3] == "author":
+                        assert entry[4:] == ["kept", "Invented author note."]
+                notes = [json.loads(line)["old_note"] for line in added.read_text().splitlines()]
+                assert notes == [R.NEUTRAL, R.NEUTRAL, "Invented addition note.", "Invented addition note."]
+                assert other.read_text() == R.LEDGER_HEAD + "0\tother\tother-reader\ttake\t\tInvented other lane.\n"
+
+
+def sync_keeps_main_steps():
+    """Matching steps take main's corrected cells, even empty ones; local-only steps and the session guard survive."""
+    with queue_files() as git:
+        c = R.db()
+        key = f"scratch|{ADDRESS}"
+        c.execute("INSERT INTO rows (key, wave, ord, state, who) VALUES (?, 1, 1, 'taken', ?)", (key, WHO))
+        entries = [("0", key, WHO, "take", "", ""),
+                   ("1", key, "a-scratch", "author", "question", "Invented main correction."),
+                   ("2", key, "r-scratch", "refuter", "", "")]
+        for at, key, who, step, _, _ in entries:
+            c.execute("INSERT INTO ledger VALUES (?, ?, ?, ?, 'kept', 'Invented stale note.')", (key, at, who, step))
+        local = ("3", key, WHO, "reader", "question", "Invented local question.")
+        c.execute("INSERT INTO ledger VALUES (?, ?, ?, ?, ?, ?)", (local[1], local[0], *local[2:]))
+        path = R.STEPS / f"{WHO}.tsv"
+        path.parent.mkdir()
+        path.write_text(R.LEDGER_HEAD + "".join("\t".join(x) + "\n" for x in entries))
+        git("add", "review/ledger", "review/lanes.tsv")
+        git("commit", "-qm", "Invented main ledger")
+        for _ in range(2):
+            run(R.main, "sync", "--who", WHO, "--ref", "HEAD")
+            assert R.steps({"": path.read_text()}) == [list(x) for x in entries + [local]]
+        with path.open("a") as f:
+            f.write(f"4\t{key}\t{WHO}\treader\tquestion\tInvented other session.\n")
+        git("add", "review/ledger")
+        git("commit", "-qm", "Invented other session step")
+        try:
+            run(R.main, "sync", "--who", WHO, "--ref", "HEAD")
+        except SystemExit as e:
+            assert "another session uses your name" in str(e)
+        else:
+            assert False, "sync accepted an unknown step under the same reader name"
+
+
 def submit_needs_the_row_held():
     """A row nobody holds is not authored: authored with no holder, it could never be claimed or settled (#818)."""
     key = row("signed-4337-gas-limits")
@@ -710,7 +814,7 @@ def main():
     scratch()
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, refuter_cannot_overwrite_the_draft, confirmed_value_needs_whose, submit_keeps_related, submit_reads_verification_live,
-                 clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
+                 clean_leaves_no_pointer, save_keeps_neutral_notes, sync_keeps_main_steps, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
                  file_keeps_a_card_it_just_wrote, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
                  sources_keep_their_names, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, link_reaches_a_fixed_card,

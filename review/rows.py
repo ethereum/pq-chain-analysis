@@ -235,8 +235,13 @@ REWORDED = {("2026-12-02T22:25:05Z", "wallets-fixed-signers|0xa062a9056e358c0352
             "Sent back to the author (2026-12-02)."}
 
 
-def clean(note: str | None) -> str | None:
+NEUTRAL = "Not settled here; released unsettled."
+
+
+def clean(note: str | None, neutral: bool = False) -> str | None:
     """A note as the committed queue may carry it (PRIVATE)."""
+    if neutral:
+        return NEUTRAL
     if not note:
         return note
     out = note
@@ -272,7 +277,9 @@ def save(who: str) -> str:
     if unread:
         sys.exit(f"{steps_file.relative_to(REGISTRY)} holds {len(unread)} steps this clone never read (first: {unread[0][1]}, "
                  f"{unread[0][3]} at {unread[0][0]}): run review.rows sync --who {who} before saving")
-    put(q, QUEUE_HEAD, ["\t".join(flat(x) for x in r[:7] + (clean(r[7]),)) for r in c.execute(
+    neutral = {k for (k,) in c.execute("""SELECT DISTINCT key FROM ledger WHERE step = 'reader' AND
+        (trim(detail) = ? OR (outcome = 'question' AND lower(trim(detail, '. ')) = 'a check cannot settle it'))""", (NEUTRAL,))}
+    put(q, QUEUE_HEAD, ["\t".join(flat(x) for x in r[:7] + (clean(r[7], r[0] in neutral),)) for r in c.execute(
         "SELECT key, wave, ord, state, who, outcome, settled_at, reason FROM rows WHERE state != 'todo' ORDER BY ord, key") if own(r[4])], lane)
     taken, holder = [], {}
     for r in c.execute("SELECT at, key, who, step, outcome, detail, rowid FROM ledger ORDER BY key, at, rowid"):
@@ -280,8 +287,25 @@ def save(who: str) -> str:
             holder[r[1]] = r[2]
         if own(holder.get(r[1], r[2]) if r[3] in SUB else r[2]):
             taken.append(r)
-    put(steps_file, LEDGER_HEAD, ["\t".join(flat(x) for x in r[:5] + (REWORDED.get(r[:4], clean(r[5])),))
+    put(steps_file, LEDGER_HEAD, ["\t".join(flat(x) for x in r[:4] +
+                                  ("question" if r[1] in neutral and r[3] in SUB else r[4],
+                                   clean(REWORDED.get(r[:4], r[5]), r[1] in neutral)))
                                   for r in sorted(taken, key=lambda r: (r[0], r[1], r[6]))], lane)
+    added = ADDS / f"{who}.jsonl" if lane else ADDED
+    if added.exists():
+        lines = []
+        for line in added.read_text().splitlines():
+            if not line.strip():
+                lines.append(line)
+                continue
+            r = json.loads(line)
+            note = clean(r.get("old_note"), r["key"] in neutral)
+            if note != r.get("old_note"):
+                r["old_note"] = note
+                line = json.dumps(r)
+            lines.append(line)
+        added.write_text("".join(line + "\n" for line in lines))
+        _ROWS.clear()
     mine = {key_dir(k) for k, w in c.execute("SELECT key, who FROM rows WHERE who IS NOT NULL") if own(w)}
     for d in list(HELD.iterdir()) if HELD.exists() else []:
         if d.name in mine:
@@ -670,6 +694,10 @@ def cmd_sync(args):
     c.execute("BEGIN IMMEDIATE")
     c.executemany("INSERT INTO rows (key, src, issue, address, wave, ord, rank) VALUES (?, ?, ?, ?, ?, ?, ?)",
                   [(r["key"], r["src"], r["issue"], r["address"], r["wave"], r["ord"], RANK.get(r.get("old_sev"), 4)) for r in missing])
+    # Main may have corrected a step without changing its identity. Keep that correction, including empty cells;
+    # local-only steps and their order stay intact.
+    c.executemany("UPDATE ledger SET outcome = ?, detail = ? WHERE at = ? AND key = ? AND who = ? AND step = ?",
+                  [(o or None, d or None, at, k, who, step) for at, k, who, step, o, d in ref_ledger])
     c.executemany("INSERT INTO ledger VALUES (?, ?, ?, ?, ?, ?)", [(k, at, who, step, o or None, d or None) for at, k, who, step, o, d in new])
     for k in later:
         if k in ref_state:
