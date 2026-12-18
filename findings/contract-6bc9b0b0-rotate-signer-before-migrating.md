@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: no-vouch
 action: Before an owner's account takes real code, add a guardian and recover to new owners, or upgrade, while both
   owners can sign.
 evidence_level: bytecode
@@ -183,6 +184,13 @@ checks:
   says: the factory's only other entry points are initialize, getAddress and walletImplementation
   for:
   - notes
+- id: validate-sel
+  bytecode: '0xe713bdbf7f2f316cd9258b03035bfc624d94cf85'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -218,12 +226,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: loop compares each recovered signature with owners[i] (two, both without code) and no-1271 holds; install, early and delay back the 15-day guardian recovery"
   claims: "23ee8915e0b3ee96334ca9913c9a1baacb1848b88e34c9e2ccd60af32d3568ef"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "a523ec9b1c6a0a0b7b02077785734e5eca557c9897eb37f6c7f3aec7d06ec985"
 related: []
 ---
 
 ## What happens
 
-This wallet runs an operation only when each of its two stored owner keys signs it with ECDSA. If either owner's account takes real code, no operation passes; an EIP-7702 delegation keeps working. Guardians, if any are set, can install new owners after 15 days.
+This wallet runs an operation only when both stored owner keys sign it with ECDSA; guardians can replace owners after 15 days. If either owner's account takes real code, no operation passes; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

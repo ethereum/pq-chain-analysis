@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
+unfixed: no-vouch
 action: Upgrade the account to a new signer, or move its assets out, before the owner's account takes real code.
 evidence_level: bytecode
 checks:
@@ -140,6 +141,13 @@ checks:
   says: pullSplitPay then sends the requested ETH amount to the given address with a CALL
   for:
   - what
+- id: validate-sel
+  bytecode: '0xc19640f7f8c8df37df43894a38cf87c3dc97f0ec'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -171,12 +179,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 account (unverified, bytecode): operations only through the entry point on an ECDSA signature of the stored owner 0xb688ff8c; no ERC-1271, no transferOwnership; only an owner-signed self-u..."
   claims: "482a5dfde3d06453baaeb5844872325847d707b5abbc00603fbfb089bf332e12"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "c8be1a8afcf8e40529845cffe3903dcefaf1e9db519a183ff7eef3cdc404ad19"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account runs operations only through the entry point, when its stored owner signs them with ECDSA. If the owner's account takes real code, its signatures stop counting: no operation or upgrade can run. Only an address the account approved for split-pay can still pull its share.
+This ERC-4337 smart account runs operations only through the EntryPoint when its stored owner signs with ECDSA. If the owner's account takes real code, no operation or upgrade can run and funds stay locked; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 
