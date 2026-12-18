@@ -114,7 +114,12 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: refuted
+  note: "not affected: the second path of cb1ba796 skips the account's key. When a field of the call is non-zero (pc 0x20e) the code checks only that CALLER is the gateway 0xe25248607f3da5dc018ba14c07a21fea743e8940, takes a status of 3 or more from 0xff5a9078bb0e09c1d0e75202f4d4d7101e58dd53 and a true answer from 0x4d3724274ad585f5e5f64954b4d50027b2a5d117, then DELEGATECALLs the target named in the call (pc 0x30f) with no signature recovered: authority kept outside the account's key, as in #3531"
 related: []
 ---
 
@@ -150,8 +155,10 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
+- 2026-12-18: refuted on a second reading (#3551): cb1ba796 has a path that delegatecalls without the account's signature.
 
 ### Questions
 
+- Removal waits for a second reader of another model family (#3551): a second path of cb1ba796 delegatecalls a target from the call without recovering the account's signature, on the gateway's call and the manager's status.
 - No real transaction of this account has been replayed with the delegate's code placed at the account.
 - The gateway and the manager contracts (0xe2524860..., 0x4d372427..., 0xff5a9078...) are unverified and were not read; what the delegatecalled action code can do, and whether the manager's code can change what a signed action does, was not checked.
