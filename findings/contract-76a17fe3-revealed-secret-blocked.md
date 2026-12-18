@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Real claim 0x40037a3c paid the claimant from its vault after ecrecover(0,27,Gx,secret*Gx) matched the commitment; the key's address is empty, refund works, no upgrade path."
   claims: "0bfeca5e033ca56410b8e99880d04a2672246a872539b32a9d60af7acec6bb9a"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims settled: a real claim paid the claimant from its vault after ecrecover(0,27,Gx,s*Gx) matched the commitment, the key's address is empty, the refund returns the deposit, no upgrade path."
+  claims: "aa04f11baabb81e057a069184ba524fadb64da40651a3a452c9a4fb4c1bf35d3"
 related: []
 ---
 

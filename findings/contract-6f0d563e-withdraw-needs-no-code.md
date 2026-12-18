@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Decompiled code and the node calls settle the no-code gate on deposit, withdraw and payout; my read of slot 6 at the block shows the pause flag clear, as the card's notes say."
   claims: "7805a886086e86825de196a868141098bae66624a83bb9e679782b7eab5e862a"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the no-code gate on deposit, withdraw and payout is settled by the node calls and the decompiled code, and my slot 6 read at the block shows the pause flag clear, so the withdraw path is live though dormant"
+  claims: "8480604a6f2cb6d7f5cef05a063dd00a8fc53344907aae546316731b40259242"
 related: []
 ---
 

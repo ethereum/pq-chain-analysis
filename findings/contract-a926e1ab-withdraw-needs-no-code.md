@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both withdrawals revert 'No contract calls allowed' from a caller with code and pass from one without; the only other exit is the sweep gated on the live hard-coded key, pause clear at the block."
   claims: "861020a6f3480f4f303a0697a67086cd7454bd83644eb39a3bb667cfe5fabd6d"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every gate, sweep, operator and pause claim matches the re-run checks and the decompiled code, and the new amended-EIP-8151 ref backs 'the check reads code, so neither amendment helps'."
+  claims: "236120911966c308289a9d307f3306be2ce26c25dc8baf7a4384b777a6759550"
 related: []
 ---
 

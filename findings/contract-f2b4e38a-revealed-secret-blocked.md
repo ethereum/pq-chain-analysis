@@ -207,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All claims settle on the node: the claim's calldata commits to 0xc830d8fc, its secret times gx to that address, the bytecode checks exactly that, and the claim paid the claimer 0.005 ETH."
   claims: "abfba38746f47dcb0ca4659f82dc40034deb724b18c3c3d10f31df0cac605d7a"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by the re-run checks: ecrecover(0,27,gx,secret\u00b7gx) returns the empty commitment address, the real claim paid its sender 0.005 ETH, and no proxy, upgrade or owner path exists."
+  claims: "6ca56e9e024135b4522acf6f8931b6ee5af50f2db6f5d4d506136390d469a7a3"
 related: []
 ---
 

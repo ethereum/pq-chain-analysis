@@ -203,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Settled by the brief's node results and calldata I decoded: both cited swaps name depositor 0x693baed4 and recipient 0x857077c2, and the replays show the claim pass with no code and revert with code."
   claims: "d0ce3b44ea1c0cd24dc596c56ba9c4a1b1dca5522d814eb66ecde07cb2874c45"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim settles from the brief's node results: secret-key maps the reveal to its committed address, replay-code reverts only with code there, refunds return deposits to the operator-depositor."
+  claims: "08b0799303fbb45586429e19176f9d55855ce4c3c5905e794cbcd17a7c0aa47e"
 related: []
 ---
 
