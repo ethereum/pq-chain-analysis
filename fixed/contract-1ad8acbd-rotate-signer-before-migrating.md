@@ -265,17 +265,17 @@ checks:
 - id: op-only
   source: '0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26'
   file: 'contracts/Bridge.sol'
-  line: 97
+  lines: [89, 97]
   has: ') external onlyOp() notUsed(uuid) {'
-  says: the bridge's out(), which this verifier decides, runs only for an operator
+  says: the bridge's out(), which this verifier decides, is external and gated by onlyOp
   for:
   - notes
 - id: op-modifier
   source: '0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26'
   file: 'contracts/Bridge.sol'
-  line: 53
+  lines: [52, 53]
   has: 'require(ops[msg.sender] || ops[tx.origin]);'
-  says: an operator is the sender or the transaction's origin
+  says: onlyOp passes only when the sender or the transaction's origin is an operator
   for:
   - notes
 sources:
@@ -313,13 +313,13 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "fixed: the bridge's operator submits; out() takes only an operator as sender or origin (Bridge.sol 52-53 and 97, checks op-only, op-modifier), so the operator's own transaction calls its four signer accounts first, which vouch, as they sign today; setSigners is signed the same way."
+  note: "fixed: the bridge's operator submits; out() takes only an operator as sender or origin (the paying bridge 0xa0bb1ebf, Bridge.sol 52-53 and 89-97: out is external onlyOp() notUsed(uuid), and onlyOp requires ops[msg.sender] || ops[tx.origin]; checks op-modifier, op-only), so the operator's own transaction calls its four signer accounts first, which vouch, as they sign today; setSigners is signed the same way."
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check passes: the verifier's four signers are fixed except through their own signatures (setSigners), and the bridge's out() runs only for an operator, as sender or origin (Bridge.sol 52-53 and 97: op-only, op-modifier). The operator submits and can call its signer accounts first in its own transaction, so the amended text covers it, as the fixed: note says."
-  claims: "b288cb1117b669295de57c8fa228c7df4b8d0e5d623223d04c45adde6fb98f5a"
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes: the verifier's four signers change only through their own signatures (setSigners), and the paying bridge 0xa0bb1ebf runs out() only for an operator: out is external onlyOp() notUsed(uuid) (Bridge.sol 89-97, op-only) and onlyOp requires ops[msg.sender] || ops[tx.origin] (52-53, op-modifier). The operator submits and can call its signer accounts first in its own transaction, so the amended text covers it, as the fixed: note says."
+  claims: "650af3bf7e7d145ba58ca75f4fe2570885ce750b2ac406b5e4a74517b9d096ca"
 related: []
 ---
 
