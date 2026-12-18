@@ -2,7 +2,7 @@
 id: contract-61d89508-signer-upgrade-only
 format: 2
 title: Smart account locks if its one owner key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner key's account takes real code; the owner can first upgrade to a new key.
 category: migration-notice
@@ -184,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
   claims: "6556eee07e1835045360bcff9f2498f3a17b177791d7e2897dffe74fc8db332a"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block, including the account's single bundled operation (EntryPoint nonce 1) whose recovery returns the stored owner. validateUserOp (EntryPoint-only) recovers the owner's ECDSA signature and compares it with the owner bits in slot 1; no ERC-1271 branch, execute takes only the EntryPoint, upgradeTo only the account itself, and the owner has no setter, so the key is never recovered where the owner's code could have run first and no vouch can be set: unfixed no-vouch holds."
+  claims: "1b76983ca8902da6010cb72624600f6d3213a5d381a607b092608509a110b2e2"
 related: []
 ---
 
@@ -211,11 +217,8 @@ The address is an EIP-1967 proxy to unverified code 0x94f5…bbcc. validateUserO
 - Ruled out: a key setter: initialize is the only writer of the owner and is already used; the other self-only functions (0x963bfbd4, 0xc5b1ed12) set the pull allowances in slot 6, not the owner.
 - Ruled out: 12 other addresses run this code (row note); this card is this address only.
 
-### Questions
-
-- Has this account granted any pull allowance (mapping at slot 6, read by pullSplitPay 0xaef814a7)? An address holding one could still pull ETH without the owner, which would soften funds-locked; the code emits no event that lists them.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: the pull-allowance question answered: allowances are written only by the two self-only functions, and the account's single EntryPoint operation (nonce 1, tx 0x126e9d6e) only sent 0.00027 ETH out and called upgradeTo on itself, so no allowance was ever granted and none can hold.
