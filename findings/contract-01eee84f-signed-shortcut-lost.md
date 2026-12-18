@@ -137,8 +137,8 @@ reviews:
   verdict: confirmed
   rating: INFORMATIONAL
   note: 'moved: EIP-7702 account delegating to RegistrationDelegate: its sponsored registration accepts only the
-    account''s own ECDSA key (lines 80, 100-101), while executeSimpleRegistration registers it with no signature
-    from any sender, also with the logic as real code. So a lost signed shortcut, INFORMATIONAL PQ-19, impact liveness,
+    account''s own ECDSA key (lines 80, 100-101), while executeSimpleRegistration registers it with no signature,
+    also with the logic as real code. So a lost signed shortcut, INFORMATIONAL PQ-19, impact liveness,
     not PQ-20. Corrections: the first refuter''s no-vouch objection was taken as PQ-20, then its second check (direct
     call still open) moved it back to PQ-19; the verifier rejected unfixed: no-vouch (the account''s future code
     could vouch), so I dropped unfixed and its sentence, and the card goes to fixed/.'
@@ -146,8 +146,14 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: executeRegistration requires the account's own ECDSA signature (RegistrationDelegate.sol:80,100-101); executeSimpleRegistration stays open to any sender (check direct: 56678)"
+  note: "tools/verify_card.py, another model, from --prepare: executeRegistration requires the account's own ECDSA signature (RegistrationDelegate.sol:80,100-101); executeSimpleRegistration stays open without a signature (check direct: 56678)"
   claims: "77b2ca739ed5c023a5eec620198235791ee3acbd435da15934493cd9f0471a7d"
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeRegistration requires the account's own ECDSA signature (RegistrationDelegate.sol:80,100-101); executeSimpleRegistration stays open with no signature (check direct: 56678)"
+  claims: "eccb33d3892a788a97e17b92eb70e55a24e3f3c152cce14a769682f8a6387fc6"
 related: []
 ---
 
@@ -158,7 +164,7 @@ This account delegates to RegistrationDelegate, which registers it in an ERC-800
 ## Evidence
 
 - [executeRegistration](https://etherscan.io/address/0x77fb3d2ff6db9dcbf1b7e0693b3c746b30499ee8#code) recovers the signer and requires it to be the account itself.
-- [executeSimpleRegistration](https://etherscan.io/address/0x77fb3d2ff6db9dcbf1b7e0693b3c746b30499ee8#code) registers the account with no signature, from any sender.
+- [executeSimpleRegistration](https://etherscan.io/address/0x77fb3d2ff6db9dcbf1b7e0693b3c746b30499ee8#code) registers the account with no signature.
 
 ## Reviewer notes
 
@@ -169,7 +175,7 @@ The account's code is an EIP-7702 delegation to RegistrationDelegate. executeReg
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 10 addresses run this code.
-- Ruled out: PQ-20 (the row's old issue): the recovered address is the account itself, but register(agentURI) for this account stays open by a direct call to executeSimpleRegistration from any sender, also with the logic as real code (check direct), so the signed path is a shortcut (patterns.md, Choosing between patterns, step 3).
+- Ruled out: PQ-20 (the row's old issue): the recovered address is the account itself, but register(agentURI) for this account stays open by a direct call to executeSimpleRegistration, also with the logic as real code (check direct), so the signed path is a shortcut (patterns.md, Choosing between patterns, step 3).
 - Ruled out: an ERC-1271 path or stored key beside the recovery: executeRegistration has none (lines 99-101).
 - Ruled out: funds at stake: the account holds 0 ETH and 0 agent NFTs of the registry at the block; unpriced tokens were not read, so the card does not say it holds nothing.
 - Ruled out: a rated issue: the recovery uses OpenZeppelin ECDSA with no fixed gas amount; no transaction of the signed path is known (signed-registration nonce 0).

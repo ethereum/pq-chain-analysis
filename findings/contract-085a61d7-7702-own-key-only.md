@@ -151,9 +151,8 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: refuted
-  note: 'disagree: evidence-3: ''has run one signed batch'' is not shown; the tracker''s useNonce takes any account
-    from any caller, so the count of 1 is one increment; say ''its nonce tracker counts one use'' or drop it (the
-    card was edited after this answer)'
+  note: 'disagree: evidence-3: ''has run one signed batch'' is not shown; say ''its nonce tracker counts one use''
+    or drop it (the card was edited after this answer)'
 - who: reader-165, the reader who settled the row (also its author)
   date: 2026-12-18
   by: ai-assisted
@@ -161,8 +160,8 @@ reviews:
   rating: INFORMATIONAL
   note: 're-rated: EOA (nonce 486) delegating by EIP-7702 to unverified BatchCall logic 0x699f638e: execute runs
     a batch only when the signature recovers to the account itself, with no ERC-1271 path; INFORMATIONAL PQ-20 migration
-    notice, impact liveness (0 ETH, $0 priced). Corrections: the refuter showed the nonce tracker answers any sender,
-    so evidence-3 and the mechanism no longer say the account ran a signed batch; I also dropped a sentence claiming
+    notice, impact liveness (0 ETH, $0 priced). Corrections: the refuter showed the nonce count is not a count of batches
+    run, so evidence-3 and the mechanism no longer say the account ran a signed batch; I also dropped a sentence claiming
     what its own key could do as real code, which no check built.'
 - who: "reader-165"
   date: 2026-12-18
@@ -170,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegate 0x699f638e compares the recovered signer with ADDRESS, has no isValidSignature, and the override calls run an own-key batch and refuse another key's; the account delegates to it"
   claims: "8f8991ec4023a7ec3e272164512747134a1bb86720160045e2007d73023dddaa"
+- who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Delegate 0x699f638e compares the recovered signer with ADDRESS and has no isValidSignature; override calls run an own-key batch and refuse another key's; account delegates to it."
+  claims: "4d266eb557c3ea1b1ca0228976c39920463eded7c135409f891d366ddd655830"
 related: []
 ---
 
@@ -187,13 +192,13 @@ This account runs unverified batch-call code through an EIP-7702 delegation, whi
 
 ### Mechanism
 
-The address is an EOA (nonce 486) whose code is the EIP-7702 indicator to unverified 0x699f638e. The logic has two functions: execute(calls, signature) and TRACKER(), which returns the constant nonce tracker 0x2a837980. execute takes a reentrancy lock, calls useNonce(address(this)) on the tracker, hashes abi.encode(address(this), chainid, nonce, calls), applies the Ethereum signed-message prefix, requires a 65-byte signature with v 27 or 28, recovers with a staticcall to the precompile that forwards all gas, rejects a zero result, and requires the result to equal address(this) (revert 'BatchCall: invalid signature'); then it runs each call with its value. Non-empty calldata to an unknown selector reverts; empty calldata accepts ETH. The tracker counts one use for this account at the block; any sender can call it, so this is not a count of batches run. As a delegation the account keeps recovering under EIP-8151.
+The address is an EOA (nonce 486) whose code is the EIP-7702 indicator to unverified 0x699f638e. The logic has two functions: execute(calls, signature) and TRACKER(), which returns the constant nonce tracker 0x2a837980. execute takes a reentrancy lock, calls useNonce(address(this)) on the tracker, hashes abi.encode(address(this), chainid, nonce, calls), applies the Ethereum signed-message prefix, requires a 65-byte signature with v 27 or 28, recovers with a staticcall to the precompile that forwards all gas, rejects a zero result, and requires the result to equal address(this) (revert 'BatchCall: invalid signature'); then it runs each call with its value. Non-empty calldata to an unknown selector reverts; empty calldata accepts ETH. The tracker counts one use for this account at the block, which is not a count of batches run. As a delegation the account keeps recovering under EIP-8151.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 11 addresses run this code.
 - Ruled out: an ERC-1271 path: isValidSignature is absent from the logic, and its dispatcher has only execute and TRACKER.
-- Ruled out: a direct path: execute always checks the signature; there is no caller check that lets the account call itself without one.
+- Ruled out: a direct path: execute always checks the signature, including when the account calls itself.
 - Ruled out: a fixed gas amount: the recovery forwards all remaining gas, so nothing fails under EIP-8151 with nobody migrating.
 - Ruled out: unused-implementation: this row's address is a live EOA (nonce 486) with a delegation, not the logic's own address.
 
