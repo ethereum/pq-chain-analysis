@@ -164,12 +164,12 @@ checks:
   says: another address cannot transfer ownership
   for:
   - notes
-- id: sweep-unset
+- id: sweep-dest-required
   call: '0x102dcde965cf5001841466a8c0de000b048c0fa8'
   data: '0x6ea056a900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
   from: '0x000000000000000000000000000000000000dEaD'
   reverts_with: '0x71cce4ab'
-  says: sweep is open to any caller but reverts while sweepDestination is zero
+  says: sweep reverts while sweepDestination is zero; only the owner sets it
   for:
   - notes
 - id: sweep-dest
@@ -408,14 +408,15 @@ reviews:
     ETH and no priced tokens at the block; the owner can replace its key and the account can move its delegation
     to post-quantum logic or move funds. Reader correction after the refuter''s objection: the action now also says
     to move the account''s delegation to post-quantum logic or move the funds, because replacing the stored owner
-    key leaves the account''s own-key executeSponsored path. Refuter agreed with the rest and objected only to the
-    action.'
+    key leaves the account''s own-key executeSponsored path. Wording fix: the sweep check id is now sweep-dest-required,
+    says changed to ''sweep reverts while sweepDestination is zero; only the owner sets it'', and the ruled-out
+    line now says the owner sets a destination; verify_card re-run for the changed card.'
 - who: "reader-166"
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The EIP-7702 delegation, stored EOA owner (nonce 2) and own-key ecrecover to ADDRESS are read at the block; the owner runs calls from the account and no ERC-1271 path exists."
-  claims: "400a8a86cbe9993f30f4c7fb11277adf7bc12c8070db752e752a9e76424c366f"
+  claims: "6bc22a840eec8f76cafb24252dd439e8126740b43bee934b1b386794eb4cfcf2"
 related: []
 ---
 
@@ -433,7 +434,7 @@ This account runs wallet logic by an EIP-7702 delegation. Its stored owner and t
 
 ### Mechanism
 
-0x102dcde9 is an EOA whose code is the EIP-7702 delegation indicator to 0xaf849d53 (10,119 bytes, unverified; read in bytecode and a decompilation). On the account the delegate's storage is slot 0 owner, slot 1 pendingOwner, slot 2 executor, slot 3 sweepDestination, slot 4 nonce. owner() returns slot 0 unless it is zero, then address(this); at the block slot 0 is 0xe39a0196, an account without code with nonce 2. The function at selector 0xd9fe9810 (execute of (address,uint256,bytes)[]) requires msg.sender to be the executor (slot 2) or owner(), then runs each call with CALL from the account; a failing call reverts CallFailed. transferOwnership(address), setExecutor(address) and setSweepDestination(address) require msg.sender == owner(); acceptOwnership() requires msg.sender == pendingOwner and makes it owner. sweep(address,uint256) is open to anyone and sends ETH or a token to sweepDestination, which is zero at the block. executeSponsored((address,uint256,bytes)[],uint256,bytes) checks the deadline, hashes Batch(Call[] calls,uint256 nonce,uint256 deadline) under the EIP-712 domain SmartAccount/1/chainId/address(this) with the slot-4 nonce, recovers via the 0x01 precompile forwarding all gas, requires the recovered address to equal address(this), increments the nonce and runs the calls; execute(calls) requires msg.sender == address(this). At the block the storage nonce is 1 (one sponsored call has run), executor and sweepDestination are zero, and the account holds 0 ETH.
+0x102dcde9 is an EOA whose code is the EIP-7702 delegation indicator to 0xaf849d53 (10,119 bytes, unverified; read in bytecode). On the account the delegate's storage is slot 0 owner, slot 1 pendingOwner, slot 2 executor, slot 3 sweepDestination, slot 4 nonce. owner() returns slot 0 unless it is zero, then address(this); at the block slot 0 is 0xe39a0196, an account without code with nonce 2. The function at selector 0xd9fe9810 (execute of (address,uint256,bytes)[]) requires msg.sender to be the executor (slot 2) or owner(), then runs each call with CALL from the account; a failing call reverts CallFailed. transferOwnership(address), setExecutor(address) and setSweepDestination(address) require msg.sender == owner(); acceptOwnership() requires msg.sender == pendingOwner and makes it owner. sweep(address,uint256) is open to anyone and sends ETH or a token to sweepDestination, which is zero at the block. executeSponsored((address,uint256,bytes)[],uint256,bytes) checks the deadline, hashes Batch(Call[] calls,uint256 nonce,uint256 deadline) under the EIP-712 domain SmartAccount/1/chainId/address(this) with the slot-4 nonce, recovers via the 0x01 precompile forwarding all gas, requires the recovered address to equal address(this), increments the nonce and runs the calls; execute(calls) requires msg.sender == address(this). At the block the storage nonce is 1 (one sponsored call has run), executor and sweepDestination are zero, and the account holds 0 ETH.
 
 ### Checks
 
@@ -441,7 +442,7 @@ This account runs wallet logic by an EIP-7702 delegation. Its stored owner and t
 - Ruled out: a PQ-20 own-key-only notice: a stored owner (0xe39a0196) stands beside the account's own key and can run any call from the account (owner, exec-owner, owner-exec-check), so the own key is not the only authority and nothing locks if the account took this logic as real code; as a 7702 delegation the own-key path keeps recovering under EIP-8151.
 - Ruled out: an ERC-1271 path for a signer with code: the delegate code has neither isValidSignature selector (no-1271, no-1271b).
 - Ruled out: a fixed gas amount on ecrecover: the call forwards all remaining gas (recover).
-- Ruled out: another authority: executor is zero at the block (exec-slot) and only the owner sets it (set-dest-other, transfer-other); sweepDestination is zero (sweep-dest) and sweep reverts until the owner sets it (sweep-unset).
+- Ruled out: another authority: executor is zero at the block (exec-slot) and only the owner sets it (set-dest-other, transfer-other); sweepDestination is zero (sweep-dest) and sweep reverts until the owner sets a destination (sweep-dest-required).
 - Ruled out: an upgrade path in the logic: no upgradeTo selector (no-upgrade) and no DELEGATECALL; the account's own key can replace the delegation, which is the holder's migration.
 - Ruled out: the other copy of this code: the dossier's row counts two addresses running this code; this card is this address alone.
 - Ruled out: a fault usable today: none found; the only authorities are the stored owner and the account's own key.
