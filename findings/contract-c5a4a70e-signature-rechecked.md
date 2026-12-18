@@ -230,6 +230,11 @@ checks:
   is: 0
   says: DINE has no supply at the block
   for: [notes]
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257fe, Claude"
   date: 2026-12-11
@@ -242,12 +247,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Recover, nonzero and distinct checks show two ecrecover-only signers with no ERC-1271; case-counter and escrow-disputes show no case open; the live admin key can upgrade"
   claims: "cbba56ea540b8d6516c9641ac732b6252d7d1c582c2f6221ef8e7ecc0323ef03"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: accuse needs the buyer as caller and two non-zero distinct recovered backers with all gas forwarded (buyer-only, recover, distinct); the backer gains when it fails"
+  claims: "ca928703ad938aef57be7ee2af78d12e4436ecc33e0d3f27054a403839e8eda9"
 related: []
 ---
 
 ## What happens
 
-This court lets a buyer accuse two backers whose signed receipts for the same piece disagree. It recovers each signature with ecrecover alone and needs two different non-zero signers, so a backer whose account takes real code can no longer be accused. No case or dispute is open yet.
+A buyer accuses two backers here whose signed receipts for one piece disagree. A backer whose account takes real code can no longer be accused. Neither amended rule helps: only the backer's own code could vouch, which the buyer cannot force, and warming it changes only the price.
 
 ## Evidence
 
@@ -258,20 +269,20 @@ This court lets a buyer accuse two backers whose signed receipts for the same pi
 
 ### Mechanism
 
-The proxy delegates to the unverified implementation 0x6aa26377 (EIP-1967 slot). Numbers below are pcs of that code. The dispatcher sends 0x2d60b07d (pc 84) to 7165. Calldata: two receipts of 15 words, each followed by the offset of its 65-byte signature. The caller must be word 0 of the first receipt, the buyer (7289-7295). For each receipt the code asks the immutable escrow 0xbbe96e35 for a digest (0xfc484a8c, pcs 7375 and 7437) and recovers it with an OpenZeppelin-style routine: one STATICCALL to address 1 with all gas (22352), memory word 0 zeroed before it. The only tests on the two recovered addresses are non-zero and different (7473-7495, 12251-12287; revert at 12170): nothing stored, and no address in the call, is compared with them; there is no ERC-1271 selector. The receipts must agree on words 2, 3, 4, 5, 7 and 13 and differ on word 14. The signers then act as the backers: the escrow is read with 0x1cd62e74 (buyer, signer, word 3; 8251, 8463), is sent 0x1315229b (8623, 8683), which only this contract may call and which records a dispute per backer, and the case stores them as its two accused (8946, 8992). The counter (slot 1) rises at 8714. With real code at a signer the precompile returns nothing, the word stays 0 and the call reverts at 12170 before a case opens.
+The proxy delegates to the unverified implementation 0x6aa26377 (EIP-1967 slot). Numbers below are pcs of that code. The dispatcher sends 0x2d60b07d (pc 84) to 7165. Calldata: two receipts of 15 words, each followed by the offset of its 65-byte signature. The caller must be word 0 of the first receipt, the buyer (7289-7295). For each receipt the code asks the immutable escrow 0xbbe96e35 for a digest (0xfc484a8c, pcs 7375 and 7437) and recovers it with an OpenZeppelin-style routine: one STATICCALL to address 1 with all gas (22352), memory word 0 zeroed before it. The only tests on the two recovered addresses are non-zero and different (7473-7495, 12251-12287; revert at 12170); there is no ERC-1271 selector. The receipts must agree on words 2, 3, 4, 5, 7 and 13 and differ on word 14. The signers then act as the backers: the escrow is read with 0x1cd62e74 (buyer, signer, word 3; 8251, 8463), is sent 0x1315229b (8623, 8683), which only this contract may call and which records a dispute per backer, and the case stores them as its two accused (8946, 8992). The counter (slot 1) rises at 8714. With real code at a signer the precompile returns nothing, the word stays 0 and the call reverts at 12170 before a case opens.
 
 ### Checks
 
 - Header facts at block 26,590,000; row 484 of task 561, issue unknown, decided from the code.
 - Read by disassembly and a stack trace of the success path; the bytes checks pin its sequences.
 - Ruled out: a stored signer or a calldata address compared with the recovered ones (every condition on the path was listed); an ERC-1271 or code-size path before the recovery; a fixed gas amount (all gas is forwarded, so not PQ-14).
-- The admin key 0x594aa03b has no code and has sent no transaction, so it is presumed live; it also administers the escrow.
+- The admin key 0x594aa03b has no code and has sent no transaction, so it is presumed live.
 - Impact: liveness. A migrated backer's receipts revert before a case opens, so the accusation is lost for it. The Court and the escrow embed one token, DINE, with no supply at the block, and no case or dispute is open, so nothing can be paid yet. Whose stays empty: $0 held. What an upheld case pays was not traced, and no field rests on it.
 - Action: one admin key upgrades the Court and the escrow, so either can take the ERC-1271 check.
 
 ### History
 
 - 2026-12-11: judged from the runtime bytecode at block 26,590,000 (task #561); pattern by "Choosing between patterns" step 2: buyers hold the backers' signatures, which are checked later on chain.
-
 - 2026-12-11: read by skylenet:T-01a26390-8a69-7278-8f05-5758cc02d373 (task #1706): no case or dispute at the block (activity question answered); the payout question narrowed to DINE and the escrow library's token; stays a candidate.
 - 2026-12-13: checked by skylenet:T-01a271b9-5410-776f-b05e-53c3a9be1f92 (task #2432): facts re-read; impact set, action reworded; both questions closed; LOW kept; confirmed.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

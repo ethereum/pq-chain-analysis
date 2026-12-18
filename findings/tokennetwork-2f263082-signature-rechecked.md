@@ -156,6 +156,11 @@ checks:
   for:
   - evidence-3
   - justification
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -183,12 +188,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check of the source or the node at the block; the signature path, the fix path and the rating hold."
   claims: "e75162c8018e53bf389cc75f3902e6020d11f47a391062063fc6b99b521e3a0a"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The payee closes with the partner's proof (868-880, plain ecrecover 39-42); only the partner's code could vouch; no channel opened and switch off are checked."
+  claims: "47991d7a0a9873e1d5b6b905c5516860f6157b1c32c92d415a43d99853d90af8"
 related: []
 ---
 
 ## What happens
 
-This Raiden token network for DAI has never opened a channel and holds no DAI, but anyone can still open one. At close it checks again the partner's signature on a balance proof taken as payment. If that partner's account takes real code first, the payments go back to it.
+This Raiden token network for DAI holds no DAI. At close it checks again the partner's signature on a balance proof taken as payment. If that partner's account takes real code first, the payments go back to it. Only the partner's own code could vouch, which the payee cannot make it do.
 
 ## Evidence
 
@@ -216,3 +227,4 @@ Participants open a channel (openChannel, 506-550, isSafe) and pay each other of
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

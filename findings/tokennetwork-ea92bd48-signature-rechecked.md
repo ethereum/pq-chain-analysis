@@ -171,6 +171,11 @@ checks:
   says: the deprecation executor can switch off new channels and deposits
   for:
   - action
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -206,12 +211,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: raiden-network: TokenNetwork.sol:1213 reads \"https://github.com/raiden-network/raiden-contracts/issues/188\"; all 15 checks and the header facts hold on the node"
   claims: "be3f5fa26a0ac851075eba95d8d2e824d7cb1351b09a3d8f457b779dfd53e1e8"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Partner's proof recovered at close (534-543) and update (635-642) with plain ecrecover; payee cannot make it vouch; 798.95 DAI, switch off, channel 168 Opened checked."
+  claims: "f2621f08f7229f2b12dd0754bcf8f63a80b35189f76a75a05d32f93ef3608776"
 related: []
 ---
 
 ## What happens
 
-This Raiden token network holds DAI deposited into payment channels; many are still open. At close it checks again the partner's signature on the balance proof a participant took as payment. If that partner's account takes real code first, the proof fails and the payments return to the partner.
+This Raiden token network holds DAI in channels. At close it checks again the partner's signature on the balance proof a participant took as payment, so real code at the partner's account returns the payments to it. Only the partner's own code could vouch, which the payee cannot make it do.
 
 ## Evidence
 
@@ -232,7 +243,6 @@ Participants deposit DAI into a channel (setTotalDeposit) and pay each other off
 - Ruled out: an ERC-1271 or code-size branch: ECVerify (lines 5-40) only calls ecrecover.
 - Ruled out: a path without the partner's signature: setTotalWithdraw recovers both participants' signatures (lines 408-421), itself needing the withdrawing participant's own signature; that migration hazard is separate and not folded in here.
 - Ruled out: unused implementation: the address is not a proxy target; it holds its own channels (channel 168 Opened) and 798.95 DAI.
-- Ruled out: path closed: safety_deprecation_switch is false, and closeChannel and updateNonClosingBalanceProof do not carry the isSafe modifier anyway.
 - Ruled out: an upgrade or admin fix: no EIP-1967 slot, no upgradeTo; the deprecation executor (an EOA, nonce 44) can only set the deprecation switch (lines 255-258).
 - Ruled out: a fixed-gas issue: Solidity ecrecover forwards all gas; no replay exists for this family, so evidence stays source.
 
@@ -240,3 +250,4 @@ Participants deposit DAI into a channel (setTotalDeposit) and pay each other off
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

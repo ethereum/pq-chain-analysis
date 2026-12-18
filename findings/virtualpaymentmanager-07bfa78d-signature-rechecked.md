@@ -130,6 +130,11 @@ checks:
   says: the contract holds 7.73 ETH
   for:
   - evidence-3
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -155,12 +160,18 @@ reviews:
     no proxy, no upgrade, the guardian is fixed in the constructor, and payees lose. Fix: payees redeem before any
     payer or guardian device key migrates. Refuter agreed with no objection. Reader dropped the author''s two log
     questions (dormancy, the guardian''s full device list): the card states neither; noted under ruled_out.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Redeem needs the sender's and guardian's device keys, recovered with plain ecrecover (142, 234-242, 431-438); the payee cannot make those keys vouch; 30-day lock is checked."
+  claims: "fe9f3dcc09c407ffae2a66c3eb6da892ae17dd4dc0e010817cbd285ba6474ee2"
 related: []
 ---
 
 ## What happens
 
-Payers deposit funds here and sign payments off chain. A payee cashes one in later with the payer's and the guardian's signatures. For account senders and the guardian, it recovers a device key. Once that key has real code, the payment fails and the payer can withdraw.
+Payers deposit funds here and sign payments off chain; a payee cashes one in later. For account senders and the guardian, it recovers a device key. Once that key has real code, the payment fails and the payer can withdraw. Only the key's own code could vouch, which the payee cannot make it do.
 
 ## Evidence
 
@@ -186,3 +197,4 @@ depositPayment/withdrawPayment call _processPayment (lines 411-473). It hashes (
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-27: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
