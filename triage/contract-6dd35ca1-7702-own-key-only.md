@@ -1,5 +1,5 @@
 ---
-id: contract-39a219ea-7702-own-key-only
+id: contract-6dd35ca1-7702-own-key-only
 format: 2
 title: Account's signed calls stop if it takes VaultGuard7702 logic as real code
 status: candidate
@@ -12,12 +12,12 @@ study: eip-8151-impact
 as_of: 2026-12-17
 block: 26650000
 contract:
-  address: '0x39a219ead70246b479351f388d94ff91b7f34576'
+  address: '0x6dd35ca1775281e6b555596aeedbcafdf0d0580d'
   name: null
   project: null
   label: null
   code: verified
-  code_url: https://etherscan.io/address/0x00000000484fb1df9c6682ac252c103b23707c26#code
+  code_url: https://etherscan.io/address/0x6dd35ca1775281e6b555596aeedbcafdf0d0580d#code
   proxy_of: null
   copies: 3
   family: '0xa6e6cb457006badd97616aac153569e4a235a1d7b24997e97731e9e94956fcdf'
@@ -40,7 +40,8 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews: []
-related: []
+related:
+- contract-39a219ea-7702-own-key-only
 checks:
 - id: logiccode
   code: '0x00000000484fb1df9c6682ac252c103b23707c26'
@@ -178,7 +179,7 @@ checks:
   for:
   - what
 - id: deleg
-  code: '0x39a219ead70246b479351f388d94ff91b7f34576'
+  code: '0x6dd35ca1775281e6b555596aeedbcafdf0d0580d'
   is: delegation
   target: '0x00000000484fb1df9c6682ac252c103b23707c26'
   says: the account's code is an EIP-7702 delegation to the logic at 0x0000…7c26
@@ -187,17 +188,18 @@ checks:
   - justification
   - action
   - evidence-3
+  - name
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x39a219ead70246b479351f388d94ff91b7f34576'
+  - '0x6dd35ca1775281e6b555596aeedbcafdf0d0580d'
   is: '0'
-  says: the account holds no ETH
+  says: it holds no ETH at the block
   for:
   - evidence-3
 - id: nonce
-  nonce: '0x39a219ead70246b479351f388d94ff91b7f34576'
+  nonce: '0x6dd35ca1775281e6b555596aeedbcafdf0d0580d'
   is: 1
   says: the account has a nonce of 1
   for:
@@ -211,23 +213,19 @@ This account delegates to VaultGuard7702 logic through EIP-7702, which keeps wor
 
 - The [VaultGuard7702 logic](https://etherscan.io/address/0x00000000484fb1df9c6682ac252c103b23707c26#code) passes an execute only when the signer is the account itself, in both execute functions.
 - Placed at a [test account](https://etherscan.io/address/0x00000000484fb1df9c6682ac252c103b23707c26#code), the logic runs a call signed by that account's key and refuses one signed by another key.
-- The [account](https://etherscan.io/address/0x39a219ead70246b479351f388d94ff91b7f34576) delegates to this logic and holds 0 ETH.
+- The [account](https://etherscan.io/address/0x6dd35ca1775281e6b555596aeedbcafdf0d0580d) delegates to this logic and holds 0 ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The account's code is the EIP-7702 delegation to 0x00000000484fb1df9c6682ac252c103b23707c26 (verified VaultGuard7702, not a proxy). Its two execute functions run validDeadline, then the signature modifier, then validNonce and nonReentrant (lines 163-208). _verifySignature rebuilds the EIP-712 digest from a domain separator naming address(this), the Execute typehash, target, keccak256(data), feeToken, feeAmount, nonce, value and deadline, recovers with ECDSA (lines 305-323) and returns signer == address(this); the (v,r,s) twin does the same (lines 341-361). receive and fallback are empty (lines 149, 154); there is no ERC-1271 answer, no owner, no setter and no stored key (the only storage is the nonce map). As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; as real code its own key would recover nothing, so nothing runs.
+The same code family as 0x39a219ead70246b479351f388d94ff91b7f34576 (the same code), whose reviewed card (contract-39a219ea-7702-own-key-only) gives the path through the code and the judgment.
 
 ### Checks
 
-Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0 ETH and no priced tokens); nonce 1. The logic's source checks, selector checks and call checks were re-run at the block. The study's delegate scan lists 3 accounts delegated to this logic at the block; this card is one of them and the other 2 are its copies. Ruled out: an ERC-1271 path (no isValidSignature selector); a stored key, owner or admin (no owner() selector; the only storage is a nonce map); a fixed gas amount for ecrecover (ECDSA forwards all gas); another entry point (receive and fallback do nothing).
-
-### Questions
-
-- Does the account hold any token outside the priced list at block 26,650,000? Only ETH and the priced tokens were read, so impact stays liveness until that is known.
+- Every other check of that card was asked here at block 26,650,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (bal) from this one, the others unchanged.
+- Header facts read at this address by tools/new_finding.py; not read here: activity.
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-18: re-filed on this delegating account from the delegate-logic card (task #3490); scaffolded at block 26,650,000.
+- 2026-12-18: Written by script from the reviewed card of the same code (contract-39a219ea-7702-own-key-only), by tools/copies.py; no reader has read this address.

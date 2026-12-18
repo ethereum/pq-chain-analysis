@@ -39,7 +39,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a287aa-6942-7241-a001-c92f756d59b4, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0x11c22299; own/other show its signed entry accepts the account's own key and refuses another; the logic has no ERC-1271 selector; the account has nonce 13 and 0.00000623 ETH; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question."
+  claims: "d09229dacbcc7ec09ca4b23e634c1bc654004e98491c61be13220392d3932bc2"
 related: []
 checks:
 - id: own
@@ -97,6 +103,7 @@ checks:
   - justification
   - action
   - evidence-2
+  - name
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
