@@ -2,7 +2,7 @@
 id: contract-4063d5c9-7702-own-key-only
 format: 2
 title: This account's signatures stop counting if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account's key holder gives it real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -113,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegate isValidSignature accepts only a recovery to the account itself; delegation and holdings read; checks re-run ok"
   claims: "e3852c63d8d0564621bf3d01a26818e7dc0759c94434f0b60da088981c2d76bc"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code returns the ERC-1271 magic value only when the recovered address equals the account's own address. All 7 checks re-ran ok on the node at block 26,438,999."
+  claims: "dae5f55ef47dd8f86685dcceca6772869d0417ce4d29e04017181d45b00d8c2a"
 related: []
 ---
 
@@ -144,3 +150,4 @@ The address holds an EIP-7702 delegation to 0xa25230ed…a127 (unverified, 12,85
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

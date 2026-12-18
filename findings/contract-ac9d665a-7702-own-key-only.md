@@ -2,7 +2,7 @@
 id: contract-ac9d665a-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its EIP-7702 logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes its logic as real code; as an EIP-7702 delegation its signatures
   still count.
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the delegate's isValidSignature accepts only a recovery equal to the account (own, junk-sig) and execute runs only for itself or an operator that checks the delegation code hash"
   claims: "f89cd6151fe1174025b0730f6cb00bd62d2b48fb61b7479eb0a1dd1c3435c1e5"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's code returns the ERC-1271 magic value only when ECDSA recovers the account's own address. All 12 checks re-ran ok on the node at block 26,438,999."
+  claims: "b0e8aa822d5141d438c8adf2b99e5ad77b59757aa17cbb948d370e7bbf8e5f3f"
 related: []
 ---
 
@@ -185,3 +191,4 @@ The account holds an EIP-7702 delegation to 0x61bea528a149f6082f59e57432c580ea00
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

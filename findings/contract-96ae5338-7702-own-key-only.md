@@ -2,7 +2,7 @@
 id: contract-96ae5338-7702-own-key-only
 format: 2
 title: Account's relayed calls stop if it takes its delegate logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account installs this logic as real code; keeping the EIP-7702 delegation avoids
   it.
@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegate bytecode (0x44064ce4) recovers and reverts unless the signer equals ADDRESS (selfcmp/rec), matching PQ-20's own-key-only account logic."
   claims: "d92eb7fc14d1b6467b82782c56429e7850f0e774296cbd20152a72cbd72ac642"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Delegate code (unverified) compares the recovered address with the account itself and reverts otherwise. All 7 checks re-ran ok on the node at block 26,438,999."
+  claims: "2d3430f504c0508487880604e8de5a91e2d4c3f0c1c8375ee7eb2401a78e1cea"
 related: []
 ---
 
@@ -144,3 +150,4 @@ The account's code is an EIP-7702 delegation to 0x44064ce4 (unverified). Selecto
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

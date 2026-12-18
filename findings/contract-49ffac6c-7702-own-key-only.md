@@ -2,7 +2,7 @@
 id: contract-49ffac6c-7702-own-key-only
 format: 2
 title: Account's delegate trading logic accepts only its own key if made real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account swaps its delegation for this logic as real code; until then nothing changes.
 category: migration-notice
@@ -102,6 +102,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegate 0xe3eba82b bytecode reverts InvalidSigner unless the recovered address equals ADDRESS (selfcmp at 0x10c1), and batch 0xf58b8f78 always runs that check; deleg and balance pass"
   claims: "a4fa933c2a7b585fb3f1119196b7edf9abd981d2aa606839ebd595c5edabd2a6"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code reverts with InvalidSigner unless the recovered signer is the account's own address. All 6 checks re-ran ok on the node at block 26,438,999."
+  claims: "e93cb57c4c69384f3f90dccba5b21ed2fae3f8311bea7d46342ce1a28325c107"
 related: []
 ---
 
@@ -131,3 +137,4 @@ The account holds an EIP-7702 delegation to 0xe3eba82b (unverified, read from by
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -2,7 +2,7 @@
 id: contract-11be02db-7702-own-key-only
 format: 2
 title: Account's delegate wallet logic accepts only its own key if made real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account swaps its delegation for this logic as real code; until then nothing changes.
 category: migration-notice
@@ -102,6 +102,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegate 0x25f832c3 bytecode compares the recovered signer only with ADDRESS (0x0929) and requires CALLER == ADDRESS elsewhere (0x05c7, 0x08af); deleg and balance checks pass"
   claims: "df9424d03b32c24656ce9adf62a6c4e6c591cdff130b4f2bf45c91fd70e64e3f"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code compares the recovered signer with the account's own address, and reverts unless the caller is the account. All 6 checks re-ran ok on the node at block 26,438,999."
+  claims: "58f6a2aba73923adc4e566141c48d887ac3caf01a533a4088ce7d47d2092a041"
 related: []
 ---
 
@@ -131,3 +137,4 @@ The account holds an EIP-7702 delegation to 0x25f832c3 (unverified, read from by
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
