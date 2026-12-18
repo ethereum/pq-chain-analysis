@@ -12,7 +12,7 @@ as_of: 2026-12-17
 block: 26650000
 contract:
   address: "0x6972738d6d655efe736bb70ea29dd56dd56f07d7"
-  name:
+  name: BatchCallAndSponsor
   project:
   label:
   code: verified
@@ -116,6 +116,14 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: name
+  source: '0x3efe7fe04bed5f9e7150897a9d57fe8d16eeccd1'
+  file: src/BatchCallAndSponsor.sol
+  line: 23
+  has: contract BatchCallAndSponsor {
+  says: the delegate's verified source names the contract BatchCallAndSponsor
+  for:
+  - name
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
