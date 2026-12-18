@@ -1,0 +1,197 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "The disproof holds on the reads at block 26,438,999: the address is the verified NFTAMMVaultDeployer (11,050 bytes), its runtime dispatcher accepts only deploy(...) and reverts every other selector, and the verified source lines 51-79 are that single deploy function, which creates an NFTAMMVault and grants roles with no signature recovery. The NFTAMMVault source it deploys imports no ECDSA, permit or signature library, inherits only ERC721Holder, ReentrancyGuard, Pausable and AccessControl, and has no function that recovers a signature. The permit, EIP-3009 and ERC-1271 selectors and the OpenZeppelin ECDSA error selector are absent from the runtime code, and calls with the permit or an unknown selector revert. No ecrecover path is reachable at this address, so EIP-8151 changes nothing here.",
+   "checks": [
+    "code-contract",
+    "sel-deploy",
+    "src-deployer",
+    "src-vault-imports",
+    "src-vault-inherit",
+    "no-permit",
+    "no-eip3009",
+    "no-1271",
+    "no-ecdsa",
+    "permit-reverts",
+    "unknown-reverts"
+   ]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan and use blocks are empty: there is no scan.window, no scan.recovered entry and no replay record for this address, so no recorded recovery contradicts the removal."
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The dossier has no scan.codes; the runtime code has no DELEGATECALL opcode and its dispatcher's only selector is deploy; the deploy function makes only the CREATE of the NFTAMMVault and calls the new vault's role functions, and the embedded vault code calls token, collection, escrow, staking vault and a Chainlink feed, with no call to the ecrecover precompile and no ECDSA library in the code.",
+   "checks": [
+    "sel-deploy",
+    "src-deployer",
+    "src-vault-imports",
+    "no-ecdsa",
+    "no-permit"
+   ]
+  },
+  "other-contract": {
+   "result": "tried-holds",
+   "note": "The deployer calls only the newly created vault's grantRole and renounceRole; the vault source imports no signature library, inherits only ERC721Holder, ReentrancyGuard, Pausable and AccessControl, and calls token, collection, escrow, staking vault and a Chainlink feed, none of which checks a signature on this deployer's behalf.",
+   "checks": [
+    "src-deployer",
+    "src-vault-imports",
+    "src-vault-inherit"
+   ]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan.implementation_of is empty, so no proxy or clone in the study's table points at this address; the runtime dispatcher accepts only deploy and the dossier lists no copies.",
+   "checks": [
+    "code-contract",
+    "sel-deploy"
+   ]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "The deciding reads are at block 26,438,999 and say what the author says: 11,050 bytes of verified NFTAMMVaultDeployer code, ContractDeployers.sol lines 51-79 are the single deploy function creating an NFTAMMVault, NFTAMMVault.sol lines 1-24 import no ECDSA or permit library and line 34 inherits only ERC721Holder, ReentrancyGuard, Pausable and AccessControl; the permit, EIP-3009 and ERC-1271 selectors are absent and a permit call reverts.",
+   "checks": [
+    "code-contract",
+    "src-deployer",
+    "src-vault-imports",
+    "src-vault-inherit",
+    "no-permit",
+    "no-eip3009",
+    "no-1271",
+    "permit-reverts"
+   ]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "The disproof rests on no closed or unset path: the code has no signature path at all, and the runtime code carries no upgrade selector (upgradeTo, upgradeToAndCall and changeAdmin are absent).",
+   "checks": [
+    "no-upgrade",
+    "no-upgrade-call",
+    "no-change-admin"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [
+  "Non-blocking: the author's nonce check says the deployer has created one contract, but a contract's nonce starts at 1, so nonce 1 means no contract has been created; the disproof does not rely on this and still holds."
+ ],
+ "checks": [
+  {
+   "id": "code-contract",
+   "code": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "is": "contract",
+   "bytes": 11050,
+   "says": "the address holds 11,050 bytes of contract code at block 26,438,999"
+  },
+  {
+   "id": "sel-deploy",
+   "selector": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "fn": "deploy(address,address,address,address,address,address,uint256,uint16,uint16)",
+   "says": "the dispatcher carries the NFTAMMVaultDeployer deploy selector"
+  },
+  {
+   "id": "src-deployer",
+   "source": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "file": "src/factory/ContractDeployers.sol",
+   "lines": [
+    51,
+    79
+   ],
+   "has": "contract NFTAMMVaultDeployer { function deploy( address token, address collection, address escrow, address treasury, address burnWallet, address stakingVault, uint256 tokensPerNFT, uint16 randomFeeBps, uint16 specificFeeBps ) external returns (address) { NFTAMMVault vault = new NFTAMMVault( token, collection, escrow, treasury, burnWallet, stakingVault, tokensPerNFT, randomFeeBps, specificFeeBps ); vault.grantRole(vault.DEFAULT_ADMIN_ROLE(), msg.sender); vault.grantRole(vault.PAUSER_ROLE(), msg.sender); vault.renounceRole(vault.DEFAULT_ADMIN_ROLE(), address(this)); return address(vault); } }",
+   "says": "the verified source of this contract is NFTAMMVaultDeployer: one deploy function that creates an NFTAMMVault and grants roles, with no signature recovery"
+  },
+  {
+   "id": "src-vault-imports",
+   "source": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "file": "src/vaults/NFTAMMVault.sol",
+   "lines": [
+    1,
+    24
+   ],
+   "has": "// SPDX-License-Identifier: MIT pragma solidity ^0.8.24; import {IERC20} from \"openzeppelin-contracts/contracts/token/ERC20/IERC20.sol\"; import {SafeERC20} from \"openzeppelin-contracts/contracts/token/ERC20/utils/SafeERC20.sol\"; import {IERC721} from \"openzeppelin-contracts/contracts/token/ERC721/IERC721.sol\"; import {ERC721Holder} from \"openzeppelin-contracts/contracts/token/ERC721/utils/ERC721Holder.sol\"; import {ReentrancyGuard} from \"openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol\"; import {Pausable} from \"openzeppelin-contracts/contracts/utils/Pausable.sol\"; import {AccessControl} from \"openzeppelin-contracts/contracts/access/AccessControl.sol\"; import {IStakingVault} from \"../interfaces/IStakingVault.sol\"; import {ITokenEscrowReserve} from \"../interfaces/ITokenEscrowReserve.sol\"; import { ZeroAddress, EmptyInventory, NotInInventory, SlippageExceeded, InvalidRandomFee, InvalidSpecificFee, InsufficientSwapFee, StalePrice, InvalidPrice } from \"../libs/Errors.sol\"; import {Events} from \"../libs/Events.sol\";",
+   "says": "the vault's complete import list holds no ECDSA, permit or signature library"
+  },
+  {
+   "id": "src-vault-inherit",
+   "source": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "file": "src/vaults/NFTAMMVault.sol",
+   "line": 34,
+   "has": "contract NFTAMMVault is ERC721Holder, ReentrancyGuard, Pausable, AccessControl {",
+   "says": "the vault inherits only ERC721Holder, ReentrancyGuard, Pausable and AccessControl"
+  },
+  {
+   "id": "no-permit",
+   "selector": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "absent": true,
+   "says": "the ERC-2612 permit selector is absent from the runtime code"
+  },
+  {
+   "id": "no-eip3009",
+   "selector": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "fn": "transferWithAuthorization(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32)",
+   "absent": true,
+   "says": "the EIP-3009 transferWithAuthorization selector is absent from the runtime code"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the ERC-1271 isValidSignature selector is absent from the runtime code"
+  },
+  {
+   "id": "no-ecdsa",
+   "bytecode": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "has": "f645eedf",
+   "absent": true,
+   "says": "the OpenZeppelin ECDSAInvalidSignature() selector is absent from the runtime code"
+  },
+  {
+   "id": "permit-reverts",
+   "call": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "data": "0xd505accf",
+   "reverts": true,
+   "says": "a call carrying the permit selector reverts"
+  },
+  {
+   "id": "unknown-reverts",
+   "call": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "data": "0xdeadbeef",
+   "reverts": true,
+   "says": "a call with an unknown selector reverts"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "the upgradeTo selector is absent from the runtime code"
+  },
+  {
+   "id": "no-upgrade-call",
+   "selector": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "fn": "upgradeToAndCall(address,bytes)",
+   "absent": true,
+   "says": "the upgradeToAndCall selector is absent from the runtime code"
+  },
+  {
+   "id": "no-change-admin",
+   "selector": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "fn": "changeAdmin(address)",
+   "absent": true,
+   "says": "the changeAdmin selector is absent from the runtime code"
+  },
+  {
+   "id": "nonce-initial",
+   "nonce": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f",
+   "is": 1,
+   "says": "the deployer's nonce at the block is 1, a contract's initial nonce: it has created no contracts"
+  }
+ ]
+}

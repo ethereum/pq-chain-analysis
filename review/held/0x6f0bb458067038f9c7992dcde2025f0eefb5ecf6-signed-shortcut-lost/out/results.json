@@ -1,0 +1,158 @@
+[
+ {
+  "id": "ecdsa",
+  "says": "the signed transfer takes its payer from an ECDSA recovery",
+  "status": "ok",
+  "found": "DDFImplementationV2.sol lines 564-564: address _from = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "nonzero",
+  "says": "an empty recovery reverts the signed transfer",
+  "status": "ok",
+  "found": "DDFImplementationV2.sol lines 566-566: require(_from != address(0), \"error determining from address from signature\");"
+ },
+ {
+  "id": "debit",
+  "says": "the signed transfer debits the recovered holder's balance",
+  "status": "ok",
+  "found": "DDFImplementationV2.sol lines 573-573: balances[_from] = balances[_from].sub(value.add(fee));"
+ },
+ {
+  "id": "whitelist",
+  "says": "only a whitelisted delegate may submit a signed transfer",
+  "status": "ok",
+  "found": "DDFImplementationV2.sol lines 552-552: require(betaDelegateWhitelist[msg.sender], \"Beta feature only accepts whitelisted delegates\");"
+ },
+ {
+  "id": "whennotpaused",
+  "says": "the signed transfer is whenNotPaused",
+  "status": "ok",
+  "found": "DDFImplementationV2.sol lines 549-552: function _betaDelegatedTransfer( bytes32 r, bytes32 s, uint8 v, address to, uint256 value, uint256 fee, uint256 seq, uin"
+ },
+ {
+  "id": "paused",
+  "says": "the token is paused at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "signed-now",
+  "says": "a signed transfer reverts on the pause at the block",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: whenNotPaused', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000)"
+ },
+ {
+  "id": "transfer",
+  "says": "transfer moves the caller's own tokens with no signature",
+  "status": "ok",
+  "found": "DDFImplementationV2.sol lines 223-231: function transfer(address _to, uint256 _value) public whenNotPaused returns (bool) { require(_to != address(0), \"cannot "
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block",
+  "status": "ok",
+  "found": "0x27e47d3e991e8705b5d76fe5d26dda1fd7aa92b1"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner is a live account with nonce 6",
+  "status": "ok",
+  "found": "6"
+ },
+ {
+  "id": "unpause",
+  "says": "the owner can unpause the token",
+  "status": "ok",
+  "found": "DDFImplementationV2.sol lines 380-380: function unpause() public onlyOwner {"
+ },
+ {
+  "id": "unpause-call",
+  "says": "unpause() called by the owner succeeds at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "setwl",
+  "says": "the owner can set a delegate whitelister",
+  "status": "ok",
+  "found": "DDFImplementationV2.sol lines 627-629: function setBetaDelegateWhitelister(address _newWhitelister) public { require(msg.sender == betaDelegateWhitelister || m"
+ },
+ {
+  "id": "setwl-call",
+  "says": "setBetaDelegateWhitelister called by the owner succeeds at the block",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "wlfn",
+  "says": "the whitelister can whitelist delegates",
+  "status": "ok",
+  "found": "DDFImplementationV2.sol lines 642-642: function whitelistBetaDelegate(address _addr) public onlyBetaDelegateWhitelister {"
+ },
+ {
+  "id": "symbol",
+  "says": "the token symbol is DDF",
+  "status": "ok",
+  "found": "DDF"
+ },
+ {
+  "id": "supply",
+  "says": "the total supply at the block",
+  "status": "ok",
+  "found": "1000000000000000000000000000"
+ },
+ {
+  "id": "bal-owner",
+  "says": "the owner holds the whole supply at the block",
+  "status": "ok",
+  "found": "1000000000000000000000000000"
+ },
+ {
+  "id": "bal-self",
+  "says": "the contract holds no DDF of its own at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "no1271",
+  "says": "the contract has no ERC-1271 function",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-proxy",
+  "says": "the address is not an EIP-1967 proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-proxy-zos",
+  "says": "the address is not a ZeppelinOS proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "mint-tx",
+  "says": "the increaseSupply transaction at this address succeeded",
+  "status": "ok",
+  "found": "block 10,722,186, to 0x6f0bb458067038f9c7992dcde2025f0eefb5ecf6, succeeded"
+ },
+ {
+  "id": "pause-log",
+  "says": "the Pause event is emitted in the creation block",
+  "status": "ok",
+  "found": "1 logs in blocks 10,722,044 to 10,722,044, the last in block 10,722,044"
+ },
+ {
+  "id": "ctor",
+  "says": "the constructor pauses the token",
+  "status": "ok",
+  "found": "DDFImplementationV2.sol lines 188-193: constructor() public { initialize(); pause(); // Added in V2 initializeDomainSeparator(); }"
+ }
+]

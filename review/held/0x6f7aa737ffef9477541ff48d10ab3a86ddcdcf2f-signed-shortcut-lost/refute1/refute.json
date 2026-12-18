@@ -1,0 +1,68 @@
+{
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "At block 26,438,999 the address holds 11,050 bytes of verified code (hash 0x255f3142..., matching the dossier) whose dispatcher compares the selector once with 0x778b4d62 (deploy) and reverts every other call. The verified source src/factory/ContractDeployers.sol lines 51-79 is that single function: it creates an NFTAMMVault and calls grantRole/renounceRole on the new vault, with no signature recovery. The vault's source src/vaults/NFTAMMVault.sol imports no ECDSA, permit or signature library, inherits ERC721Holder, ReentrancyGuard, Pausable and AccessControl, and none of its sell, buy, quote, pause, fee or ingest functions recovers a signature. The runtime code carries no permit (0xd505accf), EIP-3009 (0xe3ee160e) or ERC-1271 (0x1626ba7e) selector, and calls with those selectors revert. The permit contract in the source bundle is CollectionToken, created by the separate CollectionTokenDeployer (selector 0xc3136aa8, absent here), not by this address. No ecrecover path is reachable at this address.",
+   "checks": ["code", "deploy-sel", "permit-absent", "eip3009-absent", "erc1271-absent", "permit-reverts", "other-reverts", "deploy-src", "vault-imports", "vault-contract", "vault-fns", "vault-buy", "vault-pause", "vault-fees", "vault-ingest"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier's scan is empty: no scan.window, scan.recovered or replays, and the row has no leads from the study's tables. The runtime dispatcher routes only selector 0x778b4d62 (deploy) to code and reverts every other call, and the deploy function has no call to the 0x01 precompile, so no recovery can run here.",
+   "checks": ["deploy-sel", "permit-reverts"]
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "The dossier's scan holds no codes. Disassembling the runtime code shows no DELEGATECALL opcode anywhere, and every CALL/STATICCALL in the deploy function targets the newly created vault (its DEFAULT_ADMIN_ROLE() and PAUSER_ROLE() getters and the grantRole/renounceRole calls). The verified source lines 51-79 shows the same: only new NFTAMMVault and grantRole/renounceRole on it. The embedded NFTAMMVault runtime calls the collection, token, escrow, staking vault, Chainlink feed, treasury and booster, none of them 0x01.",
+   "checks": ["deploy-src", "vault-imports", "vault-contract"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "This address never verifies a signature and holds no state or value; its only entry point creates an NFTAMMVault and grants roles to msg.sender. The vault itself checks roles by msg.sender through AccessControl and imports no signature library, so no other contract checks a signature on this address's behalf.",
+   "checks": ["deploy-src", "vault-imports", "vault-contract"]
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "The dossier's scan is empty (no implementation_of, no codes) and the row lists one copy, this address; no proxy in the study's table points at this address. The runtime code has no DELEGATECALL and no upgrade selector, and the dossier facts record it as not a proxy.",
+   "checks": []
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "Re-read at block 26,438,999 through a private archive node: the code is 11,050 bytes with the dossier's hash, the verified source of this address is the bundle whose src/factory/ContractDeployers.sol lines 51-79 is NFTAMMVaultDeployer, and src/vaults/NFTAMMVault.sol lines 1-24, 34, 122, 138, 221, 229 and 240 say what the disproof says. The selector absence and the reverting calls match the author's reads.",
+   "checks": ["code", "deploy-src", "vault-imports", "vault-contract", "vault-fns", "vault-buy", "vault-pause", "vault-fees", "vault-ingest", "permit-absent", "eip3009-absent", "erc1271-absent", "permit-reverts"]
+  },
+  "reopened": {
+   "result": "does-not-apply",
+   "note": "The disproof rests on the code having no signature path, not on a closed or unset state. The contract is not a proxy (no DELEGATECALL, no upgrade selector) and has no setter that could add one; its only function is deploy, which creates an NFTAMMVault whose code also has no signature path.",
+   "checks": ["code", "deploy-sel"]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The only contract this code creates is NFTAMMVault (ContractDeployers.sol lines 51-79). Its verified source imports no ECDSA, permit or signature library, inherits ERC721Holder, ReentrancyGuard, Pausable and AccessControl, and has no signature recovery in its sell, buy, quote, pause, fee or ingest paths. The permit contract in the bundle, CollectionToken, is created by a different deployer in the same file, whose deploy selector 0xc3136aa8 is absent from this address's code.",
+   "checks": ["deploy-src", "vault-imports", "vault-contract", "vault-fns", "permit-absent"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [
+  "disproof: the removal holds; the author's nonce check describes nonce 1 as one contract created, but a contract account's nonce starts at 1 under EIP-161, so no contract was created, and the disproof does not depend on it"
+ ],
+ "checks": [
+  {"id": "code", "code": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "is": "contract", "bytes": 11050, "says": "the address holds 11,050 bytes of contract code at the pinned block"},
+  {"id": "deploy-sel", "selector": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "fn": "deploy(address,address,address,address,address,address,uint256,uint16,uint16)", "says": "the runtime code carries the deploy selector of NFTAMMVaultDeployer"},
+  {"id": "permit-absent", "selector": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)", "absent": true, "says": "the permit selector is absent from the runtime code"},
+  {"id": "eip3009-absent", "selector": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "fn": "transferWithAuthorization(address,address,uint256,uint256,uint256,bytes32,uint8,bytes32,bytes32)", "absent": true, "says": "the EIP-3009 transferWithAuthorization selector is absent from the runtime code"},
+  {"id": "erc1271-absent", "bytecode": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "has": "1626ba7e", "absent": true, "says": "the ERC-1271 selector is absent from the runtime code"},
+  {"id": "permit-reverts", "call": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "data": "0xd505accf", "reverts": true, "says": "a call with the permit selector reverts"},
+  {"id": "other-reverts", "call": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "data": "0xdeadbeef", "reverts": true, "says": "a call with an arbitrary other selector reverts"},
+  {"id": "deploy-src", "source": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "file": "src/factory/ContractDeployers.sol", "lines": [51, 79], "has": "contract NFTAMMVaultDeployer { function deploy( address token, address collection, address escrow, address treasury, address burnWallet, address stakingVault, uint256 tokensPerNFT, uint16 randomFeeBps, uint16 specificFeeBps ) external returns (address) { NFTAMMVault vault = new NFTAMMVault( token, collection, escrow, treasury, burnWallet, stakingVault, tokensPerNFT, randomFeeBps, specificFeeBps ); vault.grantRole(vault.DEFAULT_ADMIN_ROLE(), msg.sender); vault.grantRole(vault.PAUSER_ROLE(), msg.sender); vault.renounceRole(vault.DEFAULT_ADMIN_ROLE(), address(this)); return address(vault); } }", "says": "the verified source of this contract is a single deploy function that creates an NFTAMMVault and grants roles, with no signature recovery"},
+  {"id": "vault-imports", "source": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "file": "src/vaults/NFTAMMVault.sol", "lines": [1, 24], "has": "// SPDX-License-Identifier: MIT pragma solidity ^0.8.24; import {IERC20} from \"openzeppelin-contracts/contracts/token/ERC20/IERC20.sol\"; import {SafeERC20} from \"openzeppelin-contracts/contracts/token/ERC20/utils/SafeERC20.sol\"; import {IERC721} from \"openzeppelin-contracts/contracts/token/ERC721/IERC721.sol\"; import {ERC721Holder} from \"openzeppelin-contracts/contracts/token/ERC721/utils/ERC721Holder.sol\"; import {ReentrancyGuard} from \"openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol\"; import {Pausable} from \"openzeppelin-contracts/contracts/utils/Pausable.sol\"; import {AccessControl} from \"openzeppelin-contracts/contracts/access/AccessControl.sol\"; import {IStakingVault} from \"../interfaces/IStakingVault.sol\"; import {ITokenEscrowReserve} from \"../interfaces/ITokenEscrowReserve.sol\"; import { ZeroAddress, EmptyInventory, NotInInventory, SlippageExceeded, InvalidRandomFee, InvalidSpecificFee, InsufficientSwapFee, StalePrice, InvalidPrice } from \"../libs/Errors.sol\"; import {Events} from \"../libs/Events.sol\";", "says": "the vault's complete import list names no signature, ECDSA or permit library"},
+  {"id": "vault-contract", "source": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "file": "src/vaults/NFTAMMVault.sol", "line": 34, "has": "contract NFTAMMVault is ERC721Holder, ReentrancyGuard, Pausable, AccessControl {", "says": "the vault inherits only holder, reentrancy, pause and access-control modules"},
+  {"id": "vault-fns", "source": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "file": "src/vaults/NFTAMMVault.sol", "line": 122, "has": "function sellNFT(uint256 tokenId, uint256 minPayout) external payable nonReentrant whenNotPaused {", "says": "the vault's sell function takes no signature"},
+  {"id": "vault-buy", "source": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "file": "src/vaults/NFTAMMVault.sol", "line": 138, "has": "function buyRandomNFT(uint256 maxCost) external payable nonReentrant whenNotPaused {", "says": "the vault's buy function takes no signature"},
+  {"id": "vault-pause", "source": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "file": "src/vaults/NFTAMMVault.sol", "line": 221, "has": "function pause() external onlyRole(PAUSER_ROLE) {", "says": "the vault's pause is role-gated, not signature-gated"},
+  {"id": "vault-fees", "source": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "file": "src/vaults/NFTAMMVault.sol", "line": 229, "has": "function setFees(uint16 randomFeeBps_, uint16 specificFeeBps_) external onlyRole(GOVERNOR_ROLE) {", "says": "the vault's fee configuration is role-gated, not signature-gated"},
+  {"id": "vault-ingest", "source": "0x6f7aa737ffef9477541ff48d10ab3a86ddcdcf2f", "file": "src/vaults/NFTAMMVault.sol", "line": 240, "has": "function ingestNFT(uint256 tokenId) external onlyRole(INGEST_ROLE) {", "says": "the vault's ingest is role-gated, not signature-gated"}
+ ]
+}
