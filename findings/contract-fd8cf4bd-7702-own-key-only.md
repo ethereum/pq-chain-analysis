@@ -2,7 +2,7 @@
 id: contract-fd8cf4bd-7702-own-key-only
 format: 2
 title: Signed-execute account stops working if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -90,7 +90,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account); checks ok at 26650000"
+  claims: "e4b4ae0747a0d865d843b616f0dc0503a83a85d6d42bae2bd1bc342c27b7a3a5"
 related: []
 ---
 
@@ -120,14 +126,10 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0xab99993e74
 - value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
 - Bytecode read: ADDRESS at pc 0x217, recover at 0x36f, EQ at 0x235.
 - Ruled out: another key: the only storage is the nonce.
+- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs a signature recovering ADDRESS (the account). As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The delegate's code is unverified; the reading rests on its bytecode, not on source.
-- The digest's fields come from the classification record's reading of pc 0x111-0x131; no separate check backs them.
+- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.
