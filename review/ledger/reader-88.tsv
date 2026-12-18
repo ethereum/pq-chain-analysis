@@ -512,3 +512,4 @@ at	key	who	step	outcome	detail
 2026-12-18T03:08:21Z	signed-shortcut-lost|0x3819df80dec87845f956e7830340ab40432a70ef	reader-88	file	re-rated	findings/siltoken-3819df80-signed-shortcut-lost.md
 2026-12-18T03:08:21Z	signed-shortcut-lost|0x3c272d16dd5cc738ff946dc578dab1e203a2eb4a	reader-88	file	re-rated	findings/shell-3c272d16-signed-shortcut-lost.md
 2026-12-18T03:08:21Z	signed-shortcut-lost|0x3d01e87d00547b7361fbd51153cee509ac77d36a	reader-88	file	removed	findings/fiattokenproxy-3d01e87d-signed-shortcut-lost.md
+2026-12-18T03:28:22Z	signed-shortcut-lost|0x2b7532427df062579a9986b2197b272f8b21f3d9	reader-88	file	re-rated	findings/contract-2b753242-signed-shortcut-lost.md
