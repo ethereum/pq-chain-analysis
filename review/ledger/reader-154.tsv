@@ -289,3 +289,7 @@ at	key	who	step	outcome	detail
 2026-12-18T00:19:21Z	signed-shortcut-lost|0x94a2ea20624b5f318c7cf048660284d2c639feb0	r-94a2ea20	refuter	agree	
 2026-12-18T00:19:42Z	signed-shortcut-lost|0x94a2ea20624b5f318c7cf048660284d2c639feb0	reader-154	reader	re-rated	MOLTLY permit and delegateBySig are ECDSA-only while approve and delegate remain; re-rated PQ-19 INFORMATIONAL with a new card.
 2026-12-18T00:20:00Z	signed-shortcut-lost|0x94a2ea20624b5f318c7cf048660284d2c639feb0	reader-154	file	re-rated	findings/moltly-94a2ea20-signed-shortcut-lost.md
+2026-12-18T00:23:28Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	r-9511e3fc	refuter	agree	
+2026-12-18T00:31:46Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	r-9511e3fc-2	refuter	agree	
+2026-12-18T00:32:01Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xa5791bf24531d8d10ec6080fa7788128ed08bb67.
+2026-12-18T00:32:04Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	reader-154	file	removed	findings/9511e3fc-signed-shortcut-lost.md
