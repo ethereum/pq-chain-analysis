@@ -2,7 +2,7 @@
 id: contract-7f12e254-7702-own-key-only
 format: 2
 title: Trading account's signatures and funds lock if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation its signatures
   still count.
@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode and calls show the delegate logic recovers only to the account itself, trading functions are self-only, callbacks check their caller; EIP-3607 blocks sending from code. Candidate on bytecode; PQ-20 INFORMATIONAL, funds-locked fits."
   claims: "a9dd684f436be7ccc55ead778c65a6c3c0109ad4d8293ccb5c9d7d89827bd0ee"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated logic recovers an ERC-1271 signature and accepts it only when it matches the account's own address. All 11 checks re-ran ok on the node at block 26,438,999."
+  claims: "2fa70feb62380f2a6c02db12767baf182700aed2d50554818fd7362db744df93"
 related: []
 ---
 
@@ -177,3 +183,4 @@ The address is an EOA (nonce 3) whose code is the EIP-7702 indicator to 0x5aa9..
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

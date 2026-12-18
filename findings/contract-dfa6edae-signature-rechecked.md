@@ -2,7 +2,7 @@
 id: contract-dfa6edae-signature-rechecked
 format: 2
 title: Channel users lose newer balances if the hub's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Hub-signed states are rechecked on exit; no hub setter exists, so users who did nothing lose.
 category: voided-by-migration
@@ -18,6 +18,7 @@ contract:
   family: 5c6fba46e8a71080eacef5aafd837cf4
 value:
   usd: 18038
+  whose: mixed
   basis: held
 activity: {}
 impact: funds-loss
@@ -33,6 +34,14 @@ checks:
   for:
   - evidence-2
   - what
+  - whose
+- id: reserve
+  call: '0xdfa6edae2ec0cf1d4a60542422724a48195a5071'
+  fn: getHubReserveWei()(uint256)
+  is: '1831084114753395441'
+  says: 1.83 ETH is the hub's own reserve; with the 8.16 ETH in channels it makes up the 10.00 ETH held
+  for:
+  - whose
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -156,6 +165,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: hubcmp and lib-sel show the hub-signed state is recovered via ecrecover and compared to stored hub (slot 0); no hub setter (nosetter-1..4); no other card; PQ-15 fits."
   claims: "22ddb2190f332a89562167c0ee1f40fdc4cab7b2fdad123fdbffb6eaa007d401"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode re-read at 26,438,999: hub() = slot 0 = 0x925488c7 with no code; checkHubSig delegatecalls the library's recoverSigner (dca95419) and compares with slot 0; no hub setter. Channels hold 8.16 ETH of users and hub, plus 1.83 ETH hub reserve: whose mixed."
+  claims: "c67a2abb61337c89622c72b311399b276e230714498e3ddabd646dc9fbe34745"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Agree CRITICAL: hub-signed states are rechecked through ecrecover against slot 0; no hub setter or upgrade exists, so users lose newer balances if the hub takes real code."
+  claims: "c67a2abb61337c89622c72b311399b276e230714498e3ddabd646dc9fbe34745"
 related: []
 ---
 

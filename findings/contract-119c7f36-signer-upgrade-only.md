@@ -2,7 +2,7 @@
 id: contract-119c7f36-signer-upgrade-only
 format: 2
 title: Smart account stops working if its owner key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the owner's account takes real code; the owner can upgrade this account first.
 category: migration-notice
@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
+unfixed: no-vouch
 action: Before the owner key's account takes real code, use that key to upgrade this account to code with a new
   signer, or move its funds out.
 evidence_level: bytecode
@@ -148,6 +149,13 @@ checks:
   says: the owner is an account without code at the block
   for:
   - notes
+- id: validate-sel
+  bytecode: '0xc19640f7f8c8df37df43894a38cf87c3dc97f0ec'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -176,12 +184,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 account proxy to unverified 0xc19640f7 (bytecode): accepts operations only when ECDSA recovers the owner in slot 1 (no code, signs via EntryPoint, nonce 2); no ERC-1271, no owner setter (i..."
   claims: "2f1c34b6c0ba72c046ca6556a9580f5b52c6002806b67f6287869bb58bc55a78"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "95a80cbc3bd777f89f5054c9a83917388992dd9163371113acd5cf188751d3f9"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. validateUserOp (EntryPoint-only) recovers the owner's ECDSA signature with all gas and compares it with the stored owner; no ERC-1271 selector, execute is EntryPoint-only, settings and upgrades self-only, the owner write sits in the spent initializer, so the key is never recovered where the owner's code could have run first and no vouch can be set: unfixed no-vouch holds."
+  claims: "6e82822d93707fc0efc4d34dc4fbea6e03eaa4747ee4b9c9ac97f32f70757d61"
 related: []
 ---
 
 ## What happens
 
-This smart account runs EntryPoint operations only when their ECDSA signature recovers to its stored owner. Only a code upgrade, signed by the owner, can change that owner. If the owner's account takes real code, the account is stuck; an EIP-7702 delegation keeps working.
+This smart account runs EntryPoint operations only when ECDSA recovers its stored owner; only an upgrade the owner signs can replace it. If the owner's account takes real code, the account is stuck; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

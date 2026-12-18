@@ -2,7 +2,7 @@
 id: contract-011d21fb-7702-own-key-only
 format: 2
 title: Sponsored token transfers stop if this account takes its logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -219,6 +219,12 @@ reviews:
     emptied its USDT), holds nothing now, delegation and live operator remain, so in use. LOW -> INFORMATIONAL PQ-20,
     liveness, candidate; no copy row (EIP-7702 accounts). Redone from a removal on the refuter''s in-use objection;
     the same refuter agreed.'
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Operator gate and recovered-equals-ADDRESS bytecode checks plus the cited call's logs and before/after balances back every claim; the operator is live; no ETH or USDT at either block."
+  claims: "ce67802f7b4623848060e3c383550a818b24ae8981fc2f10473b209b3c974d7f"
 related: []
 ---
 

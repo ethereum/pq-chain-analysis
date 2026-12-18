@@ -2,7 +2,7 @@
 id: contract-44b3564d-7702-own-key-only
 format: 2
 title: Smart account accepts only its own key, which fails once it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the holder gives the account real code; an EIP-7702 delegation keeps working.
 category: migration-notice
@@ -98,6 +98,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The re-run checks confirm a live EIP-7702 delegation to logic that recovers with all remaining gas and compares the signer only with ADDRESS, and a held balance; PQ-20 migration-notice at INFORMATIONAL with funds-locked impact and its keep-or-exit action follow the rules."
   claims: "9f66cfe879cd824597f74dbaaf51cefd0974d062421a858c9b7b1ea40770e026"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account holds an EIP-7702 delegation to unverified logic that compares the recovered signer with its own address. All 5 checks re-ran ok on the node at block 26,438,999."
+  claims: "6f6be710581138f9936d1768a393f9406fccda14c5598a00d4f3ee1bd05ed2d5"
 related: []
 ---
 
@@ -126,3 +132,4 @@ The account's code is an EIP-7702 delegation indicator to 0x8da0...85b0 (unverif
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

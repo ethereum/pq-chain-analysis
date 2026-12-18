@@ -2,7 +2,7 @@
 id: contract-31aeca20-7702-own-key-only
 format: 2
 title: Account's instruction logic would refuse its own key once it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account itself moves to real code.
 category: migration-notice
@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegate 0xa16681c9 gates execute and cancel on CALLER == relay 0x53d3bfc0 and both on recovered == ADDRESS, as is isValidSignature; account delegates to it and holds 0 ETH and 0 USDC"
   claims: "db9d3e398ff3d64a08a6db54b5f0f552b40d07b7d08356dfe2e65c4cc3a5b06f"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account delegates to logic that compares the recovered signer with its own address. All 8 checks re-ran ok on the node at block 26,438,999."
+  claims: "2068bb33452c2987f66c93c58ec7837c8b802dd9adbd178ba70bf8ba97a55606"
 related: []
 ---
 
@@ -150,3 +156,4 @@ The account's code is an EIP-7702 delegation to 0xa16681c9 (unverified). Selecto
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
