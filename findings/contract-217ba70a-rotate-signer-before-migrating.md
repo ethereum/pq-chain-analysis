@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: no-vouch
 action: Replace the owner with rotateOwner, in a user operation, before moving the owner key's account to real code.
 evidence_level: bytecode
 checks:
@@ -143,6 +144,13 @@ checks:
   says: the account holds about 0.0045 ETH of its owner's
   for:
   - whose
+- id: validate-sel
+  bytecode: '0x217ba70a5d3f4ec60e54a23cabdea6f1edc8de9a'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -173,12 +181,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Validation fails unless ecrecover equals the slot-0 owner (ecrecover, owner-compare); rotateOwner works only from self or EntryPoint, and execute and rotateOwner revert for the owner key directly"
   claims: "b9a2df9342dfebdae890229670ebe4d28d2c51c52c55f09f0ddcde43a23cf5b3"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "c9e3660f605a88ec1133ef2d1624b50ede52fee667965fce76809ec61b706c14"
 related: []
 ---
 
 ## What happens
 
-This account runs a user operation only with an ECDSA signature from its stored owner plus a post-quantum signature its verifier accepts. If the owner's account takes real code, that ECDSA check fails and the account is stuck; an EIP-7702 delegation keeps working. The owner is set and live.
+This account runs a user operation only with an ECDSA signature from its stored owner and a verifier signature. If the owner's account takes real code, the ECDSA check fails and the account is stuck; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

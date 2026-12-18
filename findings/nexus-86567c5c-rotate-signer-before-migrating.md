@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 26
 impact: funds-locked
+unfixed: no-vouch
 action: Have the owner sign a user operation calling transferOwnership to another plain address before its account
   takes real code.
 evidence_level: source
@@ -291,12 +292,18 @@ reviews:
     owner 0x015a...1ff1 (no code), no ERC-1271; execute is EntryPoint-only, no executor or hook; so a migrated owner
     leaves 0.0114 ETH stuck unless transferOwnership ran first. Note for the owner: the shared K1MeeValidator 0x0000...6e03
     has no card; the richest copy 0x4a5d...e18e is left to review.rows copies. Refuter agreed with no objection.'
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "4efa1e74878fa8e123dbdacb0665a77e7ad3e538d8a36e83387d58f898244905"
 related: []
 ---
 
 ## What happens
 
-This Nexus smart account runs user operations only when its one validator, K1MeeValidator, recovers the stored owner's ECDSA signature. If the owner's account takes real code, its signatures stop counting and what the account holds stays locked; an EIP-7702 delegation keeps working.
+This Nexus account runs user operations only when K1MeeValidator recovers its stored owner's ECDSA signature. If the owner's account takes real code, its signatures stop counting and funds lock; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

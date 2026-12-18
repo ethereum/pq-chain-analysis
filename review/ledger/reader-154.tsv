@@ -293,3 +293,17 @@ at	key	who	step	outcome	detail
 2026-12-18T00:31:46Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	r-9511e3fc-2	refuter	agree	
 2026-12-18T00:32:01Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xa5791bf24531d8d10ec6080fa7788128ed08bb67.
 2026-12-18T00:32:04Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	reader-154	file	removed	findings/9511e3fc-signed-shortcut-lost.md
+2026-12-18T00:39:05Z	signed-shortcut-lost|0x955850b077aa8e6e7591987beb140204624da1c5	reader-154	take		
+2026-12-18T00:39:05Z	signed-shortcut-lost|0x957ea8833027a7770ae878accf55a21e648a8a93	reader-154	take		
+2026-12-18T00:43:50Z	signed-shortcut-lost|0x955850b077aa8e6e7591987beb140204624da1c5	a-955850b0	author	not-affected	not-affected
+2026-12-18T00:44:07Z	signed-shortcut-lost|0xbce5d80d66bffffeb061ae8954fc113146eb1aab	reader-154	add		Copy in use: Kapiton proxy 0xbce5d80d runs 0x955850b0's code.
+2026-12-18T00:51:03Z	signed-shortcut-lost|0x955850b077aa8e6e7591987beb140204624da1c5	r-955850b0	refuter	agree	
+2026-12-18T00:51:23Z	signed-shortcut-lost|0x957ea8833027a7770ae878accf55a21e648a8a93	a-957ea883	author	not-affected	not-affected
+2026-12-18T00:51:46Z	signed-shortcut-lost|0xb1a17d0667ea30286f383a4918c7076baa2c0d64	reader-154	add		Copy in use: PAC USD Stablecoin proxy 0xb1a17d06 runs 0x957ea883's code.
+2026-12-18T00:58:46Z	signed-shortcut-lost|0x957ea8833027a7770ae878accf55a21e648a8a93	r-957ea883	refuter	agree	
+2026-12-18T01:00:34Z	signed-shortcut-lost|0x955850b077aa8e6e7591987beb140204624da1c5	r-955850b0-2	refuter	agree	
+2026-12-18T01:01:40Z	signed-shortcut-lost|0x955850b077aa8e6e7591987beb140204624da1c5	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xbce5d80d66bffffeb061ae8954fc113146eb1aab.
+2026-12-18T01:01:42Z	signed-shortcut-lost|0x955850b077aa8e6e7591987beb140204624da1c5	reader-154	file	removed	findings/kapiton-955850b0-signed-shortcut-lost.md
+2026-12-18T01:09:17Z	signed-shortcut-lost|0x957ea8833027a7770ae878accf55a21e648a8a93	r-957ea883-2	refuter	agree	
+2026-12-18T01:09:50Z	signed-shortcut-lost|0x957ea8833027a7770ae878accf55a21e648a8a93	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xb1a17d0667ea30286f383a4918c7076baa2c0d64.
+2026-12-18T01:09:52Z	signed-shortcut-lost|0x957ea8833027a7770ae878accf55a21e648a8a93	reader-154	file	removed	findings/957ea883-signed-shortcut-lost.md
