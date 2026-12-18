@@ -1,0 +1,159 @@
+---
+id: uncovered-stakeholders
+title: "Who has something at stake in the cards the amended EIP-8151 does not cover (PQ-15, 20, 22, 23, 26, 35), and does each account already have code or a delegation?"
+authors: [parithosh]
+status: published
+started: 2026-12-18
+published: 2026-12-18
+topic: eip-8151
+code: none
+spec:
+  repo: ethereum/EIPs
+  path: EIPS/eip-8151.md
+  commit: "aa898f9d7fb96663cb153d90f97319749a0bffa0"
+---
+
+## Goal
+
+The cards of the uncovered patterns say what each contract holds, not who holds it. Outreach and severity need the
+accounts with a balance, stake, open channel or deposit in each contract, and whether each account already has code
+or an EIP-7702 delegation. An account with code is already in the state that the card describes (for PQ-26 it is
+refused today), so those accounts matter most. The study covers the 592 cards on `main` of PQ-15 (77), PQ-20 (465),
+PQ-22 (10), PQ-23 (4), PQ-26 (16) and PQ-35 (20). This is a list for outreach. It files no finding.
+
+## Setup
+
+- State at block 26,650,000, read through a reth archive node. Every account's code (none, an EIP-7702 delegation,
+  or other code) and its ETH balance come from the node at that block.
+- XATU `clickhouse-raw` (mainnet: `canonical_execution_logs`, `_transaction`, `_code_diffs`, `_storage_diffs`,
+  `_balance_diffs`, `_contracts`), up to the same block, finds the candidate accounts and counts them. XATU's tool
+  returns rows as text, so large populations are counted there and only the subsets below are listed. The SQL is in
+  Procedure.
+- "Delegated at the block" in XATU: the latest `code_diffs.to_value` (by block, transaction index, internal index)
+  between block 22,431,084 (Prague) and 26,650,000 starts with `0xef0100`.
+- Per-account reads go through one `eth_call` for each batch of 300 to 400 accounts. The call runs a small read-only
+  batch contract that is never deployed. A state override places its code at an unused address. It reads each
+  account's code size, the first 23 bytes of its code and its balance, and makes the same view call on a target with
+  many calldatas.
+
+## Procedure
+
+1. **The cards.** Every file in `findings/` whose `pattern` is one of the six, with its address (`results/summary.csv`
+   lists all 592).
+2. **PQ-20 (an account's own logic).** XATU: the accounts whose delegation at the block points to each of the 465
+   delegates, with their ETH from `balance_diffs`. Only 12 delegates have any account. Their 79 accounts are re-read
+   at the block (`rows-pq20.csv`).
+3. **PQ-23 (EntryPoints).** XATU: the accounts in `Deposited` logs (topic0 `0x2da466a7…`). The deposit is the low 112
+   bits of slot `keccak256(account . 0)` (`StakeManager.deposits`) in `storage_diffs`. Two spot checks match
+   `balanceOf` on the node. XATU counts depositors, deposits above zero and those delegated. The 25 largest
+   deposits per EntryPoint are listed and re-read with `balanceOf` at the block (`rows-pq23.csv`).
+4. **PQ-26 (only an account without code may withdraw).**
+   - The eight FoMo3D-style games: every player id, with `plyr_(id)` and `getPlayerVaults(id)` read at the block,
+     until five empty batches of 300 ids in a row. Each player with `win + gen + aff > 0` is listed
+     (`rows-pq26_fomo.csv.gz`).
+   - DCBVault: `users(0, account)` shares for its transaction senders that are delegated at the block.
+   - CryptoCyte: `balanceOf` for every recipient of its `Transfer` logs.
+   - The four unverified games have no per-player getter. Their transaction senders that are delegated at the block
+     are listed without an amount (`rows-pq26_other.csv`). XATU counts every contract's senders and delegated senders.
+5. **PQ-15 Connext Vector channels.** `getAlice()` and `getBob()` of each of the 19 channels at the block
+   (`rows-channels_vector.csv`).
+6. **The rest of PQ-15, plus PQ-22 and PQ-35.** XATU: the addresses in indexed topics 1 to 3 of each contract's own
+   logs (a 32-byte word with 12 zero bytes, not the zero address), counted per card with those delegated at the
+   block. A card naming at most 30 is listed in full; for the others, only the delegated ones. The four largest
+   (TransactionManager 0x31efc4ae, the tBTC Bridge 0x5e4861a8, the GSN RelayHub 0xd216153c, zkLink 0x35d173cd) are
+   counted only (`rows-named.csv`). A name in a log is a lead: a party, a counterparty or a token. It is not a stake.
+7. **Summary.** One row per card: the population counted, how many of it are delegated at the block, and what the
+   listed rows show (`summary.csv`).
+
+The XATU queries, with `<…>` for the address lists taken from the cards:
+
+```sql
+-- delegated at the block (used in every query)
+SELECT address, argMax(to_value,(block_number,transaction_index,internal_index)) cur
+FROM default.canonical_execution_code_diffs WHERE meta_network_name='mainnet'
+  AND block_number BETWEEN 22431084 AND 26650000 AND address GLOBAL IN (<candidates>)
+GROUP BY address HAVING startsWith(cur,'0xef0100')
+-- PQ-23 deposits
+WITH dep AS (SELECT DISTINCT address ep, concat('0x',substring(topic1,27)) acc,
+       lower(concat('0x',hex(keccak256(concat(unhex(substring(topic1,3)),unhex(repeat('0',64))))))) slot
+     FROM default.canonical_execution_logs WHERE meta_network_name='mainnet' AND block_number<=26650000
+       AND address IN (<EntryPoints>) AND topic0='0x2da466a7b24304f47e87fa2e1e5a81b9831ce54fec19055ce277ca2f39ba42c4'),
+ st AS (SELECT address ep, slot, argMax(to_value,(block_number,transaction_index,internal_index)) v
+     FROM default.canonical_execution_storage_diffs WHERE meta_network_name='mainnet' AND block_number<=26650000
+       AND address IN (<EntryPoints>) AND slot GLOBAL IN (SELECT slot FROM dep) GROUP BY ep, slot)
+SELECT dep.ep, dep.acc, bitAnd(reinterpretAsUInt256(reverse(unhex(substring(st.v,3)))),
+       toUInt256('5192296858534827628530496329220095')) deposit
+FROM dep LEFT JOIN st ON dep.ep=st.ep AND dep.slot=st.slot
+-- PQ-26 senders
+SELECT DISTINCT to_address, from_address FROM default.canonical_execution_transaction
+WHERE meta_network_name='mainnet' AND block_number<=26650000 AND to_address IN (<PQ-26 contracts>)
+-- PQ-15, PQ-22, PQ-35 named addresses
+SELECT DISTINCT address, concat('0x',substring(tp,27)) FROM (SELECT address, arrayJoin([topic1,topic2,topic3]) tp
+  FROM default.canonical_execution_logs WHERE meta_network_name='mainnet' AND block_number<=26650000
+  AND address IN (<contracts>)) WHERE startsWith(tp,'0x000000000000000000000000') AND substring(tp,27,8) != '00000000'
+-- PQ-20 accounts per delegate: the "delegated at the block" query, grouped by substring(cur,9), joined with the
+-- latest canonical_execution_balance_diffs.to_value of each account.
+```
+
+## Reproduce
+
+The batch reader (20 lines of Solidity) and the Python driver were run from the session's workspace; they are not
+in this repository, as `studies/README.md` asks. With direct XATU access and an archive node:
+
+1. Run the queries above and save the candidate lists.
+2. For each list, make one `eth_call` per batch at block 26,650,000 with a state override that places the reader.
+   The reader returns `extcodesize`, the first 32 bytes of `extcodecopy` and `balance` for each account, and the
+   view calls listed in Procedure.
+
+The FoMo3D id scan is about 300 calls and took about 20 minutes. Everything else took a few minutes.
+
+## Results
+
+| Pattern | Cards | Population counted (XATU) | Of it delegated at the block | Listed rows | Listed with code or delegation |
+|---|---|---|---|---|---|
+| PQ-15 | 77 | 45,294 named addresses and channel participants | 3,181 | 349 | 211 |
+| PQ-20 | 465 | 79 accounts on 12 delegates | 79 | 79 | 79 |
+| PQ-22 | 10 | none (the oracles emit no logs that name accounts) | 0 | 0 | 0 |
+| PQ-23 | 4 | 326,642 accounts with a deposit | 110,616 | 100 | 100 |
+| PQ-26 | 16 | 35,227 transaction senders | 2,011 | 18,776 | 626 |
+| PQ-35 | 20 | 109 named addresses | 8 | 40 | 14 |
+
+- **PQ-26 is where accounts with money are already locked out.**
+  - The eight FoMo3D-style games owe 18,646 players 1,299.6 ETH in unwithdrawn vaults.
+  - **499 of those players already have code or an EIP-7702 delegation**, so `withdraw()` refuses them at the
+    block. They are owed 13.57 ETH, 12.79 ETH of it in FoMo3Dlong (425 players).
+  - 244 hold a delegation, and each can clear it with its own key and withdraw. 255 are contracts,
+    which `withdraw()` refuses for good.
+  - A DCBVault staker that is delegated at the block holds 21,572 pool-0 shares.
+  - The four unverified games have 112 delegated players, with balances not readable.
+- **PQ-23 (EntryPoints):**
+  - v0.6 (0x5ff137d4) holds 327.2 ETH of deposits for 221,755 accounts, 43,738 of them delegated.
+  - v0.7 (0x00000000…a032) holds 66.5 ETH for 103,563 accounts, 65,763 delegated.
+  - Almost every depositor is a smart account or a paymaster. Deposits are small: 6,652 accounts hold 0.01 ETH or
+    more.
+- **PQ-20:**
+  - 453 of the 465 delegates have no account pointing to them at the block.
+  - The other 12 have 79 accounts holding 0.0036 ETH in all.
+  - The account at stake in PQ-20 is the delegating account itself, so its "code" is the delegation by definition.
+- **PQ-15:**
+  - The 19 Connext Vector channels have 21 distinct participants. None has code or a delegation, and one node,
+    0xe6887c0c…a910, is Alice in 18 of them.
+  - Delegated addresses named in logs concentrate in the Gluon apps (Derivatives 22, Spot 15), the dToken channels
+    (0xdfa6edae, 44), Choon (24) and Dicether (23). These are leads for each card's second reading, not stakes.
+- **PQ-22:** the parties at stake are the users of the OP Stack bridges and the bond holders of their dispute
+  games, not accounts of the PreimageOracle. This method does not list them (Limits).
+
+## Limits
+
+- **Large populations are counts, not lists:** PQ-23's 326,642 depositors and PQ-26's 35,227 senders. PQ-15's four
+  largest log populations are counts only, and the FoMo3D lists contain only players owed something. The SQL above
+  produces the full lists for anyone with direct ClickHouse access.
+- **Names in logs are a lead.** They include tokens and counterparties. They miss accounts that appear only in data
+  fields (AdEx's channel ids, for one) and contracts that emit no logs (the PreimageOracles).
+- **The four unverified PQ-26 games have no per-player getter,** so their delegated players are listed without an
+  amount. Players without code are not listed there.
+- **DCBVault is read for pool 0 only.**
+- **XATU coverage.** Delegations are read from `code_diffs` since Prague. ETH balances for PQ-20 come from the
+  node; the XATU totals in the table use `balance_diffs`.
+- **PQ-22's real stake is outside these contracts:** the bridges' TVL and the dispute games' bonds. A study of the
+  OP Stack chains' games would list it.
