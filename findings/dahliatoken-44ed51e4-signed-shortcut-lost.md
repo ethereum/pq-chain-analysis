@@ -103,7 +103,7 @@ checks:
   - 150
   - 152
   has: function approve(address spender, uint256 value) public virtual returns (bool) {
-  says: a direct approve stands beside permit and takes the caller as the allowance's owner
+  says: a direct approve stands beside permit and takes the message sender as the allowance's owner
   for:
   - action
   - evidence-2
@@ -125,7 +125,7 @@ checks:
   - 149
   - 150
   has: if (signer == address(0)) {
-  says: a zero recovery result is treated as an invalid signature and the caller reverts
+  says: a zero recovery result is treated as an invalid signature and the call reverts
   for:
   - evidence-1
   - what
@@ -217,7 +217,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers a plain ECDSA signature matched to the holder with no ERC-1271 path, a live permit call succeeded and a tampered one reverted at the block, and the supply checks re-ran ok"
-  claims: "888e5a07adbaaa8ff29fd120197688642d154892bf086fe1ceefb568a7f6bc73"
+  claims: "3c024a1eceaf7a9a14318217573497e4cd4423f8ebdf98b491a62bc33f0cb3ef"
 related: []
 ---
 
