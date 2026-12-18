@@ -1,10 +1,10 @@
 ---
 id: ibclotterygame-c5aafe85-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: Players whose account takes code can no longer withdraw from this game
+status: confirmed
 severity: INFORMATIONAL
-justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
+justification: Nothing breaks unless a player's account takes code; then withdraw, the only payout of its ETH, refuses it.
 category: migration-notice
 pattern: PQ-26
 study:
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xc5aafe85775fe97bee49d16cc4f38aaf8dbf20c5#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0xfcad13faf0c0dcb3f61bca7da88b4d4e4b8b5065c1ab0e4409a82308c9b375dc'
   upgradeable: "no"
   admin:
 value:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: Tell players to withdraw their vaults before their accounts take code.
 evidence_level: onchain
 checks:
 - id: gate
@@ -151,34 +151,100 @@ checks:
   for:
   - evidence-2
   - notes
+- id: vaults
+  source: '0xc5aafe85775fe97bee49d16cc4f38aaf8dbf20c5'
+  file: IBCLotteryGame.sol
+  lines:
+  - 1425
+  - 1428
+  has: .add(plyr_[_pID].tokenShare);
+  says: withdraw pays the sum of the player's own vaults
+  for:
+  - what
+  - whose
+  - notes
+- id: fee-1
+  source: '0xc5aafe85775fe97bee49d16cc4f38aaf8dbf20c5'
+  file: IBCLotteryGame.sol
+  line: 1289
+  has: devATeamWallet_.transfer(_aff);
+  says: this ETH send pays a fixed fee address, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: fee-2
+  source: '0xc5aafe85775fe97bee49d16cc4f38aaf8dbf20c5'
+  file: IBCLotteryGame.sol
+  line: 1295
+  has: devBTeamWallet_.transfer(_aff);
+  says: this ETH send pays a fixed fee address, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: fee-3
+  source: '0xc5aafe85775fe97bee49d16cc4f38aaf8dbf20c5'
+  file: IBCLotteryGame.sol
+  line: 1465
+  has: devATeamWallet_.transfer(((_eth.mul(12)) / 100));
+  says: this ETH send pays a fixed fee address, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: addr-new
+  source: '0xc5aafe85775fe97bee49d16cc4f38aaf8dbf20c5'
+  file: IBCLotteryGame.sol
+  line: 1113
+  has: plyr_[_pID].addr = msg.sender;
+  says: the game writes a player's address when a new caller first plays
+  for:
+  - notes
+- id: refund
+  source: '0xc5aafe85775fe97bee49d16cc4f38aaf8dbf20c5'
+  file: IBCLotteryGame.sol
+  line: 1348
+  has: ibcToken_.transfer(_playerAddress, _refund);
+  says: refundTicket sends a player tokens, not ETH
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman (466-467) gates withdraw (605-607), the only ETH payout of player vaults (634, 654); other sends pay constructor-set dev wallets; refundTicket pays only tokens"
+  claims: "f6854511c024a54c08f6442d48df1366cbf06adb7b30fa70a5f526215eadc475"
 related: []
 ---
 
 ## What happens
 
-IBCLotteryGame is a FoMo3D-style game that keeps players' winnings, dividends, referral rewards and token share and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+IBCLotteryGame keeps each player's winnings, dividends, referral rewards and token share and pays the ETH only through withdraw, which refuses any caller that has code. A player whose account takes code can no longer withdraw.
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0xc5aafe85775fe97bee49d16cc4f38aaf8dbf20c5#code) pays players only in withdraw, whose isHuman check reverts unless the caller has no code.
+- The [verified source](https://etherscan.io/address/0xc5aafe85775fe97bee49d16cc4f38aaf8dbf20c5#code) pays players' ETH only in withdraw, whose isHuman check reverts unless the caller has no code.
 - Called from a contract, withdraw reverts with "sorry humans only"; [player 16](https://etherscan.io/address/0xa92fbe25a9e276f6b845d62faa88dbf0999f8007#code), holding 4.0382 ETH, succeeds.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw (lines 605-607) carries isHuman, which reads extcodesize of the caller (lines 466-467) and reverts with "sorry humans only" unless it is zero. withdraw is the only function that sends a player's vaults out: it pays the player's own address (lines 634, 654). A player's address is set once when it first registers in the game. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too. refundTicket (public, not gated) sends an ERC-20 ticket refund to the player's address; the ETH vaults are paid only by withdraw. refundTicket (public, not gated) sends an ERC-20 ticket refund to the player's address; the ETH vaults are paid only by withdraw.
+withdraw (lines 605-607) carries isHuman, which reads the caller's code size (lines 466-467) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's stored address the vaults summed at lines 1425 and 1428 (lines 634 and 654). The game's other ETH sends pay fixed fee addresses (lines 1289, 1295 and 1465). refundTicket, open to anyone, sends a player a quarter of its ticket tokens (line 1348); it pays no ETH. The game writes a player's address when a new caller first plays (line 1113), and nothing else writes it.
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 16 (0xa92fbe25a9e276f6b845d62faa88dbf0999f8007), which has no code and has sent 23 transactions, it succeeds. The player's vaults: 4.0382 ETH. Value read: $18,392.
+- Header facts: this address alone, at block 26,653,800.
+- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 16 (0xa92fbe25a9e276f6b845d62faa88dbf0999f8007), which has no code and has sent 23 transactions, it succeeds. The player's vaults: 4.0382 ETH.
 
 ### History
 
 - 2026-12-18: filed from a scan of verified sources for caller code-size gates (#3427).
+- 2026-12-18: confirmed by a second reader.
