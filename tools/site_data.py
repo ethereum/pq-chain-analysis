@@ -10,10 +10,14 @@
   uv run tools/site_data.py --selftest                a candidate with no title builds the site data
 
 data.json holds the census tables, the hand-classified contracts and, for every card, its severity, title, level and
-address, with `finding_of`: address -> card ids (the address users call, and the implementation behind a proxy).
+address, with `finding_of`: address -> card ids (the address users call, and the implementation behind a proxy), a
+card moved to `fixed/` listed after that address's findings. `fixed` carries the same summary as `findings` plus
+`fixed_by` (`warm-signer` or `vouch`), for cards the amended EIP-8151 covers: shown on the site, greyed, but left out
+of its finding counts.
 cards/<xx>.json holds the cards themselves, by the first two hex digits of their address, with only what AGENTS.md
 lets a reader see: never `admin`, `activity.last`, `primitive`, `checks` or the Reviewer notes. A card with copies
-also gets `family_value`, what its whole code family holds: [addresses, addresses holding something, USD, date].
+also gets `family_value`, what its whole code family holds: [addresses, addresses holding something, USD, date]. A
+card of `fixed/` also carries `fixed_by`.
 copies/<xx>.json maps a code hash to the cards of its code family, by the hash's first two hex digits: the lookup
 finds the cards of the code an address runs. Both come from the EIP-8151 study's results (the board's value.py export).
 """
@@ -27,6 +31,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+from contextlib import closing
 from pathlib import Path
 
 import pandas as pd
@@ -45,6 +50,7 @@ CONTRACT_COLS = ["address", "protocol", "contract_name", "is_account", "function
 PUBLIC = ("id", "title", "level", "severity", "justification", "category_name", "pattern_words", "study", "as_of", "address",
           "name", "project", "label", "code", "code_url", "proxy_of", "copies", "family", "upgradeable", "value_usd", "value_whose",
           "value_basis", "txs_90d", "impact", "action", "evidence_level", "what_happens", "evidence", "related", "duplicate_of")
+PUBLIC_FIXED = PUBLIC + ("fixed_by",)
 
 
 def table(name: str) -> Path:
@@ -62,18 +68,23 @@ def records(df):
     return [{k: clean(v) for k, v in r.items()} for r in df.to_dict("records")]
 
 
-def cards(db: str) -> list[dict]:
+def cards(db: str) -> tuple[list[dict], list[dict]]:
+    """The public fields of every finding, then of every fixed card (its `fixed_by` included)."""
     con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     con.row_factory = sqlite3.Row
     studies = dict(con.execute("SELECT id, title FROM study").fetchall())
-    out = []
-    for r in con.execute(f"SELECT {', '.join(PUBLIC)} FROM finding ORDER BY sev_rank, id"):
-        c = {k: r[k] for k in PUBLIC if r[k] not in (None, "")}
-        if c.get("code") == "decompiled":  # the decompiled file is in the registry, not on the site
-            c["code_url"] = f"https://etherscan.io/address/{c.get('proxy_of') or c['address']}#code"
-        c["study_title"] = studies.get(c.get("study"))
-        out.append(c)
-    return out
+
+    def rows(table: str, cols: tuple[str, ...]) -> list[dict]:
+        out = []
+        for r in con.execute(f"SELECT {', '.join(cols)} FROM {table} ORDER BY sev_rank, id"):
+            c = {k: r[k] for k in cols if r[k] not in (None, "")}
+            if c.get("code") == "decompiled":  # the decompiled file is in the registry, not on the site
+                c["code_url"] = f"https://etherscan.io/address/{c.get('proxy_of') or c['address']}#code"
+            c["study_title"] = studies.get(c.get("study"))
+            out.append(c)
+        return out
+
+    return rows("finding", PUBLIC), rows("fixed", PUBLIC_FIXED)
 
 
 def main(db: str, out: Path) -> None:
@@ -82,7 +93,8 @@ def main(db: str, out: Path) -> None:
     cc = pd.read_csv(table("curated_contracts.csv"))[CONTRACT_COLS]
     cc["is_account"] = cc.is_account.astype(str).str.lower() == "true"
     data["contracts"] = records(cc.sort_values("txs_y1", ascending=False, na_position="last"))
-    cs = cards(db)
+    fs, xs = cards(db)
+    cs = fs + xs  # a page lookup by address lists a card of fixed/ after that address's findings
     families = {r["family"]: [int(r["addresses"]), int(r["with_value"]), int(r["usd"]), r["as_of"]]
                 for r in csv.DictReader(open(table("family_value.csv")))}
     of_family: dict[str, list[str]] = {}
@@ -98,8 +110,10 @@ def main(db: str, out: Path) -> None:
             if r["family"] in of_family:
                 copies.setdefault(r["code_hash"][2:4], {})[r["code_hash"]] = of_family[r["family"]]
     # build.py lets a candidate leave `title` empty (AGENTS.md: empty means not established); the site shows it like the others
-    data["findings"] = {c["id"]: {"severity": c["severity"], "title": c.get("title") or "", "level": c["level"], "address": c["address"],
-                                  "who": c.get("project") or c.get("label") or c.get("name")} for c in cs}
+    summary = lambda c: {"severity": c["severity"], "title": c.get("title") or "", "level": c["level"], "address": c["address"],
+                          "who": c.get("project") or c.get("label") or c.get("name")}
+    data["findings"] = {c["id"]: summary(c) for c in fs}
+    data["fixed"] = {c["id"]: {**summary(c), "fixed_by": c["fixed_by"]} for c in xs}
     data["finding_of"] = {}
     for c in cs:
         for a in dict.fromkeys(x for x in (c["address"], c.get("proxy_of")) if x):
@@ -112,12 +126,13 @@ def main(db: str, out: Path) -> None:
         for k, v in data_.items():
             (out / name / f"{k}.json").write_text(json.dumps(v, separators=(",", ":")))
     (out / "data.json").write_text(json.dumps(data, separators=(",", ":")))
-    print(f"tables {len(TABLES)}, contracts {len(cc)}, cards {len(cs)} in {len(shards)} files, "
+    print(f"tables {len(TABLES)}, contracts {len(cc)}, cards {len(cs)} ({len(xs)} fixed) in {len(shards)} files, "
           f"code hashes of carded families {sum(map(len, copies.values()))} in {len(copies)} files")
 
 
 def selftest() -> int:
-    """A candidate with no title (build.py accepts that below confirmed) still builds the site data (#1970)."""
+    """A candidate with no title (build.py accepts that below confirmed) still builds the site data (#1970), and a
+    card in fixed/ reaches it marked fixed, after the findings of its address and not among them."""
     import ingest
 
     # a candidate as tools/new_finding.py scaffolds it, every judgment field left empty (AGENTS.md, Levels)
@@ -169,11 +184,16 @@ related: []
 
 TODO: up to 300 characters about this contract.
 """
+    # the same contract's card of a pattern the amended EIP-8151 covers, in fixed/ with no reader's note, which build.py reports
+    cid, fid, address = "contract-66666666-example", "contract-66666666-fixed-example", "0x" + "6" * 40
+    moved = card.replace(cid, fid).replace("PQ-4", "PQ-14")
     bad: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         repo, out = Path(tmp) / "repo", Path(tmp) / "site"
         (repo / "findings").mkdir(parents=True)
         (repo / "triage").mkdir()
+        (repo / "fixed").mkdir()
+        (repo / "fixed" / f"{fid}.md").write_text(moved, encoding="utf-8")
         for name in ("patterns.md", "studies", "tools"):  # the registry's rules, studies and tools, read in place
             os.symlink(ROOT / name, repo / name)
         (repo / "findings" / "contract-66666666-example.md").write_text(card, encoding="utf-8")
@@ -200,6 +220,20 @@ TODO: up to 300 characters about this contract.
         shard = json.loads((out / "cards" / "66.json").read_text(encoding="utf-8"))
         if "title" in shard.get("contract-66666666-example", {}):
             bad.append("the card shard holds an empty title")
+        if fid in data["findings"]:
+            bad.append("the card of fixed/ is among data.json's findings")
+        if data.get("fixed", {}).get(fid, {}).get("fixed_by") != "warm-signer":
+            bad.append(f"data.json's fixed holds {data.get('fixed')}")
+        if data["finding_of"].get(address) != [cid, fid]:
+            bad.append(f"the address's cards are {data['finding_of'].get(address)}: its finding comes first, then its fixed card")
+        if shard.get(fid, {}).get("fixed_by") != "warm-signer" or "fixed_by" in shard.get(cid, {}):
+            bad.append("the card shard does not mark the card of fixed/, and only it, with `fixed_by`")
+        with closing(sqlite3.connect(db)) as con:
+            tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master")}
+            if {r[0] for r in con.execute("SELECT id FROM finding UNION SELECT finding_id FROM finding_text UNION SELECT finding_id FROM tag")} != {cid}:
+                bad.append("the database's findings, their notes or their tags hold a card of fixed/")
+            if "fixed" not in tables or con.execute("SELECT id, fixed_by, problems IS NULL FROM fixed").fetchall() != [(fid, "warm-signer", 0)]:
+                bad.append("the database's `fixed` table does not hold the card of fixed/ with its pattern's `fixed_by` and build.py's problems")
     print("site_data selftest: " + ("ok" if not bad else "FAILED" + "".join(f"\n  {b}" for b in bad)))
     return 1 if bad else 0
 

@@ -10,6 +10,7 @@ import json
 import sqlite3
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 from . import refute as F
@@ -572,6 +573,139 @@ def recipes_file_zero_value_without_whose():
         assert card["value"]["usd"] == 0 and card["value"].get("whose") is None, card["value"]
 
 
+def scratch_card(fid: str, address: str = ADDRESS, related=()) -> str:
+    return f"---\nid: {fid}\nstatus: candidate\nblock: 1\ncontract:\n  address: '{address}'\nrelated: [{', '.join(related)}]\n---\n"
+
+
+@contextmanager
+def filing(tag: str):
+    """`review.file` on scratch rows, in a scratch registry that has findings/ and fixed/. Gives the registry; `file`,
+    which settles a row as kept on a card of the given id and `related`, files it and returns its key (`old=True` gives
+    the row an `old_path` of that same id's card); and `sweep`, which moves a card to fixed/ as tools/fixed.py does."""
+    from unittest.mock import patch
+    from . import file as Fi
+    reg, who, c = Path(tempfile.mkdtemp(prefix="review-selftest-registry-")), f"reader-selftest-{tag}", R.db()
+    for d in ("findings", "fixed"):
+        (reg / d).mkdir()
+
+    def file(issue: str, fid: str, related=(), old: bool = False) -> str:
+        key = f"{issue}|{ADDRESS}"
+        if key not in R.rows():
+            R.rows()[key] = {"key": key, "src": "finding" if old else "review", "issue": issue, "address": ADDRESS,
+                             "old_path": f"findings/{fid}.md" if old else None}
+            c.execute("INSERT INTO rows (key, src, issue, address, wave, ord, state, who, settled_at, outcome) VALUES (?, ?, ?, ?, 1, 0, 'settled', ?, ?, 'kept')",
+                      (key, R.rows()[key]["src"], issue, ADDRESS, who, R.now()))
+            S.out_dir(key).mkdir(parents=True)
+            (S.out_dir(key) / "verify.json").write_text('{"model": "scratch"}')
+        R.log(c, key, who, "settle", "kept")
+        (S.out_dir(key) / "draft.json").write_text(json.dumps({"id": fid, "related": list(related)}))
+        run(Fi.main, "--who", who)
+        return key
+
+    def sweep(fid: str) -> None:
+        (reg / "findings" / f"{fid}.md").rename(reg / "fixed" / f"{fid}.md")
+    render = lambda draft, d, backs: (draft["id"], scratch_card(draft["id"], related=draft["related"]), {"id": draft["id"], "block": 1})
+    with patch.object(Fi, "REGISTRY", reg), patch.object(Fi, "WORK", R.WORK), patch.object(Fi, "ready", return_value=None), \
+         patch.object(R, "save", return_value="saved"), patch.object(S, "shape", return_value=([], {})), patch.object(S, "render", render), \
+         patch.object(S, "card", lambda head, text: text), patch.object(Fi.verify_card, "stamped", lambda text, *a: text):
+        yield reg, file, sweep
+
+
+def cards(reg: Path) -> list[str]:
+    return sorted(str(p.relative_to(reg)) for p in reg.rglob("*.md"))
+
+
+def file_keeps_links_to_a_fixed_card():
+    """A card that tools/fixed.py moved to fixed/ is still filed: filing a card related to it writes the link into both
+    cards and deletes neither (also when the moved card has the name of its row's old file)."""
+    with filing("fixed-links") as (reg, file, sweep):
+        file("selftest-swept", "scratch-swept", old=True)
+        sweep("scratch-swept")
+        file("selftest-linked", "scratch-linked", related=["scratch-swept"])
+        assert cards(reg) == ["findings/scratch-linked.md", "fixed/scratch-swept.md"], cards(reg)
+        assert "\nrelated: [scratch-linked]\n" in (reg / "fixed" / "scratch-swept.md").read_text(), "the card in fixed/ did not get the link back"
+        assert "\nrelated: [scratch-swept]\n" in (reg / "findings" / "scratch-linked.md").read_text(), "the link to a card in fixed/ was dropped"
+
+
+def refiling_replaces_a_fixed_card():
+    """A row filed again after its card moved to fixed/ leaves one card of that id, in findings/: filed under the same id,
+    or (its old card in fixed/ left behind) under another, which a card of fixed/ that named it follows."""
+    with filing("fixed-again") as (reg, file, sweep):
+        file("selftest-again", "scratch-again")
+        sweep("scratch-again")
+        file("selftest-again", "scratch-again")
+        assert cards(reg) == ["findings/scratch-again.md"], cards(reg)
+        file("selftest-names", "scratch-names", related=["scratch-again"])
+        sweep("scratch-again")
+        sweep("scratch-names")
+        file("selftest-again", "scratch-renamed")
+        assert cards(reg) == ["findings/scratch-renamed.md", "fixed/scratch-names.md"], cards(reg)
+        assert "\nrelated: [scratch-renamed]\n" in (reg / "fixed" / "scratch-names.md").read_text(), "a card in fixed/ still names the id its neighbour left"
+    with filing("fixed-again-old") as (reg, file, sweep):  # the same when the card has the name of its row's old file
+        file("selftest-again-old", "scratch-again-old", old=True)
+        sweep("scratch-again-old")
+        file("selftest-again-old", "scratch-again-old")
+        assert cards(reg) == ["findings/scratch-again-old.md"], cards(reg)
+        sweep("scratch-again-old")
+        file("selftest-again-old", "scratch-old-renamed")
+        assert cards(reg) == ["findings/scratch-old-renamed.md"], cards(reg)
+    with filing("fixed-candidate") as (reg, file, sweep):  # a candidate of this contract the row never filed is replaced, as in findings/
+        (reg / "fixed" / "scratch-candidate.md").write_text(scratch_card("scratch-candidate"))
+        file("selftest-candidate", "scratch-candidate")
+        assert cards(reg) == ["findings/scratch-candidate.md"], cards(reg)
+
+
+def link_reaches_a_fixed_card():
+    """`review.file --link` writes the link into both cards when one of them is in fixed/, whichever of the two the
+    row filed."""
+    from . import file as Fi
+    with filing("fixed-link") as (reg, file, sweep):
+        a, b, _ = (file(f"selftest-link-{x}", f"scratch-link-{x}") for x in "abc")
+        sweep("scratch-link-b")
+        Fi.link(a, "scratch-link-b")
+        Fi.link(b, "scratch-link-c")
+        got = {p: (reg / p).read_text().split("\nrelated: ")[1].split("\n")[0] for p in cards(reg)}
+        assert got == {"findings/scratch-link-a.md": "[scratch-link-b]", "fixed/scratch-link-b.md": "[scratch-link-a, scratch-link-c]",
+                       "findings/scratch-link-c.md": "[scratch-link-b]"}, got
+
+
+def file_keeps_a_fixed_card_it_never_filed():
+    """An id that a card of fixed/ has is taken, as in findings/: a row of another contract with the same name and first
+    eight digits files under a longer id, and a row does not replace a confirmed card it never filed. Neither card of
+    fixed/ changes."""
+    with filing("fixed-taken") as (reg, file, sweep):
+        theirs, confirmed = reg / "fixed" / "scratch-5e1f7e57-taken.md", reg / "fixed" / "scratch-confirmed.md"
+        theirs.write_text(scratch_card(theirs.stem, ADDRESS[:10] + "0" * 32))
+        confirmed.write_text(scratch_card(confirmed.stem).replace("candidate", "confirmed"))
+        before = theirs.read_text(), confirmed.read_text()
+        file("selftest-taken", theirs.stem)
+        file("selftest-confirmed", confirmed.stem)
+        assert cards(reg) == ["findings/scratch-5e1f7e575e1f-taken.md", "fixed/scratch-5e1f7e57-taken.md", "fixed/scratch-confirmed.md"], cards(reg)
+        assert (theirs.read_text(), confirmed.read_text()) == before, "a card of fixed/ that the row never filed changed"
+
+
+def sheet_finds_a_fixed_card():
+    """`review.sheet` finds a card in fixed/: a row settles as covered by it and is ready to file, and reopening the row
+    that filed it takes the card from there."""
+    from . import file as Fi
+    reg = Path(tempfile.mkdtemp(prefix="review-selftest-registry-"))
+    (reg / "fixed").mkdir()
+    card = reg / "fixed" / "scratch-fixed-card.md"
+    card.write_text(scratch_card(card.stem))
+    covered, filed, c = row("selftest-covered-by-fixed"), row("selftest-reopen-fixed"), R.db()
+    c.execute("UPDATE rows SET state = 'settled', outcome = 'kept' WHERE key = ?", (filed,))
+    R.log(c, filed, WHO, "file", "kept", f"findings/{card.name}")
+    saved, T.REGISTRY, Fi.REGISTRY = (T.REGISTRY, Fi.REGISTRY), reg, reg
+    try:
+        run(T.main, "settle", covered, "--as", "covered", "--who", WHO, "--by", card.stem, "--note", "the fixed card carries this fault")
+        assert Fi.ready(covered, "covered", None, None) is None, "a row covered by a card in fixed/ waits for it"
+        T.reopen(filed, WHO, "a scratch reopen")
+    finally:
+        T.REGISTRY, Fi.REGISTRY = saved
+    assert state(covered) == ("settled", "covered"), state(covered)
+    assert not card.exists() and state(filed) == ("taken", None), "reopening the row left its card in fixed/"
+
+
 def main():
     scratch()
     failed = []
@@ -579,7 +713,8 @@ def main():
                  clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
                  file_keeps_a_card_it_just_wrote, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
-                 sources_keep_their_names):
+                 sources_keep_their_names, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, link_reaches_a_fixed_card,
+                 file_keeps_a_fixed_card_it_never_filed, sheet_finds_a_fixed_card):
         try:
             test()
             print(f"ok    {test.__name__}")
