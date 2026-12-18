@@ -103,7 +103,12 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: refuted
+  note: "not affected: the delegate also runs any call the hub sends (0xd1d089c9 checks only that the caller is the hub, offsets 0xf4c-0xf63, then calls at 0x10ca), and the hub runs any call for its stored owner (0x1f29fc25, owner check 0x2ad-0x2f8, call at 0x4ab), so the account logic accepts the hub owner as well as the account's own key"
 related: []
 ---
 

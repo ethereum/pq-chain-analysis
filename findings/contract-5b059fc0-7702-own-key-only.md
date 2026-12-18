@@ -2,7 +2,7 @@
 id: contract-5b059fc0-7702-own-key-only
 format: 2
 title: 'AstraSponsoredTransfer account''s funds lock if it moves to real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -42,12 +42,14 @@ checks:
   - what
   - evidence-3
   - justification
+  - whose
 - id: nonce
   nonce: '0x5b059fc03113d7ee39f4e74efcd757e1f7c0f8c3'
   is: 91
   says: 'the account''s transaction nonce is 91: an EOA key holder has signed for it'
   for:
   - evidence-3
+  - whose
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -120,7 +122,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sponsoredTransfer requires op.account and the recovered signer to equal address(this) (src/AstraSponsoredTransferAccount.sol:170,192); no owner, execute or ERC-1271 path"
+  claims: "ebcefc4119731f7bbcb5c39128e5d70a14435249dcf660da568ee2b820134117"
 related: []
 ---
 
@@ -138,7 +146,7 @@ This account runs AstraSponsoredTransferAccount through an EIP-7702 delegation, 
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to AstraSponsoredTransferAccount 0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e (verified). sponsoredTransfer(op, signature) (line 159) requires op.account == address(this) (line 170), an optional executor as msg.sender (line 175), a deadline, and a signature over an EIP-712 digest whose domain is address(this); _recover checks length, low s and v, calls ecrecover and rejects zero (lines 330-349), and the result must equal address(this) (line 192). It then bumps a nonce in an ERC-7201 slot and makes two ERC-20 transfers. The other functions are empty receivers and views; there is no owner, stored key, execute or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 2 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to AstraSponsoredTransferAccount 0xef7d34ddf09e454c72617a2fdfedd34bbba54a2e (verified). sponsoredTransfer(op, signature) (line 159) requires op.account == address(this) (line 170), an optional executor as msg.sender (line 175), a deadline, and a signature over an EIP-712 digest whose domain is address(this); _recover checks length, low s and v, calls ecrecover and rejects zero (lines 330-350), and the result must equal address(this) (line 192). It then bumps a nonce in an ERC-7201 slot and makes two ERC-20 transfers. The other functions are empty receivers and views; there is no owner, stored key, execute or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 2 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -156,7 +164,4 @@ The address is an EOA whose code is the EIP-7702 indicator to AstraSponsoredTran
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; `copies` (2) is the finder's scan count and stays unconfirmed until its list is published.

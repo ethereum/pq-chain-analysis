@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0xbf2aeab03b82c182599930217272ef0fc5cf662b'
   name: ChannelManager
-  project: connext
+  project:
   code: verified
   code_url: https://etherscan.io/address/0xbf2aeab03b82c182599930217272ef0fc5cf662b#code
   copies: 5
@@ -129,6 +129,11 @@ checks:
   says: and none since, up to the block
   for:
   - evidence-2
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -155,12 +160,18 @@ reviews:
     Refuter agreed; its one gap (the hub looks inactive) is now on the card: evidence-2 says the hub has sent nothing
     since block 20,000,000 (nonce checks). Reader dropped the author''s question about off-chain states (unreadable
     on chain; noted under ruled_out); the hub''s inactivity question is answered by the nonce checks.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: hubsig/both/challenge/startexit: users rely on hub-signed states rechecked on exit; only the hub's code could vouch and recoverSigner calls ecrecover with all gas (ECTools line 42)"
+  claims: "46643b6aac502c85322d9faea27935dc1c2159c27ff7f1657e26f6149825c33f"
 related: []
 ---
 
 ## What happens
 
-Connext's channel manager pays out a channel's newest balance when a party shows a state signed by both the user and the hub. If the hub's account takes real code, its signature no longer recovers, so users cannot prove newer states and the hub can close on older ones.
+This channel manager pays out a state both user and hub signed. If the hub's account takes real code, users cannot prove newer states and the hub can close on older ones. Only the hub's own code could vouch, which the party who relied on it cannot make it do.
 
 ## Evidence
 
@@ -171,7 +182,7 @@ Connext's channel manager pays out a channel's newest balance when a party shows
 
 ### Mechanism
 
-ECTools.recoverSigner (lines 17-43) calls ecrecover on the prefixed state hash. _verifySig (lines 1164-1204) requires hub == recoverSigner(state, sigHub) and user == recoverSigner(state, sigUser). startExitWithUpdate (line 578) and emptyChannelWithChallenge (line 656) check both signatures; userAuthorizedUpdate checks the hub's (line 484). startExit (lines 519-532) lets the hub open a dispute on the on-chain balances with no signature, and emptyChannel (lines 723-760) pays those balances after the 86,400-second challenge period. The only answer to an outdated exit is emptyChannelWithChallenge with a newer state the hub signed. hub is assigned only in the constructor (line 348). Under EIP-8151, once the hub's account has real code, sigHub recovers nothing and every hub-signed state the user holds stops counting.
+ECTools.recoverSigner (lines 17-43) calls ecrecover on the prefixed state hash. _verifySig (lines 1164-1204) requires hub == recoverSigner(state, sigHub) and user == recoverSigner(state, sigUser). startExitWithUpdate (line 578) and emptyChannelWithChallenge (line 656) check both signatures; userAuthorizedUpdate checks the hub's (line 484). startExit (lines 519-532) lets the hub open a dispute on the on-chain balances with no signature, and emptyChannel (lines 723-760) pays those balances after the challenge period. The only answer to an outdated exit is emptyChannelWithChallenge with a newer state the hub signed. hub is assigned only in the constructor (line 348). Under EIP-8151, once the hub's account has real code, sigHub recovers nothing and every hub-signed state the user holds stops counting.
 
 ### Checks
 
@@ -186,3 +197,4 @@ ECTools.recoverSigner (lines 17-43) calls ecrecover on the prefixed state hash. 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-27: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

@@ -114,7 +114,12 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: refuted
+  note: "not affected: the signed path (RegistrationDelegate.sol:100-101) only registers the account and moves no value, and executeSimpleRegistration (:122-130) lets any caller make the same registration without a signature, so the account loses nothing it could not get another way"
 related: []
 ---
 

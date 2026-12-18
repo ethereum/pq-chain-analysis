@@ -2,7 +2,7 @@
 id: contract-65c34c99-7702-own-key-only
 format: 2
 title: Account's signed batches stop if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -108,7 +108,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks own, own-1271 and self decode to ADDRESS compared with the signer (EQ/SUB, JUMPI) and with CALLER; selectors 0x6171d1c9, 0x1626ba7e present; no ETH"
+  claims: "ce78808fd10e63194e6a33f046695a5e4867c003db6d75bbdf9fb6a1db8f8b3b"
 related: []
 ---
 
@@ -126,7 +132,7 @@ This account runs unverified batch logic through an EIP-7702 delegation, which k
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to logic 0x8782000f804078bc49211ad893cfd3b124011493 (no verified source). execute(calls, signature) (0x6171d1c9) recovers the signer with the ecrecover precompile (0x863) and goes on only when it equals ADDRESS (0x365-0x397). isValidSignature (0x1626ba7e) recovers and compares with ADDRESS (0x127-0x159). execute(calls) (0x3f707e6b) requires CALLER to equal ADDRESS (0x17c-0x1ae). It is a BatchCallAndSponsor clone; no stored key, owner or other ERC-1271 signer was found. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending. 15 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to logic 0x8782000f804078bc49211ad893cfd3b124011493 (no verified source). execute(calls, signature) (0x6171d1c9) recovers the signer with the ecrecover precompile (STATICCALL at 0x873) and goes on only when it equals ADDRESS (0x365-0x397), before its batch CALL (0x6fc). isValidSignature (0x1626ba7e) recovers and compares with ADDRESS (0x127-0x159). execute(calls) (0x3f707e6b) requires CALLER to equal ADDRESS (0x17c-0x1ae). The only storage is the nonce in slot 0, read by nonce() (0xaffed0e0), put in the digest at 0x2db and incremented at 0x42f; 0x51e80a4c returns the constant 0x1626ba7e; unknown selectors and empty calldata STOP (0x4e). It is a BatchCallAndSponsor clone; no stored key, owner or other ERC-1271 signer was found. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending. 15 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -144,7 +150,4 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x8782000f80
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: the Mechanism now names the slot-0 nonce, the constant 0x51e80a4c and the STOP fallback; `copies` (15) is the finder's scan count and stays unconfirmed until its list is published.

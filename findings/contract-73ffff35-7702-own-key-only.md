@@ -2,7 +2,7 @@
 id: contract-73ffff35-7702-own-key-only
 format: 2
 title: Batch-executor account stops working if it takes its logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -114,7 +114,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own, revert, sel1, sel2 and own-1271 show every signed entry and isValidSignature pass only on a recovery equal to ADDRESS; deleg, nonce 1 and bal 0 confirm evidence-3"
+  claims: "e8c7264a76f66d8d58268023d79d6eda882a4e1d39e2985dc49029728ea1e6f6"
 related: []
 ---
 
@@ -132,7 +138,7 @@ This account runs unverified batch logic through an EIP-7702 delegation, which k
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2 (3,861 bytes). The dispatcher has 0x136a9129(calls, deadline, signature), 0xecc43199(target, value, data, deadline, signature), isValidSignature and the ERC-721 receiver hook. The signed entries hash the chain id, CALLER, the deadline and the calls as an Ethereum signed message; a tryRecover-style helper recovers with precompile 1 (offset 0x7dd, all gas) and returns true only when the result equals ADDRESS (offsets 0x5c5-0x60f); otherwise the call reverts 'invalid signature' (offset 0x55a). No stored key, owner or module exists. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so it could no longer act. 22,319 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0x411d38d27f6f2c7f3b70ff29dada64cbd7bfa9b2 (3,861 bytes). The dispatcher has 0x136a9129(calls, deadline, signature), 0xecc43199(target, value, data, deadline, signature), isValidSignature and the ERC-721 receiver hook. The signed entries' message covers CALLER and the deadline (built at offsets 0x1fa and 0x421) as an Ethereum signed message (0xe84), but not the calls, target, value or data, so one signature lets the caller it names run any calls, repeatedly, until the deadline; a tryRecover-style helper recovers with precompile 1 (offset 0x7dd, all gas) and returns true only when the result equals ADDRESS (offsets 0x5c5-0x60f); otherwise the call reverts 'invalid signature' (offset 0x55a). No stored key, owner or module exists. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so it could no longer act. 22,319 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -150,7 +156,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: the signed message covers the caller and a deadline, not the calls; `copies` (22319) is the finder's scan count and stays unconfirmed until its list is published.

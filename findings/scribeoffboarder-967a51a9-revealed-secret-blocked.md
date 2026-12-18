@@ -153,6 +153,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
   claims: "68ce3b9c19922366d0b376da1b2a3b9a8272f5c479762c4eff0ca3665ea23065"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run checks settle it: the feed key is a public source constant, each offboard lifts feed 0x03da1db2 with a fixed signature the oracle's _lift checks by ecrecover, and that address held no code."
+  claims: "6b047c5a2d413de76c8bffc92f6cc491487f61023f1415461f1a940b113b1602"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims settled by re-run checks and the source: the feed key is a public constant, the fixed-signature lift recovers to 0x03da1db2 through ecrecover, and that address held no code at the block."
+  claims: "8fc6775375099126e69ad6468625d80c64932fa1d35a7ac748ceae2944c6594d"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run checks settle it: the feed key is a public source constant, each offboard lifts feed 0x03da1db2 with a fixed signature the oracle's lift checks by ecrecover, and that address held no code."
+  claims: "3c1545ef76dc58e2132396bb57dc1adf08cebb3fcf34bfc314d8795893ca5c99"
 related: []
 ---
 

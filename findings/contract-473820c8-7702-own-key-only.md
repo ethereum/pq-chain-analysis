@@ -2,7 +2,7 @@
 id: contract-473820c8-7702-own-key-only
 format: 2
 title: Biz account stops working if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -118,7 +118,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every signed path uses _validateSignature, ECDSA.recover == address(this) (contractss/Biz.sol:290); execute/executeBatch are onlySelf (line 85); deleg, nonce, bal ok"
+  claims: "72bad7966abf600401a96f8d1cb19b798dd587e0f4a89c95d63d53f38a3b9574"
 related: []
 ---
 
@@ -136,7 +142,7 @@ This account runs Biz through an EIP-7702 delegation, which keeps working. Signe
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to Biz 0x55e756ee933501b4ea8d7448b4521abde21f3a15 (verified). _validateSignature (lines 289-291) requires ECDSA.recover to equal address(this); validateUserOp (line 169, EntryPoint v0.7 only), isValidSignature (line 196) and executeWithSignature (lines 257-270) all use it. execute and executeBatch are onlySelf (lines 85, 206, 215); execute4337Op/Ops need the EntryPoint and a flag set by a validated user operation. The immutable BizGuard's owner can only switch the ERC-4337 flow off or on (set4337Flag); it cannot authorise. There is no stored key or module. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: it could no longer act. 12 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to Biz 0x55e756ee933501b4ea8d7448b4521abde21f3a15 (verified). _validateSignature (lines 289-291) requires ECDSA.recover to equal address(this); validateUserOp (line 169, EntryPoint v0.7 only), isValidSignature (line 196) and executeWithSignature (lines 257-270) all use it. execute and executeBatch are onlySelf (lines 85, 206, 215); execute4337Op/Ops need the EntryPoint and a flag set by a validated user operation (or a storage value Biz never writes). The immutable BizGuard's owner can only switch the ERC-4337 flow off or on (set4337Flag); it cannot authorise. There is no stored key or module. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: it could no longer act. 12 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -155,7 +161,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Biz 0x55e756ee9335
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; `copies` (12) is the finder's scan count and stays unconfirmed until its list is published.

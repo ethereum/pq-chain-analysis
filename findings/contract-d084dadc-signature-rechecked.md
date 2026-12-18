@@ -4,7 +4,7 @@ format: 2
 title: Payment channel spends stop settling once a staker's account takes real code
 status: candidate
 severity: CRITICAL
-justification: A staker who moves to real code voids its co-signed spends; the contract has no upgrade path.
+justification: "No upgrade path; only the staker's own code could vouch for its co-signed spends, which those paid cannot make it do."
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -91,6 +91,25 @@ checks:
   says: the stake notary has no code
   for:
   - notes
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - justification
+- id: no-proxy
+  storage: '0xd084dadc426c12ca937bc1a6ce6b7e27b3c832a4'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: 0
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - justification
+- id: no-upgrade
+  selector: '0xd084dadc426c12ca937bc1a6ce6b7e27b3c832a4'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for:
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -114,12 +133,18 @@ reviews:
     path. PQ-15, CRITICAL. Holds 0.5 WETH of stake, nothing settled. Bytecode evidence: a candidate, with two questions
     (whether the token rescue excludes WETH here; which staker holds the 0.5 WETH, from the Staked logs). Refuter
     agreed with no objection.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The bytecode carries the twin's staker-signature revert (PaymentChannels.sol 634) and no 1626ba7e; no proxy or upgradeTo; only the staker's code could vouch, so those paid gain nothing"
+  claims: "2b470354525a1fd767326262d8f3268ed8ba29ace4cfcebaf28622bdf84d850c"
 related: []
 ---
 
 ## What happens
 
-It holds 0.5 WETH of stake and pays spends a staker and a notary co-sign off chain; nothing is settled and no one called it in 90 days. Settling rechecks the staker's ECDSA signature, so a staker whose account takes real code voids spends already served; an EIP-7702 delegation keeps working.
+It holds 0.5 WETH of stake and pays spends a staker and a notary co-sign off chain; nothing is settled. Settling rechecks the staker's ECDSA signature, so a staker with real code voids spends already served. Only the staker's own code could vouch, which the party who relied on it cannot make it do.
 
 ## Evidence
 
@@ -129,14 +154,13 @@ It holds 0.5 WETH of stake and pays spends a staker and a notary co-sign off cha
 
 ### Mechanism
 
-Unverified. Its function selectors equal those of the verified WETH PaymentChannels at 0xaffa8300 except three selectors (selectors 0x5a05180f, 0x9010d07c, 0xca15c873) that only the verified one has; it embeds WETH and the same revert strings (staker signature mismatch, claim notary mismatch, token rescue refused). In the verified twin settleStakeCommitments recovers the staker's signature with ECDSA and requires it to equal commitment.stakerAddress before crediting the spend to totalClaimableAmount; this code carries that check's revert. Under EIP-8151 a staker whose account has real code recovers to nothing, so its unsettled commitments can no longer settle. At the block the contract holds 0.5 WETH and totalClaimableAmount is 0, so the whole balance is stake; stake and claim notary are both 0x3a8f4dff..., an account without code.
+Unverified. It embeds WETH and the revert string that the verified twin, the WETH PaymentChannels at 0xaffa8300, uses for a staker signature mismatch. In the verified twin settleStakeCommitments recovers the staker's signature with ECDSA and requires it to equal commitment.stakerAddress before crediting the spend to totalClaimableAmount; this code carries that check's revert. Under EIP-8151 a staker whose account has real code recovers to nothing, so its unsettled commitments can no longer settle. At the block the contract holds 0.5 WETH and totalClaimableAmount is 0, so the whole balance is stake; the stake notary is 0x3a8f4dff..., an account without code.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: the runtime code has no isValidSignature selector.
-- Ruled out: taken back without migrating: in the verified twin the notary can challenge a timelocked unstake with a newer commitment; this code carries the same timelock revert strings, read from bytecode only.
-- Ruled out: the notaries: the stake and claim notary key is an EOA the operator can replace; a separate rotate-before-migrating notice.
+- Ruled out: the notaries: the stake notary key has no code; its migration is a separate rotate-before-migrating notice.
 
 ### Questions
 
@@ -147,3 +171,4 @@ Unverified. Its function selectors equal those of the verified WETH PaymentChann
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

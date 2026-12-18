@@ -2,7 +2,7 @@
 id: contract-aa36fb92-7702-own-key-only
 format: 2
 title: Proposer-call account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -107,7 +107,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own decodes to ADDRESS subtracted from the masked signer, jumping to 0x03e5 when they differ; relay (0x9ccc2f3e) and self gates and onCall selector present"
+  claims: "919023d1f290c37d8e8c45ceb1b26d189dafbbf750d190e3680bf9276617fd8a"
 related: []
 ---
 
@@ -136,16 +142,11 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x89f577c946
 - Sourcify/Blockscout/Routescan for 0x89f577c946b5a7af3d8b30c5fa562450b64a45e5: not verified
 - value at block 26,650,000: 0.00 ETH + 1 priced token = $1
 - Bytecode read: caller gate at pc 0x1b2-0x1e8 and 0x436-0x438; signer check at 0x322-0x332.
-- Ruled out: another key: the relay proxy only submits; the signature is required on both caller branches.
+- Ruled out: another key: the relay proxy only submits; the signature is required on both caller branches (0x1e4 continues to the recovery), so its implementation, not read here, cannot authorise.
 - Copies: 2 accounts delegate to 0x89f577c946b5a7af3d8b30c5fa562450b64a45e5 at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The delegate's code is unverified; the reading rests on its bytecode, not on source.
-- The relay 0x9ccc2f3e is an ERC-1967 proxy whose implementation was taken from Etherscan, not read here.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; `copies` (2) is the finder's scan count and stays unconfirmed until its list is published.

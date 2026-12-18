@@ -153,6 +153,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
   claims: "4be8985d2dca72adc7e66fe738486a786dcd5a1e3895bad6eff3fb11d769976e"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled in source and trace: the feed key is a public constant, offboard_Step2 lifts with the fixed signature, Scribe._lift runs ecrecover and requires the feed address, no ERC-1271 or direct path."
+  claims: "62852046b56d30c83c924d99b69fc057089c74c67b90eb90bffceceb175b3542"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by re-run checks and source: public feed key constant, offboard_Step2 lifts a fixed signature, Scribe._lift requires ecrecover == feed (0x03da1db2), feed address empty, other admins remain."
+  claims: "db9a19863eadf89bbd4ed9656bfc397c04b5d782cf892648d99352a32ec02540"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source and node settle every mechanism claim: the feed key is a public constant, offboard_Step2 lifts it with a fixed signature the oracle ecrecover-checks against the empty feed address."
+  claims: "07fa514aa110cbae388a10a3f204fe87b4dcc6f0aea75cf664d5e1837c522121"
 related: []
 ---
 
