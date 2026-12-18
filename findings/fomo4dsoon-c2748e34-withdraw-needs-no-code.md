@@ -1,10 +1,10 @@
 ---
 id: fomo4dsoon-c2748e34-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: Players whose account takes code can no longer withdraw from this game
+status: confirmed
 severity: INFORMATIONAL
-justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
+justification: Nothing breaks unless a player's account takes code; then withdraw, its only payout, refuses it.
 category: migration-notice
 pattern: PQ-26
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: Tell players to withdraw their vaults before their accounts take code.
 evidence_level: onchain
 checks:
 - id: gate
@@ -150,18 +150,97 @@ checks:
   for:
   - evidence-2
   - notes
+- id: gate-origin
+  source: '0xc2748e342411a2b1f84f9fa807d4e1c81365da1c'
+  file: FoMo4DSoon.sol
+  line: 182
+  has: tx.origin
+  says: isHuman also requires the caller to be the transaction's sender
+  for:
+  - notes
+- id: vaults
+  source: '0xc2748e342411a2b1f84f9fa807d4e1c81365da1c'
+  file: FoMo4DSoon.sol
+  line: 1542
+  has: uint256 _earnings = (plyr_[_pID].win).add(plyr_[_pID].gen).add(plyr_[_pID].aff);
+  says: withdraw pays the sum of the player's own vaults
+  for:
+  - what
+  - notes
+  - whose
+- id: fee-1
+  source: '0xc2748e342411a2b1f84f9fa807d4e1c81365da1c'
+  file: FoMo4DSoon.sol
+  line: 1333
+  has: owner_.transfer(_own);
+  says: this ETH send pays a fee address the game fixes, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: fee-2
+  source: '0xc2748e342411a2b1f84f9fa807d4e1c81365da1c'
+  file: FoMo4DSoon.sol
+  line: 1438
+  has: owner_.transfer(_own);
+  says: this ETH send pays a fee address the game fixes, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: pb-only
+  source: '0xc2748e342411a2b1f84f9fa807d4e1c81365da1c'
+  file: FoMo4DSoon.sol
+  line: 1180
+  has: require (msg.sender == address(PlayerBook)
+  says: only the PlayerBook may send the game a player's address
+  for:
+  - notes
+- id: addr-new
+  source: '0xc2748e342411a2b1f84f9fa807d4e1c81365da1c'
+  file: FoMo4DSoon.sol
+  line: 1225
+  has: plyr_[_pID].addr = msg.sender;
+  says: the game writes a player's address when a new caller first plays
+  for:
+  - notes
+- id: pb-new
+  source: '0xeb367060583fd067edec36202339360071e617db'
+  file: PlayerBook.sol
+  lines:
+  - 324
+  - 328
+  has: plyr_[pID_].addr = _addr;
+  says: the PlayerBook gives an address only to a player id it has just created
+  for:
+  - notes
+- id: fee-to-1
+  source: '0xc2748e342411a2b1f84f9fa807d4e1c81365da1c'
+  file: FoMo4DSoon.sol
+  line: 150
+  has: owner_ = msg.sender;
+  says: the game sets this fee address when it is deployed, and no function changes it
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman gates withdraw, the only payout of the vaults; other ETH sends go to fee addresses set once at deployment; node checks all pass"
+  claims: "ee4e038a18851a8f56025c90fec22ff64769b11d6da49d7d3fbfbce799813eb6"
 related: []
 ---
 
 ## What happens
 
-FoMo4DSoon is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+FoMo4DSoon keeps each player's winnings, dividends and referral rewards and pays them only through withdraw, which refuses any caller that has code. A player whose account takes code can no longer withdraw.
 
 ## Evidence
 
@@ -172,13 +251,14 @@ FoMo4DSoon is a FoMo3D-style game that keeps players' winnings, dividends and re
 
 ### Mechanism
 
-withdraw (lines 469-471) carries isHuman, which reads extcodesize of the caller (lines 186-187) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 501 and 530). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (lines 469-471) carries isHuman, which requires the caller to be the transaction's sender (line 182), reads the caller's code size (lines 186-187) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's stored address the vaults summed at line 1542 (lines 501 and 530). The game's other ETH sends pay fee addresses set when it was deployed (line 150; lines 1333 and 1438). The game writes a player's address when a new caller first plays (line 1225); only the PlayerBook at 0xeb367060583fd067edec36202339360071e617db may also send one (line 1180), and it gives an address only to a player id it has just created (PlayerBook lines 324-328).
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 103 (0xe9c6f61b80505b211027955df0d45f9c12009da4), which has no code and has sent 237 transactions, it succeeds. Its vaults: 0.0010 ETH. The same code runs at 2 addresses at the block: 0xc2748e342411a2b1f84f9fa807d4e1c81365da1c, 0xb8abc1490c4fd684015354d04c34a33c73536db3.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 3 players, 3 with a balance.
+- Header facts: this address alone, at block 26,653,800.
+- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 103 (0xe9c6f61b80505b211027955df0d45f9c12009da4), which has no code and has sent 237 transactions, it succeeds. Its vaults: 0.0010 ETH.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-18: #3558: confirmed by a second reader.
