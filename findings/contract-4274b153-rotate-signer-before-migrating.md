@@ -231,14 +231,14 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Node reads and simulations settle every claim: key unset, owner-only config writes it, entry verifies against the stored key (another key reverts BadSignature), no ERC-1271; no duplicate filed."
-  claims: "45ba97d14bbbbc8611ef93516afb923643adef15ca28c791737d0b000f2baba5"
+  note: "tools/verify_card.py, another model, from --prepare: All claims hold on the brief's recorded node results: the simulated entry pair and slot-3 compare show the stored-key gate, owner-can-set shows the rotation, and no other card covers the address."
+  claims: "fada322401e6a43ac824d96c8c078efd39695051786df862239c1cf8d227b5eb"
 related: []
 ---
 
 ## What happens
 
-At the block this staking game's operator key is unset and no season has started. A game entry is a call whose operator signature must recover to the stored key. Once the operator's account takes real code, entries stop until the owner replaces the key.
+At the block this staking game's operator key is unset and no season has started. At the block no operator key is active and no season has started. Once the operator's account takes real code, entries stop until the owner replaces the key.
 
 ## Evidence
 
