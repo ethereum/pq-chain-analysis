@@ -2,7 +2,7 @@
 id: contract-0cc45d55-7702-own-key-only
 format: 2
 title: Account's own-key withdrawal logic stops if the account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the holder moves this account to real code.
 category: migration-notice
@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode checks show the signed entry compares the ecrecover result with ADDRESS and the other entry needs CALLER == ADDRESS; delegation, fixed outbox and recipient, nonce 1 and the tx hold"
   claims: "337d1ae98d5f3de844bc957becf7f48f0e3cd19443324ca83c7eb3865326b2ae"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code requires the recovered signer to be the account itself, or the caller to be the account. All 10 checks re-ran ok on the node at block 26,438,999."
+  claims: "2e64c6a08a255a31d5748dd1b6c5800430f4cf00e682622e4ef23ec4cd489f8b"
 related: []
 ---
 
@@ -155,3 +161,4 @@ The account (EIP-7702 delegation to 0xcc779f85) runs unverified code with two en
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -1,0 +1,68 @@
+[
+ {
+  "id": "contract-name",
+  "says": "the contract at this address is PendleSophonFarmingSY, a Pendle standardized-yield share token",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/StandardizedYield/implementations/Sophon/PendleSophonFarmingSY.sol lines 8-8: contract PendleSophonFarmingSY is SYBaseWithRewards {"
+ },
+ {
+  "id": "team",
+  "says": "the verified source names the team: Pendle's ERC20 implementation",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20.sol lines 11-11: * @dev Pendle's ERC20 implementation, modified from @openzeppelin implementation"
+ },
+ {
+  "id": "symbol",
+  "says": "the token's symbol is SY-sfPEPE",
+  "status": "ok",
+  "found": "SY-sfPEPE"
+ },
+ {
+  "id": "permit-body",
+  "says": "permit is defined here",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol lines 34-34: function permit("
+ },
+ {
+  "id": "recover",
+  "says": "permit recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol lines 49-49: address signer = ECDSA.recover(hash, v, r, s);"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must be the holder",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20Permit.sol lines 50-50: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "approve-body",
+  "says": "approve sets the caller's own allowance without a signature",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/erc20/PendleERC20.sol lines 129-131: function approve(address spender, uint256 amount) external virtual override returns (bool) { address owner = _msgSender("
+ },
+ {
+  "id": "no-1271",
+  "says": "the code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 16,830 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 16,830 bytes"
+ },
+ {
+  "id": "supply",
+  "says": "no shares are outstanding at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "paused",
+  "says": "token transfers are not paused at the block",
+  "status": "ok",
+  "found": "False"
+ }
+]

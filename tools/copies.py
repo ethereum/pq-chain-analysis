@@ -18,7 +18,7 @@ asked of the wallet as for a copy. A Loopring wallet gets a card only with the c
 already has a card, a triage entry or a row of review/ is never written. Its cards qualify (review/README.md, "A recipe
 qualifies before it files") before any is filed.
 
-PARENT is the id of a card in findings/ with a `contract.family`: a study family (code_family.csv.gz), or a 0x code
+PARENT is the id of a card in findings/ or fixed/ with a `contract.family`: a study family (code_family.csv.gz), or a 0x code
 hash for code no study scanned; for a study family that code_family.csv.gz lacks, --codes FILE gives its code hashes
 (one 0x hash per line, from the scan's flagged-codes table). FILE lists every address that ran the family's code at the parent's block, the
 parent's own among them (one per line, or a TSV with an `address` column), as the study's account table or the
@@ -461,7 +461,8 @@ def check_lists(root: Path = ROOT) -> tuple[list[str], list[str]]:
     (studies/*/results/copies/<family>.txt, or results/copies/) that is not a sorted list of distinct lowercase addresses, an
     address in two lists, a list whose count differs from its card's `copies` or lacks the card's own address, a list no card
     names. A missing list is only reported: once any list is published, a PQ-14 card of findings/ with copies above 1 and no
-    list. Building one needs the study's alive table, which a lane reader does not have."""
+    list. A card in fixed/ counts like one in findings/, and a message names the folder the card is in. Building a list
+    needs the study's alive table, which a lane reader does not have."""
     lists, seen, problems, missing = {}, {}, [], []
     for path in sorted(root.glob("studies/*/results/copies/*.txt")) + sorted(root.glob("results/copies/*.txt")):
         family, lines = path.stem, path.read_text().split("\n")
@@ -472,18 +473,18 @@ def check_lists(root: Path = ROOT) -> tuple[list[str], list[str]]:
             if seen.setdefault(a, family) != family:
                 problems.append(f"{a} stands in the lists of {seen[a]} and {family}")
     used = set()
-    for path in sorted(root.glob("findings/*.md")):
-        head = path.read_text().split("\n---", 1)[0]
+    for path in (p for d in build.CARD_DIRS for p in sorted(root.glob(f"{d}/*.md"))):
+        head, where = path.read_text().split("\n---", 1)[0], f"{path.parent.name}/{path.name}"
         get = lambda key: (re.search(rf"^  {key}: ['\"]?([^'\"\n]+)", head, re.M) or [None, None])[1]
         family, copies, address = get("family"), int(get("copies") or 1), (get("address") or "").lower()
         if family in lists:
             used.add(family)
             if len(lists[family]) != copies:
-                problems.append(f"findings/{path.name}: copies is {copies}, its list has {len(lists[family])} addresses")
+                problems.append(f"{where}: copies is {copies}, its list has {len(lists[family])} addresses")
             if address not in lists[family]:
-                problems.append(f"findings/{path.name}: its own address is not in its list")
+                problems.append(f"{where}: its own address is not in its list")
         elif lists and copies > 1 and re.search(r"^pattern: PQ-14$", head, re.M):
-            missing.append(f"findings/{path.name}: a PQ-14 card with {copies} copies and no list. Publish it: ETH_RPC_URL=<node> uv run "
+            missing.append(f"{where}: a PQ-14 card with {copies} copies and no list. Publish it: ETH_RPC_URL=<node> uv run "
                             f"tools/copies.py {path.stem} --accounts FILE --list-only --write (FILE: every address that runs the family's "
                             f"code at the card's block, the card's own included; add --codes FILE for a family code_family.csv.gz lacks)")
     problems += [f"list {f}: no card names this family" for f in sorted(set(lists) - used)]
@@ -693,10 +694,10 @@ def guardian_note(g: dict | None, own: list[dict]) -> str:
 
 
 def taken(root: Path = ROOT) -> set[str]:
-    """Addresses a reader or another script already holds: a card, a triage entry or a row of review/. The recipe never
-    writes for them (it would duplicate, re-rate or replace what a reader settled)."""
+    """Addresses a reader or another script already holds: a card (in findings/ or fixed/), a triage entry or a row of
+    review/. The recipe never writes for them (it would duplicate, re-rate or replace what a reader settled)."""
     out = set()
-    for p in list(root.glob("findings/*.md")) + list(root.glob("triage/*.md")):
+    for p in [p for d in (*build.CARD_DIRS, "triage") for p in root.glob(f"{d}/*.md")]:
         m_ = re.search(r"^  address: ['\"]?(0x[0-9a-fA-F]{40})", p.read_text(encoding="utf-8").split("\n---", 1)[0], re.M)
         if m_:
             out.add(m_.group(1).lower())
@@ -782,7 +783,7 @@ def guardian_backtest(heads: list[str]) -> int:
     checks dropped), and with every other parent of the same implementation as template. A card must repeat the
     reader's judgment and the reader's guardian facts, and pass tools/verify.py; a refusal is no false card. Then the
     hand-read anchors of #491, which must get no card."""
-    cards = {i: build.split(ROOT / "findings" / f"{i}.md", build.Problems()) for i in heads}
+    cards = {i: build.split(build.card_file(ROOT, i), build.Problems()) for i in heads}
     ctx = {"sources": Path(tempfile.gettempdir()) / "pq-sources", "replays": {}}
     today = datetime.now(timezone.utc).date().isoformat()
     false, rows = 0, []
@@ -853,9 +854,10 @@ def main() -> int:
     ap.add_argument("--map", type=Path, help="TSV address, card_value, copy_value, how: a copy's own values no read finds")
     ap.add_argument("--guardians", action="store_true", help="a guardian-recovery card: write each wallet's card from its own guardians")
     args = ap.parse_args()
-    head, body = build.split(ROOT / "findings" / f"{args.parent}.md", build.Problems())
+    parent = build.card_file(ROOT, args.parent)
+    head, body = build.split(parent, build.Problems()) if parent else (None, "")
     if head is None:
-        sys.exit(f"no card findings/{args.parent}.md")
+        sys.exit(f"no card {args.parent}.md in findings/ or fixed/")
     pc, block = head["contract"], head["block"]
     P, family = pc["address"].lower(), pc.get("family")
     if not family:
@@ -911,7 +913,7 @@ def main() -> int:
         print(f"{a}: {'card ' + cid if cid else 'no card: ' + '; '.join(why)}", flush=True)
         if cid and args.write:
             path = ROOT / "triage" / f"{cid}.md"
-            if path.exists() or (ROOT / "findings" / f"{cid}.md").exists():
+            if path.exists() or build.card_file(ROOT, cid):
                 sys.exit(f"refusing to overwrite {cid}")
             path.write_text(text)
             written.append(cid)
@@ -1074,6 +1076,12 @@ def selftest() -> int:
         found, _ = check_lists(r)
         if not any("stands in the lists" in x for x in found) or not any("copies is 1, its list has 2" in x for x in found):
             bad.append(f"check_lists() missed an address in two lists or a list of the wrong size: {found}")
+        (r / "fixed").mkdir()
+        for name in ("a-1", "c-3"):
+            (r / "findings" / f"{name}.md").rename(r / "fixed" / f"{name}.md")
+        moved, _ = check_lists(r)
+        if moved != [x.replace("findings/a-1.md", "fixed/a-1.md").replace("findings/c-3.md", "fixed/c-3.md") for x in found] or moved == found:
+            bad.append(f"check_lists() did not read a family's card in fixed/ as it does in findings/, naming its folder: {moved}")
     with tempfile.TemporaryDirectory() as d:
         (Path(d) / "c.txt").write_text(f"{h}\n0x{'cd' * 32}\nnot a hash\n")
         if family_codes("1" * 32, Path(d) / "c.txt") != {h.lower(), "0x" + "cd" * 32}:
@@ -1095,7 +1103,7 @@ def guardian_selftest() -> list[str]:
     """The guardian recipe end to end on an Argent parent, with the node replaced by the wallet's answers: a card only
     where the guardians with an exposed key meet the majority, written from the wallet's own guardians."""
     bad = []
-    head, body = build.split(ROOT / "findings" / "proxy-15cbeb60-guardian-recovery.md", build.Problems())
+    head, body = build.split(build.card_file(ROOT, "proxy-15cbeb60-guardian-recovery"), build.Problems())
     P, a, impl = head["contract"]["address"], "0x" + "ab" * 20, next(c["is"] for c in head["checks"] if c["id"] == "impl")
     eoa = lambda x, n: {"addr": x, "kind": "empty", "owner": None, "key_kind": "empty", "nonce": n, "exposed": n >= 1}  # noqa: E731
     via = lambda x, o, k, n: {"addr": x, "kind": "contract", "owner": o, "key_kind": k, "nonce": n, "exposed": k != "contract" and n >= 1}  # noqa: E731
@@ -1162,14 +1170,15 @@ def guardian_selftest() -> list[str]:
                    f"whose owner is an account, one whose owner is a contract): {got}")
     with tempfile.TemporaryDirectory() as d:
         r = Path(d)
-        for sub in ("findings", "triage", "review/state", "review/added"):
+        for sub in ("findings", "fixed", "triage", "review/state", "review/added"):
             (r / sub).mkdir(parents=True)
         (r / "findings" / "x.md").write_text(f"---\nid: x\ncontract:\n  address: '{g1}'\n---\n")
+        (r / "fixed" / "z.md").write_text(f"---\nid: z\ncontract:\n  address: '{o}'\n---\n")
         (r / "triage" / "y.md").write_text(f"---\nid: y\ncontract:\n  address: \"{g2}\"\n---\n")
         (r / "review" / "state" / "reader-1.tsv").write_text(f"some-issue|{g3}\t1\tsettled\treader-1\tkept\n")
         (r / "review" / "added" / "reader-1.jsonl").write_text(json.dumps({"key": f"some-issue|{g4}"}) + "\n")
-        if taken(r) != {g1, g2, g3, g4}:
-            bad.append(f"taken() missed a card, a triage entry or a row a reader holds: {taken(r)}")
+        if taken(r) != {g1, g2, g3, g4, o}:
+            bad.append(f"taken() missed a card, a card in fixed/, a triage entry or a row a reader holds: {taken(r)}")
     return bad
 
 

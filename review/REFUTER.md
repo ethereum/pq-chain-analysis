@@ -19,7 +19,9 @@ it be published. A wrong card that you let through is the failure.
 - The rules: `AGENTS.md` (format, severity, checks), `patterns.md`, `studies/eip-8151-impact/README.md`.
 
 The change the study is about: `ecrecover` returns nothing when the recovered account has real code (an EIP-7702
-delegation still recovers), and a recovery costs up to 6,100 gas instead of 3,000.
+delegation still recovers), and a recovery costs up to 6,100 gas instead of 3,000. That text was amended since
+(`AGENTS.md`, "The amended text"): the account's own code can vouch for a signature in the same transaction, and
+recovering a warm address costs 3,000 gas as today (5,900 cold). The author's `unfixed` is judged by the amended text.
 
 ## Steps, in this order
 
@@ -30,8 +32,12 @@ delegation still recovers), and a recovery costs up to 6,100 gas instead of 3,00
 2. **Read the code that runs** (the implementation, if the address is a proxy) and form your own view of what the
    recovered address is compared with and what follows.
 3. **Judge every part**: each sentence of What happens (`what-1`, `what-2`, …), each Evidence bullet
-   (`evidence-1`, …), `title`, `justification`, `severity`, `pattern`, `action`, `whose`, and `facts` if the author
-   states any. For each: does it hold, and what did you read that says so? The question is never "does the check
+   (`evidence-1`, …), `title`, `justification`, `severity`, `pattern`, `action`, `whose`, `unfixed` and `facts` if the
+   author states them. For each: does it hold, and what did you read that says so? `unfixed` holds when the card
+   shows its reason (`AGENTS.md`, "The amended text"): the one who loses is neither the sender, who could warm the
+   signer, nor the signer, whose account could vouch; or what locks is no signature check; or the check runs where
+   the signer's code cannot have run first. For a pattern `patterns.md` marks `Fixed by`, a card without `unfixed`
+   whose own sentences show one of these is wrong: say so under `pattern`. The question is never "does the check
    pass" (it does), but "could the check pass and the sentence still be false?" A function that exists is not a
    function that does what the card says.
 4. **Make every attempt of the list**: `… -m review.refute --list`. Each is a way findings, or removals, of this
@@ -46,7 +52,7 @@ delegation still recovers), and a recovery costs up to 6,100 gas instead of 3,00
 Node reads only through the gateway, at the pinned block: `cast call ADDR 'owner()(address)' --block 26438999
 --rpc-url $ETH_RPC_URL` (also `cast storage`, `cast code`). It refuses `latest`, traces and wide log scans. Never
 start other agents. Never guess: an attempt you could not make is `could-not-check`. Write nothing outside
-`W/out/<address>-<issue>/refute.json`. An ETH balance is a `call` check: Multicall3
+`W/out/<address>-<issue>/refute.json`, and never run `review.submit`: it would replace the draft you judge. An ETH balance is a `call` check: Multicall3
 `0xcA11bde05977b3631167028862bE2a173976CA11`, `getEthBalance(address)`; a token balance, the token's
 `balanceOf(address)`. A `replay` check cites only runs the dossier lists under `scan.families.*.replays`: you cannot
 run the fork engine, and refuters have drafted replay results they never ran; the tool refuses them.

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "impl-name",
+  "says": "the token at this address has no name: its state was never initialized and cannot be (initializers disabled)",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-supply",
+  "says": "nothing is minted on the token at this address, so no holder's permit is at stake here",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy-impl-slot",
+  "says": "the proxy's implementation slot names this address: this code serves that proxy, which is covered by its own row",
+  "status": "ok",
+  "found": "0x000000000000000000000000772079c143d9ef931a6df44963bfc37190b3400a"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the live token behind the proxy has minted supply: holders use it there, covered by the proxy's own row",
+  "status": "ok",
+  "found": "8911412962089722229"
+ },
+ {
+  "id": "initializers-disabled",
+  "says": "the constructor disables initializers, so the implementation token can never be initialized and reopened",
+  "status": "ok",
+  "found": "contracts/pendle/contracts/core/StandardizedYield/implementations/PendleERC20SYUpg.sol lines 12-14: _disableInitializers(); }"
+ }
+]

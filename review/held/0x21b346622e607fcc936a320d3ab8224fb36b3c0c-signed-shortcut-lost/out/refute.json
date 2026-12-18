@@ -1,0 +1,61 @@
+{
+ "cold_read": {
+  "what_is_wrong": "This is a removal, not a card: the author proposes not-affected, saying the address is implementation code only behind two proxies, never initialized on its own, with no template and no bundle token, so no holder's signed permit could be lost here.",
+  "how_bad": "A removal has no severity. If the author is right, nothing can break at this address; if wrong, a live factory's permit path loses its only row.",
+  "whose_money": "None at this address: the dossier reads 0 ETH and 0 tokens held, and the author says no bundle token exists on it.",
+  "what_can_the_team_do": "Nothing is asked of a team by a removal; the proxies in use are to be carded on their own by the review loop's step 5."
+ },
+ "parts": [
+  {
+   "part": "disproof",
+   "holds": true,
+   "why": "Re-read at the block: slot 0 is 1 and initialize reverts with Initializable: contract is already initialized; template() is 0 and only initialize writes it (VaultFactory.sol lines 54-62); instanceCount(), which is totalSupply(), is 0, and initializeBundle reverts, so no holder exists or can ever exist here; both proxies' EIP-1967 slots point here with 3,713 and 7 bundles of their own, which step 5 of the review loop cards.",
+   "checks": ["slot-0-one", "init-reverts", "template-zero", "template-setter-in-init", "supply-zero", "mint-reverts", "proxy1-impl", "proxy2-impl"]
+  }
+ ],
+ "attempts": {
+  "recoveries-seen": {
+   "result": "does-not-apply",
+   "note": "The dossier holds no recoveries for this address: scan.window is null, scan.recovered is empty, scan.families.*.replays is empty, and use.calls_in_90_days reads 0 transactions calling it in the 90 days to the block."
+  },
+  "unnamed-call": {
+   "result": "tried-holds",
+   "note": "scan.codes reports 2 delegatecalls; I chased them: the only delegatecall site in the verified source is the OZ UUPS upgrade helper (ERC1967UpgradeUpgradeable.sol line 202), reached only through upgradeToAndCall, and ADMIN_ROLE has 0 members at this address because the initializer that grants it never ran here, so the delegate path is dead. The scanner named the one ECDSA-shaped call (ec_like_unknown 0, target_unknown 0, complete): the permit recover at ERC721PermitUpgradeable.sol line 128.",
+   "checks": ["admin-roles-zero"]
+  },
+  "other-contract": {
+   "result": "does-not-apply",
+   "note": "The permit recovery is entirely in this contract's own code (ERC721PermitUpgradeable.sol lines 120-131); the vault clones it creates only read bundle ownership back (isInstance, ownerOf), and the AssetVault template's own permit would live at each clone's address, so nothing checks a signature on this address's behalf."
+  },
+  "proxies": {
+   "result": "tried-holds",
+   "note": "Two proxies do run this code with their own state: both EIP-1967 slots point at this address and they have minted 3,713 and 7 bundles, so the code is in use - but the review loop's step 5 settles a removed implementation by carding the copy in use that holds the most, and the disproof reads show this address itself has no token and can mint none, so the removal survives.",
+   "checks": ["proxy1-impl", "proxy2-impl", "proxy1-count", "proxy2-count", "slot-0-one", "supply-zero"]
+  },
+  "disproof-read": {
+   "result": "tried-holds",
+   "note": "I re-read every decisive read myself at block 26,438,999 through the gateway: slot 0 is 1, template() is 0x0, instanceCount() is 0, and both proxies' implementation slots are this address - each says what the author says.",
+   "checks": ["slot-0-one", "template-zero", "supply-zero", "proxy1-impl", "proxy2-impl"]
+  },
+  "reopened": {
+   "result": "tried-holds",
+   "note": "I tried every way to open it again: initialize reverts (the one-shot was consumed by the constructor, slot 0 = 1); template has no setter outside initialize (the file's only assignment is line 60), so it is frozen at 0; initializeBundle reverts, so no bundle can be minted here; and ADMIN_ROLE has 0 members, so no one can even grant the role that authorizes an upgrade.",
+   "checks": ["init-reverts", "template-zero", "template-setter-in-init", "mint-reverts", "admin-roles-zero"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {"id": "slot-0-one", "storage": "0x21b346622e607fcc936a320d3ab8224fb36b3c0c", "slot": "0x0", "is": 1, "says": "the one-shot initializer flag is 1 at the implementation: consumed by the constructor, initialize cannot run again"},
+  {"id": "template-zero", "call": "0x21b346622e607fcc936a320d3ab8224fb36b3c0c", "fn": "template()(address)", "is": "0x0000000000000000000000000000000000000000", "says": "no template is set at the implementation"},
+  {"id": "template-setter-in-init", "source": "0x21b346622e607fcc936a320d3ab8224fb36b3c0c", "file": "contracts/vault/VaultFactory.sol", "lines": [54, 62], "has": "template = _template;", "says": "the only assignment to template sits inside the one-shot initialize, so with it dead the template is frozen at 0"},
+  {"id": "supply-zero", "call": "0x21b346622e607fcc936a320d3ab8224fb36b3c0c", "fn": "instanceCount()(uint256)", "is": 0, "says": "no vault bundle token exists at the implementation (instanceCount is totalSupply)"},
+  {"id": "init-reverts", "call": "0x21b346622e607fcc936a320d3ab8224fb36b3c0c", "fn": "initialize(address,address)()", "args": ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000001"], "reverts_with": "already initialized", "says": "calling initialize at the implementation reverts: the initializer is consumed, so the factory can never be set up here"},
+  {"id": "mint-reverts", "call": "0x21b346622e607fcc936a320d3ab8224fb36b3c0c", "fn": "initializeBundle(address)(uint256)", "args": ["0x000000000000000000000000000000000000dead"], "reverts": true, "says": "initializeBundle at the implementation reverts at the block, so no bundle token can be minted and no holder can exist here"},
+  {"id": "admin-roles-zero", "call": "0x21b346622e607fcc936a320d3ab8224fb36b3c0c", "fn": "getRoleMemberCount(bytes32)(uint256)", "args": ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775"], "is": 0, "says": "ADMIN_ROLE has no members at the implementation: the initializer that grants it never ran here, so no one can upgrade"},
+  {"id": "proxy1-impl", "storage": "0x6e9b4c2f6bd57b7b924d29b5dcfca1273ecc94a2", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x21b346622e607fcc936a320d3ab8224fb36b3c0c", "says": "the first proxy's EIP-1967 implementation slot points at this address"},
+  {"id": "proxy2-impl", "storage": "0x7594916540e60fc8d6e9ba5c3c83632f7001cf53", "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc", "is": "0x21b346622e607fcc936a320d3ab8224fb36b3c0c", "says": "the second proxy's EIP-1967 implementation slot points at this address"},
+  {"id": "proxy1-count", "call": "0x6e9b4c2f6bd57b7b924d29b5dcfca1273ecc94a2", "fn": "instanceCount()(uint256)", "is": 3713, "says": "the first proxy is a live factory with 3,713 vault bundles minted"},
+  {"id": "proxy2-count", "call": "0x7594916540e60fc8d6e9ba5c3c83632f7001cf53", "fn": "instanceCount()(uint256)", "is": 7, "says": "the second proxy is a live factory with 7 vault bundles minted"}
+ ]
+}

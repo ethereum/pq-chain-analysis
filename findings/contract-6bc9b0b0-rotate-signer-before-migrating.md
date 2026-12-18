@@ -2,7 +2,7 @@
 id: contract-6bc9b0b0-rotate-signer-before-migrating
 format: 2
 title: Two-owner wallet stops if an owner's account takes real code unrotated
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless an owner's account takes real code, and the owners can have that key replaced
   first.
@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: no-vouch
 action: Before an owner's account takes real code, add a guardian and recover to new owners, or upgrade, while both
   owners can sign.
 evidence_level: bytecode
@@ -183,6 +184,13 @@ checks:
   says: the factory's only other entry points are initialize, getAddress and walletImplementation
   for:
   - notes
+- id: validate-sel
+  bytecode: '0xe713bdbf7f2f316cd9258b03035bfc624d94cf85'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -218,12 +226,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: loop compares each recovered signature with owners[i] (two, both without code) and no-1271 holds; install, early and delay back the 15-day guardian recovery"
   claims: "23ee8915e0b3ee96334ca9913c9a1baacb1848b88e34c9e2ccd60af32d3568ef"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "a523ec9b1c6a0a0b7b02077785734e5eca557c9897eb37f6c7f3aec7d06ec985"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. Both owners' keys are recovered only inside validateUserOp (no ERC-1271 selector in the code) and every direct path (execute, guardian functions, upgrade) takes only the EntryPoint or the factory as caller, so the keys are never recovered where their code could have run first: with the bundler as sender nobody can set a vouch, so unfixed no-vouch holds. Recovery replaces owners without new signatures but needs a guardian, none set at the block; it is a fix to take before a migration, not an owner exit."
+  claims: "0b247f356de1a8b7d7ec98f4a5451bc95bd3b67c687211ca03cced071efd53ee"
 related: []
 ---
 
 ## What happens
 
-This wallet runs an operation only when each of its two stored owner keys signs it with ECDSA. If either owner's account takes real code, no operation passes; an EIP-7702 delegation keeps working. Guardians, if any are set, can install new owners after 15 days.
+This wallet runs an operation only when both stored owner keys sign it with ECDSA; guardians can replace owners after 15 days. If either owner's account takes real code, no operation passes; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

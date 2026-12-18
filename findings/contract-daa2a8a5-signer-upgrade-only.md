@@ -2,7 +2,7 @@
 id: contract-daa2a8a5-signer-upgrade-only
 format: 2
 title: This smart account locks if its one owner key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner's account takes real code; before that the owner can sign an upgrade to
   new logic.
@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
+unfixed: no-vouch
 action: Before the owner's account takes real code, sign an upgrade to logic that accepts another key, or move the
   ETH out.
 evidence_level: bytecode
@@ -181,6 +182,13 @@ checks:
   for:
   - justification
   - what
+- id: validate-sel
+  bytecode: '0xc19640f7f8c8df37df43894a38cf87c3dc97f0ec'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -210,12 +218,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 account proxy (unverified implementation 0xc196...f0ec, bytecode): runs operations only via the EntryPoint after ECDSA recovers its one owner (slot 1), no ERC-1271, no owner setter (initia..."
   claims: "e2cbeff8f9e0e4f651498f112d17299bf57f012d82b7dc49584bd817075385c2"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "a647d8cd4b52de6eddc2e736a1beb1b3e67fc451f2f5209542084b902926a576"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block (the one skip is the pinned ref on ecrecover behaviour, a written record by design). validateUserOp (EntryPoint-only) recovers the owner's ECDSA signature and compares it with the owner in slot 1; no ERC-1271 selector, execute refuses the owner, upgrades and settings take only the account itself, the owner write sits in the spent initializer, so the key is never recovered where the owner's code could have run first and no vouch can be set: unfixed no-vouch holds."
+  claims: "b7b33808239580ed1b97a42d0af9d3c2b261416acc4fb27acccead5858488cf6"
 related: []
 ---
 
 ## What happens
 
-This smart account runs operations only from the EntryPoint, after ECDSA recovers its one stored owner; it has no ERC-1271 route and no direct call by the owner. If the owner's account takes real code, every operation fails and the ETH stays stuck; an EIP-7702 delegation keeps working.
+This smart account runs calls only from the EntryPoint after ECDSA recovers its one stored owner, with no direct owner call. If the owner's account takes real code, operations fail and the ETH stays stuck; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 
@@ -239,11 +259,8 @@ The address is an 833-byte ERC-1967 proxy whose implementation slot names 0xc196
 - Ruled out: the implementation used alone: its own slot 1 is 0xff (initializers disabled); this proxy is the address in use, with EntryPoint nonce 4.
 - Ruled out: a closed path: no pause or flag guards validateUserOp; the owner has no code and nonce 0 (it signs user operations, which do not raise its nonce), so it is presumed live.
 
-### Questions
-
-- Do other proxies point at implementation 0xc19640f7f8c8df37df43894a38cf87c3dc97f0ec? Finding them needs Upgraded logs naming it, which I cannot read; the dossier lists no copies.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: the other-proxies question answered: five filed cards run the same implementation 0xc19640f7 (contract-e62bfa51, contract-119c7f36, contract-28d7df6b, contract-5799e3b8, contract-f896021a), each its own row.

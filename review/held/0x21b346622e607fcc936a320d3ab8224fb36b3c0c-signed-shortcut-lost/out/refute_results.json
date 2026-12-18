@@ -1,0 +1,68 @@
+[
+ {
+  "id": "slot-0-one",
+  "says": "the one-shot initializer flag is 1 at the implementation: consumed by the constructor, initialize cannot run again",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "template-zero",
+  "says": "no template is set at the implementation",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000"
+ },
+ {
+  "id": "template-setter-in-init",
+  "says": "the only assignment to template sits inside the one-shot initialize, so with it dead the template is frozen at 0",
+  "status": "ok",
+  "found": "contracts/vault/VaultFactory.sol lines 54-62: function initialize(address _template, address _whitelist) public initializer { __ERC721_init(\"Asset Vault\", \"AV\"); __ER"
+ },
+ {
+  "id": "supply-zero",
+  "says": "no vault bundle token exists at the implementation (instanceCount is totalSupply)",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "init-reverts",
+  "says": "calling initialize at the implementation reverts: the initializer is consumed, so the factory can never be set up here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "mint-reverts",
+  "says": "initializeBundle at the implementation reverts at the block, so no bundle token can be minted and no holder can exist here",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+ },
+ {
+  "id": "admin-roles-zero",
+  "says": "ADMIN_ROLE has no members at the implementation: the initializer that grants it never ran here, so no one can upgrade",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "proxy1-impl",
+  "says": "the first proxy's EIP-1967 implementation slot points at this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000021b346622e607fcc936a320d3ab8224fb36b3c0c"
+ },
+ {
+  "id": "proxy2-impl",
+  "says": "the second proxy's EIP-1967 implementation slot points at this address",
+  "status": "ok",
+  "found": "0x00000000000000000000000021b346622e607fcc936a320d3ab8224fb36b3c0c"
+ },
+ {
+  "id": "proxy1-count",
+  "says": "the first proxy is a live factory with 3,713 vault bundles minted",
+  "status": "ok",
+  "found": "3713"
+ },
+ {
+  "id": "proxy2-count",
+  "says": "the second proxy is a live factory with 7 vault bundles minted",
+  "status": "ok",
+  "found": "7"
+ }
+]

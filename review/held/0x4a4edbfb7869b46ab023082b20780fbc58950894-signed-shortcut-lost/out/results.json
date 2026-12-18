@@ -1,0 +1,104 @@
+[
+ {
+  "id": "code",
+  "says": "the address holds 4,436 bytes of contract code at the block, the code every bytecode check below reads",
+  "status": "ok",
+  "found": "contract, 4,436 bytes"
+ },
+ {
+  "id": "typehash",
+  "says": "the code contains the standard permit typehash, keccak of Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)",
+  "status": "ok",
+  "found": "present in 4,436 bytes"
+ },
+ {
+  "id": "prefix",
+  "says": "the code stores the EIP-712 \\x19\\x01 prefix when it builds the digest it recovers",
+  "status": "ok",
+  "found": "present in 4,436 bytes"
+ },
+ {
+  "id": "ds",
+  "says": "the code's own signing domain, the value the executed checks' digest is built on",
+  "status": "ok",
+  "found": "0x55075b179f2fab16e9937effc1add0686fcea5d9328be77cf2ef05b3f8747dc3"
+ },
+ {
+  "id": "nonce0",
+  "says": "the permit's stored counter is 0 at the block, the value the code hashes into the digest",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "sig-valid",
+  "says": "asked directly, the recovery precompile returns the holder's address for this signature over this digest: the signature is valid",
+  "status": "ok",
+  "found": "0x000000000000000000000000c435f3f2152841b8cc2d98496bb18277c0628396"
+ },
+ {
+  "id": "vcheck",
+  "says": "the recovery wrapper requires the signature's recovery parameter to be 27 or 28 and reverts for any other value",
+  "status": "ok",
+  "found": "present in 4,436 bytes"
+ },
+ {
+  "id": "ypush",
+  "says": "the wrapper pushes the precompile's address 1, the constant 27 and the recovery parameter, and jumps to a helper",
+  "status": "ok",
+  "found": "present in 4,436 bytes"
+ },
+ {
+  "id": "ysub",
+  "says": "the helper masks both values with 0xff and subtracts: the recovery parameter minus 27, which is 0 or 1",
+  "status": "ok",
+  "found": "present in 4,436 bytes"
+ },
+ {
+  "id": "ecrecover-call",
+  "says": "the wrapper calls the recovery precompile with all gas (the code's only precompile call), passing the digest, the 0-or-1 value, r and s",
+  "status": "ok",
+  "found": "present in 4,436 bytes"
+ },
+ {
+  "id": "permit-v27",
+  "says": "the permit reverts for a v=27 signature that the precompile itself accepts and that returns the holder",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: sig0', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000)"
+ },
+ {
+  "id": "permit-v28",
+  "says": "the same call with recovery parameter 28 reverts the same way",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: sig0', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000)"
+ },
+ {
+  "id": "permit-v0",
+  "says": "with recovery parameter 0 the permit reverts with v: no other parameter reaches the precompile",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: v', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000)"
+ },
+ {
+  "id": "transfer-sig",
+  "says": "the token's other signature-checked function, a signed transfer, reverts the same way; it recovers through the same wrapper",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: sig0', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000)"
+ },
+ {
+  "id": "supply0",
+  "says": "the token's total supply is 0 at the block, so no holder exists to lose the signed path",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "approve-sel",
+  "says": "the code's dispatcher routes a plain approve, which takes no signature",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "transfer-sel",
+  "says": "the code's dispatcher routes a plain transfer, which takes no signature",
+  "status": "ok",
+  "found": "0xa9059cbb present"
+ }
+]

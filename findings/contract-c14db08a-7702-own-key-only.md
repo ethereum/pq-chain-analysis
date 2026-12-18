@@ -2,7 +2,7 @@
 id: contract-c14db08a-7702-own-key-only
 format: 2
 title: This account's logic accepts only its own key, so real code would lock it
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the holder gives the account this logic as real code; the delegation keeps working.
 category: migration-notice
@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check: the delegated logic's isValidSignature accepts only signatures recovering to the account, its fund-moving function needs a self-call, and the account holds what real code would lock. PQ-20 at INFORMATIONAL with funds-locked impact, candidate on bytecode evidence."
   claims: "1fc190edc1e62db87e655d7c9c06739607b1343089644d430eeae45bdc191265"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated logic answers isValidSignature only when the recovered address equals the account itself. All 11 checks re-ran ok on the node at block 26,438,999."
+  claims: "8f694b8f17ffaaa4ff0d0f69b3b7f450b358b7a1b1999a22bc9054838a4e0d98"
 related: []
 ---
 
@@ -171,3 +177,4 @@ The account (nonce 808) holds a 23-byte EIP-7702 delegation to 0x9cabf481 (2,204
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

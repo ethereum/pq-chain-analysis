@@ -1,0 +1,116 @@
+[
+ {
+  "id": "permit-sel",
+  "says": "the deployed code behind the token has the permit function",
+  "status": "ok",
+  "found": "0xd505accf present"
+ },
+ {
+  "id": "approve-sel",
+  "says": "the deployed code behind the token has a direct approve",
+  "status": "ok",
+  "found": "0x095ea7b3 present"
+ },
+ {
+  "id": "no-1271",
+  "says": "the deployed code holds no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 11,481 bytes"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the deployed code holds no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "absent in 11,481 bytes"
+ },
+ {
+  "id": "permit-typehash",
+  "says": "the deployed code carries the Permit struct typehash the verified source declares",
+  "status": "ok",
+  "found": "present in 11,481 bytes"
+ },
+ {
+  "id": "permit-def",
+  "says": "the whole permit body: deadline, digest, recovery, holder check, allowance; no pause gate",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol lines 56-74: function permit( address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s ) public"
+ },
+ {
+  "id": "recover",
+  "says": "permit recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol lines 71-71: address signer = ECDSAUpgradeable.recover(hash, v, r, s);"
+ },
+ {
+  "id": "match",
+  "says": "the recovered address must be the holder",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol lines 72-72: require(signer == owner, \"ERC20Permit: invalid signature\");"
+ },
+ {
+  "id": "precompile",
+  "says": "the recovery calls the ecrecover precompile",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol lines 152-152: address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "approve-def",
+  "says": "approve sets the caller's own allowance with no signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol lines 141-145: function approve(address spender, uint256 amount) public virtual override returns (bool) { address owner = _msgSender();"
+ },
+ {
+  "id": "domain",
+  "says": "the permit domain separator read at this address at the block",
+  "status": "ok",
+  "found": "0xaec1194946950fcc91c4a96356c7d9baeae4de54ca152154fc8024ab60d68c5c"
+ },
+ {
+  "id": "upgrade-only",
+  "says": "only the admin role can authorize the code change behind the token",
+  "status": "ok",
+  "found": "contracts/Grain.sol lines 103-103: function _authorizeUpgrade(address newImplementation) internal override onlyRole(DEFAULT_ADMIN_ROLE) {"
+ },
+ {
+  "id": "cooldown",
+  "says": "the code change also waits a cooldown before it can run",
+  "status": "ok",
+  "found": "contracts/Grain.sol lines 103-105: function _authorizeUpgrade(address newImplementation) internal override onlyRole(DEFAULT_ADMIN_ROLE) { require(upgradePr"
+ },
+ {
+  "id": "pause-fn",
+  "says": "the pause switch answers to the PAUSER_ROLE",
+  "status": "ok",
+  "found": "contracts/Grain.sol lines 43-43: function pause() public onlyRole(PAUSER_ROLE) {"
+ },
+ {
+  "id": "pause-hook",
+  "says": "the pause gate sits on the transfer hook",
+  "status": "ok",
+  "found": "contracts/Grain.sol lines 60-63: function _beforeTokenTransfer(address from, address to, uint256 amount) internal whenNotPaused override(ERC20Upgradeable"
+ },
+ {
+  "id": "pause-state",
+  "says": "the token is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "supply",
+  "says": "44,531,223.848418536886309338 GRAIN at 18 decimals: the token is live at this address",
+  "status": "ok",
+  "found": "44531223848418536886309338"
+ },
+ {
+  "id": "decimals",
+  "says": "the token's decimals, which put the supply read at 44,531,223.848 GRAIN",
+  "status": "ok",
+  "found": "18"
+ },
+ {
+  "id": "name",
+  "says": "the token's name as read at the block",
+  "status": "ok",
+  "found": "Granary Token"
+ }
+]

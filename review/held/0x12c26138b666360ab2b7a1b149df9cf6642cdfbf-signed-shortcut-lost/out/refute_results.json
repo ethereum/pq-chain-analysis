@@ -1,0 +1,86 @@
+[
+ {
+  "id": "impl-flag",
+  "says": "the initializer flag reads 1: this copy is marked initialized, so initialize() can never run again",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "impl-init-reverts",
+  "says": "no one can initialize this copy, so its token state can never be set",
+  "status": "ok",
+  "found": "reverted (eth_call: {'message': 'execution reverted: Initializable: contract is already initialized', 'data': '0x08c379a00000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "impl-empty-name",
+  "says": "this copy's own token name is empty: its state is unset",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "impl-zero-supply",
+  "says": "this copy's own supply is 0: no user holds a token of it",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "impl-nonce",
+  "says": "the transaction count is 1, a created contract's starting nonce: it never acted and never created a contract",
+  "status": "ok",
+  "found": "1"
+ },
+ {
+  "id": "proxy-slot",
+  "says": "the proxy's ERC-1967 implementation slot reads this address: the live use of this code is the proxy",
+  "status": "ok",
+  "found": "0x00000000000000000000000012c26138b666360ab2b7a1b149df9cf6642cdfbf"
+ },
+ {
+  "id": "proxy-erc1967",
+  "says": "the proxy's code holds the implementation-slot constant: it is an ERC-1967 proxy, so the slot I read is the one its fallback follows",
+  "status": "ok",
+  "found": "present in 680 bytes"
+ },
+ {
+  "id": "proxy-name",
+  "says": "the proxy is initialized as Granary Token: the live copy carries its own token state",
+  "status": "ok",
+  "found": "Granary Token"
+ },
+ {
+  "id": "proxy-supply",
+  "says": "the proxy's supply is 44,531,223.848418536886309338 GRAIN (18 decimals): users' balances live at the proxy, not here",
+  "status": "ok",
+  "found": "44531223848418536886309338"
+ },
+ {
+  "id": "permit-recover",
+  "says": "the code's one signature check is permit's ECDSA recovery, named by the scanner",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/token/ERC20/extensions/draft-ERC20PermitUpgradeable.sol lines 71-71: address signer = ECDSAUpgradeable.recover(hash, v, r, s);"
+ },
+ {
+  "id": "upgrade-delegatecall",
+  "says": "the code's one delegatecall is the upgrade library's call path, not a signature path",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/ERC1967/ERC1967UpgradeUpgradeable.sol lines 202-202: (bool success, bytes memory returndata) = target.delegatecall(data);"
+ },
+ {
+  "id": "init-modifier",
+  "says": "initialize passes only when uninitialized, or when the address has no code; this address has code and reads 1, so it reverts for good",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol lines 86-86: (isTopLevelCall && _initialized < 1) || (!AddressUpgradeable.isContract(address(this)) && _initialized == 1),"
+ },
+ {
+  "id": "grain-initialize",
+  "says": "initialize is the only initializer in the contract and the only writer of the first roles",
+  "status": "ok",
+  "found": "contracts/Grain.sol lines 29-29: function initialize(address admin) initializer public {"
+ },
+ {
+  "id": "acl-grantrole",
+  "says": "granting any role needs the role's admin, which defaults to DEFAULT_ADMIN_ROLE, a role only initialize() ever grants: with no holder, no role can ever exist",
+  "status": "ok",
+  "found": "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol lines 150-150: function grantRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {"
+ }
+]

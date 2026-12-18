@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 1154
 impact: funds-locked
+unfixed: no-vouch
 action: Replace the signer key with replaceSigner, to an address without code, before moving the signer's account
   to real code.
 evidence_level: executed
@@ -156,6 +157,13 @@ checks:
   for:
   - evidence-2
   - what
+- id: validate-sel
+  bytecode: '0x56a9edb16a0105eb5a4c54f4c062e2868844f3a7'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -182,12 +190,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified MultiSigDeleGator: one ECDSA signer, threshold 1, no 1271 for signers; every owner action and upgrade needs that signer; replaceSigner exists. Replays back the break with code and the 7702 case. PQ-17 INFORMATIONAL fits. Trace refused by the gateway; replays cover it."
   claims: "f1af26281dcc1b246c11a3ef1aa38e634920939905999152f3fc502725cc01f5"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "5ae68f44e8cc83cf0f21fda1088b272c57bedbab20a62a971bffbb3de9fd137a"
 related: []
 ---
 
 ## What happens
 
-This smart account acts only on user operations and delegations signed by its one signer, an ECDSA key. If that key's account moves to real code, its signature stops counting and nothing can act for the account again, an upgrade included; an EIP-7702 delegation keeps working.
+This smart account acts only on user operations and delegations signed by its one ECDSA signer. If that key's account moves to real code, nothing can act for the account again, an upgrade included; validateUserOp runs where the signer's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

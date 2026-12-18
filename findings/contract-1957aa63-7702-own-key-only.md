@@ -2,7 +2,7 @@
 id: contract-1957aa63-7702-own-key-only
 format: 2
 title: Sponsored batch account's funds lock if it takes its logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes its logic as real code; keeping the EIP-7702 delegation keeps it
   working.
@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 7702 delegation to 0x526d381f whose batches need signer==ADDRESS or CALLER==ADDRESS (bytecode checks); tx 0x6c37 is a relayed 0xcfb95574 batch moving the account's USDT"
   claims: "84a75bd284599ac774ac84a09d36064e73a72aebd0a5ce91c79c1d4423dda946"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: signed batch recovers to ADDRESS, unsigned batch needs caller == account, no 1271, relayer use logged, USDT balance matches; no duplicate."
+  claims: "bd26f0f638eee725993d92654daf82de9929f4a5a7e87792a29ffd1666746bc9"
 related: []
 ---
 

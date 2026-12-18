@@ -2,7 +2,7 @@
 id: contract-2d2a79a5-7702-own-key-only
 format: 2
 title: Account logic accepts only its own key, so real code would lock the account
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only the account's own key is accepted; it would break if the account takes this logic as real code.
 category: migration-notice
@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg/delcode read the real delegation; ownsig/othersig/stub1271/direct/selfdirect are PQ-20's own replay-with-delegate-code test, matching the own-key-only wording."
   claims: "3ec45125a324c30687266cb8125f28af1fab1f55689183d697f8ef4c5589b1d8"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed: own-key batch runs, another key reverts bad signer even with 1271 stub, direct call not self; delegation check ok; no duplicate."
+  claims: "80f2f2361e24bc8384d012b40408b0c19c403a363b520cde0c44c8977a50a6f1"
 related: []
 ---
 

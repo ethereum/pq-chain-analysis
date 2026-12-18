@@ -183,6 +183,11 @@ checks:
   says: the coordinator holds the operator role
   for:
   - notes
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -222,12 +227,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Stake.sol:1184-1187 rechecks the newer challenge; 1214-1230 pays after an existing seven-day timer without recovery; the corrected card distinguishes migration before and after starting it."
   claims: "c6f25f6864b26584bde5b58c66169579abaad96c703cdc43bd4e223f710562fd"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeTimelockedWithdrawal (1214-1230) pays without recovery after challenges recheck the staker (1187); the coordinator loses; coordinator, coordinator-eoa back the narrowed note"
+  claims: "3ad58fc9335dc95f56912728e1ccdded873f78f6e06b327812327b0d6d220ee0"
 related: []
 ---
 
 ## What happens
 
-Stakers pay with co-signed ROOK spends settled by ECDSA recovery. A staker that starts a timed withdrawal on an older state then takes real code blocks the coordinator's newer challenge and withdraws after seven days without another signature, keeping ROOK it spent.
+Stakers pay with co-signed ROOK spends. A staker that starts a timed withdrawal on an older state then takes real code blocks the coordinator's newer challenge and withdraws after seven days, keeping ROOK it spent. Only the staker's own code could vouch, which the coordinator cannot make it do.
 
 ## Evidence
 
@@ -238,14 +249,14 @@ Stakers pay with co-signed ROOK spends settled by ECDSA recovery. A staker that 
 
 ### Mechanism
 
-A staker stakes ROOK (1090-1097) and co-signs cumulative spends with the coordinator off chain. settleSpentStake (1128-1164), callable by anyone, requires the staker's ECDSA signature (1145) and the coordinator's (1149), then accrues spend to totalClaimableAmount; claim (1270-1289) pays users on the claim generator's signature. initiateTimelockedWithdrawal (1169-1211) rechecks both signatures, including the staker's on a coordinator challenge (1187). A staker can start the seven-day timer on an older commitment before migrating. Under EIP-8151 real code at its account voids the newer signature held by the coordinator, but executeTimelockedWithdrawal (1214-1230) pays stored stake minus stored spend without recovery. Migration before any timer instead prevents starting one; executeInstantWithdrawal (1249) also needs the signature. EIP-7702 delegation still recovers. ROOK is blacklisted from recoverTokens (1070), with no removal function. No proxy or upgrade. At the block it holds 2.0459 ROOK, with 2.0049 booked as claimable; coordinator and claim generator are EOA 0x3a8f4dff08c45814d730b5f6b268ad8378bebb36, which holds the operator role.
+A staker stakes ROOK (1090-1097) and co-signs cumulative spends with the coordinator off chain. settleSpentStake (1128-1164), callable by anyone, requires the staker's ECDSA signature (1145) and the coordinator's (1149), then accrues spend to totalClaimableAmount; claim (1270-1289) pays users on the claim generator's signature. initiateTimelockedWithdrawal (1169-1211) rechecks both signatures, including the staker's on a coordinator challenge (1187). A staker can start the seven-day timer on an older commitment before migrating. Under EIP-8151 real code at its account voids the newer signature held by the coordinator, but executeTimelockedWithdrawal (1214-1230) pays stored stake minus stored spend without recovery. Migration before any timer instead prevents starting one; executeInstantWithdrawal (1249) also needs the signature. EIP-7702 delegation still recovers. ROOK is blacklisted from recoverTokens (1070), with no removal function. No proxy or upgrade. At the block it holds 2.0459 ROOK, with 2.0049 booked as claimable; the coordinator is EOA 0x3a8f4dff08c45814d730b5f6b268ad8378bebb36, which holds the operator role.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: taken back without migrating: a staker can start a timelocked withdrawal with an older commitment only if it is the caller (line 1173), and while the 7-day timelock runs (line 1203) the coordinator can restart it with a newer commitment (lines 1172-1181), so the staker cannot take back served spends alone.
 - Ruled out: an ERC-1271 path: the runtime code has no isValidSignature selector (1626ba7e absent).
-- Ruled out: the coordinator and claim generator keys: both are the EOA 0x3a8f4dff… (no code), which holds the operator role and can replace them (updateCoordinatorAddress, updateClaimGeneratorAddress); that is a separate rotate-before-migrating notice.
+- Ruled out: the coordinator key: it is the EOA 0x3a8f4dff… (no code), which holds the operator role and can replace it (updateCoordinatorAddress); that is a separate rotate-before-migrating notice.
 - Ruled out: an unconditional locked-stake claim: executeTimelockedWithdrawal needs no signature once a timer exists; only migration before starting any timer blocks that exit.
 - Ruled out: a template match: this is Stake (verified source, ROOK constant), not the PaymentChannels code of family f37d66cc; the mechanism was read from this address's own source.
 
@@ -254,3 +265,4 @@ A staker stakes ROOK (1090-1097) and co-signs cumulative spends with the coordin
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
 - 2026-12-08: OpenAI second reading corrects the locked-stake claim: an already-started timer pays without another signature.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

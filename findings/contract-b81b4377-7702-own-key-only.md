@@ -2,7 +2,7 @@
 id: contract-b81b4377-7702-own-key-only
 format: 2
 title: This account's own signatures stop if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The account's 7702 delegate answers ERC-1271 only for its own key and compares the recovery with ADDRESS; other entry points revert at the account; it holds 0.000068 ETH, so funds lock"
   claims: "d8846afb81a8f8b25d1282229e294e25b08168fb4d1d8106d82361a74219e665"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: ERC-1271 accepts only the account's own authorization signature, compares recovery with address(this), replay fails only with real code at the signer; no other finding."
+  claims: "a47023c88ab376f5fac9d485deff7660d02b5fae8c5a31b005680d25f5d3de51"
 related: []
 ---
 

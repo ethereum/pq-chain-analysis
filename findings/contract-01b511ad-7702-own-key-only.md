@@ -2,7 +2,7 @@
 id: contract-01b511ad-7702-own-key-only
 format: 2
 title: Delegated account's signed requests and funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0x98e4eb20 reverts unless ecrecover is nonzero and == ADDRESS (0x2ec-0x41e, disassembled), with sponsor==CALLER; other entries need CALLER==ADDRESS; the account is a 7702 delegation and holds ETH"
   claims: "1179a3d38607661c28d25ab221a2d293032120d46156676cb03cb120b33cd743"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Recovery compares with ADDRESS, the sponsor gate and self-call gates are in the bytecode, no ERC-1271; a live user account (nonce 11) holding 0.00023 ETH."
+  claims: "b593aef4c07301e9ae8851883d29864e24b86218715a17baffbea02c7ffd16d6"
 related: []
 ---
 

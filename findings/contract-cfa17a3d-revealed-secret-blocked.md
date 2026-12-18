@@ -96,6 +96,11 @@ checks:
   says: the verified Kelex router, whose claim and refund selectors this code dispatches, takes a new swap only from the owner who locks the funds
   for:
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -115,14 +120,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified Kelex router, whose claim and refund selectors this code dispatches, takes a new swap only from the owner who locks the funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "7eadecdc35fd1cce38c97e85805e12bc6391e5ed7d9f4b1cefb8d2c752ad0a38"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
+  claims: "e19ffc9be78d35316d31f0dbb79c2995ba16d6da9e904fb44b0c9af7b8eac975"
 related: []
 ---
 
 ## What happens
 
-Swaps here pay the claimer, or refund the owner between two deadlines, when each reveals a secret key checked with
-ecrecover. Under EIP-8151 with EIP-7851, whoever sees a secret first can give its address real code: that claim or
-refund then fails for good.
+Swaps here pay the claimer, or refund the owner between two deadlines, when each reveals a secret key checked with ecrecover. Whoever sees a secret first can give its address code, and the reveal then fails. No amendment helps: who gave it code gains, and code, not gas, empties the answer.
 
 ## Evidence
 
@@ -160,6 +169,7 @@ pays it out); a blocked refund leaves it to the claimer after `timeout2`. Its pr
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282); filed as its own entry on the owner's request (one per version).
 - 2026-12-09: confirmed for #669 (parithosh:01a25b38-79e8, Zhipu (GLM)); which router Kelex sends users to and the
+- 2026-12-18: rewritten for the amended EIP-8151.
   other-chain loss decide neither filing nor rating (the owner's rule of 2026-12-07).
 - 2026-12-09: the admin question settled on the confirming read: the dispatcher's selectors at the block are the
   swap surface, the fee and admin set and constants; none touches escrowed funds or the secret checks.

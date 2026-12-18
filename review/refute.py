@@ -51,6 +51,7 @@ def card_parts(draft: dict) -> list[str]:
         return ["disproof"] if draft["verdict"] == "not-affected" else []
     return ([f"what-{i}" for i in range(1, len(draft["what"]) + 1)] + [f"evidence-{i}" for i in range(1, len(draft["evidence"]) + 1)]
             + ["title", "justification", "severity", "pattern"] + (["action"] if draft.get("action") else []) + (["whose"] if draft.get("whose") else [])
+            + (["unfixed"] if draft.get("unfixed") else [])
             + (["facts"] if draft.get("facts") else []))
 
 

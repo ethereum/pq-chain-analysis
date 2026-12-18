@@ -2,7 +2,7 @@
 id: contract-aa2f7d29-7702-own-key-only
 format: 2
 title: EIP-7702 account logic accepts only its own key; do not move it to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Its signed operations work only while the account stays a delegation; with real code they would stop.
 category: migration-notice
@@ -83,6 +83,12 @@ reviews:
     would stop counting; a delegation keeps working. Keep the account as an EIP-7702 delegation, or move to logic
     with another key, before giving it real code. INFORMATIONAL PQ-20 (candidate), kept from the old entry. Refuter
     agree. Reader (overnight rule): whose set to null (no check shows whose money it is).'
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: both ecrecover sites in the delegate compare the recovered address with ADDRESS and revert on mismatch, no ERC-1271 selector, delegation read; no other finding filed."
+  claims: "2510c3f9982cb01b91080c583114ea27643b34fa7a37eba2b3407352c3a41e7c"
 related: []
 ---
 

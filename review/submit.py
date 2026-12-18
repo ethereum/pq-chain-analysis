@@ -12,7 +12,9 @@ Reads work/out/<address>-<issue>/draft.json (see AUTHOR.md for its fields). In t
 Any problem is printed and nothing is accepted. Without problems: finding.md, card.md (what a reader sees) and
 results.json are written next to the draft and the row moves to `authored`. A draft whose verdict is `not-affected`
 or `question` writes proposal.json instead. --dry checks without accepting. A refuter's answer to the card being
-corrected (refute.json, unless the row was sent back since) is kept as refute-before-edit.json.
+corrected (refute.json, unless the row was sent back since) is kept as refute-before-edit.json. Once an author's draft is
+accepted, only a reader replaces it, with --correct, until the row is settled, reopened or sent back: a refuter answers
+with review.refute.
 """
 
 import argparse
@@ -261,7 +263,8 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
         "activity": drop({"txs_90d": ((d.get("use") or {}).get("calls_in_90_days") or {}).get("transactions")
                           if (d.get("use") or {}).get("calls_in_90_days") else
                           int(float(r["txs"])) if solo and r.get("txs") not in (None, "") and r.get("txs_window") == "90d" else None}),
-        "impact": draft.get("impact"), "action": (draft.get("action") or {}).get("text"), "evidence_level": draft.get("evidence_level"),
+        "impact": draft.get("impact"), "unfixed": draft.get("unfixed"),  # why the amended EIP-8151 does not cover it (AUTHOR.md)
+        "action": (draft.get("action") or {}).get("text"), "evidence_level": draft.get("evidence_level"),
     })
     head.update({"checks": checks, "sources": sources, "reviews": reviews(R.db(), d["key"], draft.get("severity")), "related": []})
     first = (sources[0].get("date"), sources[0].get("study"))
@@ -280,7 +283,8 @@ def render(draft: dict, d: dict, backs: dict[str, set]) -> tuple[str, str, dict]
 
 
 def card(head: dict, text: str) -> str:
-    """What a reader of the site sees: nothing of the reviewer notes, the checks or the working fields."""
+    """What a reader of the site sees: nothing of the reviewer notes, the checks or the working fields. A card that
+    says `unfixed` shows it too: the refuter judges it (REFUTER.md)."""
     patterns, studies, cats = registry()
     c, v, a = head.get("contract") or {}, head.get("value") or {}, head.get("activity") or {}
     body = text.split("\n---\n", 1)[1]
@@ -304,6 +308,7 @@ def card(head: dict, text: str) -> str:
              f"Upgradeable: {c.get('upgradeable') or 'not established'}",
              f"Code: {c.get('code')} ({c.get('code_url')})", "",
              f"Why this severity: {head.get('justification')}", "",
+             *([f"Not fixed by the amended EIP-8151: {head['unfixed']}", ""] if head.get("unfixed") else []),
              f"What happens: {what}", "",
              f"What the team can do: {head.get('action') or '(left empty)'}", "", "Evidence:", ev]
     return "\n".join(lines) + "\n"
@@ -336,7 +341,13 @@ def main():
     ap.add_argument("--who", default=os.environ.get("REVIEW_WHO", "author"))
     ap.add_argument("--draft", type=Path)
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--correct", action="store_true", help="a reader corrects the accepted draft a refuter is judging")
     args = ap.parse_args()
+    last = R.db().execute("SELECT step FROM ledger WHERE key = ? AND step IN ('author', 'reader', 'reopen', 'requeue') "
+                          "ORDER BY at DESC, rowid DESC", (args.key,)).fetchone()
+    if last == ("author",) and not args.correct:
+        sys.exit(f"{args.key} has an accepted draft that its refuter judges: a refuter answers with review.refute, never "
+                 "review.submit; a reader correcting that draft adds --correct")
     os.environ["ETH_RPC_URL"] = f"{GATEWAY}/{args.who}"
     out = out_dir(args.key)
     path = args.draft or out / "draft.json"
@@ -357,6 +368,12 @@ def main():
         try:
             fid, text, head = render(draft, d, backs)
             problems += validate(fid, text, d, draft)
+            v = head.get("value") or {}
+            if head.get("status") in ("confirmed", "reproduced") and str(v.get("usd")) != "0" and not str(v.get("whose") or "").strip():
+                # what the merge gate refuses as missing-whose (tools/gate.py, #2288, #2296): caught here, before a push
+                problems.append("missing-whose: a confirmed or reproduced card holds value (`value.usd` is not 0) and has empty "
+                                "`value.whose`: fill `whose` (whose money that value is, by its `basis`), backed by a check whose "
+                                "`for` names `whose`, or keep the card a candidate with the question")
         except Exception as e:
             problems.append(f"could not write the finding: {type(e).__name__}: {str(e)[:200]}")
     if problems:

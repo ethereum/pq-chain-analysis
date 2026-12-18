@@ -94,7 +94,8 @@ from .dossier import ensure
 from . import signer as SG
 from . import guards as G
 
-import new_finding as nf  # noqa: E402  (the registry's tools, on sys.path through the package)
+import build  # noqa: E402  (the registry's tools, on sys.path through the package)
+import new_finding as nf  # noqa: E402
 
 PIN = hex(26438999)
 REJECTED = WORK / "recipes" / "rejected.jsonl"
@@ -653,8 +654,9 @@ _CORPUS = None
 
 
 def corpus(root=REGISTRY) -> bytes:
-    """Every card, triage entry and list of copies of ROOT, lowercased in one blob (about 250 MB, a few seconds to read)."""
-    files = [*sorted((root / "findings").glob("*.md")), *sorted((root / "triage").glob("*.md")),
+    """Every card (in findings/ or fixed/), triage entry and list of copies of ROOT, lowercased in one blob (about 250 MB, a
+    few seconds to read)."""
+    files = [*(p for d in (*build.CARD_DIRS, "triage") for p in sorted((root / d).glob("*.md"))),
              *sorted(root.glob("studies/*/results/copies/*")), *sorted((root / "results" / "copies").glob("*"))]
     return b"\n".join(p.read_bytes().lower() for p in files if p.is_file())
 
@@ -794,7 +796,7 @@ def one(name: str, key: str, who: str, dry: bool = False) -> str:
         res = run("review.sheet", "settle", key, "--as", "removed", "--who", who, "--note", note).splitlines()[-1]
         issue = key.split("|")[0]
         covered = copy and (any(k.endswith(f"|{copy}") for k in R.rows())
-                            or any(f"'{copy}'" in p.read_text().replace('"', "'") for p in (REGISTRY / "findings").glob(f"*-{copy[2:10]}-*.md")))
+                            or any(f"'{copy}'" in p.read_text().replace('"', "'") for d in build.CARD_DIRS for p in (REGISTRY / d).glob(f"*-{copy[2:10]}-*.md")))
         if copy and res.startswith("settled") and not covered:
             add = run("review.rows", "add", f"{issue}|{copy}", "--from", key, "--who", who, "--note",
                       f"the account that runs the locked implementation {key.split('|')[1]} and holds the most of those the scan lists (read at the block)")

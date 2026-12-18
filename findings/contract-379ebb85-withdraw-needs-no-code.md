@@ -100,6 +100,11 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000000"
   says: the game is no EIP-1967 proxy, so its code is not replaced through one
   for: [action]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -112,14 +117,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawAll reverts \"sorry humans only\" for a caller with code and succeeds without; every transfer in the decompile pays msg.sender, and admin functions only set parameters"
   claims: "0b233669465ea8a9ed5dced075fa252b37e222c5f7e3e914c73155e4187ba1aa"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The payout is gated on the caller's code (the gate checks), and no signature is checked on it, so neither the vouch nor a warm address changes the outcome. The rating is unchanged."
+  claims: "93d6c8bc30884c27343f0057c5d28399398d6a11e88282949a7fc54b29e36250"
 related: []
 ---
 
 ## What happens
 
-This unverified betting game holds 139 ETH and pays players only through functions that refuse any caller with code.
-A player whose account moves to code, as accounts moving to post-quantum keys do, can never withdraw again, and the
-game has no other way to pay it.
+This unverified betting game holds 139 ETH and pays players only through functions that refuse any caller with code. A player whose account moves to code can never withdraw again, and the game has no other way to pay it. No signature is checked, so neither amendment helps.
 
 ## Evidence
 
@@ -149,4 +158,5 @@ adopts code (an EIP-7702 delegation too, which its holder can clear). Players' i
 
 - 2026-12-09: filed from issue #204 (code-size gates) by parithosh:01a257ba-645f.
 - 2026-12-09: CPerezz:01a257ad (task #674) settled the open question (the split does not change any claim) and
+- 2026-12-18: rewritten for the amended EIP-8151.
   confirmed it.

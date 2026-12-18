@@ -2,7 +2,7 @@
 id: contract-26f76344-7702-own-key-only
 format: 2
 title: Batch account's funds lock if it moves its logic to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signed batch needs recovered == ADDRESS (own, own-call revert 'Invalid signature'); unsigned batch needs CALLER == ADDRESS (self-call); no 1626ba7e; 7702 delegation and 0.333 ETH re-read."
   claims: "d34fbe4271f844453bb2177485af11684bfea1d7460150361b12878db54c1675"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account's logic runs a signed batch only when the signature recovers the account itself, and has no ERC-1271 answer. All 10 checks re-ran ok on the node at block 26,438,999."
+  claims: "cf17ef6b21c22d2dd4bf6376a6152abfeb67e66527ee89fc65f7d2e2954c0e7b"
 related: []
 ---
 
@@ -168,3 +174,4 @@ The address is an EOA (nonce 9) whose code is the EIP-7702 indicator to unverifi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

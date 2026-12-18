@@ -36,6 +36,7 @@ from . import REGISTRY, WORK, key_dir
 from . import rows as R
 from . import submit as S
 from .sheet import removed_by_recipe
+import build
 import verify_card
 
 RATED = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
@@ -59,7 +60,7 @@ def ready(key: str, outcome: str, head: dict | None, text: str | None, now: set 
         return None
     if outcome == "covered":  # its card is another row's (sheet settle --by), filed in this run or before, or a card on main
         by = R.db().execute("SELECT reason FROM rows WHERE key = ?", (key,)).fetchone()[0].split(". ", 1)[0].removeprefix("by ")
-        filed = by in now or (REGISTRY / "findings" / f"{by}.md").exists() or R.db().execute("SELECT 1 FROM ledger WHERE key = ? AND step = 'file'", (by,)).fetchone()
+        filed = by in now or build.card_file(REGISTRY, by) or R.db().execute("SELECT 1 FROM ledger WHERE key = ? AND step = 'file'", (by,)).fetchone()
         return None if filed else "waits for its covering row"
     if outcome != "trusted" and not any((out / f).exists() for f in ("refute_results.json", "refute-before-edit.json")):
         return "no refuter's results"
@@ -130,16 +131,16 @@ def relink(c, rows: dict) -> int:
             from_old.setdefault(Path(r["old_path"]).stem, []).append(r["key"])
     new = {}
     for old_id, keys in from_old.items():
-        if not (REGISTRY / "findings" / f"{old_id}.md").exists():
+        if not build.card_file(REGISTRY, old_id):
             done = [c.execute("SELECT detail FROM ledger WHERE key = ? AND step = 'file' ORDER BY at DESC", (k,)).fetchone() for k in keys]
             new[old_id] = [Path(x[0]).stem for x in done if x and x[0] and x[0].startswith("findings/") and x[0] != f"findings/{old_id}.md"]
     for key, detail in c.execute("SELECT DISTINCT key, detail FROM ledger WHERE step = 'file' AND detail LIKE 'findings/%'").fetchall():
-        if not (REGISTRY / detail).exists():  # a card filed and later removed or reopened (entries naming it go), or filed again under another name
+        if not build.card_file(REGISTRY, Path(detail).stem):  # a card filed and later removed or reopened (entries naming it go), or filed again under another name
             last = c.execute("SELECT detail FROM ledger WHERE key = ? AND step = 'file' ORDER BY at DESC, rowid DESC", (key,)).fetchone()
-            again = last and last[0] != detail and last[0].startswith("findings/") and (REGISTRY / last[0]).exists()
+            again = last and last[0] != detail and last[0].startswith("findings/") and build.card_file(REGISTRY, Path(last[0]).stem)
             new.setdefault(Path(detail).stem, [Path(last[0]).stem] if again else [])
     changed = 0
-    for p in sorted((REGISTRY / "findings").glob("*.md")) + sorted((REGISTRY / "triage").glob("*.md")):
+    for p in sorted((REGISTRY / "findings").glob("*.md")) + sorted((REGISTRY / "fixed").glob("*.md")) + sorted((REGISTRY / "triage").glob("*.md")):
         text = p.read_text()
         m = re.search(r"^related: (\[.*\])$", text, re.M)
         rel = yaml.safe_load(m.group(1)) if m else []
@@ -156,7 +157,7 @@ def relink(c, rows: dict) -> int:
 
 def set_related(fid: str, add: list) -> None:
     """Add ids to a finding's `related` line. Every finding has it on one line, and it stays on one line."""
-    p = REGISTRY / "findings" / f"{fid}.md"
+    p = build.card_file(REGISTRY, fid) or REGISTRY / "findings" / f"{fid}.md"
     text = p.read_text() if p.exists() else ""
     m = re.search(r"^related: (\[.*\])$", text, re.M)
     if not m:
@@ -169,7 +170,7 @@ def set_related(fid: str, add: list) -> None:
 
 def link(key: str, other: str) -> str:
     got = R.db().execute("SELECT detail FROM ledger WHERE key = ? AND step = 'file' ORDER BY at DESC, rowid DESC", (key,)).fetchone()
-    if not got or not (REGISTRY / got[0]).exists() or not (REGISTRY / "findings" / f"{other}.md").exists():
+    if not got or not build.card_file(REGISTRY, Path(got[0]).stem) or not build.card_file(REGISTRY, other):
         sys.exit(f"{key} is not filed as a card, or findings/{other}.md does not exist")
     mine, dp = Path(got[0]).stem, WORK / "out" / key_dir(key) / "draft.json"
     draft = json.loads(dp.read_text())
@@ -196,7 +197,7 @@ def overwrites(path: Path, key: str, c, block: int) -> str | None:
     status = (re.search(r"(?m)^status:\s*['\"]?(\w+)", text) or [None, ""])[1]
     filed_at = int((re.search(r"(?m)^block:\s*(\d+)", text) or [None, "0"])[1])
     if status in ("confirmed", "reproduced") or filed_at > block:
-        return (f"findings/{path.name} is already filed ({status or 'no status'}, block {filed_at:,}) and this row never filed it: "
+        return (f"{path.parent.name}/{path.name} is already filed ({status or 'no status'}, block {filed_at:,}) and this row never filed it: "
                 "settle the row as covered by it (`review.sheet settle --as covered --by ID`), or correct that card in a pull "
                 "request of its own")
     return None
@@ -248,9 +249,10 @@ def main():
         taken = {f[2] for f in filed if f[2]}
 
         def other(t: Path) -> bool:
-            """The file holds another contract's card (also where this row's old file was: a card filed since for a contract
-            of the same name and first eight digits), or another row of this run takes it."""
-            return t in taken or (t.exists() and not about(t, r["address"]))
+            """The file holds another contract's card, wherever it now lives (also where this row's old file was: a card
+            filed since for a contract of the same name and first eight digits), or another row of this run takes it."""
+            f = build.card_file(REGISTRY, t.stem)
+            return t in taken or (f is not None and not about(f, r["address"]))
         if target and other(target):
             # another contract of the same name whose address starts with the same eight digits (vanity addresses): this card's id
             # takes as many as it needs, as the old registry's did (afeth-00000000fbaa-…)
@@ -263,7 +265,7 @@ def main():
                 continue
             text, head = text.replace(f"id: {head['id']}\n", f"id: {longer}\n", 1), dict(head, id=longer)
             target = REGISTRY / "findings" / f"{longer}.md"
-        why_not = target and overwrites(target, key, c, int(head.get("block") or 0))
+        why_not = target and overwrites(build.card_file(REGISTRY, target.stem) or target, key, c, int(head.get("block") or 0))
         if why_not:
             problems.append(f"{key}: {why_not}")
             continue
@@ -284,34 +286,48 @@ def main():
     for key, outcome, target, text, head, r in filed:
         old = r.get("old_path")
         what = f"wrote findings/{target.name}" if target else outcome
+        # this contract's card of this id that the sweep (tools/fixed.py) moved to fixed/ is the card this one replaces, as
+        # it would be overwritten in findings/: one id never stands in two folders
+        swept = REGISTRY / "fixed" / target.name if target else None
+        if not (swept and swept.exists() and about(swept, r["address"])):
+            swept = None
+        if swept:
+            what += f"; replaced fixed/{target.name}"
         if not args.dry:
             if target:
                 target.write_text(text)
+                if swept:
+                    swept.unlink()
                 (WORK / "out" / key_dir(key) / "finding.md").write_text(text)
                 (WORK / "out" / key_dir(key) / "card.md").write_text(S.card(head, text))
                 problems += host_code(key, head)
                 for other in json.loads((WORK / "out" / key_dir(key) / "draft.json").read_text()).get("related") or []:
                     set_related(head["id"], [other])  # links recorded with --link survive a re-file, both ways
                     set_related(other, [head["id"]])
-        # the card this row was filed as before (settled again, or requeued and reviewed again) goes unless this filing rewrote it
+        # the card this row was filed as before (settled again, or requeued and reviewed again) goes unless this filing
+        # rewrote it, wherever it lives now
         was = c.execute("SELECT detail FROM ledger WHERE key = ? AND step = 'file' AND outcome IN ('kept', 're-rated', 'moved', 'trusted') ORDER BY at DESC, rowid DESC", (key,)).fetchone()
-        if was and was[0] != old and (not target or was[0] != f"findings/{target.name}") and (REGISTRY / was[0]).exists() and not anothers(was[0], key):
+        was_file = was and (not target or was[0] != f"findings/{target.name}") and build.card_file(REGISTRY, Path(was[0]).stem)
+        if was and was[0] != old and was_file and not anothers(was[0], key):
             if not args.dry:
-                (REGISTRY / was[0]).unlink()
+                was_file.unlink()
             what += f"; deleted its card {was[0]}"
         if r["src"] == "finding" and old and (not target or f"findings/{target.name}" != old):
             sharers = by_old.get(old, [key])
             open_rows = [k for k in sharers if k != key and k not in filing and not c.execute(
                 "SELECT 1 FROM ledger WHERE key = ? AND step = 'file'", (k,)).fetchone()]
+            old_file = REGISTRY / old  # the row's old card: where it was, or in fixed/ once swept
+            if not old_file.exists() and old.startswith("findings/"):
+                old_file = build.card_file(REGISTRY, Path(old).stem)
             if open_rows:
                 again = c.execute("SELECT 1 FROM ledger WHERE key = ? AND step = 'file'", (key,)).fetchone()
                 if not args.dry and not again:  # filed before: its entry already left the old file
                     problems += drop_from_old(REGISTRY / old, r["address"])
                 what += f"; left {old}, which stays for its other {len(open_rows)} row(s)"
-            elif (REGISTRY / old).exists() and not anothers(old, key) and about(REGISTRY / old, r["address"]):  # never another contract's card
+            elif old_file and old_file.exists() and not anothers(old, key) and about(old_file, r["address"]):  # never another contract's card
                 gone.add(old)
                 if not args.dry:
-                    (REGISTRY / old).unlink()
+                    old_file.unlink()
                 what += f"; deleted {old}"
         if not args.dry:
             R.log(c, key, args.who, "file", outcome, f"findings/{target.name}" if target else old)

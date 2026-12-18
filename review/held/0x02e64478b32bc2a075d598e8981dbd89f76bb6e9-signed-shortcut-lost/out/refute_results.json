@@ -1,0 +1,32 @@
+[
+ {
+  "id": "no-1271",
+  "says": "the ERC-1271 isValidSignature selector appears nowhere in the token's 4,031-byte code",
+  "status": "ok",
+  "found": "absent in 4,031 bytes"
+ },
+ {
+  "id": "permit-eoa",
+  "says": "a valid EIP-2612 permit (owner 0xf39f...92266 signing itself, spender 0x...01, value 1, deadline 0x70dbd880) succeeds at the block and returns no data: the signed path is live and recovers the signer",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "approve-live",
+  "says": "the direct approve succeeds at the block without any signature",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eth-balance-0",
+  "says": "the token contract holds 0 ETH at the block, matching the card's $0 held",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "delegation-ref",
+  "says": "the study's own description of the change: the recovery precompile answers for an EOA or a 7702 delegation indicator and returns empty output otherwise",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]

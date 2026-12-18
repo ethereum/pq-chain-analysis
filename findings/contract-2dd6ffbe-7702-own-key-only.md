@@ -2,7 +2,7 @@
 id: contract-2dd6ffbe-7702-own-key-only
 format: 2
 title: Smart account locks if it moves to real code with logic that trusts only its key
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp accepts only an ecrecover result equal to ADDRESS (own, prefix, rec); all three execute paths are guarded to the EntryPoint or self, withdrawDepositTo to self; no 1271; delegation confirmed"
   claims: "ae023179a0b63b90625bd091646a3ab87392f5432c06d991f5c048cf5e2cde19"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: validateUserOp recovers to ADDRESS only, calls EntryPoint-or-self, deposit exit self-only, 24 uops ran, ETH and deposit 0; no duplicate."
+  claims: "e56e925e51440ac5ec6e3c2df327317d326cd93b8c08b1d5963fdd371068e844"
 related: []
 ---
 

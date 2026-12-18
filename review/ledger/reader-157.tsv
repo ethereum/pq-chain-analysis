@@ -1,0 +1,285 @@
+at	key	who	step	outcome	detail
+2026-12-18T02:28:13Z	7702-own-key-only|0x00000000e964eaf1a8f40d65a09286ce727a4b3d	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x01664612cee0eb6cfbfe308bfc8cb42e465349ee	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x04533806720c4375d7dace794a7a177f7d1ed59c	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x06a8379de0868b95de1491007c928ef038c30ef3	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x0c879aac4fbcab7413074ec89e9e55de69717ce9	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x13090ffbfae21b34a252872b147f2677353f133b	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x149af9731a7e84708dc6707c9e5bcca1b7428bb0	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x17828f983d83aeca76979362f26065dd76f3e36a	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x1b605a7263b68bbe165d7988dd6f0ee4230cf1a1	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x1f553519d4f86b007c430dbe2d88aa7a2e7bc75e	reader-157	take		
+2026-12-18T02:34:57Z	7702-own-key-only|0x0c879aac4fbcab7413074ec89e9e55de69717ce9	a-0c879aac	author	not-affected	not-affected
+2026-12-18T02:36:17Z	7702-own-key-only|0x06a8379de0868b95de1491007c928ef038c30ef3	a-06a8379d	author	finding	candidate INFORMATIONAL PQ-20 as contract-06a8379d-7702-own-key-only
+2026-12-18T02:36:31Z	7702-own-key-only|0x04533806720c4375d7dace794a7a177f7d1ed59c	a-04533806	author	question	a check cannot settle it
+2026-12-18T02:36:33Z	7702-own-key-only|0x00000000e964eaf1a8f40d65a09286ce727a4b3d	a-00000000	author	not-affected	not-affected
+2026-12-18T02:37:47Z	7702-own-key-only|0x223d2e4b92f18dba789fed9dc546a37b7f8ae095	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x26dd27babb3a80feb73bd1cbea34ee87609a6f14	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x28e9ba34c950939df33e354a5e4045495e2f9ea6	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x32e2ee0688a1ad8db6ba3caf3d8f84ea94e99391	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x39ceff17be5eb0e0d8db85e6e9e0c70a3c05ef98	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x43155e33e053054a06f24fda60f27f2741678301	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x4c047d15a5fae0330de9fd8c8bc4c9d6c5baacc0	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x50ccda91c57e4f2bcb54756aeb000f4cb20f3504	reader-157	take		
+2026-12-18T02:38:57Z	7702-own-key-only|0x13090ffbfae21b34a252872b147f2677353f133b	a-13090ffb	author	not-affected	not-affected
+2026-12-18T02:40:10Z	7702-own-key-only|0x00000000e964eaf1a8f40d65a09286ce727a4b3d	r-00000000	refuter	agree	
+2026-12-18T02:40:40Z	7702-own-key-only|0x06a8379de0868b95de1491007c928ef038c30ef3	r-06a8379d	refuter	agree	
+2026-12-18T02:40:54Z	7702-own-key-only|0x04533806720c4375d7dace794a7a177f7d1ed59c	r-04533806	refuter	agree	a check cannot settle it
+2026-12-18T02:40:59Z	7702-own-key-only|0x01664612cee0eb6cfbfe308bfc8cb42e465349ee	a-01664612	author	question	a check cannot settle it
+2026-12-18T02:41:10Z	7702-own-key-only|0x0c879aac4fbcab7413074ec89e9e55de69717ce9	r-0c879aac	refuter	agree	
+2026-12-18T02:43:24Z	7702-own-key-only|0x13090ffbfae21b34a252872b147f2677353f133b	r-13090ffb	refuter	agree	
+2026-12-18T02:44:02Z	7702-own-key-only|0x04533806720c4375d7dace794a7a177f7d1ed59c	reader-157	reader	question	Not settled here; released unsettled.
+2026-12-18T02:55:57Z	7702-own-key-only|0x06a8379de0868b95de1491007c928ef038c30ef3	reader-157	reader	re-rated	EIP-7702 account (nonce 2) delegated to unverified ERC-4337 logic 0x3e46b3b4: validateUserOp accepts only a user operation whose signature recovers the account's own address, with no stored key, no ERC-1271 path and no transient-storage vouch; execute and executeBatch answer only EntryPoint v0.7. Re-rated LOW -> INFORMATIONAL as PQ-20, a migration notice: nothing breaks while the account stays a delegation, and its own key stops counting only if it takes this logic as real code. Fix: keep the delegation, or move to logic with another key first. ETH, priced tokens and EntryPoint deposit are 0 at the block; impact stays open with the author's question on unpriced token holdings, so the card stays a candidate. No corrections to the author's draft; the refuter agreed on every attempt.
+2026-12-18T03:09:33Z	7702-own-key-only|0x00000000e964eaf1a8f40d65a09286ce727a4b3d	r-00000000-2	refuter	agree	
+2026-12-18T03:09:37Z	7702-own-key-only|0x0c879aac4fbcab7413074ec89e9e55de69717ce9	r-0c879aac-2	refuter	agree	
+2026-12-18T03:09:38Z	7702-own-key-only|0x13090ffbfae21b34a252872b147f2677353f133b	r-13090ffb-2	refuter	agree	
+2026-12-18T03:10:16Z	7702-own-key-only|0x00000000e964eaf1a8f40d65a09286ce727a4b3d	reader-157	reader	removed	The CREATE2 factory confirms deployment of DelegatedAccount. Signed batches require the executing address as signer, direct batches require a self-call, and the batch nonce is zero. This implementation has no usable own-key signature to lose under EIP-8151. Both refuters agree. The pinned runs and copies tables list no delegating account for it. No rating, fix or correction applies.
+2026-12-18T03:10:16Z	7702-own-key-only|0x0c879aac4fbcab7413074ec89e9e55de69717ce9	reader-157	reader	removed	The deployed ERC-1271 implementation requires the executing address as signer. The same signature fails here and succeeds in the signer context. Its four action functions require self-calls. This implementation has no usable own-key signature to lose under EIP-8151. Both refuters agree. The pinned runs and copies tables list no delegating account for it. No rating, fix or correction applies.
+2026-12-18T03:10:17Z	7702-own-key-only|0x13090ffbfae21b34a252872b147f2677353f133b	reader-157	reader	removed	GaslessExecutor.execute requires the executing address as signer before dispatch. The deployed contract has real code and its execution nonce is zero. This implementation has no usable own-key signature to lose under EIP-8151. Both refuters agree. The pinned runs and copies tables list no delegating account for it. No rating, fix or correction applies.
+2026-12-18T03:11:10Z	7702-own-key-only|0x17828f983d83aeca76979362f26065dd76f3e36a	a-17828f98	author	question	a check cannot settle it
+2026-12-18T03:11:31Z	7702-own-key-only|0x149af9731a7e84708dc6707c9e5bcca1b7428bb0	a-149af973	author	finding	candidate INFORMATIONAL PQ-20 as contract-149af973-7702-own-key-only
+2026-12-18T03:11:57Z	7702-own-key-only|0x17828f983d83aeca76979362f26065dd76f3e36a	r-17828f98	refuter	unsure	a check cannot settle it
+2026-12-18T03:12:16Z	7702-own-key-only|0x01664612cee0eb6cfbfe308bfc8cb42e465349ee	r-01664612	refuter	unsure	a check cannot settle it
+2026-12-18T03:12:31Z	7702-own-key-only|0x1b605a7263b68bbe165d7988dd6f0ee4230cf1a1	a-1b605a72	author	finding	candidate INFORMATIONAL PQ-20 as contract-1b605a72-7702-own-key-only
+2026-12-18T03:12:34Z	7702-own-key-only|0x01664612cee0eb6cfbfe308bfc8cb42e465349ee	reader-157	reader	question	Not settled here; released unsettled.
+2026-12-18T03:12:35Z	7702-own-key-only|0x17828f983d83aeca76979362f26065dd76f3e36a	reader-157	reader	question	Not settled here; released unsettled.
+2026-12-18T03:13:41Z	7702-own-key-only|0x149af9731a7e84708dc6707c9e5bcca1b7428bb0	r-149af973	refuter	agree	
+2026-12-18T03:13:52Z	7702-own-key-only|0x1b605a7263b68bbe165d7988dd6f0ee4230cf1a1	r-1b605a72	refuter	agree	
+2026-12-18T03:14:08Z	7702-own-key-only|0x149af9731a7e84708dc6707c9e5bcca1b7428bb0	reader-157	reader	redo	The card describes a hypothetical delegating account. This row is the full deployment. Check whether a usable own-key path exists at this address before migration, including deployment context guards. The pinned runs table lists no delegates. Apply the one-address rule and supply a checked disproof if appropriate.
+2026-12-18T03:14:08Z	7702-own-key-only|0x1b605a7263b68bbe165d7988dd6f0ee4230cf1a1	reader-157	reader	redo	The card describes a hypothetical delegating account. This row is the full deployment. Check whether a usable own-key path exists at this address before migration, including deployment context guards. The pinned runs table lists no delegates. Apply the one-address rule and supply a checked disproof if appropriate.
+2026-12-18T03:14:48Z	7702-own-key-only|0x1f553519d4f86b007c430dbe2d88aa7a2e7bc75e	a-1f553519	author	finding	candidate INFORMATIONAL PQ-20 as contract-1f553519-7702-own-key-only
+2026-12-18T03:15:20Z	7702-own-key-only|0x149af9731a7e84708dc6707c9e5bcca1b7428bb0	a-149af973	author	not-affected	not-affected
+2026-12-18T03:15:31Z	7702-own-key-only|0x1b605a7263b68bbe165d7988dd6f0ee4230cf1a1	a-1b605a72	author	not-affected	not-affected
+2026-12-18T03:16:18Z	7702-own-key-only|0x1f553519d4f86b007c430dbe2d88aa7a2e7bc75e	r-1f553519	refuter	agree	
+2026-12-18T03:16:33Z	7702-own-key-only|0x1f553519d4f86b007c430dbe2d88aa7a2e7bc75e	reader-157	author	finding	candidate INFORMATIONAL PQ-20 as contract-1f553519-7702-own-key-only
+2026-12-18T03:16:56Z	7702-own-key-only|0x1f553519d4f86b007c430dbe2d88aa7a2e7bc75e	reader-157	reader	re-rated	The account delegates to logic requiring its own signature before a call. Its guard is open. Delegation still works, but the same logic installed as real code cannot vouch for its own key. Keep delegation or choose a separate signing key. LOW to INFORMATIONAL under PQ-20. The refuter agreed. Corrected DUP5 and CALL offsets to 0x2c1 and 0x394 and verified the corrected candidate.
+2026-12-18T03:17:06Z	7702-own-key-only|0x149af9731a7e84708dc6707c9e5bcca1b7428bb0	r-149af973	refuter	agree	
+2026-12-18T03:17:28Z	7702-own-key-only|0x1b605a7263b68bbe165d7988dd6f0ee4230cf1a1	r-1b605a72	refuter	agree	
+2026-12-18T03:18:05Z	7702-own-key-only|0x223d2e4b92f18dba789fed9dc546a37b7f8ae095	a-223d2e4b	author	not-affected	not-affected
+2026-12-18T03:18:58Z	7702-own-key-only|0x149af9731a7e84708dc6707c9e5bcca1b7428bb0	r-149af973-2	refuter	agree	
+2026-12-18T03:19:00Z	7702-own-key-only|0x1b605a7263b68bbe165d7988dd6f0ee4230cf1a1	r-1b605a72-2	refuter	agree	
+2026-12-18T03:19:29Z	7702-own-key-only|0x223d2e4b92f18dba789fed9dc546a37b7f8ae095	r-223d2e4b	refuter	agree	
+2026-12-18T03:19:36Z	7702-own-key-only|0x149af9731a7e84708dc6707c9e5bcca1b7428bb0	reader-157	reader	removed	Replaced a hypothetical wallet notice with an address-specific disproof. All four signed entries reject this deployment before recovery. No usable signature is lost here. The pinned run table lists no delegating account. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:19:37Z	7702-own-key-only|0x1b605a7263b68bbe165d7988dd6f0ee4230cf1a1	reader-157	reader	removed	Replaced a hypothetical wallet notice with an address-specific disproof. The deployed implementation requires recovery to its own address and excludes itself from the separate payment path. There is no holder migrating here. The pinned run table lists no delegating account. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:21:09Z	7702-own-key-only|0x223d2e4b92f18dba789fed9dc546a37b7f8ae095	r-223d2e4b-2	refuter	agree	
+2026-12-18T03:21:19Z	7702-own-key-only|0x26dd27babb3a80feb73bd1cbea34ee87609a6f14	a-26dd27ba	author	not-affected	not-affected
+2026-12-18T03:21:57Z	7702-own-key-only|0x223d2e4b92f18dba789fed9dc546a37b7f8ae095	reader-157	reader	removed	The implementation requires its own address as signer and the batch counter remains zero. Delegated accounts use their own address and counter. The study records three family runners but the shipped copy index names none for this deployment. Their identities remain a separate follow-up. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:22:07Z	7702-own-key-only|0x28e9ba34c950939df33e354a5e4045495e2f9ea6	a-28e9ba34	author	not-affected	not-affected
+2026-12-18T03:23:19Z	7702-own-key-only|0x26dd27babb3a80feb73bd1cbea34ee87609a6f14	r-26dd27ba	refuter	agree	
+2026-12-18T03:23:21Z	7702-own-key-only|0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f	a-2eb6d773	author	not-affected	not-affected
+2026-12-18T03:23:45Z	7702-own-key-only|0x28e9ba34c950939df33e354a5e4045495e2f9ea6	r-28e9ba34	refuter	agree	
+2026-12-18T03:24:54Z	7702-own-key-only|0x26dd27babb3a80feb73bd1cbea34ee87609a6f14	r-26dd27ba-2	refuter	agree	
+2026-12-18T03:24:58Z	7702-own-key-only|0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f	r-2eb6d773	refuter	agree	
+2026-12-18T03:25:11Z	7702-own-key-only|0x28e9ba34c950939df33e354a5e4045495e2f9ea6	r-28e9ba34-2	refuter	agree	
+2026-12-18T03:25:16Z	7702-own-key-only|0x26dd27babb3a80feb73bd1cbea34ee87609a6f14	reader-157	reader	removed	The deployed batch implementation compares the recovered key to its own address. It has no signing account to migrate. A delegation uses a separate account address and the pinned study lists no such runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:26:05Z	7702-own-key-only|0x28e9ba34c950939df33e354a5e4045495e2f9ea6	reader-157	reader	removed	Both the signature check and sweep require recovery to the executing address. This implementation already runs real code and has no holder migrating its key. The study counts one family runner but the shipped index does not identify it. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:26:23Z	7702-own-key-only|0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f	r-2eb6d773-2	refuter	agree	
+2026-12-18T03:26:54Z	7702-own-key-only|0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f	reader-157	reader	removed	LimitlessVolumes requires a signature from this deployment or a self-call. Both paths increment its unchanged zero nonce. A delegating account would use a separate signer and nonce. No usable key migrates at this address. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:26:56Z	7702-own-key-only|0x39ceff17be5eb0e0d8db85e6e9e0c70a3c05ef98	a-39ceff17	author	not-affected	not-affected
+2026-12-18T03:27:05Z	7702-own-key-only|0x32e2ee0688a1ad8db6ba3caf3d8f84ea94e99391	a-32e2ee06	author	not-affected	not-affected
+2026-12-18T03:27:50Z	7702-own-key-only|0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441	a-3dfc60ac	author	not-affected	not-affected
+2026-12-18T03:28:18Z	7702-own-key-only|0x39ceff17be5eb0e0d8db85e6e9e0c70a3c05ef98	r-39ceff17	refuter	agree	
+2026-12-18T03:28:32Z	7702-own-key-only|0x32e2ee0688a1ad8db6ba3caf3d8f84ea94e99391	r-32e2ee06	refuter	agree	
+2026-12-18T03:29:16Z	7702-own-key-only|0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441	r-3dfc60ac	refuter	agree	
+2026-12-18T03:29:36Z	7702-own-key-only|0x39ceff17be5eb0e0d8db85e6e9e0c70a3c05ef98	r-39ceff17-2	refuter	agree	
+2026-12-18T03:29:56Z	7702-own-key-only|0x32e2ee0688a1ad8db6ba3caf3d8f84ea94e99391	r-32e2ee06-2	refuter	agree	
+2026-12-18T03:30:31Z	7702-own-key-only|0x39ceff17be5eb0e0d8db85e6e9e0c70a3c05ef98	reader-157	reader	removed	Signed execution and signature validation both compare the signer to the executing address. This deployment already holds real code and has no migrating signer. The study lists no delegating account in this family. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:30:40Z	7702-own-key-only|0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441	r-3dfc60ac-2	refuter	agree	
+2026-12-18T03:30:42Z	7702-own-key-only|0x32e2ee0688a1ad8db6ba3caf3d8f84ea94e99391	reader-157	reader	removed	The full implementation checks its own address on signed paths. It has no delegated key that migration could disable here. The study counts two other direct copies and no EIP-7702 runner in this family. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:30:48Z	7702-own-key-only|0x43155e33e053054a06f24fda60f27f2741678301	a-43155e33	author	not-affected	not-affected
+2026-12-18T03:31:17Z	7702-own-key-only|0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441	reader-157	reader	removed	The batch requires the executing address as nonzero signer and increments its nonce before calls. This full deployment has a zero nonce and no holder migrating a key. The study counts one family runner whose address is absent from the shipped index. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:31:27Z	7702-own-key-only|0x4c047d15a5fae0330de9fd8c8bc4c9d6c5baacc0	a-4c047d15	author	finding	candidate INFORMATIONAL PQ-20 as contract-4c047d15-7702-own-key-only
+2026-12-18T03:32:01Z	7702-own-key-only|0x50ccda91c57e4f2bcb54756aeb000f4cb20f3504	a-50ccda91	author	not-affected	not-affected
+2026-12-18T03:32:13Z	7702-own-key-only|0x43155e33e053054a06f24fda60f27f2741678301	r-43155e33	refuter	agree	
+2026-12-18T03:33:10Z	7702-own-key-only|0x4c047d15a5fae0330de9fd8c8bc4c9d6c5baacc0	r-4c047d15	refuter	disagree	pattern, severity, justification and action: remove this row as not affected. This address already has real code and cannot retain a delegation or migrate from one. Only another account installing the logic would face the stated change.
+2026-12-18T03:33:24Z	7702-own-key-only|0x50ccda91c57e4f2bcb54756aeb000f4cb20f3504	r-50ccda91	refuter	agree	
+2026-12-18T03:33:41Z	7702-own-key-only|0x4c047d15a5fae0330de9fd8c8bc4c9d6c5baacc0	reader-157	author	not-affected	not-affected
+2026-12-18T03:33:47Z	7702-own-key-only|0x43155e33e053054a06f24fda60f27f2741678301	r-43155e33-2	refuter	agree	
+2026-12-18T03:34:17Z	7702-own-key-only|0x43155e33e053054a06f24fda60f27f2741678301	reader-157	reader	removed	SponsorableBatchExecutor identifies this contract as its implementation. Signature validation and signed modes use the execution address, distinct from its owner. Mode 1 requires a self-call. No delegating key migrates here. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:34:44Z	7702-own-key-only|0x50ccda91c57e4f2bcb54756aeb000f4cb20f3504	r-50ccda91-2	refuter	agree	
+2026-12-18T03:35:03Z	7702-own-key-only|0x4c047d15a5fae0330de9fd8c8bc4c9d6c5baacc0	r-4c047d15-2	refuter	agree	
+2026-12-18T03:35:08Z	7702-own-key-only|0x50ccda91c57e4f2bcb54756aeb000f4cb20f3504	reader-157	reader	removed	At its own address this deployment bypasses signature recovery. Only another execution address can reach the signature branch, and failed recovery there falls through to account-specific logic. The study’s own-key-only claim does not apply here. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:35:27Z	7702-own-key-only|0x4c047d15a5fae0330de9fd8c8bc4c9d6c5baacc0	reader-157	reader	removed	The first refuter objected that the notice describes a hypothetical account. Corrected it to a disproof using the same checked deployment, zero signed nonce, own-address signature check and self-call guard. This implementation is not a delegating account. The second refuter accepted the correction. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:37:20Z	7702-own-key-only|0x55916151276081684fb899adb0e987b9c09fed53	reader-157	take		
+2026-12-18T03:37:20Z	7702-own-key-only|0x595acabec5d79fd32dd893a70aed610b717ae249	reader-157	take		
+2026-12-18T03:37:20Z	7702-own-key-only|0x5da88772f6a5f31565b899bc7c01bf2a5a83d35d	reader-157	take		
+2026-12-18T03:37:20Z	7702-own-key-only|0x63e1197aa86985687d66bcd43c61e62fc01477e9	reader-157	take		
+2026-12-18T03:37:20Z	7702-own-key-only|0x6c076249a9f71ad4e5c603d675a389c37d569198	reader-157	take		
+2026-12-18T03:38:59Z	7702-own-key-only|0x55916151276081684fb899adb0e987b9c09fed53	a-55916151	author	finding	candidate INFORMATIONAL PQ-20 as contract-55916151-7702-own-key-only
+2026-12-18T03:39:04Z	7702-own-key-only|0x5da88772f6a5f31565b899bc7c01bf2a5a83d35d	a-5da88772	author	not-affected	not-affected
+2026-12-18T03:39:09Z	7702-own-key-only|0x595acabec5d79fd32dd893a70aed610b717ae249	a-595acabe	author	not-affected	not-affected
+2026-12-18T03:40:07Z	7702-own-key-only|0x595acabec5d79fd32dd893a70aed610b717ae249	r-595acabe	refuter	agree	
+2026-12-18T03:40:11Z	7702-own-key-only|0x55916151276081684fb899adb0e987b9c09fed53	r-55916151	refuter	agree	
+2026-12-18T03:40:20Z	7702-own-key-only|0x5da88772f6a5f31565b899bc7c01bf2a5a83d35d	r-5da88772	refuter	agree	
+2026-12-18T03:40:40Z	7702-own-key-only|0x55916151276081684fb899adb0e987b9c09fed53	reader-157	reader	re-rated	ERC-1271 validation checks the account itself and this runtime cannot vouch. Delegation keeps working, but installing the same logic as real code stops validation. Keep delegation or choose separate signing logic. LOW to INFORMATIONAL under PQ-20. Refuter agreed. No correction.
+2026-12-18T03:40:53Z	7702-own-key-only|0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb	reader-157	take		
+2026-12-18T03:40:53Z	7702-own-key-only|0x7c86128ba6e7d996e086f4f4947d0575886c38c3	reader-157	take		
+2026-12-18T03:40:53Z	7702-own-key-only|0x82cecf730422f8a53783b7dd24b30e357b3147d6	reader-157	take		
+2026-12-18T03:40:53Z	7702-own-key-only|0x88e092d4ae89625c395bccae3cc0caaf3aa25478	reader-157	take		
+2026-12-18T03:40:53Z	7702-own-key-only|0x9010e920d1f981c9aa831c709b417a15f333122d	reader-157	take		
+2026-12-18T03:41:08Z	7702-own-key-only|0x63e1197aa86985687d66bcd43c61e62fc01477e9	a-63e1197a	author	not-affected	not-affected
+2026-12-18T03:41:10Z	7702-own-key-only|0x595acabec5d79fd32dd893a70aed610b717ae249	r-595acabe-2	refuter	agree	
+2026-12-18T03:41:34Z	7702-own-key-only|0x5da88772f6a5f31565b899bc7c01bf2a5a83d35d	r-5da88772-2	refuter	agree	
+2026-12-18T03:41:40Z	7702-own-key-only|0x595acabec5d79fd32dd893a70aed610b717ae249	reader-157	reader	removed	Both routes require this executing address as caller or signer and increment the same zero counter. The deployment already runs real code. Only a separate account could migrate its own key. No study runner is listed. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:41:54Z	7702-own-key-only|0x5da88772f6a5f31565b899bc7c01bf2a5a83d35d	reader-157	reader	removed	The domain embeds this deployment address while both signature checks use the executing address. No signing account migrates here. A delegated account would use its own address. The study lists no EIP-7702 runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:42:18Z	7702-own-key-only|0x6c076249a9f71ad4e5c603d675a389c37d569198	a-6c076249	author	not-affected	not-affected
+2026-12-18T03:42:22Z	7702-own-key-only|0x63e1197aa86985687d66bcd43c61e62fc01477e9	r-63e1197a	refuter	agree	
+2026-12-18T03:42:31Z	7702-own-key-only|0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb	a-77dcf658	author	not-affected	not-affected
+2026-12-18T03:43:29Z	7702-own-key-only|0x6c076249a9f71ad4e5c603d675a389c37d569198	r-6c076249	refuter	agree	
+2026-12-18T03:43:37Z	7702-own-key-only|0x63e1197aa86985687d66bcd43c61e62fc01477e9	r-63e1197a-2	refuter	agree	
+2026-12-18T03:43:58Z	7702-own-key-only|0x63e1197aa86985687d66bcd43c61e62fc01477e9	reader-157	reader	removed	Both recoveries require the executing address. Its self-indexed slot is zero. This deployment already has real code. The study lists two other direct copies but no EIP-7702 runner whose delegation might change. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:43:58Z	7702-own-key-only|0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb	r-77dcf658	refuter	agree	
+2026-12-18T03:44:39Z	7702-own-key-only|0x6c076249a9f71ad4e5c603d675a389c37d569198	r-6c076249-2	refuter	agree	
+2026-12-18T03:44:55Z	7702-own-key-only|0x7c86128ba6e7d996e086f4f4947d0575886c38c3	a-7c86128b	author	not-affected	not-affected
+2026-12-18T03:45:01Z	7702-own-key-only|0x6c076249a9f71ad4e5c603d675a389c37d569198	reader-157	reader	removed	The signature check requires recovery to this execution address, distinct from the owner. This is a full deployment with no delegated key to migrate. The study lists no EIP-7702 runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:45:07Z	7702-own-key-only|0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb	r-77dcf658-2	refuter	agree	
+2026-12-18T03:45:21Z	7702-own-key-only|0x82cecf730422f8a53783b7dd24b30e357b3147d6	a-82cecf73	author	question	a check cannot settle it
+2026-12-18T03:45:31Z	7702-own-key-only|0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb	reader-157	reader	removed	The runtime distinguishes the deployment from the execution address and requires the latter as signer. This implementation already runs real code. No EIP-7702 runner is listed in the study. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:46:11Z	7702-own-key-only|0x7c86128ba6e7d996e086f4f4947d0575886c38c3	r-7c86128b	refuter	agree	
+2026-12-18T03:46:31Z	7702-own-key-only|0x88e092d4ae89625c395bccae3cc0caaf3aa25478	a-88e092d4	author	not-affected	not-affected
+2026-12-18T03:46:35Z	7702-own-key-only|0x9010e920d1f981c9aa831c709b417a15f333122d	a-9010e920	author	not-affected	not-affected
+2026-12-18T03:46:51Z	7702-own-key-only|0x973f1cc35787eab35374eadffd8d7db194b705d5	reader-157	take		
+2026-12-18T03:46:51Z	7702-own-key-only|0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5	reader-157	take		
+2026-12-18T03:46:51Z	7702-own-key-only|0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa	reader-157	take		
+2026-12-18T03:46:51Z	7702-own-key-only|0xaa06ff19e95af1b3bd780a218059261147e063ac	reader-157	take		
+2026-12-18T03:46:51Z	7702-own-key-only|0xaf58d07b7fd547a59089dfc8b196a356185413ab	reader-157	take		
+2026-12-18T03:47:02Z	7702-own-key-only|0x82cecf730422f8a53783b7dd24b30e357b3147d6	r-82cecf73	refuter	unsure	a check cannot settle it
+2026-12-18T03:47:19Z	7702-own-key-only|0x82cecf730422f8a53783b7dd24b30e357b3147d6	reader-157	reader	question	Not settled here; released unsettled.
+2026-12-18T03:47:38Z	7702-own-key-only|0x7c86128ba6e7d996e086f4f4947d0575886c38c3	r-7c86128b-2	refuter	agree	
+2026-12-18T03:47:43Z	7702-own-key-only|0x88e092d4ae89625c395bccae3cc0caaf3aa25478	r-88e092d4	refuter	agree	
+2026-12-18T03:47:45Z	7702-own-key-only|0x9010e920d1f981c9aa831c709b417a15f333122d	r-9010e920	refuter	agree	
+2026-12-18T03:47:52Z	7702-own-key-only|0x7c86128ba6e7d996e086f4f4947d0575886c38c3	reader-157	reader	removed	Initialization is disabled on this full deployment. Its validation checks the execution address, which would be a separate account under delegation. No such runner is listed at the block. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:48:21Z	7702-own-key-only|0x973f1cc35787eab35374eadffd8d7db194b705d5	a-973f1cc3	author	not-affected	not-affected
+2026-12-18T03:48:36Z	7702-own-key-only|0x9010e920d1f981c9aa831c709b417a15f333122d	r-9010e920-2	refuter	agree	
+2026-12-18T03:48:53Z	7702-own-key-only|0x9010e920d1f981c9aa831c709b417a15f333122d	reader-157	reader	removed	ERC-1271 compares recovery to the address running the check. Here that is the already deployed contract, with no signing account to migrate. No EIP-7702 runner is listed at the block. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:48:57Z	7702-own-key-only|0x88e092d4ae89625c395bccae3cc0caaf3aa25478	r-88e092d4-2	refuter	agree	
+2026-12-18T03:49:14Z	7702-own-key-only|0x88e092d4ae89625c395bccae3cc0caaf3aa25478	reader-157	reader	removed	The deployment exposes the ERC-1967 implementation slot through proxiableUUID and distinguishes delegated execution from its own context. No signing account changes to real code at this address. The study lists no EIP-7702 runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:49:15Z	7702-own-key-only|0x973f1cc35787eab35374eadffd8d7db194b705d5	r-973f1cc3	refuter	agree	
+2026-12-18T03:49:29Z	7702-own-key-only|0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5	a-a0f39439	author	not-affected	not-affected
+2026-12-18T03:49:46Z	7702-own-key-only|0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa	a-a4ee03cb	author	not-affected	not-affected
+2026-12-18T03:49:59Z	7702-own-key-only|0xb57eb580329a9ab9ed122997b785bc1a5f89c6cc	reader-157	take		
+2026-12-18T03:49:59Z	7702-own-key-only|0xba6647795b2e9dddc418c948a5bd7142e1eebd04	reader-157	take		
+2026-12-18T03:49:59Z	7702-own-key-only|0xc134ce4512408b7f81cc42e76288c5947e628fe8	reader-157	take		
+2026-12-18T03:49:59Z	7702-own-key-only|0xc63f2c5bdbeda14dadb15b91fc9ddadd998141c9	reader-157	take		
+2026-12-18T03:49:59Z	7702-own-key-only|0xc93e68b24d748c7cbb1df9168b20bb3b046b7e22	reader-157	take		
+2026-12-18T03:50:27Z	7702-own-key-only|0x973f1cc35787eab35374eadffd8d7db194b705d5	r-973f1cc3-2	refuter	agree	
+2026-12-18T03:50:27Z	7702-own-key-only|0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5	r-a0f39439	refuter	agree	
+2026-12-18T03:50:46Z	7702-own-key-only|0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa	r-a4ee03cb	refuter	agree	
+2026-12-18T03:50:48Z	7702-own-key-only|0x973f1cc35787eab35374eadffd8d7db194b705d5	reader-157	reader	removed	Both recovery paths compare against the execution address. This contract already has full runtime code and no signing holder who can migrate here. No EIP-7702 runner is listed. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:51:18Z	7702-own-key-only|0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5	r-a0f39439-2	refuter	agree	
+2026-12-18T03:51:20Z	7702-own-key-only|0xaa06ff19e95af1b3bd780a218059261147e063ac	a-aa06ff19	author	not-affected	not-affected
+2026-12-18T03:51:40Z	7702-own-key-only|0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5	reader-157	reader	removed	BizPasskeySession is the singleton with no sessions and a zero signed execution nonce. It checks the execution address. Only a separate signing account could move from delegation to real code. No runner is listed. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:51:42Z	7702-own-key-only|0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa	r-a4ee03cb-2	refuter	agree	
+2026-12-18T03:52:04Z	7702-own-key-only|0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa	reader-157	reader	removed	Signed execution requires recovery to this deployment and direct execution requires a self-call. The execution counter remains zero. No delegating signer migrates here. The study lists no EIP-7702 runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:52:09Z	7702-own-key-only|0xaf58d07b7fd547a59089dfc8b196a356185413ab	a-af58d07b	author	not-affected	not-affected
+2026-12-18T03:52:13Z	7702-own-key-only|0xaa06ff19e95af1b3bd780a218059261147e063ac	r-aa06ff19	refuter	agree	
+2026-12-18T03:52:30Z	7702-own-key-only|0xcf4cfc0437d9c7496513e6ec19b089d50032e153	reader-157	take		
+2026-12-18T03:52:30Z	7702-own-key-only|0xd4d594c99f23b1fb9d65fdd9062854b1a1c5780b	reader-157	take		
+2026-12-18T03:52:30Z	7702-own-key-only|0xd8f77c0c93ec94bf8aa6d9708a6d98afca716545	reader-157	take		
+2026-12-18T03:52:30Z	7702-own-key-only|0xdff0a8054a905ea0ffbeb59a34074f2d0252d634	reader-157	take		
+2026-12-18T03:52:30Z	7702-own-key-only|0xe66a1efff2db31656357154ca53b5df57a74eaef	reader-157	take		
+2026-12-18T03:52:46Z	7702-own-key-only|0xb57eb580329a9ab9ed122997b785bc1a5f89c6cc	a-b57eb580	author	finding	candidate INFORMATIONAL PQ-20 as contract-b57eb580-7702-own-key-only
+2026-12-18T03:52:55Z	7702-own-key-only|0xaf58d07b7fd547a59089dfc8b196a356185413ab	r-af58d07b	refuter	agree	
+2026-12-18T03:53:07Z	7702-own-key-only|0xaa06ff19e95af1b3bd780a218059261147e063ac	r-aa06ff19-2	refuter	agree	
+2026-12-18T03:53:29Z	7702-own-key-only|0xaa06ff19e95af1b3bd780a218059261147e063ac	reader-157	reader	removed	The signature handler compares the signer to the executing address. The deployed contract already has real code and a zero nonce. Only a different account using delegation could migrate. The study lists no such runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:53:50Z	7702-own-key-only|0xaf58d07b7fd547a59089dfc8b196a356185413ab	r-af58d07b-2	refuter	agree	
+2026-12-18T03:53:50Z	7702-own-key-only|0xb57eb580329a9ab9ed122997b785bc1a5f89c6cc	r-b57eb580	refuter	agree	
+2026-12-18T03:53:58Z	7702-own-key-only|0xba6647795b2e9dddc418c948a5bd7142e1eebd04	a-ba664779	author	not-affected	not-affected
+2026-12-18T03:54:15Z	7702-own-key-only|0xaf58d07b7fd547a59089dfc8b196a356185413ab	reader-157	reader	removed	Signed execution checks the execution address and advances the nonce on success. The nonce is zero here. A delegating account has separate storage and a different signer. No runner is listed. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:54:16Z	7702-own-key-only|0xb57eb580329a9ab9ed122997b785bc1a5f89c6cc	reader-157	reader	re-rated	The delegate accepts a signature only for the executing account. It has no vouch instruction. Delegation works, but installing this logic as real code loses signature validation. Keep delegation or choose another signing key. LOW to INFORMATIONAL under PQ-20. Refuter agreed. No correction.
+2026-12-18T03:54:16Z	7702-own-key-only|0xee4bafb532649e4a419c204be3819d0b7df6dbc2	reader-157	take		
+2026-12-18T03:54:16Z	7702-own-key-only|0xf55f11900748b2d49853e8110edfd796cd5e4c0d	reader-157	take		
+2026-12-18T03:54:16Z	7702-own-key-only|0xf933e0ddf3fc3db3b10c580aab06fa7f3fc6f180	reader-157	take		
+2026-12-18T03:54:43Z	7702-own-key-only|0xc63f2c5bdbeda14dadb15b91fc9ddadd998141c9	a-c63f2c5b	author	not-affected	not-affected
+2026-12-18T03:54:49Z	7702-own-key-only|0xc134ce4512408b7f81cc42e76288c5947e628fe8	a-c134ce45	author	not-affected	not-affected
+2026-12-18T03:54:50Z	7702-own-key-only|0xba6647795b2e9dddc418c948a5bd7142e1eebd04	r-ba664779	refuter	agree	
+2026-12-18T03:55:27Z	7702-own-key-only|0xc63f2c5bdbeda14dadb15b91fc9ddadd998141c9	r-c63f2c5b	refuter	agree	
+2026-12-18T03:55:31Z	7702-own-key-only|0xba6647795b2e9dddc418c948a5bd7142e1eebd04	r-ba664779-2	refuter	agree	
+2026-12-18T03:55:33Z	7702-own-key-only|0xc134ce4512408b7f81cc42e76288c5947e628fe8	r-c134ce45	refuter	agree	
+2026-12-18T03:55:59Z	7702-own-key-only|0xba6647795b2e9dddc418c948a5bd7142e1eebd04	reader-157	reader	removed	The embedded deployment address matches ADDRESS on a direct call. The signed entry therefore reverts before recovery. There is no usable signature here to lose. The study lists no EIP-7702 runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:56:29Z	7702-own-key-only|0xc63f2c5bdbeda14dadb15b91fc9ddadd998141c9	r-c63f2c5b-2	refuter	agree	
+2026-12-18T03:56:29Z	7702-own-key-only|0xc93e68b24d748c7cbb1df9168b20bb3b046b7e22	a-c93e68b2	author	not-affected	not-affected
+2026-12-18T03:56:33Z	7702-own-key-only|0xc134ce4512408b7f81cc42e76288c5947e628fe8	r-c134ce45-2	refuter	agree	
+2026-12-18T03:56:55Z	7702-own-key-only|0xc134ce4512408b7f81cc42e76288c5947e628fe8	reader-157	reader	removed	The configured caller is checked separately from the executing address required as signer. This is a full deployment with a zero execution nonce. No signing account migrates here. No runner is listed. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:56:56Z	7702-own-key-only|0xc63f2c5bdbeda14dadb15b91fc9ddadd998141c9	reader-157	reader	removed	Direct execution requires a self-call. Signed execution requires the execution address as signer. Both advance the same zero counter. Only another account could migrate its delegation. No runner is listed. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:57:14Z	7702-own-key-only|0xc93e68b24d748c7cbb1df9168b20bb3b046b7e22	r-c93e68b2	refuter	agree	
+2026-12-18T03:57:20Z	7702-own-key-only|0xcf4cfc0437d9c7496513e6ec19b089d50032e153	a-cf4cfc04	author	not-affected	not-affected
+2026-12-18T03:57:21Z	7702-own-key-only|0xd4d594c99f23b1fb9d65fdd9062854b1a1c5780b	a-d4d594c9	author	not-affected	not-affected
+2026-12-18T03:58:03Z	7702-own-key-only|0xc93e68b24d748c7cbb1df9168b20bb3b046b7e22	r-c93e68b2-2	refuter	agree	
+2026-12-18T03:58:07Z	7702-own-key-only|0xd4d594c99f23b1fb9d65fdd9062854b1a1c5780b	r-d4d594c9	refuter	agree	
+2026-12-18T03:58:10Z	7702-own-key-only|0xcf4cfc0437d9c7496513e6ec19b089d50032e153	r-cf4cfc04	refuter	agree	
+2026-12-18T03:58:23Z	7702-own-key-only|0xc93e68b24d748c7cbb1df9168b20bb3b046b7e22	reader-157	reader	removed	Recovery must match the execution address, distinct from the owner returned by this deployment. There is no delegation here to replace with real code and the study lists no EIP-7702 runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:58:52Z	7702-own-key-only|0xd8f77c0c93ec94bf8aa6d9708a6d98afca716545	a-d8f77c0c	author	not-affected	not-affected
+2026-12-18T03:58:58Z	7702-own-key-only|0xd4d594c99f23b1fb9d65fdd9062854b1a1c5780b	r-d4d594c9-2	refuter	agree	
+2026-12-18T03:59:07Z	7702-own-key-only|0xcf4cfc0437d9c7496513e6ec19b089d50032e153	r-cf4cfc04-2	refuter	agree	
+2026-12-18T03:59:20Z	7702-own-key-only|0xd4d594c99f23b1fb9d65fdd9062854b1a1c5780b	reader-157	reader	removed	SolverAccount checks the executing address in standard operations and solver selection. This deployment already has real code. A solver would migrate a separate address. The study lists no runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:59:26Z	7702-own-key-only|0xcf4cfc0437d9c7496513e6ec19b089d50032e153	reader-157	reader	removed	The batch checks the address executing the code. A direct call needs the deployed contract as signer. It has no delegated key to migrate and the study lists no EIP-7702 runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T03:59:40Z	7702-own-key-only|0xd8f77c0c93ec94bf8aa6d9708a6d98afca716545	r-d8f77c0c	refuter	agree	
+2026-12-18T03:59:46Z	7702-own-key-only|0xdff0a8054a905ea0ffbeb59a34074f2d0252d634	a-dff0a805	author	not-affected	not-affected
+2026-12-18T03:59:48Z	7702-own-key-only|0xe66a1efff2db31656357154ca53b5df57a74eaef	a-e66a1eff	author	not-affected	not-affected
+2026-12-18T04:00:29Z	7702-own-key-only|0xd8f77c0c93ec94bf8aa6d9708a6d98afca716545	r-d8f77c0c-2	refuter	agree	
+2026-12-18T04:00:36Z	7702-own-key-only|0xdff0a8054a905ea0ffbeb59a34074f2d0252d634	r-dff0a805	refuter	agree	
+2026-12-18T04:00:37Z	7702-own-key-only|0xe66a1efff2db31656357154ca53b5df57a74eaef	r-e66a1eff	refuter	agree	
+2026-12-18T04:00:47Z	7702-own-key-only|0xd8f77c0c93ec94bf8aa6d9708a6d98afca716545	reader-157	reader	removed	This full deployment checks its own address and increments a counter that remains zero. A delegating account would supply a different address and its own counter. The study lists no such runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T04:01:25Z	7702-own-key-only|0xee4bafb532649e4a419c204be3819d0b7df6dbc2	a-ee4bafb5	author	not-affected	not-affected
+2026-12-18T04:01:42Z	7702-own-key-only|0xdff0a8054a905ea0ffbeb59a34074f2d0252d634	r-dff0a805-2	refuter	agree	
+2026-12-18T04:01:43Z	7702-own-key-only|0xe66a1efff2db31656357154ca53b5df57a74eaef	r-e66a1eff-2	refuter	agree	
+2026-12-18T04:02:02Z	7702-own-key-only|0xdff0a8054a905ea0ffbeb59a34074f2d0252d634	reader-157	reader	removed	BizPasskeySession is the deployed implementation. Its session list is empty. ECDSA checks the executing account, and the logic separately supports WebAuthn sessions. No signing account migrates here. The study lists no runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T04:02:02Z	7702-own-key-only|0xe66a1efff2db31656357154ca53b5df57a74eaef	reader-157	reader	removed	The transfer checks the execution address as signer or requires a self-call. This is a full deployment. No signing holder migrates here and no EIP-7702 runner is listed. Both independent refuters agree. No rating or fix applies.
+2026-12-18T04:02:15Z	7702-own-key-only|0xee4bafb532649e4a419c204be3819d0b7df6dbc2	r-ee4bafb5	refuter	agree	
+2026-12-18T04:02:25Z	7702-own-key-only|0xf933e0ddf3fc3db3b10c580aab06fa7f3fc6f180	a-f933e0dd	author	not-affected	not-affected
+2026-12-18T04:02:26Z	7702-own-key-only|0xf55f11900748b2d49853e8110edfd796cd5e4c0d	a-f55f1190	author	not-affected	not-affected
+2026-12-18T04:03:05Z	7702-own-key-only|0xee4bafb532649e4a419c204be3819d0b7df6dbc2	r-ee4bafb5-2	refuter	agree	
+2026-12-18T04:03:11Z	7702-own-key-only|0xf55f11900748b2d49853e8110edfd796cd5e4c0d	r-f55f1190	refuter	agree	
+2026-12-18T04:03:13Z	7702-own-key-only|0xf933e0ddf3fc3db3b10c580aab06fa7f3fc6f180	r-f933e0dd	refuter	agree	
+2026-12-18T04:03:16Z	7702-own-key-only|0xee4bafb532649e4a419c204be3819d0b7df6dbc2	reader-157	reader	removed	The domain and recovery checks distinguish the deployment from the address running its code. Migration affects the separate signing account. There is no delegation here or EIP-7702 runner listed by the study. Both independent refuters agree. No rating or fix applies.
+2026-12-18T04:03:57Z	7702-own-key-only|0xf55f11900748b2d49853e8110edfd796cd5e4c0d	r-f55f1190-2	refuter	agree	
+2026-12-18T04:03:59Z	7702-own-key-only|0xf933e0ddf3fc3db3b10c580aab06fa7f3fc6f180	r-f933e0dd-2	refuter	agree	
+2026-12-18T04:04:10Z	7702-own-key-only|0xf55f11900748b2d49853e8110edfd796cd5e4c0d	reader-157	reader	removed	The batch modes and ERC-1271 check the execution address, distinct from the owner. This is the deployed implementation. Only a separate signing account could migrate. No EIP-7702 runner is listed. Both independent refuters agree. No rating or fix applies.
+2026-12-18T04:04:15Z	7702-own-key-only|0xf933e0ddf3fc3db3b10c580aab06fa7f3fc6f180	reader-157	reader	removed	GaslessAccount binds the intent and signer to the executing address. Its local execution nonce remains zero. This deployed implementation has no delegation to migrate and the study lists no such runner. Both independent refuters agree. No rating or fix applies.
+2026-12-18T04:04:36Z	7702-own-key-only|0x00000000e964eaf1a8f40d65a09286ce727a4b3d	reader-157	file	removed	findings/delegatedaccount-00000000-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x06a8379de0868b95de1491007c928ef038c30ef3	reader-157	file	re-rated	findings/contract-06a8379d-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x0c879aac4fbcab7413074ec89e9e55de69717ce9	reader-157	file	removed	findings/0c879aac-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x13090ffbfae21b34a252872b147f2677353f133b	reader-157	file	removed	findings/gaslessexecutor-13090ffb-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x149af9731a7e84708dc6707c9e5bcca1b7428bb0	reader-157	file	removed	findings/149af973-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x1b605a7263b68bbe165d7988dd6f0ee4230cf1a1	reader-157	file	removed	findings/1b605a72-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x1f553519d4f86b007c430dbe2d88aa7a2e7bc75e	reader-157	file	re-rated	findings/contract-1f553519-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x223d2e4b92f18dba789fed9dc546a37b7f8ae095	reader-157	file	removed	findings/223d2e4b-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x26dd27babb3a80feb73bd1cbea34ee87609a6f14	reader-157	file	removed	findings/26dd27ba-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x28e9ba34c950939df33e354a5e4045495e2f9ea6	reader-157	file	removed	findings/28e9ba34-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f	reader-157	file	removed	findings/limitlessvolumes-2eb6d773-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x32e2ee0688a1ad8db6ba3caf3d8f84ea94e99391	reader-157	file	removed	findings/32e2ee06-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x39ceff17be5eb0e0d8db85e6e9e0c70a3c05ef98	reader-157	file	removed	findings/39ceff17-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441	reader-157	file	removed	findings/3dfc60ac-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x43155e33e053054a06f24fda60f27f2741678301	reader-157	file	removed	findings/sponsorablebatchexecutor-43155e33-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x4c047d15a5fae0330de9fd8c8bc4c9d6c5baacc0	reader-157	file	removed	findings/4c047d15-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x50ccda91c57e4f2bcb54756aeb000f4cb20f3504	reader-157	file	removed	findings/50ccda91-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x55916151276081684fb899adb0e987b9c09fed53	reader-157	file	re-rated	findings/contract-55916151-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x595acabec5d79fd32dd893a70aed610b717ae249	reader-157	file	removed	findings/595acabe-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x5da88772f6a5f31565b899bc7c01bf2a5a83d35d	reader-157	file	removed	findings/5da88772-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x63e1197aa86985687d66bcd43c61e62fc01477e9	reader-157	file	removed	findings/63e1197a-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x6c076249a9f71ad4e5c603d675a389c37d569198	reader-157	file	removed	findings/6c076249-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x77dcf658c39a3bb99be1d29217d3ea451b2a71bb	reader-157	file	removed	findings/77dcf658-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x7c86128ba6e7d996e086f4f4947d0575886c38c3	reader-157	file	removed	findings/7c86128b-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x88e092d4ae89625c395bccae3cc0caaf3aa25478	reader-157	file	removed	findings/88e092d4-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x9010e920d1f981c9aa831c709b417a15f333122d	reader-157	file	removed	findings/9010e920-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0x973f1cc35787eab35374eadffd8d7db194b705d5	reader-157	file	removed	findings/973f1cc3-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xa0f394395bf7ed59f66ff03a94e44da2d7b3b1d5	reader-157	file	removed	findings/a0f39439-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xa4ee03cb98beba71fe8ef7f669909dfadc62d8fa	reader-157	file	removed	findings/a4ee03cb-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xaa06ff19e95af1b3bd780a218059261147e063ac	reader-157	file	removed	findings/aa06ff19-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xaf58d07b7fd547a59089dfc8b196a356185413ab	reader-157	file	removed	findings/af58d07b-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xb57eb580329a9ab9ed122997b785bc1a5f89c6cc	reader-157	file	re-rated	findings/contract-b57eb580-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xba6647795b2e9dddc418c948a5bd7142e1eebd04	reader-157	file	removed	findings/ba664779-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xc134ce4512408b7f81cc42e76288c5947e628fe8	reader-157	file	removed	findings/c134ce45-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xc63f2c5bdbeda14dadb15b91fc9ddadd998141c9	reader-157	file	removed	findings/c63f2c5b-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xc93e68b24d748c7cbb1df9168b20bb3b046b7e22	reader-157	file	removed	findings/c93e68b2-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xcf4cfc0437d9c7496513e6ec19b089d50032e153	reader-157	file	removed	findings/cf4cfc04-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xd4d594c99f23b1fb9d65fdd9062854b1a1c5780b	reader-157	file	removed	findings/d4d594c9-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xd8f77c0c93ec94bf8aa6d9708a6d98afca716545	reader-157	file	removed	findings/d8f77c0c-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xdff0a8054a905ea0ffbeb59a34074f2d0252d634	reader-157	file	removed	findings/bizpasskeysession-dff0a805-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xe66a1efff2db31656357154ca53b5df57a74eaef	reader-157	file	removed	findings/e66a1eff-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xee4bafb532649e4a419c204be3819d0b7df6dbc2	reader-157	file	removed	findings/ee4bafb5-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xf55f11900748b2d49853e8110edfd796cd5e4c0d	reader-157	file	removed	findings/sponsorablebatchexecutor-f55f1190-7702-own-key-only.md
+2026-12-18T04:04:36Z	7702-own-key-only|0xf933e0ddf3fc3db3b10c580aab06fa7f3fc6f180	reader-157	file	removed	findings/f933e0dd-7702-own-key-only.md
