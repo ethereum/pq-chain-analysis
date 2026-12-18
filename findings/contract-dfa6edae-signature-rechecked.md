@@ -172,6 +172,12 @@ reviews:
   rating: CRITICAL
   note: "tools/verify_card.py, another model, from --prepare: Bytecode re-read at 26,438,999: hub() = slot 0 = 0x925488c7 with no code; checkHubSig delegatecalls the library's recoverSigner (dca95419) and compares with slot 0; no hub setter. Channels hold 8.16 ETH of users and hub, plus 1.83 ETH hub reserve: whose mixed."
   claims: "c67a2abb61337c89622c72b311399b276e230714498e3ddabd646dc9fbe34745"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Agree CRITICAL: hub-signed states are rechecked through ecrecover against slot 0; no hub setter or upgrade exists, so users lose newer balances if the hub takes real code."
+  claims: "c67a2abb61337c89622c72b311399b276e230714498e3ddabd646dc9fbe34745"
 related: []
 ---
 
