@@ -2,7 +2,7 @@
 id: contract-90e45013-7702-own-key-only
 format: 2
 title: Wallet logic accepts only this account's own key; real code would lock it
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works while delegated; as real code, the account's own signature and its self-call stop, locking
   what it holds.
@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the delegated logic compares the recovered address with the account itself, no ERC-1271 (cmp, no1271); execute is self-only (selfonly, selfcall); a relayed batch ran (usedtx)"
   claims: "968e6e0e42d7f78851564fccf6357879c0166202caced02b9bfa83cfe2b7b16d"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated logic compares the recovered address with the account's own address. All 12 checks re-ran ok on the node at block 26,438,999."
+  claims: "7f3570933e0569a4eddadeb6495e997ac00c79a7d297d54a2e316f4829e3f676"
 related: []
 ---
 
@@ -182,3 +188,4 @@ The account holds an EIP-7702 delegation to unverified logic (no source on Sourc
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

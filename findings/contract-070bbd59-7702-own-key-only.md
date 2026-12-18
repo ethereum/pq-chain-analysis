@@ -2,7 +2,7 @@
 id: contract-070bbd59-7702-own-key-only
 format: 2
 title: Account's ETH locks if it takes its wallet logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the delegation or
   move the ETH first.
@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: selfcmp compares the recovered signer with ADDRESS, gate limits execute to the EntryPoint or the account, no1271 is absent; deleg and bal back the 0.05 ETH"
   claims: "ca20076f2c6b3a7d7ec7c56d9039c310c37c5d430b748eef4d30ab2dd1272e52"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic's code accepts a user operation only when the recovered signer is the account itself. All 13 checks re-ran ok on the node at block 26,438,999."
+  claims: "d42035154bb3b5d2155602f5f693fe89aadc8cf8c85233bdb2e0e9174c4ad287"
 related: []
 ---
 
@@ -190,3 +196,4 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to unverifi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

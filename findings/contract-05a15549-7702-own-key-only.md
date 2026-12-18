@@ -2,7 +2,7 @@
 id: contract-05a15549-7702-own-key-only
 format: 2
 title: Delegated batch account works only for its own key; real code would lock it
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works while the account keeps its EIP-7702 delegation; real code would stop its own-key signature
   from counting.
@@ -91,6 +91,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation to 0x14373b86 and the recovered==account compare, ecrecover and msg.sender==account gate are all confirmed by node bytecode checks; fits PQ-20 as written."
   claims: "19947e74deadbc6ebbab7e5e50c333fedd33d4a9425a76922d8b27cb1d31cd27"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Delegation points to logic that recovers the signature and requires the account itself. All 5 checks re-ran ok on the node at block 26,438,999."
+  claims: "ab1f2c6b7020ed1f7f24b68c8dce82d5775fcdf72ea2b7283d5de3bd2d03c79f"
 related: []
 ---
 
@@ -119,3 +125,4 @@ The account holds an EIP-7702 delegation to 0x14373b86b93bae968876f12057d59675cf
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

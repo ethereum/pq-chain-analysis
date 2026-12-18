@@ -19,6 +19,7 @@ contract:
   family: d32709381ded1b4cbac918ca42e7622c
 value:
   usd: 12366
+  whose: users
   basis: held
 activity:
   txs_90d: 1
@@ -37,12 +38,14 @@ checks:
   - evidence-3
   - justification
   - what
+  - whose
 - id: nonce
   nonce: '0x827484b2eb18843c8c9fe72cedeb5b7155134b6d'
   is: 8
   says: 'the account has a nonce of 8: it is an EOA in use'
   for:
   - notes
+  - whose
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -53,6 +56,7 @@ checks:
   for:
   - evidence-3
   - what
+  - whose
 - id: usdt
   call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
   fn: balanceOf(address)(uint256)
@@ -167,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass: 7702 delegate recovers and compares to ADDRESS, validator list empty, EntryPoint op in block 25981879, balances match."
   claims: "0a5d24859d4b1a73c82047b8a39b1a2a9ab28a76b76bc6e61a6d1186dcf0bd55"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading: whose set to users (an EOA in use, nonce 8, holding its own ETH and USDT); the own-key compare and empty validator list hold; the executor module's reach stays open. All 14 checks re-ran ok on the node at block 26,438,999."
+  claims: "e942e1f8cf64213fc62a3daa3af509a7d0d420c5e7d35a8be7df74b462643866"
 related: []
 ---
 
@@ -197,9 +207,9 @@ The address is an EOA (nonce 8) whose code is the EIP-7702 indicator to 0xb365..
 ### Questions
 
 - What can the installed executor module 0xe5e199448836acc513e4fedf4241a580a403adaf (unverified) make this account do? Not established; the card claims only what the logic's own signature check shows.
-- Who holds this account's key (a person, or an operator)? Not shown by any check, so whose is left empty.
 
 ### History
 
+- 2026-12-18: whose answered: the account is an EOA in use (nonce 8) holding its own ETH and USDT, so whose is users; the executor module's reach stays open.
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
