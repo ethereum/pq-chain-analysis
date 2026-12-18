@@ -242,7 +242,32 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-0xffec0185, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-123, the reader who settled the row (also its author)
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: The second MAHAX governor copy: its signed ballots count for whoever ecrecover recovers, so a
+    voter whose account takes real code loses the signed ballot while direct castVote and an EIP-7702 delegation
+    keep working; no ERC-1271 selector in the code. PQ-19 (signed-shortcut-lost) re-rated LOW to INFORMATIONAL as
+    a migration notice. The card states the copy''s retirement as read: the registry names the other already-filed
+    copy (0xe7d23c2b) as its governor, this address holds no proposer role on its timelock, and its scheduleBatch
+    queue call reverts with the AccessControl error. As the reader''s correction at settle I removed the draft''s
+    two open questions from the card - whether any ballot was ever cast (a whole-life log scan) and whether any
+    address still holds the timelock''s proposer role (the deployment-time holder does not) - both back no card
+    sentence and stay noted on the task. Author and refuter agree.'
+- who: "reader-123"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: castVoteBySig recovers via ECDSA.recover/ecrecover (Governor.sol:453-459, ECDSA.sol:169-171), the direct castVote survives, and all re-run node checks returned ok."
+  claims: "c6b1dfa645385100bca22153916019f3c1155d34d1423fe7427f2442da5b6388"
 related: []
 ---
 
@@ -273,4 +298,4 @@ propose starts a proposal; its ballots are cast either directly (castVote, castV
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: reviewed again and rewritten from checks that were re-run.

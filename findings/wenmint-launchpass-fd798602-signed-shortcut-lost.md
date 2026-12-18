@@ -199,7 +199,32 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-0xfd798602, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-123, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: The Wenmint launch pass (a 100-pass ERC721): the contract acts a holder or the owner through
+    an ECDSA-relayed call whose ecrecover result must equal the user named in the call (no ERC-1271 path), so a
+    signer whose account takes real code loses the relayed call while direct calls keep working; an EIP-7702 delegation
+    still recovers. PQ-19 (signed-shortcut-lost) re-rated LOW to INFORMATIONAL as a migration notice. The sale is
+    closed at the block with 98 of 100 passes minted, the owner key is live (2,437 transactions) and the card claims
+    no minting through the relay (it forwards no value, and mint reads msg.sender); withdraw and mint also read
+    msg.sender, so the notice rests on transfers, approvals and the owner''s setting functions. Whether any holder
+    ever used the relay is event-log history the card claims neither way. Author and refuter agree; no correction
+    was needed.'
+- who: "reader-123"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: the relay's verify (NativeMetaTransaction.sol:46-49,97-104) is the only ecrecover, no 1271 selector, transferFrom/approve check the caller; no duplicate."
+  claims: "3f34581fdb319fcc824097b0f3e2379eb516b62f4c31d03c38af9134fae03484"
 related: []
 ---
 
@@ -231,4 +256,4 @@ executeMetaTransaction (NativeMetaTransaction.sol, lines 33-67) takes the user, 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: reviewed again and rewritten from checks that were re-run.

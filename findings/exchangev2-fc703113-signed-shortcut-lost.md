@@ -144,7 +144,33 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-0xfc703113, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-123, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: An ExchangeV2: it takes each order by direct call, plain ECDSA, or the maker''s code via its
+    ERC-1271 branch, and a maker whose account takes real code loses only the plain-ECDSA path - the 65-byte recovery
+    returns nothing under EIP-8151 and the library''s zero-check reverts the whole match with no try/catch - while
+    the direct call and an EIP-7702 delegation keep working, and a maker''s own 65-byte signature never reaches
+    the ERC-1271 branch (a caller must pass a signature of another length for it). PQ-19 (signed-shortcut-lost)
+    re-rated LOW to INFORMATIONAL as a migration notice. The address looks idle: no Match or Cancel events in the
+    2,000 blocks to the block, none in scattered windows back to block 10,000,000, and the row''s own 90-day count
+    is 0; the notice is written for the address regardless. Nothing in the verified source, the chain or this repository
+    names the team, so project stays empty, and the contract holds nothing, so whose is null. Author and refuter
+    agree; no correction was needed.'
+- who: "reader-123"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: OrderValidator.sol 22-48 recovers only a 65-byte ECDSA signature, reverts on empty recovery, and keeps the maker's direct call and ERC-1271 paths; all brief checks re-ran ok."
+  claims: "88511363bacb1acd87a4d6dbe51f7552abbd8d439b490b5681c55e7394fdb992"
 related: []
 ---
 
@@ -176,4 +202,4 @@ matchOrders (ExchangeV2Core.sol, lines 35-50) runs validateFull on both orders (
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: reviewed again and rewritten from checks that were re-run.

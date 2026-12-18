@@ -153,7 +153,32 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews: []
+reviews:
+- who: r-0xfc2cd86f, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-123, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: USLT: its OZ-v4.9 permit recovers the holder with ECDSA and never asks the holder''s account
+    (no ERC-1271 selector in the 10,326-byte code, one ecrecover site), so a holder whose account takes real code
+    loses permit while a direct approve keeps working; an EIP-7702 delegation still recovers. PQ-19 (signed-shortcut-lost)
+    re-rated LOW to INFORMATIONAL as a migration notice. Dormant, not closed: totalSupply reads 0 at the block,
+    so no one holds USLT today, and the live plain-key admin (57 transactions, hasRole true) can grant the minting
+    role, so the path can come back. The row''s copies lead of 4 could not be re-checked (the study''s tables handed
+    to this review hold no record of this code family); the other copies are unnamed and need their own rows if
+    in use. No project or label could be established, so the action is addressed to the team on behalf of future
+    holders. Author and refuter agree; no correction was needed.'
+- who: "reader-123"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: brief.md re-ran every check ok at the block and the cited source lines match: permit recovers with ECDSA only, approve is the direct path, supply is 0 with a live admin able to re-mint; no duplicate."
+  claims: "c3f8a2dbd029aef4ca940b268af3f42e5775c7b9a76c1da863359b4ed4cb68e7"
 related: []
 ---
 
@@ -187,4 +212,4 @@ USLT is a standalone ERC-20 (not a proxy) with OpenZeppelin v4.9 permit. permit 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: reviewed again and rewritten from checks that were re-run.
