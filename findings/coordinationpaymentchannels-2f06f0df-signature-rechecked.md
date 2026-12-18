@@ -4,7 +4,7 @@ format: 2
 title: Keeper channel states stop counting once the keeper's account takes real code
 status: confirmed
 severity: CRITICAL
-justification: A keeper that moves to real code voids its signed channel states; the contract cannot be changed.
+justification: Only the keeper's own code could vouch for its signed states, which the coordinator cannot make it do.
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -138,6 +138,11 @@ checks:
   says: the keeper's account has no code today
   for:
   - evidence-3
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -164,6 +169,12 @@ reviews:
     with no objection. Reader corrections: What happens reworded (the old second sentence said the newer state is
     ''checked again by the keeper''; it is the keeper''s signature that the contract checks), and the author''s
     question about pending off-chain states dropped as unreadable on chain (noted under ruled_out).'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: keeper-sig (321-324) runs on the coordinator's challenge (challenge, 316-319); only the keeper's code could vouch, ECDSA gets all gas; notes match source and checks"
+  claims: "86e8ac532dcbeb28f52236b7f5eb89176c24be81aff1f0675c1c4c047bb33a7b"
 related: []
 ---
 
@@ -181,7 +192,7 @@ Keepers stake WETH and pay the coordinator off chain with channel states both si
 
 ### Mechanism
 
-stake (lines 204-211) credits a keeper's WETH. Keeper and coordinator sign commitments off chain (stakeSpent, stakeNonce). initiateTimelockedWithdrawal (305-349): only the keeper may start it (310); the coordinator may resubmit a newer commitment while the timelock runs (318), which resets it. Every submission recovers both the keeper's signature (321-324) and the coordinator's (325-328) with ECDSA. executeTimelockedWithdrawal (356-372) pays stakedAmount - stakeSpent after seven days with no signature. A keeper that starts with an old commitment and then moves its account to real code makes the coordinator's newer commitment fail at line 324, so it withdraws WETH it already spent; settleSpentStake (257-295) fails the same way, so the coordinator's unsettled earnings, from which claims are paid, are lost. The contract has no proxy and no setter for the keeper check; updateCoordinatorAddress only changes the coordinator key. At the block the coordinator and claim generator are 0x3a8f4dff... (an account without code, an operator); keeper 0x766648e0... (no code) has 10.7 WETH staked and 5.545 spent; totalClaimableAmount is 3.44 WETH; the contract holds 8.60 WETH.
+stake (lines 204-211) credits a keeper's WETH. Keeper and coordinator sign commitments off chain (stakeSpent, stakeNonce). initiateTimelockedWithdrawal (305-349): only the keeper may start it (310); the coordinator may resubmit a newer commitment while the timelock runs (318), which resets it. Every submission recovers both the keeper's signature (321-324) and the coordinator's (325-328) with ECDSA. executeTimelockedWithdrawal (356-372) pays stakedAmount - stakeSpent after seven days with no signature. A keeper that starts with an old commitment and then moves its account to real code makes the coordinator's newer commitment fail at line 324, so it withdraws WETH it already spent; settleSpentStake (257-295) fails the same way, so the coordinator's unsettled earnings, from which claims are paid, are lost. The contract has no proxy and no setter for the keeper check; updateCoordinatorAddress only changes the coordinator key. At the block keeper 0x766648e0... (no code) has 10.7 WETH staked and 5.545 spent; totalClaimableAmount is 3.44 WETH.
 
 ### Checks
 
@@ -195,3 +206,4 @@ stake (lines 204-211) credits a keeper's WETH. Keeper and coordinator sign commi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-27: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
