@@ -2,7 +2,7 @@
 id: contract-fcc527b7-7702-own-key-only
 format: 2
 title: SolverAccount account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -126,12 +126,29 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: bal-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xfcc527b7734176c6cb408861cbe2488d295ae008'
+  is: '100000000000'
+  says: the account holds WETH at the block
+  for:
+  - evidence-3
+  - what
+  - whose
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own-key-only lock holds: _rawSignatureValidation (SolverAccount.sol:129) feeds userOp, intent (l.110) and ERC-1271 (l.141); execute only EntryPoint or self (l.158, ERC7821 l.68)"
+  claims: "e07ec9e501b1400e8dcdd517e3823a4e6598b0ed3660691167df2714e18e5ad5"
 related: []
 ---
 
@@ -167,8 +184,4 @@ The address is an EOA whose code is the EIP-7702 indicator to SolverAccount 0x66
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The priced token behind part of the value was read by the scaffold; no check here names it or its amount.
+- 2026-12-18: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the value is a header fact that tools/verify.py re-reads at the block; balance checks now name the priced tokens it holds.

@@ -2,7 +2,7 @@
 id: contract-5cdddbde-7702-own-key-only
 format: 2
 title: GasSponsorDelegate account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -118,12 +118,40 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: bal-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x5cdddbde98ba4234d16bf801382cd4caf87ab67e'
+  is: '88397909'
+  says: the account holds USDC at the block
+  for:
+  - evidence-3
+  - what
+  - whose
+- id: bal-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x5cdddbde98ba4234d16bf801382cd4caf87ab67e'
+  is: '6961954088142585'
+  says: the account holds WETH at the block
+  for:
+  - evidence-3
+  - what
+  - whose
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own-key-only lock holds: execute (src/GasSponsorDelegate.sol:25-41) is the only entry and requires ecrecover == address(this); no owner or key; delegation and balances read ok"
+  claims: "e54b3b4910a6101835cf59754361ab06f10aa481b20b7ba539d401847f992638"
 related: []
 ---
 
@@ -159,8 +187,4 @@ The address is an EOA whose code is the EIP-7702 indicator to GasSponsorDelegate
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The two priced tokens behind the value were read by the scaffold; no check here names them or their amounts.
+- 2026-12-18: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the value is a header fact that tools/verify.py re-reads at the block; balance checks now name the priced tokens it holds.
