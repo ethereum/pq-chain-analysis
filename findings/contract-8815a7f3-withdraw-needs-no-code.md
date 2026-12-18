@@ -110,12 +110,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold: the payout is gated on the caller's code; a registered player's call succeeds and reverts with code on the same account, and its record backs the claim; the operator functions change records only."
   claims: "ece7b8b364a500d6ee4f3c8e9af976f1711ec2c4ac1da9927cb13c39460940f9"
+- who: "skylenet:T-01a28a8f-bfdb-70f6-81d3-423825400cd4, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: the payout is gated on the caller having no code; a registered player holds a claim, its call succeeds and reverts with code on the same account, and the operator functions change records only."
+  claims: "14f3834e03ff05f409590ec3db235fbbe9b971bcbfcc0cca58764107f6de1c7c"
 related: []
 ---
 
 ## What happens
 
-This unverified game pays the caller in function 0x84b64ccb, its withdrawal. function 0x84b64ccb refuses any caller that has code: a user whose account moves to code can no longer take out what it is owed here, and the code cannot change.
+This unverified game pays the caller in function 0x84b64ccb, its withdrawal. function 0x84b64ccb refuses a caller that has code: a user whose account moves to code can no longer take out what it is owed here, and the code cannot change.
 
 ## Evidence
 
