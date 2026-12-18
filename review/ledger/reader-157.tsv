@@ -1,0 +1,34 @@
+at	key	who	step	outcome	detail
+2026-12-18T02:28:13Z	7702-own-key-only|0x00000000e964eaf1a8f40d65a09286ce727a4b3d	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x01664612cee0eb6cfbfe308bfc8cb42e465349ee	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x04533806720c4375d7dace794a7a177f7d1ed59c	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x06a8379de0868b95de1491007c928ef038c30ef3	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x0c879aac4fbcab7413074ec89e9e55de69717ce9	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x13090ffbfae21b34a252872b147f2677353f133b	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x149af9731a7e84708dc6707c9e5bcca1b7428bb0	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x17828f983d83aeca76979362f26065dd76f3e36a	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x1b605a7263b68bbe165d7988dd6f0ee4230cf1a1	reader-157	take		
+2026-12-18T02:28:13Z	7702-own-key-only|0x1f553519d4f86b007c430dbe2d88aa7a2e7bc75e	reader-157	take		
+2026-12-18T02:34:57Z	7702-own-key-only|0x0c879aac4fbcab7413074ec89e9e55de69717ce9	a-0c879aac	author	not-affected	not-affected
+2026-12-18T02:36:17Z	7702-own-key-only|0x06a8379de0868b95de1491007c928ef038c30ef3	a-06a8379d	author	finding	candidate INFORMATIONAL PQ-20 as contract-06a8379d-7702-own-key-only
+2026-12-18T02:36:31Z	7702-own-key-only|0x04533806720c4375d7dace794a7a177f7d1ed59c	a-04533806	author	question	a check cannot settle it
+2026-12-18T02:36:33Z	7702-own-key-only|0x00000000e964eaf1a8f40d65a09286ce727a4b3d	a-00000000	author	not-affected	not-affected
+2026-12-18T02:37:47Z	7702-own-key-only|0x223d2e4b92f18dba789fed9dc546a37b7f8ae095	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x26dd27babb3a80feb73bd1cbea34ee87609a6f14	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x28e9ba34c950939df33e354a5e4045495e2f9ea6	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x2eb6d7731fb579e6feeb60f5f6cd1b5b2f28473f	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x32e2ee0688a1ad8db6ba3caf3d8f84ea94e99391	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x39ceff17be5eb0e0d8db85e6e9e0c70a3c05ef98	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x3dfc60ac281b6f92e5aaeb804b80a9198d58a441	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x43155e33e053054a06f24fda60f27f2741678301	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x4c047d15a5fae0330de9fd8c8bc4c9d6c5baacc0	reader-157	take		
+2026-12-18T02:37:47Z	7702-own-key-only|0x50ccda91c57e4f2bcb54756aeb000f4cb20f3504	reader-157	take		
+2026-12-18T02:38:57Z	7702-own-key-only|0x13090ffbfae21b34a252872b147f2677353f133b	a-13090ffb	author	not-affected	not-affected
+2026-12-18T02:40:10Z	7702-own-key-only|0x00000000e964eaf1a8f40d65a09286ce727a4b3d	r-00000000	refuter	agree	
+2026-12-18T02:40:40Z	7702-own-key-only|0x06a8379de0868b95de1491007c928ef038c30ef3	r-06a8379d	refuter	agree	
+2026-12-18T02:40:54Z	7702-own-key-only|0x04533806720c4375d7dace794a7a177f7d1ed59c	r-04533806	refuter	agree	a check cannot settle it
+2026-12-18T02:40:59Z	7702-own-key-only|0x01664612cee0eb6cfbfe308bfc8cb42e465349ee	a-01664612	author	finding	candidate INFORMATIONAL PQ-20 as contract-01664612-7702-own-key-only
+2026-12-18T02:41:10Z	7702-own-key-only|0x0c879aac4fbcab7413074ec89e9e55de69717ce9	r-0c879aac	refuter	agree	
+2026-12-18T02:43:24Z	7702-own-key-only|0x13090ffbfae21b34a252872b147f2677353f133b	r-13090ffb	refuter	agree	
+2026-12-18T02:44:02Z	7702-own-key-only|0x04533806720c4375d7dace794a7a177f7d1ed59c	reader-157	reader	question	Not settled here; released unsettled.
+2026-12-18T02:55:57Z	7702-own-key-only|0x06a8379de0868b95de1491007c928ef038c30ef3	reader-157	reader	re-rated	EIP-7702 account (nonce 2) delegated to unverified ERC-4337 logic 0x3e46b3b4: validateUserOp accepts only a user operation whose signature recovers the account's own address, with no stored key, no ERC-1271 path and no transient-storage vouch; execute and executeBatch answer only EntryPoint v0.7. Re-rated LOW -> INFORMATIONAL as PQ-20, a migration notice: nothing breaks while the account stays a delegation, and its own key stops counting only if it takes this logic as real code. Fix: keep the delegation, or move to logic with another key first. ETH, priced tokens and EntryPoint deposit are 0 at the block; impact stays open with the author's question on unpriced token holdings, so the card stays a candidate. No corrections to the author's draft; the refuter agreed on every attempt.

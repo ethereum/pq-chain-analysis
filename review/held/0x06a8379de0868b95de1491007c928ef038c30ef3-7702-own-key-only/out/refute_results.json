@@ -1,0 +1,134 @@
+[
+ {
+  "id": "deleg",
+  "says": "the account is an EIP-7702 delegation (not real code) to the logic, so its own key still recovers",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x3e46b3b413c31dda037ca8a780883495aceac226"
+ },
+ {
+  "id": "cmp",
+  "says": "the recovered address is masked and compared with ADDRESS (the account itself); a difference jumps to validationData 1",
+  "status": "ok",
+  "found": "present in 1,824 bytes"
+ },
+ {
+  "id": "prefix",
+  "says": "the userOpHash is hashed as an Ethereum signed message before recovery",
+  "status": "ok",
+  "found": "present in 1,824 bytes"
+ },
+ {
+  "id": "ecall",
+  "says": "the one STATICCALL in the code goes to precompile 1 with all remaining gas, no fixed budget",
+  "status": "ok",
+  "found": "present in 1,824 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 path beside the own-key check",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "epgate",
+  "says": "CALLER is compared with the immutable EntryPoint v0.7",
+  "status": "ok",
+  "found": "present in 1,824 bytes"
+ },
+ {
+  "id": "ep",
+  "says": "the logic trusts EntryPoint v0.7",
+  "status": "ok",
+  "found": "0x0000000071727de22e5e9d8baf0edac6f37da032"
+ },
+ {
+  "id": "owner",
+  "says": "owner() is the account itself; no stored owner key",
+  "status": "ok",
+  "found": "0x06a8379de0868b95de1491007c928ef038c30ef3"
+ },
+ {
+  "id": "stranger",
+  "says": "a user operation signed by another key is refused (validationData 1)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "own",
+  "says": "an account delegated to this logic accepts its own key's signature (validationData 0)",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "zerorec",
+  "says": "when the recovery gives address 0 (r = s = 0), validateUserOp reverts with ECDSAInvalidSignature: an empty recovery fails the operation",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0xf645eedf'})"
+ },
+ {
+  "id": "notep",
+  "says": "validateUserOp refuses any caller but the EntryPoint",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not entrypoint', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "selfexec",
+  "says": "execute refuses the account itself",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not entrypoint', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "strangerexec",
+  "says": "execute refuses a stranger: no direct path",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not entrypoint', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "selfbatch",
+  "says": "executeBatch refuses the account itself",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not entrypoint', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "epexec",
+  "says": "the EntryPoint can run execute: the path is open",
+  "status": "ok",
+  "found": ""
+ },
+ {
+  "id": "nonce",
+  "says": "the account's key has signed (nonce 2)",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "eth",
+  "says": "the account holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdc",
+  "says": "no USDC",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "usdt",
+  "says": "no USDT",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "weth",
+  "says": "no WETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deposit",
+  "says": "no deposit at the EntryPoint",
+  "status": "ok",
+  "found": "0"
+ }
+]

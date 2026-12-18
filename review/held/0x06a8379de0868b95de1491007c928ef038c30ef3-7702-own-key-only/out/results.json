@@ -1,0 +1,104 @@
+[
+ {
+  "id": "deleg",
+  "says": "the account holds an EIP-7702 delegation to the logic, which EIP-8151 still recovers",
+  "status": "ok",
+  "found": "delegation, 23 bytes, delegated to 0x3e46b3b413c31dda037ca8a780883495aceac226"
+ },
+ {
+  "id": "cmp",
+  "says": "validateUserOp compares the recovered address with the account's own address and returns 1 (failure) when they differ",
+  "status": "ok",
+  "found": "present in 1,824 bytes"
+ },
+ {
+  "id": "prefix",
+  "says": "the user operation hash is signed as an Ethereum signed message",
+  "status": "ok",
+  "found": "present in 1,824 bytes"
+ },
+ {
+  "id": "ecall",
+  "says": "the signature is recovered by a staticcall to the ecrecover precompile with all remaining gas",
+  "status": "ok",
+  "found": "present in 1,824 bytes"
+ },
+ {
+  "id": "epgate",
+  "says": "execute and executeBatch compare the caller with the immutable EntryPoint v0.7",
+  "status": "ok",
+  "found": "present in 1,824 bytes"
+ },
+ {
+  "id": "ep",
+  "says": "the account's logic trusts EntryPoint v0.7",
+  "status": "ok",
+  "found": "0x0000000071727de22e5e9d8baf0edac6f37da032"
+ },
+ {
+  "id": "owner",
+  "says": "owner() returns the account itself",
+  "status": "ok",
+  "found": "0x06a8379de0868b95de1491007c928ef038c30ef3"
+ },
+ {
+  "id": "stranger",
+  "says": "a user operation signed by another key is refused: validateUserOp returns 1",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000001"
+ },
+ {
+  "id": "own",
+  "says": "an account delegated to this logic accepts a user operation signed by its own key: validateUserOp returns 0",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "notep",
+  "says": "validateUserOp refuses a caller other than the EntryPoint",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not entrypoint', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "selfexec",
+  "says": "execute refuses the account itself as caller",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not entrypoint', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "selfbatch",
+  "says": "executeBatch refuses the account itself as caller",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: not entrypoint', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000)"
+ },
+ {
+  "id": "epexec",
+  "says": "the EntryPoint can run execute on the account",
+  "status": "ok",
+  "found": "0x"
+ },
+ {
+  "id": "no1271",
+  "says": "the logic has no ERC-1271 isValidSignature",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "nonce",
+  "says": "the account has nonce 2",
+  "status": "ok",
+  "found": "2"
+ },
+ {
+  "id": "eth",
+  "says": "the account holds no ETH",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "deposit",
+  "says": "the account has no deposit at the EntryPoint",
+  "status": "ok",
+  "found": "0"
+ }
+]
