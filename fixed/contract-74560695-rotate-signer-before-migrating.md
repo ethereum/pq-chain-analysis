@@ -1,11 +1,11 @@
 ---
 id: contract-74560695-rotate-signer-before-migrating
 format: 2
-title: Payout balance waits on the operator's fixed owner key vouching
+title: Balance locks unless it is paid out before the owner account takes code
 status: candidate
 severity: INFORMATIONAL
-justification: The balance and the owed payouts leave only on the fixed owner key's signature; users cannot make
-  it vouch.
+justification: Works until a signer account takes real code; the holder can rotate that key, but the owner key cannot
+  be replaced.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,9 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: third-party
-action: Pay the balance out through the payout, or have the owner's account vouch for its signatures, before it
-  takes code that does not vouch.
+action: Pay the balance out through the payout before the owner account takes real code; rotate the other signer
+  keys with addMiner or removeMiner.
 evidence_level: bytecode
 checks:
 - id: code-contract
@@ -291,14 +290,16 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: I checked the brief's node re-runs and the PQ-17 rule. The payout needs the owner key's signature among two of five (ownerreq, quorum, signers), no function replaces that key (transferOwnership and renounceOwnership absent, addMiner/removeMiner touch only the other keys), and the single recovery passes all remaining gas, so warming is irrelevant; the callers who submit payouts cannot make the owner's account vouch once it takes code that does not vouch, which is the pattern's own not-covered case ('a failed check that costs someone who cannot make the signer vouch'), matching the retained bridge-4b2a8376 finding, so unfixed: third-party holds. The balance, deposits and no-payout facts are node-read at the block."
-  claims: "ffdebe7a91e3a5fe4b5da8a1df6ee8adb405d5d6bae0f81e633bf2e845f6e004"
+  note: 'fixed: the balance is the operator''s own (the deposits checks name the owner as the only depositor), so
+    the one who acts is the one who loses: the payout has no caller check, and the owner''s account vouches for its
+    signature in the payout transaction once the submitter calls it first, the second signer''s likewise; the
+    payout is a general call, so nothing else locks'
 related: []
 ---
 
 ## What happens
 
-Payouts need two of its five stored keys to sign; the owner is always one of them. The contract's balance and the owed payouts leave only on those signatures, and the callers who submit them cannot make the owner's account vouch once it takes code that does not; no function changes the owner key.
+Payouts need two of its five stored keys to sign; the owner is always one of them. A signer whose account takes real code stops counting; an EIP-7702 delegation keeps working. No function changes the owner key; if that account takes real code first, payouts stop for good and the balance locks.
 
 ## Evidence
 
@@ -315,10 +316,9 @@ Slot 1 packs the owner address and a pause flag; slot 2 maps an address to a sig
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Fixed gas on the recovery: the single recovery call passes all remaining gas; no replay rows exist for this address.
+- Ruled out: Fixed gas on the recovery: the single recovery call passes all remaining gas, so no fixed price can make the recovery fail; the dossier's trace window holds no recoveries for this address and no replay rows exist for it.
 - Ruled out: An ERC-1271 path for signers whose accounts hold code: neither ERC-1271 selector (0x1626ba7e, 0x20c13b0b) appears in the code, and the only external calls are the recovery precompile, a token balanceOf and the payout transfers.
 - Ruled out: A second value exit without signatures: the dispatch table's 16 functions include no sweep, rescue or owner withdrawal; the only transfers out are the two payout calls inside the signature-gated function.
-- Ruled out: A replacement for the owner key: no selector writes the owner bits of slot 1, so submitting callers cannot revive the check (unfixed: third-party).
 - Ruled out: Not-affected shapes: the address is a live standalone contract, not an unused implementation; nothing has called it since block 25,036,656 (2026-05-06), but the owner account is active and could restart it, so the notice stands with the dormancy stated.
 - Ruled out: The fallback accepts a plain transfer with under 4 bytes of calldata silently and emits nothing; any such ETH would sit behind the same payout gate, and the balance is consistent with the 15 recorded deposits.
 
