@@ -2,7 +2,7 @@
 id: contract-2661a478-7702-own-key-only
 format: 2
 title: Account logic accepts a signed batch only from the account's own key
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account itself moves to real code.
 category: migration-notice
@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signed-ok/signed-other differ only in the running account (Invalid signature elsewhere); self-ok/self-other only in caller (Invalid authority); cmp-signer/cmp-caller and no1271 back the rest"
   claims: "5457356ebc59da71fe2f768769c583cb9f3eaa6ab39191691bc9bffb356c7a22"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed with the delegation in place: signed batch runs only for the account own-key signature, unsigned batch only from itself, 1271 absent; no duplicate."
+  claims: "f9656715511e1aaccfc9cf07ee9477c83a8afb902f2e2a89186275e9f8a3bc81"
 related: []
 ---
 

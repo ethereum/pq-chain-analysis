@@ -2,7 +2,7 @@
 id: contract-0feeb85d-7702-own-key-only
 format: 2
 title: Batch-executor account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegate bytecode at block 26438999: execute requires ecrecover == ADDRESS (revert 0x5cd5d233), sweepERC20 requires CALLER == ADDRESS; no stored key or ERC-1271 path; delegation confirmed."
   claims: "85b08dc48bd7a8bf6226695131ba911989e5cc23dc5d5df8acc6405f4a6e0993"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok: execute recovers to ADDRESS only, sweep needs caller == account, only three selectors; delegation, nonce and balance match; no duplicate."
+  claims: "cd6517d80e542deb6cf9e84cb4cae547133550960d2b2e08206a1567c15de1da"
 related: []
 ---
 

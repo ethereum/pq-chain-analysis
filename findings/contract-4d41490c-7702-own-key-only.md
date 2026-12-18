@@ -2,7 +2,7 @@
 id: contract-4d41490c-7702-own-key-only
 format: 2
 title: Account's signed batch calls stop if it installs this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the key holder installs this logic as real code; as a delegation it keeps working.
 category: migration-notice
@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg, ecrec and cmp hold: the delegate recovers via address 1 and reverts unless the signer is ADDRESS itself, a PQ-20 own-key shape"
   claims: "e0a9ebdaf4d24afa769f59db100f794ee3d487f4ac5f67c89d43a3e0620f4969"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: delegation to Multicall37702Signed that reverts unless ecrecover equals address(this), signed sweep tx succeeded, replay-self failed as claimed, no other finding filed."
+  claims: "e811c6f5cd20eb7f468c7f200fdebccc0e9cd7536dcbfe08c1e8f866694cce3e"
 related: []
 ---
 

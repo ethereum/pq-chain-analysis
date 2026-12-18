@@ -2,7 +2,7 @@
 id: contract-c367348b-7702-own-key-only
 format: 2
 title: Account logic accepts a signature only from the account's own key
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: An account given this logic accepts only its own key's signature; a notice, nothing breaks by itself.
 category: migration-notice
@@ -119,6 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg/sel/own1/own2/other1/other2 settle it: delegate carries 0x1626ba7e; each throwaway account returns the magic value for its own key and 0xffffffff for the other's, same hash"
   claims: "6b1128f47d87992503e4fff4c7980b630f8d23d374d533056d278511db0f2a07"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: two accounts given the delegation each accept only their own key's signature and refuse the other's, proving the logic compares recovery with its own address."
+  claims: "61a2c48b027e00876eb531c241c0a1c7dd61503b4215cc1d8f5008204a843fdc"
 related: []
 ---
 

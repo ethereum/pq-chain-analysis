@@ -2,7 +2,7 @@
 id: contract-2739986d-7702-own-key-only
 format: 2
 title: Sponsored-call account locks what it holds if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account moves to real code; as an EIP-7702 delegation its signatures still count.
 category: migration-notice
@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "b285eaa03c703591b3f3662acf95d231c52e87297be5769f7c2710b06aa53e11"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: sponsor-gated calls need the account own-key signature (no 1271), last use Aug 2025 stated, ETH and USDC balances match; no duplicate."
+  claims: "be311f09a4f11c6671d6e3d49805b76196907d30d8995c680e04755a16913b41"
 related: []
 ---
 
