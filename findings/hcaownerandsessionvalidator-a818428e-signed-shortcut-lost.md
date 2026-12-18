@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 8128
 impact: liveness
+unfixed: no-vouch
 action: Use executeByOwner from the owner's account directly once it has real code; signed and session operations
   stop for it.
 evidence_level: source
@@ -144,6 +145,11 @@ checks:
   for:
   - action
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -171,12 +177,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner ecrecover gate at HCAOwnerAndSessionValidator.sol:237-241 and :262-264 (no ERC-1271 or code branch); the node shows the owner's direct executeByOwner succeeds and a non-owner's reverts"
   claims: "9b9494cdd77a7815e8b93a0413ab0e4e86633bf1ed603fd7081fd968de852ea8"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "4d64a43845cd2a85227514ff7c3847eba26650be302af8bf28c370c37ee1da47"
 related: []
 ---
 
 ## What happens
 
-This validator approves an HCA account's signed and session operations only when they recover to the owner the account reports. An owner whose account takes real code loses them, but keeps direct control through executeByOwner; an EIP-7702 delegation keeps working.
+This validator approves an HCA account's signed and session operations only when they recover to the owner the account reports. An owner whose account takes real code loses them: the recovery runs before any code of the owner. It keeps direct control through executeByOwner.
 
 ## Evidence
 
@@ -205,3 +217,4 @@ isValidSignatureWithSender (lines 229-246): only the IntentExecutor may present 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

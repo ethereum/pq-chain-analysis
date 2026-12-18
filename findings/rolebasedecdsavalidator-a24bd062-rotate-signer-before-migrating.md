@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 370
 impact: liveness
+unfixed: no-vouch
 action: Rotate each admin, cosigner and session key to a key that has no real code before moving that signer's account
   to real code.
 evidence_level: source
@@ -215,6 +216,11 @@ checks:
   says: the other account in the replay transaction never installed this validator
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -246,12 +252,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The validator compares every recovered signer with the account's stored admin, cosigner and session keys and answers every ERC-1271 request as invalid (RoleBasedECDSAValidator.sol:232, 364, 526), so a key whose account takes code stops approving operations."
   claims: "88d0c6b77e672abc07b8bd6585c17b6e910317d6ff092ca012d0364101f6b4e9"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "78c4b41f304384b8d43f5b44a9e5b28723d52db35a21adc4a1f7c4d567889d0b"
 related: []
 ---
 
 ## What happens
 
-Each smart account stores its admin, cosigner and session keys here, and a user operation is approved only by signatures that recover to those keys. A key whose account takes real code stops recovering, so operations that need it fail. An EIP-7702 delegation still recovers.
+Each smart account stores its admin, cosigner and session keys here, and a user operation is approved only by signatures that recover to those keys. A key whose account takes real code stops recovering, so operations that need it fail: the recovery runs before any code of the key.
 
 ## Evidence
 
@@ -280,3 +292,4 @@ validateUserOp (lines 176-313) decodes userOp.signature into SignaturesWithExpir
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

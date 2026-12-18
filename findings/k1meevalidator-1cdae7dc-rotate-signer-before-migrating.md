@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 265
 impact: liveness
+unfixed: no-vouch
 action: Set a new owner key with transferOwnership from the smart account before moving the old owner's account
   to real code.
 evidence_level: source
@@ -200,6 +201,11 @@ checks:
   says: the account's execute is callable only by the entry point, so an owner has no direct call
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -240,12 +246,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checks re-ran clean: userOp modes end in tryRecover == stored owner (K1MeeValidator.sol:169), no 1271 path, transferOwnership (108-111) rotates, and the sampled account ran an op with a code-less owner"
   claims: "7e00813b64eeda34e2bec801becec3235a3d0219996779e5da6ad58d97800a5a"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the module's validateUserOp recovers the stored owner; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "585a61351d1eec2cccc7b14b42b9e09e37ba2d37de661baaefd980ef13bdc635"
 related: []
 ---
 
 ## What happens
 
-This validator accepts an operation only when its signature recovers to the account's owner key. An owner whose account takes real code recovers to nothing; the account's operations signed by it stop. Set a new owner with transferOwnership while the old key still signs, before migrating.
+This validator accepts an operation only when its signature recovers to the account's owner key. If that key's account takes real code, it recovers to nothing and operations signed by it stop: the recovery runs before any code of the owner. Rotate with transferOwnership before migrating.
 
 ## Evidence
 
@@ -276,3 +288,4 @@ validateUserOp (K1MeeValidator.sol 161-190) reads owner = getOwner(userOp.sender
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

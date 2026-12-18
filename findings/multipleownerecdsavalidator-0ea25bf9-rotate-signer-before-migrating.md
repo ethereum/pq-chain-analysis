@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 146
 impact: liveness
+unfixed: no-vouch
 action: Have each wallet owner add a new owner key with addOwner before moving that owner's account to real code.
 evidence_level: source
 checks:
@@ -152,6 +153,11 @@ checks:
   says: the wallet holds its user's ETH
   for:
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -178,12 +184,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp and message checks recover with ECDSA and require isOwner (MultipleOwnerECDSAValidator.sol 44-71); addOwner is onlyOwnerOrSelf (AccessController.sol 22-27, 73-83)"
   claims: "aacc5e40890e4bc08052a1cd0b4f99b7d102c424fa2cdad4b1fc63796a5365e4"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "8483473662a65733f66290bf8bc19baf16565d4a992c642fc43ca9d7bcabffdd"
 related: []
 ---
 
 ## What happens
 
-This module lets Etherspot modular wallets accept a user operation or a signed message when ECDSA recovers one of the wallet's owners. An owner whose account moves to real code stops counting; an EIP-7702 delegation keeps working.
+This module lets Etherspot modular wallets accept a user operation or a signed message when ECDSA recovers one of the wallet's owners. An owner whose account moves to real code stops counting: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -208,3 +220,4 @@ The wallet (ModularEtherspotWallet) picks the validator from the user operation'
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

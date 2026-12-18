@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Call transferOwnership from the smart account to a new key with no code before moving the owner's account
   to real code.
 evidence_level: source
@@ -133,6 +134,11 @@ checks:
   for:
   - action
   - evidence-2
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -163,12 +169,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _verifySignature (1491-1507) compares the ECDSA-recovered address with _smartAccountOwners; transferOwnership (1321-1325) lets the account set a new code-free owner first"
   claims: "b2ffc2a32ea1db275cdd9fa415e6446e571ee396864965661fb91efd3c07d119"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "aab46722721fb9942683a6b6bb101df9c60c584c90f5ab31aa5b4310eb142090"
 related: []
 ---
 
 ## What happens
 
-This module lets each smart account that enables it act on signatures from one owner key it stores for that account, checked with ECDSA. If the owner moves its account to real code, its signatures stop counting; an EIP-7702 delegation keeps working.
+This module lets each smart account that enables it act on signatures from one owner key it stores for that account, checked with ECDSA. If the owner moves its account to real code, its signatures stop counting: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -194,3 +206,4 @@ validateUserOp (lines 1382-1418) checks a Merkle proof of the user operation aga
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

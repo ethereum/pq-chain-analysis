@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Have the owner set a new signer with function 0x8459a93d before the signer's account takes real code.
 evidence_level: bytecode
 checks:
@@ -133,6 +134,11 @@ checks:
   says: the gas manager holds no ETH
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -151,12 +157,18 @@ reviews:
     The refuter was unsure: no decompile traced every branch before the signature check (the card stays a candidate),
     and no replay shows the costlier recovery fitting the gas budget (an ERC-4337 operation''s verification gas
     is set by its sender, not fixed in this code).'
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "2c136f8353b6dc2d46a3324227d1468eff141dd6b7ffdfb7cea9c4f1e6bdb4a0"
 related: []
 ---
 
 ## What happens
 
-Paymaster router 0x505bbf2e sends sponsored operations to this gas manager, which accepts them only with an ECDSA signature from a stored signer. If that signer's account takes real code, these operations fail until the owner sets another; an EIP-7702 delegation keeps working. It holds no ETH.
+Paymaster router 0x505bbf2e sends sponsored operations to this gas manager, which accepts them only with an ECDSA signature from a stored signer. If that signer's account takes real code, they fail until the owner sets another: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -181,3 +193,4 @@ Unverified UUPS proxy. In validatePaymasterUserOp the implementation hashes an E
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

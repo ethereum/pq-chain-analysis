@@ -4,8 +4,8 @@ format: 2
 title: Operations signed with tight verification limits revert under EIP-8151
 status: candidate
 severity: LOW
-justification: 2 of 975 sampled operations left under the 6,200 gas two cold recoveries add; a re-signed higher
-  limit fixes it.
+justification: Two cold recoveries add 5,800 under the amended text; the 2 sampled margins now fit it; re-signing
+  raises the limit.
 category: breaks-at-activation
 pattern: PQ-18
 study: eip-8151-impact
@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Have the wallet or SDK setting verificationGasLimit for bundler 0xe469ee44 and paymaster 0x4fd9098a re-estimate
   it under EIP-8151.
 evidence_level: onchain
@@ -279,6 +280,11 @@ checks:
     margin'
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -301,12 +307,18 @@ reviews:
     paymaster 0x4fd9098a) had about 5,900 verification gas spare against two cold recoveries (+6,200), so AA40 fails.
     LOW PQ-18, liveness, candidate. The removal was redone as a finding on the refuter''s sample; the same refuter
     agreed.'
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the amended text's 5,800 for two cold recoveries fits the sampled margins; nobody can warm the signers in the bundler's validation, so a tighter signed limit still fails"
+  claims: "a3ad3fc50fb27cc676f0a184df2a3b15cbf6a7361805a00fc0f8936d7dc18336"
 related: []
 ---
 
 ## What happens
 
-The entry point reverts the bundle when an operation's validation uses more than the verification limit its user signed. 2 of 975 sampled operations left 5,919 and 5,954 gas, under the 6,200 their two cold recoveries (account owner, paymaster signer) add.
+The entry point reverts the bundle when an operation's validation uses more than the verification limit its user signed. Two cold recoveries (account owner, paymaster signer) add 5,800 under the amended text; the 2 sampled operations left 5,919 and 5,954, so they pass as signed.
 
 ## Evidence
 
@@ -318,7 +330,7 @@ The entry point reverts the bundle when an operation's validation uses more than
 
 ### Mechanism
 
-handleOps validates each operation before executing any: the account's validateUserOp and then the paymaster's validatePaymasterUserOp, and _validatePrepayment reverts the whole bundle with AA40 when validation used more than the operation's verificationGasLimit (lines 534-537). That limit is part of the userOpHash the owner signs, so only a new signature can raise it. In bundles 0xe0ef3c07 (block 26,101,983) and 0xcd23ad3b (block 26,101,999), both from bundler 0xe469ee44 with one operation each, the sender is a LightAccount proxy (implementation 0xae8c656a) whose validation recovers the eth-signed userOpHash with tryRecover (line 323) and matches owner(), and paymaster 0x4fd9098a (VerifyingPaymaster 0x8505d426) recovers its verifyingSigner 0x13dc4c44 (line 174). Owners 0xeb46f4bf and 0xa6996328 and the signer have no code, are not tx.origin and the transactions carry no access list, so both recoveries are cold: +3,100 each under EIP-8151. simulateHandleOp at the block before, from the bundler, gives preOpGas 113,258 and 114,670; less preVerificationGas that is 53,834 of 59,753 and 53,878 of 59,832 used in validation, 5,919 and 5,954 spare, under 6,200. preOpGas is read a few instructions after the AA40 check, so the true spare is a little larger, still under 6,200. The 975-operation sample (one per sender, blocks 26,100,000-26,101,999 and 26,437,000-26,438,999) is the refuter's.
+handleOps validates each operation before executing any: the account's validateUserOp and then the paymaster's validatePaymasterUserOp, and _validatePrepayment reverts the whole bundle with AA40 when validation used more than the operation's verificationGasLimit (lines 534-537). That limit is part of the userOpHash the owner signs, so only a new signature can raise it. In bundles 0xe0ef3c07 (block 26,101,983) and 0xcd23ad3b (block 26,101,999), both from bundler 0xe469ee44 with one operation each, the sender is a LightAccount proxy (implementation 0xae8c656a) whose validation recovers the eth-signed userOpHash with tryRecover (line 323) and matches owner(), and paymaster 0x4fd9098a (VerifyingPaymaster 0x8505d426) recovers its verifyingSigner 0x13dc4c44 (line 174). Owners 0xeb46f4bf and 0xa6996328 and the signer have no code, are not tx.origin and the transactions carry no access list, so both recoveries are cold: +3,100 each under the study text, +2,900 each under the amended text. simulateHandleOp at the block before, from the bundler, gives preOpGas 113,258 and 114,670; less preVerificationGas that is 53,834 of 59,753 and 53,878 of 59,832 used in validation, 5,919 and 5,954 spare, under 6,200. preOpGas is read a few instructions after the AA40 check, so the true spare is a little larger, still under 6,200; the amended 5,800 fits both margins. The 975-operation sample (one per sender, in the two sampled block ranges) is the refuter's.
 
 ### Checks
 
@@ -331,10 +343,11 @@ handleOps validates each operation before executing any: the account's validateU
 
 ### Questions
 
-- No EIP-8151 replay exists for 0xe0ef3c07 or 0xcd23ad3b; that they fail rests on +3,100 per cold recovery against 5,919 and 5,954 spare.
-- Which wallet or SDK signs these LightAccount operations with paymaster 0x4fd9098a is not shown on chain.
+- No EIP-8151 replay exists for the two bundles; under the study text they fail on +3,100 per cold recovery, under the amended text's +2,900 they pass.
+- Which wallet or SDK signs these LightAccount operations is not shown on chain.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

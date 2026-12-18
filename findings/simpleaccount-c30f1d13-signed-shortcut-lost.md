@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Before the owner's account takes real code, fund the owner for gas (say by a user operation) so it can call
   execute, or upgrade the logic.
 evidence_level: source
@@ -233,6 +234,11 @@ checks:
   says: the owner holds no ETH to pay gas for a direct execute
   for:
   - action
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -259,12 +265,18 @@ reviews:
     need ECDSA by the owner, no ERC-1271; the owner can call execute directly; dormant since 2024-03-08 but holds
     0.0181 ETH plus 0.0366 ETH deposit. LOW -> INFORMATIONAL PQ-19, liveness. Refuter''s action fix (the owner has
     no ETH for gas: fund it first) applied by the reader with its checks; resubmitted ACCEPTED.'
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "91870cc9d38a8802c25d80ef3fd791059f3e5d3894aa21422f8e7a0ffb66d510"
 related: []
 ---
 
 ## What happens
 
-This SimpleAccount wallet runs user operations that its owner, a plain address, signs with ECDSA; the owner can also call execute or upgrade directly. If the owner's account takes real code, user operations stop; an EIP-7702 delegation keeps working. Its last user operation found ran on 2024-03-08.
+This SimpleAccount runs user operations that its owner signs with ECDSA; the owner can also call execute directly. If the owner's account takes real code, they stop: the recovery runs before any code of the owner. Its last operation found ran on 2024-03-08.
 
 ## Evidence
 
@@ -292,3 +304,4 @@ The address is an ERC-1967 proxy of SimpleAccount 0x74fc...4299 (EntryPoint v0.6
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-05: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

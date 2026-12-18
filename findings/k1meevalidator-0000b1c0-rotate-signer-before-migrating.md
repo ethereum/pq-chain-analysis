@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 21
 impact: liveness
+unfixed: no-vouch
 action: Tell account owners to set a new owner key with transferOwnership before their own account takes real code.
 evidence_level: source
 checks:
@@ -132,6 +133,11 @@ checks:
   says: that account is an EIP-7702 delegated EOA
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -164,12 +170,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recovered address compared with getOwner (falls back to the account); transferOwnership by the account; live 7702 accounts use it; name backed by K1MeeValidator.sol line 44"
   claims: "bea93024b2412440aa22172c56c071d1a36fe0dba30fc4b6e4fc62ab26b58e22"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: accounts that stored a key stop: the module's recovery runs before any code of the owner, so no vouch; the two self-owned accounts keep working, their own code runs first and can vouch"
+  claims: "febc06aaefa08d5b5a765872a74c92e00c5a320b24908477b68fd314bd644c9a"
 related: []
 ---
 
 ## What happens
 
-This validator accepts a smart account's operations when an ECDSA signature recovers to its owner: a stored key, or the account itself. An owner whose account takes real code stops signing; an EIP-7702 delegation keeps working. Two accounts seen using it are their own owners.
+This validator accepts a smart account's operations when an ECDSA signature recovers to its owner: a stored key, or the account itself. An account that stored a key stops when that key's account takes real code: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -194,3 +206,4 @@ validateUserOp (lines 168-195) reads owner = getOwner(userOp.sender) and passes 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
