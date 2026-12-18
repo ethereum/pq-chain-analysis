@@ -39,7 +39,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a287aa-6942-7241-a001-c92f756d59b4, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0x8e9f05fa; isValidSignature and validateUserOp accept only the account's own recovered address, and execute functions are guarded to the account or EntryPoint; the account has nonce 24 and 0.000354 ETH; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question."
+  claims: "3e45198c424064dcc29e607008ccaa49944da06dace78e52aac34d3417dfc6c3"
 related: []
 checks:
 - id: ivs

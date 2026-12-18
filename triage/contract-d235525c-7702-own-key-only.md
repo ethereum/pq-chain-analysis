@@ -1,5 +1,5 @@
 ---
-id: contract-e32c9621-7702-own-key-only
+id: contract-d235525c-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes this logic as real code
 status: candidate
@@ -12,12 +12,12 @@ study: eip-8151-impact
 as_of: 2026-12-17
 block: 26650000
 contract:
-  address: '0xe32c96215ff5bdfb1a6714f47dce4a7cbab34447'
+  address: '0xd235525c58fce1c2b4e7a9afc5108348e6c99ab4'
   name: null
   project: null
   label: null
   code: bytecode
-  code_url: https://etherscan.io/address/0xe32c96215ff5bdfb1a6714f47dce4a7cbab34447#code
+  code_url: https://etherscan.io/address/0xd235525c58fce1c2b4e7a9afc5108348e6c99ab4#code
   proxy_of: null
   copies: 8
   family: '0x7fe2bd62055a1bc01c12da30f217942a96fd1e3170d7712fe7770840b13ef307'
@@ -40,14 +40,9 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews: []
-related: []
+related:
+- contract-e32c9621-7702-own-key-only
 checks:
-- id: logiccode
-  code: '0xc92281bf741eeaabf8e521f875a7025aec40e58c'
-  is: contract
-  says: the address holds contract code
-  for:
-  - notes
 - id: own
   call: '0xd5932e9b0ae3918017c8bd678866028373f0cf5d'
   data: '0x6171d1c9000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004141072b6e4186ccdf471a7d5ef3d3138940bf36c4c892f2f969bf04c642677ada64e49ec0d6be922dc5f5a37b16548153d3a1bb6c7358574dd8939d2fd6f22d6e1c00000000000000000000000000000000000000000000000000000000000000'
@@ -110,7 +105,7 @@ checks:
   for:
   - what
 - id: deleg
-  code: '0xe32c96215ff5bdfb1a6714f47dce4a7cbab34447'
+  code: '0xd235525c58fce1c2b4e7a9afc5108348e6c99ab4'
   is: delegation
   target: '0xc92281bf741eeaabf8e521f875a7025aec40e58c'
   says: the account's code is an EIP-7702 delegation to the logic at 0xc922…e58c
@@ -118,31 +113,6 @@ checks:
   - what
   - justification
   - action
-  - evidence-2
-- id: bal
-  call: '0xca11bde05977b3631167028862be2a173976ca11'
-  fn: getEthBalance(address)(uint256)
-  args:
-  - '0xe32c96215ff5bdfb1a6714f47dce4a7cbab34447'
-  is: '494667469800'
-  says: the account holds 0.000000495 ETH
-  for:
-  - evidence-2
-- id: nonce
-  nonce: '0xe32c96215ff5bdfb1a6714f47dce4a7cbab34447'
-  is: 24
-  says: the account has a nonce of 24
-  for:
-  - notes
-- id: usdc
-  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0xe32c96215ff5bdfb1a6714f47dce4a7cbab34447'
-  is: '76641'
-  says: the account holds 0.076641 USDC
-  for:
-  - evidence-2
 ---
 ## What happens
 
@@ -151,19 +121,22 @@ This account delegates to unverified account logic at 0xc92281bf through EIP-770
 ## Evidence
 
 - The [logic](https://etherscan.io/address/0xc92281bf741eeaabf8e521f875a7025aec40e58c#code) accepts a call signed by the account's own key and refuses another key's signature, even one answered by ERC-1271.
-- The [account](https://etherscan.io/address/0xe32c96215ff5bdfb1a6714f47dce4a7cbab34447) delegates to this logic, holds 0.076641 USDC and 0.000000495 ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The account's code is the EIP-7702 delegation to 0xc92281bf741eeaabf8e521f875a7025aec40e58c, unverified account logic. Its execute(Call[],bytes) entry (selector 0x6171d1c9) accepts a call only when the signature recovers address(this): the call checks own and other differ only in the signing key, another key reverts 'EIP7702: invalid signature', and the same call still reverts when that key's address answers the ERC-1271 magic value (stub), so there is no ERC-1271 fallback. A second account (own2) accepts its own key's call, so no key is fixed in the code. As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; as real code the account's own key would recover nothing, and EIP-3607 stops it sending, so its funds lock.
+The same code family as 0xe32c96215ff5bdfb1a6714f47dce4a7cbab34447 (the same code), whose reviewed card (contract-e32c9621-7702-own-key-only) gives the path through the code and the judgment.
 
 ### Checks
 
-Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0.076641 USDC and 0.000000495 ETH; value.usd rounds to 0); nonce 24. The logic's call checks were re-run at the block. The study's delegate scan lists 8 accounts delegated to this logic at the block; this card is the one holding the most and the other 7 are its copies. Ruled out: an ERC-1271 fallback (the stub check); a fixed key (own2); a direct unsigned path (another key reverts).
+- Every other check of that card was asked here at block 26,650,000 and gave the card's result: those on the card's address of this address, the others unchanged.
+- Header facts read at this address by tools/new_finding.py; not read here: activity.
+- Left out here: check nonce and what rests on it (notes), because it gives FAIL: 17.
+- Left out here: check usdc and what rests on it (evidence-2), because it gives FAIL: 0.
+- Left out with those parts: check logiccode.
+- Left out with those parts: check bal.
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-18: re-filed on this delegating account from the delegate-logic card (task #3490); scaffolded at block 26,650,000.
+- 2026-12-18: Written by script from the reviewed card of the same code (contract-e32c9621-7702-own-key-only), by tools/copies.py; no reader has read this address.

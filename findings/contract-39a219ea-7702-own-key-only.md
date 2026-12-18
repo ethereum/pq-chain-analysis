@@ -39,7 +39,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a287aa-6942-7241-a001-c92f756d59b4, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to VaultGuard7702; both execute functions recover the signer and pass only when it equals the account; a test account runs its own key's call and refuses another; no ERC-1271 selector, no owner and no stored key; as real code its key recovers nothing. Candidate; the open question on unpriced tokens keeps impact liveness."
+  claims: "645736f4dd52e8bfbafff7af508b97a3fe74bb83b175930127c018ba23fd5470"
 related: []
 checks:
 - id: logiccode
