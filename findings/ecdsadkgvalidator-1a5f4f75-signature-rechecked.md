@@ -349,6 +349,11 @@ checks:
     of gas
   for:
   - notes
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -373,12 +378,18 @@ reviews:
     26,409,794. Fix: stop re-checking signatures after submission, by a registry upgrade through the one-day timelock.
     Third version; two refuters agree on it (the second measured validate() at about 1.68M gas, far inside the gas
     guard). Claude read the sheet.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Registry re-validates at challenge/approval (EcdsaDkg 372-375, 440-450) via tryRecover with full gas; the submitter loses and cannot make the signer vouch"
+  claims: "c44db750881d33878cbae06c21fa27c9bcb8fd8811d61a09a8b39d2b2bf1e063"
 related: []
 ---
 
 ## What happens
 
-tBTC's wallet registry checks new wallet results with this contract at challenge and approval. If a signer's account takes real code after submission, the honest result is rejected. Approvals now pass only when governance lets the registry use its gas refund pool.
+tBTC's wallet registry re-checks wallet results here at challenge and approval; a signer that takes real code after submission gets the honest result rejected. Neither amended rule helps: only the signer's own code could vouch, which the submitter cannot force, and warming it changes only the price.
 
 ## Evidence
 
@@ -399,7 +410,7 @@ WalletRegistry (proxy 0x46d52e41, implementation 0x14fad0c1) stores this address
 - Ruled out: A path to approve without revalidation: approveResult always calls isResultValid before the submitter check.
 - Ruled out: Approvals closed for good: no. The pool's owner, governance Safe 0x9f6e831c, authorized the registry for the approval and can do so again; rejection needs no authorization.
 - Ruled out: Funds lost by the submitter: none today. The punishment goes to staking contract 0x01b67b11, whose implementation has no processSlashing and whose notifiersTreasury() is 0; the registry's source (lines 1069-1078) says the submitter keeps its stake.
-- Ruled out: Breaks with nobody migrating: no. A rejection must leave resultChallengeExtraGas (50,000) unspent, so the validator gets about 3.15M gas. The main reviewer's replay of tx 0xdad12778 used 3,263,068 gas today and 3,347,668 under EIP-8151 (+84,600 for 104 recoveries), below that floor; not in the dossier, not cited as a check.
+- Ruled out: Breaks with nobody migrating: no. A rejection must leave resultChallengeExtraGas (50,000) unspent, so the validator gets about 3.15M gas. The main reviewer's replay of tx 0xdad12778 used 3,263,068 gas today and 3,347,668 under the pinned EIP-8151 (+84,600 for 104 recoveries), below that floor, and the amended price is lower; not in the dossier, not cited as a check.
 - Ruled out: 0x0125c897 (retired in tx 0xdad12778), 0x66efd639 and 0x97bb9bee run another build of this validator (6,256 bytes of code against this one's 6,204) for other registries; not judged here, each is its own row.
 - Ruled out: State: getWalletCreationState() is 0 (IDLE) at the block, so no result is pending; the finding applies to the next wallet creation.
 
@@ -407,3 +418,4 @@ WalletRegistry (proxy 0x46d52e41, implementation 0x14fad0c1) stores this address
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

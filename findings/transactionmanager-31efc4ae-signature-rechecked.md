@@ -117,6 +117,11 @@ checks:
   says: the latest prepared transaction still open, at block 17,314,962, expires at timestamp 1,685,019,053 (May 2023)
   for:
   - notes
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -153,12 +158,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Corrected to MEDIUM: the router's own liquidity is at stake after it pays the user; the user's deposit returns after expiry, and no update path changes the ECDSA check."
   claims: "0e7ebac8f772061a33f2ba2a5946f94825cefbf5eb78bf9d1f9d059c82c9fa50"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The router sends fulfill and is credited only if ECDSA.recover (plain ecrecover) returns the user (497-511); the user signs, so only its code could vouch; cancel after expiry is checked."
+  claims: "9ccc35edd85e1421a5831302163c98c3730cb85059158b9fc8af974d5563d624"
 related: []
 ---
 
 ## What happens
 
-Connext's NXTP contract credits a user's deposit to the router only when the router shows the user's ECDSA fulfill signature. The router has already paid the user with it on the other chain; if the user's account takes real code first, the claim fails and after expiry anyone refunds the user.
+Connext's NXTP contract credits the router only on the user's fulfill signature. The router has already paid the user with it on the other chain; if the user's account takes real code first, the claim fails. Only the user's own code could vouch, which the router cannot make it do.
 
 ## Evidence
 
@@ -184,3 +195,4 @@ fulfill (TransactionManager.sol 443-550): on the sending chain (490-511) only th
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-rated CRITICAL to MEDIUM by another-family reading: step 3 of the protocol-change rubric, only the router's own liquidity is at stake (the user's deposit returns after expiry).
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
