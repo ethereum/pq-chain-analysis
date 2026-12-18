@@ -42,7 +42,7 @@ checks:
   says: no operator key is active at the block; the owner, a live account, can set one with the config call the
     card names
   for:
-  - what
+  - notes
 - id: owner
   call: '0x4274b1536e4374a7ddfbc8a7f30623fdccd27035'
   fn: owner()(address)
@@ -69,7 +69,7 @@ checks:
   is: 0
   says: no season has started at the block
   for:
-  - what
+  - notes
 - id: treasury-inactive
   call: '0x4274b1536e4374a7ddfbc8a7f30623fdccd27035'
   fn: treasury()(address)
@@ -231,14 +231,14 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All claims hold on the brief's recorded node results: the simulated entry pair and slot-3 compare show the stored-key gate, owner-can-set shows the rotation, and no other card covers the address."
-  claims: "fada322401e6a43ac824d96c8c078efd39695051786df862239c1cf8d227b5eb"
+  note: "tools/verify_card.py, another model, from --prepare: All claims hold: entry verifies against the stored, owner-replaceable key (key-compare, signed-entry/other), no ERC-1271 twin, owner config call succeeds; dormant path stated reopenable."
+  claims: "b0fd79b6e193cbc60fc2d4a20022ab019f6608e1c1dd3497abf800fa48b5633b"
 related: []
 ---
 
 ## What happens
 
-At the block this staking game's operator key is unset and no season has started. At the block no operator key is active and no season has started. Once the operator's account takes real code, entries stop until the owner replaces the key.
+At the block no operator key is active and no season has started. Once the operator's account takes real code, entries stop until the owner replaces the key.
 
 ## Evidence
 
