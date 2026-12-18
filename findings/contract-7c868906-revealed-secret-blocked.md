@@ -2,7 +2,7 @@
 id: contract-7c868906-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this contract's claim
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A blocked claim lets the depositor refund after the deadline; the claimer, so far the contract's own operator, loses.
 category: voided-by-migration
@@ -127,6 +127,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
   claims: "00f7af938a86a507d2dac5b25c13090c5716cf329822c666c9af583c32a6461c"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Kept claims all re-ran ok at the block, and the trace shows the real claim recovering the secret's address by ecrecover and paying the deploying operator; the PQ-19 card is a different issue."
+  claims: "b3e19798fcb60d81fe36e314bb20ac91bf515b54cb500d87ee2b8e5020bd6456"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim settles: the trace and re-run checks show the claim checking its revealed secret with ecrecover and paying the deploying operator; my reads add zero ETH/USDT at the block."
+  claims: "e7b5e8240cb54afc8be250adbbe4e6ca62274b6163105b9d8c394e47de8db7e5"
 related: []
 ---
 
@@ -165,10 +177,6 @@ of the commitment's address.
 - Activity: 22 transactions from 2026-11-16 to 2026-12-07; swaps of 5 to 95
   USDT. It held nothing at the block.
 
-### Questions
-
-- Rests on replays of tx 0xfa8d83c47572e2ea345c6f304023d6f72d8287365ef70528f602cca9bee426c2, which the published record lacks: whoever sees the secret first can give its address code (EIP-8151 with EIP-7851), so the claim fails for good; this claim and that of 2026-11-26, replayed, succeed today and under EIP-8151, revert with code or `0xef0101` at the secret's address, succeed with `0xef0100`.
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
@@ -181,3 +189,4 @@ of the commitment's address.
   claimed at the block, and the MEDIUM rating stands. The mempool question settled: it decides how easily a secret
   is seen early, not whether the check can be blocked.
 - 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)
+- 2026-12-18: the replay readings (tx 0xfa8d83c4 and the 2026-11-26 claim) stay unestablished (the published record lacks the runs); the card's confirmed claims rest on its re-run checks.

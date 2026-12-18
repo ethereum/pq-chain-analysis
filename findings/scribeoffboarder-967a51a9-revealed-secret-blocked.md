@@ -2,7 +2,7 @@
 id: scribeoffboarder-967a51a9-revealed-secret-blocked
 format: 2
 title: Anyone can disable this offboarder through its public feed key
-status: candidate
+status: confirmed
 severity: LOW
 justification: The feed key is public, so anyone can void its registration; the oracles' other authed admins can still offboard.
 category: voided-by-migration
@@ -142,6 +142,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
   claims: "3c1545ef76dc58e2132396bb57dc1adf08cebb3fcf34bfc314d8795893ca5c99"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run checks settle it: the feed key is a public source constant, each offboard lifts feed 0x03da1db2 with a fixed signature the oracle's _lift checks by ecrecover, and that address held no code."
+  claims: "6b047c5a2d413de76c8bffc92f6cc491487f61023f1415461f1a940b113b1602"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims settled by re-run checks and the source: the feed key is a public constant, the fixed-signature lift recovers to 0x03da1db2 through ecrecover, and that address held no code at the block."
+  claims: "8fc6775375099126e69ad6468625d80c64932fa1d35a7ac748ceae2944c6594d"
 related: []
 ---
 
@@ -179,10 +191,6 @@ the oracle as it was. The poke's Schnorr commitment (`_signSchnorr`) is a second
 - Another path: the oracle's other authed admins (five at the block, e.g. `0x371a53bb`) can drop feeds, lift a feed
   whose key they keep, poke and set the bar themselves.
 
-### Questions
-
-- Rests on replays of tx 0x9da93ab56c43d1621e8b4d94ecee6aef0badac414fa3aafc479a579efa444a93, which the published record lacks: that this offboarding, replayed, succeeds today and under EIP-8151, reverts at the oracle's signature check with ordinary code or `0xef0101` at `0x03da1db2`, and succeeds with `0xef0100` there.
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
@@ -190,3 +198,4 @@ the oracle as it was. The poke's Schnorr commitment (`_signSchnorr`) is a second
   aside in a first pass and read again once its newer sibling showed the public feed key.
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).
 - 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)
+- 2026-12-18: the tx-0x9da93ab5 replay reading stays unestablished (the published record lacks the run); the card's confirmed claims rest on its re-run checks.

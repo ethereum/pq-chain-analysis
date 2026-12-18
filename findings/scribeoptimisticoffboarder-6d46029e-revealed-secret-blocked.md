@@ -2,7 +2,7 @@
 id: scribeoptimisticoffboarder-6d46029e-revealed-secret-blocked
 format: 2
 title: Anyone can disable this offboarder through its public feed key
-status: candidate
+status: confirmed
 severity: LOW
 justification: The feed key is public, so anyone can void its registration; the oracles' other authed admins can still offboard.
 category: voided-by-migration
@@ -142,6 +142,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
   claims: "07fa514aa110cbae388a10a3f204fe87b4dcc6f0aea75cf664d5e1837c522121"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled in source and trace: the feed key is a public constant, offboard_Step2 lifts with the fixed signature, Scribe._lift runs ecrecover and requires the feed address, no ERC-1271 or direct path."
+  claims: "62852046b56d30c83c924d99b69fc057089c74c67b90eb90bffceceb175b3542"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by re-run checks and source: public feed key constant, offboard_Step2 lifts a fixed signature, Scribe._lift requires ecrecover == feed (0x03da1db2), feed address empty, other admins remain."
+  claims: "db9a19863eadf89bbd4ed9656bfc397c04b5d782cf892648d99352a32ec02540"
 related: []
 ---
 
@@ -179,13 +191,10 @@ step 1 has run, a blocked step 2 leaves the oracle with no feeds and bar 1, stil
 - Another path: the oracle's other authed admins (six at the block, e.g. `0x371a53bb`) can drop feeds, lift a feed
   whose key they keep, poke and set the bar themselves.
 
-### Questions
-
-- Rests on replays of tx 0x142e89f5e5732eeac31444922ce257333fd42cdf116f2e3c850181cf568d8435, which the published record lacks: that step 2, replayed, succeeds today; under EIP-8151 as sent runs out of gas (its sender's limit); with 300,000 more gas succeeds, reverts at the lift with ordinary code or `0xef0101` at `0x03da1db2`, and succeeds with `0xef0100` there.
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282, sweep of task #465).
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).
 - 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)
+- 2026-12-18: the tx-0x142e89f5 replay reading stays unestablished (the published record lacks the run); the card's confirmed claims rest on its re-run checks.

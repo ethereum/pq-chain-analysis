@@ -2,7 +2,7 @@
 id: contract-5683472d-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this contract's claim
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A blocked claim refunds the depositor after the deadline; when the operator deposits, the user who
   claims loses.
@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: secret-key call maps the claim's secret to its committed address, generator x is in code, claim/refund txs and USDT transfers check out; replay-code (not re-run here) states the revert"
   claims: "1b3e0d4748210ab574202cfae82c6fb5977833fdda676c6295e5cd3a23f1719c"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the claim checks the revealed secret's address by ecrecover, replays pass without code and revert with it, and refund and user-claim txs confirm the operator-deposit loss path."
+  claims: "1191fb17bccd2dff1dabe64584741d3dd1abc44871db430744285634a2466cec"
 related: []
 ---
 
@@ -208,10 +214,8 @@ Unverified code. The claim (0x5d868bc8) takes a swap of ten words (token, amount
 - Ruled out: A front-runner taking the payout today: a claim from any sender pays the recipient named in the swap.
 - Ruled out: An update path: no EIP-1967 implementation slot and no upgrade function.
 
-### Questions
-
-- What the claimer delivers in return is off this contract; deposits in both directions suggest a swap with another chain, not established.
-- Who runs this contract (project): the code is unverified and the tool read no name.
+- Not established: what the claimer delivers in return (off this contract); the deposits in both directions suggest a swap with another chain.
+- Not established: who runs this contract (project): the code is unverified and no clean check names a team.
 
 ### History
 

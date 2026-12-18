@@ -2,7 +2,7 @@
 id: contract-6f0d563e-withdraw-needs-no-code
 format: 2
 title: Players whose accounts take real code can no longer withdraw from this game
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player's account takes code; then the withdrawal refuses it.
 category: migration-notice
@@ -18,6 +18,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 4166
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -68,6 +69,7 @@ checks:
   for:
   - evidence-2
   - what
+  - whose
 - id: no-proxy
   storage: '0x6f0d563eee0aee5154474129fc45110ca12d6a58'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -103,6 +105,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The two calls show the withdrawal refuses a caller with code and lets a caller without code through to the signature check; the runtime code does CALLER EXTCODESIZE ISZERO and never reads ORIGIN, so this is PQ-26 and an INFORMATIONAL migration notice with funds-locked impact, as the rules say."
   claims: "3c932a7edb8ca2146f67fd3cca48703bb35393f53cfd4c6344668040a996c8ba"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: decompiled code gates deposit, withdraw and payout on empty msg.sender code and pays the caller's own balance; node calls show the gate refuse code and pass no-code callers."
+  claims: "7a5f62b3318b0b16eafb5197f6734bfe395abc925548c11373f13a93f514d3fe"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled code and the node calls settle the no-code gate on deposit, withdraw and payout; my read of slot 6 at the block shows the pause flag clear, as the card's notes say."
+  claims: "7805a886086e86825de196a868141098bae66624a83bb9e679782b7eab5e862a"
 related: []
 ---
 
@@ -124,13 +138,10 @@ Decompiled code. Deposit 0x336d477f, withdraw 0x973cbcd8 and payout 0x7be8f3c7 e
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- whose: deposits credit players and the withdrawal pays a caller's own balance, so the held balance is users' (the deposit tx, the caller-without-code path); the per-player split of the 0.15 ETH and tokens is not established.
 - Ruled out: the row's old issue (account logic accepting only the account's own key): this is a game contract, not an account's logic; the recovered address is compared with msg.sender, which must already have no code, so EIP-8151 changes nothing on this path.
 - Ruled out: an ERC-1271 path or fixed recovery gas: none seen in the decompiled code.
 - Ruled out: a proxy: the EIP-1967 slot is empty and the tool reads it as not upgradeable.
-
-### Questions
-
-- Which players hold a balance here, and how much of the 0.15 ETH and tokens the contract holds is theirs, needs the deposit and withdrawal logs.
 
 ### History
 

@@ -2,7 +2,7 @@
 id: contract-a926e1ab-withdraw-needs-no-code
 format: 2
 title: Players whose accounts take real code can no longer withdraw from this game
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player's account takes code; then the withdrawal refuses it.
 category: migration-notice
@@ -18,6 +18,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 2139
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -61,6 +62,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: caller-with-code-2
   call: '0xa926e1ab93ae51cd7482855cb383e9f0d6e90661'
   data: '0x4199c94e0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
@@ -160,6 +162,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both withdrawals revert 'No contract calls allowed' from a caller with code and pass that check from one without; the sweep succeeds only from the live hard-coded key; slot 6 shows unpaused."
   claims: "011cb32e55fc926b348975aeb029004ebb2166f77a59cfbfe659c9002eb2b061"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Deposit and both withdrawals revert 'No contract calls allowed' from a caller with code and pass from one without; the only other exit is the sweep gated on the live key, pause clear at the block."
+  claims: "9cdd3d557e1ccbebb65ba1372126bd5a4a2e9fc632209e762374d7b572166d6d"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both withdrawals revert 'No contract calls allowed' from a caller with code and pass from one without; the only other exit is the sweep gated on the live hard-coded key, pause clear at the block."
+  claims: "861020a6f3480f4f303a0697a67086cd7454bd83644eb39a3bb667cfe5fabd6d"
 related: []
 ---
 
@@ -180,15 +194,12 @@ Decompiled code. Deposit 0x336d477f and the two withdrawals 0x973cbcd8 and 0x419
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- whose: deposits credit players and the withdrawal pays a caller's own balance, so the held balance is users' (the caller-without-code path); the per-player split of the 0.58 ETH and the tokens is not established.
+- Not established: who holds the fixed sweep key 0xe1e7913e…8fd; the sweep is that key's own exit and does not change what locks.
 - Ruled out: the row's old issue (account logic accepting only the account's own key): this is a game contract, not an account's logic; the recovered address is compared with msg.sender, which must already have no code, so EIP-8151 changes nothing on this path.
 - Ruled out: an ERC-1271 path or a fixed recovery gas: none seen in the decompiled code; the scanner found no constant gas for the recovery.
 - Ruled out: a proxy: the EIP-1967 slot is empty and the tool reads the contract as not upgradeable.
 - Ruled out: a withdrawal that skips the code check: both withdrawals tried revert at it for a caller with code.
-
-### Questions
-
-- Which players hold a balance here, and how much of the 0.58 ETH and the tokens the contract holds is theirs, needs the deposit and withdrawal logs.
-- Who holds 0xe1e7913e08cd1b7dea896fff676f83dbb773b8fd, which can sweep the contract's ETH and tokens to itself, and does it pay players back?
 
 ### History
 

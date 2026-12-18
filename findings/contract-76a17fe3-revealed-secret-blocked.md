@@ -2,7 +2,7 @@
 id: contract-76a17fe3-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this router's claim
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A blocked claim leaves the deposit to its owner's refund after the deadline, and nothing can change
   the router.
@@ -177,6 +177,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode has ecrecover(0,27,Gx,Gx*secret) vs commitment; mulVerify shows claim 0x40037a3c's secret is the key of empty 0x909f68de, vault paid; refund tx works; no upgrade path"
   claims: "8ce9cf27b547096b8829e84a5f86cbaba71b45912f3ea66c0d26038a3f0d392a"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Real claim paid the claimant from its vault after the router's ecrecover(0,27,Gx,secret*Gx) matched the commitment, the key's address is empty, and no upgrade path exists: every claim checks out."
+  claims: "f659d6953263e21292a3256bb60b3f62162fd48e5f2715b6707b763a6f79450e"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Real claim 0x40037a3c paid the claimant from its vault after ecrecover(0,27,Gx,secret*Gx) matched the commitment; the key's address is empty, refund works, no upgrade path."
+  claims: "0bfeca5e033ca56410b8e99880d04a2672246a872539b32a9d60af7acec6bb9a"
 related: []
 ---
 
@@ -205,10 +217,8 @@ Unverified bytecode. Claim 0xc0c0c187 takes a swap (owner, claimant, claim and r
 - Ruled out: an update path: no EIP-1967 implementation slot, no upgradeTo or upgradeToAndCall.
 - Ruled out: parties: the claimant 0x8b92dda2 and the swap's owner 0x1eceb904 are neither the router's deployer (0xf0197a25) nor funded by one another (Blockscout).
 
-### Questions
-
-- What the claimant delivers in return is off this contract, and so is what a blocked claim costs it; the two commitments suggest a swap with another chain's key, not established.
-- Who runs this router (project): the code is unverified and the tool read no name.
+- Not established: what the claimant delivers in return (off this contract); the two commitments suggest a swap with another chain's key.
+- Not established: who runs this router (project): the code is unverified and no clean check names a team.
 
 ### History
 
