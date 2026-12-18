@@ -2,7 +2,7 @@
 id: contract-3feb0ce4-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its signed-call logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -68,8 +68,7 @@ checks:
 - id: own
   bytecode: '0xb050aead831cdc610ec2fa1d2055284269db30ea'
   has: 306001600160a01b039091160361072357
-  says: ADDRESS, masked to 160 bits, is subtracted from the recovered signer; a non-zero result jumps to the revert
-    0x37e8456b
+  says: the recovered signer, masked to 160 bits, minus ADDRESS; a non-zero result jumps to the revert 0x37e8456b
   for:
   - action
   - evidence-1
@@ -112,7 +111,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks own, rec, submitter and self show 0xb050aead reverts unless the recovered signer equals ADDRESS on both caller branches; deleg, nonce and bal back the 0.239 ETH account."
+  claims: "9ee2c2fbe6b109ac5a168ff02ba21c5331167acd3c5e3de791eb86cb6517f2e9"
 related: []
 ---
 
@@ -147,8 +152,4 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0xb050aead83
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The fixed submitter 0x9ccc2f3ecde026230e11a5c8799ac7524f2bb294 was read as a relayer only; its own code was not read.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: the `own` check's subtraction order.

@@ -2,7 +2,7 @@
 id: contract-44218913-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its batch logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -95,7 +95,7 @@ checks:
 - id: self
   bytecode: '0x0eb64e1f971680573ae325c6fc5a50a6f01a2d0a'
   has: '3033036108055756'
-  says: CALLER is subtracted from ADDRESS; a non-zero result jumps to a revert
+  says: ADDRESS is subtracted from CALLER; a non-zero result jumps to a revert
   for:
   - evidence-2
   - what
@@ -116,7 +116,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signed call/batch needs a recovery equal to ADDRESS (own, rec, sel-batch, sel-one) and unsigned execute needs CALLER == ADDRESS (self, sel-exec); deleg, nonce 262, 0.00634 ETH ok"
+  claims: "77b508e1fe884b8b130a627dd3b451841d430ad613eed9fb9c5c935822f863fb"
 related: []
 ---
 
@@ -134,7 +140,7 @@ This account runs unverified batch logic through an EIP-7702 delegation, which k
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to logic 0x0eb64e1f971680573ae325c6fc5a50a6f01a2d0a (no verified source). The signed entries 0xd570ea2f (batch) and 0x203c1338 (single call) recover the signer with the ecrecover precompile, passing all remaining gas (0xb00), and revert 0x8baa579f (InvalidSignature) unless it equals ADDRESS (0x707-0x718); then they bump the nonce in slot 0. execute (0x5c1c6dcd) and executeBatch (0x34fcd5be) require CALLER to equal ADDRESS (0x7fc-0x803). The only storage is the nonce in slot 0; no stored key, owner or ERC-1271 path was found. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: what it holds locks. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to logic 0x0eb64e1f971680573ae325c6fc5a50a6f01a2d0a (no verified source). The signed entries 0xd570ea2f (batch) and 0x203c1338 (single call) build an EIP-712 digest that binds ADDRESS (0x6ac) and the slot-0 nonce, check a deadline (TIMESTAMP at 0x641, revert 0x0819bdcd), recover the signer with the ecrecover precompile, passing all remaining gas (0xb00), and revert 0x8baa579f (InvalidSignature) unless it equals ADDRESS (0x708-0x718); then they bump the nonce in slot 0. execute (0x5c1c6dcd) and executeBatch (0x34fcd5be) require CALLER to equal ADDRESS (0x7fc-0x803). The only storage is the nonce in slot 0; no stored key, owner or ERC-1271 path was found. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: what it holds locks. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -145,13 +151,10 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x0eb64e1f97
 - Sourcify/Blockscout/Routescan for 0x0eb64e1f971680573ae325c6fc5a50a6f01a2d0a: not verified
 - value at block 26,650,000: 0.01 ETH + 1 priced token = $16
 - Etherscan getsourcecode for the delegate: no verified source.
-- Read from the disassembly: the recovery (0xb00), the comparison with ADDRESS (0x707-0x718) and the self-call gate (0x7fc).
+- Read from the disassembly: the recovery (0xb00), the comparison with ADDRESS (0x708-0x718) and the self-call gate (0x7fc).
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: the `self` check's subtraction order; comparison offset and deadline.

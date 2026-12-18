@@ -2,7 +2,7 @@
 id: contract-560d4dcf-7702-own-key-only
 format: 2
 title: Signed-transfer account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -59,6 +59,26 @@ checks:
   says: 'the account holds 0.00997 ETH'
   for:
   - evidence-3
+- id: bal-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x560d4dcf38276f6af3592e43e5ab152df29db6e1'
+  is: '300842595'
+  says: 'the account holds 300.84 USDT'
+  for:
+  - what
+  - whose
+- id: bal-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x560d4dcf38276f6af3592e43e5ab152df29db6e1'
+  is: '32551006'
+  says: 'the account holds 32.55 USDC'
+  for:
+  - what
+  - whose
 - id: entry
   bytecode: '0x9ca17ae960e31cb4441e01acc49c91c04f42b0cc'
   has: '63ec35a604'
@@ -83,6 +103,12 @@ checks:
   - evidence-1
   - justification
   - what
+- id: xfer
+  bytecode: '0x9ca17ae960e31cb4441e01acc49c91c04f42b0cc'
+  has: '86015f885af1'
+  says: 'the token-transfer CALL at 0x16a2 sends value 0 (PUSH0 at 0x169f)'
+  for:
+  - notes
 - id: erc1271
   selector: '0x9ca17ae960e31cb4441e01acc49c91c04f42b0cc'
   fn: isValidSignature(bytes32,bytes)
@@ -114,7 +140,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks addr/own show the signed transfer needs recovery == ADDRESS, erc1271/own1271 the same for ERC-1271; deleg, nonce, bal, bal-usdt, bal-usdc back the holdings."
+  claims: "521b481ab1b8dd91732701fadd904be10dcfb7bbe5ce9445b1399263421b8999"
 related: []
 ---
 
@@ -141,18 +173,14 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x9ca17ae960
 - owner() and admin() at block 26,650,000: no answer
 - Sourcify/Blockscout/Routescan for 0x560d4dcf38276f6af3592e43e5ab152df29db6e1: not verified
 - Sourcify/Blockscout/Routescan for 0x9ca17ae960e31cb4441e01acc49c91c04f42b0cc: not verified
-- value at block 26,650,000: 0.01 ETH + 2 priced tokens = $347
+- value at block 26,650,000: 0.01 ETH + 2 priced tokens = $347; balanceOf reads 300.84 USDT and 32.55 USDC, the other priced tokens 0. Tokens outside that list were not read.
 - Bytecode read: ADDRESS pushed at pc 0x134c and 0x15a0, compared at 0x139f; ERC-1271 compares with ADDRESS at 0x4c4-0x4c5; no SSTORE.
-- Ruled out: another key: the registry only decides who may submit and keeps nonces and deadlines.
+- Exits: the code's only CALLs are at 0x920 and 0xaf4 (the registry) and 0x16a2 (the token transfer, value 0); it has no DELEGATECALL, CREATE or SELFDESTRUCT and no owner or admin entry, so no other key moves what it holds.
+- Ruled out: another key: the registry only decides who may submit and keeps nonces and deadlines; the delegate takes only booleans and a nonce-consume call from it, and no answer from it replaces the signature. The registry's own code was not read.
 - Copies: 9 accounts delegate to 0x9ca17ae960e31cb4441e01acc49c91c04f42b0cc at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The delegate's code is unverified; the reading rests on its bytecode, not on source.
-- The registry 0xa2fb29cdf46cf6fd1c4b9aa2eee40eb58bcd7596 is unverified and was not read.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: balance checks for the two priced tokens it holds (USDT, USDC), which back what locks, and the exits read from the code (no owner, admin or other value-moving call); `copies` (9) is the finder's scan count and stays unconfirmed until its list is published.

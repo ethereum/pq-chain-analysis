@@ -2,7 +2,7 @@
 id: contract-1c7cfb7c-7702-own-key-only
 format: 2
 title: Account's own-key-only rescue logic stops working if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -122,13 +122,19 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify, verify-revert and own1271 checks hold: the signed rescue reverts InvalidSignature unless the recovery equals the account named; isValidSignature compares with ADDRESS"
+  claims: "e3332a442332bd06698bcc3b64cb0b7dbec1f7ebb940ccb1357701d3c24f04a2"
 related: []
 ---
 
 ## What happens
 
-This account delegates to rescue logic that moves its tokens and NFTs only on a signature from the account checked by the rescue contract; its ERC-1271 answer also accepts only the account's own key. A delegation keeps working. As real code its key would recover nothing; it holds nothing.
+This account delegates to rescue logic that moves its tokens and NFTs only on a signature from the account checked by the rescue contract; its ERC-1271 answer also accepts only the account's own key. A delegation keeps working. As real code its key would recover nothing; it holds no ETH.
 
 ## Evidence
 
@@ -140,16 +146,15 @@ This account delegates to rescue logic that moves its tokens and NFTs only on a 
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x217c037a (unverified, 11,228 bytes), which serves both as a rescue singleton and as account logic. At the singleton, rescue(...) and moveERC20(...) hash a request with accountNonces(account, sender), recover the signer (routine 0x273d) and compare it with the account argument (pc 0x29b6-0x29d4, else InvalidSignature 0x8baa579f), then call executeRescue or executeMoveERC20 on the account, which require the caller to be the singleton (comparisons that revert Unauthorized 0x82b42900 at pc 0x04cf). isValidSignature at the account returns the magic value only when the recovered signer equals ADDRESS (pc 0x16de-0x16f5). The singleton's owner can pause and block accounts. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending. 9 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to 0x217c037a (unverified, 11,228 bytes), which serves both as a rescue singleton and as account logic. At the singleton, five entries (rescue 0x443bf3fe, moveERC20 0x325ac9d4, 0x53a4f893, 0x53be6747, 0xf5fc7202) run only when ADDRESS is the singleton, hash a request with accountNonces(account, sender), recover the signer (routine 0x273d, STATICCALL at 0x27d2) and compare it with calldata argument 0 (pc 0x29b6-0x29d4, else InvalidSignature 0x8baa579f), then call that same account. Its five entries (executeRescue 0x07e4293f, 0x13cfc55e, 0x14c0f80c, 0x9db1fa0a, 0xabb17265) each require CALLER to be the singleton (pc 0x3a6, 0x591, 0x669, 0xfed, 0x21e2, else Unauthorized 0x82b42900 at 0x04cf). isValidSignature at the account returns the magic value only when the recovered signer equals ADDRESS (pc 0x16de-0x16f5). The singleton's owner (pause, unpause, blockAccount, 0x4d78fdc6, transferOwnership) acts only at the singleton and writes only the paused flag, blocked map or owner slot; it changes no signer. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending. 9 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
 - eth_getCode at block 26,650,000: 23 bytes (an EIP-7702 delegation to 0x217c037a79bc3a46f6bde8fd62bf5745afa1282b)
 - the delegate 0x217c037a79bc3a46f6bde8fd62bf5745afa1282b is not a proxy that runs the EIP-1967 slot: the code that runs is the delegate's, and the account's proxy slots are not read
 - owner() and admin() at block 26,650,000: no answer
-- Sourcify/Blockscout/Routescan for 0x1c7cfb7c69124f659261d6a48704c6c73b4c1cfc: not verified
-- Sourcify/Blockscout/Routescan for 0x217c037a79bc3a46f6bde8fd62bf5745afa1282b: not verified
-- value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
+- Sourcify/Blockscout/Routescan for the account and for 0x217c037a79bc3a46f6bde8fd62bf5745afa1282b: not verified
+- value at block 26,650,000: 0.00 ETH; one multicall of balanceOf over the priced tokens returned 0 for each at the block
 - Read: the disassembly of the delegate's runtime code at block 26,650,000; 27 selectors, among them owner(), transferOwnership, pause, unpause, blockAccount, unblockAccount, rescue, moveERC20, executeRescue, executeMoveERC20, isValidSignature.
 - Copies: 9 accounts delegate to 0x217c037a79bc3a46f6bde8fd62bf5745afa1282b at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
 
@@ -157,10 +162,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x217c037a (unveri
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- That the address compared at pc 0x29d0 is the account the singleton then calls is the scan record's assumption; it was not traced.
-- That the singleton's owner can only pause and block, and cannot authorise a rescue, is the scan record's reading; the owner paths were not traced end to end.
-- That executeRescue and executeMoveERC20 accept only the singleton as caller is read from the shared Unauthorized revert, not traced per entry.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: five singleton entries and five account entries, not two each; "holds nothing" now "holds no ETH"; `copies` (9) is the finder's scan count and stays unconfirmed until its list is published.

@@ -2,7 +2,7 @@
 id: contract-3842e895-7702-own-key-only
 format: 2
 title: 'Relayed-payment account''s funds lock if it takes its logic as real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -42,12 +42,14 @@ checks:
   - what
   - evidence-3
   - justification
+  - whose
 - id: nonce
   nonce: '0x3842e895fbc4097155aadcb79fd3e3be206dead1'
   is: 2
   says: 'the account''s transaction nonce is 2: an EOA key holder has signed for it'
   for:
   - evidence-3
+  - whose
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -108,7 +110,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: relayed payments and isValidSignature need a recovery equal to ADDRESS (own, own-1271, rec) and the relayer only submits (relayer); deleg, nonce 2, 0.00000631 ETH ok"
+  claims: "059f752959565d57bebf6dae522bdd55da8d51b40d0ab931a9938717669209b6"
 related: []
 ---
 
@@ -126,7 +134,7 @@ This account runs unverified payment logic through an EIP-7702 delegation, which
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0xd1b747e1a434a03710a262b3f44b583346d6965b (3,955 bytes). Two recoveries use precompile 1 with all gas (offsets 0x553, 0xb15); each requires a non-zero result equal to ADDRESS (offsets 0x58b, 0xb4d). The first serves isValidSignature; the second serves the payment functions 0x862ca979 and 0x8e1c1466, which also require CALLER to be the immutable relayer 0xe259aae6c744a934f80e91f17c9f883c99a6442a (offset 0xa33), build their digests with ADDRESS, and mark each digest paid in storage (offsets 0xbc6, 0xbec) before transferring. No stored key, owner or module can sign; the relayer only submits. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0xd1b747e1a434a03710a262b3f44b583346d6965b (3,955 bytes). Two recoveries use precompile 1 with all gas (offsets 0x553, 0xb15); each requires a non-zero result equal to ADDRESS (offsets 0x58b, 0xb4d). The first serves isValidSignature; the second serves the payment functions 0x290c6477 (ERC-20 transfer), 0x862ca979 (call) and 0x8e1c1466 (ETH), which also require CALLER to be the immutable relayer 0xe259aae6c744a934f80e91f17c9f883c99a6442a (offset 0xa33), build their digests with ADDRESS, and mark each digest paid in storage (offsets 0xbc6, 0xbec) before transferring. No stored key, owner or module can sign; the relayer only submits. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -143,8 +151,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The CALL at offset 0x66a and the other selectors (token receiver hooks and views) were not each traced.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: three payment functions, not two; `whose` added to the `deleg` and `nonce` checks.

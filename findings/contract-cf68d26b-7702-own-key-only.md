@@ -2,7 +2,7 @@
 id: contract-cf68d26b-7702-own-key-only
 format: 2
 title: Signed-order account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -108,7 +108,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: addr, own and self checks hold; bytecode shows 6 selectors, the fee transfer 0x12704dcb gated by ADDRESS CALLER EQ at 0xb6, the other three views returning constants or data"
+  claims: "1e2d05cda4e3ae34fc5e354303a9ef20d35eac308ff2a715f97245c0c3dbc052"
 related: []
 ---
 
@@ -126,7 +132,7 @@ This account runs unverified signed-order logic through an EIP-7702 delegation, 
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to logic 0x679fdf8f898b987ecf16f9bb5be2bc44f4b3d433 (unverified). execute(bytes,bytes,string) (0x87469b3d) must be sent by a paymaster that a registry authorises, builds an eth-signed digest over the order index, data, address(this) and chain id, and requires the recovered signer to equal ADDRESS (pc 0xe0c-0xe2b, else "Invalid signature"). The fee transfer requires CALLER == ADDRESS (pc 0xb6). As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: what it holds locks. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to logic 0x679fdf8f898b987ecf16f9bb5be2bc44f4b3d433 (unverified). execute(bytes,bytes,string) (0x87469b3d) must be sent by a paymaster that a registry authorises (STATICCALL at pc 0x61b checks CALLER, the paymaster, not the signer), rejects a used order, builds an eth-signed digest over the order index, data and address(this), and requires the recovered signer to equal ADDRESS (pc 0xe0c-0xe2b, else "Invalid signature"). It then marks the order used and runs the signed order as a CALL to ADDRESS itself (pc 0xe46), which is how it reaches the two value-moving entries: the fee transfer 0x12704dcb (pc 0xb6) and 0xe94af684 (pc 0x75d) each require CALLER == ADDRESS. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: what it holds locks. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -143,8 +149,4 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x679fdf8f89
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The delegate's code is unverified; the reading rests on its bytecode, not on source.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: execute runs the order as a call to the account itself.

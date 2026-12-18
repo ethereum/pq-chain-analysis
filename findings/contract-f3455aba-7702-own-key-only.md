@@ -2,7 +2,7 @@
 id: contract-f3455aba-7702-own-key-only
 format: 2
 title: 'Self-signing account''s funds lock if it takes its logic as real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -42,12 +42,14 @@ checks:
   - what
   - evidence-3
   - justification
+  - whose
 - id: nonce
   nonce: '0xf3455aba72c25dda302901fed252f4c60d3a0676'
   is: 325
   says: 'the account''s transaction nonce is 325: an EOA key holder has signed for it'
   for:
   - evidence-3
+  - whose
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -98,7 +100,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks own and erc1271 show isValidSignature reaches 0x1626ba7e only when the recovery equals ADDRESS; self shows 0xc58474a4 needs CALLER == ADDRESS; deleg, nonce and bal back the 0.0417 ETH."
+  claims: "f7bed8c2f306445f4c7bfce28d0d36ea0ef9dca5a7109dea7c96526442e4e025"
 related: []
 ---
 
@@ -116,7 +124,7 @@ This account runs unverified logic through an EIP-7702 delegation, which keeps w
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0x4e26092c4849a3b5c8a7a680bb382aa5a93aea07 (1,773 bytes). The dispatcher has four selectors: the ERC-721 and ERC-1155 receiver hooks (0x150b7a02, 0xf23a6e61), isValidSignature (0x1626ba7e) and 0xc58474a4. isValidSignature recovers the hash with precompile 1 for a 65-byte or a 64-byte signature (offsets 0x154-0x18f and 0x206-0x241) and returns the magic value only when the recovered address equals ADDRESS. 0xc58474a4 requires CALLER == ADDRESS (offset 0x271, revert 'SELF'); it calls other contracts (a decompile shows reads of a minter contract and a call to it). There is no stored key, owner or module. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0x4e26092c4849a3b5c8a7a680bb382aa5a93aea07 (1,773 bytes). The dispatcher has four selectors: the ERC-721 and ERC-1155 receiver hooks (0x150b7a02, 0xf23a6e61), isValidSignature (0x1626ba7e) and 0xc58474a4. isValidSignature recovers the hash with precompile 1 for a 65-byte or a 64-byte signature (offsets 0x154-0x18f and 0x206-0x241) and returns the magic value only when the recovered address equals ADDRESS. 0xc58474a4 requires CALLER == ADDRESS (offset 0x271, revert 'SELF'); past that gate and a BASEFEE bound (offset 0x2b3) it reads the constant 0x84cfff976d10ab1aeb73af9bc41f0f6d0fe2264a and the address it returns (offsets 0x2f4-0x373), then calls that address in a loop with value 0 (selector 0x7ba0e2e7, offset 0x4a9); only the account itself reaches it. There is no stored key, owner or module. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -133,8 +141,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- What 0xc58474a4 calls was read from a decompile only, not traced; it does not change who can authorise.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: what 0xc58474a4 calls, read from the disassembly; `whose` added to the `deleg` and `nonce` checks.

@@ -2,7 +2,7 @@
 id: contract-cf97a6e8-7702-own-key-only
 format: 2
 title: Batch-signing account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -59,6 +59,16 @@ checks:
   says: the account holds no ETH
   for:
   - evidence-3
+- id: bal-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xcf97a6e811dc653786cac2ee9bc6e1a7ef5f63f6'
+  is: '27668588'
+  says: the account holds 27.67 USDC
+  for:
+  - what
+  - whose
 - id: addr
   bytecode: '0x8bcf141798764819f5b60375c78cc622f425880c'
   has: '306001600160a01b03166100db828686610290565b6001600160a01b0316146101265760'
@@ -104,13 +114,19 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute requires the recovered signer to equal ADDRESS, else 'bad owner sig' (addr, msg, sel, nonces); deleg, nonce 24, 0 ETH and 27.67 USDC (bal-usdc) ok"
+  claims: "fcc46e983fd5045691dfc74b2eec23d89fde452f9ed8a11befefd92a24bad861"
 related: []
 ---
 
 ## What happens
 
-This account runs an unverified batch executor through an EIP-7702 delegation, which keeps working. Anyone may submit a batch, but it runs only on a signature recovering the account itself. As real code its key would recover nothing and it could not send, so what it holds locks.
+This account runs an unverified batch executor through an EIP-7702 delegation, which keeps working. A batch runs only on a signature recovering the account itself. As real code its key would recover nothing and it could not send, so what it holds locks.
 
 ## Evidence
 
@@ -131,7 +147,8 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x8bcf141798764819
 - owner() and admin() at block 26,650,000: no answer
 - Sourcify/Blockscout/Routescan for 0xcf97a6e811dc653786cac2ee9bc6e1a7ef5f63f6: not verified
 - Sourcify/Blockscout/Routescan for 0x8bcf141798764819f5b60375c78cc622f425880c: not verified
-- value at block 26,650,000: 0.00 ETH + 1 priced token = $28
+- value at block 26,650,000: 0.00 ETH + 1 priced token = $28; balanceOf reads 27.67 USDC, the other priced tokens 0. Tokens outside that list were not read.
+- Exits: the code's only CALL is the batch call at 0x1fd, after the EQ at 0xe9; the only SSTORE (0x143) is the nonce; no DELEGATECALL, CREATE or SELFDESTRUCT and no owner or admin entry.
 - The delegate's source is not verified on Etherscan either; judged from a disassembly of its runtime code.
 - Ruled out: another key, owner or module: the code has three selectors, one of them the Panic error.
 - Copies: 4 accounts delegate to 0x8bcf141798764819f5b60375c78cc622f425880c at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
@@ -140,7 +157,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x8bcf141798764819
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: a USDC balance check backs what locks, exits read from the code, "anyone may submit" dropped; `copies` (4) is the finder's scan count and stays unconfirmed until its list is published.
