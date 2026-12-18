@@ -1,0 +1,113 @@
+at	key	who	step	outcome	detail
+2026-12-17T09:52:08Z	signed-shortcut-lost|0x41d6df35ea23836f56fc1648daaa97ee4a4796fd	reader-152	take		
+2026-12-17T09:52:08Z	signed-shortcut-lost|0x428d6f8bc40b955b234565e395048bf3145879cc	reader-152	take		
+2026-12-17T09:52:08Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	reader-152	take		
+2026-12-17T09:52:08Z	signed-shortcut-lost|0x4352a007ccfb28f565b9b9e6ae1e1d5a4bcb8617	reader-152	take		
+2026-12-17T09:52:08Z	signed-shortcut-lost|0x4375679d1c8caac98874eb1c9f30b4650ba4aaab	reader-152	take		
+2026-12-17T10:07:37Z	signed-shortcut-lost|0x41d6df35ea23836f56fc1648daaa97ee4a4796fd	a-41d6df35	author	not-affected	not-affected
+2026-12-17T10:21:37Z	signed-shortcut-lost|0x41d6df35ea23836f56fc1648daaa97ee4a4796fd	r-41d6df35	refuter	agree	
+2026-12-17T10:31:17Z	signed-shortcut-lost|0x41d6df35ea23836f56fc1648daaa97ee4a4796fd	r-41d6df35-2	refuter	agree	
+2026-12-17T10:31:39Z	signed-shortcut-lost|0x41d6df35ea23836f56fc1648daaa97ee4a4796fd	reader-152	reader	removed	CometWrapperWithoutMultiplier, a proxy over a Comet-style wrapper, lets a holder permit a spender by an ECDSA signature. Its permit checks the owner's account for code first and asks an owner with code through the standard ERC-1271 call with the full signature, so EIP-8151's ecrecover change takes no signed path away and the old LOW claim (a holder with code loses permit) is refuted; the row is removed, pattern PQ-19 not reached. Both refuters agree (the second fresh). The verdict rests on the code's own branch, which every copy runs; this address holds nothing at the block (supply 0, asset balance 0, ETH 0).
+2026-12-17T10:31:49Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	take		
+2026-12-17T10:31:49Z	signed-shortcut-lost|0x43ffb63f98ba9b687092f53235490650b30c2f01	reader-152	take		
+2026-12-17T10:31:49Z	signed-shortcut-lost|0x4434c20b9b9bb79f7bcc424365c632030af81de0	reader-152	take		
+2026-12-17T10:31:49Z	signed-shortcut-lost|0x44d64583a7bcacaa99537042a7063950663b2bf4	reader-152	take		
+2026-12-17T10:31:49Z	signed-shortcut-lost|0x44ed51e422b230282e40107055b8a170b515f8de	reader-152	take		
+2026-12-17T14:05:47Z	signed-shortcut-lost|0x428d6f8bc40b955b234565e395048bf3145879cc	a-428d6f8b	author	finding	confirmed INFORMATIONAL PQ-19 as jubierc20governanceimpl-428d6f8b-signed-shortcut-lost
+2026-12-17T14:28:26Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	a-42ce2f6c	author	finding	confirmed INFORMATIONAL PQ-19 as erc20mintburnproxied-42ce2f6c-signed-shortcut-lost
+2026-12-17T14:40:03Z	signed-shortcut-lost|0x428d6f8bc40b955b234565e395048bf3145879cc	r-428d6f8b	refuter	agree	
+2026-12-17T14:42:14Z	signed-shortcut-lost|0x428d6f8bc40b955b234565e395048bf3145879cc	reader-152	reader	re-rated	JUBIGOVI, an ERC-20 whose permit and delegateBySig recover a plain ECDSA signature matched to the holder, beside direct approve and delegate calls: a holder whose account takes real code loses the signed paths only, so PQ-19 migration notice, INFORMATIONAL (the study's LOW was the bulk rule's rating). At the block nothing is minted (totalSupply 0) and transfers are paused; the owner, a transacting EOA, can unpause and mint, so the notice is prospective. The author attributes the token to the jubi ecosystem from a verified-source line naming jubi.io and its factory (no explorer label) — for the lead to confirm the new team name. The study's tables name a second copy of this code (family 78966220) that could not be identified through the gateway; the card states this address's own state and no copy row was added. Refuter agreed; no corrections.
+2026-12-17T14:49:30Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	r-42ce2f6c	refuter	agree	
+2026-12-17T14:49:50Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	reader-152	reader	re-rated	a check cannot settle it.
+2026-12-17T15:23:17Z	signed-shortcut-lost|0x4352a007ccfb28f565b9b9e6ae1e1d5a4bcb8617	a-4352a007	author	not-affected	not-affected
+2026-12-17T15:29:27Z	signed-shortcut-lost|0x4352a007ccfb28f565b9b9e6ae1e1d5a4bcb8617	r-4352a007	refuter	agree	
+2026-12-17T15:37:04Z	signed-shortcut-lost|0x4352a007ccfb28f565b9b9e6ae1e1d5a4bcb8617	r-4352a007-2	refuter	agree	
+2026-12-17T15:37:22Z	signed-shortcut-lost|0x4352a007ccfb28f565b9b9e6ae1e1d5a4bcb8617	reader-152	reader	removed	The Trillion USD (TNUSD) token's implementation address: its initializers are locked, name and supply hold no values in its own storage, and every state change needs roles that only its initialize could have granted, so no signed path exists at this address and the row is removed (both refuters agree, the second fresh). The code runs at the proxy 0xb0a16535eb77c6d7f75e9fc201d468a40abda7a1 (EIP-1967 slot names this implementation, version 2, 52,008,970,000 TNUSD): a row is added for it, whose card is the family's.
+2026-12-17T15:37:23Z	signed-shortcut-lost|0xb0a16535eb77c6d7f75e9fc201d468a40abda7a1	reader-152	add		The proxy in use over the TNUSD implementation 0x4352a007: version 2, unpaused, holds 52,008,970,000 TNUSD; the family's card is its own.
+2026-12-17T16:06:22Z	signed-shortcut-lost|0x4375679d1c8caac98874eb1c9f30b4650ba4aaab	a-4375679d	author	not-affected	not-affected
+2026-12-17T16:07:35Z	signed-shortcut-lost|0x4375679d1c8caac98874eb1c9f30b4650ba4aaab	a-4375679d	author	not-affected	not-affected
+2026-12-17T16:16:53Z	signed-shortcut-lost|0x4375679d1c8caac98874eb1c9f30b4650ba4aaab	r-4375679d	refuter	agree	
+2026-12-17T16:27:00Z	signed-shortcut-lost|0x4375679d1c8caac98874eb1c9f30b4650ba4aaab	r-4375679d-2	refuter	agree	
+2026-12-17T16:27:24Z	signed-shortcut-lost|0x4375679d1c8caac98874eb1c9f30b4650ba4aaab	reader-152	reader	removed	The g$TRDL token's implementation address: the values that only its one-time setup writes hold nothing in its own storage, and locking reverts at the deposit call; the signed path guards nothing here and the row is removed (both refuters agree, the second fresh). The code runs at the proxy 0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff (EIP-1967 slot names this implementation, 1,266,299.31 g$TRDL minted, users' deposits locked): a row is added for it, whose card is the family's. One correction to the author's draft before the refuters read it: the disproof's wording was changed to state the storage values.
+2026-12-17T16:27:25Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	reader-152	add		The proxy in use over the g implementation 0x4375679d: flag set, 1,266,299.31 g minted, users' deposits locked; the family's card is its own.
+2026-12-17T17:20:55Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	a-43ef34f2	author	not-affected	not-affected
+2026-12-17T17:21:32Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	a-43ef34f2	author	not-affected	not-affected
+2026-12-17T17:32:04Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	r-43ef34f2	refuter	agree	
+2026-12-17T17:50:02Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	r-43ef34f2-2	refuter	disagree	a check cannot settle it.
+2026-12-17T17:56:57Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	author	finding	confirmed INFORMATIONAL PQ-19 as vpool-43ef34f2-signed-shortcut-lost
+2026-12-17T17:57:12Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	reader	re-rated	a check cannot settle it.
+2026-12-17T17:58:26Z	signed-shortcut-lost|0x41d6df35ea23836f56fc1648daaa97ee4a4796fd	reader-152	file	removed	findings/cometwrapperwithoutmultiplier-41d6df35-signed-shortcut-lost.md
+2026-12-17T17:58:26Z	signed-shortcut-lost|0x428d6f8bc40b955b234565e395048bf3145879cc	reader-152	file	re-rated	findings/jubierc20governanceimpl-428d6f8b-signed-shortcut-lost.md
+2026-12-17T17:58:26Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	reader-152	file	re-rated	findings/erc20mintburnproxied-42ce2f6c-signed-shortcut-lost.md
+2026-12-17T17:58:26Z	signed-shortcut-lost|0x4352a007ccfb28f565b9b9e6ae1e1d5a4bcb8617	reader-152	file	removed	findings/fiattokenv2-4352a007-signed-shortcut-lost.md
+2026-12-17T17:58:26Z	signed-shortcut-lost|0x4375679d1c8caac98874eb1c9f30b4650ba4aaab	reader-152	file	removed	findings/governancetoken-4375679d-signed-shortcut-lost.md
+2026-12-17T17:59:37Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	file	re-rated	findings/vpool-43ef34f2-signed-shortcut-lost.md
+2026-12-17T18:23:00Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	reader-152	reopen		wording correction before the card files; deleted findings/erc20mintburnproxied-42ce2f6c-signed-shortcut-lost.md
+2026-12-17T18:23:00Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	reopen		wording correction before the card files; deleted findings/vpool-43ef34f2-signed-shortcut-lost.md
+2026-12-17T18:23:18Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	reader-152	author	finding	confirmed INFORMATIONAL PQ-19 as erc20mintburnproxied-42ce2f6c-signed-shortcut-lost
+2026-12-17T18:23:26Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	author	finding	confirmed INFORMATIONAL PQ-19 as vpool-43ef34f2-signed-shortcut-lost
+2026-12-17T18:24:12Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	author	finding	confirmed INFORMATIONAL PQ-19 as vpool-43ef34f2-signed-shortcut-lost
+2026-12-17T18:25:07Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	reader-152	reader	re-rated	a check cannot settle it.
+2026-12-17T18:25:08Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	reader	re-rated	a check cannot settle it.
+2026-12-17T18:26:21Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	reader-152	file	re-rated	findings/erc20mintburnproxied-42ce2f6c-signed-shortcut-lost.md
+2026-12-17T18:26:21Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	file	re-rated	findings/vpool-43ef34f2-signed-shortcut-lost.md
+2026-12-17T18:45:30Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	reader-152	reopen		wording correction; deleted findings/erc20mintburnproxied-42ce2f6c-signed-shortcut-lost.md
+2026-12-17T18:45:30Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	reopen		wording correction; deleted findings/vpool-43ef34f2-signed-shortcut-lost.md
+2026-12-17T18:46:37Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	reader-152	author	finding	confirmed INFORMATIONAL PQ-19 as erc20mintburnproxied-42ce2f6c-signed-shortcut-lost
+2026-12-17T18:47:34Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	author	finding	confirmed INFORMATIONAL PQ-19 as vpool-43ef34f2-signed-shortcut-lost
+2026-12-17T18:48:55Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	author	finding	confirmed INFORMATIONAL PQ-19 as vpool-43ef34f2-signed-shortcut-lost
+2026-12-17T18:49:23Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	reader-152	reader	re-rated	a check cannot settle it.
+2026-12-17T18:49:24Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	reader	re-rated	a check cannot settle it.
+2026-12-17T18:49:32Z	signed-shortcut-lost|0x42ce2f6c856d6ed9826a35e02d510cdb3664bf3a	reader-152	file	re-rated	findings/erc20mintburnproxied-42ce2f6c-signed-shortcut-lost.md
+2026-12-17T18:49:32Z	signed-shortcut-lost|0x43ef34f296afe23b654bda084de43ccbec34f841	reader-152	file	re-rated	findings/vpool-43ef34f2-signed-shortcut-lost.md
+2026-12-17T19:04:31Z	signed-shortcut-lost|0x428d6f8bc40b955b234565e395048bf3145879cc	reader-152	reopen		wording correction; deleted findings/jubierc20governanceimpl-428d6f8b-signed-shortcut-lost.md
+2026-12-17T19:06:16Z	signed-shortcut-lost|0x428d6f8bc40b955b234565e395048bf3145879cc	reader-152	author	finding	confirmed INFORMATIONAL PQ-19 as jubierc20governanceimpl-428d6f8b-signed-shortcut-lost
+2026-12-17T19:06:48Z	signed-shortcut-lost|0x428d6f8bc40b955b234565e395048bf3145879cc	reader-152	reader	re-rated	a check cannot settle it.
+2026-12-17T19:06:53Z	signed-shortcut-lost|0x428d6f8bc40b955b234565e395048bf3145879cc	reader-152	file	re-rated	findings/jubierc20governanceimpl-428d6f8b-signed-shortcut-lost.md
+2026-12-17T21:16:04Z	signed-shortcut-lost|0x43ffb63f98ba9b687092f53235490650b30c2f01	a-43ffb63f	author	not-affected	not-affected
+2026-12-17T21:23:00Z	signed-shortcut-lost|0x43ffb63f98ba9b687092f53235490650b30c2f01	r-43ffb63f	refuter	agree	
+2026-12-17T21:32:10Z	signed-shortcut-lost|0x43ffb63f98ba9b687092f53235490650b30c2f01	r-43ffb63f-2	refuter	agree	
+2026-12-17T21:33:00Z	signed-shortcut-lost|0x43ffb63f98ba9b687092f53235490650b30c2f01	reader-152	reader	removed	The Usd0 token's implementation address: its initializers are locked (the Initializable slot holds the disabled value and initialize reverts), the name and supply hold no values in its own storage, and mint, pause and transfer revert against the registry pointer, which no setup wrote; the signed permit shortcut has no holder here and the row is removed (both refuters agree, the second fresh). The code that runs in use is at the live proxy 0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5 (Usual USD, about 538.31M supply), whose implementation slot names a different build (0xae12f6f805842e6dafe71a6d2b41b28ba5fc821e, 8,004 bytes against this 6,974) — not a copy row of this address's code; the live implementation's own signed-shortcut row is a separate question for the lead.
+2026-12-17T22:05:47Z	signed-shortcut-lost|0x4434c20b9b9bb79f7bcc424365c632030af81de0	a-4434c20b	author	not-affected	not-affected
+2026-12-17T22:18:16Z	signed-shortcut-lost|0x4434c20b9b9bb79f7bcc424365c632030af81de0	r-4434c20b	refuter	agree	
+2026-12-17T22:32:37Z	signed-shortcut-lost|0x4434c20b9b9bb79f7bcc424365c632030af81de0	r-4434c20b-2	refuter	agree	disproof: the wording 'which each get their own row' does not match the settle procedure - per review/README.md step 5 the reader settles this row removed and adds ONE row for the copy in use that holds the most, and tools/copies.py writes the other copies' cards from it (add no row for each of them): the removal stands, but the copy row must actually be added at settle so the act is not dropped.
+2026-12-17T22:32:59Z	signed-shortcut-lost|0x4434c20b9b9bb79f7bcc424365c632030af81de0	reader-152	reader	removed	The Royco Junior Tranche implementation address: its own storage holds no token state (name and symbol empty, supply 0) and its initializers are locked, so no share can exist at this address and the signed permit shortcut has no holder here; the row is removed (both refuters agree, the second fresh). The code runs at three proxies whose EIP-1967 slots name this implementation: 0x58c578d7e4f291ee1a11399d03e4418443e7a134 (sNUSD, supply 1,357.19 — the largest, a row is added for it, whose card is the family's), 0x9393b9e494dfb6403f7d53369226528537ff0752 (autoUSD, supply 141.49) and 0xc9a140ecf16a16a08ad8e8f5f2d92970d77f6587 (stcUSD, supply 16.09); the latter two are listed here for tools/copies.py, with no rows added for them.
+2026-12-17T22:33:00Z	signed-shortcut-lost|0x58c578d7e4f291ee1a11399d03e4418443e7a134	reader-152	add		The sNUSD proxy in use over the Royco Junior Tranche implementation 0x4434c20b: supply 1,357.19 at the block, the largest of the three proxies running this code; the family's card is its own.
+2026-12-17T22:33:15Z	signed-shortcut-lost|0x455ca6d563cc070176e5d1197b8cbf471292c5cf	reader-152	take		
+2026-12-17T22:33:15Z	signed-shortcut-lost|0x45d1393af0db656bdc4bfdfc33ecc83e95c1bf3d	reader-152	take		
+2026-12-17T22:33:15Z	signed-shortcut-lost|0x4647e1a7a6e5bfd231d9de7be81a5c55699f2135	reader-152	take		
+2026-12-17T22:33:15Z	signed-shortcut-lost|0x46e36d8d9704638079514a02389f30608bb32b7b	reader-152	take		
+2026-12-17T22:48:55Z	signed-shortcut-lost|0x44d64583a7bcacaa99537042a7063950663b2bf4	a-44d64583	author	not-affected	not-affected
+2026-12-17T22:57:29Z	signed-shortcut-lost|0x44d64583a7bcacaa99537042a7063950663b2bf4	r-44d64583	refuter	agree	
+2026-12-17T23:06:45Z	signed-shortcut-lost|0x44d64583a7bcacaa99537042a7063950663b2bf4	r-44d64583-2	refuter	agree	agree; the removal rests on the on-chain reads.
+2026-12-17T23:07:09Z	signed-shortcut-lost|0x44d64583a7bcacaa99537042a7063950663b2bf4	reader-152	reader	removed	An ERC-20 implementation address whose token is not active at the block: the name and supply hold no values, the initialization word holds the constructor's lock (so initialize reverts), and every role — hence minting and upgrades — was granted only in that initialize, so no holder can ever exist to lose the signed permit path; the row is removed (both refuters agree, the second fresh, whose probe of initialize and the role calls re-ran at the block). One correction to the author's draft at settle: the sentence claiming the dossier's scans list this code at this one address was dropped — the scan block is empty and the removal rests on the on-chain reads; nothing else on record points at the address.
+2026-12-17T23:22:54Z	signed-shortcut-lost|0xb0a16535eb77c6d7f75e9fc201d468a40abda7a1	reader-152	take		
+2026-12-17T23:23:07Z	signed-shortcut-lost|0xb0a16535eb77c6d7f75e9fc201d468a40abda7a1	a-b0a16535	author	finding	confirmed INFORMATIONAL PQ-19 as fiattokenv2-b0a16535-signed-shortcut-lost
+2026-12-17T23:30:53Z	signed-shortcut-lost|0xb0a16535eb77c6d7f75e9fc201d468a40abda7a1	r-b0a16535	refuter	agree	
+2026-12-17T23:31:16Z	signed-shortcut-lost|0xb0a16535eb77c6d7f75e9fc201d468a40abda7a1	reader-152	reader	kept	The live TNUSD proxy (fiattokenv2): approves spenders only by the holder's own ECDSA permit signature with no ERC-1271 path, beside direct approve and transfer — a holder whose account takes real code loses permit only, so PQ-19 migration notice, INFORMATIONAL (the study's LOW was the bulk rule's rating). The proxy's implementation slot names the implementation 0x4352a007 whose own row was removed; the supply is 52,008.97 TNUSD at 6 decimals. Unattributed: project and label empty. Refuter agreed; no corrections.
+2026-12-17T23:32:22Z	signed-shortcut-lost|0xb0a16535eb77c6d7f75e9fc201d468a40abda7a1	reader-152	reopen		wording correction
+2026-12-17T23:32:29Z	signed-shortcut-lost|0xb0a16535eb77c6d7f75e9fc201d468a40abda7a1	reader-152	author	finding	confirmed INFORMATIONAL PQ-19 as fiattokenv2-b0a16535-signed-shortcut-lost
+2026-12-17T23:32:30Z	signed-shortcut-lost|0xb0a16535eb77c6d7f75e9fc201d468a40abda7a1	reader-152	reader	kept	a check cannot settle it.
+2026-12-17T23:53:42Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	reader-152	take		
+2026-12-17T23:54:02Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	a-64d506ba	author	finding	confirmed INFORMATIONAL PQ-19 as governancetoken-64d506ba-signed-shortcut-lost
+2026-12-18T00:05:36Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	r-64d506ba	refuter	agree	
+2026-12-18T00:06:11Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	reader-152	reader	kept	a check cannot settle it.
+2026-12-18T00:06:21Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	reader-152	reopen		wording correction
+2026-12-18T00:06:33Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	reader-152	author	finding	confirmed INFORMATIONAL PQ-19 as governancetoken-64d506ba-signed-shortcut-lost
+2026-12-18T00:06:34Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	reader-152	reader	kept	a check cannot settle it.
+2026-12-18T00:19:17Z	signed-shortcut-lost|0x44ed51e422b230282e40107055b8a170b515f8de	a-44ed51e4	author	finding	confirmed INFORMATIONAL PQ-19 as dahliatoken-44ed51e4-signed-shortcut-lost
+2026-12-18T00:29:53Z	signed-shortcut-lost|0x44ed51e422b230282e40107055b8a170b515f8de	r-44ed51e4	refuter	agree	
+2026-12-18T00:30:45Z	signed-shortcut-lost|0x44ed51e422b230282e40107055b8a170b515f8de	reader-152	reader	re-rated	a check cannot settle it.
+2026-12-18T00:31:11Z	signed-shortcut-lost|0x44ed51e422b230282e40107055b8a170b515f8de	reader-152	reopen		wording correction
+2026-12-18T00:31:18Z	signed-shortcut-lost|0x44ed51e422b230282e40107055b8a170b515f8de	reader-152	author	finding	confirmed INFORMATIONAL PQ-19 as dahliatoken-44ed51e4-signed-shortcut-lost
+2026-12-18T00:31:19Z	signed-shortcut-lost|0x44ed51e422b230282e40107055b8a170b515f8de	reader-152	reader	re-rated	a check cannot settle it.
+2026-12-18T00:32:27Z	signed-shortcut-lost|0x43ffb63f98ba9b687092f53235490650b30c2f01	reader-152	file	removed	findings/usd0-43ffb63f-signed-shortcut-lost.md
+2026-12-18T00:32:27Z	signed-shortcut-lost|0x4434c20b9b9bb79f7bcc424365c632030af81de0	reader-152	file	removed	findings/roycojuniortranche-4434c20b-signed-shortcut-lost.md
+2026-12-18T00:32:27Z	signed-shortcut-lost|0x44d64583a7bcacaa99537042a7063950663b2bf4	reader-152	file	removed	findings/orbitertoken-44d64583-signed-shortcut-lost.md
+2026-12-18T00:32:27Z	signed-shortcut-lost|0x44ed51e422b230282e40107055b8a170b515f8de	reader-152	file	re-rated	findings/dahliatoken-44ed51e4-signed-shortcut-lost.md
+2026-12-18T00:32:27Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	reader-152	file	kept	findings/governancetoken-64d506ba-signed-shortcut-lost.md
+2026-12-18T00:32:27Z	signed-shortcut-lost|0xb0a16535eb77c6d7f75e9fc201d468a40abda7a1	reader-152	file	kept	findings/fiattokenv2-b0a16535-signed-shortcut-lost.md
+2026-12-18T00:41:46Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	reader-152	reopen		wording correction; deleted findings/governancetoken-64d506ba-signed-shortcut-lost.md
+2026-12-18T00:41:58Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	reader-152	author	finding	confirmed INFORMATIONAL PQ-19 as governancetoken-64d506ba-signed-shortcut-lost
+2026-12-18T00:41:59Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	reader-152	reader	kept	a check cannot settle it.
+2026-12-18T00:43:14Z	signed-shortcut-lost|0x64d506ba9ba0cc9f0326cc72f134e754df0e2aff	reader-152	file	kept	findings/governancetoken-64d506ba-signed-shortcut-lost.md

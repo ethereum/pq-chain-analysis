@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card is clear, complete and factually correct."
   claims: "931d3d3869d9f6e9637c9555fc0e086b228b4894465350acf0cb1a17ab5c22d5"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig recovers with ECDSA and rejects zero recovery; the direct delegate call needs no signature; no AGRO has been minted so no holder relies on the signed path yet"
+  claims: "931d3d3869d9f6e9637c9555fc0e086b228b4894465350acf0cb1a17ab5c22d5"
 related: []
 ---
 

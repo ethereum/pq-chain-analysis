@@ -265,6 +265,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok at the block and the card states its dormancy: one proposal ever, executed, the signed path reverts only at voting-is-closed, propose reopens it above the 400-vote threshold with no approval, and castVote votes for the caller with no signature. An INFORMATIONAL PQ-19 migration notice is the right rating."
   claims: "5e285125b2bfedfa47b5c79b082969f67ce055af380defc6f5963ca74aa40e71"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: castVoteBySig recovers with ecrecover and casts the named account ballot; the direct castVote votes for the caller; one proposal ever, executed; the voting can reopen"
+  claims: "5e285125b2bfedfa47b5c79b082969f67ce055af380defc6f5963ca74aa40e71"
 related: []
 ---
 

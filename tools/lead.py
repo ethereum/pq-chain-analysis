@@ -49,11 +49,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
+import build  # noqa: E402
+import fixed  # noqa: E402
 import gate  # noqa: E402
 from review import rows as R  # noqa: E402
 
 READY_TARGET, READY_DUE_BELOW = 10, 8  # SWARM.md: "about ten tasks ready" (#211: due only below 8)
 QUESTION, QUESTIONS_MIN = "discover:question", 3  # LEAD.md, "Refill": three discover tasks that ask a new question, open at any time
+FOCUS = "swarm:focus"  # LEAD.md, "The focus": the label of every task of the focus
+OUTSIDE_FOCUS = {"stream:tools", "swarm:health", "swarm:join", "swarm:decision"}  # tasks the focus does not park
 ASK_HOURS, STALE_HOURS, UNTAKEN_HOURS, UNPUSHED_HOURS = 3, 6, 12, 0.5  # SWARM.md, "Lease"; LEAD.md, "Refill" and "Leases"
 UNCONFIRMED_MINUTES = 30  # LEAD.md, "Refill": a confirm task for every merged pull request that adds triage/ entries, the next round
 UNPUSHED = re.compile(r"\b(can ?not|can't|could not|unable to) push\b|pull request (follows|to follow)|as soon as I can push", re.I)
@@ -488,22 +492,31 @@ def flow(prs: dict, said: list[dict], window: str, now: str) -> tuple[list[str],
     return lines or ["- nothing merged or open"], due
 
 
+def card_changes(lines: list[str]) -> dict[str, list[str]]:
+    """One commit's `git log --name-status` LINES over findings/ and fixed/, as the cards of findings/ it added (A),
+    changed (M) and removed (D). A card moved to fixed/ or back is a rename (R): it is none of the three."""
+    kinds = collections.defaultdict(list)
+    for f in filter(None, lines):
+        path = f.split("\t")[-1]
+        if path.startswith("findings/"):
+            kinds[f[0]].append(path)
+    return kinds
+
+
 def merges(days: int, repo: str, prs: dict | None = None) -> list[dict]:
     """main's merges of the last DAYS days, newest first: {sha, pr, author, added, changed, removed} (cards of
-    findings/). AUTHOR comes from merge_author: PRS when the pull request is already listed, else one `gh api` call,
-    or the commit's own author for a direct commit (#221)."""
+    findings/; a move into fixed/ is not a removal). AUTHOR comes from merge_author: PRS when the pull request is
+    already listed, else one `gh api` call, or the commit's own author for a direct commit (#221)."""
     prs = prs or {}
-    log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", f"--since={days}.days", "--name-status",
-                          "--format=@%H\t%an\t%s", "--", "findings"], capture_output=True, text=True, check=True).stdout
+    log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", "-M", f"--since={days}.days", "--name-status",
+                          "--format=@%H\t%an\t%s", "--", "findings", "fixed"], capture_output=True, text=True, check=True).stdout
     out = []
     for block in log.split("\n@")[0 if log.startswith("@") else 1:]:
         head, *files = block.lstrip("@").splitlines()
         sha, commit_author, subject = head.split("\t", 2)
         m = re.match(r"Merge pull request #(\d+) from ([^/\s]+)/", subject)
         pr = int(m.group(1)) if m else None
-        kinds = collections.defaultdict(list)
-        for f in filter(None, files):
-            kinds[f[0]].append(f.split("\t")[-1])
+        kinds = card_changes(files)
         out.append({"sha": sha, "pr": pr, "author": merge_author(pr, commit_author, prs,
                     lambda n: json.loads(gate.gh("api", f"repos/{repo}/pulls/{n}"))["user"]["login"]),
                     "added": kinds["A"], "changed": kinds["M"], "removed": kinds["D"]})
@@ -574,6 +587,62 @@ def lane_cards(lane: str, steps: list[list[str]]) -> dict[str, list[str]]:
                           and s[5].startswith("findings/")})}
 
 
+def focus_questions(text: str) -> int:
+    """How many lines of DISCOVER.md's first list ("Not fixed by the amended EIP-8151") are open: the lines of its table
+    whose Status starts with "open"."""
+    part = re.search(r"^## Not fixed by the amended EIP-8151.*?(?=^## |\Z)", text, re.M | re.S)
+    return sum(1 for line in (part.group(0).splitlines() if part else []) if re.fullmatch(r"\|.*\|\s*open\b[^|]*\|\s*", line))
+
+
+def focus(plan: list[tuple], lanes_open: dict, issues: list[dict], questions: int = 0) -> tuple[list[str], list[str]]:
+    """(lines, due) on the focus (LEAD.md, "The focus"). PLAN: tools/fixed.py's rows (path, class, why, usd, pattern);
+    LANES_OPEN: lane (None: the pool) -> (its open rows, those of issues the amended EIP-8151 does not cover); ISSUES:
+    the open issues; QUESTIONS: the open lines of DISCOVER.md's first list. Due, in the focus's order: open lines with
+    no task that asks one (QUESTION and FOCUS); rows that are not covered and that no lane has; a lane task still marked
+    ready whose lane holds only covered rows; any other ready task without the FOCUS label (a lane of rows that are not
+    covered included) and with none of OUTSIDE_FOCUS; cards a reader must decide that no open task names; cards the
+    sweep would move."""
+    move = [r for r in plan if r[1] == "move"]
+    read = [r for r in plan if r[1] == "read" and r[0].startswith("findings/")]
+    bodies = "\n".join(i.get("body") or "" for i in issues)
+    unnamed = [r for r in read if Path(r[0]).stem not in bodies]
+    pool_open, pool_first = lanes_open.get(None, (0, 0))
+    asked = sum(QUESTION in i["labels"] and FOCUS in i["labels"] for i in issues)
+    lines = [f"- {questions} lines of DISCOVER.md's first list are open; {asked} open tasks ask one (`{QUESTION}` and `{FOCUS}`)",
+             f"- open rows of issues the amended EIP-8151 does not cover: {pool_first:,} in the pool, "
+             f"{sum(n for name, (_, n) in lanes_open.items() if name):,} in lanes; of covered issues: {pool_open - pool_first:,} in the pool",
+             f"- {len(read):,} cards of covered patterns with funds at stake wait for a reader ({sum(r[3] for r in read):,} USD held); "
+             f"an open task names {len(read) - len(unnamed):,} of them",
+             f"- the sweep would move {len(move):,} cards into `fixed/` (`uv run tools/fixed.py`)"]
+    due = []
+    if asked < questions:
+        due.append(f"{questions} lines of DISCOVER.md's first list are open and {asked} open tasks ask one: open a task for each other "
+                   f"line, labeled `{QUESTION}` and `{FOCUS}` (LEAD.md, \"The focus\")")
+    if pool_first:
+        due.append(f"{pool_first:,} open rows of issues the amended EIP-8151 does not cover are in no lane: cut them (`review.rows cut`)")
+    other = []
+    for i in issues:
+        if "swarm:ready" not in i["labels"]:
+            continue
+        m = re.match(r"Lane (reader-\d+)\b", i["title"])
+        if m and lanes_open.get(m.group(1), (0, 0))[0] and not lanes_open[m.group(1)][1]:
+            due.append(f"lane task #{i['number']} ({m.group(1)}) is ready and holds only rows of covered issues: take `swarm:ready` "
+                       "off it, with a line saying why (LEAD.md, \"The focus\")")
+        elif FOCUS not in i["labels"] and not OUTSIDE_FOCUS & set(i["labels"]):
+            other.append(i["number"])
+    if other:
+        due.append(f"{len(other)} ready task{'s are' if len(other) != 1 else ' is'} not labeled `{FOCUS}` "
+                   f"({', '.join(f'#{n}' for n in other)}): label what is of the focus (a lane with rows that are not covered, "
+                   "what claimed work needs to merge), and take `swarm:ready` off the rest, with a line saying why (LEAD.md, \"The focus\")")
+    if unnamed:
+        due.append(f"{len(unnamed):,} cards of covered patterns with funds at stake wait for a reader and no open task names them: open "
+                   "sorting batches, the most value first (`uv run tools/fixed.py --list read`; LEAD.md, \"The focus\")")
+    if move:
+        due.append(f"{len(move):,} cards wait for the sweep: `uv run tools/fixed.py --apply` on a branch of yours, then its pull request "
+                   "(LEAD.md, \"The focus\")")
+    return lines, due
+
+
 def ready_lines(n: int) -> tuple[str, str | None]:
     """(the queue's line on ready tasks, what is due about them or None): due only below READY_DUE_BELOW, so a count
     that is always there stops teaching the reader to skip the list (#211)."""
@@ -588,7 +657,7 @@ def discover_due(questions: int) -> str | None:
     if questions >= QUESTIONS_MIN:
         return None
     return (f"{questions} open discover question{'s' * (questions != 1)} (`{QUESTION}`; at least {QUESTIONS_MIN} wanted at any time): "
-            "open the next questions of DISCOVER.md, bridges and messaging protocols first (LEAD.md, \"Refill\")")
+            "open the next questions of DISCOVER.md, its first list first (LEAD.md, \"The focus\" and \"Refill\")")
 
 
 def owner_wait(line: str, days: float) -> str:
@@ -729,6 +798,17 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
     out += waiting or ["- nothing"]
     due += [w[2:] for w in waiting]
 
+    covered = {pid: v["fixed_by"] for pid, v in build.load_patterns(build.Problems()).items() if v.get("fixed_by")}
+    _, of, left = lane_states()
+    data = R.rows()
+    lanes_open = {}
+    for name, keys in of.items():
+        mine = [k for k in keys if not (k in left and left[k][3] == "settled")]
+        lanes_open[name] = (len(mine), sum(not R.is_covered(data[k]) for k in mine))
+    lines, flags = focus(fixed.plan(ROOT, covered), lanes_open, issues, focus_questions((ROOT / "DISCOVER.md").read_text(encoding="utf-8")))
+    out += ["", "## Focus", "", *lines]
+    due += flags
+
     out += ["", "## main", ""]
     for wf in ("check.yml", "pages.yml"):
         runs = json.loads(gate.gh("api", "-X", "GET", f"repos/{repo}/actions/workflows/{wf}/runs", "-f", "branch=main", "-f", "per_page=1"))["workflow_runs"]
@@ -867,6 +947,10 @@ def selftest() -> int:
              ["t", "k3", "reader-11", "file", "removed", ""], ["t", "k4", "reader-12", "file", "kept", "findings/c.md"],
              ["t", "k5", "reader-11", "take", "", ""], ["t", "k6", "reader-11", "file", "moved", "findings/a.md"],
              ["t", "k7", "reader-11", "file", "kept", "findings/d.md"]]
+    got = card_changes(["A\tfindings/a.md", "M\tfindings/b.md", "D\tfindings/c.md", "R100\tfindings/d.md\tfixed/d.md", "M\tfixed/e.md",
+                        "A\tfixed/f.md", "D\tfixed/g.md", "R100\tfindings/h.md\tfindings/i.md", ""])
+    assert (got["A"], got["M"], got["D"]) == (["findings/a.md"], ["findings/b.md"], ["findings/c.md"]), \
+        f"a card moved into fixed/, and what changes inside fixed/, is no card of findings/ added, changed or removed: {dict(got)}"
     assert lane_cards("reader-11", steps) == {"reader-11": ["findings/a.md", "findings/d.md"]}, \
         "--lane: the cards the lane's filings left, once each; not its removals, nor another lane's (#677)"
     log = ("@abc1234567890\tMerge pull request #7 from x/y\n\n+++ b/findings/a.md\n+  project: uniswap\n+++ b/findings/b.md\n-  project: old\n"
@@ -891,6 +975,36 @@ def selftest() -> int:
     assert lines[1:] == ["- #5 open for 24 h"], "the open ones, drafts left out"
     assert len(due) == 1 and "rounds with the gate" in due[0], "two refusals per merge at the median ask for work; ten hours does not"
     assert flow({}, [], day(1, 0), day(1, 0)) == (["- nothing merged or open"], [])
+    plan = [("findings/a-1-x.md", "move", "vouch", 0, "PQ-17"), ("triage/c-1-x.md", "move", "copy of a-1-x", 0, "PQ-14"),
+            ("findings/b-2-y.md", "read", "impact funds-locked", 500, "PQ-17"), ("findings/d-3-z.md", "read", "impact funds-loss", 7, "PQ-14"),
+            ("triage/e-4-x.md", "read", "copy of d-3-z, which a reader decides", 0, "PQ-14")]
+    tasks = [{"number": 11, "title": "Lane reader-20: 100 rows of review/ (100 LOW)", "labels": ["swarm:ready"], "body": ""},
+             {"number": 12, "title": "Lane reader-21: 100 rows of review/ (100 LOW)", "labels": ["swarm:ready", FOCUS], "body": ""},
+             {"number": 13, "title": "Lane reader-22: 100 rows of review/ (100 LOW)", "labels": ["swarm:claimed"], "body": ""},
+             {"number": 14, "title": "Sort 1 card by the amended EIP-8151", "labels": ["swarm:ready", FOCUS], "body": "- `b-2-y`"},
+             {"number": 15, "title": "Discover: a scan", "labels": ["swarm:claimed", QUESTION, FOCUS], "body": ""},
+             {"number": 16, "title": "Discover: an exposure question", "labels": ["swarm:ready", QUESTION], "body": ""},
+             {"number": 17, "title": "Confirm 3 entries", "labels": ["swarm:ready", "stream:verify"], "body": ""},
+             {"number": 18, "title": "Review a tool change", "labels": ["swarm:ready", "stream:tools"], "body": ""},
+             {"number": 19, "title": "Confirm 2 entries", "labels": ["swarm:claimed", "stream:verify"], "body": ""},
+             {"number": 20, "title": "Lane reader-24: 30 rows of review/ (30 LOW)", "labels": ["swarm:ready"], "body": ""}]
+    lanes_open = {None: (50, 3), "reader-20": (100, 0), "reader-21": (100, 40), "reader-22": (60, 0), "reader-23": (0, 0), "reader-24": (30, 30)}
+    lines, got = focus(plan, lanes_open, tasks, 3)
+    assert len(got) == 6 and got[0].startswith("3 lines of DISCOVER.md's first list are open and 1 open tasks ask one") \
+        and got[1].startswith("3 open rows of issues the amended EIP-8151 does not cover") and got[2].startswith("lane task #11 (reader-20)") \
+        and got[3].startswith("3 ready tasks are not labeled `swarm:focus` (#16, #17, #20)") and got[4].startswith("1 cards of covered patterns") \
+        and got[5].startswith("2 cards wait for the sweep"), \
+        f"the focus, in its order: the open lines no task asks (a question without the focus label does not count), the rows that are " \
+        f"not covered and in no lane, a ready lane task of covered rows only (not a claimed one), the other ready tasks without the " \
+        f"focus label (a lane of rows that are not covered too; not a labeled lane, a tools task or a claimed one), the cards with " \
+        f"funds at stake no open task names (a triage copy waits with its parent), and the sweep's cards: {got}"
+    assert "an open task names 1 of them" in lines[2] and "507 USD held" in lines[2], lines
+    assert focus([], {None: (50, 0), "reader-21": (100, 40)}, [tasks[1], tasks[3], tasks[4], tasks[7], tasks[8]], 1)[1] == [], \
+        "nothing to sweep or read, no uncovered row in the pool, every open line asked, only labeled tasks and tools tasks ready: nothing is due"
+    table = "## Not fixed by the amended EIP-8151 (first)\n\n| Question | Scan | Status |\n|---|---|---|\n| a | s | open |\n| b | s | open; rows first |\n" \
+            "| c | s | #12: #40 |\n| open d | open | done |\n\n## Questions\n\n| Question | Status |\n|---|---|\n| e | open |\n"
+    assert focus_questions(table) == 2 and focus_questions("# no such list\n| a | open |\n") == 0, \
+        "the open lines of the first list only: not a line with a task or done, not the word in another cell, not the lists below"
     assert ready_lines(9) == ("- 9 tasks are ready", None), "8 or more ready: the count shows, nothing is due (#211)"
     assert ready_lines(5) == ("- 5 tasks are ready", "5 tasks are ready (about 10 wanted): open the next ones in the order of LEAD.md, \"Refill\"")
     assert owner_wait("- #9 waits", 0.5) == "- #9 waits", "under a day: no suffix"

@@ -73,3 +73,237 @@ at	key	who	step	outcome	detail
 2026-12-17T13:41:58Z	signed-shortcut-lost|0x88c3e2ac77fcd790ffc2cbb0f10f20776851e2e2	reader-154	take		
 2026-12-17T13:41:58Z	signed-shortcut-lost|0x88fd4e8ef43c3d53e333f55d46091df834d42495	reader-154	take		
 2026-12-17T13:52:47Z	signed-shortcut-lost|0x8622ba02b70543311c2c6c35b82d7d9fbc4fbb7c	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-17T14:15:33Z	signed-shortcut-lost|0x88c3e2ac77fcd790ffc2cbb0f10f20776851e2e2	a-88c3e2ac	author	not-affected	not-affected
+2026-12-17T14:26:27Z	signed-shortcut-lost|0x88c3e2ac77fcd790ffc2cbb0f10f20776851e2e2	r-88c3e2ac	refuter	agree	
+2026-12-17T14:29:18Z	signed-shortcut-lost|0xea5edef1edb2f47b9637c029a6ac3b80a7ae1550	reader-154	take		
+2026-12-17T14:31:22Z	signed-shortcut-lost|0x87f2b5d100bb8d00ac8bef35bad5c7c26b3bd2d0	a-87f2b5d1	author	not-affected	not-affected
+2026-12-17T14:53:53Z	signed-shortcut-lost|0x88c3e2ac77fcd790ffc2cbb0f10f20776851e2e2	r-88c3e2ac-2	refuter	agree	
+2026-12-17T14:53:56Z	signed-shortcut-lost|0xea5edef1edb2f47b9637c029a6ac3b80a7ae1550	a-ea5edef1	author	finding	confirmed INFORMATIONAL PQ-19 as gvtoken-ea5edef1-signed-shortcut-lost
+2026-12-17T14:54:52Z	signed-shortcut-lost|0x88c3e2ac77fcd790ffc2cbb0f10f20776851e2e2	reader-154	reader	removed	Not used on its own; its beacon runs it: 0x23b0c2381075df4002bc6d3b9baf52ab0acb1e9b. Copy in use: 0xffe2d3c06c5b1421df681a32d60366523603e52f.
+2026-12-17T14:54:53Z	signed-shortcut-lost|0xffe2d3c06c5b1421df681a32d60366523603e52f	reader-154	add		Copy in use of P00lsTokenCreator implementation 0x88c3e2ac; name FISH.
+2026-12-17T14:54:55Z	signed-shortcut-lost|0x88c3e2ac77fcd790ffc2cbb0f10f20776851e2e2	reader-154	file	removed	findings/p00lstokencreator-88c3e2ac-signed-shortcut-lost.md
+2026-12-17T15:00:07Z	signed-shortcut-lost|0x87f2b5d100bb8d00ac8bef35bad5c7c26b3bd2d0	r-87f2b5d1	refuter	agree	
+2026-12-17T15:04:50Z	signed-shortcut-lost|0xea5edef1edb2f47b9637c029a6ac3b80a7ae1550	r-ea5edef1	refuter	agree	
+2026-12-17T15:05:05Z	signed-shortcut-lost|0xea5edef1edb2f47b9637c029a6ac3b80a7ae1550	reader-154	reader	re-rated	gvEASE proxy at 0xea5edef1: delegateBySig recovers the signer with ecrecover (GvToken.sol 350), requires it non-zero (351-354), checks nonce and expiry (355-362), and delegates the signer's votes; delegate acts from msg.sender (Delegable.sol 72-74). No ERC-1271 selector; supply is 43,177,960.55 gvEASE and the proxy holds 105,951,522.61 EASE. Re-rated LOW to INFORMATIONAL (PQ-19): only signed delegation stops when a holder's account takes real code; direct delegate remains. Refuter agreed; no corrections.
+2026-12-17T15:05:07Z	signed-shortcut-lost|0xea5edef1edb2f47b9637c029a6ac3b80a7ae1550	reader-154	file	re-rated	findings/gvtoken-ea5edef1edb2-signed-shortcut-lost.md
+2026-12-17T15:08:08Z	signed-shortcut-lost|0x87f2b5d100bb8d00ac8bef35bad5c7c26b3bd2d0	r-87f2b5d1-2	refuter	agree	
+2026-12-17T15:08:51Z	signed-shortcut-lost|0x87f2b5d100bb8d00ac8bef35bad5c7c26b3bd2d0	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xa5fbe307a321367e083ff43d899357677495cd09.
+2026-12-17T15:08:52Z	signed-shortcut-lost|0xa5fbe307a321367e083ff43d899357677495cd09	reader-154	add		Copy in use of KarakGovernanceToken implementation 0x87f2b5d1; name Karak Token, symbol KAR.
+2026-12-17T15:08:54Z	signed-shortcut-lost|0x87f2b5d100bb8d00ac8bef35bad5c7c26b3bd2d0	reader-154	file	removed	findings/karakgovernancetoken-87f2b5d1-signed-shortcut-lost.md
+2026-12-17T15:09:39Z	signed-shortcut-lost|0x89efa24e0ce287cd93fca97331b868e95a85585e	reader-154	take		
+2026-12-17T15:09:39Z	signed-shortcut-lost|0x8a6cd3602b953e464d25b5b123c81e2bb04f3329	reader-154	take		
+2026-12-17T15:19:41Z	signed-shortcut-lost|0x88fd4e8ef43c3d53e333f55d46091df834d42495	a-88fd4e8e	author	not-affected	not-affected
+2026-12-17T15:22:01Z	signed-shortcut-lost|0x89efa24e0ce287cd93fca97331b868e95a85585e	a-89efa24e	author	finding	confirmed INFORMATIONAL PQ-19 as shiftvault-89efa24e-signed-shortcut-lost
+2026-12-17T15:36:55Z	signed-shortcut-lost|0x88fd4e8ef43c3d53e333f55d46091df834d42495	r-88fd4e8e	refuter	agree	
+2026-12-17T15:43:04Z	signed-shortcut-lost|0x89efa24e0ce287cd93fca97331b868e95a85585e	r-89efa24e	refuter	agree	
+2026-12-17T15:43:21Z	signed-shortcut-lost|0x89efa24e0ce287cd93fca97331b868e95a85585e	reader-154	reader	re-rated	ShiftVault: solmate ERC20 permit recovers with ecrecover and requires the signer to equal the holder (ERC20.sol 130, 154), while approve sets the caller's allowance directly (68-69). No ERC-1271 selector; the vault holds no ETH or XAI, totalSupply is type(uint256).max, totalAssets is 0 and deposit reverts, so it is dormant. Re-rated LOW to INFORMATIONAL (PQ-19): only permit stops when a holder's account takes real code; approve remains. Refuter agreed; no corrections.
+2026-12-17T15:43:23Z	signed-shortcut-lost|0x89efa24e0ce287cd93fca97331b868e95a85585e	reader-154	file	re-rated	findings/shiftvault-89efa24e-signed-shortcut-lost.md
+2026-12-17T15:44:46Z	signed-shortcut-lost|0xa5fbe307a321367e083ff43d899357677495cd09	reader-154	take		
+2026-12-17T15:44:46Z	signed-shortcut-lost|0xffe2d3c06c5b1421df681a32d60366523603e52f	reader-154	take		
+2026-12-17T15:54:45Z	signed-shortcut-lost|0x8a6cd3602b953e464d25b5b123c81e2bb04f3329	a-8a6cd360	author	question	a check cannot settle it
+2026-12-17T15:55:30Z	signed-shortcut-lost|0x88fd4e8ef43c3d53e333f55d46091df834d42495	r-88fd4e8e-2	refuter	agree	
+2026-12-17T15:55:47Z	signed-shortcut-lost|0x88fd4e8ef43c3d53e333f55d46091df834d42495	reader-154	reader	removed	Not used on its own; no proxy or account runs it at the block.
+2026-12-17T15:55:48Z	signed-shortcut-lost|0x88fd4e8ef43c3d53e333f55d46091df834d42495	reader-154	file	removed	findings/puffervaultv4-88fd4e8e-signed-shortcut-lost.md
+2026-12-17T15:56:15Z	signed-shortcut-lost|0x8a6cd3602b953e464d25b5b123c81e2bb04f3329	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-17T16:04:24Z	signed-shortcut-lost|0xffe2d3c06c5b1421df681a32d60366523603e52f	a-ffe2d3c0	author	finding	confirmed INFORMATIONAL PQ-19 as fish-ffe2d3c0-signed-shortcut-lost
+2026-12-17T16:05:47Z	signed-shortcut-lost|0xa5fbe307a321367e083ff43d899357677495cd09	a-a5fbe307	author	finding	confirmed INFORMATIONAL PQ-19 as karakgovernancetoken-a5fbe307-signed-shortcut-lost
+2026-12-17T16:16:18Z	signed-shortcut-lost|0xa5fbe307a321367e083ff43d899357677495cd09	r-a5fbe307	refuter	agree	
+2026-12-17T16:16:32Z	signed-shortcut-lost|0xa5fbe307a321367e083ff43d899357677495cd09	reader-154	reader	re-rated	KAR token proxy: permit recovers with ECDSA (ERC20PermitUpgradeable 66-67) and delegateBySig recovers with ECDSA (VotesUpgradeable 176, 183), while approve and delegate act for the caller (ERC20Upgradeable 155-159; VotesUpgradeable 157-160). No ERC-1271 selector; name Karak Token, symbol KAR, supply 10,000,000,000. Re-rated LOW to INFORMATIONAL (PQ-19): only signed shortcuts stop when a holder's account takes real code; direct approve and delegate remain. Refuter agreed; no corrections.
+2026-12-17T16:16:35Z	signed-shortcut-lost|0xa5fbe307a321367e083ff43d899357677495cd09	reader-154	file	re-rated	findings/karakgovernancetoken-a5fbe307-signed-shortcut-lost.md
+2026-12-17T16:22:28Z	signed-shortcut-lost|0xffe2d3c06c5b1421df681a32d60366523603e52f	r-ffe2d3c0	refuter	disagree	action: 'or to sign before moving their accounts to real code' does not keep the signed path, because ECDSAUpgradeable.recover runs when permit or delegateBySig executes (draft-ERC20PermitUpgradeable.sol line 62; ERC20VotesUpgradeable.sol line 148), so a permit or delegation signed before the move but submitted after it reverts; the action should say to have the permit or delegation submitted, or call approve or delegate directly, before the account takes real code.
+2026-12-17T16:23:09Z	signed-shortcut-lost|0xffe2d3c06c5b1421df681a32d60366523603e52f	reader-154	author	finding	confirmed INFORMATIONAL PQ-19 as fish-ffe2d3c0-signed-shortcut-lost
+2026-12-17T16:23:30Z	signed-shortcut-lost|0xffe2d3c06c5b1421df681a32d60366523603e52f	reader-154	reader	re-rated	FISH BeaconProxy: permit and delegateBySig recover with ECDSA (draft-ERC20PermitUpgradeable 62-63; ERC20VotesUpgradeable 139-155), while approve and delegate act for the caller (ERC20Upgradeable 141-145; ERC20VotesUpgradeable 132-134). No ERC-1271 selector; name FISH, supply 10,000,000,000e18. Re-rated LOW to INFORMATIONAL (PQ-19). Refuter agreed on all but the action; corrected it to say to call approve or delegate directly, or have a signed permit or delegation submitted, before the account takes real code.
+2026-12-17T16:23:32Z	signed-shortcut-lost|0xffe2d3c06c5b1421df681a32d60366523603e52f	reader-154	file	re-rated	findings/fish-ffe2d3c0-signed-shortcut-lost.md
+2026-12-17T16:23:53Z	signed-shortcut-lost|0x8a7fbef0779001a60da1f6ed293d4c10d7a8ee11	reader-154	take		
+2026-12-17T16:23:53Z	signed-shortcut-lost|0x8a9c98b6188a84d3f3a32e7aca4e4bbc4fd8feca	reader-154	take		
+2026-12-17T16:30:22Z	signed-shortcut-lost|0x8a7fbef0779001a60da1f6ed293d4c10d7a8ee11	a-8a7fbef0	author	question	a check cannot settle it
+2026-12-17T16:31:10Z	signed-shortcut-lost|0x8a7fbef0779001a60da1f6ed293d4c10d7a8ee11	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-17T16:36:22Z	signed-shortcut-lost|0x8a9c98b6188a84d3f3a32e7aca4e4bbc4fd8feca	a-8a9c98b6	author	finding	confirmed INFORMATIONAL PQ-19 as curvetwocryptooptimized-8a9c98b6-signed-shortcut-lost
+2026-12-17T16:48:03Z	signed-shortcut-lost|0x8b173daaed1d8932d9666c79ee891f5d4b9545eb	reader-154	take		
+2026-12-17T16:48:03Z	signed-shortcut-lost|0x8b3d32cf2bb4d0d16656f4c0b04fa546274f1545	reader-154	take		
+2026-12-17T16:51:25Z	signed-shortcut-lost|0x8a9c98b6188a84d3f3a32e7aca4e4bbc4fd8feca	r-8a9c98b6	refuter	agree	
+2026-12-17T16:52:53Z	signed-shortcut-lost|0x8a9c98b6188a84d3f3a32e7aca4e4bbc4fd8feca	reader-154	reader	re-rated	CurveTwocryptoOptimized LP token: permit asserts ecrecover(digest, v, r, s) == _owner (CurveTwocryptoOptimized.vy 1406) and refuses a zero owner (1391), while approve sets the caller's allowance directly (1361). No ERC-1271 selector; supply and both coin balances are 0 at the block, while add_liquidity is permissionless. Re-rated LOW to INFORMATIONAL (PQ-19): only permit stops when a holder's account takes real code; direct approve remains. Refuter agreed; no corrections.
+2026-12-17T16:52:56Z	signed-shortcut-lost|0x8a9c98b6188a84d3f3a32e7aca4e4bbc4fd8feca	reader-154	file	re-rated	findings/curvetwocryptooptimized-8a9c98b6-signed-shortcut-lost.md
+2026-12-17T16:56:51Z	signed-shortcut-lost|0x8b173daaed1d8932d9666c79ee891f5d4b9545eb	a-8b173daa	author	question	a check cannot settle it
+2026-12-17T16:58:20Z	signed-shortcut-lost|0x8b173daaed1d8932d9666c79ee891f5d4b9545eb	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-17T16:59:27Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	reader-154	take		
+2026-12-17T17:12:06Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	a-8b785470	author	not-affected	not-affected
+2026-12-17T17:19:19Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	r-8b785470	refuter	agree	
+2026-12-17T17:24:37Z	signed-shortcut-lost|0x8b3d32cf2bb4d0d16656f4c0b04fa546274f1545	a-8b3d32cf	author	question	a check cannot settle it
+2026-12-17T17:25:28Z	signed-shortcut-lost|0x8b3d32cf2bb4d0d16656f4c0b04fa546274f1545	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-17T17:29:22Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	r-8b785470-2	refuter	agree	
+2026-12-17T17:30:51Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	reader-154	reader	removed	No signed path: the factory's only state-changing functions are create and disable; the pools it deploys carry ERC20 permit in separate helper code.
+2026-12-17T17:30:52Z	signed-shortcut-lost|0x8b7854708c0c54f9d7d1ff351d4f84e6de0e134c	reader-154	file	removed	
+2026-12-17T17:31:08Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	reader-154	take		
+2026-12-17T17:31:08Z	signed-shortcut-lost|0x8c3fce8e9bb082efe5fb8922a45d0619cae02435	reader-154	take		
+2026-12-17T17:50:39Z	signed-shortcut-lost|0x8c3fce8e9bb082efe5fb8922a45d0619cae02435	a-8c3fce8e	author	finding	confirmed INFORMATIONAL PQ-19 as lp-8c3fce8e-signed-shortcut-lost
+2026-12-17T18:00:25Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	a-8c00a536	author	not-affected	not-affected
+2026-12-17T18:10:44Z	signed-shortcut-lost|0x8c3fce8e9bb082efe5fb8922a45d0619cae02435	r-8c3fce8e	refuter	agree	
+2026-12-17T18:12:13Z	signed-shortcut-lost|0x8c3fce8e9bb082efe5fb8922a45d0619cae02435	reader-154	reader	re-rated	axALT (LP): permit recovers with ECDSA and requires the signer to equal the holder (draft-ERC20Permit 55-58), while approve sets the caller's allowance directly (ERC20 130-131). No ERC-1271 selector; supply is 9,509,674 axALT, held by accounts and a contract, and the DAO's lp() returns this address. Re-rated LOW to INFORMATIONAL (PQ-19): only permit stops when a holder's account takes real code; direct approve remains. Refuter agreed; no corrections.
+2026-12-17T18:12:16Z	signed-shortcut-lost|0x8c3fce8e9bb082efe5fb8922a45d0619cae02435	reader-154	file	re-rated	findings/lp-8c3fce8e-signed-shortcut-lost.md
+2026-12-17T18:16:34Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	r-8c00a536	refuter	agree	
+2026-12-17T18:17:57Z	signed-shortcut-lost|0x8d8802c567e70ccadaf730263aecc60a91ac163d	reader-154	take		
+2026-12-17T18:17:57Z	signed-shortcut-lost|0x8e8bc91f16057ba4c24daf2a91e6f2db33892d0a	reader-154	take		
+2026-12-17T18:24:33Z	signed-shortcut-lost|0x8d8802c567e70ccadaf730263aecc60a91ac163d	a-8d8802c5	author	finding	confirmed INFORMATIONAL PQ-19 as scrapwrappedstakedlyra-8d8802c5-signed-shortcut-lost
+2026-12-17T18:35:41Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	r-8c00a536-2	refuter	agree	
+2026-12-17T18:35:56Z	signed-shortcut-lost|0x8d8802c567e70ccadaf730263aecc60a91ac163d	r-8d8802c5	refuter	agree	
+2026-12-17T18:36:01Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	reader-154	reader	removed	Not affected: totalSupply is 0 at the block and at deployment; its mint paths revert and permit moves nothing.
+2026-12-17T18:36:02Z	signed-shortcut-lost|0x8c00a5369e3cff8d4be7ce2bfacc381313977a18	reader-154	file	removed	findings/holographerc20-8c00a536-signed-shortcut-lost.md
+2026-12-17T18:36:22Z	signed-shortcut-lost|0x8d8802c567e70ccadaf730263aecc60a91ac163d	reader-154	reader	re-rated	ScrapWrappedStakedLyra: permit recovers with ecrecover and requires the signer to equal the holder (ScrapWrappedStakedLyra.sol 130, 154), while approve sets the caller's allowance directly (68-70). No ERC-1271 selector; supply is 763,091,412,160,446 wsLYRA and the vault holds 767,568,821,905,940 stkLYRA. Re-rated LOW to INFORMATIONAL (PQ-19): only permit stops when a holder's account takes real code; direct approve remains. Refuter agreed; no corrections.
+2026-12-17T18:36:24Z	signed-shortcut-lost|0x8d8802c567e70ccadaf730263aecc60a91ac163d	reader-154	file	re-rated	findings/scrapwrappedstakedlyra-8d8802c5-signed-shortcut-lost.md
+2026-12-17T18:45:42Z	signed-shortcut-lost|0x8e8bc91f16057ba4c24daf2a91e6f2db33892d0a	a-8e8bc91f	author	not-affected	not-affected
+2026-12-17T18:46:38Z	signed-shortcut-lost|0x8ead00c633e26d513340b292b6dec0c279a15142	reader-154	take		
+2026-12-17T18:46:38Z	signed-shortcut-lost|0x8ebfe1e17ea41f8b737e4f7670885b2278b1cc32	reader-154	take		
+2026-12-17T18:51:18Z	signed-shortcut-lost|0x8ead00c633e26d513340b292b6dec0c279a15142	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-17T18:57:03Z	signed-shortcut-lost|0x8ebfe1e17ea41f8b737e4f7670885b2278b1cc32	a-8ebfe1e1	author	finding	confirmed INFORMATIONAL PQ-19 as token-8ebfe1e1-signed-shortcut-lost
+2026-12-17T18:58:04Z	signed-shortcut-lost|0x8e8bc91f16057ba4c24daf2a91e6f2db33892d0a	r-8e8bc91f	refuter	agree	
+2026-12-17T19:06:43Z	signed-shortcut-lost|0x8ebfe1e17ea41f8b737e4f7670885b2278b1cc32	r-8ebfe1e1	refuter	agree	
+2026-12-17T19:07:38Z	signed-shortcut-lost|0x8ebfe1e17ea41f8b737e4f7670885b2278b1cc32	reader-154	reader	re-rated	ROIDZ token: permit recovers with ECDSA and requires the signer to equal the holder (draft-ERC20Permit 56-57), and delegateBySig recovers with ECDSA and delegates the signer's votes (ERC20Votes 153, 160), while approve and delegate act for the caller (ERC20 132-133; ERC20Votes 137-138). No ERC-1271 selector; supply is 1e27 and the token is in use. Re-rated LOW to INFORMATIONAL (PQ-19): only signed paths stop when a holder's account takes real code; direct calls remain. Refuter agreed; no corrections.
+2026-12-17T19:07:41Z	signed-shortcut-lost|0x8ebfe1e17ea41f8b737e4f7670885b2278b1cc32	reader-154	file	re-rated	findings/token-8ebfe1e1-signed-shortcut-lost.md
+2026-12-17T19:10:10Z	signed-shortcut-lost|0x8e8bc91f16057ba4c24daf2a91e6f2db33892d0a	r-8e8bc91f-2	refuter	disagree	disproof: 'That proxy ... is a row of its own' is false: no row, card or triage entry exists for 0xf43c33d4fe7c1a8154d82576ed7c05b33100bb94 in the study's queue, review/added/, review/work/state.db, findings/ or triage/; keep not-affected for this implementation address, drop that clause, and the reader must add a row for the proxy in use (ppoppo/PUFFS, supply 420000000000000000300000000000) per review/README.md step 5 before settling.
+2026-12-17T19:11:40Z	signed-shortcut-lost|0x8e8bc91f16057ba4c24daf2a91e6f2db33892d0a	reader-154	author	not-affected	not-affected
+2026-12-17T19:11:40Z	signed-shortcut-lost|0xf43c33d4fe7c1a8154d82576ed7c05b33100bb94	reader-154	add		Copy in use of implementation 0x8e8bc91f; name ppoppo, symbol PUFFS.
+2026-12-17T19:11:41Z	signed-shortcut-lost|0x8e8bc91f16057ba4c24daf2a91e6f2db33892d0a	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xf43c33d4fe7c1a8154d82576ed7c05b33100bb94.
+2026-12-17T19:11:43Z	signed-shortcut-lost|0x8e8bc91f16057ba4c24daf2a91e6f2db33892d0a	reader-154	file	removed	findings/8e8bc91f-signed-shortcut-lost.md
+2026-12-17T19:12:21Z	signed-shortcut-lost|0x8ef6f424689e5b61a4404b141611f683b3df12a5	reader-154	take		
+2026-12-17T19:12:21Z	signed-shortcut-lost|0x8f3281fc68f716a2bf0a0bde93ddc9ec11a8d480	reader-154	take		
+2026-12-17T19:19:28Z	signed-shortcut-lost|0x8ef6f424689e5b61a4404b141611f683b3df12a5	a-8ef6f424	author	finding	confirmed INFORMATIONAL PQ-19 as sudden-8ef6f424-signed-shortcut-lost
+2026-12-17T19:22:54Z	signed-shortcut-lost|0x8f3281fc68f716a2bf0a0bde93ddc9ec11a8d480	a-8f3281fc	author	finding	confirmed INFORMATIONAL PQ-19 as deriskrouter-8f3281fc-signed-shortcut-lost
+2026-12-17T19:30:12Z	signed-shortcut-lost|0x8f3281fc68f716a2bf0a0bde93ddc9ec11a8d480	r-8f3281fc	refuter	agree	
+2026-12-17T19:31:18Z	signed-shortcut-lost|0x8f3281fc68f716a2bf0a0bde93ddc9ec11a8d480	reader-154	reader	re-rated	DeriskRouter: when an executor calls derisk, the order signer is recovered with ECDSA and must equal the user (DeriskRouter.sol 70-71); when the user calls directly, the signature block is skipped (64-72). No ERC-1271 selector; a valid signed order reaches the swap and a wrong signer reverts INVALID_SIGNATURE. Re-rated LOW to INFORMATIONAL (PQ-19): only the signed executor path stops when a user's account takes real code; direct calls remain. Refuter agreed; no corrections.
+2026-12-17T19:31:20Z	signed-shortcut-lost|0x8f3281fc68f716a2bf0a0bde93ddc9ec11a8d480	reader-154	file	re-rated	findings/deriskrouter-8f3281fc-signed-shortcut-lost.md
+2026-12-17T19:32:49Z	signed-shortcut-lost|0x8ef6f424689e5b61a4404b141611f683b3df12a5	r-8ef6f424	refuter	agree	
+2026-12-17T19:33:07Z	signed-shortcut-lost|0x8ef6f424689e5b61a4404b141611f683b3df12a5	reader-154	reader	re-rated	Sudden: executeMetaTransaction recovers the signer with ECDSA and requires it to equal the named user (NativeMetaTransaction.sol 41-44, 91-99), while direct calls use Context._msgSender and need no signature; no ERC-1271 selector. The sale is off and totalSupply is 0 at the block; the owner is an EOA that can set the mint stage. Re-rated LOW to INFORMATIONAL (PQ-19): only the relayed path stops when an account takes real code; direct calls remain. Refuter agreed; no corrections.
+2026-12-17T19:33:09Z	signed-shortcut-lost|0x8ef6f424689e5b61a4404b141611f683b3df12a5	reader-154	file	re-rated	findings/sudden-8ef6f424-signed-shortcut-lost.md
+2026-12-17T19:41:00Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	reader-154	take		
+2026-12-17T19:41:00Z	signed-shortcut-lost|0x8fd2a943b681a80c5284e1eeb5a06b65e112f8e5	reader-154	take		
+2026-12-17T19:46:03Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	a-8f445588	author	not-affected	not-affected
+2026-12-17T19:48:50Z	signed-shortcut-lost|0x8fd2a943b681a80c5284e1eeb5a06b65e112f8e5	a-8fd2a943	author	finding	confirmed INFORMATIONAL PQ-19 as slnft-8fd2a943-signed-shortcut-lost
+2026-12-17T19:53:19Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	r-8f445588	refuter	agree	
+2026-12-17T19:56:22Z	signed-shortcut-lost|0x8fd2a943b681a80c5284e1eeb5a06b65e112f8e5	r-8fd2a943	refuter	agree	
+2026-12-17T19:56:36Z	signed-shortcut-lost|0x8fd2a943b681a80c5284e1eeb5a06b65e112f8e5	reader-154	reader	re-rated	SeaLife (SLNFT): executeMetaTransaction recovers the signer with ecrecover and requires it to equal the named user (SeaLife.sol 141-157, 197-213), while direct calls use msg.sender through ContextMixin.msgSender (93-113, 417-420); no ERC-1271 selector. Supply is 176 and the sale is active. Re-rated LOW to INFORMATIONAL (PQ-19): only the relayed path stops when a holder's account takes real code; direct calls remain. Refuter agreed; no corrections.
+2026-12-17T19:56:38Z	signed-shortcut-lost|0x8fd2a943b681a80c5284e1eeb5a06b65e112f8e5	reader-154	file	re-rated	findings/slnft-8fd2a943-signed-shortcut-lost.md
+2026-12-17T20:02:41Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	r-8f445588-2	refuter	agree	
+2026-12-17T20:03:59Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	reader-154	reader	removed	Not used on its own; no proxy or copy runs it at the block.
+2026-12-17T20:04:01Z	signed-shortcut-lost|0x8f44558890b85262affbf8ee4741349eb91c84eb	reader-154	file	removed	findings/nevermindencryptiontoken-8f445588-signed-shortcut-lost.md
+2026-12-17T20:04:36Z	signed-shortcut-lost|0x8fe477637273894115acbd977f33160ea04d4d35	reader-154	take		
+2026-12-17T20:04:36Z	signed-shortcut-lost|0x9018a373dac916864afe62a236bd08f66cec4b2f	reader-154	take		
+2026-12-17T20:11:50Z	signed-shortcut-lost|0x9018a373dac916864afe62a236bd08f66cec4b2f	a-9018a373	author	finding	confirmed INFORMATIONAL PQ-19 as unipilotpassivevault-9018a373-signed-shortcut-lost
+2026-12-17T20:12:28Z	signed-shortcut-lost|0x8fe477637273894115acbd977f33160ea04d4d35	a-8fe47763	author	not-affected	not-affected
+2026-12-17T20:21:23Z	signed-shortcut-lost|0x8fe477637273894115acbd977f33160ea04d4d35	r-8fe47763	refuter	agree	
+2026-12-17T20:23:47Z	signed-shortcut-lost|0x9018a373dac916864afe62a236bd08f66cec4b2f	r-9018a373	refuter	agree	
+2026-12-17T20:24:07Z	signed-shortcut-lost|0x9018a373dac916864afe62a236bd08f66cec4b2f	reader-154	reader	re-rated	UnipilotPassiveVault: permit recovers with ECDSA and requires the signer to equal the holder (ERC20Permit 57-58), while approve sets the caller's allowance directly (ERC20 134-135). No ERC-1271 selector; totalSupply is 0 and the vault holds no ETH, PILOT or USDC at the block, while deposit is open. Re-rated LOW to INFORMATIONAL (PQ-19): only permit stops when a holder's account takes real code; direct approve remains. Refuter agreed; no corrections.
+2026-12-17T20:24:09Z	signed-shortcut-lost|0x9018a373dac916864afe62a236bd08f66cec4b2f	reader-154	file	re-rated	findings/unipilotpassivevault-9018a373-signed-shortcut-lost.md
+2026-12-17T20:29:38Z	signed-shortcut-lost|0x8fe477637273894115acbd977f33160ea04d4d35	r-8fe47763-2	refuter	agree	
+2026-12-17T20:30:00Z	signed-shortcut-lost|0x8fe477637273894115acbd977f33160ea04d4d35	reader-154	reader	removed	Not used on its own; its delegator runs it: 0xa92d07139178a275bda0d2e0ca6737942ef3596d.
+2026-12-17T20:30:00Z	signed-shortcut-lost|0xa92d07139178a275bda0d2e0ca6737942ef3596d	reader-154	add		Copy in use of GovernorBravoDelegate implementation 0x8fe47763; GovernorBravoDelegator.
+2026-12-17T20:30:02Z	signed-shortcut-lost|0x8fe477637273894115acbd977f33160ea04d4d35	reader-154	file	removed	findings/governorbravodelegate-8fe47763-signed-shortcut-lost.md
+2026-12-17T20:30:18Z	signed-shortcut-lost|0x9097df14395696cfb19d29a93a96c1e4b3f6d9af	reader-154	take		
+2026-12-17T20:30:18Z	signed-shortcut-lost|0x90bdff29fdf3383d6613e04186c4465e363fbdd5	reader-154	take		
+2026-12-17T20:37:18Z	signed-shortcut-lost|0x9097df14395696cfb19d29a93a96c1e4b3f6d9af	a-9097df14	author	not-affected	not-affected
+2026-12-17T20:38:10Z	signed-shortcut-lost|0x90bdff29fdf3383d6613e04186c4465e363fbdd5	a-90bdff29	author	not-affected	not-affected
+2026-12-17T20:43:27Z	signed-shortcut-lost|0x90bdff29fdf3383d6613e04186c4465e363fbdd5	r-90bdff29	refuter	agree	
+2026-12-17T20:43:57Z	signed-shortcut-lost|0x9097df14395696cfb19d29a93a96c1e4b3f6d9af	r-9097df14	refuter	agree	
+2026-12-17T20:49:11Z	signed-shortcut-lost|0x90bdff29fdf3383d6613e04186c4465e363fbdd5	r-90bdff29-2	refuter	agree	
+2026-12-17T20:50:13Z	signed-shortcut-lost|0x90bdff29fdf3383d6613e04186c4465e363fbdd5	reader-154	reader	removed	No signed path: EigenDelegator verifies no signatures and makes no ecrecover call; the ERC20 permit source in its bundle is imported for the type only.
+2026-12-17T20:50:15Z	signed-shortcut-lost|0x90bdff29fdf3383d6613e04186c4465e363fbdd5	reader-154	file	removed	
+2026-12-17T20:50:34Z	signed-shortcut-lost|0x9097df14395696cfb19d29a93a96c1e4b3f6d9af	r-9097df14-2	refuter	agree	
+2026-12-17T20:50:50Z	signed-shortcut-lost|0x9097df14395696cfb19d29a93a96c1e4b3f6d9af	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xe7e7e7f8c685d47b2117ab45744ec6f2af0ae7e7.
+2026-12-17T20:50:51Z	signed-shortcut-lost|0xe7e7e7f8c685d47b2117ab45744ec6f2af0ae7e7	reader-154	add		Copy in use of EV token implementation 0x9097df14; name Everything.
+2026-12-17T20:50:52Z	signed-shortcut-lost|0x9097df14395696cfb19d29a93a96c1e4b3f6d9af	reader-154	file	removed	findings/ev-9097df14-signed-shortcut-lost.md
+2026-12-17T20:59:56Z	signed-shortcut-lost|0x914a084643d52a52296826627f7adb3f48dabc57	reader-154	take		
+2026-12-17T20:59:56Z	signed-shortcut-lost|0x91923a5fe80e1246aa137e8bcc0ec94d42432ab0	reader-154	take		
+2026-12-17T21:04:56Z	signed-shortcut-lost|0x914a084643d52a52296826627f7adb3f48dabc57	a-914a0846	author	not-affected	not-affected
+2026-12-17T21:08:16Z	signed-shortcut-lost|0x91923a5fe80e1246aa137e8bcc0ec94d42432ab0	a-91923a5f	author	finding	confirmed INFORMATIONAL PQ-21 as optionsexchange-91923a5f-entry-by-own-signature-only
+2026-12-17T21:12:51Z	signed-shortcut-lost|0x914a084643d52a52296826627f7adb3f48dabc57	r-914a0846	refuter	agree	
+2026-12-17T21:18:04Z	signed-shortcut-lost|0x91923a5fe80e1246aa137e8bcc0ec94d42432ab0	r-91923a5f	refuter	disagree	impact: set funds-locked, not liveness: a maker's only ETH exit is withdrawETH's msg.sender.transfer(amount) (OptionsExchange.sol line 114, 2,300-gas stipend), and its other path (fillOptionOrder, line 247) needs its signature, so code that refuses the stipend locks the maker's ETH (AGENTS.md, Severity).; justification: 'nothing it holds is locked' is wrong for ETH; say the maker's ETH leaves only by a 2,300-gas transfer that its new code must accept.; what-3: 'and withdraw its balance' overstat
+2026-12-17T21:19:26Z	signed-shortcut-lost|0x91923a5fe80e1246aa137e8bcc0ec94d42432ab0	reader-154	author	finding	confirmed INFORMATIONAL PQ-21 as optionsexchange-91923a5f-entry-by-own-signature-only
+2026-12-17T21:20:04Z	signed-shortcut-lost|0x91923a5fe80e1246aa137e8bcc0ec94d42432ab0	reader-154	reader	moved	OptionsExchange: fillOptionOrder recovers the maker with ecrecover and requires it to equal the named maker (OptionsExchange.sol 247); no ERC-1271 path exists. The maker has no direct-call way to have an order filled, so the card moves from PQ-19 to PQ-21, INFORMATIONAL. ETH leaves only by withdrawETH's 2,300-gas transfer (111-116) and tokens by withdrawToken (127-132); a 2,300-gas transfer may fail for code, so impact is funds-locked. Refuter objected to the ETH exit wording; corrected justification, what-3, evidence-2 and action.
+2026-12-17T21:20:07Z	signed-shortcut-lost|0x91923a5fe80e1246aa137e8bcc0ec94d42432ab0	reader-154	file	moved	findings/optionsexchange-91923a5f-entry-by-own-signature-only.md
+2026-12-17T21:21:46Z	signed-shortcut-lost|0x914a084643d52a52296826627f7adb3f48dabc57	r-914a0846-2	refuter	agree	
+2026-12-17T21:23:21Z	signed-shortcut-lost|0x914a084643d52a52296826627f7adb3f48dabc57	reader-154	reader	removed	No signed path: SdaBondStakeDepository inherits only Ownable and has no ecrecover, permit or signature check.
+2026-12-17T21:23:22Z	signed-shortcut-lost|0x914a084643d52a52296826627f7adb3f48dabc57	reader-154	file	removed	
+2026-12-17T21:31:04Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	reader-154	take		
+2026-12-17T21:31:04Z	signed-shortcut-lost|0x92210d7a8022d277d760d41d7d860044eaebf134	reader-154	take		
+2026-12-17T21:40:18Z	signed-shortcut-lost|0x92210d7a8022d277d760d41d7d860044eaebf134	a-92210d7a	author	finding	confirmed INFORMATIONAL PQ-19 as optionsv1reserve-92210d7a-signed-shortcut-lost
+2026-12-17T21:41:09Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	a-91ff7f88	author	not-affected	not-affected
+2026-12-17T21:46:20Z	signed-shortcut-lost|0x92210d7a8022d277d760d41d7d860044eaebf134	r-92210d7a	refuter	agree	
+2026-12-17T21:48:09Z	signed-shortcut-lost|0x92210d7a8022d277d760d41d7d860044eaebf134	reader-154	reader	re-rated	OptionsV1Reserve permit is the only signature check; approve works directly; re-rated PQ-19 INFORMATIONAL with a new card.
+2026-12-17T21:48:27Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	r-91ff7f88	refuter	agree	
+2026-12-17T21:48:43Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	reader-154	reader	removed	Not used on its own; no live copy at the block.
+2026-12-17T21:50:34Z	signed-shortcut-lost|0x92210d7a8022d277d760d41d7d860044eaebf134	reader-154	file	re-rated	findings/optionsv1reserve-92210d7a-signed-shortcut-lost.md
+2026-12-17T21:54:10Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	a-881df246	author	not-affected	not-affected
+2026-12-17T21:57:16Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	r-91ff7f88-2	refuter	agree	
+2026-12-17T21:58:55Z	signed-shortcut-lost|0x91ff7f888ffe0f7d71f98dcd8f4a70ccaf51d59b	reader-154	file	removed	findings/jb721checkpoints-91ff7f88-signed-shortcut-lost.md
+2026-12-17T21:59:38Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	r-881df246	refuter	agree	
+2026-12-17T22:03:36Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	r-881df246-2	refuter	agree	
+2026-12-17T22:05:05Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	reader-154	reader	removed	Not used on its own; runtime exposes only getInitHash() and no live copy at the block.
+2026-12-17T22:05:07Z	signed-shortcut-lost|0x881df2467f58caad856e3b4f5ca0d69fe3ceb539	reader-154	file	removed	findings/calhash-881df246-signed-shortcut-lost.md
+2026-12-17T22:05:19Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	reader-154	take		
+2026-12-17T22:05:19Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	reader-154	take		
+2026-12-17T22:11:44Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	a-92562eef	author	not-affected	not-affected
+2026-12-17T22:16:21Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	a-92a9c9ef	author	finding	confirmed INFORMATIONAL PQ-19 as lybragovernance-92a9c9ef-signed-shortcut-lost
+2026-12-17T22:21:03Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	r-92562eef	refuter	agree	
+2026-12-17T22:23:25Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	r-92a9c9ef	refuter	agree	
+2026-12-17T22:23:39Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	reader-154	reader	re-rated	Lybra Governance BySig votes recover with ECDSA; direct castVote remains; re-rated PQ-19 INFORMATIONAL with a new card.
+2026-12-17T22:25:56Z	signed-shortcut-lost|0x92a9c9efabb7d36ca10743db0fb89cc18c329b87	reader-154	file	re-rated	findings/lybragovernance-92a9c9ef-signed-shortcut-lost.md
+2026-12-17T22:26:21Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	r-92562eef-2	refuter	agree	
+2026-12-17T22:27:32Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	reader-154	reader	removed	Not used on its own; no proxy or copy at the block.
+2026-12-17T22:27:34Z	signed-shortcut-lost|0x92562eef13dcb4225ee4315e63eafbe16130c7a6	reader-154	file	removed	findings/jeanpierre-92562eef-signed-shortcut-lost.md
+2026-12-17T22:27:47Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	reader-154	take		
+2026-12-17T22:27:47Z	signed-shortcut-lost|0x92eacd04aaad0511b70a3f75bc7e4a1b54e067c0	reader-154	take		
+2026-12-17T22:35:01Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	a-92c74bbb	author	not-affected	not-affected
+2026-12-17T22:36:14Z	signed-shortcut-lost|0xd64aa3256c89d34489d9aab046d7ed53c7192a82	reader-154	add		Copy in use: Spork2 proxy 0xd64aa3 runs 0x92c74bbb's code.
+2026-12-17T22:43:50Z	signed-shortcut-lost|0x92eacd04aaad0511b70a3f75bc7e4a1b54e067c0	a-92eacd04	author	finding	confirmed INFORMATIONAL PQ-19 as troll-92eacd04-signed-shortcut-lost
+2026-12-17T22:44:37Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	r-92c74bbb	refuter	agree	
+2026-12-17T22:47:30Z	signed-shortcut-lost|0x92eacd04aaad0511b70a3f75bc7e4a1b54e067c0	a-92eacd04	author	question	a check cannot settle it
+2026-12-17T22:47:30Z	signed-shortcut-lost|0x92eacd04aaad0511b70a3f75bc7e4a1b54e067c0	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-17T22:54:58Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	r-92c74bbb-2	refuter	agree	
+2026-12-17T22:55:51Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xd64aa3256c89d34489d9aab046d7ed53c7192a82.
+2026-12-17T22:55:53Z	signed-shortcut-lost|0x92c74bbbaa0ce06b1c15b3d37146da65b91329bb	reader-154	file	removed	findings/spork2-92c74bbb-signed-shortcut-lost.md
+2026-12-17T22:56:07Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	reader-154	take		
+2026-12-17T22:56:07Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	reader-154	take		
+2026-12-17T23:05:56Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	a-93292717	author	not-affected	not-affected
+2026-12-17T23:15:00Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	r-93292717	refuter	agree	
+2026-12-17T23:15:56Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	a-93ac1e54	author	not-affected	not-affected
+2026-12-17T23:24:51Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	r-93292717-2	refuter	agree	disproof wording: the verified source bundle includes solmate ERC20.sol with permit/ecrecover as an imported type; the factory and its adapter do not inherit it and the runtime code has neither selector nor ecrecover, so the removal still holds.
+2026-12-17T23:25:14Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	reader-154	reader	removed	No signature check in the runtime code; no live copy at the block.
+2026-12-17T23:25:15Z	signed-shortcut-lost|0x93292717b1c0150a68a748c121be8c3b72dfefb8	reader-154	file	removed	
+2026-12-17T23:35:42Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	r-93ac1e54	refuter	agree	
+2026-12-17T23:42:17Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	r-93ac1e54-2	refuter	agree	
+2026-12-17T23:42:32Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	reader-154	reader	removed	Not used on its own; its proxy runs it: 0x20f780a973856b93f63670377900c1d2a50a77c4.
+2026-12-17T23:42:33Z	signed-shortcut-lost|0x93ac1e5493913817a827c48c92bded099b62b588	reader-154	file	removed	findings/matchorderfeature-93ac1e54-signed-shortcut-lost.md
+2026-12-17T23:44:02Z	signed-shortcut-lost|0x93ca78ff235649a98319612378405dc5170a95dd	reader-154	take		
+2026-12-17T23:44:02Z	signed-shortcut-lost|0x94849485f470f78bdc5dac828c9fff70349f4ec7	reader-154	take		
+2026-12-17T23:50:36Z	signed-shortcut-lost|0x93ca78ff235649a98319612378405dc5170a95dd	a-93ca78ff	author	finding	confirmed INFORMATIONAL PQ-19 as multichainsharesmaster-93ca78ff-signed-shortcut-lost
+2026-12-17T23:54:42Z	signed-shortcut-lost|0x94849485f470f78bdc5dac828c9fff70349f4ec7	a-94849485	author	question	question
+2026-12-17T23:55:37Z	signed-shortcut-lost|0x94849485f470f78bdc5dac828c9fff70349f4ec7	reader-154	reader	question	Not settled here; released unsettled.
+2026-12-18T00:00:03Z	signed-shortcut-lost|0x93ca78ff235649a98319612378405dc5170a95dd	r-93ca78ff	refuter	agree	
+2026-12-18T00:00:27Z	signed-shortcut-lost|0x93ca78ff235649a98319612378405dc5170a95dd	reader-154	reader	re-rated	MultichainSharesMaster permit is ECDSA-only and approve remains; re-rated PQ-19 INFORMATIONAL with a new card.
+2026-12-18T00:01:07Z	signed-shortcut-lost|0x93ca78ff235649a98319612378405dc5170a95dd	reader-154	file	re-rated	findings/multichainsharesmaster-93ca78ff-signed-shortcut-lost.md
+2026-12-18T00:01:30Z	signed-shortcut-lost|0x94a2ea20624b5f318c7cf048660284d2c639feb0	reader-154	take		
+2026-12-18T00:01:30Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	reader-154	take		
+2026-12-18T00:11:10Z	signed-shortcut-lost|0x94a2ea20624b5f318c7cf048660284d2c639feb0	a-94a2ea20	author	finding	confirmed INFORMATIONAL PQ-19 as moltly-94a2ea20-signed-shortcut-lost
+2026-12-18T00:12:31Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	a-9511e3fc	author	not-affected	not-affected
+2026-12-18T00:13:22Z	signed-shortcut-lost|0xa5791bf24531d8d10ec6080fa7788128ed08bb67	reader-154	add		Copy in use: MYToken proxy 0xa5791bf2 runs 0x9511e3fc's code.
+2026-12-18T00:19:21Z	signed-shortcut-lost|0x94a2ea20624b5f318c7cf048660284d2c639feb0	r-94a2ea20	refuter	agree	
+2026-12-18T00:19:42Z	signed-shortcut-lost|0x94a2ea20624b5f318c7cf048660284d2c639feb0	reader-154	reader	re-rated	MOLTLY permit and delegateBySig are ECDSA-only while approve and delegate remain; re-rated PQ-19 INFORMATIONAL with a new card.
+2026-12-18T00:20:00Z	signed-shortcut-lost|0x94a2ea20624b5f318c7cf048660284d2c639feb0	reader-154	file	re-rated	findings/moltly-94a2ea20-signed-shortcut-lost.md
+2026-12-18T00:23:28Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	r-9511e3fc	refuter	agree	
+2026-12-18T00:31:46Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	r-9511e3fc-2	refuter	agree	
+2026-12-18T00:32:01Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xa5791bf24531d8d10ec6080fa7788128ed08bb67.
+2026-12-18T00:32:04Z	signed-shortcut-lost|0x9511e3fc0329a593a8cdcca4b236602171d17d64	reader-154	file	removed	findings/9511e3fc-signed-shortcut-lost.md
+2026-12-18T00:39:05Z	signed-shortcut-lost|0x955850b077aa8e6e7591987beb140204624da1c5	reader-154	take		
+2026-12-18T00:39:05Z	signed-shortcut-lost|0x957ea8833027a7770ae878accf55a21e648a8a93	reader-154	take		
+2026-12-18T00:43:50Z	signed-shortcut-lost|0x955850b077aa8e6e7591987beb140204624da1c5	a-955850b0	author	not-affected	not-affected
+2026-12-18T00:44:07Z	signed-shortcut-lost|0xbce5d80d66bffffeb061ae8954fc113146eb1aab	reader-154	add		Copy in use: Kapiton proxy 0xbce5d80d runs 0x955850b0's code.
+2026-12-18T00:51:03Z	signed-shortcut-lost|0x955850b077aa8e6e7591987beb140204624da1c5	r-955850b0	refuter	agree	
+2026-12-18T00:51:23Z	signed-shortcut-lost|0x957ea8833027a7770ae878accf55a21e648a8a93	a-957ea883	author	not-affected	not-affected
+2026-12-18T00:51:46Z	signed-shortcut-lost|0xb1a17d0667ea30286f383a4918c7076baa2c0d64	reader-154	add		Copy in use: PAC USD Stablecoin proxy 0xb1a17d06 runs 0x957ea883's code.
+2026-12-18T00:58:46Z	signed-shortcut-lost|0x957ea8833027a7770ae878accf55a21e648a8a93	r-957ea883	refuter	agree	
+2026-12-18T01:00:34Z	signed-shortcut-lost|0x955850b077aa8e6e7591987beb140204624da1c5	r-955850b0-2	refuter	agree	
+2026-12-18T01:01:40Z	signed-shortcut-lost|0x955850b077aa8e6e7591987beb140204624da1c5	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xbce5d80d66bffffeb061ae8954fc113146eb1aab.
+2026-12-18T01:01:42Z	signed-shortcut-lost|0x955850b077aa8e6e7591987beb140204624da1c5	reader-154	file	removed	findings/kapiton-955850b0-signed-shortcut-lost.md
+2026-12-18T01:09:17Z	signed-shortcut-lost|0x957ea8833027a7770ae878accf55a21e648a8a93	r-957ea883-2	refuter	agree	
+2026-12-18T01:09:50Z	signed-shortcut-lost|0x957ea8833027a7770ae878accf55a21e648a8a93	reader-154	reader	removed	Not used on its own; its proxy runs it: 0xb1a17d0667ea30286f383a4918c7076baa2c0d64.
+2026-12-18T01:09:52Z	signed-shortcut-lost|0x957ea8833027a7770ae878accf55a21e648a8a93	reader-154	file	removed	findings/957ea883-signed-shortcut-lost.md

@@ -162,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card is clear, complete and factually correct."
   claims: "6033b979d323d4bb6a3af8e0f13ce396d41ca7e6808d5ec0a9993c855415b87e"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the HARAMBE token permit recovers with ECDSA and requires it to equal the holder; approve is signature-free; trading is on and the full supply is minted"
+  claims: "6033b979d323d4bb6a3af8e0f13ce396d41ca7e6808d5ec0a9993c855415b87e"
 related: []
 ---
 

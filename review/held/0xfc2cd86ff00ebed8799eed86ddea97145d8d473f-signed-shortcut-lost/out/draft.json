@@ -1,0 +1,162 @@
+{
+ "verdict": "finding",
+ "pattern": "PQ-19",
+ "issue": "signed-shortcut-lost",
+ "severity": "INFORMATIONAL",
+ "impact": "liveness",
+ "evidence_level": "source",
+ "title": "USLT permit stops for an account that takes real code; approve keeps working",
+ "justification": {
+  "text": "A holder loses only the signed way, and only by moving its account to real code; the direct call still works.",
+  "checks": ["permit-recover", "permit-match", "approve-body"]
+ },
+ "whose": null,
+ "action": {
+  "text": "Tell future holders that permit stops once their account takes real code; a direct approve call keeps working.",
+  "checks": ["permit-recover", "approve-body"]
+ },
+ "what": [
+  {
+   "text": "The USLT token lets a holder approve a spender with an ECDSA-signed permit or with a direct approve call.",
+   "checks": ["permit-fn", "approve-fn", "permit-recover", "symbol"]
+  },
+  {
+   "text": "A holder whose account takes real code can no longer use permit; an EIP-7702 delegation keeps working.",
+   "checks": ["permit-recover", "permit-match", "no-1271", "no-1271-legacy", "ecrecover-builtin"]
+  },
+  {
+   "text": "The token has no supply at the block, and its admin can still grant the minting role.",
+   "checks": ["supply", "mint-role", "grant-role", "admin-role", "admin-alive"]
+  }
+ ],
+ "evidence": [
+  {
+   "text": "[permit](https://etherscan.io/address/0xfc2cd86ff00ebed8799eed86ddea97145d8d473f#code) recovers the signer with ECDSA and requires it to equal the holder; the code never asks the holder's account.",
+   "checks": ["permit-recover", "permit-match", "no-1271", "no-1271-legacy"]
+  },
+  {
+   "text": "[approve](https://etherscan.io/address/0xfc2cd86ff00ebed8799eed86ddea97145d8d473f#code) sets the caller's own allowance without a signature.",
+   "checks": ["approve-fn", "approve-body"]
+  },
+  {
+   "text": "The [token](https://etherscan.io/address/0xfc2cd86ff00ebed8799eed86ddea97145d8d473f#readContract) has no supply at the block, so no one holds it.",
+   "checks": ["supply"]
+  }
+ ],
+ "facts": {},
+ "mechanism": "USLT is a standalone ERC-20 (not a proxy) with OpenZeppelin v4.9 permit. permit (ERC20Permit.sol lines 49-68) requires block.timestamp <= deadline (line 58), hashes the EIP-712 struct with the holder's stored nonce (line 60) and recovers the signer with ECDSA.recover (line 64), which calls the ecrecover builtin directly (ECDSA.sol line 139) with all gas forwarded; the recovered address must equal the holder named in the call (line 65) before the allowance is set (line 67). It never asks the holder's account: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the runtime code. Under EIP-8151 a recovery against an account with real code returns no address, so permit reverts for such a holder; an EIP-7702 delegation still recovers. approve (ERC20.sol lines 136-140) sets the caller's own allowance with no signature, so the same act stays open by a direct call. permit is the only function here that recovers a signature: mint (USLT.sol line 26) needs the minting role, rescueTokens (line 30) the admin role, and the inherited token functions take none. At block 26,438,999 totalSupply() is 0, so no one holds USLT and no holder can lose permit today. The token is not closed for good: the admin 0x00fb9dca372c5b74dd8a19a947aade35273693c7 (owner(), holding the admin role, 57 transactions sent by the block) can grantRole (SingleAdminAccessControl.sol line 41) the minting role, and mint starts the supply.",
+ "ruled_out": [
+  "an ERC-1271 path for holders with code: permit compares only the ECDSA-recovered address with the holder (ERC20Permit.sol line 65), and neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the runtime code.",
+  "a fixed gas amount on the recovery: permit calls the ecrecover builtin directly (ECDSA.sol line 139), which forwards all gas; nothing fails here without a holder migrating.",
+  "a signature rechecked later on chain: permit checks and uses the signature in the same call, so this is a notice, not a rated finding.",
+  "a direct path missing: approve sets the caller's own allowance with no signature (ERC20.sol lines 136-140), so the act stays open to a holder with code.",
+  "the address not being in use: this is the token contract itself, initialized with name, symbol and an admin; no supply at the block, but the live admin can grant the minting role, so the path is not closed for good.",
+  "a sender-gas-limit failure beside this notice: permit fixes no gas amount and no replay is listed for this address.",
+  "other copies: the row counts 3 more addresses running this code; this card reads this address alone, and copies are separate rows."
+ ],
+ "questions": [],
+ "checks": [
+  {
+   "id": "permit-fn",
+   "selector": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "fn": "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+   "says": "the code has the permit function"
+  },
+  {
+   "id": "approve-fn",
+   "selector": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "fn": "approve(address,uint256)",
+   "says": "the code has a direct approve"
+  },
+  {
+   "id": "permit-recover",
+   "source": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "file": "lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC20Permit.sol",
+   "line": 64,
+   "has": "address signer = ECDSA.recover(hash, v, r, s);",
+   "says": "permit recovers the signer with ECDSA"
+  },
+  {
+   "id": "permit-match",
+   "source": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "file": "lib/openzeppelin-contracts/contracts/token/ERC20/extensions/ERC20Permit.sol",
+   "line": 65,
+   "has": "require(signer == owner, \"ERC20Permit: invalid signature\");",
+   "says": "the recovered address must equal the holder named in the call"
+  },
+  {
+   "id": "approve-body",
+   "source": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "file": "lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol",
+   "lines": [136, 138],
+   "has": "address owner = _msgSender();",
+   "says": "approve sets the caller's own allowance without a signature"
+  },
+  {
+   "id": "no-1271",
+   "bytecode": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "has": "1626ba7e",
+   "absent": true,
+   "says": "the code holds no final ERC-1271 isValidSignature selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "bytecode": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "has": "20c13b0b",
+   "absent": true,
+   "says": "the code holds no legacy isValidSignature selector"
+  },
+  {
+   "id": "ecrecover-builtin",
+   "source": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "file": "lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol",
+   "line": 139,
+   "has": "address signer = ecrecover(hash, v, r, s);",
+   "says": "the recovery calls the ecrecover builtin, which forwards all gas"
+  },
+  {
+   "id": "supply",
+   "call": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "fn": "totalSupply()(uint256)",
+   "is": 0,
+   "says": "the token has no supply at the block"
+  },
+  {
+   "id": "symbol",
+   "call": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "fn": "symbol()(string)",
+   "is": "USLT",
+   "says": "the token's symbol is USLT"
+  },
+  {
+   "id": "mint-role",
+   "source": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "file": "contracts/USLT.sol",
+   "line": 26,
+   "has": "function mint(address to, uint256 amount) external onlyRole(CONTROLLER_ROLE) {",
+   "says": "minting needs the minting role"
+  },
+  {
+   "id": "grant-role",
+   "source": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "file": "contracts/SingleAdminAccessControl.sol",
+   "line": 41,
+   "has": "function grantRole(bytes32 role, address account) public override onlyRole(DEFAULT_ADMIN_ROLE)",
+   "says": "only the admin role can grant a role"
+  },
+  {
+   "id": "admin-role",
+   "call": "0xfc2cd86ff00ebed8799eed86ddea97145d8d473f",
+   "fn": "hasRole(bytes32,address)(bool)",
+   "args": ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x00fb9dca372c5b74dd8a19a947aade35273693c7"],
+   "is": true,
+   "says": "the admin account holds the admin role at the block"
+  },
+  {
+   "id": "admin-alive",
+   "nonce": "0x00fb9dca372c5b74dd8a19a947aade35273693c7",
+   "min": 1,
+   "says": "the admin account has sent transactions by the block"
+  }
+ ]
+}

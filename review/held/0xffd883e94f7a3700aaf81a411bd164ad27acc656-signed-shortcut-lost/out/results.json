@@ -1,0 +1,86 @@
+[
+ {
+  "id": "order",
+  "says": "a maker signs an order over this contract, the token pair, the interest, the term and the expiry",
+  "status": "ok",
+  "found": "BiLinkLoan.sol lines 309-309: bytes32 _hash= keccak256(abi.encodePacked(this, _arr1[0], _arr1[1], _arr2[1], _arr2[2], _arr2[3]));"
+ },
+ {
+  "id": "recovered",
+  "says": "the trade counts only when ecrecover returns the counterparty named in the call, the order's maker",
+  "status": "ok",
+  "found": "BiLinkLoan.sol lines 311-311: require(ecrecover(_hash, _vMaker, _arr3[0], _arr3[1]) == (_borrowOrLend? _arr1[3] : _arr1[2]));"
+ },
+ {
+  "id": "taker-calls",
+  "says": "the caller must be the party on the other side of the loan; the maker's side enters by its signature",
+  "status": "ok",
+  "found": "BiLinkLoan.sol lines 259-265: if(_borrowOrLend) require(msg.sender== _arr1[2]); else require(msg.sender== _arr1[3]);"
+ },
+ {
+  "id": "fills-from-ledger",
+  "says": "the trade moves both parties' balances in a linked balance contract",
+  "status": "ok",
+  "found": "BiLinkLoan.sol lines 281-283: IBalance(contractBalance).modifyBalance(_arr1[3], _arr1[1], _arr2[4], false); IBalance(contractBalance).modifyBalance(_a"
+ },
+ {
+  "id": "repay-direct",
+  "says": "repayment takes no signature; the borrower calls the function itself",
+  "status": "ok",
+  "found": "BiLinkLoan.sol lines 437-437: require(msg.sender == _borrower);"
+ },
+ {
+  "id": "no-1271",
+  "says": "the code never asks a signer through ERC-1271",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-magic",
+  "says": "the ERC-1271 magic value appears nowhere in the code",
+  "status": "ok",
+  "found": "absent in 19,064 bytes"
+ },
+ {
+  "id": "code-in-place",
+  "says": "the address runs its own 19,064-byte code at the block; not a proxy or a delegation",
+  "status": "ok",
+  "found": "contract, 19,064 bytes"
+ },
+ {
+  "id": "legacy-off",
+  "says": "the one switch that stops new trades is off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner-set",
+  "says": "the account that can still set pledge ratios is the owner at the block",
+  "status": "ok",
+  "found": "0xe4e3627034a97b75d899ee7525d446bf2d42ad66"
+ },
+ {
+  "id": "owner-live",
+  "says": "the owner account has sent transactions; it can still act",
+  "status": "ok",
+  "found": "195"
+ },
+ {
+  "id": "ratio-guard",
+  "says": "a trade also needs the owner's pledge ratio for its token pair to be above zero",
+  "status": "ok",
+  "found": "BiLinkLoan.sol lines 257-257: require(isLegacy== false&& _arr2[4]<= _arr2[0]&& verifyInput( _arr1, _arr2, _borrowOrLend, _vMaker, _arr3)&& tokenPledge"
+ },
+ {
+  "id": "legacy-setter",
+  "says": "the closure switch can only be set true; nothing sets it back",
+  "status": "ok",
+  "found": "BiLinkLoan.sol lines 233-237: function setThisContractAsLegacy() public onlyOwner { isLegacy= true; }"
+ },
+ {
+  "id": "fills-counted",
+  "says": "fills of one signed order are counted against the signer's total",
+  "status": "ok",
+  "found": "BiLinkLoan.sol lines 317-319: require(account2Order2TradeAmount[_arr1[3]][_hash].add(_arr2[4])<= _arr2[0]); account2Order2TradeAmount[_arr1[3]][_hash]"
+ }
+]

@@ -33,6 +33,7 @@ activity:
   txs_90d:                         # transactions that called it, any function, in the 90 days to `block`
   last:                            # not shown: the date of the last one
 impact:                            # funds-loss | funds-locked | liveness: what happens if nobody acts
+# unfixed:                         # third-party | no-signature | no-vouch: only for a pattern patterns.md marks `Fixed by`, when the amended EIP-8151 does not cover this contract
 action:                            # up to 140 characters, for the contract's team, starting with a verb; empty if not sure
 evidence_level:                    # source | bytecode | onchain | trace | executed
 checks: []                         # not shown: what tools/verify.py re-runs; every part of the card needs one (AGENTS.md)
