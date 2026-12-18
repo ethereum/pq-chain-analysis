@@ -1,11 +1,11 @@
 ---
 id: signatureclaim721-61087405-fixed-signer
 format: 2
-title: Wedding token claims stop if the fixed signer's account takes real code
+title: Claimers lose wedding tokens if the fixed claim signer's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the signer's account takes real code; the key cannot be replaced, so unclaimed tokens
-  would stay here.
+justification: Claimers submit the signer's signature; the key is fixed in code, and only the signer's account could
+  vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,8 +25,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Keep the signer's account free of real code while tokens remain to claim, as this contract cannot change
-  its signer.
+unfixed: third-party
+action: Keep the signer's account free of real code while tokens remain to claim; the key cannot change and claimers
+  cannot make it vouch.
 evidence_level: source
 checks:
 - id: recover
@@ -140,6 +141,18 @@ checks:
   says: the recovery's STATICCALL is given all remaining gas (GAS before STATICCALL)
   for:
   - notes
+- id: caller-submits
+  source: '0x610874058164b6b96df2a34e34bc48b5dc7248d1'
+  file: contracts/drops/eth/SignatureClaim721.sol
+  lines:
+  - 141
+  - 161
+  has: bool validSignature = validateClaim(
+  says: claim checks the signature the caller submits against the caller's own address and expiry
+  for:
+  - action
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -169,12 +182,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SignatureClaim721 (verified): holds all 150 tokens of its collection (nextId 1); claim releases one only on a signature recovered (all gas) to the immutable signer 0x1010...cd07 (no code, nonce 0);..."
   claims: "ee9ce7108cbbf8d68c1235f82d8ca313a00d847f5cff3b62a6c04e54b5e5cf3f"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (SignatureClaim721.sol:141-185) sends a token only if ecrecover equals the immutable signer (50, 88, 127); no other exit; 150 tokens held, nextId 1: claimers lose"
+  claims: "20a9c77c3c1658d9db622f3d04a60e813a3668b32496b7f673400fab7d3b7a16"
 related: []
 ---
 
 ## What happens
 
-This contract holds all 150 tokens of its wedding collection and gives one to a caller with a claim signed by one ECDSA key fixed in its code. None is claimed yet. If that key's account takes real code, every claim fails and the tokens stay here.
+This contract holds all 150 tokens of its wedding collection and gives one to a caller who submits a claim signed by one key fixed in its code. If that key's account takes real code, every claim fails and the tokens stay here; warming does not help, and only the signer's account could vouch.
 
 ## Evidence
 
@@ -201,3 +220,4 @@ claim (SignatureClaim721.sol, lines 141-185) rejects a caller that already claim
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: claimers submit the signature of a key fixed in code, and only the signer's own account could vouch.

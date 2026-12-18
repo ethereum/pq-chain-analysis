@@ -1,10 +1,10 @@
 ---
 id: snpbridgereleasevault-02e60f97-fixed-signer
 format: 2
-title: SNP vault locks uncached deposits and reserve if two validators take real code
+title: SNP depositors' claims lock if two fixed validators take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if validators move their own accounts to real code; the set is fixed and the vault has
+justification: Depositors send fixed validators' seals; only the validators' own accounts can vouch, and the vault has
   no upgrade.
 category: migration-notice
 pattern: PQ-17
@@ -25,8 +25,9 @@ value:
 activity:
   txs_90d: 100
 impact: funds-locked
-action: Keep at least three of validators V0-V3 without real code on Ethereum (an EIP-7702 delegation keeps working)
-  while this vault pays.
+unfixed: third-party
+action: Keep at least three validators' Ethereum accounts free of real code while this vault pays; depositors cannot
+  make them vouch.
 evidence_level: source
 checks:
 - id: seal
@@ -161,6 +162,18 @@ checks:
   says: claims pay the depositor
   for:
   - whose
+  - justification
+  - what
+- id: open
+  source: '0x02e60f97feb25f9141e4e0a574b5b60d94b5eb27'
+  file: contracts/eth/SNPBridgeReleaseVault.sol
+  lines: [445, 447]
+  has: 32-level branch (0x00 for an empty subtree). Any caller.
+  says: claim takes any caller, so a depositor sends the validators' seals in its own transaction
+  for:
+  - justification
+  - what
+  - action
 - id: bal
   call: '0x772358ef6ed3e18bde1263f7d229601c5fa81875'
   fn: balanceOf(address)(uint256)
@@ -246,12 +259,18 @@ reviews:
     and the reserve lock once two validators take real code; no upgrade, ERC-1271, direct path or setter. Re-rated
     HIGH to INFORMATIONAL, PQ-17. The first refuter''s objection (cached roots still pay) was fixed by the author;
     the second refuter agreed.'
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: seal, bit, imm, quorum and noupgrade settle it: fresh claims need 3 seals from immutable V0-V3, ZeroSigner/UnknownSigner revert, and depositors send the claims"
+  claims: "df7434020502aa70c2fe3c2c68ef6ba60755dc76ff8391a596da49d4c7a3cd65"
 related: []
 ---
 
 ## What happens
 
-The vault pays SNP deposits and frees its reserve only on headers sealed by 3 of 4 validators fixed in the code. Once two validators' accounts take real code, no new header can be proven. Deposits under roots cached before still pay; other deposits and the company's surplus (31,331 SNPAD held) lock.
+The vault pays SNP deposits only on headers sealed by 3 of 4 validators fixed in the code; anyone may send a claim, so depositors do. Once two validators' accounts take real code, new headers fail: a warm signer does not help, and only the validators' own accounts can vouch. Cached roots still pay.
 
 ## Evidence
 
@@ -274,3 +293,4 @@ _verifyHeader (BridgeProofVerifier.sol 130-136) calls _checkSeals, which require
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: depositors send the fixed validators' seals, and only the validators' own accounts could vouch.
