@@ -2,7 +2,7 @@
 id: contract-21cb1e8a-withdraw-needs-no-code
 format: 2
 title: "Users who move their account to code can never call withDraw here"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then withDraw, a payout to the caller, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 579
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -89,12 +89,27 @@ checks:
   says: "the user's key has sent transactions"
   for:
   - notes
+- id: holder-claim
+  call: "0x21cb1e8a77b98a9f39d18c3bac52ecc73c28e88f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xeaf1801c452da7cc84e5ad09c5347aa43ac84ce8"]
+  is: 10000000
+  says: "the game credits this user a balance of 10000000 units"
+  for:
+  - whose
+  - evidence-2
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28a8f-bfdb-70f6-81d3-423825400cd4, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: the code's single ether-out instruction is withDraw's payout behind the code-size check, and the calls show it refuse code and pay a no-code account with a credited balance."
+  claims: "a4ceee3d86b16fa6c28abaee828371722ab1c368b7200b003e0e9b9012892ce2"
 related: []
 ---
 
@@ -105,7 +120,7 @@ This unverified game pays the caller in withDraw. withDraw refuses any caller th
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0x21cb1e8a77b98a9f39d18c3bac52ecc73c28e88f#code) reads the caller's code size and carries the revert reason "sorry humans only".
-- [This user](https://etherscan.io/address/0xeaf1801c452da7cc84e5ad09c5347aa43ac84ce8) calls withDraw successfully today; with code on the same account the call reverts with "sorry humans only".
+- [This user](https://etherscan.io/address/0xeaf1801c452da7cc84e5ad09c5347aa43ac84ce8) holds a credited balance here and calls withDraw successfully today; with code on the same account the call reverts with "sorry humans only".
 
 ## Reviewer notes
 
@@ -115,12 +130,10 @@ The code is unverified; it was read from its decompilation. withDraw (0x0fdb1c10
 
 ### Checks
 
-- At block 26,653,800: withDraw from 0xeaf1801c452da7cc84e5ad09c5347aa43ac84ce8 (no code, 12 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only".
-
-### Questions
-
-- The code is unverified: which users hold a balance here, and does any other path, such as an owner function, pay it out?
+- At block 26,653,800: withDraw from 0xeaf1801c452da7cc84e5ad09c5347aa43ac84ce8 (no code, 12 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only". Its credited balance reads 10000000 units.
+- Other paths: the decompiled code's single ether-out instruction is withDraw's payout to the caller, behind the code-size check (it pays the balance the game keeps for the caller's address). Deposits credit balances; the token-style transfer moves credits between accounts and refuses a recipient with code. No owner or sweep function exists in the decompiled selector set. What the contract holds is its users' credited balances (whose: users).
 
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-18: confirmed; the credited balance behind the successful withDraw was read.

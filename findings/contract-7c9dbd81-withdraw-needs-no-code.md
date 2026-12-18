@@ -2,7 +2,7 @@
 id: contract-7c9dbd81-withdraw-needs-no-code
 format: 2
 title: "Users who move their account to code can never call withdraw here"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then withdraw, a payout to the caller, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0x076a5e1c1ce3165020324dd03014ec99d05d911d"
 value:
   usd: 405
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -89,12 +89,27 @@ checks:
   says: "the user's key has sent transactions"
   for:
   - notes
+- id: holder-claim
+  call: "0x7c9dbd81f867e0ab59b51cf710223f99791620a1"
+  data: "0x4c54e1b50000000000000000000000002fe8e10633eae71b503c60180c4190710a132237"
+  is: "0x00000000000000000000000000000000000000000000000005f7aab8c56b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000482e1b992789d6c5e300000000000000000000000000000000000000000000000000a8c0ff92d4bd380000000000000000000000000000000000000000000000000000000000000022"
+
+  says: "the player's record holds balance fields beside its address (the game's records, raw)"
+  for:
+  - whose
+  - evidence-2
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28a8f-bfdb-70f6-81d3-423825400cd4, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: withdraw is the game's only ether-out to a player, the owner's win credits balances without moving ether, and a holder's call succeeds and reverts with code on the same account."
+  claims: "c1d332578e1e994bf4addb37b9c447f60f8f9d44590a2ba512463e03f9c30db3"
 related: []
 ---
 
@@ -105,7 +120,7 @@ This unverified game pays the caller in withdraw. withdraw refuses any caller th
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0x7c9dbd81f867e0ab59b51cf710223f99791620a1#code) reads the caller's code size and carries the revert reason "sorry humans only".
-- [This user](https://etherscan.io/address/0x2fe8e10633eae71b503c60180c4190710a132237) calls withdraw successfully today; with code on the same account the call reverts with "sorry humans only".
+- [This player](https://etherscan.io/address/0x2fe8e10633eae71b503c60180c4190710a132237) holds a claim here and calls withdraw successfully today; with code on the same account the call reverts with "sorry humans only".
 
 ## Reviewer notes
 
@@ -115,12 +130,10 @@ The code is unverified; it was read from its decompilation. withdraw (0x3ccfd60b
 
 ### Checks
 
-- At block 26,653,800: withdraw from 0x2fe8e10633eae71b503c60180c4190710a132237 (no code, 5838 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only". The same runtime code runs at 0x6cce1f9f2001ebbd3ede646d36513edd4ad37539 too (keccak of eth_getCode at the block).
-
-### Questions
-
-- The code is unverified: which users hold a balance here, and does any other path, such as an owner function, pay it out?
+- At block 26,653,800: withdraw from 0x2fe8e10633eae71b503c60180c4190710a132237 (no code, 5838 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only". Its record in the game holds balance fields beside its address. The same runtime code runs at 0x6cce1f9f2001ebbd3ede646d36513edd4ad37539 too (keccak of eth_getCode at the block).
+- Other paths: the decompiled code gates the payout on the caller having no code. The owner-only win(address[]) credits winners' balances from the pot and moves no ether, transferOwnership changes only the owner, and buys credit shares and pay no caller. So the owner cannot pay a player out; what the game holds is its players' balances and the pot, which the owner's win credits to winners — still players (whose: users).
 
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-18: confirmed; the game's record of what it owes this player and the owner functions were read.

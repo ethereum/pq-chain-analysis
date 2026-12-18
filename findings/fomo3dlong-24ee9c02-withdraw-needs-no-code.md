@@ -2,7 +2,7 @@
 id: fomo3dlong-24ee9c02-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -226,12 +226,42 @@ checks:
   for:
   - evidence-3
   - notes
+- id: owner-read
+  call: "0x24ee9c02fa209c3f5d27f630ce208c193b2fdc18"
+  fn: "owner()(address)"
+  is: "0x594a7173a8576611eedde5c4dac93a6e14d56b05"
+  says: "the game's owner is 0x594a7173a8576611eedde5c4dac93a6e14d56b05"
+  for:
+  - admin
+  - notes
+- id: library-code
+  code: "0x54a368853d8b1c398ea4b9c364c24e4dc2d9fcf1"
+  is: "contract"
+  bytes: 540
+  says: "the DELEGATECALL's target is a 540-byte library contract of its own"
+  for:
+  - upgradeable
+  - notes
+- id: library-no-impl-slot
+  storage: "0x54a368853d8b1c398ea4b9c364c24e4dc2d9fcf1"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0"
+  says: "the library is no proxy (its EIP-1967 implementation slot is empty)"
+  for:
+  - upgradeable
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28a8f-bfdb-70f6-81d3-423825400cd4, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: the verified source pays players only in withdraw behind isHuman; a contract caller is refused, a player with 0.82 ETH succeeds, a delegated player is refused, and no upgrade path or owner payout exists."
+  claims: "a3b81fd49667891e6ce27b5915caa6f0cdb0737136f464430dc44ea701dd9ae6"
 related: []
 ---
 
@@ -254,9 +284,10 @@ withdraw (lines 473-475) carries isHuman, which reads extcodesize of the caller 
 ### Checks
 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 427 (0x2089ca2286f2c97449daf86e74c5e585ac49a17e), which has no code and has sent 623 transactions, it succeeds. Its vaults: 0.8208 ETH. Player 464 (0xe567968d6757ae00403606cec41f4aeb12cd8b95) already holds an EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b and is refused today with 0.0001 ETH in its vaults; 1 delegated players with a balance in all.
-- Upgradeability: the scaffold left it open because of a DELEGATECALL; it goes to a library fixed in the code (0x54a368853d8b1c398ea4b9c364c24e4dc2d9fcf1), the code has no upgrade selector and the EIP-1967 slot is empty. The owner (0x594a7173…6b05) can only activate the game and link another game.
+- Upgradeability: the scaffold left it open because of a DELEGATECALL; it goes to a library fixed in the code (0x54a368853d8b1c398ea4b9c364c24e4dc2d9fcf1), the code has no upgrade selector and the EIP-1967 slot is empty. The library itself is a 540-byte contract of its own with an empty EIP-1967 slot, so no proxy stands behind it. The owner (0x594a7173…6b05, read at the block) can only activate the game and link another game.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 209 players, 8 with a balance.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-18: confirmed; the library behind the DELEGATECALL and the owner were read at the block.

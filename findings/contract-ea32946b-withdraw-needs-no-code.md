@@ -2,7 +2,7 @@
 id: contract-ea32946b-withdraw-needs-no-code
 format: 2
 title: "Users who move their account to code can never call withdraw here"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then withdraw, a payout to the caller, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 159
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -56,9 +56,9 @@ checks:
 - id: caller-without-code
   call: "0xea32946b0560e8a69968057eda9491440b3ce869"
   data: "0x3ccfd60b"
-  from: "0x0d48b4ae4e39fde26e329f4e3c2d43908fb58a1e"
+  from: "0x6cc586c20bc380706e9e4134dc94b63bff4d0131"
   is: "0x"
-  says: "withdraw called by the user, which has no code, succeeds"
+  says: "withdraw called by player 3, which has no code and holds earnings here, succeeds"
   for:
   - what
   - evidence-2
@@ -66,9 +66,9 @@ checks:
 - id: caller-given-code
   call: "0xea32946b0560e8a69968057eda9491440b3ce869"
   data: "0x3ccfd60b"
-  from: "0x0d48b4ae4e39fde26e329f4e3c2d43908fb58a1e"
+  from: "0x6cc586c20bc380706e9e4134dc94b63bff4d0131"
   override:
-    "0x0d48b4ae4e39fde26e329f4e3c2d43908fb58a1e":
+    "0x6cc586c20bc380706e9e4134dc94b63bff4d0131":
       code: "0x00"
   reverts_with: "non smart contract address only"
   says: "the same call reverts at the code-size check once the same account has code (state override)"
@@ -78,23 +78,38 @@ checks:
   - justification
   - action
 - id: user-code
-  code: "0x0d48b4ae4e39fde26e329f4e3c2d43908fb58a1e"
+  code: "0x6cc586c20bc380706e9e4134dc94b63bff4d0131"
   is: "empty"
-  says: "the user's account has no code today"
+  says: "the player's account has no code today"
   for:
   - evidence-2
 - id: user-nonce
-  nonce: "0x0d48b4ae4e39fde26e329f4e3c2d43908fb58a1e"
-  is: 298
-  says: "the user's key has sent transactions"
+  nonce: "0x6cc586c20bc380706e9e4134dc94b63bff4d0131"
+  is: 53
+  says: "the player's key has sent transactions"
   for:
   - notes
+- id: holder-claim
+  call: "0xea32946b0560e8a69968057eda9491440b3ce869"
+  fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"
+  args: [3]
+  is: [0, 110075000000000000, 0]
+  says: "player 3 holds 0.11 ETH of withdrawable earnings here (the game's records)"
+  for:
+  - whose
+  - evidence-2
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28a8f-bfdb-70f6-81d3-423825400cd4, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: withdraw's branches are the game's only payout to a player; a holder's call succeeds and reverts with code on the same account, and the vault read backs the earnings."
+  claims: "0e45ccb54fe93aada39a8f04c7ad4c8c84cf70a84216cfebcc42adfcec1634c9"
 related: []
 ---
 
@@ -105,7 +120,7 @@ This unverified FoMo3D-style game keeps players' winnings, dividends and referra
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0xea32946b0560e8a69968057eda9491440b3ce869#code) reads the caller's code size and carries the revert reason "non smart contract address only".
-- [This user](https://etherscan.io/address/0x0d48b4ae4e39fde26e329f4e3c2d43908fb58a1e) calls withdraw successfully today; with code on the same account the call reverts with "non smart contract address only".
+- [This player](https://etherscan.io/address/0x6cc586c20bc380706e9e4134dc94b63bff4d0131) holds 0.11 ETH of earnings here and calls withdraw successfully today; with code on the same account the call reverts with "non smart contract address only".
 
 ## Reviewer notes
 
@@ -115,12 +130,10 @@ The code is unverified; it was read from its decompilation. withdraw (0x3ccfd60b
 
 ### Checks
 
-- At block 26,653,800: withdraw from 0x0d48b4ae4e39fde26e329f4e3c2d43908fb58a1e (no code, 298 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "non smart contract address only".
-
-### Questions
-
-- The code is unverified: which users hold a balance here, and does any other path, such as an owner function, pay it out?
+- At block 26,653,800: withdraw from player 3 (0x6cc586c20bc380706e9e4134dc94b63bff4d0131, no code, 53 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "non smart contract address only". Its vaults read 0.11 ETH of earnings.
+- Other paths: the decompiled code is the same game as 0x2490c121's with one linked address different. withdraw's two payout branches are the only ether-out paths to a player; name registration forwards its fee to the game's fixed companion address; activate runs once for a fixed address and moves nothing; receivePlayerInfo accepts only the companion's calls. So no owner function pays a player out, and the held balance is players' earnings and the round's pot, never the operator's (whose: users).
 
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-18: confirmed; the checks now call withdraw from a player who holds earnings, and the game's records of what it owes were read.

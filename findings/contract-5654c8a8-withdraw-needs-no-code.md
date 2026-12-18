@@ -2,7 +2,7 @@
 id: contract-5654c8a8-withdraw-needs-no-code
 format: 2
 title: "Users who move their account to code can never call withdraw here"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then withdraw, a payout to the caller, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 585
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -116,12 +116,27 @@ checks:
   says: "the same withdraw succeeds once the delegation is removed (state override)"
   for:
   - notes
+- id: holder-claim
+  call: "0x5654c8a885197212c93827fb40001551cdd0a087"
+  data: "0xee0b5d8b000000000000000000000000e49c2de4e3a7538101e8681f3387d3a58cacc451"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000aa517a1efd86ea2700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000076c109ff133e8f9c"
+
+  says: "the player's record holds claim fields beside its address (the game's records, raw)"
+  for:
+  - whose
+  - evidence-2
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28a8f-bfdb-70f6-81d3-423825400cd4, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: withdraw and the second claim function are gated on the caller's code (and tx.origin); a holder's call succeeds and reverts with code on the same account; the delegated account shows the refusal live."
+  claims: "bf87f70810dae6814b6d7fad207508c0c003a950bfc1f37a3d189b4715ff7166"
 related: []
 ---
 
@@ -132,7 +147,7 @@ This unverified FoMo3D-style game pays players in withdraw. withdraw refuses any
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0x5654c8a885197212c93827fb40001551cdd0a087#code) reads the caller's code size and carries the revert reason "sorry humans only".
-- [This user](https://etherscan.io/address/0xe49c2de4e3a7538101e8681f3387d3a58cacc451) calls withdraw successfully today; with code on the same account the call reverts with "sorry humans only". A delegated account is refused today.
+- [This player](https://etherscan.io/address/0xe49c2de4e3a7538101e8681f3387d3a58cacc451) holds a claim here and calls withdraw successfully today; with code on the same account the call reverts with "sorry humans only". A delegated account is refused today.
 
 ## Reviewer notes
 
@@ -142,12 +157,10 @@ The code is unverified; it was read from its decompilation. withdraw (0x3ccfd60b
 
 ### Checks
 
-- At block 26,653,800: withdraw from 0xe49c2de4e3a7538101e8681f3387d3a58cacc451 (no code, 105 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only". 0x03d26015bcaa3feefb3d450ae9d4fd57e17abfc0 holds an EIP-7702 delegation; its withdraw reverts with the same reason today.
-
-### Questions
-
-- The code is unverified: which users hold a balance here, and does any other path, such as an owner function, pay it out?
+- At block 26,653,800: withdraw from 0xe49c2de4e3a7538101e8681f3387d3a58cacc451 (no code, 105 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only". Its record in the game holds claim fields beside its address. 0x03d26015bcaa3feefb3d450ae9d4fd57e17abfc0 holds an EIP-7702 delegation; its withdraw reverts with the same reason today.
+- Other paths: the decompiled code gates withdraw and the second claim function on the game being active, the caller having no code and `tx.origin == msg.sender`; an account acting through a relay is refused as well, so the code-size gate decides it either way. The deployer's activate changes no balance, buys pay no caller, and one fee path sends to a fixed address in the code. So no owner function pays a player out; what the game holds is its players' claims and the round's pot (whose: users).
 
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-18: confirmed; the game's record of what it owes this player and the owner functions were read.
