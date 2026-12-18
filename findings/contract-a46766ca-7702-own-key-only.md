@@ -2,7 +2,7 @@
 id: contract-a46766ca-7702-own-key-only
 format: 2
 title: Delegated account's signed calls stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg, own/other/self overrides and guarded-call bytecode show 7702 logic whose only CALL runs after ecrecover == address(this); no 1271, no TSTORE, so PQ-20 holds"
   claims: "0d7a1df5278cc7a6ea12c828205402d92117719e4235ba9a5010bff12bfdc60a"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs CALLER == the immutable PROPOSER_MULTICALL or ADDRESS, together with a signature recovering ADDRESS (the account); checks ok at 26650000"
+  claims: "f64acd457ed3c4a4354b96cbe434ed321ee797a3755447b0a1508aabff8ccdab"
 related: []
 ---
 
@@ -209,8 +215,10 @@ The account's code is the EIP-7702 indicator to 0x577a5a5a2a4d577b5d34a765a7fc9e
 - Ruled out: direct-path: a call to the signed entry from 0x...dEaD reverted with Unauthorized; the account's own call and the relay's call both carried a signature by the account's key.
 - Ruled out: rechecked-later: the signature is checked when the call runs, and the account itself ran a call signed by its own key.
 - Ruled out: no-other-value-path: the dispatcher compares six selectors and stops on any other, and the signed entry reaches its CALL only after the sender gate and the test of the recovered address against the account.
+- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs CALLER == the relay 0x9ccc2f3ecde026230e11a5c8799ac7524f2bb294 or ADDRESS, together with a signature recovering ADDRESS.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths.

@@ -2,7 +2,7 @@
 id: contract-af8c4534-7702-own-key-only
 format: 2
 title: Delegated account's signed batches stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -256,6 +256,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own/other replays show signed execute (0x6171d1c9) runs only for the delegating account's own key; deleg, balances, no-1271 selector re-read ok; no other card"
   claims: "1595c837a3f813f3f96514859b468444becf5df221ca6712443595134edff720"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS; checks ok at 26650000"
+  claims: "e9c7b2a502f5e36660052e3211f7d29a7adbd2dd587a563f3a6a2a272b1a62df"
 related: []
 ---
 
@@ -282,8 +288,10 @@ The account's code is the EIP-7702 indicator to 0xbcf835448ac37c4e5de6707d18c363
 - Ruled out: breaks-by-itself: the logic's STATICCALL is preceded by GAS, so it forwards all remaining gas, and an EIP-7702 delegation keeps recovering.
 - Ruled out: unused-implementation: this is the delegating account (nonce 2, counter 1), not the logic.
 - Ruled out: value-whose: the account holds 0 ETH and 1e18 base units each of Crown Dog, Sphynx Cat and Royal Cat, tokens outside the priced list.
+- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths.

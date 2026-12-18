@@ -2,7 +2,7 @@
 id: contract-a38e4079-7702-own-key-only
 format: 2
 title: This batch account's signed batches stop if it takes its logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping the delegation avoids it.
 category: migration-notice
@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg, own and other show 7702 logic that accepts only the account's own key (bad sig otherwise); dispatch and no1271 show no other key path; counter 2 and balances read at block"
   claims: "508f27ead66b1b96d091bd1cb2f477cd6fe94f6bed6c6ee55e4032f0eb0c4f19"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account); checks ok at 26650000"
+  claims: "a7fda3f48f624854fa13b3c2f14b34b888fa54687381ed2b446010eba815f8ac"
 related: []
 ---
 
@@ -201,8 +207,10 @@ The account's code is the EIP-7702 indicator to 0x65a7d6d30e22d11374c85008a487bb
 - Ruled out: breaks-by-itself: the logic's STATICCALL is preceded by GAS, so the recovery gets all remaining gas, and an EIP-7702 delegation keeps recovering.
 - Ruled out: unused-implementation: this is the delegating account in use (nonce 880, batch counter 2), not the logic.
 - Ruled out: direct-path: the logic's dispatcher matches only nonce() and the signed batch, so the logic offers no second function that moves value.
+- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs a signature recovering ADDRESS (the account).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths.
