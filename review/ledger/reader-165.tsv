@@ -1,0 +1,256 @@
+at	key	who	step	outcome	detail
+2026-12-18T02:31:13Z	7702-own-key-only|0x00000099da5b22b6d0d64f966f7138e0c70faf57	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x0000fb77025a78b9000a031842b8194fa7204482	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x000874551cd7c3ca5a16959d88eae37934584140	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x01d1e2f593683922bf31ff5eda2d6bde9d55e330	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x01eee84fc96bfc4d29109130b626a06934972e8e	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x0219388f7c072d10117f73c5a18a50c9ffc3265b	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x0510dfb738deafdf81c2406c0187e3e6831693ef	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x0538494aec11c4668756a10468013a35a7792443	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x054343e0ec28c7c1bbee74a1b6ce57f6339b06a4	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x085a61d7164735fc5378e590b5ed1448561e1a48	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x093f5b5d2f58a4e8ee2c11088fef1b46263e4d92	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x0a3bdc801b0f7a932db6ef3665eeccde55a5ea94	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x0cdcedc21f11f8d1b8625d9934237344d8eae2cc	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x0e5abe8d564fbfdde8015e776074650fc266a089	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x1364d20da4ae2c40755fdcb1584ad9a99d505e29	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x137d474dd484c95908db25958fbbc29a65ecff52	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x14f223e84baa213f7c5aef47928cbd88ba5318b6	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x152837cde9fa77943f9824876963563e6674ac53	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x18ec8a5f6ad8a3d064714e96cf8deb4627990e44	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x18f95894db38455f1bd4f5523e3e3bd57b505fb5	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x1c08ceb7cde5361c4c8ba66a8816b5fec69a235b	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x1c760de50c09686232c71e1dfc5ce8557608b53b	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x1f82e64e694894bacfa441709fc7dd8a30fa3e5d	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x2051cc4579d7bddd6da39c28987f49f4360cccd0	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x22bc8656b9e2725fb08f173d5e3c3bc5983cc9e8	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x22f0af5bb8f54dd61d1808616033103af4b0178b	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x2754712af89a31d71e04737b87897b9e61ad94ab	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x276572aafdf484482758cdbb170eaea29e71fb35	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x29defacc7372fe250ced1a8b0976de1a021f0c1f	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x2c65769300781052afdaaf5fd0325cb37434a903	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x2f59ff8da69892beb0b5abd6418bb840df9e73bc	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x2f635954c3b60097360c26076eb461e6f6fe3f6d	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x32e7dc88402a7fa1cbfe88d4a0c5d871e325bf05	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x33199119a2000e905aea4fdba5de86e84e589aaf	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x3a3792636e558a2585c73ee09ce03fb272089cdd	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x3a689ccb342b59f5fb535a6fc50493b12ad10e3f	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x3f6b45a2ff7b012531cc2cf4c7d2849d9a1df333	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x3fd895678980946d31237d45da3f0868c576eb65	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x44a9169faffd661720adf820ef74848a618fe8c4	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x451c6748ac9c4552ce402467b034e81b8ea828c2	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x4db9748a1706fd6d30a4032f16a573a61d53721b	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x4dd9aa2ff58347e13a393e8d7c4ae31dab16a42b	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x50e24a1ac22df5e181c1ca7ebd364eba8d20d094	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x517d0e5123f12c1b56ce1d7c7cbd9b065741ca75	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x577a5a5a2a4d577b5d34a765a7fc9ee64e1d847f	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x57816cb9a073d05a3b61b6401f3e273eb0b5a1ce	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x59848a0d8ea33eb86c7ea8d15a46c9b03df7667b	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x5af403346c9ad53ad3711d1799705eb51fef31db	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x5f5a354683c49031a47e50dd5949cbd7ec5f927f	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x5fd58c16c5d1cf60859620bf6e54e79201302f56	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x65993e939ce711d35b0aa0638207941df23e123d	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x65a7d6d30e22d11374c85008a487bbed713413b6	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x6c9665ccbf12c5885c8f409756bb254573c1574e	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x70a92ba04b2962d19616f3afd9f63040dc59ba3f	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x783ec4c42887eed81e7e89fa5c133bff8b1281fc	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x786c6a60abdc087b2bec2303b3d3f0cae7e52742	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x7d1a11bba800676f06bd30a739d804c9078951ef	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x7eaa6168ac8228e9a8b343d635de1458be4dbb6a	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x846291611afd9cba733f476b8afe6ee52e7e8087	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x84b4138fbafe5306889120fc701087331076ed81	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x89d3a8b354d56423db62bddcd8c99fe885e6dfd7	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x8ad352bcf64fe11ff4195a7473b0396e1a5c338c	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x910a5b429cda311777948cf7eab101a9fbe9645d	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x91100d7190cbf009c865bab081cdc4c924a37443	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x9785f6674c3a5c8f42cde64cf4832cfbf3b83fa0	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0x99b51902d08639e859746606c87522cb6d9a7621	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xa158fcb6f43f2e490140e21cf7b202a0413db758	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xa1bc55aabb345cff2cb4f43cfd08d3e52b7e24d0	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xa678c7372ddf5bbf2492afdf9ac267afc2f8d526	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xa835f6467a6dd24e0780091e57082def9be30f91	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xaa4966eb805130e4b322d30a66f234da8f16be71	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xac0f6e67dcef13c10c29cda9d103c22357400b3a	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xaf8c45345e79da97dd41db5fe04d13ad4beb1640	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xb10b26d28000d12c242d82fc14dee48db074dc70	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xb583b8ba4ce8c59dd8c7e5d9a6aefac41931d065	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xb5c2954933378c4c152708568614877ba80ea2dd	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xbaeeed25d9e39cb844a6d20e23c40f8d470e4357	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xbb526f910936261ea5dd44852a78b83a252d250f	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xc15bc055830b228c0675df26697147af3311b578	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xc23841ea5289d767956b4aa710bd7477830e5cd4	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xc66ba56d283bf31c0a9db259728da0a25a440588	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xc6f32b6b8a7f698c3821b16f9ab6887bbc50eed2	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xc9ab3cb23929e0935bd410a67ff4bced4701ca24	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xca114b0633f51264b3516793b5adb961e67829ba	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xcfbe81b7e51de3003c3d9824786f54b1523a603b	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xd064939e706dc03699db7fe58bb0553afdf39fdd	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xd5535d4deb17f050e52b6efda2fde00435f39279	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xd57e602305a2b5974076d72f0a10a2fe725866b8	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xd99357e7b52fa48752612944201078bc4530e994	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xdb735547253d96a9897f797b14515281201706d3	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xe2595eca4b4aafe226e24505e9755338f82698bc	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xe4522505f6c04da1669aa2dd10d7ac63f3c83219	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xe741687b8dd9bb93ff90e0e036e76cf86618901c	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xe84f58772350441845331962721c754bf2147a75	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xf0591b6241c780b3a7b237acb3b2ab13d76d4d64	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xf1017866b2adf76ba79ebd300bd410d8c87a4296	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xf58ad65e4df7d2abde6eabf75f713a945d7f4ac9	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xf6e08481602da1be3ad951c7e93b5a00d77a0451	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xf9eae554b45f230e913c106c29e0493374a9fc18	reader-165	take		
+2026-12-18T02:31:13Z	7702-own-key-only|0xfa8dd787a90cd326bcb4f536db3b1a3ee3c62896	reader-165	take		
+2026-12-18T02:38:02Z	7702-own-key-only|0x00000099da5b22b6d0d64f966f7138e0c70faf57	a-00000099	author	not-affected	not-affected
+2026-12-18T02:39:17Z	7702-own-key-only|0x01d1e2f593683922bf31ff5eda2d6bde9d55e330	a-01d1e2f5	author	question	a check cannot settle it
+2026-12-18T02:39:17Z	7702-own-key-only|0x01d1e2f593683922bf31ff5eda2d6bde9d55e330	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T02:40:49Z	7702-own-key-only|0x00000099da5b22b6d0d64f966f7138e0c70faf57	r-00000099	refuter	agree	
+2026-12-18T02:43:27Z	7702-own-key-only|0x1c08ceb7cde5361c4c8ba66a8816b5fec69a235b	a-1c08ceb7	author	not-affected	not-affected
+2026-12-18T02:44:03Z	7702-own-key-only|0x1a6bba4455b6cd754bf08f9a8599ec53d2591a6a	reader-165	add		Added in review: the EIP-1967 proxy in use that runs the Nexus 1.3.0 implementation 0x00000099 (its implementation slot at block 26438999); no card, triage entry or row.
+2026-12-18T02:45:57Z	7702-own-key-only|0x1c08ceb7cde5361c4c8ba66a8816b5fec69a235b	r-1c08ceb7	refuter	agree	
+2026-12-18T02:47:51Z	7702-own-key-only|0x00000099da5b22b6d0d64f966f7138e0c70faf57	r-00000099-2	refuter	disagree	disproof: 'that proxy has no card, triage entry or row' is false now; proxy 0x1a6bba44 has the row 7702-own-key-only|0x1a6bba4455b6cd754bf08f9a8599ec53d2591a6a (todo, reader-165); say it has a row of its own. Not-affected otherwise stands.
+2026-12-18T02:48:20Z	7702-own-key-only|0x00000099da5b22b6d0d64f966f7138e0c70faf57	reader-165	author	not-affected	not-affected
+2026-12-18T02:48:49Z	7702-own-key-only|0x00000099da5b22b6d0d64f966f7138e0c70faf57	r-00000099-2	refuter	agree	
+2026-12-18T02:49:33Z	7702-own-key-only|0x1c08ceb7cde5361c4c8ba66a8816b5fec69a235b	r-1c08ceb7-2	refuter	agree	
+2026-12-18T02:49:54Z	7702-own-key-only|0x1c08ceb7cde5361c4c8ba66a8816b5fec69a235b	reader-165	reader	removed	Not used on its own: EIP-7702 delegate code (ScopedExecutionModule) whose delegatedOnly guard reverts every signed function at its own address; holds no ETH. No delegating account found at the block (its registry's receipt book counts 0 runs); listed for a copy hunt. Two refuters agree.
+2026-12-18T02:51:16Z	7702-own-key-only|0x00000099da5b22b6d0d64f966f7138e0c70faf57	reader-165	reader	removed	Not used on its own; its proxy runs it: the Nexus 1.3.0 implementation, holding no ETH; proxy 0x1a6bba4455b6cd754bf08f9a8599ec53d2591a6a runs it and is reviewed under its own row. Two refuters agree on the final text.
+2026-12-18T02:51:38Z	7702-own-key-only|0x1f82e64e694894bacfa441709fc7dd8a30fa3e5d	a-1f82e64e	author	question	a check cannot settle it
+2026-12-18T02:51:38Z	7702-own-key-only|0x1f82e64e694894bacfa441709fc7dd8a30fa3e5d	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T02:54:49Z	7702-own-key-only|0x22bc8656b9e2725fb08f173d5e3c3bc5983cc9e8	a-22bc8656	author	finding	candidate INFORMATIONAL PQ-20 as contract-22bc8656-7702-own-key-only
+2026-12-18T02:55:25Z	7702-own-key-only|0x0cdcedc21f11f8d1b8625d9934237344d8eae2cc	a-0cdcedc2	author	question	a check cannot settle it
+2026-12-18T02:55:25Z	7702-own-key-only|0x0cdcedc21f11f8d1b8625d9934237344d8eae2cc	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T02:57:33Z	7702-own-key-only|0x1364d20da4ae2c40755fdcb1584ad9a99d505e29	a-1364d20d	author	not-affected	not-affected
+2026-12-18T02:57:47Z	7702-own-key-only|0x22bc8656b9e2725fb08f173d5e3c3bc5983cc9e8	r-22bc8656	refuter	agree	
+2026-12-18T02:58:02Z	7702-own-key-only|0x22bc8656b9e2725fb08f173d5e3c3bc5983cc9e8	reader-165	reader	re-rated	Candidate migration notice: EIP-7702 delegation to logic that accepts only the account's own signature, from bytecode. Refuter agrees.
+2026-12-18T03:01:20Z	7702-own-key-only|0x1364d20da4ae2c40755fdcb1584ad9a99d505e29	r-1364d20d	refuter	agree	
+2026-12-18T03:03:37Z	7702-own-key-only|0x14f223e84baa213f7c5aef47928cbd88ba5318b6	a-14f223e8	author	not-affected	not-affected
+2026-12-18T03:03:40Z	7702-own-key-only|0x1364d20da4ae2c40755fdcb1584ad9a99d505e29	r-1364d20d-2	refuter	agree	
+2026-12-18T03:03:59Z	7702-own-key-only|0x1364d20da4ae2c40755fdcb1584ad9a99d505e29	reader-165	reader	removed	Not used on its own: TKGasStation EIP-7702 account logic whose signed paths accept only the address the code runs at; holds no ETH. No delegating account found at the block; listed for a copy hunt. Two refuters agree.
+2026-12-18T03:06:21Z	7702-own-key-only|0x14f223e84baa213f7c5aef47928cbd88ba5318b6	r-14f223e8	refuter	disagree	proxies: the delegating account is nameable: 0xcc40ecf7eec22603ab0bdaf4ad09b4669fea6ba4 delegates to this code at block 26,438,999 (batch nonce 10, holds 30,201,128,511,252 wei) and has no row; the removal should name it as the account that runs this code and it needs a PQ-20 row of its own, the question being answered, not left open
+2026-12-18T03:10:15Z	7702-own-key-only|0x18ec8a5f6ad8a3d064714e96cf8deb4627990e44	a-18ec8a5f	author	question	a check cannot settle it
+2026-12-18T03:11:23Z	7702-own-key-only|0x18ec8a5f6ad8a3d064714e96cf8deb4627990e44	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T03:12:51Z	7702-own-key-only|0x14f223e84baa213f7c5aef47928cbd88ba5318b6	reader-165	author	not-affected	not-affected
+2026-12-18T03:13:02Z	7702-own-key-only|0xcc40ecf7eec22603ab0bdaf4ad09b4669fea6ba4	reader-165	add		Delegates to the EIP7702Batch code at 0x14f223e8 at the block (nonce 10); found by the refuter of that row.
+2026-12-18T03:13:52Z	7702-own-key-only|0x14f223e84baa213f7c5aef47928cbd88ba5318b6	r-14f223e8	refuter	agree	
+2026-12-18T03:14:57Z	7702-own-key-only|0x2754712af89a31d71e04737b87897b9e61ad94ab	a-2754712a	author	question	a check cannot settle it
+2026-12-18T03:14:57Z	7702-own-key-only|0x2754712af89a31d71e04737b87897b9e61ad94ab	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T03:16:11Z	7702-own-key-only|0x14f223e84baa213f7c5aef47928cbd88ba5318b6	r-14f223e8-2	refuter	agree	
+2026-12-18T03:16:48Z	7702-own-key-only|0x14f223e84baa213f7c5aef47928cbd88ba5318b6	reader-165	reader	removed	EIP7702Batch delegate code, not used on its own; the account 0xcc40ecf7eec22603ab0bdaf4ad09b4669fea6ba4 runs it and has its own row. Two refuters agree on the final text.
+2026-12-18T03:17:07Z	7702-own-key-only|0x29defacc7372fe250ced1a8b0976de1a021f0c1f	a-29defacc	author	question	a check cannot settle it
+2026-12-18T03:17:07Z	7702-own-key-only|0x29defacc7372fe250ced1a8b0976de1a021f0c1f	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T03:19:27Z	7702-own-key-only|0x01eee84fc96bfc4d29109130b626a06934972e8e	a-01eee84f	author	finding	confirmed INFORMATIONAL PQ-19 as contract-01eee84f-signed-shortcut-lost
+2026-12-18T03:20:10Z	7702-own-key-only|0x0000fb77025a78b9000a031842b8194fa7204482	a-0000fb77	author	finding	confirmed INFORMATIONAL PQ-20 as universalgaslessdelegate-0000fb77-7702-own-key-only
+2026-12-18T03:21:13Z	7702-own-key-only|0x0000fb77025a78b9000a031842b8194fa7204482	a-0000fb77	author	not-affected	not-affected
+2026-12-18T03:24:08Z	7702-own-key-only|0x01eee84fc96bfc4d29109130b626a06934972e8e	r-01eee84f	refuter	disagree	pattern/unfixed: the signed check runs in the account's own logic, which never writes the vouch; the amended text does not cover it, so the card needs unfixed (no-vouch) or PQ-20, not a plain PQ-19 that goes to fixed/
+2026-12-18T03:26:16Z	7702-own-key-only|0x01eee84fc96bfc4d29109130b626a06934972e8e	a-01eee84f	author	finding	confirmed INFORMATIONAL PQ-20 as contract-01eee84f-7702-own-key-only
+2026-12-18T03:27:07Z	7702-own-key-only|0x0000fb77025a78b9000a031842b8194fa7204482	r-0000fb77	refuter	unsure	proxies: the removal names no delegating account; whether any EIP-7702 account runs this logic at block 26,438,999 (each would need its own PQ-20 row, none exists) could not be checked
+2026-12-18T03:27:54Z	7702-own-key-only|0x0000fb77025a78b9000a031842b8194fa7204482	r-0000fb77	refuter	agree	
+2026-12-18T03:28:36Z	7702-own-key-only|0x01eee84fc96bfc4d29109130b626a06934972e8e	r-01eee84f	refuter	disagree	pattern: executeSimpleRegistration still registers the account with no signature after it takes this logic as real code (call with the code placed at the account returns an agent id), so the act stays open by a direct call: PQ-19 with unfixed no-vouch, not PQ-20; action: drop 'while the account can still send transactions'; executeSimpleRegistration stays callable at the account after migration
+2026-12-18T03:30:38Z	7702-own-key-only|0x01eee84fc96bfc4d29109130b626a06934972e8e	a-01eee84f	author	finding	confirmed INFORMATIONAL PQ-19 as contract-01eee84f-signed-shortcut-lost
+2026-12-18T03:31:53Z	7702-own-key-only|0x0000fb77025a78b9000a031842b8194fa7204482	r-0000fb77-2	refuter	disagree	The removal names no account that runs this logic, so 'each delegating account is its own row' is unbacked: no such row exists. Keep the row as a PQ-20 notice on the logic (as for SDADelegate 0x4a904834) or a question until a delegating account is named and given its row.
+2026-12-18T03:33:11Z	7702-own-key-only|0x0000fb77025a78b9000a031842b8194fa7204482	a-0000fb77	author	finding	candidate INFORMATIONAL PQ-20 as universalgaslessdelegate-0000fb77-7702-own-key-only
+2026-12-18T03:33:31Z	7702-own-key-only|0x01eee84fc96bfc4d29109130b626a06934972e8e	r-01eee84f	refuter	agree	
+2026-12-18T03:36:01Z	7702-own-key-only|0x0000fb77025a78b9000a031842b8194fa7204482	r-0000fb77	refuter	unsure	Whether any account runs this logic is not established: at its own address it is not used, and no delegating account is named; the card stays a candidate with that question.
+2026-12-18T03:37:00Z	7702-own-key-only|0x01eee84fc96bfc4d29109130b626a06934972e8e	reader-165	author	finding	confirmed INFORMATIONAL PQ-19 as contract-01eee84f-signed-shortcut-lost
+2026-12-18T03:37:12Z	7702-own-key-only|0x0000fb77025a78b9000a031842b8194fa7204482	reader-165	reader	re-rated	Fireblocks UniversalGaslessDelegate logic (EIP-7702 delegate): relayed execute (lines 283, 311) and isValidSignature (748-749) accept only the account's own key; INFORMATIONAL PQ-20 migration notice, impact liveness, as on the SDADelegate card. The author's removal was disputed by the second refuter and redrafted as this card; I had dropped an unbacked sentence about what the own key could do as real code. The refuter's remaining objection (no delegating account shown) is kept under Questions, so the card stays a candidate.
+2026-12-18T03:38:17Z	7702-own-key-only|0x01eee84fc96bfc4d29109130b626a06934972e8e	reader-165	reader	moved	EIP-7702 account delegating to RegistrationDelegate: its sponsored registration accepts only the account's own ECDSA key (lines 80, 100-101), while executeSimpleRegistration registers it with no signature, also with the logic as real code. So a lost signed shortcut, INFORMATIONAL PQ-19, impact liveness, not PQ-20. Corrections: the first refuter's no-vouch objection was taken as PQ-20, then its second check (direct call still open) moved it back to PQ-19; the verifier rejected unfixed: no-vouch (the account's future code could vouch), so I dropped unfixed and its sentence, and the card goes to fixed/.
+2026-12-18T03:40:40Z	7702-own-key-only|0x0538494aec11c4668756a10468013a35a7792443	a-0538494a	author	question	a check cannot settle it
+2026-12-18T03:42:09Z	7702-own-key-only|0x0510dfb738deafdf81c2406c0187e3e6831693ef	a-0510dfb7	author	question	a check cannot settle it
+2026-12-18T03:42:09Z	7702-own-key-only|0x0510dfb738deafdf81c2406c0187e3e6831693ef	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T03:42:09Z	7702-own-key-only|0x0538494aec11c4668756a10468013a35a7792443	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T03:45:04Z	7702-own-key-only|0x093f5b5d2f58a4e8ee2c11088fef1b46263e4d92	a-093f5b5d	author	question	a check cannot settle it
+2026-12-18T03:45:38Z	7702-own-key-only|0x085a61d7164735fc5378e590b5ed1448561e1a48	a-085a61d7	author	finding	candidate INFORMATIONAL PQ-20 as contract-085a61d7-7702-own-key-only
+2026-12-18T03:46:29Z	7702-own-key-only|0x093f5b5d2f58a4e8ee2c11088fef1b46263e4d92	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T03:48:09Z	7702-own-key-only|0x085a61d7164735fc5378e590b5ed1448561e1a48	r-085a61d7	refuter	disagree	evidence-3: 'has run one signed batch' is not shown; say 'its nonce tracker counts one use' or drop it
+2026-12-18T03:49:10Z	7702-own-key-only|0x0e5abe8d564fbfdde8015e776074650fc266a089	a-0e5abe8d	author	question	a check cannot settle it
+2026-12-18T03:50:04Z	7702-own-key-only|0x085a61d7164735fc5378e590b5ed1448561e1a48	reader-165	author	finding	candidate INFORMATIONAL PQ-20 as contract-085a61d7-7702-own-key-only
+2026-12-18T03:50:21Z	7702-own-key-only|0x085a61d7164735fc5378e590b5ed1448561e1a48	reader-165	author	finding	candidate INFORMATIONAL PQ-20 as contract-085a61d7-7702-own-key-only
+2026-12-18T03:50:21Z	7702-own-key-only|0x0e5abe8d564fbfdde8015e776074650fc266a089	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T03:50:32Z	7702-own-key-only|0x085a61d7164735fc5378e590b5ed1448561e1a48	reader-165	reader	re-rated	EOA (nonce 486) delegating by EIP-7702 to unverified BatchCall logic 0x699f638e: execute runs a batch only when the signature recovers to the account itself, with no ERC-1271 path; INFORMATIONAL PQ-20 migration notice, impact liveness (0 ETH, $0 priced). Corrections: the refuter showed the nonce count is not a count of batches run, so evidence-3 and the mechanism no longer say the account ran a signed batch; I also dropped a sentence claiming what its own key could do as real code, which no check built.
+2026-12-18T03:54:16Z	7702-own-key-only|0x137d474dd484c95908db25958fbbc29a65ecff52	a-137d474d	author	question	a check cannot settle it
+2026-12-18T03:55:01Z	7702-own-key-only|0x137d474dd484c95908db25958fbbc29a65ecff52	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T03:57:47Z	7702-own-key-only|0x000874551cd7c3ca5a16959d88eae37934584140	a-00087455	author	not-affected	not-affected
+2026-12-18T03:58:14Z	7702-own-key-only|0x0219388f7c072d10117f73c5a18a50c9ffc3265b	a-0219388f	author	finding	candidate INFORMATIONAL PQ-20 as contract-0219388f-7702-own-key-only
+2026-12-18T03:58:46Z	7702-own-key-only|0x0219388f7c072d10117f73c5a18a50c9ffc3265b	reader-165	author	finding	candidate INFORMATIONAL PQ-20 as contract-0219388f-7702-own-key-only
+2026-12-18T03:58:55Z	7702-own-key-only|0x0219388f7c072d10117f73c5a18a50c9ffc3265b	reader-165	author	finding	candidate INFORMATIONAL PQ-20 as contract-0219388f-7702-own-key-only
+2026-12-18T04:00:50Z	7702-own-key-only|0x0219388f7c072d10117f73c5a18a50c9ffc3265b	r-0219388f	refuter	agree	
+2026-12-18T04:01:49Z	7702-own-key-only|0x000874551cd7c3ca5a16959d88eae37934584140	r-00087455	refuter	agree	
+2026-12-18T04:02:06Z	7702-own-key-only|0x0219388f7c072d10117f73c5a18a50c9ffc3265b	reader-165	reader	re-rated	Unverified EIP-7702 claim-and-swap logic: the signed request (fe1d3c26) runs only when ECDSA recovers the address the code runs at; the unsigned twin needs the account itself; no ERC-1271. INFORMATIONAL PQ-20 migration notice on the logic, as on the SDADelegate card; bytecode evidence, so a candidate, with delegating accounts and deployer open. Corrections before refuting: impact funds-locked to liveness (the address holds nothing), title and action reworded, and a sentence about what signatures do as real code dropped, as no check built one. Refuter agreed.
+2026-12-18T04:06:32Z	7702-own-key-only|0x000874551cd7c3ca5a16959d88eae37934584140	r-00087455-2	refuter	agree	
+2026-12-18T04:06:54Z	7702-own-key-only|0x000874551cd7c3ca5a16959d88eae37934584140	reader-165	reader	removed	TrillAccount EIP-7702 delegate logic (unverified, 11,988 bytes), not used on its own: it holds no ETH and its EntryPoint and own nonces are 0; its ecrecover result is compared with the address the code runs at, so each delegating account is its own row. No delegating account is named: copy hunt. Two refuters agree on the final text.
+2026-12-18T04:10:02Z	7702-own-key-only|0x054343e0ec28c7c1bbee74a1b6ce57f6339b06a4	a-054343e0	author	question	a check cannot settle it
+2026-12-18T04:11:05Z	7702-own-key-only|0x054343e0ec28c7c1bbee74a1b6ce57f6339b06a4	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T04:11:05Z	7702-own-key-only|0x0a3bdc801b0f7a932db6ef3665eeccde55a5ea94	a-0a3bdc80	author	question	a check cannot settle it
+2026-12-18T04:11:05Z	7702-own-key-only|0x0a3bdc801b0f7a932db6ef3665eeccde55a5ea94	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T04:15:25Z	7702-own-key-only|0x18f95894db38455f1bd4f5523e3e3bd57b505fb5	a-18f95894	author	not-affected	not-affected
+2026-12-18T04:16:45Z	7702-own-key-only|0x152837cde9fa77943f9824876963563e6674ac53	a-152837cd	author	not-affected	not-affected
+2026-12-18T04:18:58Z	7702-own-key-only|0x18f95894db38455f1bd4f5523e3e3bd57b505fb5	r-18f95894	refuter	agree	
+2026-12-18T04:19:15Z	7702-own-key-only|0x152837cde9fa77943f9824876963563e6674ac53	r-152837cd	refuter	agree	
+2026-12-18T04:21:57Z	7702-own-key-only|0x152837cde9fa77943f9824876963563e6674ac53	r-152837cd-2	refuter	agree	
+2026-12-18T04:23:24Z	7702-own-key-only|0x18f95894db38455f1bd4f5523e3e3bd57b505fb5	r-18f95894-2	refuter	agree	
+2026-12-18T04:23:44Z	7702-own-key-only|0x152837cde9fa77943f9824876963563e6674ac53	reader-165	reader	removed	Unverified EIP-7702 delegate logic (23,288 bytes, no ETH): its only ecrecover is reached after a check that the account's own code is a 23-byte 0xef0100 delegation, so real code running it fails today with or without EIP-8151, and a delegating account still recovers under EIP-8151. Nothing breaks. Two refuters agree.
+2026-12-18T04:23:45Z	7702-own-key-only|0x18f95894db38455f1bd4f5523e3e3bd57b505fb5	reader-165	reader	removed	Unverified EIP-7702 delegate logic deployed as a contract (2,904 bytes, no ETH, no target stored): setTarget counts a signature only when it recovers to the address the code runs at, so it is not used on its own; each delegating account is its own row. No delegating account is named: copy hunt. Two refuters agree.
+2026-12-18T04:27:52Z	7702-own-key-only|0x1c760de50c09686232c71e1dfc5ce8557608b53b	a-1c760de5	author	finding	candidate INFORMATIONAL PQ-20 as astrasponsoredtransferaccount-1c760de5-7702-own-key-only
+2026-12-18T04:28:40Z	7702-own-key-only|0x2051cc4579d7bddd6da39c28987f49f4360cccd0	a-2051cc45	author	question	a check cannot settle it
+2026-12-18T04:29:43Z	7702-own-key-only|0x2051cc4579d7bddd6da39c28987f49f4360cccd0	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T04:29:45Z	7702-own-key-only|0x1c760de50c09686232c71e1dfc5ce8557608b53b	reader-165	author	finding	candidate INFORMATIONAL PQ-20 as astrasponsoredtransferaccount-1c760de5-7702-own-key-only
+2026-12-18T04:31:19Z	7702-own-key-only|0x1c760de50c09686232c71e1dfc5ce8557608b53b	r-1c760de5	refuter	agree	
+2026-12-18T04:33:02Z	7702-own-key-only|0x22f0af5bb8f54dd61d1808616033103af4b0178b	a-22f0af5b	author	not-affected	not-affected
+2026-12-18T04:33:18Z	7702-own-key-only|0x1c760de50c09686232c71e1dfc5ce8557608b53b	reader-165	reader	re-rated	AstraSponsoredTransferAccount EIP-7702 logic: sponsoredTransfer moves tokens only when op.account (line 70) and the recovered signer (line 82) are the account running the code; no ERC-1271, no stored key. INFORMATIONAL PQ-20 migration notice on the logic, impact liveness, candidate with delegating accounts open. Correction: I dropped a sentence about what the signature would do as real code, as no check built one. Refuter agreed.
+2026-12-18T04:35:27Z	7702-own-key-only|0x22f0af5bb8f54dd61d1808616033103af4b0178b	r-22f0af5b	refuter	unsure	proxies: could not list EIP-7702 delegations to this logic at the block; each one would be its own PQ-20 row, while the removal of this address itself holds
+2026-12-18T04:38:38Z	7702-own-key-only|0x22f0af5bb8f54dd61d1808616033103af4b0178b	a-22f0af5b	author	finding	candidate INFORMATIONAL PQ-20 as contract-22f0af5b-7702-own-key-only
+2026-12-18T04:39:28Z	7702-own-key-only|0x276572aafdf484482758cdbb170eaea29e71fb35	a-276572aa	author	question	a check cannot settle it
+2026-12-18T04:40:09Z	7702-own-key-only|0x276572aafdf484482758cdbb170eaea29e71fb35	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T04:42:32Z	7702-own-key-only|0x22f0af5bb8f54dd61d1808616033103af4b0178b	r-22f0af5b	refuter	agree	
+2026-12-18T04:43:28Z	7702-own-key-only|0x2c65769300781052afdaaf5fd0325cb37434a903	a-2c657693	author	finding	candidate INFORMATIONAL PQ-20 as contract-2c657693-7702-own-key-only
+2026-12-18T04:43:45Z	7702-own-key-only|0x22f0af5bb8f54dd61d1808616033103af4b0178b	reader-165	reader	re-rated	Unverified EIP-7702 account logic: the signed batch runs only when the signature recovers to the account running the code (built signatures on a test account), the unsigned batch reverts 'Only self' for others, no ERC-1271. INFORMATIONAL PQ-20 migration notice on the logic, as on the SDADelegate card; candidate (bytecode), delegating accounts open. The author first proposed removal; the refuter was unsure because no delegating account can be shown, so it was redrafted as this card, which the same refuter agreed with.
+2026-12-18T04:47:11Z	7702-own-key-only|0x2c65769300781052afdaaf5fd0325cb37434a903	r-2c657693	refuter	agree	
+2026-12-18T04:47:27Z	7702-own-key-only|0x2c65769300781052afdaaf5fd0325cb37434a903	reader-165	reader	re-rated	Unverified EIP-7702 delegate logic: execute (0x6171d1c9) runs a signed batch only when the 65-byte signature recovers to the account running the code (built signatures on two test accounts, keys swapped); no stored key, no ERC-1271. INFORMATIONAL PQ-20 migration notice on the logic, impact liveness; candidate (bytecode), delegating accounts open. Refuter agreed with no objections.
+2026-12-18T04:53:10Z	7702-own-key-only|0x2f59ff8da69892beb0b5abd6418bb840df9e73bc	a-2f59ff8d	author	finding	candidate INFORMATIONAL PQ-20 as contract-2f59ff8d-7702-own-key-only
+2026-12-18T04:54:59Z	7702-own-key-only|0x2f635954c3b60097360c26076eb461e6f6fe3f6d	a-2f635954	author	question	a check cannot settle it
+2026-12-18T04:55:15Z	7702-own-key-only|0x2f59ff8da69892beb0b5abd6418bb840df9e73bc	r-2f59ff8d	refuter	agree	
+2026-12-18T04:55:34Z	7702-own-key-only|0x2f59ff8da69892beb0b5abd6418bb840df9e73bc	reader-165	reader	re-rated	Unverified EIP-7702 rescue logic ('Rescuerooor' EIP-712 domain): rescue_eth and rescue_erc20 run only on a message signed by the account's own key (built signatures on a throwaway delegated account; another key reverts InvalidSignature); no ERC-1271, no other fund-moving path. INFORMATIONAL PQ-20 migration notice on the logic; impact funds-locked as on the antidrain cards, since this logic's only purpose is to move the account's funds; candidate (bytecode), delegating accounts and publisher open. Refuter agreed.
+2026-12-18T04:56:08Z	7702-own-key-only|0x2f635954c3b60097360c26076eb461e6f6fe3f6d	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T05:01:51Z	7702-own-key-only|0x32e7dc88402a7fa1cbfe88d4a0c5d871e325bf05	a-32e7dc88	author	finding	candidate INFORMATIONAL PQ-20 as contract-32e7dc88-7702-own-key-only
+2026-12-18T05:02:28Z	7702-own-key-only|0x32e7dc88402a7fa1cbfe88d4a0c5d871e325bf05	reader-165	author	finding	candidate INFORMATIONAL PQ-20 as contract-32e7dc88-7702-own-key-only
+2026-12-18T05:03:20Z	7702-own-key-only|0x00000099da5b22b6d0d64f966f7138e0c70faf57	reader-165	file	removed	findings/nexus-00000099-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x0000fb77025a78b9000a031842b8194fa7204482	reader-165	file	re-rated	findings/universalgaslessdelegate-0000fb77-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x000874551cd7c3ca5a16959d88eae37934584140	reader-165	file	removed	findings/00087455-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x01eee84fc96bfc4d29109130b626a06934972e8e	reader-165	file	moved	findings/contract-01eee84f-signed-shortcut-lost.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x0219388f7c072d10117f73c5a18a50c9ffc3265b	reader-165	file	re-rated	findings/contract-0219388f-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x085a61d7164735fc5378e590b5ed1448561e1a48	reader-165	file	re-rated	findings/contract-085a61d7-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x1364d20da4ae2c40755fdcb1584ad9a99d505e29	reader-165	file	removed	findings/1364d20d-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x14f223e84baa213f7c5aef47928cbd88ba5318b6	reader-165	file	removed	findings/eip7702batch-14f223e8-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x152837cde9fa77943f9824876963563e6674ac53	reader-165	file	removed	findings/152837cd-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x18f95894db38455f1bd4f5523e3e3bd57b505fb5	reader-165	file	removed	findings/18f95894-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x1c08ceb7cde5361c4c8ba66a8816b5fec69a235b	reader-165	file	removed	findings/scopedexecutionmodule-1c08ceb7-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x1c760de50c09686232c71e1dfc5ce8557608b53b	reader-165	file	re-rated	findings/astrasponsoredtransferaccount-1c760de5-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x22bc8656b9e2725fb08f173d5e3c3bc5983cc9e8	reader-165	file	re-rated	findings/contract-22bc8656-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x22f0af5bb8f54dd61d1808616033103af4b0178b	reader-165	file	re-rated	findings/contract-22f0af5b-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x2c65769300781052afdaaf5fd0325cb37434a903	reader-165	file	re-rated	findings/contract-2c657693-7702-own-key-only.md
+2026-12-18T05:03:20Z	7702-own-key-only|0x2f59ff8da69892beb0b5abd6418bb840df9e73bc	reader-165	file	re-rated	findings/contract-2f59ff8d-7702-own-key-only.md
+2026-12-18T05:05:54Z	7702-own-key-only|0x32e7dc88402a7fa1cbfe88d4a0c5d871e325bf05	r-32e7dc88	refuter	agree	
+2026-12-18T05:06:10Z	7702-own-key-only|0x32e7dc88402a7fa1cbfe88d4a0c5d871e325bf05	reader-165	reader	re-rated	Unverified EIP-7702 'ClaimSweeper' logic: claims UNI from the distributor 0x090d4613 and sends it out only when the recovered signer equals the account running the code (override calls with built signatures); no ERC-1271. INFORMATIONAL PQ-20 migration notice on the logic, impact funds-locked as on the antidrain cards; candidate (bytecode), delegating accounts open. Correction: I dropped a sentence about real code and EIP-3607 that no check built. Refuter agreed.
+2026-12-18T05:09:38Z	7702-own-key-only|0x33199119a2000e905aea4fdba5de86e84e589aaf	a-33199119	author	finding	candidate INFORMATIONAL PQ-20 as contract-33199119-7702-own-key-only
+2026-12-18T05:11:18Z	7702-own-key-only|0x3a3792636e558a2585c73ee09ce03fb272089cdd	a-3a379263	author	question	a check cannot settle it
+2026-12-18T05:12:01Z	7702-own-key-only|0x33199119a2000e905aea4fdba5de86e84e589aaf	r-33199119	refuter	agree	
+2026-12-18T05:12:20Z	7702-own-key-only|0x33199119a2000e905aea4fdba5de86e84e589aaf	reader-165	reader	re-rated	Unverified EIP-7702 account logic: a relayed USDT approval to one fixed spender (0xba36...dfa81) is accepted only when the signature recovers to the account running the code (override call with a built signature; another key reverts 0x8baa579f); no ERC-1271, no execute. INFORMATIONAL PQ-20 migration notice on the logic, impact liveness; candidate (bytecode), delegating accounts open. Refuter agreed.
+2026-12-18T05:12:50Z	7702-own-key-only|0x3a3792636e558a2585c73ee09ce03fb272089cdd	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T05:19:19Z	7702-own-key-only|0x3a689ccb342b59f5fb535a6fc50493b12ad10e3f	a-3a689ccb	author	finding	candidate INFORMATIONAL PQ-20 as contract-3a689ccb-7702-own-key-only
+2026-12-18T05:20:05Z	7702-own-key-only|0x3a689ccb342b59f5fb535a6fc50493b12ad10e3f	reader-165	author	finding	candidate INFORMATIONAL PQ-20 as contract-3a689ccb-7702-own-key-only
+2026-12-18T05:22:31Z	7702-own-key-only|0x3a689ccb342b59f5fb535a6fc50493b12ad10e3f	r-3a689ccb	refuter	agree	
+2026-12-18T05:23:21Z	7702-own-key-only|0x3f6b45a2ff7b012531cc2cf4c7d2849d9a1df333	a-3f6b45a2	author	question	a check cannot settle it
+2026-12-18T05:24:11Z	7702-own-key-only|0x3a689ccb342b59f5fb535a6fc50493b12ad10e3f	reader-165	reader	re-rated	Unverified EIP-7702 account logic: the signed batch, the second signed entry fbe60d0b and isValidSignature all compare the recovered signer with the account running the code (override calls with built signatures for the batch and ERC-1271); no other signer, no upgrade path. INFORMATIONAL PQ-20 migration notice on the logic, impact liveness; candidate (bytecode), delegating accounts open. Correction: I reworded a sentence about the own key as real code to the pattern's wording. Refuter agreed.
+2026-12-18T05:24:11Z	7702-own-key-only|0x3f6b45a2ff7b012531cc2cf4c7d2849d9a1df333	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T05:30:16Z	7702-own-key-only|0x3fd895678980946d31237d45da3f0868c576eb65	a-3fd89567	author	not-affected	not-affected
+2026-12-18T05:32:53Z	7702-own-key-only|0x3fd895678980946d31237d45da3f0868c576eb65	r-3fd89567	refuter	agree	
+2026-12-18T05:37:49Z	7702-own-key-only|0x3fd895678980946d31237d45da3f0868c576eb65	r-3fd89567-2	refuter	agree	
+2026-12-18T05:38:01Z	7702-own-key-only|0x3fd895678980946d31237d45da3f0868c576eb65	reader-165	reader	removed	Unverified EIP-7702 delegate logic deployed as a contract (2,428 bytes, nonce 1, no ETH): both signed sweeps hash the chain ID and its own address and accept only a signature that recovers to the address the code runs at; the unsigned sweeps need that address as the sender. Not used on its own; each delegating account is its own row. No delegating account is named: copy hunt. Two refuters agree.
+2026-12-18T05:56:41Z	7702-own-key-only|0x0000fb77025a78b9000a031842b8194fa7204482	reader-165	reopen		Reopened under the lead's ruling on #3450 (2026-12-18): a delegate-logic address is not used on its own, so its row is removed; the accounts that delegate to it are rows of their own.; deleted findings/universalgaslessdelegate-0000fb77-7702-own-key-only.md
+2026-12-18T05:56:42Z	7702-own-key-only|0x0219388f7c072d10117f73c5a18a50c9ffc3265b	reader-165	reopen		Reopened under the lead's ruling on #3450 (2026-12-18): a delegate-logic address is not used on its own, so its row is removed; the accounts that delegate to it are rows of their own.; deleted findings/contract-0219388f-7702-own-key-only.md
+2026-12-18T05:56:42Z	7702-own-key-only|0x1c760de50c09686232c71e1dfc5ce8557608b53b	reader-165	reopen		Reopened under the lead's ruling on #3450 (2026-12-18): a delegate-logic address is not used on its own, so its row is removed; the accounts that delegate to it are rows of their own.; deleted findings/astrasponsoredtransferaccount-1c760de5-7702-own-key-only.md
+2026-12-18T05:56:42Z	7702-own-key-only|0x22f0af5bb8f54dd61d1808616033103af4b0178b	reader-165	reopen		Reopened under the lead's ruling on #3450 (2026-12-18): a delegate-logic address is not used on its own, so its row is removed; the accounts that delegate to it are rows of their own.; deleted findings/contract-22f0af5b-7702-own-key-only.md
+2026-12-18T05:56:42Z	7702-own-key-only|0x2c65769300781052afdaaf5fd0325cb37434a903	reader-165	reopen		Reopened under the lead's ruling on #3450 (2026-12-18): a delegate-logic address is not used on its own, so its row is removed; the accounts that delegate to it are rows of their own.; deleted findings/contract-2c657693-7702-own-key-only.md
+2026-12-18T05:56:43Z	7702-own-key-only|0x2f59ff8da69892beb0b5abd6418bb840df9e73bc	reader-165	reopen		Reopened under the lead's ruling on #3450 (2026-12-18): a delegate-logic address is not used on its own, so its row is removed; the accounts that delegate to it are rows of their own.; deleted findings/contract-2f59ff8d-7702-own-key-only.md
+2026-12-18T05:56:43Z	7702-own-key-only|0x32e7dc88402a7fa1cbfe88d4a0c5d871e325bf05	reader-165	reopen		Reopened under the lead's ruling on #3450 (2026-12-18): a delegate-logic address is not used on its own, so its row is removed; the accounts that delegate to it are rows of their own.
+2026-12-18T05:56:43Z	7702-own-key-only|0x33199119a2000e905aea4fdba5de86e84e589aaf	reader-165	reopen		Reopened under the lead's ruling on #3450 (2026-12-18): a delegate-logic address is not used on its own, so its row is removed; the accounts that delegate to it are rows of their own.
+2026-12-18T05:56:44Z	7702-own-key-only|0x3a689ccb342b59f5fb535a6fc50493b12ad10e3f	reader-165	reopen		Reopened under the lead's ruling on #3450 (2026-12-18): a delegate-logic address is not used on its own, so its row is removed; the accounts that delegate to it are rows of their own.
+2026-12-18T05:57:41Z	7702-own-key-only|0x3fd895678980946d31237d45da3f0868c576eb65	reader-165	file	removed	findings/3fd89567-7702-own-key-only.md

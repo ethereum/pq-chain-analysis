@@ -2,7 +2,7 @@
 id: contract-11d0b224-signature-rechecked
 format: 2
 title: Payment channel provider loses user-signed balances once users take real code
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'A user that takes real code voids the balance it signed: the provider loses those earnings, or they
   stay locked.'
@@ -191,6 +191,13 @@ reviews:
     ETH, the provider''s share included, stays locked. What happens (shortened) and the justification now say so,
     backed by the refuter''s user-transfer check; MEDIUM unchanged, as the refuter agreed. Impact stays funds-loss:
     a user that migrates to void its payment chooses code that takes the transfer.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  rating: MEDIUM
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode re-read at 26,438,999: dispute and settlement apply a user-signed balance only when ecrecover (all gas, no ERC-1271 selector) returns the channel's user; the provider who served relies on it and loses it if the user migrates first. 4.06 ETH and 275.3 USDT held."
+  claims: "901026f5042e1fce2deadd0ed5566aa363726f073bff61adce9d34810afa939a"
 related: []
 ---
 
@@ -223,3 +230,4 @@ Disassembly of the runtime code. A shared helper (pc 0x37b1) calls the ecrecover
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-27: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed (#3483).

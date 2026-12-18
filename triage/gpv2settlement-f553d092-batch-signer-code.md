@@ -116,7 +116,12 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: refuted
+  note: "refuted as filed (HIGH, funds-loss): the order owner can already make its pending order revert a settlement without migrating, so migrating adds nothing (AGENTS.md, protocol-change categories: a migration notice at most). invalidateOrder (GPv2Settlement.sol 252-256) lets the owner set filledAmount to the maximum, which the next settle refuses ('GPv2: order filled', 219 and the partial-fill checks after 397); revoking its allowance or moving the sell token makes safeTransferFrom revert (GPv2Transfer.sol 112). settle is onlySolver (87-88): the solver sends and would bear the gas of a reverted settlement, but no user funds move and a migrated owner keeps trading by re-signing as Eip1271 or PreSign (GPv2Signing.sol 151-155, 276-296; setPreSignature 81). The vouch would not help the solver (it is the owner's code), and a warm signer is moot (ecrecover gets all gas). Proposed: re-rate as a migration notice with impact liveness, or remove as not affected; a question for the lead."
 related: []
 ---
 
