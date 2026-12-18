@@ -1,10 +1,10 @@
 ---
 id: star3dlong-64c6ba14-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: Players whose account takes code can no longer withdraw from this game
+status: confirmed
 severity: INFORMATIONAL
-justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
+justification: Nothing breaks unless a player's account takes code; then withdraw, its only payout, refuses it.
 category: migration-notice
 pattern: PQ-26
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: Tell players to withdraw their vaults before their accounts take code.
 evidence_level: onchain
 checks:
 - id: gate
@@ -187,18 +187,110 @@ checks:
   for:
   - evidence-3
   - notes
+- id: vaults
+  source: '0x64c6ba14ef4e77ae7d61687382ec0aa58a73544c'
+  file: Star3Dlong.sol
+  line: 1534
+  has: uint256 _earnings = (plyr_[_pID].win).add(plyr_[_pID].gen).add(plyr_[_pID].aff);
+  says: withdraw pays the sum of the player's own vaults
+  for:
+  - what
+  - notes
+  - whose
+- id: fee-1
+  source: '0x64c6ba14ef4e77ae7d61687382ec0aa58a73544c'
+  file: Star3Dlong.sol
+  line: 1353
+  has: CompanyShare.deposit.value(_com)();
+  says: this ETH send pays a fee address the game fixes, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: fee-2
+  source: '0x64c6ba14ef4e77ae7d61687382ec0aa58a73544c'
+  file: Star3Dlong.sol
+  line: 1448
+  has: CompanyShare.deposit.value(_aff)();
+  says: this ETH send pays a fee address the game fixes, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: fee-3
+  source: '0x64c6ba14ef4e77ae7d61687382ec0aa58a73544c'
+  file: Star3Dlong.sol
+  line: 1476
+  has: CompanyShare.deposit.value(_dev)();
+  says: this ETH send pays a fee address the game fixes, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: fee-to-1
+  source: '0x64c6ba14ef4e77ae7d61687382ec0aa58a73544c'
+  file: Star3Dlong.sol
+  line: 190
+  has: CompanyShareInterface constant private CompanyShare = CompanyShareInterface(0x
+  says: the fee address is a constant of the code
+  for:
+  - what
+  - notes
+- id: name-fee
+  source: '0x64c6ba14ef4e77ae7d61687382ec0aa58a73544c'
+  file: Star3Dlong.sol
+  line: 772
+  has: CompanyShare.deposit.value(msg.value)();
+  says: a name registration sends its own fee to the fixed company address, not a player's vault
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: destroy
+  source: '0x64c6ba14ef4e77ae7d61687382ec0aa58a73544c'
+  file: Star3Dlong.sol
+  lines:
+  - 1600
+  - 1601
+  has: suicide(0x7ce07aa2fc356fa52f622c1f4df1e8eaad7febf0);
+  says: one fixed admin address can destroy the game and send its whole balance to itself
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: addr-new
+  source: '0x64c6ba14ef4e77ae7d61687382ec0aa58a73544c'
+  file: Star3Dlong.sol
+  line: 1262
+  has: plyr_[_pID].addr = msg.sender;
+  says: the game writes a player's address when a new caller first plays
+  for:
+  - notes
+- id: no-playerbook
+  selector: '0x64c6ba14ef4e77ae7d61687382ec0aa58a73544c'
+  fn: receivePlayerInfo(uint256,address,bytes32,uint256)
+  absent: true
+  says: the game has no function through which a PlayerBook sends a player's address
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman gates withdraw, the only payout of the vaults; every other ETH send and admin path the card names pays no player; node checks all pass"
+  claims: "c2a402ebc55d13cd5cd7e0d8dcf5ba9ff1cee10ffd53b21b64b1a946191b9f80"
 related: []
 ---
 
 ## What happens
 
-Star3Dlong is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+Star3Dlong keeps each player's winnings, dividends and referral rewards and pays them only through withdraw, which refuses any caller that has code. A player whose account takes code can no longer withdraw.
 
 ## Evidence
 
@@ -210,13 +302,14 @@ Star3Dlong is a FoMo3D-style game that keeps players' winnings, dividends and re
 
 ### Mechanism
 
-withdraw (lines 564-566) carries isHuman, which reads extcodesize of the caller (lines 279-280) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 596 and 624). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (lines 564-566) carries isHuman, which reads the caller's code size (lines 279-280) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's stored address the vaults summed at line 1534 (lines 596 and 624). Its other ETH sends pay a company address fixed in the code (line 190; lines 1353, 1448 and 1476). Registering a name sends that payment's own fee to the same company address (line 772). One fixed admin address can destroy the game and send its whole balance to itself (lines 1600-1601); that pays no player. The game writes a player's address when a new caller first plays (line 1262), and no PlayerBook can send one.
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 1 (0x459b5286e28d0dd452af4f38ffed4d302fc833c8), which has no code and has sent 203 transactions, it succeeds. Its vaults: 0.0034 ETH. Player 4 (0xa3934bc9a903b57e10e37a412bfec994eb0306ce) already holds an EIP-7702 delegation to 0x0727ca41efc85f75cef26ee48f825893b4836786 and is refused today with 0.00000228 ETH in its vaults; 1 delegated players with a balance in all.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 12 players, 4 with a balance.
+- Header facts: this address alone, at block 26,653,800.
+- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 1 (0x459b5286e28d0dd452af4f38ffed4d302fc833c8), which has no code and has sent 203 transactions, it succeeds. Its vaults: 0.0034 ETH. Player 4 (0xa3934bc9a903b57e10e37a412bfec994eb0306ce) already holds an EIP-7702 delegation to 0x0727ca41efc85f75cef26ee48f825893b4836786 and is refused today with 0.00000228 ETH in its vaults.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-18: #3558: confirmed by a second reader.
