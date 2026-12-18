@@ -2,7 +2,7 @@
 id: contract-a846082f-7702-own-key-only
 format: 2
 title: Delegated account's signed rescues stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg, cmp (recovered == ADDRESS, else 0x8baa579f), no1271 and the own/other override calls show this 7702 logic accepts only the account's own key: PQ-20 as stated"
   claims: "b0a338da4631d9edef830f9710644cde77456435b9bf3296077750184dce4711"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account); checks ok at 26650000"
+  claims: "822e4768900adc87528c94982ca4f34903ff2416ee322e184c0f711d324e5ff2"
 related: []
 ---
 
@@ -213,8 +219,10 @@ The account's code is the EIP-7702 indicator to 0x2f59ff8da69892beb0b5abd6418bb8
 - Ruled out: direct-path: inside this logic, both value-moving calls follow the signature check, and the dispatcher has no other function.
 - Ruled out: breaks-by-itself: the ecrecover call is preceded by GAS, so it forwards all remaining gas.
 - Ruled out: unused-implementation: this is the delegating account (nonce 3, rescue counter 2), not the logic.
+- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs a signature recovering ADDRESS (the account).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths.

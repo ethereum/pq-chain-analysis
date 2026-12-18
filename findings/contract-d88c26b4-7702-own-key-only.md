@@ -2,7 +2,7 @@
 id: contract-d88c26b4-7702-own-key-only
 format: 2
 title: ZeroDustSweep account's own-key logic stops working if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -123,13 +123,19 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs CALLER == one of the immutable sponsors, together with a signature recovering intent.user, which must equal ADDRESS; checks ok at 26650000"
+  claims: "2461ef7b04c1baa8dee5842d499a87469ea597f5e04606b1d7c363f5a5fc87a4"
 related: []
 ---
 
 ## What happens
 
-This account delegates to ZeroDustSweep, which lets a fixed sponsor sweep the account's ETH only with a signature recovering the account itself. A delegation keeps working. As real code its key would recover nothing and it could not send transactions; it holds nothing.
+This account delegates to ZeroDustSweep, which lets a fixed sponsor sweep the account's ETH only with a signature recovering the account itself. A delegation keeps working. As real code its key would recover nothing and it could not send transactions; it holds no ETH.
 
 ## Evidence
 
@@ -154,12 +160,10 @@ The address is an EOA whose code is the EIP-7702 indicator to ZeroDustSweep 0x37
 - Read: the verified source of the delegate (one file, 474 lines).
 - Ruled out: the sponsors as signers: they are only the allowed CALLERs; the signature must recover the account (lines 232, 386).
 - Copies: 3 accounts delegate to 0x3732398281d0606acb7ec1d490dfb0591be4c4f2 at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
+- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs CALLER == one of the immutable sponsors, together with a signature recovering intent.user, which must equal ADDRESS. As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.

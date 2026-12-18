@@ -2,7 +2,7 @@
 id: contract-e103ee43-7702-own-key-only
 format: 2
 title: Signed-sweep account stops working if it takes its logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -85,6 +85,12 @@ checks:
   says: the dispatcher routes the batch selector 0x870564b6
   for:
   - evidence-2
+- id: batchcall
+  bytecode: '0x3884358d8669f795496685118335e8e98744c049'
+  has: '5b6001600160a01b0316306393f1cf9c61'
+  says: the batch masks each listed address and builds a call with the sweep selector 0x93f1cf9c
+  for:
+  - evidence-2
 - id: eip
   ref: 'https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md'
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -102,7 +108,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account); checks ok at 26650000"
+  claims: "8a63a06142403ee7b97cf13b0ff0ded727dcafb446432af0bcc486610ff72e89"
 related: []
 ---
 
@@ -113,14 +125,14 @@ This account runs unverified sweep logic through an EIP-7702 delegation, which k
 ## Evidence
 
 - The [account's logic](https://etherscan.io/address/0x3884358d8669f795496685118335e8e98744c049#code) sweeps only when the signature recovers the account itself, else it reverts 'signer'.
-- Its [batch sweep](https://etherscan.io/address/0x3884358d8669f795496685118335e8e98744c049#code) only calls the same signed sweep on the account; the logic has no owner or other key.
+- Its [batch sweep](https://etherscan.io/address/0x3884358d8669f795496685118335e8e98744c049#code) only calls the signed sweep on each address it lists; the logic has no owner or other key.
 - The [account](https://etherscan.io/address/0xe103ee43e9cf1da1477991d00bba2146241d33b3) delegates to this logic, has nonce 7 and holds no ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0x3884358d8669f795496685118335e8e98744c049 (3,043 bytes). sweep(token, to, amount, deadline, signature) (0x93f1cf9c) hashes the request under an EIP-712 domain, recovers it with precompile 1 (offset 0x552, all gas) and requires a non-zero result equal to ADDRESS (offsets 0x56f-0x592, else 'signer'); it then increments a sweep nonce kept in a namespaced slot (offset 0x5e9) and transfers. 0x870564b6 is a batch that calls the account's own sweep; 0xa0f2e784, 0xbaa5f233 and 0xf698da25 return constants or views. The code reads CALLER nowhere, and no stored key, owner or module exists. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so it could no longer act. 2 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0x3884358d8669f795496685118335e8e98744c049 (3,043 bytes). sweep(token, to, amount, deadline, signature) (0x93f1cf9c) hashes the request under an EIP-712 domain, recovers it with precompile 1 (offset 0x552, all gas) and requires a non-zero result equal to ADDRESS (offsets 0x56f-0x592, else 'signer'); it then increments a sweep nonce kept in a namespaced slot (offset 0x5e9) and transfers. 0x870564b6 is a batch that calls sweep (0x93f1cf9c, value 0) on each address it lists (pc 0x163-0x1f3), each of which runs only on that address's own signature; 0xa0f2e784, 0xbaa5f233 and 0xf698da25 return constants or views. The code reads CALLER nowhere, and no stored key, owner or module exists. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so it could no longer act. 2 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -132,13 +144,10 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 - value at block 26,650,000: 0.00 ETH + 1 priced token = $0
 - Ruled out: another key or owner: the only recovery is compared with ADDRESS, and storage holds only the sweep nonce.
 - Copies: 2 accounts delegate to 0x3884358d8669f795496685118335e8e98744c049 at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
+- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs a signature recovering ADDRESS (the account). The batch 0x870564b6 only calls sweep on the addresses it lists, with value 0. As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- That the batch 0x870564b6 only calls the account's own sweep was taken from the classification, not traced.
+- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.
