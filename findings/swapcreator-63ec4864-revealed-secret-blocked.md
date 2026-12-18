@@ -176,6 +176,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
   claims: "878db31d6bf5e100a821dde91b1dcfee6733d9eae99670671672df1bd6375dd5"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by the source and ok checks: claim and refund verify each revealed secret through ecrecover (Secp256k1.sol:17), its one claim succeeded, and that secret's address holds no code."
+  claims: "6193b7cca735d331c34c0b01a0bb2b3477819c45466adc426de31f609b383e93"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by re-run checks and source: claim and refund verify each revealed secret via ecrecover (Secp256k1.sol:17), the claim's secret is the key of empty 0xa4e305e1, refund still pays the owner."
+  claims: "720d370f464760758e69ff61924ef99e032880f24e73f214f250f603f57a9dad"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by source and node: claim and refund check each revealed secret with ecrecover, the only Claimed event through block 26588000 is the recorded one, and its secret's address holds no code."
+  claims: "323de1fa05ca518d0a87e7e42debd9dbe6c9ee6c57a48a1174867653a8af79a3"
 related: []
 ---
 

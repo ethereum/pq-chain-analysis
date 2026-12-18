@@ -165,6 +165,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
   claims: "ab47438e6b00c656c8164d3c12914b91d03c291f63631aa245a5a1860cd1af04"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is settled: mulVerify checks the revealed secret with ecrecover (Secp256k1.sol:17), the real claim's secret maps to the empty commitment address, and no upgrade path or duplicate exists."
+  claims: "377446ebdbd70d9739448c84580a6dc8234b806fa86bb29612d09859a59beb98"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims hold: verifySecret reverts when ecrecover returns nothing, the real claim paid and revealed the key of the empty address 0xc94cd68e, and no upgrade, proxy or second claim path exists."
+  claims: "46e4d70c962d8991a9e904eb4568324e85986c2347386bbcb19794e217f278e8"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims hold: mulVerify checks the revealed secret with ecrecover against the commitment, the real claim paid and its key's address is empty, with no exit but claim and refund."
+  claims: "d7810a5371509368600566384ea7665533e831dd6e3a8acc3a285777f70792f1"
 related: []
 ---
 

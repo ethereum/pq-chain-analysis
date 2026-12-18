@@ -563,3 +563,54 @@ at	key	who	step	outcome	detail
 2026-12-18T12:47:37Z	7702-own-key-only|0xd57e602305a2b5974076d72f0a10a2fe725866b8	a-d57e6023	author	not-affected	not-affected
 2026-12-18T12:48:24Z	7702-own-key-only|0xa1bc55aabb345cff2cb4f43cfd08d3e52b7e24d0	reader-165	file	removed	findings/a1bc55aa-7702-own-key-only.md
 2026-12-18T12:48:24Z	7702-own-key-only|0xd5535d4deb17f050e52b6efda2fde00435f39279	reader-165	file	removed	findings/d5535d4d-7702-own-key-only.md
+2026-12-18T12:50:39Z	7702-own-key-only|0xd57e602305a2b5974076d72f0a10a2fe725866b8	r-d57e6023	refuter	agree	
+2026-12-18T12:55:11Z	7702-own-key-only|0xd57e602305a2b5974076d72f0a10a2fe725866b8	r-d57e6023-2	refuter	agree	
+2026-12-18T13:07:47Z	7702-own-key-only|0xd99357e7b52fa48752612944201078bc4530e994	a-d99357e7	author	question	a check cannot settle it
+2026-12-18T13:08:14Z	7702-own-key-only|0xd57e602305a2b5974076d72f0a10a2fe725866b8	reader-165	reader	removed	PocketPeersSponsor, EIP-7702 delegate logic, not used on its own: its one signed function takes calls only from a fixed sponsor and accepts only a signature that recovers the address the code runs at, there is no ERC-1271 path, and it holds no ETH or USDT. Removed under the lead's ruling on #3450. No delegating account is named: copy hunt. Two refuters agree.
+2026-12-18T13:08:46Z	7702-own-key-only|0xd99357e7b52fa48752612944201078bc4530e994	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T13:13:54Z	7702-own-key-only|0xdb735547253d96a9897f797b14515281201706d3	a-db735547	author	question	a check cannot settle it
+2026-12-18T13:14:14Z	7702-own-key-only|0xdb735547253d96a9897f797b14515281201706d3	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T13:18:06Z	7702-own-key-only|0xe2595eca4b4aafe226e24505e9755338f82698bc	a-e2595eca	author	question	a check cannot settle it
+2026-12-18T13:19:19Z	7702-own-key-only|0xe2595eca4b4aafe226e24505e9755338f82698bc	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T13:19:21Z	7702-own-key-only|0xe4522505f6c04da1669aa2dd10d7ac63f3c83219	a-e4522505	author	question	a check cannot settle it
+2026-12-18T13:19:45Z	7702-own-key-only|0xe4522505f6c04da1669aa2dd10d7ac63f3c83219	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T13:24:23Z	7702-own-key-only|0xe84f58772350441845331962721c754bf2147a75	a-e84f5877	author	not-affected	not-affected
+2026-12-18T13:26:23Z	7702-own-key-only|0xe741687b8dd9bb93ff90e0e036e76cf86618901c	a-e741687b	author	not-affected	not-affected
+2026-12-18T13:28:28Z	7702-own-key-only|0xe84f58772350441845331962721c754bf2147a75	r-e84f5877	refuter	agree	
+2026-12-18T13:33:47Z	7702-own-key-only|0xe84f58772350441845331962721c754bf2147a75	r-e84f5877-2	refuter	disagree	disproof: isValidSignature accepts only a signature that recovers to the account itself and every value-moving function needs a call from the account itself, so this is the PQ-20 migration notice (INFORMATIONAL, as the filed OrbgardRelay delegate card); holding no ETH and refusing a call from 0x...dEaD do not remove a row
+2026-12-18T13:36:10Z	7702-own-key-only|0xe741687b8dd9bb93ff90e0e036e76cf86618901c	r-e741687b	refuter	agree	
+2026-12-18T13:37:27Z	7702-own-key-only|0xe84f58772350441845331962721c754bf2147a75	reader-165	author	not-affected	not-affected
+2026-12-18T13:38:41Z	7702-own-key-only|0xe84f58772350441845331962721c754bf2147a75	r-e84f5877-2	refuter	agree	
+2026-12-18T13:40:48Z	7702-own-key-only|0xe741687b8dd9bb93ff90e0e036e76cf86618901c	r-e741687b-2	refuter	agree	
+2026-12-18T13:41:12Z	7702-own-key-only|0xe741687b8dd9bb93ff90e0e036e76cf86618901c	reader-165	reader	removed	Unverified EIP-7702 account logic, not used on its own: its one recovery, in a setup function, accepts only a signature that recovers the address the code runs at, and that function runs only where the account is a delegation to this logic; there is no ERC-1271 path, its other state-changing functions answer the stored owner or executors, and it holds no ETH. Removed under the lead's ruling on #3450. The one delegating account seen, 0x17e3ef04, delegates to other logic at the block: copy hunt. Two refuters agree.
+2026-12-18T13:42:03Z	7702-own-key-only|0xe84f58772350441845331962721c754bf2147a75	reader-165	reader	removed	Unverified EIP-7702 account logic, not used on its own: its isValidSignature accepts only a signature that recovers the address the code runs at, its execute and token functions revert with Unauthorized() on a call from another address, and it holds no ETH. Removed under the lead's ruling on #3450. No delegating account is named: copy hunt. Two refuters agree on the corrected text.
+2026-12-18T13:47:29Z	7702-own-key-only|0xf0591b6241c780b3a7b237acb3b2ab13d76d4d64	a-f0591b62	author	not-affected	not-affected
+2026-12-18T13:55:29Z	7702-own-key-only|0xf1017866b2adf76ba79ebd300bd410d8c87a4296	a-f1017866	author	not-affected	not-affected
+2026-12-18T13:58:01Z	7702-own-key-only|0xf0591b6241c780b3a7b237acb3b2ab13d76d4d64	r-f0591b62	refuter	agree	
+2026-12-18T13:58:39Z	7702-own-key-only|0xf1017866b2adf76ba79ebd300bd410d8c87a4296	r-f1017866	refuter	agree	
+2026-12-18T14:01:56Z	7702-own-key-only|0xf0591b6241c780b3a7b237acb3b2ab13d76d4d64	r-f0591b62-2	refuter	agree	
+2026-12-18T14:02:36Z	7702-own-key-only|0xf1017866b2adf76ba79ebd300bd410d8c87a4296	r-f1017866-2	refuter	agree	
+2026-12-18T14:03:22Z	7702-own-key-only|0xf0591b6241c780b3a7b237acb3b2ab13d76d4d64	reader-165	reader	removed	Unverified EIP-7702 account logic, not used on its own: validateUserOp answers only the EntryPoint and accepts only a signature that recovers the address the code runs at, execute and executeBatch answer only the EntryPoint or the address itself, and it holds no ETH. Removed under the lead's ruling on #3450. No delegating account is named: copy hunt. Two refuters agree.
+2026-12-18T14:03:23Z	7702-own-key-only|0xf1017866b2adf76ba79ebd300bd410d8c87a4296	reader-165	reader	removed	GaslessAccount, verified EIP-7702 delegate logic, not used on its own: execute accepts only a signature that recovers the address the code runs at, there is no ERC-1271 path, and it holds no ETH. Removed under the lead's ruling on #3450. No delegating account is named; the same deployer's later delegates 0xb8d88407 and 0x4cd241e8 have accounts in use: copy hunt. Two refuters agree.
+2026-12-18T14:09:33Z	7702-own-key-only|0xf58ad65e4df7d2abde6eabf75f713a945d7f4ac9	a-f58ad65e	author	not-affected	not-affected
+2026-12-18T14:09:33Z	7702-own-key-only|0xf6e08481602da1be3ad951c7e93b5a00d77a0451	a-f6e08481	author	not-affected	not-affected
+2026-12-18T14:12:17Z	7702-own-key-only|0xf58ad65e4df7d2abde6eabf75f713a945d7f4ac9	r-f58ad65e	refuter	agree	
+2026-12-18T14:12:44Z	7702-own-key-only|0xf6e08481602da1be3ad951c7e93b5a00d77a0451	r-f6e08481	refuter	agree	
+2026-12-18T14:15:20Z	7702-own-key-only|0xf58ad65e4df7d2abde6eabf75f713a945d7f4ac9	r-f58ad65e-2	refuter	agree	
+2026-12-18T14:16:11Z	7702-own-key-only|0xf6e08481602da1be3ad951c7e93b5a00d77a0451	r-f6e08481-2	refuter	agree	
+2026-12-18T14:16:48Z	7702-own-key-only|0xf58ad65e4df7d2abde6eabf75f713a945d7f4ac9	reader-165	reader	removed	BatchExecutor, unverified EIP-7702 delegate logic, not used on its own: its signed execute runs a batch only when the signature recovers the address the code runs at, its own batch counter reads 0, and it holds no ETH. Removed under the lead's ruling on #3450. The one account seen delegating here, 0x2c2b8c75, delegates to other logic at the block: copy hunt. Two refuters agree.
+2026-12-18T14:16:49Z	7702-own-key-only|0xf6e08481602da1be3ad951c7e93b5a00d77a0451	reader-165	reader	removed	Unverified EIP-7702 account logic, not used on its own: its batch runs only on a call from the address itself, its signed batch only when the signature recovers the address the code runs at, there is no ERC-1271 path, and it holds no ETH. Removed under the lead's ruling on #3450. The one account seen delegating here, 0x3e0954d9, has its own row and delegates to other logic at the block. Two refuters agree.
+2026-12-18T14:21:38Z	7702-own-key-only|0xf9eae554b45f230e913c106c29e0493374a9fc18	a-f9eae554	author	question	a check cannot settle it
+2026-12-18T14:22:59Z	7702-own-key-only|0xfa8dd787a90cd326bcb4f536db3b1a3ee3c62896	a-fa8dd787	author	not-affected	not-affected
+2026-12-18T14:23:35Z	7702-own-key-only|0xf9eae554b45f230e913c106c29e0493374a9fc18	reader-165	reader	question	Not settled here; released unsettled.
+2026-12-18T14:26:57Z	7702-own-key-only|0xfa8dd787a90cd326bcb4f536db3b1a3ee3c62896	r-fa8dd787	refuter	agree	
+2026-12-18T14:31:33Z	7702-own-key-only|0xfa8dd787a90cd326bcb4f536db3b1a3ee3c62896	r-fa8dd787-2	refuter	agree	
+2026-12-18T14:32:08Z	7702-own-key-only|0xfa8dd787a90cd326bcb4f536db3b1a3ee3c62896	reader-165	reader	removed	Unverified EIP-7702 account logic, not used on its own: both signed batches accept only a signature that recovers the address the code runs at, its unsigned execute and settings functions answer only the address itself, there is no ERC-1271 path, and it holds no ETH. Removed under the lead's ruling on #3450. No delegating account is named: copy hunt. Two refuters agree.
+2026-12-18T14:32:24Z	7702-own-key-only|0xd57e602305a2b5974076d72f0a10a2fe725866b8	reader-165	file	removed	findings/d57e6023-7702-own-key-only.md
+2026-12-18T14:32:24Z	7702-own-key-only|0xe741687b8dd9bb93ff90e0e036e76cf86618901c	reader-165	file	removed	findings/e741687b-7702-own-key-only.md
+2026-12-18T14:32:24Z	7702-own-key-only|0xe84f58772350441845331962721c754bf2147a75	reader-165	file	removed	findings/e84f5877-7702-own-key-only.md
+2026-12-18T14:32:24Z	7702-own-key-only|0xf0591b6241c780b3a7b237acb3b2ab13d76d4d64	reader-165	file	removed	findings/f0591b62-7702-own-key-only.md
+2026-12-18T14:32:24Z	7702-own-key-only|0xf1017866b2adf76ba79ebd300bd410d8c87a4296	reader-165	file	removed	findings/gaslessaccount-f1017866-7702-own-key-only.md
+2026-12-18T14:32:24Z	7702-own-key-only|0xf58ad65e4df7d2abde6eabf75f713a945d7f4ac9	reader-165	file	removed	findings/f58ad65e-7702-own-key-only.md
+2026-12-18T14:32:24Z	7702-own-key-only|0xf6e08481602da1be3ad951c7e93b5a00d77a0451	reader-165	file	removed	findings/f6e08481-7702-own-key-only.md
+2026-12-18T14:32:24Z	7702-own-key-only|0xfa8dd787a90cd326bcb4f536db3b1a3ee3c62896	reader-165	file	removed	findings/fa8dd787-7702-own-key-only.md
