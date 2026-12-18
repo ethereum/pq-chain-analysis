@@ -45,7 +45,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to the unverified logic; own/other show a batch signed by the account's key runs and another key reverts; the logic has no ERC-1271 selector; as real code its key recovers nothing, so its signed batches stop. Candidate; the open question on unpriced tokens keeps impact liveness."
-  claims: "ac2b9c273bb4dc6c4bc90dedba5e2f87689c4e02b30f7cb6f6d91253bad87f43"
+  claims: "49229adcb638778aad5ea9cb5d66a0dedb6b4986efcd56860c97df99a04d63d2"
 related: []
 checks:
 - id: logiccode
@@ -108,6 +108,7 @@ checks:
   - justification
   - action
   - evidence-2
+  - name
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)

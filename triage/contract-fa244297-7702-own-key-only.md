@@ -119,6 +119,7 @@ checks:
   - what
   - justification
   - action
+  - name
 - id: nonce
   nonce: '0xfa24429701409995aaf9e75138bac9a768c01bc0'
   is: 24

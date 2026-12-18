@@ -45,7 +45,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0xaeefb95c; the implementation line 515 returns true only when the signature recovers address(this); own/other at a test account accept the account's own key and refuse another; the account holds 0.00147 ETH; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question."
-  claims: "094be0e9fa935b0c5cf1e092b061d09856dde2a5a6a108956a683f089fcee4b8"
+  claims: "ddbdf4294cb3b28fd5ec780b105c33320346ed9367770507ec98a983c5216fdf"
 related: []
 checks:
 - id: own
@@ -118,6 +118,7 @@ checks:
   - justification
   - action
   - evidence-3
+  - name
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)

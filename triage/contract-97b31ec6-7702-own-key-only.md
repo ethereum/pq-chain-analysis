@@ -154,6 +154,7 @@ checks:
   - what
   - justification
   - action
+  - name
 ---
 ## What happens
 

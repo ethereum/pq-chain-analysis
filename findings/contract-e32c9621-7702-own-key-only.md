@@ -45,7 +45,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0xc92281bf; own/other/stub/own2 show a call signed by the account's own key runs, another key reverts even with ERC-1271 code, and no key is fixed; the account holds 0.076641 USDC and 0.000000495 ETH; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question."
-  claims: "528fc144db014759bab18b766a4ac6380e23752eec5d48836acd15ff388c61f9"
+  claims: "e33fbd8d2a931f6b8ee37f65e2c0c3b598805d6f3e0f2aeff36ea81355ff768a"
 related: []
 checks:
 - id: logiccode
@@ -125,6 +125,7 @@ checks:
   - justification
   - action
   - evidence-2
+  - name
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)

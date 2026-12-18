@@ -96,6 +96,7 @@ checks:
   - justification
   - action
   - evidence-2
+  - name
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)

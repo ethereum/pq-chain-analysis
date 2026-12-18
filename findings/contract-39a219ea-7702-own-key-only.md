@@ -45,7 +45,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to VaultGuard7702; both execute functions recover the signer and pass only when it equals the account; a test account runs its own key's call and refuses another; no ERC-1271 selector, no owner and no stored key; as real code its key recovers nothing. Candidate; the open question on unpriced tokens keeps impact liveness."
-  claims: "645736f4dd52e8bfbafff7af508b97a3fe74bb83b175930127c018ba23fd5470"
+  claims: "6dd29b1c5f9fc2a6ec07f5b3e1648d81701edc4dfeb77e7af90c7bd61e762c52"
 related: []
 checks:
 - id: logiccode
@@ -193,6 +193,7 @@ checks:
   - justification
   - action
   - evidence-3
+  - name
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
