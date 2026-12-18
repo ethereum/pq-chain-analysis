@@ -2,7 +2,7 @@
 id: contract-40c1288e-7702-own-key-only
 format: 2
 title: Signed batch calls are checked against the account's own key
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Under a delegation to this code the account's own key signs; another key's signature reverts.
 category: migration-notice
@@ -73,12 +73,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ownok (returns 0x) and other (reverts 0x8baa579f) use identical calldata and delegation override except the signature bytes, backing the own-key-only claim."
   claims: "b26f78fd94f3f5529f0813357767317540ab97dd1257954205f3b913b188178a"
-- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Code page: a batch signed by the delegated account's own key runs. All 2 checks re-ran ok on the node at block 26,438,999."
-  claims: "10fe12f173e160edf88f8ac4db956e05a12eb1a143d3774e821aaa7a9b3ccc21"
 related: []
 ---
 
@@ -106,4 +100,3 @@ ownok and other call the same signed-batch entry on a throwaway account given th
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

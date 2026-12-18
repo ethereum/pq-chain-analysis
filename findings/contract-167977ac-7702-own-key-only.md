@@ -2,7 +2,7 @@
 id: contract-167977ac-7702-own-key-only
 format: 2
 title: Signed requests run only if the account's own key signed them
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'A notice: the logic takes the account''s own key and no other signer.'
 category: migration-notice
@@ -84,12 +84,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks own and other (same digest, only the signing key differs) show the signed call passes for the account's own key and reverts 0x8baa579f for another key; the code check backs the size."
   claims: "a7f1cbdf8f72fcfb894cfab28e0c5670af5c88afe354dcef57ae2ae9542cd7b9"
-- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The code accepts a request signed by the account's own key and reverts when another key signs the same one. All 3 checks re-ran ok on the node at block 26,438,999."
-  claims: "b5e69fc1c41b804e0507160722c208a218e7f05f54c67334f788b7fa59a267fb"
 related: []
 ---
 
@@ -116,4 +110,3 @@ Checks own and other differ only in the signing key, on a throwaway account give
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

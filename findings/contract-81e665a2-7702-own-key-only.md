@@ -2,7 +2,7 @@
 id: contract-81e665a2-7702-own-key-only
 format: 2
 title: Rescue code locks an account that takes it as real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if an account takes this code as real code; keeping the EIP-7702 delegation keeps its
   key working.
@@ -181,12 +181,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified rescue logic: the ERC-1271 answer and the rescue path compare the recovery with address(this), and at a delegating account the account's own key returns the magic value while any other returns failure; as a delegation it works and a real rescue still passes under the change. INFORMATIONAL PQ-20, candidate (bytecode)."
   claims: "95f2768ff37d0348bc6ce401cf64995c16b8aee8f73fde118ab773ce1033faeb"
-- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The code compares the recovered address with the account it runs at, in its ERC-1271 answer and in the rescue path; no stored key stands beside it. All 15 checks re-ran ok on the node at block 26,438,999."
-  claims: "a800d996c1eecb44273a86a35773dde71364d2020adf6be2cff8785e5ca9d6ed"
 related: []
 ---
 
@@ -220,4 +214,3 @@ The address holds rescue code, not a delegation. Accounts reach it by delegating
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

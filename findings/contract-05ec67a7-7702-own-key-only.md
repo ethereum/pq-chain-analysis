@@ -2,7 +2,7 @@
 id: contract-05ec67a7-7702-own-key-only
 format: 2
 title: Account logic accepts signed requests only from the account's own key
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'Notice: signed requests run only when signed by the account''s own key.'
 category: migration-notice
@@ -133,12 +133,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Differential calls on delegated throwaway accounts: own-key signature runs and validates (isvown, execown); other key, other account, other caller are refused (execbad, isvother, dirother)."
   claims: "b6df51b02a5eceb88a977a66b8e525d93355eabb385b3c88b501ab653737fea5"
-- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Bytecode of 4,269 bytes, run as the delegate of throwaway accounts. All 7 checks re-ran ok on the node at block 26,438,999."
-  claims: "35cddc73e1b5b9251e695a695092c78e8ff53966ae1c4815e6391110f6ad63ba"
 related: []
 ---
 
@@ -165,4 +159,3 @@ execown and execbad differ only in the signing key; isvown and isvother differ o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

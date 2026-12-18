@@ -2,7 +2,7 @@
 id: contract-b2324eb3-7702-own-key-only
 format: 2
 title: Delegated account accepts calls signed by its own key
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: An account given the delegation accepts a call signed by its own key and reverts for one other key.
 category: migration-notice
@@ -102,12 +102,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ok1 passes and bad1 reverts (0xa0aa7d9a) on a delegated account differing only in signature; sel and no1271 back the selector claims; action restates those."
   claims: "ae250e5aa304af9c164f0dfb351b0d42299700fc6b78aae9b6c4895ddaa713c3"
-- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Code page: on a delegated test account, its own key's signature passes and another key's reverts. All 4 checks re-ran ok on the node at block 26,438,999."
-  claims: "ad1ce0a6d384628e578634cd1e84ee84d04ff908e3b298829777fd1c62436792"
 related: []
 ---
 
@@ -134,4 +128,3 @@ ok1 and bad1 differ only in the signing key of the same request on a throwaway a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

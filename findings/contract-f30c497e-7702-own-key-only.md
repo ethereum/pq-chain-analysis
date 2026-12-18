@@ -2,7 +2,7 @@
 id: contract-f30c497e-7702-own-key-only
 format: 2
 title: Account logic that checks a signature against the account itself
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: A signature by another key was refused, so the account's own key must stay the signer.
 category: migration-notice
@@ -85,12 +85,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own and other calls (same override, same digest, same data) differ only in the signature's r,s words; own returns 0x, other reverts 'BatchCallRescue: invalid signer', backing the card."
   claims: "48d0005410c4bd5bd059fa7dca5b964d86eeb8b62b161bee26ffdb3a917fa8a0"
-- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Code page of the delegated logic. All 3 checks re-ran ok on the node at block 26,438,999."
-  claims: "f52ddb704945914d09ddd845895507ff409e56624105f7c70e59283539993cf1"
 related: []
 ---
 
@@ -116,4 +110,3 @@ own: an account given only this delegation accepts the call with its own key's s
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

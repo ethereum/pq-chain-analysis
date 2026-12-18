@@ -2,7 +2,7 @@
 id: contract-c3d9ab28-7702-own-key-only
 format: 2
 title: Account logic that checks a signature against the account itself
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'Notice: signed requests are accepted only for a signature recovered to the account itself.'
 category: migration-notice
@@ -76,12 +76,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Check own returns 0x (no revert) and check other reverts with 'bad sig' for the same request with only the signature changed, under the 0xef0100 delegation to this code; code check reads 2,411 bytes."
   claims: "96e95a706bca953590d9fe844f02d6f925f9d269ce6f5d9c3d8b863d5901bfaf"
-- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Code page is the unverified code that both calls ran. All 3 checks re-ran ok on the node at block 26,438,999."
-  claims: "b154fa2bef17d278dfe6868412382d19ae6c336de68a7bc342bb78a7a91028c5"
 related: []
 ---
 
@@ -108,4 +102,3 @@ Check own: an account holding the delegation to this address, called with a requ
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

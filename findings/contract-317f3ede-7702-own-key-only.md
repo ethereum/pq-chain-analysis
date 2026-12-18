@@ -2,7 +2,7 @@
 id: contract-317f3ede-7702-own-key-only
 format: 2
 title: Account logic that accepts only the account's own signature
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: It accepts a signature only from the account running it, so it is a notice for key holders.
 category: migration-notice
@@ -92,12 +92,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own/other/direct calls show magic value only for the delegated account's own key, zero for another key and for a direct call; sel shows the selector."
   claims: "a79d8128c8bac22b8a9e1227c5a3ce885d1d0e9cf24f823dff5cc33e5c48fa5c"
-- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Code gives the magic value for the account's own signature and zero for another key's. All 4 checks re-ran ok on the node at block 26,438,999."
-  claims: "e437f8a29cc1970916a87396b8a95e176158849cf8efe07692c341b3bb6829b1"
 related: []
 ---
 
@@ -124,4 +118,3 @@ own: with the delegation, the account's own signature gives the magic value. oth
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
