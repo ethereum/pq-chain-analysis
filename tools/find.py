@@ -2,12 +2,13 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""Where an address already stands in the registry: findings/, triage/ and the study's queue (review/).
+"""Where an address already stands in the registry: findings/, fixed/, triage/ and the study's queue (review/).
 
     uv run tools/find.py ADDRESS [ADDRESS ...]
 
-Scans the YAML header of every findings/*.md and triage/*.md as raw text (no YAML parsing). One line per hit:
-address, folder, id, status, severity (a flow row's own `rating` in a root-issue entry), pattern(s), title.
+Scans the YAML header of every findings/*.md, fixed/*.md and triage/*.md as raw text (no YAML parsing). One line per
+hit: address, folder, id, status, severity (a flow row's own `rating` in a root-issue entry), pattern(s), title. A hit
+in fixed/ is a card the amended EIP-8151 covers (AGENTS.md, "A finding"): filed already, and no longer a finding.
 Then one line per row of review/ for the address: its key, its state (with its outcome once settled), who holds it
 or the lane that has it (`pool`: no lane yet), and the rating the study gave it, which no one has reviewed.
 Exit 1 if an address has no hit at all.
@@ -33,7 +34,7 @@ def scan(addresses: list[str]) -> dict[str, list[dict]]:
     want = [a.lower() for a in addresses]
     rx = {a: re.compile(rf"address:\s*[\"']?{a}[\"']?") for a in want}  # YAML quotes either way, or none
     hits = {a: [] for a in want}
-    for folder in ("findings", "triage"):
+    for folder in ("findings", "fixed", "triage"):
         for f in sorted((ROOT / folder).glob("*.md")):
             text = f.read_text(errors="replace")
             end = text.find("\n---\n", 3)  # the header: between the first and the second ---

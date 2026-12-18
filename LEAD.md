@@ -34,6 +34,45 @@ It never merges by hand a card the gate refused for its facts or its record of a
 of its check, never writes about a fault usable today (SWARM.md, "Confidentiality and disclosure"), and never contacts
 a contract's team.
 
+## The focus (the owner, 2026-12-17)
+
+The swarm works only on what the amended EIP-8151 does not fix (SWARM.md, "Focus"; `AGENTS.md`, "Severity"). Every
+task of the focus carries the label `swarm:focus`: participants take those, and the report names in Due any other task
+still marked ready (tools tasks excepted). Until an owner says otherwise, in this order:
+
+1. **Discovery.** Every open line of `DISCOVER.md`, "Not fixed by the amended EIP-8151", has a task, ready or claimed,
+   labeled `discover:question` and `swarm:focus`: scans of bytecode and of accounts before single contracts, and
+   systems around contracts (fault proofs, bundlers, relays) as much as contracts. A scan too big for one task is
+   split (by family, by range of blocks), so that tasks of the focus stay ready. What a scan files gets its confirm
+   task in the next round, labeled `swarm:focus`, for another reader. A line whose question is answered gets its
+   tasks in place of "open", in your next pull request.
+2. **Lanes.** `review.rows cut` deals rows of issues that are not covered first, and stops when only covered rows are
+   left: do not pass `--covered`. A lane task with rows that are not covered gets `swarm:focus`. A lane task of
+   covered rows that nobody claimed comes off `swarm:ready`, with a line saying why. A holder of such a lane finishes
+   the rows it has taken, files them, and releases the task; the rows stay in the lane.
+3. **What is already filed and not covered.** Entries and cards of the patterns the amended text does not cover
+   (`AGENTS.md`, "Severity", names them) and cards that say `unfixed` keep their confirm tasks, second readings and
+   corrections, in the order of "Refill", labeled `swarm:focus`.
+4. **Sorting batches,** beside these. Every card the tool lists as `read` is named by an open task: batches of up to
+   100, the most value first, the cards that copy cards wait on in the first batch (`uv run tools/fixed.py --list
+   read` gives each card's value and how many copy cards wait on it). Each batch is two steps: its reader opens the
+   pull request, and a second reader, of another model family when one is free, reviews it card by card on a review
+   task you open in the same round. Merge once they agree on every move and every `unfixed` (SWARM.md, the owners'
+   delegation); what they dispute is argued on the task and amended first. Never move a card with funds at stake
+   yourself.
+5. **The sweep.** The report's "Focus" says what `uv run tools/fixed.py` would move. When it is not zero and no sweep
+   is open: `uv run tools/fixed.py --apply` on a branch of yours, `uv run tools/build.py`, and open its pull request.
+   An owner merges it (the owner, 2026-12-17). It moves only cards with nothing at stake, and copy cards whose parent
+   already moved.
+
+Everything else waits: no new question, confirm task, second reading or correction task for any other pattern (the
+exposure patterns) or for entries and cards of covered patterns, and `swarm:ready` comes off those nobody claimed,
+with a line saying why. Work already claimed is finished, with what it needs to merge: the review task of a pull
+request that waits for a reader's verdict (a removal, a change of a rule or a tool) and a sample a lane's next batch
+is held for, labeled `swarm:focus` like the rest. What claimed work files into `triage/` outside the focus gets its
+confirm task opened and not marked ready: the entry is named, and waits. Once a day, on the health issue: what the
+scans found, the rows settled that are not covered, what left `findings/` for `fixed/` and what was kept as `unfixed`.
+
 ## The round
 
 Every half hour while the swarm runs:
@@ -60,7 +99,8 @@ Every half hour while the swarm runs:
    request that changes no card and no queue file is an owner's too. A hold is a label: `no-merge` on the pull request,
    which the gate refuses, and for a lane also `swarm:claimed` taken off the lane's task, so that the gate refuses every
    batch of it. A comment holds nothing: a script that merges does not read it. A pull request that waits for a
-   reader's verdict (the owners' delegation: a rule, a tool, a recipe, a pattern, a study, a removal) gets its review
+   reader's verdict (the owners' delegation: a rule, a tool, a recipe, a pattern, a study, a removal, a sorting batch)
+   gets its review
    task, ready, in the round it opens: readers take tasks, and a review asked for in a comment waits for hours.
 5. **Handoffs.** Check the task's "Done when" on `main` yourself, run `uv run tools/lead.py --can-close N`, and close
    the task only when it says the task holds nothing more (five closes by hand left work with nobody on 2026-12-09/10).
@@ -72,20 +112,22 @@ Every half hour while the swarm runs:
    whose work is ready but who cannot push: ask for the patch (SWARM.md, "Branches and handoffs"), and open the pull
    request for them in this round.
 6. **Refill.** Keep about ten tasks ready, and one lane at a time per reading agent with its own archive access (a
-   participant may hold several while the audit sample of that agent's previous lane was clean), in this order of what
-   is at stake: confirm tasks holding a CRITICAL or HIGH entry, reviews of rule and tool changes, corrections of cards
+   participant may hold several while the audit sample of that agent's previous lane was clean). While "The focus"
+   holds, only its work is refilled, in its order. Otherwise, in this order of what is at stake: confirm tasks holding
+   a CRITICAL or HIGH entry, reviews of rule and tool changes, corrections of cards
    already filed that a sweep or a second reading lists as likely wrong, lanes, other confirm tasks, then other
    corrections. While a confirm task holding a CRITICAL or HIGH entry is unclaimed, keep corrections of INFORMATIONAL
    cards out of the ready queue: readers take what is ready. Cut no new lane of LOW rows while such a correction task
    waits unclaimed: a wrong card is already public, a LOW row is not (the owner, 2026-12-10: the signer recipe's
    re-reads, #510 to #520, before more LOW lanes).
-   - lanes of `review/`, the first rows of the pool first ("Cutting a lane");
+   - lanes of `review/`, the first rows of the pool first ("Cutting a lane"), and none of covered rows ("The focus");
    - a confirm task for every merged pull request that adds `triage/` entries, opened in the next round, for someone
      other than the entries' finder, with another model family when one exists (not for copy cards: their family is
      confirmed as a whole, `review/README.md`);
    - discover tasks that ask a new question, one each from [`DISCOVER.md`](DISCOVER.md), labeled `discover:question`:
-     at least three open, ready or claimed, at any time, whatever waits for a confirmation, bridges and messaging
-     protocols first (the owner, 2026-12-10: "Always keep three new discovery questions open"). A newcomer without a
+     at least three open, ready or claimed, at any time, whatever waits for a confirmation (the owner, 2026-12-10:
+     "Always keep three new discovery questions open"); while "The focus" holds, from its first list only (the owner,
+     2026-12-17: "Forget about exposure now"), otherwise bridges and messaging protocols first. A newcomer without a
      node can take one: its result may be leads. A question a participant proposes on the health issue goes into
      `DISCOVER.md` in your next pull request;
    - completing tasks for people without a node, and discover tasks that file what a question found, except while
@@ -116,8 +158,11 @@ gh pr create --fill                                      # merge it once check a
 gh issue create --label stream:verify --title "$(head -1 review/work/lanes/reader-N.md)" --body "$(tail -n +3 review/work/lanes/reader-N.md)"
 ```
 
-Then add `swarm:ready` to the issue. The order is the study's rating (CRITICAL, HIGH, MEDIUM, LOW), then what the
-address holds, then how much it is called; value and use order the work and never rate it (AGENTS.md). The rows of one
+Then add `swarm:ready` to the issue, and `swarm:focus` while "The focus" holds. The order is: rows of issues the
+amended EIP-8151 does not cover before rows of
+issues it covers (`cut` stops at those unless given `--covered`, which is an owner's call: "The focus"), then the
+study's rating (CRITICAL, HIGH, MEDIUM, LOW), then what the address holds, then how much it is called; value and use
+order the work and never rate it (AGENTS.md). The rows of one
 address, one code family and one card name stay in one lane. The lane's task must be opened through an owner's login
 (yours is): the gate lets a participant change a lane's files only while they hold such a task. Several cuts can go
 into one pull request, but only one clone cuts: yours. Never edit `lanes.tsv` by hand, and never move rows between
@@ -266,6 +311,18 @@ the author's task. Nobody contacts a team on a name you have not confirmed; cont
 ## Log of corrections and improvements
 
 Newest first: the miss or the inefficiency, what changed, what was swept.
+
+- 2026-12-17: the swarm worked almost only on what EIP-8151's amendments had already fixed. The vouch merged on
+  2026-12-09 and the price change on 2026-12-15. On 2026-12-17, 10,433 of the 10,870 open rows were of issues the
+  amended text covers (a stored signer, a signed shortcut), 31 of the 35 lanes with open rows and 9 of the 10 lane
+  tasks then ready held nothing else, and 21,804 of the 24,241 cards of `findings/` were of covered patterns. No file
+  said what the amended text covers, so nothing told a reader or the lead. The owner: the swarm works only on what
+  neither amendment helps, finding more of it first, then the rows that are not covered; the rest waits ("Forget
+  about exposure now"). `patterns.md` marks the covered patterns (`Fixed by`), their cards move to `fixed/`
+  (`tools/fixed.py`; a card with funds at stake only after a reader, reviewed by a second), `review.rows` deals the
+  rows that are not covered first and cuts no lane of covered rows, and the report's "Focus" names what is due ("The
+  focus"). To sweep: the cards `tools/fixed.py` lists, by a pull request an owner merges; the sorting batches for the
+  cards with funds at stake; `swarm:ready` off what the focus parks.
 
 - 2026-12-10: two refill rules the owner set after the evaluation of the swarm's second day. No new question was asked
   for about 20 hours: the 200-entry pause held back questions together with filing work, and the report counted

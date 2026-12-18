@@ -16,7 +16,8 @@ A pull request is merged when all of these hold; otherwise a comment says what d
 - it is open, not a draft, and not labeled `no-merge`;
 - its author is listed in .github/swarm-workers on main;
 - it changes only cards (findings/), the queue (triage/, review/state/, review/ledger/, review/added/, review/held/)
-  and decompiled code (code/*.sol): plain files, at most 400, with at most 100 cards;
+  and decompiled code (code/*.sol): plain files, at most 400, with at most 100 cards; of a card in fixed/ it changes
+  only what the card does not claim (its related cards, reviews, sources, History), and it moves none in or out;
 - the lane files it changes are those of a lane its author holds: an open task labeled `swarm:claimed`, opened by an
   owner and assigned to the author, whose title names the lane;
 - it removes no card and no triage entry without a card for the same contract;
@@ -63,6 +64,7 @@ REPLAYS = verify.load_replays(verify.REPLAYS_DEFAULT) if verify.REPLAYS_DEFAULT.
 # what a pull request may change and still merge without an owner: cards, the queue, decompiled code
 ALLOWED = re.compile(r"^(findings/[^/]+\.md|triage/[^/]+\.md|code/[^/]+\.sol|review/(state|ledger)/[^/]+\.tsv|review/added/[^/]+\.jsonl"
                      r"|review/held/.+)$")
+FIXED = re.compile(r"^fixed/[^/]+\.md$")  # a card the amended EIP-8151 covers: only what it does not claim changes without an owner
 LANE_FILE = re.compile(r"^review/(?:state|ledger|added)/([^/]+)\.(?:tsv|jsonl)$")  # a lane's own queue file -> the lane
 MAX_FILES, MAX_CARDS = 400, 100  # one pull request: 100 cards (SWARM.md) with their code and queue files
 MAX_LOG_WINDOWS = 2000  # eth_getLogs requests the gate makes for one pull request's `logs` checks
@@ -265,7 +267,11 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
     if (count is not None and count != len(files)) or len(files) > MAX_FILES:
         why.append(f"it changes {max(count or 0, len(files)):,} files, more than the gate reads ({MAX_FILES}): split it")
     paths = sorted({p for f in files for p in (f["filename"], f.get("previous_filename")) if p})
-    outside = [p for p in paths if not ALLOWED.match(p)]
+    # a card of fixed/ may change what it does not claim (review.file links a new card to it); it enters or leaves
+    # fixed/, or changes its claims there, only by an owner's merge
+    booked = {f["filename"] for f in files if f["status"] == "modified" and FIXED.match(f["filename"])
+              and f["filename"] in new and f["filename"] in old and same_claims(old[f["filename"]], new[f["filename"]])}
+    outside = [p for p in paths if not ALLOWED.match(p) and p not in booked]
     if outside:
         why.append("it changes files only an owner merges: " + ", ".join(f"`{p}`" for p in outside[:10]) + (" and more" if len(outside) > 10 else ""))
     cards = {p: t for p, t in new.items() if p.startswith("findings/")}
@@ -285,7 +291,7 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
                 and f["previous_filename"].split("/")[0] == f["filename"].split("/")[0]})
     before = {p: old[q] for p, q in was.items()}
     moved = {p for p, t in before.items() if address(t) != address(new[p])}  # the file is now about another contract
-    kept, anywhere = {address(t) for t in cards.values()}, {address(t) for t in new.values()}
+    kept, anywhere = {address(t) for t in cards.values()}, {address(t) for p, t in new.items() if not FIXED.match(p)}
     gone = {f.get("previous_filename") or f["filename"] for f in files if f["status"] in ("removed", "renamed")} | moved
     orphans = sorted(p for p in gone if (p.startswith("findings/") and address(old.get(p, "")) not in kept)
                      or (p.startswith("triage/") and address(old.get(p, "")) not in anywhere))
@@ -350,12 +356,12 @@ def texts(files: list[dict], new_ref: str, old_ref: str) -> tuple[dict[str, str]
     for f in files:
         path, prev = f["filename"], f.get("previous_filename")
         for p in (prev, path) if f["status"] != "added" else ():
-            if p and p.startswith(("findings/", "triage/")):
+            if p and p.startswith(("findings/", "triage/", "fixed/")):
                 try:
                     old[p] = git("show", f"{old_ref}:{p}")
                 except subprocess.CalledProcessError:
                     pass
-        if f["status"] != "removed" and path.startswith(("findings/", "triage/")) and path.endswith(".md"):
+        if f["status"] != "removed" and path.startswith(("findings/", "triage/", "fixed/")) and path.endswith(".md"):
             new[path] = git("show", f"{new_ref}:{path}")
     return new, old
 
@@ -464,6 +470,21 @@ def conflict_why(files: list[str]) -> str:
             "keep both sides' changes where they do not contradict, run `review.rows sync`, and push")
 
 
+def export(tree: str, to: Path) -> None:
+    """What tools/build.py and the queue's check read of TREE, written under TO (emptied first): its cards (those of
+    fixed/ too, once the tree has any), queue, studies, code, patterns and templates, with this checkout's tools/ and
+    review/*.py: the rules are main's, whatever the tree holds."""
+    shutil.rmtree(to, ignore_errors=True)
+    to.mkdir(parents=True)
+    has_fixed = git("ls-tree", "--name-only", tree, "fixed").strip()
+    tar = subprocess.run(["git", "-C", str(ROOT), "archive", tree, "findings", "triage", "studies", "code", "patterns.md", "templates", "review",
+                          *(["fixed"] if has_fixed else [])], check=True, capture_output=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(to)], input=tar, check=True)
+    shutil.copytree(ROOT / "tools", to / "tools")
+    for p in (ROOT / "review").glob("*.py"):
+        shutil.copy(p, to / "review" / p.name)
+
+
 def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str], str]:
     """(why not, problems, main): what main's tools/build.py and the queue's check find in a local merge of the pull
     request's head into main as it is now (commit MAIN, fetched fresh so a concurrent merge is never judged stale),
@@ -476,14 +497,7 @@ def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str], str]:
     if conflicts:
         return conflict_why(conflicts), [], main
     tree_dir = WORK / "tree"
-    shutil.rmtree(tree_dir, ignore_errors=True)
-    tree_dir.mkdir(parents=True)
-    tar = subprocess.run(["git", "-C", str(ROOT), "archive", tree, "findings", "triage", "studies", "code", "patterns.md", "templates", "review"],
-                         check=True, capture_output=True).stdout
-    subprocess.run(["tar", "-x", "-C", str(tree_dir)], input=tar, check=True)
-    shutil.copytree(ROOT / "tools", tree_dir / "tools")  # the rules are this checkout's (main's), whatever the merge holds
-    for p in (ROOT / "review").glob("*.py"):
-        shutil.copy(p, tree_dir / "review" / p.name)
+    export(tree, tree_dir)
     b = subprocess.run([sys.executable, str(tree_dir / "tools" / "build.py")], cwd=tree_dir, capture_output=True, text=True, timeout=1200)
     q = subprocess.run([sys.executable, "-m", "review.rows", "check"], cwd=tree_dir, capture_output=True, text=True, timeout=600)
     problems = [f"tools/build.py on main with this merged in: {x[:300]}" for x in
@@ -711,8 +725,8 @@ def local(login: str | None, ref: str | None) -> int:
         why += node_checks(new, tries=1)
     elif new:
         skipped.append(f"the facts and checks of {len(new)} cards or triage entries on a node (no ETH_RPC_URL): the gate reads them all again")
-    if dirty := git("status", "--porcelain", "--", "findings", "triage", "code", "review").strip().splitlines():
-        skipped.append(f"{len(dirty)} uncommitted changes under findings/, triage/, code/ or review/: the rules read your commits (and "
+    if dirty := git("status", "--porcelain", "--", "findings", "fixed", "triage", "code", "review").strip().splitlines():
+        skipped.append(f"{len(dirty)} uncommitted changes under findings/, fixed/, triage/, code/ or review/: the rules read your commits (and "
                        "tools/build.py your files as they are)")
     skipped += ["the `check` and `site` jobs, and main as it is when your turn to merge comes: GitHub's side"]
     print(f"{len(files)} files changed since {ref}, {len(new)} cards or triage entries" + (f", as @{login}" if login else ""))
@@ -777,6 +791,14 @@ def selftest() -> int:
         ("a card whose claims changed, checked again without a node", [f("modified", "findings/a.md")],
          {"findings/a.md": stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test", node=False)}, {"findings/a.md": example}, None),
         ("a card whose bookkeeping changed", [f("modified", "findings/a.md")], {"findings/a.md": booked}, {"findings/a.md": example}, None),
+        ("a fixed card whose bookkeeping changed", [f("modified", "fixed/a.md")], {"fixed/a.md": booked}, {"fixed/a.md": example}, None),
+        ("a fixed card whose claims changed", [f("modified", "fixed/a.md")], {"fixed/a.md": rerated}, {"fixed/a.md": card}, "only an owner merges"),
+        ("a card moved into fixed/", [f("renamed", "fixed/a.md", "findings/a.md")], {"fixed/a.md": card}, {"findings/a.md": card}, "only an owner merges"),
+        ("a card moved out of fixed/", [f("renamed", "findings/a.md", "fixed/a.md")], {"findings/a.md": card}, {"fixed/a.md": card}, "only an owner merges"),
+        ("a card added to fixed/", [f("added", "fixed/a.md")], {"fixed/a.md": card}, {}, "only an owner merges"),
+        ("a card removed from fixed/", [f("removed", "fixed/a.md")], {}, {"fixed/a.md": card}, "only an owner merges"),
+        ("a triage entry removed beside its contract's fixed card", [f("removed", "triage/x.md"), f("modified", "fixed/a.md")],
+         {"fixed/a.md": alone.replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")}, {"triage/x.md": alone, "fixed/a.md": alone}, "it removes"),
         ("decompiled code and a held row's work", [f("added", "code/abc.sol"), f("added", "review/held/0xab-x/out/draft.json"), *lane], {}, {}, None),
         ("a held row's work without a lane", [f("added", "review/held/0xab-x/out/draft.json")], {}, {}, "holds no lane"),
         ("more cards than one pull request takes", [f("added", f"findings/c{i}.md") for i in range(MAX_CARDS + 1)],

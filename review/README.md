@@ -4,6 +4,17 @@ Every row is one contract under one root issue that the EIP-8151 study filed in 
 before anyone read the contract. Each row ends as a reviewed format-2 card in `findings/`, a removal, or a question
 for the owner. Rows already settled are in `findings/` (format 2) and are not in this queue.
 
+**Since 2026-12-17, what the amended EIP-8151 does not cover comes first** (the owner; SWARM.md, "Focus"). EIP-8151's
+December amendments (a vouch from the signer's own account; a warm recovery at today's price) cover most of this
+queue's issues (`AGENTS.md`, "Severity"; `patterns.md`, `Fixed by`). Of the issues with open rows, two are not
+covered: `7702-own-key-only` and `signature-rechecked`. `review.rows cut` and `take` deal their rows first, and `cut`
+stops when only covered rows are left: no new lane of covered rows is cut. If your lane holds covered rows, finish the
+rows you have taken, file them, and release the task (SWARM.md, "Stopping early"); the rest stay in the lane. A card
+of a covered issue is still written and checked as before. When the amended text does not cover its contract, its
+draft says so (`"unfixed"`, with the sentence that shows why: `AUTHOR.md`) and it stays in `findings/`; otherwise it
+ends in `fixed/`, by the lead's sweep when nothing is at stake on it, and after a reader's `fixed:` note when it says
+funds are locked or lost (`AGENTS.md`, "A finding").
+
 **Returned on 2026-12-07:** the 27,323 rows that the idle rule (an address that held nothing and got no call "has no
 finding") had dropped before the hand-over, without review. The owner withdrew the rule ("file everything we find"),
 so they are open rows again, from queue position 20,000: 36 the study rated CRITICAL, 453 HIGH, 519 MEDIUM, the rest

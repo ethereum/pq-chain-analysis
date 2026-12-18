@@ -160,8 +160,8 @@ reviews:
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-139, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-139, the reader who settled the row (also its author)
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
@@ -171,15 +171,16 @@ reviews:
     runtime code, so a holder whose account takes real code loses permit while approve keeps working by direct call.
     PQ-19 INFORMATIONAL, impact liveness: at the block the token has no supply and the vault holds nothing (no ETH,
     no underlying steCRV, zero staked position, no CVX), so nobody holds shares yet; the deployment is standalone,
-    not a proxy, with no upgrade path, and its deposit is open, so the signed path is live but unused, not closed.
-    Action: tell depositors, when any appear, to approve directly once their account takes real code. No corrections:
-    author and both refuters agreed unchanged; verify accepted.'
+    not a proxy, with no upgrade path, so the signed path is live but unused, not closed. Action: tell depositors,
+    when any appear, to approve directly once their account takes real code. Corrections: the access wording in
+    the notes and the ruled-out entry made neutral per the owner''s wording rule (the card says only that no deposit
+    has happened); author and both refuters agreed unchanged; verify accepted.'
 - who: "reader-139"
   date: 2026-12-17
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check: permit recovers with the ecrecover precompile and requires the recovered address to equal the owner argument (recover, match), approve sets the caller's allowance by direct call (approve-body, approve-fn), and both ERC-1271 selectors are absent from the 8,193-byte runtime code (no-1271, no-1271-legacy). The dormant state holds at the block: totalSupply 0 (supply), no ETH, no underlying steCRV, a zero staked position and no CVX (empty-eth, empty-asset, staked, empty-cvx), so nobody holds shares yet; the standalone deployment with an open deposit means the signed path is live but unused, not closed. INFORMATIONAL PQ-19 with impact liveness fits: nothing fails unless a holder itself moves its account to real code."
-  claims: "ceac0a2a6bd25beefedc38ea7f7e63bfe69e59e3a62c58f23f6687b91b4f27a6"
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check: permit recovers with the ecrecover precompile and requires the recovered address to equal the owner argument (recover, match), approve sets the caller's allowance by direct call (approve-body, approve-fn), and both ERC-1271 selectors are absent from the 8,193-byte runtime code (no-1271, no-1271-legacy). The dormant state holds at the block: totalSupply 0 (supply), no ETH, no underlying steCRV, a zero staked position and no CVX (empty-eth, empty-asset, staked, empty-cvx), so nobody holds shares yet; the standalone deployment means the signed path is live but unused, not closed, now stated without any access claim. INFORMATIONAL PQ-19 with impact liveness fits: nothing fails unless a holder itself moves its account to real code."
+  claims: "8406433dfa4ebaf3e1c9b4c7954b51fd36b0f3c877a7f4ddc311b6adf07f0f7a"
 related: []
 ---
 
@@ -196,7 +197,7 @@ The token lets a holder set a spender's allowance with an ECDSA-signed permit or
 
 ### Mechanism
 
-permit (ConvexERC4626.sol, line 116) checks the deadline, hashes the typed data with the token's EIP-712 domain and recovers the signer with ecrecover (line 149); the recovered address must equal the owner argument (line 151) before the allowance is set. It never asks an owner whose account has code through ERC-1271, and no other function in the verified source recovers a signature. Under EIP-8151 ecrecover returns no address when the recovered account holds real code, so an owner whose account takes real code cannot pass permit; an EIP-7702 delegation still recovers. approve (ConvexERC4626.sol, line 68) sets the caller's own allowance, so the holder keeps that act without a signature. The vault is the token: deposits mint these shares, and deposit, withdraw, redeem and the reward sweep move funds by direct call alone. State at block 26,438,999: the constructor set the name and symbol (steCRVCVX) but totalSupply is zero, and the vault holds no ETH, no underlying steCRV, no staked position in its Convex pool and no CVX, so nobody holds shares. The deployment is standalone: not a proxy, no upgrade path, no admin; its deposit is open to anyone, so the signed path is live code with no holder yet, not closed.
+permit (ConvexERC4626.sol, line 116) checks the deadline, hashes the typed data with the token's EIP-712 domain and recovers the signer with ecrecover (line 149); the recovered address must equal the owner argument (line 151) before the allowance is set. It never asks an owner whose account has code through ERC-1271, and no other function in the verified source recovers a signature. Under EIP-8151 ecrecover returns no address when the recovered account holds real code, so an owner whose account takes real code cannot pass permit; an EIP-7702 delegation still recovers. approve (ConvexERC4626.sol, line 68) sets the caller's own allowance, so the holder keeps that act without a signature. The vault is the token: deposits mint these shares, and deposit, withdraw, redeem and the reward sweep move funds by direct call alone. State at block 26,438,999: the constructor set the name and symbol (steCRVCVX) but totalSupply is zero, and the vault holds no ETH, no underlying steCRV, no staked position in its Convex pool and no CVX, so nobody holds shares. The deployment is standalone: not a proxy, no upgrade path, no admin; no deposit has happened, so the signed path is live code with no holder yet, not closed.
 
 ### Checks
 
@@ -204,7 +205,7 @@ permit (ConvexERC4626.sol, line 116) checks the deadline, hashes the typed data 
 - Ruled out: An ERC-1271 or code-test path for an owner with code: neither isValidSignature selector is in the runtime code, and the source of permit has no such branch.
 - Ruled out: Another signed function left out of this card: permit is the only function in the verified source that recovers a signature.
 - Ruled out: A loss of funds: deposit, withdraw, redeem and the reward sweep move funds without a signature, and the vault holds nothing at the block.
-- Ruled out: The signed path closed for good: it is not. Deposit is open to anyone and the vault is immutable, so the permit waits for its first depositor; only holders are missing.
+- Ruled out: The signed path closed for good: it is not. The vault is immutable and no deposit has happened, so the permit waits for its first depositor; only holders are missing.
 - Ruled out: An implementation or clone whose state serves holders elsewhere: the code has no delegatecall and the tool read no proxy pointing here; the card reads this address's own state.
 - Ruled out: Use today: the supply is zero, the vault holds nothing, and the row's 90-day read shows no transaction calling it; the notice waits for depositors.
 - Ruled out: Other copies of this code: the header counts 2 addresses on it; each copy in use is its own row, and this card reads only this address's supply and holdings.
