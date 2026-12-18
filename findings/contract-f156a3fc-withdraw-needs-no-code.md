@@ -2,7 +2,7 @@
 id: contract-f156a3fc-withdraw-needs-no-code
 format: 2
 title: "Users who move their account to code can never call withdraw here"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then withdraw, a payout to the caller, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 284
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -89,12 +89,27 @@ checks:
   says: "the user's key has sent transactions"
   for:
   - notes
+- id: holder-claim
+  call: "0xf156a3fcf1f1bb4d962bf1a1781649e920743d1c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1b763804cf9c629288829ece3fc5d8f6e1425f0b"]
+  is: 100000000
+  says: "the game credits this user a balance of 100000000 units"
+  for:
+  - whose
+  - evidence-2
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28a8f-bfdb-70f6-81d3-423825400cd4, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: the code's single ether-out is withDraw's payout behind the code-size check, and the calls show it refuse code and pay a no-code account with a credited balance."
+  claims: "688cd0655ea545f10e700cbc450a5baa0d8fafe87b6ef18a921dba55d2417906"
 related: []
 ---
 
@@ -105,7 +120,7 @@ This unverified game pays the caller in withdraw. withdraw refuses any caller th
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0xf156a3fcf1f1bb4d962bf1a1781649e920743d1c#code) reads the caller's code size and carries the revert reason "sorry humans only".
-- [This user](https://etherscan.io/address/0x1b763804cf9c629288829ece3fc5d8f6e1425f0b) calls withdraw successfully today; with code on the same account the call reverts with "sorry humans only".
+- [This user](https://etherscan.io/address/0x1b763804cf9c629288829ece3fc5d8f6e1425f0b) holds a credited balance here and calls withdraw successfully today; with code on the same account the call reverts with "sorry humans only".
 
 ## Reviewer notes
 
@@ -115,12 +130,10 @@ The code is unverified; it was read from its decompilation. withdraw (0x3ccfd60b
 
 ### Checks
 
-- At block 26,653,800: withdraw from 0x1b763804cf9c629288829ece3fc5d8f6e1425f0b (no code, 13 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only".
-
-### Questions
-
-- The code is unverified: which users hold a balance here, and does any other path, such as an owner function, pay it out?
+- At block 26,653,800: withdraw from 0x1b763804cf9c629288829ece3fc5d8f6e1425f0b (no code, 13 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only". Its credited balance reads 100000000 units.
+- Other paths: the decompiled code's single ether-out instruction is withdraw's payout to the caller, behind the code-size check. Deposits credit balances; the token-style transfer moves credits between accounts and refuses a recipient with code. No owner or sweep function exists in the decompiled selector set. What the contract holds is its users' credited balances (whose: users).
 
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-18: confirmed; the credited balance behind the successful withdraw was read.

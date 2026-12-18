@@ -2,7 +2,7 @@
 id: contract-d2926515-withdraw-needs-no-code
 format: 2
 title: "Users who move their account to code can never call withdraw here"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then withdraw, a payout to the caller, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 298
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -89,12 +89,27 @@ checks:
   says: "the user's key has sent transactions"
   for:
   - notes
+- id: holder-claim
+  call: "0xd2926515a0e7a6d45fb859199878b4cf9b506f68"
+  data: "0xee0b5d8b000000000000000000000000bb3d9e8ae7948f818731eabc545462ea31cc3c78"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000136f7a6f6e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+
+  says: "the player's record holds claim fields beside its address (the game's records, raw)"
+  for:
+  - whose
+  - evidence-2
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28a8f-bfdb-70f6-81d3-423825400cd4, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: the payout is gated on the caller's code; a holder's call succeeds and reverts with code on the same account, and its record backs the claim; the manager functions change settings only."
+  claims: "5dd5a0720a455fcf4ea9f1f34c7c90d0e13de9e3b47a4863d862dd873d69f1df"
 related: []
 ---
 
@@ -105,7 +120,7 @@ This unverified game pays players their winnings in withdraw. withdraw refuses a
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0xd2926515a0e7a6d45fb859199878b4cf9b506f68#code) reads the caller's code size and carries the revert reason "addr error".
-- [This user](https://etherscan.io/address/0xbb3d9e8ae7948f818731eabc545462ea31cc3c78) calls withdraw successfully today; with code on the same account the call reverts with "addr error".
+- [This player](https://etherscan.io/address/0xbb3d9e8ae7948f818731eabc545462ea31cc3c78) holds a claim here and calls withdraw successfully today; with code on the same account the call reverts with "addr error".
 
 ## Reviewer notes
 
@@ -115,12 +130,10 @@ The code is unverified; it was read from its decompilation. withdraw (0x3ccfd60b
 
 ### Checks
 
-- At block 26,653,800: withdraw from 0xbb3d9e8ae7948f818731eabc545462ea31cc3c78 (no code, 819 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "addr error".
-
-### Questions
-
-- The code is unverified: which users hold a balance here, and does any other path, such as an owner function, pay it out?
+- At block 26,653,800: withdraw from 0xbb3d9e8ae7948f818731eabc545462ea31cc3c78 (no code, 819 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "addr error". Its record in the game holds claim fields beside its address.
+- Other paths: the decompiled code gates the payout on the game being active and the caller having no code. The manager (one fixed address) gates activate and one other function; buyStone and the buy variants are code-gated too, and no other function sends ether to a caller. So no owner function pays a player out; what the game holds is its players' claims and the round's pot (whose: users).
 
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-18: confirmed; the game's record of what it owes this player and the manager's functions were read.

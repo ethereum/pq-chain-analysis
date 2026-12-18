@@ -2,7 +2,7 @@
 id: contract-36639cbf-withdraw-needs-no-code
 format: 2
 title: "Users who move their account to code can never call withdraw here"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then withdraw, a payout to the caller, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1031
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -89,12 +89,27 @@ checks:
   says: "the user's key has sent transactions"
   for:
   - notes
+- id: holder-claim
+  call: "0x36639cbffe05e0216effdd37c2d412a53fb1f7bf"
+  data: "0xde7874f30000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x000000000000000000000000b4491145755d36f3965042ec14bb77703d71e61c636f646569736c6177000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005c97b4a67568000000000000000000000000000000000000000000000000000002386f26fc10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"
+
+  says: "player 1's record holds claim fields beside its address and name (the game's records, raw)"
+  for:
+  - whose
+  - evidence-2
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28a8f-bfdb-70f6-81d3-423825400cd4, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: the payout is gated on the caller's code, a holder's call succeeds and reverts with code on the same account, and its record backs the claim; the owner functions change settings only."
+  claims: "1f3c0ab5550adbb9fa44ca3c659a2cfdadb79aa10e92d63d6a3472b153c5057d"
 related: []
 ---
 
@@ -105,7 +120,7 @@ This unverified FoMo3D-style game keeps players' winnings, dividends and referra
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0x36639cbffe05e0216effdd37c2d412a53fb1f7bf#code) reads the caller's code size and carries the revert reason "sorry humans only".
-- [This user](https://etherscan.io/address/0xb4491145755d36f3965042ec14bb77703d71e61c) calls withdraw successfully today; with code on the same account the call reverts with "sorry humans only".
+- [This player](https://etherscan.io/address/0xb4491145755d36f3965042ec14bb77703d71e61c) holds a claim here and calls withdraw successfully today; with code on the same account the call reverts with "sorry humans only".
 
 ## Reviewer notes
 
@@ -115,12 +130,10 @@ The code is unverified; it was read from its decompilation. withdraw (0x3ccfd60b
 
 ### Checks
 
-- At block 26,653,800: withdraw from 0xb4491145755d36f3965042ec14bb77703d71e61c (no code, 9 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only".
-
-### Questions
-
-- The code is unverified: which users hold a balance here, and does any other path, such as an owner function, pay it out?
+- At block 26,653,800: withdraw from 0xb4491145755d36f3965042ec14bb77703d71e61c (no code, 9 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only". Its record in the game (player 1) holds claim fields beside its address and name.
+- Other paths: the decompiled code gates the payout on the game being active and the caller having no code. The game's functions for a fixed operator (activate, setKeys, setTop, setPlayerBook, setPrice, all gated on one fixed address) change settings and records, not balances, and no other function sends ether to a caller. So no owner function pays a player out; what the game holds is its players' claims and the round's pot (whose: users).
 
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-18: confirmed; the game's record of what it owes this player and the owner functions were read.
