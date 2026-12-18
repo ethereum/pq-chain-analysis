@@ -494,6 +494,11 @@ checks:
   says: the verified source calls both channel participants users who deposit their own funds
   for:
   - whose
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -520,24 +525,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "836fbb0f419266ed877109f3ac95d35292e1a96effe136dc82f7b42eb599cf1a"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both-signature ECDSA checks (withdraw-both, dispute-both), no dispute or exitable DAI/MANA, no owner or sweep selectors; vouch is the signer's own code alone and gas-all rules out fixed gas"
+  claims: "b88cb8da684191f0db3d8909af056a2a80facb53b758d6c664a404539d0d4858"
 related: []
 ---
 
 ## What happens
 
-This two-party channel pays out only on ECDSA signatures of both participants. Once one account takes real code, no withdrawal or dispute passes and the other loses. The signed path is live: no dispute is open, nothing is exitable, there is no owner sweep, and it holds 929.80 DAI and 1,623.96 MANA.
+This channel pays out only on both participants' ECDSA signatures. If either account takes real code, the other can neither withdraw nor dispute, and loses; there is no owner sweep. Neither amended rule helps: only that account's code can vouch, not the other's; warming it only lowers the price.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) needs both participants' signatures, recovered with ECDSA; an account with real code is never asked itself.
-- A [withdrawal](https://etherscan.io/tx/0xc2215f160102a2605f2b57044d8eb123a02adf377447763cc4511d1d4767d864) of 300 DAI carried signatures that recover to the two stored participants.
+- A [withdrawal](https://etherscan.io/tx/0xc2215f160102a2605f2b57044d8eb123a02adf377447763cc4511d1d4767d864) carried signatures that recover to the two stored participants.
 - The [channel](https://etherscan.io/address/0x6254ea6c1bf835ee2cd55d98659ad705dc818aa9) holds 929.80 DAI and 1,623.96 MANA; no dispute is open, and both participants are accounts without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A 45-byte clone delegating to ChannelMastercopy 0xd105…0476. alice (slot 1, 0xe688…a910) and bob (slot 2, 0x49ef…7f63) are set once in setup; nothing replaces them. withdraw (CMCWithdraw 52-99) and disputeChannel (CMCAdjudicator 85-122, 343-358) require checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch; OZ ECDSA reverts on a zero recovery. exit pays only amounts registered by defundChannel/defundTransfer, which need a stored dispute and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing, so every withdrawal and dispute it signed reverts, and a newer co-signed state or withdrawal held by the other is void. At the block: getChannelDispute all zero (no dispute ever stored), nothing exitable, no guard besides the signatures, so the signed path is live. Withdrawal tx 0xc221…d864 (block 12,827,055, nonce 4, 300 DAI to 0x2773…de1d): its two signatures, over the digest rebuilt from its calldata, recover through the precompile to alice and bob.
+A 45-byte clone delegating to ChannelMastercopy 0xd105…0476. alice (slot 1, 0xe688…a910) and bob (slot 2, 0x49ef…7f63) are set once in setup; nothing replaces them. withdraw (CMCWithdraw 52-99) and disputeChannel (CMCAdjudicator 85-122, 343-358) require checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch; OZ ECDSA reverts on a zero recovery. exit pays only amounts registered by defundChannel/defundTransfer, which need a stored dispute and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing, so every withdrawal and dispute it signed reverts, and a newer co-signed state or withdrawal held by the other is void. At the block: getChannelDispute all zero (no dispute ever stored), nothing exitable, no guard besides the signatures, so the signed path is live. Withdrawal tx 0xc221…d864 (block 12,827,055): its two signatures, over the digest rebuilt from its calldata, recover through the precompile to alice and bob.
 
 ### Checks
 
@@ -555,3 +566,4 @@ A 45-byte clone delegating to ChannelMastercopy 0xd105…0476. alice (slot 1, 0x
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
 - 2026-12-12: value.whose set to users and backed by a check (task #2225).
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

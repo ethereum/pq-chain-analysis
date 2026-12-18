@@ -405,6 +405,11 @@ checks:
   says: the verified source calls both channel participants users who deposit their own funds
   for:
   - whose
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -445,12 +450,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "be5244a84e42b0e9ae8d65f01d55d00cf479ec042b566710a27ffd53b7be0149"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both-signature ECDSA checks on withdraw and disputeChannel (withdraw-both, dispute-both), no dispute stored, 94,373.88 DAI and none out; vouch is the signer's alone, all gas forwarded"
+  claims: "dd72df081e339531c91b1a598c6f41874e12d39dff7aa235b74fb3aab9949ded"
 related: []
 ---
 
 ## What happens
 
-This two-party channel pays out only on ECDSA signatures of both participants. Once one account takes real code, no withdrawal or new dispute passes, and a dispute opened earlier on an old balance cannot be answered: the other loses. No dispute is open and it holds DAI.
+This channel pays out only on both participants' ECDSA signatures. If either account takes real code, the other can neither withdraw nor answer an old dispute, and loses. Neither amended rule helps: only that account's code can vouch, not the other's; warming it only lowers the price.
 
 ## Evidence
 
@@ -462,21 +473,22 @@ This two-party channel pays out only on ECDSA signatures of both participants. O
 
 ### Mechanism
 
-The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105b6b4…0476. alice and bob are set once in setup (CMCCore.sol line 44); nothing replaces them. withdraw (CMCWithdraw.sol lines 52-83) and disputeChannel (CMCAdjudicator.sol lines 85-122) each require LibChannelCrypto.checkSignature for alice and for bob: ECDSA.recover of a prefixed digest, compared with the stored address, with no ERC-1271 branch; the library reverts when the precompile returns no address. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. So every way out starts with both signatures. Under EIP-8151 a participant whose account has real code recovers to nothing: withdraw and disputeChannel revert for every state it signed. With no dispute open, the balance stays in the channel for both. If a dispute on an older state was opened before the account took real code, the other participant's newer state (nonce rule, lines 100-103) is rejected, and after the consensus phase defundChannel pays by the older state; exit needs no signature. At the block: no dispute stored, no exitable DAI, 94,373.88 DAI held, both participants are accounts without code or delegation.
+A 45-byte clone of ChannelMastercopy 0xd105b6b4…0476. alice and bob are set once in setup (CMCCore.sol line 44); nothing replaces them. withdraw (CMCWithdraw.sol lines 52-83) and disputeChannel (CMCAdjudicator.sol lines 85-122) each require LibChannelCrypto.checkSignature for alice and for bob: ECDSA.recover of a prefixed digest, compared with the stored address, with no ERC-1271 branch; the library reverts when the precompile returns no address. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. So every way out starts with both signatures. Under EIP-8151 a participant whose account has real code recovers to nothing: withdraw and disputeChannel revert for every state it signed. With no dispute open, the balance stays in the channel for both. If a dispute on an older state was opened before the account took real code, the other participant's newer state (nonce rule, lines 100-103) is rejected, and after the consensus phase defundChannel pays by the older state; exit needs no signature. At the block: no dispute stored, no exitable DAI, 94,373.88 DAI held, both participants are accounts without code or delegation.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call, no code-size branch.
 - Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount is 0 for both participants and getChannelDispute is all zero. The source has no owner, admin or rescue function.
-- Ruled out: an unused implementation: this row is a clone with its own state. The mastercopy reverts ONLY_VIA_PROXY when called directly. The other 1,646 clones are other channels with their own participants and state; none was read.
+- Ruled out: an unused implementation: this row is a clone with its own state. The mastercopy reverts ONLY_VIA_PROXY when called directly. Other clones were not read.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (check gas-all), and the dossier lists no replay for this code, so nothing was executed.
 - Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
-- Ruled out: use: no call in the 90 days before the block (dossier). alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0. A transaction alice sent to the channel in block 12,106,029 (withdraw selector) succeeded.
-- Ruled out: value: the DAI is this address's own; the row's earlier figure covered all 1,647 clones.
+- Ruled out: use: alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0. A transaction to the channel in block 12,106,029 succeeded.
+- Ruled out: value: the DAI is this address's own.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-24: reviewed again and rewritten from checks that were re-run.
 - 2026-12-12: value.whose set to users and backed by a check (task #2225).
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

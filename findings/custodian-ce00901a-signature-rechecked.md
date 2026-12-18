@@ -136,6 +136,7 @@ checks:
   says: the entry's account presents its operator-signed entry
   for:
   - justification
+  - what
 - id: submit-on
   source: '0xce00901a0638d758d6f89d59dfa32120d2259b0c'
   file: Custodian.sol
@@ -170,6 +171,11 @@ checks:
   says: a reclaim pays the depositor
   for:
   - what
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -201,12 +207,18 @@ reviews:
     so nobody gains: HIGH, funds-locked, not CRITICAL; and deposits never included in a confirmed block still exit
     without a signature (reclaimDepositOnHalt). The reader re-rated it and added both to What happens with the refuter''s
     checks.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: exitOnHalt and withdraw need the constructor-fixed operator's ecrecover signature (Custodian.sol:491,666,710), isOn is false; users who present entries cannot make the operator vouch"
+  claims: "ccf16f29cd10409b61f8908978be4f1bfe9b650e82faf87a356dcdb6b595a47c"
 related: []
 ---
 
 ## What happens
 
-It is switched off for good and holds 34.68 ETH. Users exit with entries the operator signed with ECDSA; that key is fixed at deployment. If the operator's account takes real code, those entries stop verifying and their balances stay locked; unconfirmed deposits still exit.
+It is switched off and holds 34.68 ETH. Users exit with entries the operator signed; an operator with real code voids them, locking those balances. Neither amended rule helps: only the operator's own code could vouch, which the users cannot force, and warming it changes only the price.
 
 ## Evidence
 
@@ -216,13 +228,13 @@ It is switched off for good and holds 34.68 ETH. Users exit with entries the ope
 
 ### Mechanism
 
-deposit (lines 554-560) records users' ETH and tokens. The contract is off (isOn false); Stoppable has only switchOff (lines 139-144), no way back on. While off, a user leaves through exitOnHalt (702-714), which calls verifySignedBy(entry.hash, signature, operator) (line 710) and requires the caller to be the entry's account, or withdraw (658-674, line 666) for a confirmed withdrawal entry under the same operator signature. recover (514-530) uses ecrecover. operator is written only in the constructor (line 491); owners can add or remove owners but not change it, and the code is not upgradeable. reclaimDepositOnHalt (588-592) needs no signature but only covers deposits not yet in a confirmed gblock. Operator 0x5ccaaae7 has no code, nonce 83,660. Last operator recovery at block 10,868,638; no calls in the 90 days to the block. The signature is an argument the user supplies (lines 702-711), so users present operator-signed entries they hold; the roots they prove against are frozen because submit is whenOn (line 749) and the contract is off, so the operator cannot revoke or replace them.
+deposit (lines 554-560) records users' ETH and tokens. The contract is off (isOn false); Stoppable has only switchOff (lines 139-144), no way back on. While off, a user leaves through exitOnHalt (702-714), which calls verifySignedBy(entry.hash, signature, operator) (line 710) and requires the caller to be the entry's account, or withdraw (658-674, line 666) for a confirmed withdrawal entry under the same operator signature. recover (514-530) uses ecrecover. operator is written only in the constructor (line 491); owners can add or remove owners but not change it, and the code is not upgradeable. reclaimDepositOnHalt (588-592) needs no signature but only covers deposits not yet in a confirmed gblock. Operator 0x5ccaaae7 has no code, nonce 83,660. The signature is an argument the user supplies (lines 702-711), so users present operator-signed entries they hold; the roots they prove against are frozen because submit is whenOn (line 749) and the contract is off, so the operator cannot revoke or replace them.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path: the runtime code has no isValidSignature selector.
-- Ruled out: A setter for operator: none; owners (two accounts) manage only owners.
+- Ruled out: A setter for operator: none; owners manage only owners.
 - Ruled out: Restarting the contract: no function sets isOn back to true.
 - Ruled out: The signer taking the entries back without migrating: submit needs isOn (line 749), so no new root can replace the frozen ones.
 
@@ -230,3 +242,4 @@ deposit (lines 554-560) records users' ETH and tokens. The contract is off (isOn
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
