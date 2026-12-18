@@ -82,7 +82,8 @@ KINDS = [  # a refusal's line -> its kind, the first that matches (kind): what t
     ("block-ahead", r"has not reached"), ("not-checked", r"not checked after"), ("fact-or-check", r"^`(findings|triage)/"),
     ("conflict", r"conflicts with main"), ("moved", r"pull request moved"), ("main-moved", r"main moved|no merge of it"),
     ("build", r"tools/build\.py on main"), ("queue-files", r"the queue's files"), ("merge-refused", r"GitHub refused the merge"),
-    ("own-discovery", r"someone other than"), ("team-unchecked", r"names a team"),
+    ("own-discovery", r"someone other than"), ("other-family", r"another model family"),
+    ("team-unchecked", r"names a team"),
     ("missing-whose", r"empty `value\.whose`"), ("unrecorded-replay", r"`replay` check"),
 ]
 TEAM_CHECKS = ("source", "ref", "call")  # a check that can show a team's name: its verified line, its own pages, the chain
@@ -185,6 +186,29 @@ def team_checked(text: str) -> bool:
 def level(text: str) -> str:
     """A card's `status`: candidate, confirmed, reproduced, duplicate."""
     return str(split(text)[0].get("status") or "")
+
+
+FAMILIES = (  # a model family named in a `who` line -> its canonical name (the readers and stamps this registry uses)
+    ("anthropic", r"\bclaude\b|\banthropic\b|\bopus\b|\bsonnet\b|\bhaiku\b"),
+    ("openai", r"\bopenai\b|\bcodex\b|\bgpt\b|\bo[134]\b"),
+    ("google", r"\bgoogle\b|\bgemini\b"),
+    ("xai", r"\bxai\b|\bx\.ai\b|\bgrok\b"),
+    ("deepseek", r"\bdeepseek\b"),
+    ("qwen", r"\bqwen\b"),
+    ("zhipu", r"\bzhipu\b|\bz\.ai\b|\bglm\b"),
+)
+
+
+def model_family(who: object) -> str:
+    """The model family a `who` line names, or "" when it names none (unknown)."""
+    return next((name for name, rx in FAMILIES if re.search(rx, str(who or ""), re.I)), "")
+
+
+def model_families(text: str, section: str) -> set[str]:
+    """The model families the `who` lines of SECTION (`sources` or `reviews`) name; an entry that names none is
+    unknown and adds no family."""
+    return {f for e in split(text)[0].get(section) or []
+            if isinstance(e, dict) and (f := model_family(e.get("who")))}
 
 
 def first_author(repo: str, path: str, ref: str = "HEAD", root: Path = ROOT, pr_author=None) -> str:
@@ -346,6 +370,22 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
             why.append("a discovery is `confirmed` only by a pull request of someone other than the participant who filed it: move your "
                        "own as `status: candidate` (the site shows it as not yet confirmed) and leave the confirmation to another "
                        "participant's check (SWARM.md, \"Acceptance rules\"): " + ", ".join(f"`{p}`" for p in own[:10]))
+    # a card set to confirmed or reproduced at HIGH or CRITICAL needs a review from another model family than every
+    # family its sources name; a card with no recorded family counts as unknown
+    unread = []
+    for p, t in sorted(cards.items()):
+        if level(t) not in ("confirmed", "reproduced") or str(split(t)[0].get("severity") or "").upper() not in ("HIGH", "CRITICAL"):
+            continue
+        if p not in entering and level(before[p]) == level(t):
+            continue
+        src, rev = model_families(t, "sources"), model_families(t, "reviews")
+        if not rev - src:
+            unread.append(f"`{p}` (sources: {', '.join(sorted(src)) or 'unknown'}; reviews: {', '.join(sorted(rev)) or 'unknown'})")
+    if unread:
+        why.append("a card set to `confirmed` or `reproduced` at HIGH or CRITICAL needs a `reviews` entry from another model "
+                   "family than every family its `sources` name (SWARM.md, \"Acceptance rules\"); a card with no recorded family "
+                   "counts as unknown: record the reader's model family in the entry's `who` as `verify_card.py --stamp \"agent "
+                   "ID, model family\"` writes it: " + ", ".join(unread[:10]))
     return why
 
 
@@ -742,19 +782,28 @@ def selftest() -> int:
     assert example != named_example, "selftest is out of date: the example card's project line"
     row = "0x8d12a197cb00d4747a1fe03395095ce2a5cc6819"  # the example card's contract, a row of the queue here
     ok_ = {"reason": "every claim holds"}
-    card = stamped(example, "someone", ok_, "test")
-    files_only = stamped(example, "someone", ok_, "test", node=False)
-    other = stamped(example.replace(row, "0x" + "1" * 40), "someone", ok_, "test")  # a study's card for a contract that is no row
+    card = stamped(example, "someone, DeepSeek", ok_, "test")
+    files_only = stamped(example, "someone, DeepSeek", ok_, "test", node=False)
+    other = stamped(example.replace(row, "0x" + "1" * 40), "someone, DeepSeek", ok_, "test")  # a study's card for a contract that is no row
     found = example.replace(row, "0x" + "1" * 40).replace("\nstudy: top-callers-classification\n", "\nstudy:\n")  # a discovery, unchecked
-    alone = stamped(found, "someone", ok_, "test")
-    waiting = stamped(found.replace("status: confirmed", "status: candidate"), "someone", ok_, "test")  # checked by its own finder
+    alone = stamped(found, "someone, DeepSeek", ok_, "test")
+    waiting = stamped(found.replace("status: confirmed", "status: candidate"), "someone, DeepSeek", ok_, "test")  # checked by its own finder
     rerated = card.replace("severity: HIGH", "severity: MEDIUM")
     booked = card.replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")
     assert rerated != card and booked != card, "selftest is out of date: the example card's severity and related lines"
     missing_whose = example.replace("  whose: users\n", "  whose:\n")
     assert missing_whose != example, "selftest is out of date: the example card's whose line"
-    unowned = stamped(missing_whose, "someone", ok_, "test")
-    unowned_changed = stamped(missing_whose.replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test")
+    unowned = stamped(missing_whose, "someone, DeepSeek", ok_, "test")
+    unowned_changed = stamped(missing_whose.replace("severity: HIGH", "severity: MEDIUM"), "someone, DeepSeek", ok_, "test")
+    same_family = stamped(example, "someone, Claude", ok_, "test")
+    other_family = stamped(example, "someone, DeepSeek", ok_, "test")
+    unknown_review = stamped(example, "someone", ok_, "test")
+    no_family_src = example.replace("  who: hand classification (Claude Opus agents reading verified source and bytecode)\n",
+                                    "  who: hand classification\n")
+    assert no_family_src != example, "selftest is out of date: the example card's source who line"
+    no_family = stamped(no_family_src, "someone", ok_, "test")
+    critical_repro = example.replace("status: confirmed", "status: reproduced").replace("severity: HIGH", "severity: CRITICAL")
+    assert critical_repro != example, "selftest is out of date: the example card's status or severity lines"
     ok = {"someone"}
     f = lambda status, path, prev=None: {"status": status, "filename": path, "previous_filename": prev}
     lane = [f("modified", "review/state/reader-10.tsv"), f("modified", "review/ledger/reader-10.tsv")]
@@ -789,7 +838,7 @@ def selftest() -> int:
         ("a card that enters with a check made without a node", [f("added", "findings/a.md"), *lane], {"findings/a.md": files_only}, {}, "records no check"),
         ("a card whose claims changed after its check", [f("modified", "findings/a.md")], {"findings/a.md": rerated}, {"findings/a.md": card}, "records no check"),
         ("a card whose claims changed, checked again without a node", [f("modified", "findings/a.md")],
-         {"findings/a.md": stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test", node=False)}, {"findings/a.md": example}, None),
+         {"findings/a.md": stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone, DeepSeek", ok_, "test", node=False)}, {"findings/a.md": example}, None),
         ("a card whose bookkeeping changed", [f("modified", "findings/a.md")], {"findings/a.md": booked}, {"findings/a.md": example}, None),
         ("a fixed card whose bookkeeping changed", [f("modified", "fixed/a.md")], {"fixed/a.md": booked}, {"fixed/a.md": example}, None),
         ("a fixed card whose claims changed", [f("modified", "fixed/a.md")], {"fixed/a.md": rerated}, {"fixed/a.md": card}, "only an owner merges"),
@@ -808,7 +857,7 @@ def selftest() -> int:
     for status in ("confirmed", "reproduced"):
         for empty in ("  whose:\n", "", '  whose: ""\n', '  whose: "  "\n'):
             text = stamped(missing_whose.replace("status: confirmed", f"status: {status}").replace("  whose:\n", empty),
-                           "someone", ok_, "test")
+                           "someone, DeepSeek", ok_, "test")
             cases.append((f"an entering {status} card with empty whose ({empty!r})", [f("added", "findings/a.md")],
                           {"findings/a.md": text}, {}, "empty `value.whose`"))
     cases += [
@@ -819,15 +868,38 @@ def selftest() -> int:
         ("a triage card entering with empty whose", [f("renamed", "findings/a.md", "triage/a.md")],
          {"findings/a.md": unowned}, {"triage/a.md": missing_whose}, "empty `value.whose`"),
         ("a candidate entering with empty whose", [f("added", "findings/a.md")],
-         {"findings/a.md": stamped(missing_whose.replace("status: confirmed", "status: candidate"), "someone", ok_, "test")}, {}, None),
+         {"findings/a.md": stamped(missing_whose.replace("status: confirmed", "status: candidate"), "someone, DeepSeek", ok_, "test")}, {}, None),
         ("a triage entry with empty whose", [f("added", "triage/a.md")], {"triage/a.md": missing_whose}, {}, None),
         ("a confirmed card that holds nothing, entering with empty whose", [f("added", "findings/a.md")],
-         {"findings/a.md": stamped(missing_whose.replace("  usd: 36707185\n", "  usd: 0\n"), "someone", ok_, "test")}, {}, None),
+         {"findings/a.md": stamped(missing_whose.replace("  usd: 36707185\n", "  usd: 0\n"), "someone, DeepSeek", ok_, "test")}, {}, None),
         ("bookkeeping with empty whose", [f("modified", "findings/a.md")],
          {"findings/a.md": unowned.replace("related: []", "related: [some-other-card]")}, {"findings/a.md": unowned}, None),
         ("renaming with empty whose", [f("renamed", "findings/b.md", "findings/a.md")],
          {"findings/b.md": unowned}, {"findings/a.md": unowned}, None),
         ("an untouched card with empty whose", [f("added", "code/a.sol")], {}, {"findings/a.md": unowned}, None),
+        ("a HIGH card confirmed with only its sources' family in reviews", [f("added", "findings/a.md")],
+         {"findings/a.md": same_family}, {}, "another model family"),
+        ("a HIGH card confirmed with a review from another family", [f("added", "findings/a.md")],
+         {"findings/a.md": other_family}, {}, None),
+        ("a CRITICAL card reproduced with only its sources' family in reviews", [f("added", "findings/a.md")],
+         {"findings/a.md": stamped(critical_repro, "someone, Claude", ok_, "test")}, {}, "another model family"),
+        ("a CRITICAL card reproduced with a review from another family", [f("added", "findings/a.md")],
+         {"findings/a.md": stamped(critical_repro, "someone, DeepSeek", ok_, "test")}, {}, None),
+        ("a HIGH card confirmed with no recorded family", [f("added", "findings/a.md")],
+         {"findings/a.md": no_family}, {}, "counts as unknown"),
+        ("a HIGH card confirmed whose reviews record no family", [f("added", "findings/a.md")],
+         {"findings/a.md": unknown_review}, {}, "verify_card.py --stamp"),
+        ("a candidate confirmed with only its sources' family in reviews", [f("modified", "findings/a.md")],
+         {"findings/a.md": same_family},
+         {"findings/a.md": stamped(example.replace("status: confirmed", "status: candidate"), "someone, Claude", ok_, "test")},
+         "another model family"),
+        ("a confirmed HIGH card whose status stays confirmed and reviews record no family", [f("modified", "findings/a.md")],
+         {"findings/a.md": stamped(example.replace("related: []", "related: [some-other-card]"), "someone", ok_, "test")},
+         {"findings/a.md": unknown_review}, None),
+        ("a MEDIUM card confirmed with only its sources' family in reviews", [f("added", "findings/a.md")],
+         {"findings/a.md": stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone, Claude", ok_, "test")}, {}, None),
+        ("a candidate HIGH card with only its sources' family in reviews", [f("added", "findings/a.md")],
+         {"findings/a.md": stamped(example.replace("status: confirmed", "status: candidate"), "someone, Claude", ok_, "test")}, {}, None),
     ]
     for name, files, new, old, expect in cases:
         why = blockers("someone" if "not in the list" not in name else "stranger", False, set(), files, new, old, ok, {row},
@@ -837,11 +909,11 @@ def selftest() -> int:
         wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
     tx = "0x" + "ab" * 32
     run = f'checks:\n- id: replayed\n  replay: "{tx}"\n  run: eip8151\n  ok: false\n  says: the trade fails with code at the signer\n  for: [notes]\n'
-    replayed = stamped(example.replace("checks:\n", run, 1), "someone", ok_, "test")
+    replayed = stamped(example.replace("checks:\n", run, 1), "someone, DeepSeek", ok_, "test")
     assert replayed != card, "selftest is out of date: the example card's checks line"
-    replayed_changed = stamped(example.replace("checks:\n", run, 1).replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test")
+    replayed_changed = stamped(example.replace("checks:\n", run, 1).replace("severity: HIGH", "severity: MEDIUM"), "someone, DeepSeek", ok_, "test")
     replayed_booked = replayed.replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")
-    replayed_candidate = stamped(example.replace("checks:\n", run, 1).replace("status: confirmed", "status: candidate"), "someone", ok_, "test")
+    replayed_candidate = stamped(example.replace("checks:\n", run, 1).replace("status: confirmed", "status: candidate"), "someone, DeepSeek", ok_, "test")
     for name, files, new, old, record, expect in [
         ("a confirmed card entering with a replay no record holds", [f("added", "findings/a.md"), *lane], {"findings/a.md": replayed}, {}, {}, "`replay` check"),
         ("... whose transaction the record holds, another run", [f("added", "findings/a.md"), *lane], {"findings/a.md": replayed}, {}, {tx: {"today": True}}, "`replay` check"),
@@ -864,7 +936,7 @@ def selftest() -> int:
         ("someone else confirms it later", [f("modified", "findings/x.md")], {"findings/x.md": alone}, {"findings/x.md": waiting}, "its-finder", None),
         ("a discovery nobody is known to have filed", move, {"findings/x.md": alone}, {"triage/x.md": found}, "", "someone other than"),
         ("a lane's card confirmed by whoever filed it as a candidate", [f("modified", "findings/a.md")],
-         {"findings/a.md": card}, {"findings/a.md": stamped(example.replace("status: confirmed", "status: candidate"), "someone", ok_, "test")}, "someone", None),
+         {"findings/a.md": card}, {"findings/a.md": stamped(example.replace("status: confirmed", "status: candidate"), "someone, DeepSeek", ok_, "test")}, "someone", None),
     ]:
         why = blockers("someone", False, set(), files, new, old, ok, {row}, set(), finder=lambda p: finder)
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
@@ -922,7 +994,7 @@ def selftest() -> int:
                              '  bytecode: "0x8d12a197cb00d4747a1fe03395095ce2a5cc6819"\n  has: "6060"\n')
     not_for = src.replace("for: [project]", "for: [notes]")
     team_entry = example.replace(row, "0x" + "1" * 40)  # a discovery's triage entry
-    lane_card = lambda name, check="": stamped(teamed(example, name, check), "someone", ok_, "test")
+    lane_card = lambda name, check="": stamped(teamed(example, name, check), "someone, DeepSeek", ok_, "test")
     for name, files, new, old, expect in [
         ("a lane's card that names a team with no check of it", [f("added", "findings/a.md"), *lane], {"findings/a.md": lane_card("etherdelta")}, {}, "names a team"),
         ("a lane's card that names a team with a source check of it", [f("added", "findings/a.md"), *lane],
@@ -938,13 +1010,13 @@ def selftest() -> int:
         ("a card whose team changes with no check of the new one", [f("modified", "findings/a.md")],
          {"findings/a.md": lane_card("other-team")}, {"findings/a.md": lane_card("etherdelta")}, "names a team"),
         ("a card whose team stays as it was", [f("modified", "findings/a.md")],
-         {"findings/a.md": stamped(teamed(example, "etherdelta").replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test")},
+         {"findings/a.md": stamped(teamed(example, "etherdelta").replace("severity: HIGH", "severity: MEDIUM"), "someone, DeepSeek", ok_, "test")},
          {"findings/a.md": lane_card("etherdelta")}, None),
         ("a card whose team is emptied", [f("modified", "findings/a.md")], {"findings/a.md": card}, {"findings/a.md": lane_card("etherdelta")}, None),
         ("a discovery moved from the queue with the team its entry had", move,
-         {"findings/x.md": stamped(teamed(found, "etherdelta"), "someone", ok_, "test")}, {"triage/x.md": teamed(found, "etherdelta")}, None),
+         {"findings/x.md": stamped(teamed(found, "etherdelta"), "someone, DeepSeek", ok_, "test")}, {"triage/x.md": teamed(found, "etherdelta")}, None),
         ("a discovery moved from the queue with a team its entry did not have", move,
-         {"findings/x.md": stamped(teamed(found, "etherdelta"), "someone", ok_, "test")}, {"triage/x.md": found}, "names a team"),
+         {"findings/x.md": stamped(teamed(found, "etherdelta"), "someone, DeepSeek", ok_, "test")}, {"triage/x.md": found}, "names a team"),
     ]:
         why = blockers("someone", False, set(), files, new, old, ok, {row}, {"reader-10"}, finder=lambda p: "its-finder")
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
