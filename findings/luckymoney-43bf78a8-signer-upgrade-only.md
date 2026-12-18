@@ -118,7 +118,7 @@ checks:
   call: '0xe93577cf0590c3cd7eceb6cb68d84b2a717c15bb'
   fn: owner()(address)
   is: '0x0000000000000000000000000000000000000000'
-  says: the implementation was never initialized on its own; the live state is the proxy's
+  says: the implementation holds no live state on its own; the live state is the proxy's
   for:
   - notes
 - id: admin-owner
@@ -163,22 +163,23 @@ reviews:
   verdict: confirmed
   rating: INFORMATIONAL
   note: 'kept: The LuckyMoney packet app (a live UUPS proxy): a collector''s claim on a packet is accepted only
-    when the voucher recovers to the packet''s stored creator (set at create, rewritable by no function, so only
-    a proxy upgrade replaces it), so claims die once a creator''s account takes real code while an EIP-7702 delegation
-    still recovers - a PQ-17 (signer-upgrade-only) migration notice re-rated LOW to INFORMATIONAL, impact funds-locked:
-    the packet''s ether leaves only by 2,300-gas payouts at source lines 939 and 944, and the amended text does
-    not cover that path (unfixed: no-signature). Kept at root issue signer-upgrade-only: the voucher is checked
-    in the same call that records the collector, and an unclaimed packet''s creator recovers its funds without migrating.
-    Use is thin and stated as such: 0 transactions in the study''s 90-day read, no ether held, and no packet event
-    in 23 sampled 2,000-block log windows since setup. The old bulk note''s SyntheticPunks.recoverSigner claim was
-    wrong for this address and is dropped; the upgrade path is live (ProxyAdmin owned by the EOA that owns the app,
-    nonce 66). Author and refuter agree; the unfixed marker was added on the model check''s rejection.'
+    when the voucher recovers to the packet''s stored creator (written at create, rewritable by no function, so
+    only a proxy upgrade replaces it), so claims die once a creator''s account takes real code while an EIP-7702
+    delegation still recovers - a PQ-17 (signer-upgrade-only) migration notice re-rated LOW to INFORMATIONAL, impact
+    funds-locked: the packet''s ether leaves only by 2,300-gas payouts at source lines 939 and 944, and the amended
+    text does not cover that path (unfixed: no-signature). Kept at root issue signer-upgrade-only: the voucher is
+    checked in the same call that records the collector, and an unclaimed packet''s creator recovers its funds without
+    migrating. Use is thin and stated as such: 0 transactions in the study''s 90-day read, no ether held, and no
+    packet event in 23 sampled 2,000-block log windows since setup. The old bulk note''s SyntheticPunks.recoverSigner
+    claim was wrong for this address and is dropped; the upgrade path is live (ProxyAdmin owned by the EOA that
+    owns the app, nonce 66). The implementation holds no live state on its own; the live state is the proxy''s.
+    Author and refuter agree; the unfixed marker was added on the model check''s rejection.'
 - who: "reader-123"
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All claims hold: submit recovers vouchers to the stored creator (line 889) that no function rewrites, no ERC-1271 path exists, and distribute's ether exits are signature-free 2,300-gas transfers."
-  claims: "6495eccb34c7a235daa90ca635dbc298ac41d2fe5e71845d57f3d082b4a52848"
+  note: "tools/verify_card.py, another model, from --prepare: Every claim matches the source: only create writes l.creator (line 868), submit requires recovery to it (line 889), and all packet ETH exits are 2,300-gas transfers (lines 939/944)."
+  claims: "a12c0bbf95fc1a7cc21db94fcb59933a6b0b151d01eee423b0ff1ac14dcd1336"
 related: []
 ---
 

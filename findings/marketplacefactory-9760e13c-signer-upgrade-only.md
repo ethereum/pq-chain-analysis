@@ -161,16 +161,17 @@ reviews:
     The revert on a code-holding signer comes from the OZ ECDSA library (ECDSA: invalid signature, reached before
     the factory''s own require) - a correction the model check caught and the author''s draft now states. The stored
     signer''s account is codeless and has never sent a transaction at the block; the live owner can upgrade the
-    factory but has no signer setter. The factory''s signed path was used: it created two marketplaces, both holding
-    the same signer and pointing back to this factory - their own signature checks are their own rows. The row''s
-    second copy of this code is unnamed in the dossier and this card reads only this address''s state. Author and
-    refuter agree; the revert attribution was corrected on the model check''s rejection.'
+    factory but has no signer setter. The implementation holds no live state on its own; the live state is the proxy''s.
+    The factory''s signed path was used: it created two marketplaces, both holding the same signer and pointing
+    back to this factory - their own signature checks are their own rows. The row''s second copy of this code is
+    unnamed in the dossier and this card reads only this address''s state. Author and refuter agree; the revert
+    attribution was corrected on the model check''s rejection.'
 - who: "reader-123"
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim settled: verified source and node checks show one stored signer written only in initialize, precompile-only recovery with no ERC-1271 or setter, owner-gated upgrade as the only change."
-  claims: "dca9726e8c067a2da9d8f9d95be67f363e019a1c4dfd19ac59ddb9c2d902e0b5"
+  note: "tools/verify_card.py, another model, from --prepare: All claims settled by checks and source: the signer is written only in initialize, only an owner upgrade changes code, ECDSA.sol:139 recovers via the bare precompile, no ERC-1271, no duplicate."
+  claims: "416e02a6296cf01686092dd49aa3401669db795a41cd7ae5f168feef5e9c76ea"
 related: []
 ---
 
@@ -194,7 +195,7 @@ newMarketplace (MarketplaceFactory.sol lines 83-113) takes a domain and a signat
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: ERC-1271 or another acceptance path for a signer with code: the library's recover calls the ecrecover precompile directly (ECDSA.sol line 139) and _verify compares the result with the stored address; the verified source has no other signature check.
 - Ruled out: An owner or other setter for the signer: the whole verified file (123 lines) writes signer only in initialize, which has already run; the owner has no function to set the signer, only the upgrade.
-- Ruled out: The key unset or already code: signer() returns 0xcfcf40b4cc2461e5af31c88885817f9d57917b68 at the block; that account's code is empty and its nonce is 0.
+- Ruled out: The key not active or already code: signer() returns 0xcfcf40b4cc2461e5af31c88885817f9d57917b68 at the block; that account's code is empty and its nonce is 0.
 - Ruled out: A failure from the price change alone: the recovery is a plain ecrecover opcode with no fixed gas amount, so nothing here fails unless the signer's account takes real code.
 - Ruled out: A signature another party holds and the factory checks later (the rated root issue): the signature is checked in the same transaction that creates the marketplace, and nothing is stored for a later check.
 - Ruled out: The two marketplaces this factory created (0xaa274e925bd39b635df1ac7dda696770909fcbec and 0x3e293fe0f74b1a72c8021f442cd5d84ec480f9e6) hold the same signer and point back to this factory (calls at the block); their signature checks are their own rows.

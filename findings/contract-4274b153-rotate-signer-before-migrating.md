@@ -35,11 +35,12 @@ checks:
   says: the runtime code at the address, 12,439 bytes
   for:
   - notes
-- id: signer-unset
+- id: signer-inactive
   call: '0x4274b1536e4374a7ddfbc8a7f30623fdccd27035'
   fn: operatorSigner()(address)
   is: '0x0000000000000000000000000000000000000000'
-  says: the stored operator key is unset at the block
+  says: no operator key is active at the block; the owner, a live account, can set one with the config call the
+    card names
   for:
   - what
 - id: owner
@@ -69,7 +70,7 @@ checks:
   says: no season has started at the block
   for:
   - what
-- id: treasury-unset
+- id: treasury-inactive
   call: '0x4274b1536e4374a7ddfbc8a7f30623fdccd27035'
   fn: treasury()(address)
   is: '0x0000000000000000000000000000000000000000'
@@ -214,7 +215,7 @@ reviews:
     the card should say no, the key change being the owner config call it already describes (the card was edited
     after this answer)'
 - who: reader-123, the reader who settled the row (also its author)
-  date: 2026-12-17
+  date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
@@ -224,14 +225,14 @@ reviews:
     signer. The refuter''s single objection is resolved as a fact correction: the upgradeable fact read yes from
     the scaffold but the EIP-1967 slot is empty at the block, no proxy or clone runs this code, and the UUPS entry
     reverts even at its own compiled-in address, so the fact is now no with two checks (slot-empty, upgrade-reverts).
-    Dormant until the owner sets a key (nothing staked, no season started), but reopenable. Kept as refute-before-edit.json.
-    Author and refuter agree after the correction.'
+    No operator key is active at the block and no season has started, but the notice is reopenable, not closed.
+    Kept as refute-before-edit.json. Author and refuter agree after the correction.'
 - who: "reader-123"
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at the block settle every claim: the bytecode compares recovered signatures with the stored key, the entry runs only with it, and only the owner's config call can replace the key."
-  claims: "e976b8577fc7a956538cf08f3743606e7c987b08757d58af1a5200c484e619d8"
+  note: "tools/verify_card.py, another model, from --prepare: Node reads and simulations settle every claim: key unset, owner-only config writes it, entry verifies against the stored key (another key reverts BadSignature), no ERC-1271; no duplicate filed."
+  claims: "45ba97d14bbbbc8611ef93516afb923643adef15ca28c791737d0b000f2baba5"
 related: []
 ---
 
