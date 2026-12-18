@@ -228,6 +228,11 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the Oraclize callback sender submits the draw and can warm every recovered proof address in that transaction. The fixed 3,000 gas then covers a warm recovery. A cold check reverts before payment, and that sender can submit again."
 related: []
 ---
 

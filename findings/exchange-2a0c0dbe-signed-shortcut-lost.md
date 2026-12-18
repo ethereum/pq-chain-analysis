@@ -1,10 +1,10 @@
 ---
 id: exchange-2a0c0dbe-signed-shortcut-lost
 format: 2
-title: IDEX v1 users with real code lose signed trades; ETH exits by 2,300-gas send
+title: IDEX v1 users can lose access to ETH if their wallet rejects a 2,300-gas send
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only for a user who moves its own account to real code.
+justification: Only users who move to code that rejects the ETH payment are affected. Both withdrawals use the same gas limit.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -26,10 +26,35 @@ value:
 activity:
   txs_90d: 410
 impact: funds-locked
-action: Tell users to withdraw ETH before moving to real code, or to make sure the new code accepts a 2,300-gas
-  transfer.
+unfixed: no-signature
+action: Advise users to withdraw ETH before migrating unless their new wallet can accept a 2,300-gas payment.
 evidence_level: source
 checks:
+- id: vouch
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A wallet can vouch for a specific signature in the same transaction. This changes recovery, not ETH delivery.
+  for: [what, justification, action, notes]
+- id: wait
+  source: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
+  file: Exchange.sol
+  line: 111
+  has: if (safeSub(block.number, lastActiveTransaction[msg.sender]) < inactivityReleasePeriod) throw;
+  says: Direct withdrawal requires the caller to wait after its last activity.
+  for: [what, evidence-2, notes]
+- id: admin-only
+  source: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
+  file: Exchange.sol
+  line: 122
+  has: onlyAdmin returns (bool success)
+  says: Only an admin can submit a signed withdrawal.
+  for: [what, evidence-3, notes]
+- id: token
+  source: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
+  file: Exchange.sol
+  line: 117
+  has: if (!Token(token).transfer(msg.sender, amount)) throw;
+  says: Tokens use the token contract's transfer instead of an ETH send.
+  for: [notes]
 - id: trade-maker
   source: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
   file: Exchange.sol
@@ -81,6 +106,7 @@ checks:
   says: ETH leaves by send, which forwards 2,300 gas
   for:
   - action
+  - justification
   - evidence-2
   - what
 - id: period
@@ -115,6 +141,8 @@ checks:
   says: adminWithdraw also pays ETH by a 2,300-gas send
   for:
   - action
+  - justification
+  - evidence-3
   - what
 sources:
 - study: eip-8151-impact
@@ -139,23 +167,30 @@ reviews:
     ETH leaves only by a 2,300-gas send, so impact is funds-locked for code that refuses it. Re-rated MEDIUM to
     INFORMATIONAL, PQ-19. The first refuter''s objections (impact, ETH exit, the wait) were applied by the author;
     a second refuter agreed.'
+- who: "vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717, Grok 4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both ETH withdrawals use send, so a wallet that rejects 2,300 gas stays locked; vouching restores the signatures but not that payment."
+  claims: "989370837e56d76ace06161c34033a004fe17ae73b18e73e48d43cd5a58c07c1"
 related: []
 ---
 
 ## What happens
 
-IDEX v1 settles admin-sent trades and withdrawals on users' ECDSA signatures. A user with real code loses them; EIP-7702 delegations still work. Tokens leave by direct withdraw after an admin-set wait (240 blocks, max 1,000,000). ETH leaves only by a 2,300-gas send; code refusing it locks the ETH.
+Users can withdraw directly after 240 idle blocks. Their wallets can also vouch for signatures before an admin submits a trade or withdrawal. But both withdrawals send ETH to the user with just 2,300 gas. A vouch cannot help if the new wallet rejects that payment, so the user's ETH stays locked.
 
 ## Evidence
 
 - [trade](https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208#code) requires the maker's and taker's recovered ECDSA signatures.
 - [withdraw](https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208#code) pays the caller without a signature after the idle wait; ETH by a 2,300-gas send.
+- [adminWithdraw](https://etherscan.io/address/0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208#code) also reverts if the ETH send to the user fails.
 
 ## Reviewer notes
 
 ### Mechanism
 
-trade (Exchange.sol 145-183, onlyAdmin) recovers the maker's order signature and the taker's trade signature with ecrecover and requires each to equal the named address (lines 164, 166). adminWithdraw (122-143, onlyAdmin) requires the recovered signer to equal the user (line 126) and pays ETH by user.send (line 133). Under EIP-8151 a user whose account has real code recovers nothing, so neither path accepts it. withdraw (110-120) needs no signature: it pays msg.sender once inactivityReleasePeriod blocks have passed since its last activity. That period is an admin setting (setInactivityReleasePeriod, lines 72-74), 240 at the block and at most 1,000,000 by the code. ETH leaves withdraw by msg.sender.send (line 115), 2,300 gas, so a user whose new code cannot accept such a transfer cannot get its ETH out; tokens leave by transfer and are not affected.
+trade checks the maker and taker (Exchange.sol 164, 166); adminWithdraw checks the user (126). The admin can arrange for each migrated account to vouch for its exact signature earlier in the same transaction and frame. Warming changes the recovery cost (3,000 gas warm, 5,900 cold), not the gas forwarded by send. Direct withdraw (110-120) needs no signature after the idle period, set by the admin (72-74) to 240 blocks at the snapshot, capped at 1,000,000. Both ETH payments go to the user, never an alternate recipient, and revert if the user cannot receive with 2,300 gas. The token branch calls transfer instead.
 
 ### Checks
 
@@ -168,3 +203,4 @@ trade (Exchange.sol 145-183, onlyAdmin) recovers the maker's order signature and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: Kept for ETH delivery under the amended EIP-8151, not loss of the signed shortcut.
