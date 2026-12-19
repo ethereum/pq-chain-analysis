@@ -78,8 +78,7 @@ checks:
   - project
 - id: holder-ref
   ref: https://github.com/aztec-labs-eng/zkmoney/blob/c46c3413aad4315f1569b60488561371fc3c9869/packages/sdk/src/services/sipa/sipaSelfResolve.ts#L143-L150
-  says: the team's SDK sets a legacy-eoa clone's recovery address from the registering wallet's stealth key and the
-    deposit's shared secret, a one-off key that is not the payer's account
+  says: the team's SDK sets the recovery address from the registering wallet's stealth key, not the payer's account
   for:
   - action
   - what
@@ -317,7 +316,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Recovery needs the clone's fixed key (SIPABase.sol 192, 206, 213-218); the team SDK derives it from the registrant's stealth key (sipaSelfResolve.ts 143-150), and another account paid"
-  claims: "d8eee46f6d7d5254b83c6affc37746d0aa83c3fd95d3a02bdfb4387f8767c610"
+  claims: "c05c4d149d085e05f53b568249ddbbd4571eecf1da6b6017ed1c2f46c4be1067"
 related: []
 ---
 
