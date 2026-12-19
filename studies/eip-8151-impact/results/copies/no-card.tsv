@@ -2,9 +2,6 @@ family	address	why
 04cf3c8fd6db8947cf769ef8d03763ac	0x0bea12e1ad35505dc1e23127653805c7aab197bf	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 04cf3c8fd6db8947cf769ef8d03763ac	0x2579358bb6f2339b2b059f0e7a501831828b0a3f	the study lists it as a copy (constant delegate, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 0675208310e19f313b26dd32db48d319	0x95dd2d11d85ebe7fcfad4f06d1cd45220ab2c48d	check cbtx gives FAIL: block 8,595,652, to 0x442c5fda097715dd2dd3a026157dbc76 here, and the card's what rest on it
-0xfc1ea81db44e2de921b958dc92da921a18968ff3f3465bd475fb86dd1af03986	0x39c19890608ed7d8ea0663b7d41fdbcaeac0ab0a	check maxsupply gives FAIL: 20 here, and the card's justification, what rest on it
-0xfc1ea81db44e2de921b958dc92da921a18968ff3f3465bd475fb86dd1af03986	0x7a57a03f679e4c82276f58f7ef137e664ce17af6	check maxsupply gives FAIL: 20 here, and the card's justification, what rest on it
-0xfc1ea81db44e2de921b958dc92da921a18968ff3f3465bd475fb86dd1af03986	0xc06c071e540aeb90e2757364b6ad3705e5368761	check maxsupply gives FAIL: 20 here, and the card's justification, what rest on it
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x042f85f45fabec4325ead97ea803874db363c7d5	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (16059652060179835778580750 here)
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x11457ef2b71087d18651106f23ed59dd8ec0da6c	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (14213463657931536764587 here)
 0x14044459af17bc4f0f5aa2f658cb692add77d1302c29fe2aebab005eea9d1162	0x1f6de4610517936610b0fb6cdc3497a7b06de970	the card's permit test signs over the parent's own domain (DOMAIN_SEPARATOR hashes address(this), MotoSwapERC20.sol line 34), so it cannot be replayed here; same code, beacon and judgment; supply differs (17255787064975799587837513 here)
@@ -331,6 +328,4 @@ f35f7b70d038850f0d0d149b26e00b7c	0xfb0653304f711bd34eb6817cb1c0af10d0a8bf1d	admi
 f64ec9dc7ee4a1b1d99cb88f1a3f38d9	0xdcbdb0cf3d8cbe61716c9c74d57aaeed9197d0f2	upgradeable None, the card 'no'
 f9496ef5df66913657977bd2ea94d43f	0x2a2d48a92f43ae855b56fa2db21a9afae67ac4c8	check lucky gives FAIL: 88 here, and the card's what rest on it
 fb873e3412bd9b0ae139e7a22d12c18d	0x9a9c62cc05ceb3c189c43b18b070821794db6944	check endtime gives FAIL: 1497140078 here, and the card's what rest on it
-fadfeead5236f4194006cb00f11b3449	0x0c1c2395e7063e84b781dd54835e7e8ade7bce27	upgradeable None, the card 'no'
-fadfeead5236f4194006cb00f11b3449	0xdcbb69b85d174d466dec98da93ab30fba160708b	upgradeable None, the card 'no'
-fadfeead5236f4194006cb00f11b3449	0xded592f5b10ffe396aae18f0af39a5212403c7cf	upgradeable None, the card 'no'
+fe3c33795d17df3bd44e20ca5a7de21a	0xbab2ffe40c73e2983030e5e23fb32cc0f3091659	no copy card yet: tools/copies.py has not asked this copy the card's checks

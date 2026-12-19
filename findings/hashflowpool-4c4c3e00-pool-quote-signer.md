@@ -18,7 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1#code
   proxy_of: '0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1'
-  copies: 1
+  copies: 51
+  family: '0xca28fad3051a7f14abc7d795428753921b4b36ee93f908cbc1519a8ac3cb8685'
   upgradeable: 'no'
 value:
   usd: 0
@@ -124,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose operator holds: removeLiquidity and updateSigner are authorizedOperations (operations only) and operations() names the maker's account; no deposit path for others."
   claims: "98630208258c323c4c4bb5f79fb3d45f16eb9a4b3ec95b8338fed37be871dffd"
+- who: "skylenet:T-01a28ea4-43d4-7439-9b45-e278ee67d594, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: tradeRFQT recovers the quote to signerConfig.signer (line 131) and updateSigner only swaps that address (line 423): the signed path and its only control are as the card says."
+  claims: "70964a77d2af6ec9ddf473c2e397dd1ab687145624a9bc4daf671a9620b89055"
 related: []
 ---
 
