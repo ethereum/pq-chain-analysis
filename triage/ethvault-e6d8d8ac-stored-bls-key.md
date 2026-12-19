@@ -4,7 +4,7 @@ format: 2
 title: StakeWise vault cannot top up its validators once their keys turn post-quantum
 status: candidate
 severity: LOW
-justification: Top-ups check a stored BLS key no live validator has after the fork; the vault's admin can upgrade.
+justification: Top-ups need a recorded key, and none is live after the fork; an approved consolidation or an upgrade records new ones.
 category: breaks-at-activation
 pattern: PQ-25
 study:
@@ -13,7 +13,7 @@ block: 26660000
 contract:
   address: "0xe6d8d8ac54461b1c5ed15740eee322043f696c08"
   name: "EthVault"
-  project:
+  project: stakewise
   label:
   code: verified
   code_url: https://etherscan.io/address/0xe6d8d8ac54461b1c5ed15740eee322043f696c08#code
@@ -24,13 +24,13 @@ contract:
   admin:
 value:
   usd: 3911348
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
   last:
 impact: liveness
-action: Upgrade to an implementation that tracks validators by their new keys, and register those keys before topping up.
+action: Record each validator's new key, by an oracle-approved consolidation or an upgrade, before topping it up after the fork.
 evidence_level: source
 checks:
 - id: tracked-map
@@ -117,12 +117,74 @@ checks:
   says: a deposit naming a BLS key goes to the validator keyed by its hash, and a new validator from a BLS key is exited at once
   for:
   - evidence-3
+- id: team
+  source: '0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc'
+  file: contracts/vaults/ethereum/EthVault.sol
+  line: 23
+  has: '@author StakeWise'
+  says: the verified source names StakeWise as its author
+  for:
+  - project
+- id: consolidate-approved
+  source: '0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc'
+  file: contracts/vaults/modules/VaultValidators.sol
+  lines:
+  - 165
+  - 168
+  has: consolidationsApproved = true;
+  says: with the oracles' signatures, the validators manager's consolidation counts as approved
+  for:
+  - justification
+  - action
+  - notes
+- id: consolidate-records
+  source: '0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc'
+  file: contracts/libraries/ValidatorUtils.sol
+  lines:
+  - 274
+  - 275
+  has: v2Validators[destPubKeyHash] = true;
+  says: an approved consolidation records its destination key
+  for:
+  - justification
+  - action
+  - notes
+- id: whose-deposit
+  source: '0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc'
+  file: contracts/vaults/modules/VaultEnterExit.sol
+  line: 140
+  has: _mintShares(to, shares);
+  says: a deposit mints the depositor shares in the vault's assets
+  for:
+  - whose
+- id: whose-exit
+  source: '0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc'
+  file: contracts/vaults/modules/VaultEnterExit.sol
+  line: 43
+  has: function enterExitQueue(uint256 shares, address receiver)
+  says: a shareholder takes assets back through the exit queue
+  for:
+  - whose
+- id: whose-fee
+  source: '0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc'
+  file: contracts/vaults/modules/VaultState.sol
+  line: 198
+  has: _mintShares(_feeRecipient, feeRecipientShares);
+  says: the operator's fee is minted as shares of the same assets
+  for:
+  - whose
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: top-ups need a recorded key (ValidatorUtils 139); the pq spec sends legacy-key deposits to exited validators; approved consolidations (274-275) or an upgrade record new keys"
+  claims: "2a0154d3ea988c1e8f61ddfcbe9849a3fdeefe490eacc914510aaa79822ac72e"
 related: []
 ---
 
@@ -140,7 +202,7 @@ This StakeWise vault records each validator's 48-byte BLS key and tops a validat
 
 ### Mechanism
 
-registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Validators (ValidatorUtils.sol 165; key taken from validator[:48], line 75). fundValidators (VaultValidators.sol 121) calls getValidatorDeposits with isTopUp, which reverts unless v2Validators holds keccak256 of the deposit's key (line 139). Under the pq fork every registered validator takes its XMSS key and every unregistered one is exited; a deposit naming a BLS key is credited to compute_legacy_xmss_pubkey(key), which after the fork is an exited validator or a new legacy validator exited at once. So the stored key no longer reaches a live validator, and the new key (16 zero bytes and the XMSS key in the 48-byte field) fails the check. The ETH of such a top-up returns to the vault's withdrawal credentials after the exit delay; nothing is lost, but top-ups stop. consolidateValidators applies the same check to a target unless the oracles approve it. The vault's admin can upgrade it (VaultVersion.sol 33-42) to an implementation that StakeWise registers.
+registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Validators (ValidatorUtils.sol 165; key taken from validator[:48], line 75). fundValidators (VaultValidators.sol 121) calls getValidatorDeposits with isTopUp, which reverts unless v2Validators holds keccak256 of the deposit's key (line 139). Under the pq fork every registered validator takes its XMSS key and every unregistered one is exited; a deposit naming a BLS key is credited to compute_legacy_xmss_pubkey(key), which after the fork is an exited validator or a new legacy validator exited at once. So the stored key no longer reaches a live validator, and the new key (16 zero bytes and the XMSS key in the 48-byte field) fails the check. The ETH of such a top-up returns to the vault's withdrawal credentials after the exit delay; nothing is lost, but top-ups stop. consolidateValidators (VaultValidators.sol 153-173) refuses an unrecorded destination key unless the oracles approve, and then records it (ValidatorUtils.sol 274-276): with the oracles' signatures the validators manager can record each validator's new key without an upgrade, and top-ups resume. The assets are the depositors', who take them back through the exit queue (VaultEnterExit.sol 43, shares minted at 140), and partly the operator's, whose fee is minted as shares of the same assets (VaultState.sol 198). The vault's admin can upgrade it (VaultVersion.sol 33-42) to a new implementation.
 
 ### Checks
 
@@ -151,10 +213,14 @@ registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Valid
 - Sourcify/Blockscout/Routescan for 0xe6d8d8ac54461b1c5ed15740eee322043f696c08: verified, name ERC1967Proxy
 - Sourcify/Blockscout/Routescan for 0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc: verified, name EthVault
 - value at block 26,660,000: 2,608.61 ETH + 2 priced tokens = $3,911,348
-- Copies: XATU traces show 30 vault proxies delegatecalling implementation 0x927a83c6 in the million blocks to 26,660,000, all pointing at it at the block; this card is the largest (58,576 ETH totalAssets), the family is the implementation's code hash. Other StakeWise vault types (EthPrivVault 0xd2037ca7, EthGenesisVault 0xf113bfd6, EthFoxVault 0xaeae7d60) share ValidatorUtils and are not read here.
 - Read the verified source on Etherscan. Texts: EIP-8530 at ethereum/EIPs 94433ac718cc93de3a0cc1ce674c019ccd4d1d5f; consensus-specs specs/_features/pq at 901d0903e7f59fba1243f9ad3bd8e2d490560360 (pq branch).
+
+### Questions
+
+- copies is 30, the finder's count of vault proxies active in the million blocks to the block. Etherscan's Upgraded logs show 44 proxies whose last upgrade points at implementation 0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc by block 26,660,000, none upgraded away. Which count is right, and which addresses are the copies, is not established here.
 
 ### History
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judgment written for issue #3679.
+- 2026-12-19: #3734: checked by a second reader; kept a candidate with the question above.
