@@ -1,10 +1,10 @@
 ---
 id: ejector-2ee50088-stored-bls-key
 format: 2
-title: Second Lido community module ejector cannot exit validators after the fork
-status: candidate
+title: A Lido community module's ejector cannot exit validators after the fork
+status: confirmed
 severity: LOW
-justification: Ejections of the module's validators stop at the fork; Lido's Agent can give the gateway role to a fixed ejector.
+justification: Ejections of the module's validators stop at the fork; the gateway's role admin can let another ejector send them.
 category: breaks-at-activation
 pattern: PQ-25
 study:
@@ -13,7 +13,7 @@ block: 26660000
 contract:
   address: "0x2ee500885870b020e84e86a09a5d26d1eeec3e5e"
   name: "Ejector"
-  project:
+  project: lido
   label:
   code: verified
   code_url: https://etherscan.io/address/0x2ee500885870b020e84e86a09a5d26d1eeec3e5e#code
@@ -125,7 +125,7 @@ checks:
   - '0x0000000000000000000000000000000000000000000000000000000000000000'
   - 0
   is: '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
-  says: 'Lido''s Agent administers the gateway''s roles'
+  says: this address administers the gateway's roles
   for:
   - justification
   - action
@@ -139,18 +139,50 @@ checks:
   says: at the fork each validator takes its registered XMSS key, and each validator without a registration is exited
   for:
   - what
+- id: team
+  source: '0x2ee500885870b020e84e86a09a5d26d1eeec3e5e'
+  file: src/Ejector.sol
+  line: 1
+  has: Lido <info@lido.fi>
+  says: the verified source names Lido as its author
+  for:
+  - project
+- id: voluntary-gate
+  source: '0x2ee500885870b020e84e86a09a5d26d1eeec3e5e'
+  file: src/Ejector.sol
+  line: 46
+  has: _onlyNodeOperatorOwner(nodeOperatorId);
+  says: voluntaryEject is open to the node operator's owner
+  for:
+  - what
+  - notes
+- id: bad-gate
+  source: '0x2ee500885870b020e84e86a09a5d26d1eeec3e5e'
+  file: src/Ejector.sol
+  line: 93
+  has: onlyStrikes
+  says: ejectBadPerformer is open to the strikes contract
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: voluntaryEject and ejectBadPerformer send the module's stored 48-byte key (Ejector 71, 106); the pq spec drops legacy-key withdrawal requests; the gateway admin can re-grant the role"
+  claims: "8b21cf083e9230254d68871d6e522205f2acafe8ef94f2be3ffd39d4c6352156"
 related: []
 ---
 
 ## What happens
 
-This ejector lets a node operator of a second Lido community module exit its validators, and lets the strikes contract eject bad performers. It sends the module's stored 48-byte BLS key to Lido's gateway, which files an EIP-7002 request. After EIP-8530 the chain ignores requests that name a BLS key.
+This ejector lets a node operator of a Lido community module exit its validators, and lets the strikes contract eject bad performers. It sends the module's stored 48-byte BLS key to Lido's gateway, which files an EIP-7002 request. After EIP-8530 the chain ignores requests that name a BLS key.
 
 ## Evidence
 
@@ -162,7 +194,7 @@ This ejector lets a node operator of a second Lido community module exit its val
 
 ### Mechanism
 
-voluntaryEject (line 41, the node operator's owner) and ejectBadPerformer (line 89, the strikes contract) read the validator's key with MODULE.getSigningKeys (lines 71, 106), the 48-byte BLS key stored at upload, and call triggerFullWithdrawals on the gateway the locator names (lines 81, 115, 124). The gateway copies each key (line 183) into withdrawalVault.addWithdrawalRequests (line 186). Under the pq fork every live validator holds its registered XMSS key, and process_withdrawal_request returns at once when the request's first 16 bytes are not zero, so every request built from a stored BLS key is dropped after the fee is paid. The module keeps the BLS keys of deposited validators. Lido's Agent administers the gateway and can grant the role to an ejector that sends the new keys.
+voluntaryEject (line 41, the node operator's owner) and ejectBadPerformer (line 89, the strikes contract) read the validator's key with MODULE.getSigningKeys (lines 71, 106), the 48-byte BLS key stored at upload, and call triggerFullWithdrawals on the gateway the locator names (lines 81, 115, 124). The gateway copies each key (line 183) into withdrawalVault.addWithdrawalRequests (line 186). Under the pq fork every live validator holds its registered XMSS key, and process_withdrawal_request returns at once when the request's first 16 bytes are not zero, so every request built from a stored BLS key is dropped. The module keeps the BLS keys of deposited validators. The gateway's role admin (0x3e40d73eb977dc6a537af587d48316fee66e9c8c) can grant the role to an ejector that sends the new keys.
 
 ### Checks
 
@@ -178,3 +210,4 @@ voluntaryEject (line 41, the node operator's owner) and ejectBadPerformer (line 
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judgment written for issue #3679.
+- 2026-12-19: #3734: confirmed by a second reader.
