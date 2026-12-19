@@ -1,7 +1,7 @@
 ---
 id: fomodd-1b10beac-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
+title: "Players who move their account to code cannot withdraw from this game"
 status: candidate
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
@@ -150,18 +150,99 @@ checks:
   for:
   - evidence-2
   - notes
+- id: pid-new
+  source: "0x1b10beacc1fdc6c7bac5a2c8cc7198b046ed4c90"
+  file: "FomoDD.sol"
+  line: 1080
+  has: "if (_pID == 0)"
+  says: "determinePID gives an address an id only when it has none here"
+  for:
+  - notes
+- id: pid-addr
+  source: "0x1b10beacc1fdc6c7bac5a2c8cc7198b046ed4c90"
+  file: "FomoDD.sol"
+  line: 1089
+  has: "plyr_[_pID].addr = msg.sender;"
+  says: "that new id gets the caller's address"
+  for:
+  - notes
+- id: book-only
+  source: "0x1b10beacc1fdc6c7bac5a2c8cc7198b046ed4c90"
+  file: "FomoDD.sol"
+  line: 1044
+  has: "msg.sender == address(PlayerBook)"
+  says: "only the PlayerBook may set a player's address otherwise"
+  for:
+  - notes
+- id: book-const
+  source: "0x1b10beacc1fdc6c7bac5a2c8cc7198b046ed4c90"
+  file: "FomoDD.sol"
+  line: 114
+  has: "0xcB530be74c05a120F1fe6e490E45f1EE14c49157"
+  says: "the PlayerBook is a constant of the code"
+  for:
+  - notes
+- id: send-1280
+  source: "0x1b10beacc1fdc6c7bac5a2c8cc7198b046ed4c90"
+  file: "FomoDD.sol"
+  line: 1280
+  has: "if (!address(Bank).call.value(_com)(bytes4(keccak256(\"deposit()\"))))"
+  says: "distributeExternal sends ETH to Bank"
+  for:
+  - notes
+- id: decl-bank
+  source: "0x1b10beacc1fdc6c7bac5a2c8cc7198b046ed4c90"
+  file: "FomoDD.sol"
+  line: 113
+  has: "0xfa1678C00299fB685794865eA5e20dB155a8C913"
+  says: "Bank is a constant of the code"
+  for:
+  - notes
+- id: com-pot
+  source: "0x1b10beacc1fdc6c7bac5a2c8cc7198b046ed4c90"
+  file: "FomoDD.sol"
+  line: 1144
+  has: "uint256 _com = (_pot / 10);"
+  says: "when a round ends, the pot's community share is computed"
+  for:
+  - whose
+  - notes
+- id: bank-commented
+  source: "0x1b10beacc1fdc6c7bac5a2c8cc7198b046ed4c90"
+  file: "FomoDD.sol"
+  line: 1160
+  has: "// if (!address(Bank).call.value(_com)(bytes4(keccak256(\"deposit()\"))))"
+  says: "the round-end Bank payout is commented out"
+  for:
+  - whose
+  - notes
+- id: pot-kept
+  source: "0x1b10beacc1fdc6c7bac5a2c8cc7198b046ed4c90"
+  file: "FomoDD.sol"
+  line: 1183
+  has: "round[_rID].pot = _com;"
+  says: "the round-end community share is carried into the next pot"
+  for:
+  - whose
+  - notes
 sources:
 - who: "CPerezz:01a28342, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28e53-0a04-7530-bbcd-e65a70b5c309, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The node confirms the code-size gate on withdraw, its full payout, and the round-end share staying in the pot; the PlayerBook has no verified source, so it stays a candidate on its question."
+  claims: "37f68d21022fd848b52cddbee2ff35e6dd968fe0c0cca200f0eff38595c5eaa8"
 related: []
 ---
 
 ## What happens
 
-FomoDD is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again.
+This FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw what the game keeps for it.
 
 ## Evidence
 
@@ -172,13 +253,17 @@ FomoDD is a FoMo3D-style game that keeps players' winnings, dividends and referr
 
 ### Mechanism
 
-withdraw (lines 447-449) carries isHuman, which reads extcodesize of the caller (lines 180-181) and reverts with "non smart contract address only" unless it is zero. withdraw pays the player's own address (lines 478 and 505). An EIP-7702 delegation reads as 23 bytes of code and is refused too; an account that takes code for good keeps its vaults here.
+withdraw (FomoDD.sol lines 447-449) carries isHuman, which reads the code size of the caller and reverts with "non smart contract address only" unless it is zero (lines 180-181). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 478 and 505). A player's address comes from the PlayerBook at 0xcB530be74c05a120F1fe6e490E45f1EE14c49157, a constant of the code (line 114). The game writes it itself only for a caller new to the game (lines 1080 and 1089); otherwise only the PlayerBook may set it (line 1044). The other send of ETH, in distributeExternal (line 1280), pays Bank only (Bank is a constant of the code, line 113). When a round ends, its community share is carried into the next pot instead of going to the operator (lines 1144, 1160 and 1183), so what the game holds is the players'. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
 - At block 26,663,900: withdraw called from WETH reverts with "non smart contract address only"; from player 1 (0x23804ce3d408b71af30557a29c3cc217bb2bd269), which has no code and has sent 69 transactions, it succeeds. Its vaults: 0.007511 ETH. No player with a balance holds an EIP-7702 delegation today.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 3 players, 2 with a balance, 0.007621 ETH owed in all.
+
+### Questions
+
+- The PlayerBook at 0xcB530be74c05a120F1fe6e490E45f1EE14c49157, a constant of the code, has no verified source on Sourcify or Etherscan: whether it writes an address only to the id it creates for it is not established here.
 
 ### History
 
 - 2026-12-19: found as a selector cousin of carded PQ-26 games and read on #3658; scaffolded by tools/new_finding.py at block 26663900.
+- 2026-12-19: #3682: left a candidate; its PlayerBook has no verified source, so whether it writes an address only to the id it creates for it is not established here.
