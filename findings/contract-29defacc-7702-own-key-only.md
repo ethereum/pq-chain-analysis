@@ -111,18 +111,76 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: batch-nonce
+  call: '0x29defacc7372fe250ced1a8b0976de1a021f0c1f'
+  fn: nonce()(uint256)
+  is: '7'
+  says: the account batch nonce in slot 0 is 7 at the block
+  for:
+  - notes
+- id: recip
+  call: '0x29defacc7372fe250ced1a8b0976de1a021f0c1f'
+  data: '0x66d003ac'
+  is: '0x0000000000000000000000007fdb57227b3fe50a9989d15d3653cd13236ad1ef'
+  says: the recipient() view returns the fixed 0x7fdb5722... address
+  for:
+  - notes
+- id: recv
+  bytecode: '0x2b9b9bb92de60a604819711cfd13893d44909824'
+  has: '5b5f7f0000000000000000000000007fdb57227b3fe50a9989d15d3653cd13236ad1ef6001600160a01b0316826040515f6040518083038185875af1'
+  says: the fallback forwards CALLVALUE to the fixed recipient 0x7fdb5722...
+  for:
+  - notes
+- id: ecrec
+  bytecode: '0x2b9b9bb92de60a604819711cfd13893d44909824'
+  has: '6020604051602081039080840390855afa15'
+  says: the signed batch recovers the signer through the ecrecover precompile
+  for:
+  - evidence-1
+  - what
+- id: bad-sig
+  call: '0x29defacc7372fe250ced1a8b0976de1a021f0c1f'
+  data: '0xb0b496410000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a3eb8a3051b84c92c81278bac5dc78fd5e2ac6a81052422e66857cce4f8db5ed1fb707adf6fffd4da49a83cd6b99708ef135fda19abb51a38afc6c8aa7d032161b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: Invalid signature
+  says: a signed batch with a signature from another key reverts Invalid signature
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: self-call
+  call: '0x29defacc7372fe250ced1a8b0976de1a021f0c1f'
+  data: '0x353e6aec00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: Invalid authority
+  says: the unsigned batch from an outside sender reverts Invalid authority
+  for:
+  - action
+  - evidence-2
+  - what
+- id: self-run
+  call: '0x29defacc7372fe250ced1a8b0976de1a021f0c1f'
+  data: '0x353e6aec00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x29defacc7372fe250ced1a8b0976de1a021f0c1f'
+  is: '0x'
+  says: the unsigned batch succeeds when the account calls itself
+  for:
+  - action
+  - evidence-2
+  - what
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
 reviews:
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
+- who: "skylenet:T-01a28d67-cb5d-747c-85ec-d07e05ec2967, DeepSeek"
+  date: 2026-12-19
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS; checks ok at 26650000"
-  claims: "5848fb75522ebbebc8c159aca04be2e0fed49d9a662e063a69f7a4ae59ed770f"
+  note: "tools/verify_card.py, another model, from --prepare: The bytecode requires a recovery equal to ADDRESS for signed batches and CALLER == ADDRESS for unsigned batches; the fallback sends CALLVALUE only to the fixed recipient; calls confirm the guards; no stored key or ERC-1271 path exists."
+  claims: "a661a3ab51bd41edd3cf613d38947b3ae83830de6629b169c5c44465f80aa41d"
 related: []
 ---
 
@@ -140,7 +198,7 @@ This account delegates to batch logic that runs a sponsored batch only when the 
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x2b9b9bb9 (unverified, 2,959 bytes), a BatchCallAndSponsor variant with selectors 0x353e6aec (unsigned batch), 0x66d003ac, nonce() and 0xb0b49641 (signed batch). The signed batch hashes the nonce (slot 0) and the calls with the eth-signed prefix, recovers the signer (ecrecover at pc 0x075c) and requires it to equal ADDRESS (EQ at pc 0x03b4), else 'Invalid signature'. The unsigned batch requires CALLER == ADDRESS (EQ at pc 0x01ea), else 'Invalid authority'. Its receive forwards incoming ETH to an immutable recipient 0x7fdb57227b3fe50a9989d15d3653cd13236ad1ef. No stored key, owner or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to 0x2b9b9bb9 (unverified, 2,959 bytes), a BatchCallAndSponsor variant with selectors 0x353e6aec (unsigned batch), 0x66d003ac, nonce() and 0xb0b49641 (signed batch). The signed batch hashes the nonce (slot 0, 7 at the block) and the calls with the eth-signed prefix, recovers the signer (ecrecover at pc 0x075c) and requires it to equal ADDRESS (EQ at pc 0x03b4), else 'Invalid signature'. The unsigned batch requires CALLER == ADDRESS (EQ at pc 0x01ea), else 'Invalid authority'. Its receive forwards incoming CALLVALUE to an immutable recipient 0x7fdb57227b3fe50a9989d15d3653cd13236ad1ef (pc 0x0f9-0x0167); recipient() returns it and nonce() the batch nonce. No stored key, owner or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -152,10 +210,10 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x2b9b9bb9 (unveri
 - value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
 - Read: the disassembly and text constants of the delegate's runtime code at block 26,650,000.
 - Ruled out: an ERC-1271 path: selector 0x1626ba7e is absent.
-- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS. The receive sends ETH to the fixed address 0x7fdb57227b3fe50a9989d15d3653cd13236ad1ef (pc 0x134) for any caller; it needs no key and grants none. As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
+- At the block the batch nonce is 7, recipient() returns 0x7fdb5722..., and the fallback forwards CALLVALUE to that fixed address; a signed batch with another key's signature reverts Invalid signature; the unsigned batch reverts Invalid authority from an outside sender and succeeds from the account itself.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.
+- 2026-12-19: #3625: second reading from the bytecode and calls at the block: every path to CALL or SSTORE needs a signature recovering the account or the account's own call; the receive forwards CALLVALUE only to the fixed recipient 0x7fdb5722...; no stored key or ERC-1271; as real code the account recovers nothing and cannot send, which settles the replay question.

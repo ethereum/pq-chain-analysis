@@ -102,18 +102,92 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: relayer
+  source: '0x276572aafdf484482758cdbb170eaea29e71fb35'
+  file: src/BatchCallAndSponsor.sol
+  line: 60
+  has: require(allowed, "Unauthorized relayer");
+  says: a signed batch is restricted to the two allowed relayers
+  for:
+  - what
+  - notes
+- id: relayers
+  source: '0x276572aafdf484482758cdbb170eaea29e71fb35'
+  file: src/BatchCallAndSponsor.sol
+  lines:
+  - 38
+  - 39
+  has: ALLOWED_RELAYER_2 = 0x168B4042811f817C48285a3c6B184F3bF3988527;
+  says: the allowed relayers are the constants 0x0 and 0x168B4042...
+  for:
+  - notes
+- id: batch-nonce
+  call: '0xd13d2151422e041cc0a7aa316d87081cf5c8a0a0'
+  fn: nonce()(uint256)
+  is: '0'
+  says: the account batch nonce is 0 at the block
+  for:
+  - notes
+- id: relayer-gate
+  call: '0xd13d2151422e041cc0a7aa316d87081cf5c8a0a0'
+  data: '0x6171d1c90000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a3eb8a3051b84c92c81278bac5dc78fd5e2ac6a81052422e66857cce4f8db5ed1fb707adf6fffd4da49a83cd6b99708ef135fda19abb51a38afc6c8aa7d032161b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: Unauthorized relayer
+  says: a signed batch from an address other than the relayers reverts Unauthorized relayer
+  for:
+  - what
+  - notes
+- id: bad-sig
+  call: '0xd13d2151422e041cc0a7aa316d87081cf5c8a0a0'
+  data: '0x6171d1c90000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a3eb8a3051b84c92c81278bac5dc78fd5e2ac6a81052422e66857cce4f8db5ed1fb707adf6fffd4da49a83cd6b99708ef135fda19abb51a38afc6c8aa7d032161b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x168B4042811f817C48285a3c6B184F3bF3988527'
+  reverts_with: Invalid signature
+  says: a signed batch from an allowed relayer with another key's signature reverts Invalid signature
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: self-call
+  call: '0xd13d2151422e041cc0a7aa316d87081cf5c8a0a0'
+  data: '0x3f707e6b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: Invalid authority
+  says: the unsigned batch from an outside sender reverts Invalid authority
+  for:
+  - action
+  - evidence-2
+  - what
+- id: self-run
+  call: '0xd13d2151422e041cc0a7aa316d87081cf5c8a0a0'
+  data: '0x3f707e6b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xd13d2151422e041cc0a7aa316d87081cf5c8a0a0'
+  is: '0x'
+  says: the unsigned batch succeeds when the account calls itself
+  for:
+  - action
+  - evidence-2
+  - what
+- id: no-1271
+  selector: '0x276572aafdf484482758cdbb170eaea29e71fb35'
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: the logic offers no ERC-1271 path
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
 reviews:
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
+- who: "skylenet:T-01a28d67-cb5d-747c-85ec-d07e05ec2967, DeepSeek"
+  date: 2026-12-19
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs CALLER == ADDRESS, or CALLER == an allowed relayer constant (ALLOWED_RELAYER_1/2, lines 38-39) together with a signature recovering ADDRESS (the account); checks ok at 26650000"
-  claims: "d24f623875f8a39625315129173c402baa67a9eae77a28ae26011495dab27f81"
+  note: "tools/verify_card.py, another model, from --prepare: BatchCallAndSponsor restricts signed batches to its allowed relayers and requires a recovery equal to address(this); the unsigned batch requires msg.sender == address(this); calls confirm both; no stored key or ERC-1271 path exists."
+  claims: "7650387be07af5d372326beb4a0065cf22f962832d91c97f0ca24910a9efd0ba"
 related: []
 ---
 
@@ -131,7 +205,7 @@ This account runs BatchCallAndSponsor through an EIP-7702 delegation, which keep
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponsor 0x276572aafdf484482758cdbb170eaea29e71fb35 (verified on Etherscan). execute(calls, signature) hashes the batch with the stored nonce, recovers the signer with ECDSA and requires it to equal address(this) (lines 72-73). execute(calls) runs a batch only when msg.sender is the account itself (line 85). The only state is the nonce; there is no owner, stored key or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponsor 0x276572aafdf484482758cdbb170eaea29e71fb35 (verified on Etherscan). execute(calls, signature) requires msg.sender to be ALLOWED_RELAYER_1 (address 0) or ALLOWED_RELAYER_2 (0x168B4042811f817C48285a3c6B184F3bF3988527) (lines 56-60), hashes the batch with the stored nonce (0 at the block), recovers the signer with ECDSA and requires it to equal address(this) (lines 72-73). execute(calls) runs a batch only when msg.sender is the account itself (line 85). The only state is the nonce; there is no owner, stored key or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -143,10 +217,10 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 - value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
 - Etherscan getsourcecode for the delegate: verified as BatchCallAndSponsor (solc 0.8.30), src/BatchCallAndSponsor.sol.
 - Ruled out: another key, owner or module: the only state is the nonce, and the signed path compares the recovered address with address(this) (lines 72-73).
-- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs CALLER == ADDRESS, or CALLER == an allowed relayer constant (ALLOWED_RELAYER_1/2, lines 38-39) together with a signature recovering ADDRESS (the account). As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
+- At the block the batch nonce is 0; the signed entry refuses senders other than the two relayer constants and a wrong-key signature from an allowed relayer reverts Invalid signature; the unsigned batch reverts Invalid authority from an outside sender and succeeds from the account itself.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.
+- 2026-12-19: #3625: second reading from the verified source and calls at the block: the signed entry also requires an allowed relayer, then a signature recovering the account; the unsigned entry requires the account's own call; no stored key or ERC-1271; as real code the account recovers nothing and cannot send, which settles the replay question.

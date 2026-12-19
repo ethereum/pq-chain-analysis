@@ -179,6 +179,11 @@ withdraw (lines 970-972) carries isHuman, which reads extcodesize of the caller 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 1 (0x7a9f5d9f4bdcf4c2aa93e929d823fcfbd1fa19d0), which has no code and has sent 5 transactions, it succeeds. Its vaults: 0 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 7 players, 1 with a balance.
 
+### Questions
+
+- At block 26,653,800 the game holds 0.2896 ETH, while player 4 (0x00b0beac53077938634a63306b2c801169b18464, no code) is owed 0.3046 ETH and its withdraw reverts; every other player's vault reads 0. The successful withdraw shown is from a player with nothing to take. Can any player with a balance withdraw here today, before moving to code?
+
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-19: #3557: left a candidate; the one balance read exceeds what the game holds.

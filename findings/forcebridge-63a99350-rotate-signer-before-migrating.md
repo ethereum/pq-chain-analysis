@@ -1,10 +1,10 @@
 ---
 id: forcebridge-63a99350-rotate-signer-before-migrating
 format: 2
-title: Force Bridge validators must rotate keys before moving to real code
+title: Force Bridge users' tokens lock once 2 validators take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if validators move their accounts to real code; 3 of the 4 can replace a key first.
+justification: Users lose; unlocks and the key setter both need validator signatures, and only validators can vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +24,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Replace a validator's key with changeValidators before that validator's account takes real code.
+unfixed: third-party
+action: Rotate validator keys with changeValidators, or unlock users' tokens, before a second validator's account takes real code.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -65,6 +66,19 @@ checks:
   has: IERC20(r.token).safeTransfer(r.recipient, r.amount);
   says: after approval, unlock sends each record's tokens to its recipient
   for:
+  - action
+  - justification
+  - what
+- id: unlock-any
+  source: '0x63a993502e74828ddba5710327afc6dc78d661b2'
+  file: contracts/ForceBridge.sol
+  lines:
+  - 261
+  - 263
+  has: function unlock(UnlockRecord[] calldata records, uint256 nonce, bytes calldata signatures)
+  says: unlock checks no caller, so whoever submits a signed batch carries the validators' signatures
+  for:
+  - justification
   - what
 - id: rotate
   source: '0x63a993502e74828ddba5710327afc6dc78d661b2'
@@ -106,6 +120,8 @@ checks:
   has: IERC20(token).safeTransferFrom(msg.sender, address(this), amount);
   says: the tokens it holds are deposits that users lock to bridge
   for:
+  - justification
+  - what
   - whose
 - id: v0
   code: '0x982dd6fd877198663a9ebb2bd30c20fc9e63e4d8'
@@ -244,12 +260,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatorsApprove (ForceBridge.sol:237-253) counts only stored validators; unlock and changeValidators need threshold 3 of 4 (node), no owner, 1271 or other exit"
   claims: "c2bbdb0e21b47ed0ece8aa42cd6965d29a9eef4c5f950a85a20d5e319a6d4a8c"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock (ForceBridge.sol:261-296) and changeValidators (130-185) both need 3 of 4 stored validators via ecrecover (237-253); unlock has no caller check, so users who lose cannot make validators vouch"
+  claims: "12e3c84769734c8c1215c4d9665f7c36a5f731c9bcc286fe7c324ea31c0973ec"
 related: []
 ---
 
 ## What happens
 
-This bridge releases locked tokens only when 3 of its 4 stored validators sign with ECDSA; the same quorum replaces the validators. If 2 validators' accounts take real code, no unlock or rotation can pass again; an EIP-7702 delegation keeps working.
+Users or a relayer submit unlocks carrying 3 of the 4 validators' signatures to get locked tokens back; only that quorum replaces a validator. If 2 validators' accounts take real code, users lose the tokens: a warm signer does not help, and only the validators' own accounts can vouch.
 
 ## Evidence
 
@@ -274,3 +296,4 @@ unlock (lines 261-296) checks the unlock nonce, builds an EIP-712 hash of the re
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3439: kept with unfixed: third-party: users depend on validator signatures and the key setter needs the same signatures; users cannot make validators vouch.

@@ -103,6 +103,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the code recovers a complaint and an answer signature with ECDSA and re-reads its runs contract, and the proxy admin is live with nonce 62 so one upgrade fixes it"
   claims: "ae8f78a1d7e9a99043dfc3f6fb4c6710b128d9123bed4d88f51d59aba975879e"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: refuted
+  rating: LOW
+  note: "not PQ-15: no caller gate on the complaint (0x4ca3b384) or answer (0x0d16f18d) path, and both signatures are recovered by ecrecover in the submitting call, so nothing relied on them before a migrated signer could void them"
 related: []
 ---
 

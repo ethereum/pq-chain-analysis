@@ -99,18 +99,85 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: sweep-nonce
+  call: '0xccdc45f3f83da87b6aa43a27414e56bbb77f8430'
+  data: '0xaffed0e0'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: the sweep nonce in slot 0 is 1 at the block
+  for:
+  - notes
+- id: ecrec
+  bytecode: '0x2d7c4472ce9b00093d6ead19bde6b56deb799309'
+  has: '6020604051602081039080840390855afa15'
+  says: sweep recovers the signer through the ecrecover precompile
+  for:
+  - evidence-1
+  - what
+- id: prefix
+  bytecode: '0x2d7c4472ce9b00093d6ead19bde6b56deb799309'
+  has: '19457468657265756d205369676e6564204d6573736167653a0a3332'
+  says: sweep hashes the eth-signed message prefix
+  for:
+  - evidence-1
+  - what
+- id: call-bal
+  bytecode: '0x2d7c4472ce9b00093d6ead19bde6b56deb799309'
+  has: '4780156103cc575f886001600160a01b0316826040515f6040518083038185875a'
+  says: after bumping the nonce, sweep checks SELFBALANCE and CALLs the signed recipient
+  for:
+  - evidence-1
+  - notes
+- id: no-1271
+  selector: '0x2d7c4472ce9b00093d6ead19bde6b56deb799309'
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: the logic offers no ERC-1271 path
+  for:
+  - what
+  - notes
+- id: exec-call
+  call: '0xccdc45f3f83da87b6aa43a27414e56bbb77f8430'
+  data: '0x3f707e6b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: Not authorized
+  says: execute from an outside sender reverts Not authorized
+  for:
+  - action
+  - evidence-2
+  - what
+- id: exec-run
+  call: '0xccdc45f3f83da87b6aa43a27414e56bbb77f8430'
+  data: '0x3f707e6b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xccdc45f3f83da87b6aa43a27414e56bbb77f8430'
+  is: '0x'
+  says: execute succeeds when the account calls itself
+  for:
+  - action
+  - evidence-2
+  - what
+- id: bad-sig
+  call: '0xccdc45f3f83da87b6aa43a27414e56bbb77f8430'
+  data: '0xd96b6eb200000000000000000000000000000000000000000000000000000000000000b100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041a3eb8a3051b84c92c81278bac5dc78fd5e2ac6a81052422e66857cce4f8db5ed1fb707adf6fffd4da49a83cd6b99708ef135fda19abb51a38afc6c8aa7d032161b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: Invalid signature
+  says: sweep with a signature from another key reverts Invalid signature
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
 reviews:
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
+- who: "skylenet:T-01a28d67-cb5d-747c-85ec-d07e05ec2967, DeepSeek"
+  date: 2026-12-19
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS; checks ok at 26650000"
-  claims: "c6106a3b3345126fe703a67257c14c4f86566b87c0a4bbf6425a5821f7b5a1a7"
+  note: "tools/verify_card.py, another model, from --prepare: execute requires CALLER == ADDRESS; sweep binds the recipient and nonce in an eth-signed digest, recovers through ecrecover and requires ADDRESS before sending the balance; calls confirm the guards; no stored key or ERC-1271 path exists."
+  claims: "01bca2dd27bff444ae71cb29cda36b2cf3f6cff80ec0e5c1eb1a1514f2185087"
 related: []
 ---
 
@@ -128,7 +195,7 @@ This account runs an unverified batch executor through an EIP-7702 delegation, w
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x2d7c4472ce9b00093d6ead19bde6b56deb799309 (bytecode only, 2,097 bytes). Read from a disassembly: execute((address,uint256,bytes)[]) requires msg.sender == address(this) (pc 0x8e). sweep(address,bytes) recovers an EIP-191 signer (STATICCALL at pc 0x5c6), requires it to EQ ADDRESS (pc 0x2de), else reverts with "Invalid signature", then bumps the nonce in slot 0 and sends the balance. No stored key, owner or ERC-1271 path was found. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending, so it could no longer act through this logic. 3 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to 0x2d7c4472ce9b00093d6ead19bde6b56deb799309 (bytecode only, 2,097 bytes). Read from a disassembly: execute((address,uint256,bytes)[]) requires msg.sender == address(this) (pc 0x8e). sweep(address,bytes) hashes abi.encodePacked(nonce in slot 0, recipient) with the EIP-191 prefix, recovers the signer (STATICCALL at pc 0x5c6), requires it to EQ ADDRESS (pc 0x2de), else reverts with "Invalid signature", then bumps the nonce in slot 0 (1 at the block) and sends the balance. No stored key, owner or ERC-1271 path was found. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending, so it could no longer act through this logic. 3 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -141,10 +208,10 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x2d7c4472ce9b0009
 - The delegate's source is not verified on Etherscan either; judged from a disassembly of its runtime code.
 - Ruled out: another key, owner or module: the only recovered address is compared with ADDRESS.
 - Copies: 3 accounts delegate to 0x2d7c4472ce9b00093d6ead19bde6b56deb799309 at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
-- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS. As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
+- At the block the sweep nonce in slot 0 is 1; execute reverts Not authorized from an outside sender and succeeds from the account itself; sweep with another key's signature reverts Invalid signature; no stored key or ERC-1271.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.
+- 2026-12-19: #3625: second reading from the bytecode and calls at the block: every path to CALL or SSTORE needs a signature recovering the account or the account's own call; sweep binds the recipient and nonce in its eth-signed digest and sends the balance only after the recovery check; no stored key or ERC-1271; as real code the account recovers nothing and cannot send, which settles the replay question.

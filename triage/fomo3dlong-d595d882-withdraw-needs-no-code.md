@@ -155,7 +155,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28c10-396e-70e6-ad1b-3bb34f4aa12d, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The candidate states what its checks show, and they hold at the block: isHuman (FoMo3Dlong.sol lines 284-285) gates withdraw (571-573), the only player payout (lines 603 and 632); every other send pays the operator's addresses only; the node calls agree. It stays a candidate on its open question: the PlayerBook's code is unverified everywhere, so the book's write discipline is not established here."
+  claims: "dcdb28e0a18685420738b237ced5406ea0fdfe9fd85981ea8fe212ab915a0335"
 related: []
 ---
 
@@ -179,6 +185,11 @@ withdraw (lines 571-573) carries isHuman, which reads extcodesize of the caller 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 7 (0xaea6555a14181cc15f3ca38a99f277d241fc30f7), which has no code and has sent 7 transactions, it succeeds. Its vaults: 0.0697 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 8 players, 4 with a balance.
 
+### Questions
+
+- The PlayerBook at 0x973c83919836cca35dd0f4b2a50103e8f4b858cc, a constant of the code, has no verified source on Sourcify, Blockscout or Routescan: whether it writes an address only to the id it creates for it is not established here.
+
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-19: #3558: read; the game's verified source shows the writes above, and the PlayerBook's code is unverified everywhere, so the entry keeps its question.
