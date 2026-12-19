@@ -1,10 +1,11 @@
 ---
 id: contract-efc496d4-rotate-signer-before-migrating
 format: 2
-title: Vault validators must replace their keys before moving to real code
+title: Vault payouts wait on the operator's validators vouching or signing new keys
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if validator accounts take real code; the validators can sign in new keys first.
+justification: Deposited funds leave only on validator signatures; depositors cannot make the validators' accounts
+  vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -18,11 +19,14 @@ contract:
   upgradeable: 'no'
 value:
   usd: 17
+  whose: users
   basis: held
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Have the validators sign setValidators with new keys before any validator's account takes real code.
+unfixed: third-party
+action: Have the validators vouch for their signatures or sign setValidators with new keys before either account
+  takes code.
 evidence_level: bytecode
 checks:
 - id: validators
@@ -167,6 +171,26 @@ checks:
   for:
   - justification
   - what
+- id: depositors
+  logs: '0xefc496d4d0e4b2e4071eb4079f7b5fbec8d0b511'
+  topic: '0xc2be4f86e5beb8f0bb316d399d99d2a38b440f5728097bee8e8819f193cfaf82'
+  from: 25667606
+  to: 25677606
+  count: 5
+  says: 'five deposits of ETH by five distinct addresses, none of them the two validators (0x82c4…955d,
+    0x7864…fee4): the vault holds users'' deposits'
+  for:
+  - whose
+  - what
+- id: release-probe
+  call: '0xefc496d4d0e4b2e4071eb4079f7b5fbec8d0b511'
+  data: '0x9a46411c0000000000000000000000000000000000000000000000000000000000001111000000000000000000000000000000000000000000000000000000000000222200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9999999999999999999999999999999999999999'
+  reverts: true
+  says: 'release called by a non-validator with a fresh empty signature list reverts bare, at the signature
+    check, not a caller gate'
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -193,12 +217,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode release and setValidators need a listed validator's ECDSA signature, threshold 1 of 2; both validators have no code"
   claims: "31ea9b4e524e5401059939eac26d13364f7d28d08e0122db2618469081fa0eb8"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checked every shown claim against the node re-runs in brief.md, all of which returned ok: getValidators returns two EOAs with no code, threshold is 1, the vault is not paused, both release (0x9a46411c) and setValidators (0xb73ad9c5) exist and eth_calls re-run that a signature from a key outside the list or no signature reverts with the distinct-valid-signatures error, neither ERC-1271 selector nor owner() is in the 13,595-byte code, and the SET_VALIDATORS tag string is present, so deposited funds leave only through the validator-signed path and the rotation needs the validators themselves. The unfixed: third-party reading holds: depositors (the code's deposits are permissionless) lose, cannot make a validator's account vouch, and have no setter they could use; the card is a candidate that keeps whose-money and team as open questions and leaves value.whose empty, which a candidate may do."
+  claims: "06b4a7f07c694f2965f26438b97af8f7d4b52087ee7f4e24c7256038270d177b"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The re-runs and my own reads settle every claim: getValidators returns two codeless EOAs with threshold 1, the outside-signature and no-signature probes revert with the distinct-valid-signatures errors, neither ERC-1271 selector nor owner() is in the 13,595-byte code, and the vault's deposit-event history (which I scanned from its creation block 25,667,606 to 26,438,999) shows 21 ETH deposits from seven distinct addresses, none of them a validator \u2014 the five in the card's window match the depositors check exactly, so whose: users holds; eth_getBalance reads 0.00942979 ETH, the about-0.0094 claim, and depositors cannot vouch or rotate (setValidators needs validator signatures), so unfixed: third-party stands."
+  claims: "5e56f540693e2bb51a0d16f7c1a26ae7f859d0ffdebeca8fdee4c98adfc71e47"
 related: []
 ---
 
 ## What happens
 
-This vault releases deposited ETH and tokens, and changes its own validator list, only on ECDSA signatures from that list; one of its two validators is enough. A validator whose account takes real code stops counting; an EIP-7702 delegation keeps working.
+This vault releases deposited ETH and tokens, and changes its validator list, only on validator signatures; one of its two validators is enough. The deposits are users', and no depositor can make the validators' accounts vouch once one takes code that does not.
 
 ## Evidence
 
@@ -219,10 +255,11 @@ Unverified code, read from a decompilation, its revert strings and calls at the 
 - Ruled out: a gas finding: the code's only staticcall (the recovery) passes all remaining gas (GAS opcode before it), and the scanner found no constant.
 - Ruled out: the earlier note calling this a Legion sale: the code's strings and functions are a validator-signed vault, not a Legion sale.
 - Ruled out: an implementation-only address: the code is not a proxy target, it holds ETH itself, and no other address runs it.
+- Ruled out: a fix the depositors can run: setValidators itself recovers a validator's signature over the new list, so once a validator's account has code that does not vouch, only the validators can change the list; hence unfixed: third-party.
 
 ### Questions
 
-- Whose money is the 0.0094 ETH: depositors' or the validators' own? Reading the deposit logs would show who deposited.
+- Whose money is the 0.0094 ETH: settled by the depositors check (five distinct depositors, none a validator).
 - Which team runs this vault? Nothing on chain or in a verified source names it.
 - No release or rotation by the validators has been read in a transaction; a logs read of the vault's release events would show the signed path has succeeded.
 
@@ -230,3 +267,4 @@ Unverified code, read from a decompilation, its revert strings and calls at the 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: reworked for the second reader's question: the deposit logs show five distinct depositors, none a validator, so `whose: users` is filled; the release probe shows no caller gate; `unfixed: third-party` stands on checks.

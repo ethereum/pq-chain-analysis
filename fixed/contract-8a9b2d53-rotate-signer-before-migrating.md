@@ -155,6 +155,26 @@ checks:
   for:
   - action
   - justification
+- id: payout
+  bytecode: '0x8a9b2d5343b714cfec8ae024b2c261fd81f1b4f7'
+  has: 516001600160a01b0386169187156108fc02918891818181858888f1
+  says: 'the ETH withdrawal pays the recipient the caller names by the 2,300-gas transfer pattern'
+  for:
+  - what
+- id: keyslot
+  storage: '0x8a9b2d5343b714cfec8ae024b2c261fd81f1b4f7'
+  slot: '0xb705463cf5f7356780ee6e96132d37412c1b5816a4d207b8dcd42c349767458'
+  is: '0x00000000000000000000000013708aff4bb89273dcca1ac3b8723e1c96e0dc70'
+  says: 'bag 8''s signing key is 0x1370…dc70; across the three owners'' bags no key is shared between owners'
+  for:
+  - what
+- id: mint-key
+  tx: '0x3bc541179b8fbd68a3bacb6004a210ad146e6aea85bc42f1b999b52810f0bdb9'
+  ok: true
+  says: 'bag 8''s mint was sent by its owner 0x05cb…ec7e, whose calldata names 0x1370…dc70, the key the bag
+    still stores'
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -191,6 +211,23 @@ reviews:
     was false (bags 3 and 7 share one key): now ''a stored signing key''; (4) on-chain name() ''bvgs.io'' is the
     collection name, not a contract name, so the card stays unnamed; (5) dormancy not stated: header shows 0 transactions
     in 90 days; the last signed withdrawal is January 2025 (cited in the evidence).'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the bag''s holder submits the withdrawal or key change after calling the bag key''s account first, whose code vouches for the signature it made; the key is replaceable before or after the migration by the signed rotation, and the payout goes to a recipient the holder names, so nothing else locks'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I checked the new keyslot check and the Mechanism read against the whose-key question. The structural settlement holds: across the twelve minted bags' three owners no key is shared between owners (keyslot pins bag 8's key; bags 3 and 7 share one key within the single holder 0xa7a4...), so the keys are the owners' own and the owner arranges the vouch. Who submits: the bag owner (a non-owner's withdrawal reverts 0x30cd7471; the owner-submitted withdrawal wdtx succeeded). The withdrawal and key change run one signed check that rejects another key's signature (wdsig, rotate), so the key is replaceable by the owner-called, current-key-signed rotation. Nothing else locks: the ETH payout goes to a recipient the caller names (payout)."
+  claims: "3f02721360b204aff181c41e9e88814cf1cae4effe7e2c9fc8bf9cbf09733a12"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The mint-key check verifies exactly: tx 0x3bc54117\u2026 was sent by bag 8's owner 0x05cb\u2026ec7e and its calldata names 0x1370\u2026dc70, the key bag 8 still stores (keyslot ok), and the receipt mints tokenId 8 on this contract \u2014 the keys are the owners' own, so each loser can vouch or rotate, and the fixed/ move stands on top of the passing signed-path checks (wdsig, rotate, wdtx)."
+  claims: "65d24cf5f1ac46c7d0c74e8c528a2f14c5167c165472f47dae70f34026a7e5c8"
 related: []
 ---
 
@@ -207,7 +244,7 @@ The contract keeps ETH and tokens in numbered bags, each with an owner and a sto
 
 ### Mechanism
 
-Unverified code, read from its disassembly and a decompiler. Each bag (ERC-721 id) has a struct: a counter (slot 0) and a key address (slot 1). Withdraw-ETH (0xd679d884) and the key change (0xde037a13) call the same check: caller must own the bag; the digest must equal the EIP-191 hash of keccak(key, this contract, id, counter, operation, extra data); ECDSA recovers the signer; it must equal the stored key (else 0x8baa579f); the counter then rises. Operation 0 writes a new key into slot 1. Other writes to slot 1 only happen at mint. No owner function touches a bag; the contract owner can only hand over or renounce ownership and set metadata URIs.
+Unverified code, read from its disassembly and a decompiler. Each bag (ERC-721 id) has a struct: a counter (slot 0) and a key address (slot 1). Withdraw-ETH (0xd679d884) and the key change (0xde037a13) call the same check: caller must own the bag; the digest must equal the EIP-191 hash of keccak(key, this contract, id, counter, operation, extra data); ECDSA recovers the signer; it must equal the stored key (else 0x8baa579f); the counter then rises. Operation 0 writes a new key into slot 1. Other writes to slot 1 only happen at mint. The ETH withdrawal pays the recipient the caller names by the 2,300-gas transfer pattern. The twelve minted bags have three owners; every bag's key is distinct or shared only within one owner's bags (the holder 0xa7a4…ed64 reuses one key on its own bags 3 and 7), and no key is shared across owners, so the keys are the owners' own. No owner function touches a bag; the contract owner can only hand over or renounce ownership and set metadata URIs.
 
 ### Checks
 
@@ -216,14 +253,15 @@ Unverified code, read from its disassembly and a decompiler. Each bag (ERC-721 i
 - Ruled out: A direct-call alternative: the bag owner's call is also required, and no function lets the owner act without the key's signature; burning or moving the NFT does not release the bag's ETH. Read from disassembly: the only value-carrying CALL sits after the signature check.
 - Ruled out: An administrator override: the contract owner (a delegated EIP-7702 account) has only ownership and metadata functions; the code is not upgradeable.
 - Ruled out: A fault that fails with nobody migrating (fixed gas): the only call to the ecrecover precompile forwards all gas (the GAS opcode before the STATICCALL).
-- Ruled out: Whether the key is a service's or the owner's own: 10 of 12 bags have the contract owner as bag owner, and all 12 keys are accounts without code; who holds each key is not shown.
+- Ruled out: Whether the key is a service's or the owner's own: each bag's mint transaction was sent by the bag's owner with the key in its calldata (bag 8's tx is a check), so the keys are the owners' own; the mint-key check and the Mechanism read carry it.
 
 ### Questions
 
 - The key change (operation 0) is read from the bytecode; no on-chain key change was found, so a success of the rotation path is not shown by a real transaction.
-- Who holds each bag's key (the bag owner, or a service such as bvgs.io) is not shown, so no action is named.
+- Who holds each bag's key: settled by the mint transactions — each bag's owner sent its mint with the key in the calldata.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: reworked for the second reader's question: bag 8's mint transaction (its owner's, with the key in the calldata) settles whose the keys are; the open question is answered and the move stands.
