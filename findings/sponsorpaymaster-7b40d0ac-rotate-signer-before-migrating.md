@@ -2,7 +2,7 @@
 id: sponsorpaymaster-7b40d0ac-rotate-signer-before-migrating
 format: 2
 title: "Paymaster accepts only a signer key fixed in its code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A signer key fixed in code validates sponsorship; if that account takes real code, sponsorship stops."
 category: migration-notice
@@ -64,7 +64,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: VerifyingPaymaster.sol 25, 32, 83: immutable verifyingSigner set in constructor, checked with ECDSA.recover; no setter; signer has no code; not the sender: no-vouch"
+  claims: "eaafe73ae7f9e45ca5cabd8338086b6a7c62c80a0614c35baea7393c32681c11"
 related: []
 ---
 
@@ -94,3 +100,4 @@ SponsorPaymaster inherits the standard VerifyingPaymaster. VerifyingPaymaster.so
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
+- 2026-12-19: confirmed by a second reader (#3777): the immutable verifyingSigner (VerifyingPaymaster.sol lines 25, 32, 83) has no setter; the owner's functions are the standard stake, deposit and ownership ones.

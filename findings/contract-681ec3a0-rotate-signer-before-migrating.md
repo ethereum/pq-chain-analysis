@@ -2,7 +2,7 @@
 id: contract-681ec3a0-rotate-signer-before-migrating
 format: 2
 title: "Account accepts only its stored owner's signature"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A stored owner key validates operations; if that account takes real code, signatures stop and the account locks."
 category: migration-notice
@@ -56,12 +56,35 @@ checks:
   is: empty
   says: "the signer account has no code at the block, so an ECDSA key controls it"
   for: [evidence-3, justification]
+- id: dispatch
+  bytecode: "0x681ec3a0cc3f8a8754f6d006e2967e3528668852"
+  has: "6319822f7c1461088157"
+  says: "the dispatcher sends selector 0x19822f7c (validateUserOp) to offset 0x881"
+  for: [notes]
+- id: ecrecover-call
+  bytecode: "0x681ec3a0cc3f8a8754f6d006e2967e3528668852"
+  has: "830152606082015282805260015afa"
+  says: "a STATICCALL to the ecrecover precompile (address 1) ends at offset 0xbb2"
+  for: [notes]
+- id: owner-direct
+  call: "0x681ec3a0cc3f8a8754f6d006e2967e3528668852"
+  data: "0x55c52f6000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0ee80ed54f952a4ab91112f6a874758535211dae"
+  reverts: true
+  says: "the owner calling the account's execute function directly is refused"
+  for: [notes, action]
 sources:
 - who: "skylenet:T-01a28e8b-9749-741e-a307-dfc71993ec3a"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 0x19822f7c dispatches to 0x881; recovery STATICCALL to address 1 at 0xbb2; key stored with no setter; owner's direct execute reverts; owner key recovered, no-vouch pending #3673"
+  claims: "bf484ae42c28c243a7aa58e40e10a7c60a895a4f2c11df667a1a4f21f867d913"
 related: []
 ---
 
@@ -79,7 +102,7 @@ An ERC-4337 account: validateUserOp recovers the signature with ECDSA and accept
 
 ### Mechanism
 
-The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0x0ee80ed54f952a4ab91112f6a874758535211dae. The code has no function that replaces the owner key (it offers no transferOwnership). Under EIP-8151 the recovery returns no address once the owner's account has real code, so validation fails and the account cannot move what it holds. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0x0ee80ed54f952a4ab91112f6a874758535211dae. The code has no function that replaces the owner key (it offers no transferOwnership). Under EIP-8151 the recovery returns no address once the owner's account has real code, so validation fails and the account cannot move what it holds. The signer is not the sender of the user operation, so a vouch from its account does not cover the check. In the bytecode, the dispatcher sends 0x19822f7c to offset 0x881, and the recovery is the STATICCALL to address 1 at offset 0xbb2. Called directly from the owner, the account's execute function (0x55c52f60) reverts, so the owner has no path that skips validation.
 
 ### Checks
 
@@ -91,3 +114,4 @@ The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover preco
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
+- 2026-12-19: confirmed by a second reader (#3777); named the dispatch and recovery offsets; added that the owner cannot call execute directly.

@@ -2,7 +2,7 @@
 id: contract-cbac92a7-rotate-signer-before-migrating
 format: 2
 title: "Paymaster accepts only a signer key fixed in its code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A signer key fixed in code validates sponsorship; if that account takes real code, sponsorship stops."
 category: migration-notice
@@ -55,12 +55,40 @@ checks:
   is: empty
   says: "the signer account has no code at the block, so an ECDSA key controls it"
   for: [evidence-3, justification]
+- id: dispatch
+  bytecode: "0xcbac92a70fb50ab97990774566d50949ada0bb3d"
+  has: "6352b7512c146109f357"
+  says: "the dispatcher sends selector 0x52b7512c (validatePaymasterUserOp) to offset 0x9f3"
+  for: [notes]
+- id: ecrecover-call
+  bytecode: "0xcbac92a70fb50ab97990774566d50949ada0bb3d"
+  has: "830152606082015282805260015afa"
+  says: "a STATICCALL to the ecrecover precompile (address 1) ends at offset 0x145b"
+  for: [notes]
+- id: no-signer-setter
+  selector: "0xcbac92a70fb50ab97990774566d50949ada0bb3d"
+  fn: "setVerifyingSigner(address)"
+  absent: true
+  says: "the paymaster has no setVerifyingSigner function"
+  for: [notes, action]
+- id: no-signer-setter-2
+  bytecode: "0xcbac92a70fb50ab97990774566d50949ada0bb3d"
+  has: "6305b1737e"
+  absent: true
+  says: "nor the owner-only signer setter 0x05b1737e of the stored-signer paymasters"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a28e8b-9749-741e-a307-dfc71993ec3a"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 0x52b7512c dispatches to 0x9f3; recovery STATICCALL to address 1 at 0x145b; key fixed in code, no setter among owner functions; paymaster signer is not the sender: no-vouch"
+  claims: "a544d851bd56c1149932037b998b8434a91762b6499981c51440cf4b50c1d982"
 related: []
 ---
 
@@ -78,7 +106,7 @@ An ERC-4337 paymaster: validatePaymasterUserOp recovers the signature with ECDSA
 
 ### Mechanism
 
-The decompiled validatePaymasterUserOp at selector 0x52b7512c reaches the ecrecover precompile and compares the recovered address with the signer key 0x5a365123e67938a8c1403ecea8f818b384532006 embedded in the runtime code; verifyingSigner() returns the same address. No function replaces the key; the owner only manages the paymaster's deposit and stake. Under EIP-8151 the recovery returns no address once the signer's account has real code, so every operation is refused. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+The decompiled validatePaymasterUserOp at selector 0x52b7512c reaches the ecrecover precompile and compares the recovered address with the signer key 0x5a365123e67938a8c1403ecea8f818b384532006 embedded in the runtime code; verifyingSigner() returns the same address. No function replaces the key; the owner only manages the paymaster's deposit and stake. Under EIP-8151 the recovery returns no address once the signer's account has real code, so every operation is refused. The signer is not the sender of the user operation, so a vouch from its account does not cover the check. In the bytecode, the dispatcher sends 0x52b7512c to offset 0x9f3, and the recovery is the STATICCALL to address 1 at offset 0x145b. Its owner-only functions are the standard stake, deposit and ownership ones; none sets the signer.
 
 ### Checks
 
@@ -90,3 +118,4 @@ The decompiled validatePaymasterUserOp at selector 0x52b7512c reaches the ecreco
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
+- 2026-12-19: confirmed by a second reader (#3777); named the dispatch and recovery offsets; added that no function sets the signer.
