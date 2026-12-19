@@ -2,7 +2,7 @@
 id: bridgeimplementation-3ee18b22-rotate-signer-before-migrating
 format: 2
 title: Wormhole token bridge payouts stop if seven guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
   set.
@@ -25,7 +25,7 @@ contract:
   admin: null
 value:
   usd: 231361462
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -390,7 +390,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payout runs only after wormhole().parseAndVerifyVM (Bridge.sol:495) and pays at :573; the core needs 13 of 19 recovered signatures; upgrades go through the same verification; no ERC-1271 or owner escape moves the bridge's tokens."
+  claims: "cf439ca60cd7d737dfb6f4d48764d5b889c8d1dd0438d1ec69f5a47c9a764617"
 related:
 - implementation-98f3c9e6-rotate-signer-before-migrating
 ---
@@ -423,3 +429,4 @@ completeTransfer and its variants (Bridge.sol 443-480) run _completeTransfer (49
 ### History
 
 - 2026-12-19: filed for the bridge-verifier discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-19: review set whose to users (held: users' escrowed transfers).
