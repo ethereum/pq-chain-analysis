@@ -46,12 +46,6 @@ reviews:
   verdict: confirmed
   note: 'tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0x5875d41c; the logic has isValidSignature and answers the ERC-1271 magic value to the account''s own key and 0xffffffff to another; the account has nonce 1 and 0.304689 USDT; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question.'
   claims: d213f8155cf5796fbe616b1db2efc97a0d2881dba9b4644364e840735d5de6ab
-- who: parithosh:01a25a43-beea, Claude
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: 'tools/verify_card.py, another model, from --prepare: own/other and exec-own/exec-other calls show the logic accepts only the account''s own key; deleg, usdt pass; exec-owner/stranger and setRelayer attempts revert; EIP refs back the rest'
-  claims: b982700147763ed843e8f73335e2e2cee30d08ff8e91829843d53ea4ad17663a
 related: []
 checks:
 - id: logiccode
@@ -274,7 +268,7 @@ This account delegates to unverified DeBox logic at 0x5875d41c through EIP-7702,
 
 ### Mechanism
 
-The account's code is the EIP-7702 delegation to 0x5875d41c1261002786005199dab0cbfc396c680f, unverified DeBox7702Account v0.4.0 (5,002 bytes). Its isValidSignature(bytes32,bytes) entry (selector 0x1626ba7e) returns the ERC-1271 magic value when the signature recovers address(this) and 0xffffffff for another key; the call checks own and other differ only in the signing key. As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; as real code the account's own signature would recover nothing, and EIP-3607 stops it sending, so the account's 0.305089 USDT locks.
+The account's code is the EIP-7702 delegation to 0x5875d41c1261002786005199dab0cbfc396c680f, unverified DeBox7702Account v0.4.0 (5,002 bytes). Its isValidSignature(bytes32,bytes) entry (selector 0x1626ba7e) returns the ERC-1271 magic value when the signature recovers address(this) and 0xffffffff for another key; the call checks own and other differ only in the signing key. Its execute entry also takes a call from a submitter other than the account only when that submitter is a relayer listed at the logic (bytecode 0x645, 0xc16), and the signature must still recover address(this) (0xcde): the relayer list narrows who may submit, not who signs. As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; as real code the account's own signature would recover nothing, and EIP-3607 stops it sending, so the account's 0.305089 USDT locks.
 
 ### Checks
 

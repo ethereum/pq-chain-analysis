@@ -46,12 +46,6 @@ reviews:
   verdict: confirmed
   note: 'tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0x8e9f05fa; isValidSignature and validateUserOp accept only the account''s own recovered address, and execute functions are guarded to the account or EntryPoint; the account has nonce 24 and 0.000354 ETH; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question.'
   claims: ddef5eafec0a4c3b16f337038d98733c3d8f476a1adc96ac244e03cd222b9327
-- who: parithosh:01a25a43-beea, Claude
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: 'tools/verify_card.py, another model, from --prepare: ivs and vuo bytecode compare the recovered address with ADDRESS; guard plus exec-stranger (reverts 0xa7300adb) show execute is only for self or EntryPoint; deleg, bal, nonce read'
-  claims: 55ef7231f55fc59e0d2314f498c775e56a07cf6e45579953e3c237edaf638549
 related: []
 checks:
 - id: ivs
@@ -75,7 +69,7 @@ checks:
 - id: guard
   bytecode: '0x8e9f05fa663339c3ea9167af9458ca88208cb8b0'
   has: 3330148015906103b35750336001600160a01b037f0000000000000000000000004337084d9e255ff0702461cf8895ce9e3b5ff1081614155b15
-  says: execute runs only when the caller is the account itself or the EntryPoint 0x4337084d9e255ff0702461cf8895ce9e3b5ff108
+  says: executeBatch runs only when the caller is the account itself or the EntryPoint 0x4337084d9e255ff0702461cf8895ce9e3b5ff108
   for:
   - evidence-2
   - what
@@ -115,6 +109,14 @@ checks:
   - action
   - evidence-3
   - name
+- id: guardexec
+  bytecode: '0x8e9f05fa663339c3ea9167af9458ca88208cb8b0'
+  has: 3330148015906105305750336001600160a01b037f0000000000000000000000004337084d9e255ff0702461cf8895ce9e3b5ff1081614155b15
+  says: execute runs only when the caller is the account itself or the EntryPoint 0x4337084d9e255ff0702461cf8895ce9e3b5ff108
+  for:
+  - evidence-2
+  - what
+  - action
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -124,6 +126,7 @@ checks:
   says: the delegating account holds about 0.00035 ETH
   for:
   - evidence-3
+  - whose
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers

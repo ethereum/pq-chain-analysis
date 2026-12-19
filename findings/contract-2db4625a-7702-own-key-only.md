@@ -46,12 +46,6 @@ reviews:
   verdict: confirmed
   note: 'tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that re-ran at the block: the account''s code is a 23-byte delegation to Antidrain; its ERC-1271 answer and rescue accept only the account''s own key; the account holds $1 of priced tokens; as real code its own key recovers nothing and EIP-3607 stops it sending, so its funds lock. Candidate with no open question.'
   claims: fdeab549a72bfebfa3c2554985f777a88c5e260bd037e65fe4d31a84b8cdd742
-- who: parithosh:01a25a43-beea, Claude
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: 'tools/verify_card.py, another model, from --prepare: Antidrain.sol:232 and :533 accept only the account''s own key; relay-realcode shows moveERC20 reverts NotDelegatedToAntidrain with the logic as real code; deleg and balances read'
-  claims: dda7e735726343c6acd9321861f18ffd3d0db53ad2e4f5f0d6193d34725e92c9
 related: []
 checks:
 - id: logiccode
@@ -118,6 +112,16 @@ checks:
   - evidence-2
   - what
   - justification
+- id: sigmove
+  source: '0x0000004a25e070e8ca902cb5d6cb7c90dfd00000'
+  file: Antidrain.sol
+  line: 305
+  has: if (_recover(digest, signature) != account) revert InvalidSignature();
+  says: moveERC20 requires the signature to recover the account whose tokens move
+  for:
+  - evidence-2
+  - what
+  - notes
 - id: relaydeleg
   source: '0x0000004a25e070e8ca902cb5d6cb7c90dfd00000'
   file: Antidrain.sol
@@ -206,6 +210,7 @@ checks:
   says: the account holds 0.1 USDT
   for:
   - evidence-3
+  - whose
 - id: usdc
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
@@ -215,6 +220,7 @@ checks:
   says: the account holds 0.099582 USDC
   for:
   - notes
+  - evidence-3
 - id: steth
   call: '0xae7ab96520de3a18e5e111b5eaab095312d7fe84'
   fn: balanceOf(address)(uint256)
@@ -224,6 +230,7 @@ checks:
   says: the account holds 0.000000000000000001 stETH
   for:
   - notes
+  - evidence-3
 - id: susde
   call: '0x9d39a5de30e57443bff2a8307a4256c8797a3497'
   fn: balanceOf(address)(uint256)
@@ -233,6 +240,7 @@ checks:
   says: the account holds 0.1 sUSDe
   for:
   - notes
+  - evidence-3
 - id: weeth
   call: '0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee'
   fn: balanceOf(address)(uint256)
@@ -242,6 +250,7 @@ checks:
   says: the account holds 0.00014 weETH
   for:
   - notes
+  - evidence-3
 - id: lbtc
   call: '0x8236a87084f8b84306f72007f36f2618a5634494'
   fn: balanceOf(address)(uint256)
@@ -251,6 +260,7 @@ checks:
   says: the account holds 0.00000054 LBTC
   for:
   - notes
+  - evidence-3
 - id: aave
   call: '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9'
   fn: balanceOf(address)(uint256)
@@ -260,6 +270,7 @@ checks:
   says: the account holds 0.000220898008544079 AAVE
   for:
   - notes
+  - evidence-3
 - id: ezeth
   call: '0xbf5495efe5db9ce00f80364c8b423567e58d2110'
   fn: balanceOf(address)(uint256)
@@ -269,6 +280,7 @@ checks:
   says: the account holds 0.000017431800474568 ezETH
   for:
   - notes
+  - evidence-3
 - id: usd0
   call: '0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5'
   fn: balanceOf(address)(uint256)
@@ -278,6 +290,7 @@ checks:
   says: the account holds 0.2 USD0
   for:
   - notes
+  - evidence-3
 - id: exec-stranger
   call: '0x2db4625a9ece077cb432d1a84b85b03c15721be6'
   data: '0x3170437f000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7'
@@ -314,7 +327,7 @@ This account delegates to Antidrain logic through EIP-7702, which keeps working.
 
 ### Mechanism
 
-The account's code is the EIP-7702 delegation to Antidrain at 0x0000004a25e070e8ca902cb5d6cb7c90dfd00000 (verified). Antidrain is a rescue relay for compromised accounts: moveERC20 and rescue require the account's code to be a 23-byte delegation to this address (lines 546-554) and the signature to recover the account (line 533); isValidSignature returns 0x1626ba7e only when ecrecover recovers address(this) (line 232) and reverts at the logic address itself (line 231). As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; an account that took this logic as real code would get nothing back from ecrecover and EIP-3607 stops it sending, so its funds lock. There is no stored key and no ERC-1271 branch for another signer.
+The account's code is the EIP-7702 delegation to Antidrain at 0x0000004a25e070e8ca902cb5d6cb7c90dfd00000 (verified). Antidrain is a rescue relay for compromised accounts: moveERC20 and rescue require the account's code to be a 23-byte delegation to this address (lines 546-554) and the signature to recover the account (moveERC20 line 305, rescue line 533); isValidSignature returns 0x1626ba7e only when ecrecover recovers address(this) (line 232) and reverts at the logic address itself (line 231). As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; an account that took this logic as real code would get nothing back from ecrecover and EIP-3607 stops it sending, so its funds lock. There is no stored key and no ERC-1271 branch for another signer.
 
 ### Checks
 

@@ -46,12 +46,6 @@ reviews:
   verdict: confirmed
   note: 'tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to VaultGuard7702; both execute functions recover the signer and pass only when it equals the account; a test account runs its own key''s call and refuses another; no ERC-1271 selector, no owner and no stored key; as real code its key recovers nothing. Candidate; the open question on unpriced tokens keeps impact liveness.'
   claims: 6dd29b1c5f9fc2a6ec07f5b3e1648d81701edc4dfeb77e7af90c7bd61e762c52
-- who: parithosh:01a25a43-beea, Claude
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: 'tools/verify_card.py, another model, from --prepare: VaultGuard7702.sol:322 and :360 return signer == address(this) in both executes; foreign-key reverts 0x8baa579f and own-key-runs passes; deleg, bal and usdt0 read at the block'
-  claims: c262bc14e0c42ae76158c0ee585647ac15fde78f0546da0034d2105df63d8da7
 related: []
 checks:
 - id: logiccode
