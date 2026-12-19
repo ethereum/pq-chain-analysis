@@ -165,8 +165,8 @@ reviews:
   date: 2026-12-19
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-166, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-166, the reader who settled the row (also its author)
   date: 2026-12-19
   by: ai-assisted
   verdict: confirmed
@@ -179,7 +179,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 23-byte delegation, the verified DelegateTransfer source requiring ecrecover == the account, and the account's nonce 1, used nonce 1 and 0 ETH all hold on the re-run checks."
-  claims: "2adeaafeb693e6ef9e1fd73fafa2b7d661679ece8e0163199321bcbd6790e71e"
+  claims: "a015b6c0903b1633832a4dca73a8f83bc37da79f9eb487075593d0067c81a729"
 related: []
 ---
 
@@ -197,7 +197,7 @@ This account runs DelegateTransfer through an EIP-7702 delegation, which keeps w
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 delegation indicator 0xef0100 to DelegateTransfer 0xeab26646e92d96fa434c9748ad99e4a43623c944. Its three signed functions, transferAll (lines 89-120), transferAllNative (lines 125-154) and batchPayout (lines 161-198), have no caller check: each bumps nonces[address(this)], recovers the signer of an EIP-712 digest with ecrecover and requires it to be non-zero and equal to address(this) (lines 113-115, 146-148, 181-183), then transfers tokens or ETH. The only state is the nonce mapping; there is no owner, stored key or ERC-1271 path. At this account nonces[address(this)] is 1 and its transaction nonce is 1: the delegation was installed and the signed path has run once. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending: it could no longer act. Other accounts run the same code; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 delegation indicator 0xef0100 to DelegateTransfer 0xeab26646e92d96fa434c9748ad99e4a43623c944. Its three signed functions, transferAll (lines 89-120), transferAllNative (lines 125-154) and batchPayout (lines 161-198), have no separate caller gate: each bumps nonces[address(this)], recovers the signer of an EIP-712 digest with ecrecover and requires it to be non-zero and equal to address(this) (lines 113-115, 146-148, 181-183), then transfers tokens or ETH. The only state is the nonce mapping; there is no owner, stored key or ERC-1271 path. At this account nonces[address(this)] is 1 and its transaction nonce is 1: the delegation was installed and the signed path has run once. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending: it could no longer act. Other accounts run the same code; this card covers this account only.
 
 ### Checks
 
