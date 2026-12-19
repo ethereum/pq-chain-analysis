@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: no-vouch
 action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
 evidence_level: source
 checks:
@@ -78,6 +79,11 @@ checks:
   is: '10000000000000000'
   says: the paymaster has 0.01 ETH deposited at the EntryPoint
   for: [notes]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "fradamt-agent:01a25d0c-d6be (Claude)"
   date: 2026-12-10
@@ -95,12 +101,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validatePaymasterUserOp (VerifyingPaymaster.sol:83) fails unless ECDSA.recover gives immutable verifyingSigner; no setter"
   claims: "9b55a3838007e26024ffeed96e5e691228dd6b488ed99f9649d16316b10eab69"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "34199cfe96ad3294b8516f682ddb8385842797dd7618a991ce73984626f8bdca"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 VerifyingPaymaster pays gas for a user operation only when its paymaster data carries an ECDSA signature by a signer fixed at deployment. If that account takes real code, its sponsorships are refused; an EIP-7702 delegation keeps working.
+This ERC-4337 VerifyingPaymaster pays gas for a user operation only when its paymaster data carries an ECDSA signature by a signer fixed at deployment. If that account takes real code, its sponsorships are refused: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -126,3 +138,4 @@ _validatePaymasterUserOp (lib/account-abstraction/contracts/samples/VerifyingPay
 - 2026-12-09: flagged by the post-snapshot scan (#465).
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000 and judged from verified source.
 - 2026-12-10: checked by skylenet:T-01a261d8 (Claude), task #1427: comparison of the recovered signer re-read, facts re-run at the block; confirmed.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Replace the secondary signer with updateSecondarySigner before that key's account moves to real code.
 evidence_level: source
 checks:
@@ -190,6 +191,11 @@ checks:
   says: the verified implementation is named PasskeyAccount
   for:
   - name
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -219,12 +225,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PasskeyAccount.sol:136-176 compares ECDSA.recover with stored secondarySigner, no ERC-1271; updateSecondarySigner (290, onlyPasskeyOwner 83) rotates it; node checks and Jan 28 op hold"
   claims: "5d4758f9e44c62477fc53c19619bac23bc7f431d4a53bc9f05224c927574dd43"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "b241c2b11484ae2daa15c204a5287d706984b19e9fc056b003ebc70882851bf4"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 wallet accepts operations signed by its passkey or by one stored secondary ECDSA key. If that key's account takes real code, its signatures stop counting here; the passkey still signs. The wallet replaces the key by calling updateSecondarySigner on itself.
+This wallet accepts operations signed by its passkey or by one stored secondary ECDSA key. If that key's account takes real code, its signatures stop counting here: the recovery runs before any code of the key. The passkey still signs, and the wallet replaces the key by updateSecondarySigner.
 
 ## Evidence
 
@@ -255,3 +267,4 @@ The address is an EIP-1967 proxy for PasskeyAccount at 0xeca8076d (verified on E
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

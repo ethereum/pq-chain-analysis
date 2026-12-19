@@ -26,6 +26,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Set a new verifyingSigner with updateVerifyingSigner before moving the signer's account to real code.
 evidence_level: source
 checks:
@@ -110,6 +111,11 @@ checks:
   for:
   - what
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -132,12 +138,18 @@ reviews:
     that key''s account moves to real code, sponsorship stops until the owner, a live key, sets a new signer. An
     EIP-7702 delegation keeps working. Set a new verifyingSigner with updateVerifyingSigner before moving the signer''s
     account to real code. INFORMATIONAL PQ-17 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "29d59bbb5e9766b2de2bc96538607911a9b555eefe6af13f8600ab4073471a12"
 related: []
 ---
 
 ## What happens
 
-Alchemy's paymaster pays users' gas from its EntryPoint deposit only for operations its one verifyingSigner key signs with ECDSA. If that key's account moves to real code, sponsorship stops until the owner, a live key, sets a new signer. An EIP-7702 delegation keeps working.
+Alchemy's paymaster pays users' gas only for operations its one verifyingSigner key signs with ECDSA. If that key's account moves to real code, sponsoring stops until the owner sets a new signer: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -159,3 +171,4 @@ VerifyingPaymaster (proxy 0x2cc0c798, implementation 0xb4e809ab) compares verify
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

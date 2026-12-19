@@ -26,6 +26,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Keep the delegation, fund the owner for direct calls, or install a validator that does not use it and make
   it root, first.
 evidence_level: source
@@ -243,6 +244,11 @@ checks:
   for:
   - action
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -257,12 +263,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a check that re-ran ok, and the deciding facts were independently re-read at the block: the account is a 61-byte minimal proxy to verified Kernel 0.3.3 with root validator the ECDSAValidator module (type 0x01), storing owner 0x5e99a3d0... (no code, zero nonce, no ETH), and the account holds 0.035 ETH (the tool re-read 0.03498861, the author's rounding). The copied own-key fault is unreachable (root type 0x00 only), and the refile under PQ-19 signed-shortcut-lost fits the code read end to end: operations, ERC-1271 replies and enable signatures all recover the stored owner, while preCheck admits the owner's direct call with no signature (execok succeeded from the owner, execfail reverted from another sender), so the notice is INFORMATIONAL with impact liveness and the fix (keep the delegation, fund the owner, or change root) is backed. The one 'no check' line in the notes (Solady's ECDSA.recover forwards all remaining gas) matches the module's verified source and the parent card's reviewed notes; the open questions keep the card a candidate, which its status states."
   claims: "c2ece88c29b58e8eb888f1a0efe7160848e69a4ddf6e4629e61a13c71c06633f"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the root validator module recovers the stored owner; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "11a48436aec19a392aca32e3a1606372bdb11e7fcf8b66f4e381e64da109aaa6"
 related: []
 ---
 
 ## What happens
 
-The account validates its user operations by ECDSA against one owner key stored in its root validator module. An owner account that takes real code loses those operations and the signature replies; a delegation keeps them. Its direct calls pass with no signature, so the funds stay movable.
+The account validates its user operations by ECDSA against one owner key stored in its root validator module. An owner account that takes real code loses those operations and the signature replies: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -295,3 +307,4 @@ A root-validated operation is sent to the stored root validator (Kernel.sol 244-
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
