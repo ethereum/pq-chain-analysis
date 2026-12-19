@@ -280,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMint has no caller check (AtomicMintContract.sol:68); only executor-signed updateExecutors (Permissions.sol:180-196) or the admin's upgrade replaces the 2-of-3 set; liveness"
   claims: "5c22b28ef1a0c5b344e7330aadcc31a8fe55230b3808130c348b09aae9ecf71a"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint takes any caller (open-submit, AtomicMintContract.sol:68) and only executor-signed updateExecutors (Permissions.sol:180) or an admin upgrade replaces the set; two of three executors sign, all without code at the block."
+  claims: "5c22b28ef1a0c5b344e7330aadcc31a8fe55230b3808130c348b09aae9ecf71a"
 related: []
 ---
 

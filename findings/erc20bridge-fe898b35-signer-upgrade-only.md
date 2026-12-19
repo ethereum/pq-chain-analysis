@@ -276,6 +276,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: open-submit (release, any caller) pays NGL to the request recipient on the stored signer's ECDSA signature; signer set only in initializer (init-again reverts), else an upgrade"
   claims: "ceb6b3f60b331585047a99be3098236959267e3f9c521050c29431ae2c7e8029"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: release takes any caller (open-submit, BridgeErc20.sol:132-152); the signer is set only in the initializer, which reverts on a second call, so only a DEFAULT_ADMIN_ROLE UUPS upgrade replaces it; all 21 node checks re-ran ok at the block."
+  claims: "ceb6b3f60b331585047a99be3098236959267e3f9c521050c29431ae2c7e8029"
 related: []
 ---
 

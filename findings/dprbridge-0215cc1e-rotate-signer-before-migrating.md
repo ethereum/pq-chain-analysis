@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: open-submit and DPRBridge.sol 710-724 show any caller and payout to message.spender; changeSubmiter is onlyOwner and owner is the contract itself, which never calls it"
   claims: "0437d4a3148c91c64964f9a0878704d2e0ed47794a21f15415580ec6dbab7584"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: confirmWithdrawTransfer is public with no caller check (DPRBridge.sol:710-716) and changeSubmiter is onlyOwner where owner() is the contract itself, so the submitter key is for practical purposes fixed; all 11 node checks re-ran ok at the block."
+  claims: "0437d4a3148c91c64964f9a0878704d2e0ed47794a21f15415580ec6dbab7584"
 related: []
 ---
 

@@ -220,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkProof and setNextValidatorSet take any caller (Consortium.sol:84-118); epoch 22 has 14 validators, threshold 10; setInitialValidatorSet is closed (66-68)"
   claims: "16f8df59d487419d4fc205d626adfa8e9b1733be51a2fe0c583e504e4f45a5bd"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkProof takes any caller (open-submit) and needs 10 of 14 ECDSA validator signatures; only setNextValidatorSet signed by the current set or a ProxyAdmin upgrade replaces the set, and the ProxyAdmin owner is live; all 12 node checks re-ran ok at the block."
+  claims: "16f8df59d487419d4fc205d626adfa8e9b1733be51a2fe0c583e504e4f45a5bd"
 related: []
 ---
 

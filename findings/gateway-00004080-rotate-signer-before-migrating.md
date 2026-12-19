@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: open-submit (bridgeIn, any caller) pays receivers on the vault's ECDSA signature; only a vault-signed MIGRATE order or a restricted upgrade replaces it, setTssAddress only while unset"
   claims: "7b4dbf395b9a592c3600211489643f29f1618a9419981ede1b86819dbdc08486"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn takes any caller (open-submit, Gateway.sol:66-107) and the vault key changes only by a vault-signed MIGRATE order (_updateTSS), setTssAddress while unset, or an AccessManager-gated upgrade; all 11 node checks re-ran ok at the block."
+  claims: "7b4dbf395b9a592c3600211489643f29f1618a9419981ede1b86819dbdc08486"
 related: []
 ---
 

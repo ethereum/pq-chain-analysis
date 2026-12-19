@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Keys written only in the constructor (BridgeMinterTL.sol:38-39), bridge open (96-97), the token is owned by this contract, and the 48-hour hand-off (76-85) settle it"
   claims: "a985c7dc855228229a4c839136639a9049352e011c08afbd1c8da0ad8babd988"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge takes any caller (open-submit) and both signer keys are assigned only in the constructor (BridgeMinterTL.sol:38-39) with no ERC-1271 selector; the owner can move the token to a new minter; all 13 node checks re-ran ok at the block."
+  claims: "a985c7dc855228229a4c839136639a9049352e011c08afbd1c8da0ad8babd988"
 related: []
 ---
 

@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeProposals has no caller check (Bridge.sol:320) and endKeygen writes _MPCAddress once (lines 364-367); nothing replaces the key, so relayed transfers stop; liveness"
   claims: "f226dfa163da871d6d086cb7eff423c2de9bf325c8a4673823800386ea2958b7"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeProposals takes any caller (open-submit, Bridge.sol:320) and only endKeygen writes the MPC key, once, refusing changes after (Bridge.sol:364-367); no proxy or upgrade path; all node checks re-ran ok at the block."
+  claims: "f226dfa163da871d6d086cb7eff423c2de9bf325c8a4673823800386ea2958b7"
 related: []
 ---
 

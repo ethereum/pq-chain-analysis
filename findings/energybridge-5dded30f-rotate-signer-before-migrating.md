@@ -237,6 +237,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: open-submit (claimLower, any caller) pays users' lifted EWT on 9 of 13 author ECDSA signatures; only author-confirmed add/remove or an owner upgrade replace an author; no owner sweep"
   claims: "4244c5198dc16a91c270ecd73f0c72fcbe164478bcea2a78d4f9c9a2b11b3a75"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimLower takes any caller (open-submit, EnergyBridge.sol:376) and pays from held tokens on 9 of 13 ECDSA author confirmations; authors change only via their own confirmations (removeAuthor/addAuthor) or the owner Safe's UUPS upgrade; all 19 node checks re-ran ok at the block."
+  claims: "4244c5198dc16a91c270ecd73f0c72fcbe164478bcea2a78d4f9c9a2b11b3a75"
 related: []
 ---
 

@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: open-submit (submitBatch, any caller) pays destinations on validator ECDSA power; only updateValset (setter) or a proxy upgrade replaces the set; dormant state stated from mintfail/notokens"
   claims: "02e11687e7834e497f6c794e4280f1d3932e96fb8b115153a27d3da0bb4e9165"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitBatch takes any caller (open-submit) and validators count only via plain ecrecover compared to the stored set (FxBridgeLogic.sol:275); only updateValset signed by the current set or a proxy upgrade replaces it; all 17 node checks re-ran ok at the block."
+  claims: "02e11687e7834e497f6c794e4280f1d3932e96fb8b115153a27d3da0bb4e9165"
 related: []
 ---
 

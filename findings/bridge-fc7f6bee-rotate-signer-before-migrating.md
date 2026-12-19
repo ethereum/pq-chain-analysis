@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: receiveByEthereumAssetAddress is open and pays recipients on 3 of 4 peer signatures (Bridge.sol:246-316); only peer-signed addPeerByPeer or removePeerByPeer change the set"
   claims: "dd177dcefee530a190012cb3234878086f792ae5907a7f3e596d6081d78b9860"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receiveByEthereumAssetAddress takes any caller (open-submit, lines 246-272) and only peer-signed addPeerByPeer/removePeerByPeer change the set; a peer's code cannot vouch there, so peers must rotate before migrating; all 15 checks re-ran ok at the block."
+  claims: "dd177dcefee530a190012cb3234878086f792ae5907a7f3e596d6081d78b9860"
 related: []
 ---
 

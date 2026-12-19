@@ -260,6 +260,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMint has no caller check (line 68); only executor-signed updateExecutors or the admin's upgrade replaces the set; the card states the path is dormant until a token is registered"
   claims: "d819ddcec2342f100223d09ac9e62d1954c8055013ce011b5528087fd464edb7"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint takes any caller (open-submit, AtomicMintContract.sol:68) and only executor-signed updateExecutors (Permissions.sol:180, active 36h-5d later) or an admin upgrade replaces the set; three executors, threshold 2, none with code at the block."
+  claims: "d819ddcec2342f100223d09ac9e62d1954c8055013ce011b5528087fd464edb7"
 related: []
 ---
 

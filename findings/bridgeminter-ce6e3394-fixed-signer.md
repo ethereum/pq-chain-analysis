@@ -330,6 +330,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Keys written only in the constructor (bridge_minter.sol:23-24), bridge open (43-44); dormant as stated: token issuer is 0xe506 and the timelock owner can setIssuer"
   claims: "837120f41c9e0a002fbbe84c9b7ff2f23edf6a952f47bb235dc486ef47e63573"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge takes any caller (open-submit, bridge_minter.sol:43) and only the constructor writes the approver and notary keys: no setters, no owner, no proxy; mint fails today (twin is the issuer) and all 28 node checks re-ran ok at the block."
+  claims: "837120f41c9e0a002fbbe84c9b7ff2f23edf6a952f47bb235dc486ef47e63573"
 related: []
 ---
 
