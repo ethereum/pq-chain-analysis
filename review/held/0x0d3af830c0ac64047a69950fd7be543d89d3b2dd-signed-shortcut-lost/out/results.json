@@ -54,6 +54,12 @@
   "found": "absent in 23,406 bytes"
  },
  {
+  "id": "no-1271-shifted",
+  "says": "the deployed code holds no shifted-form ERC-1271 selector constant either",
+  "status": "ok",
+  "found": "absent in 23,406 bytes"
+ },
+ {
   "id": "deposit-in",
   "says": "a deposit pulls the pool's asset token from the sender",
   "status": "ok",
@@ -88,5 +94,23 @@
   "says": "the pool names itself a Harbor stability pool",
   "status": "ok",
   "found": "Harbor stability pool: haEUR (hsSTETH)"
+ },
+ {
+  "id": "eth-zero",
+  "says": "the pool holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "asset-token",
+  "says": "the address of the asset token the pool's deposits pull in",
+  "status": "ok",
+  "found": "0x8415371e36bee02b99059c30049f4bbfe8e55785"
+ },
+ {
+  "id": "asset-balance",
+  "says": "the pool held none of its asset token at the block",
+  "status": "ok",
+  "found": "0"
  }
 ]

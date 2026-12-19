@@ -1,114 +1,245 @@
 {
- "cold_read": {
-  "what_is_wrong": "The author proposes nothing is wrong at this address: it is implementation code only, and the signed-shortcut loss (permit stops working for an account with code) would live at the stkLYRA proxy that runs this code.",
-  "how_bad": "Not affected: the author proposes removing the row for this address rather than keeping a finding on it.",
-  "whose_money": "None at this address by the proposal: the stake, about 256.4 million stkLYRA, sits in the proxy's storage, while this address is uninitialized, has its own total supply of 0 and holds no ETH.",
-  "what_can_the_team_do": "Nothing at this address; the proposal asks the reader to give the proxy 0xcb9f85730f57732fc899fb158164b9ed60c77d49 a row of its own instead."
- },
- "parts": [
-  {
-   "part": "disproof",
-   "holds": true,
-   "why": "Every read the disproof rests on reproduces at block 26,438,999: the proxy 0xcb9f8573's implementation slot points at this address and it answers stkLYRA with a 256.4 million supply held in the proxy's own storage, while this address's own implementation slot is zero, its DOMAIN_SEPARATOR is zero (initialize, the only writer, never ran on it), its totalSupply is 0, it holds no ETH, and the dossier's use read counts 0 transactions calling it in the 90 days before the block. That is an implementation never used alone, which the rules file as not affected at its own address, with the in-use copy (the proxy) getting its own row, exactly what the author asks for.",
-   "checks": ["impl-slot", "not-a-proxy", "impl-domain-separator", "impl-supply", "impl-no-eth", "proxy-symbol", "proxy-supply", "init-only-writer"]
-  }
- ],
- "attempts": {
-  "recoveries-seen": {
-   "result": "does-not-apply",
-   "note": "The dossier holds no recovery trace for this address: scan.window is null, scan.recovered is empty, the family's replays list is empty, and the dossier's use read counts 0 transactions calling this address in the 90 days before block 26,438,999."
+  "cold_read": {
+    "what_is_wrong": "This is a removal, not a card: the author says the row is not-affected because the address is the implementation of the live stkLYRA proxy 0xcb9f85730f57732fc899fb158164b9ed60c77d49 and is never used on its own, so the signed-shortcut notice belongs at the proxy that runs this code with users' state.",
+    "how_bad": "If the removal is right, nothing is at this address itself: no stake, no ETH, state that no initializer has set; the notice (an old LOW row about permit and the two delegateBySig forms) stays with the live proxy's row.",
+    "whose_money": "No one's at this address; the about 256.4 million stkLYRA of the proxy's users sits in the proxy's storage.",
+    "what_can_the_team_do": "Nothing at this address; the standing notice for the proxy's users is what tells the team that the signed shortcut fails for accounts that become contracts."
   },
-  "unnamed-call": {
-   "result": "does-not-apply",
-   "note": "scan.codes for this code is complete with 3 ecrecover calls, 0 swept, 0 of unknown target, 0 ecrecover-like unknown and 0 delegatecalls; the recovery-shaped paths are the verified permit's ecrecover at VirtualAAVEStakedToken.sol line 349 and the two signed-delegation digest checks, all named in verified source."
+  "parts": [
+    {
+      "part": "disproof",
+      "holds": true,
+      "why": "Every state read the disproof rests on re-read at the pinned block gives what the author states: the proxy's implementation slot points at this address and the proxy answers stkLYRA by running this code, while this address itself is not a proxy, DOMAIN_SEPARATOR reads 0 at this address, mints no supply of its own and holds no ETH; the study's own use read for this address shows 0 calls in the 90 days. By the registry's rule a row whose address is an implementation never used alone is not affected there, and each copy in use gets its own finding, which the removal directs the reader to file for the proxy. The one way this address could come to life (initialize is written to be called through the proxy) has not happened at the block, and if it ever did it would create a fresh copy needing its own row, not a live user state here.",
+      "checks": [
+        "impl-slot",
+        "not-a-proxy",
+        "impl-supply",
+        "proxy-supply",
+        "impl-ds-zero",
+        "impl-no-eth",
+        "proxy-symbol",
+        "permit-line"
+      ]
+    }
+  ],
+  "attempts": {
+    "recoveries-seen": {
+      "result": "does-not-apply",
+      "note": "the dossier holds no traces or replays for this address (scan.window null, scan.recovered empty, no replays in the family's record); its own 90-day call count is 0, so no real recoveries are recorded here to contradict the removal",
+      "checks": []
+    },
+    "unnamed-call": {
+      "result": "does-not-apply",
+      "note": "the scan of this code is complete and verified with every recovery-shaped call named (n_ec 3, target_unknown 0, ec_like_unknown 0, delegatecalls 0): all three are direct ecrecover precompile calls in permit, delegateByTypeBySig and delegateBySig",
+      "checks": [
+        "permit-line"
+      ]
+    },
+    "other-contract": {
+      "result": "does-not-apply",
+      "note": "no contract holds or calls this address (dossier dependents empty); the signature checks run in this code itself, and the one relation is the proxy, which the removal itself names",
+      "checks": []
+    },
+    "proxies": {
+      "result": "tried-holds",
+      "note": "the scan names exactly one proxy (implementation_of.proxies 1, example 0xcb9f85730f57732fc899fb158164b9ed60c77d49); I re-read that proxy's implementation slot at the block and it points here, and the proxy answers stkLYRA through this code; the removal itself states this and directs the reader to give the proxy a row of its own, so the live copy keeps the finding and the removal stands",
+      "checks": [
+        "impl-slot",
+        "proxy-symbol"
+      ]
+    },
+    "disproof-read": {
+      "result": "tried-holds",
+      "note": "I re-ran every state read the disproof rests on at block 26438999 through the gateway and all give what the author states; the 90-day call count is the study's own read (dossier use.calls_in_90_days.transactions 0, quoted accurately), which cannot be re-run without a wide log scan the rules refuse",
+      "checks": [
+        "impl-slot",
+        "not-a-proxy",
+        "impl-supply",
+        "proxy-supply",
+        "impl-ds-zero",
+        "impl-no-eth",
+        "proxy-symbol"
+      ]
+    },
+    "reopened": {
+      "result": "tried-holds",
+      "note": "what the author calls unset can indeed be set again: initialize has no owner gate (the initializer modifier only requires a higher revision) and a simulated initialize call on the implementation at the block succeeds; but nothing has been set (DOMAIN_SEPARATOR 0, own supply 0 at the block), so no user's stake or action lives here, and initializing or staking it later would create a fresh copy needing its own row; the removal's ground at the pinned block stands",
+      "checks": [
+        "impl-ds-zero",
+        "impl-supply",
+        "init-guard",
+        "init-external",
+        "ds-only-init"
+      ]
+    },
+    "erc1271": {
+      "result": "does-not-apply",
+      "note": "the removal does not rest on the shape of the signed path; for the record the verified source has no ERC-1271 hook (no isValidSignature anywhere in the dossier's source), so the notice's premise is intact at the proxy",
+      "checks": []
+    },
+    "unused-implementation": {
+      "result": "tried-holds",
+      "note": "I tried to show the address is used alone: it is not itself a proxy, DOMAIN_SEPARATOR reads 0 at this address and its own supply is 0, it holds no ETH, and the study's own use read shows no direct calls in the 90 days; the removal's ground holds",
+      "checks": [
+        "not-a-proxy",
+        "impl-supply",
+        "impl-ds-zero",
+        "impl-no-eth"
+      ]
+    },
+    "key-state": {
+      "result": "does-not-apply",
+      "note": "the contract stores no signer keys (dossier signers empty); the three signed paths check per-call user signatures against per-signatory nonces, so there is no key state to be unset or replaced",
+      "checks": []
+    },
+    "setter": {
+      "result": "does-not-apply",
+      "note": "the removal names no key, upgrade or exit setter; its disproof turns on use, not on a key or a setting",
+      "checks": []
+    },
+    "path-closed": {
+      "result": "does-not-apply",
+      "note": "the removal does not claim the signed path is closed; it relocates the notice to the proxy, where both the direct paths (stake, delegateByType) and the signed paths remain",
+      "checks": []
+    },
+    "direct-path": {
+      "result": "does-not-apply",
+      "note": "the removal makes no claim about a direct path; whether one exists at the proxy does not touch its ground that this implementation address is unused on its own",
+      "checks": []
+    },
+    "rechecked-later": {
+      "result": "does-not-apply",
+      "note": "no voucher, channel proof or other party-held signature is checked later here; the row was the signed-shortcut notice about permit and the two delegateBySig forms",
+      "checks": []
+    },
+    "taken-back": {
+      "result": "does-not-apply",
+      "note": "there is no rated signature finding here to test; the row was a signed-shortcut notice, and the removal does not turn on who can take a signature back",
+      "checks": []
+    },
+    "wrong-code": {
+      "result": "tried-holds",
+      "note": "the removal describes the code that really runs at this address: the scan records this code as complete and verified, and the signed path the row was about stands in its verified source at the cited line",
+      "checks": [
+        "permit-line"
+      ]
+    },
+    "value-whose": {
+      "result": "tried-holds",
+      "note": "the disproof says nothing is held here: re-read at the block, the address holds no ETH and mints no supply of its own; the study's own reads say value_usd 0 and tokens_held 0",
+      "checks": [
+        "impl-no-eth",
+        "impl-supply"
+      ]
+    },
+    "children": {
+      "result": "does-not-apply",
+      "note": "the code deploys nothing and the signed paths are in this contract itself, not in a child or a called contract",
+      "checks": []
+    },
+    "gas": {
+      "result": "does-not-apply",
+      "note": "this is a signed-shortcut notice, not a gas finding (the scan records no fixed gas constant for the recoveries)",
+      "checks": []
+    },
+    "breaks-by-itself": {
+      "result": "does-not-apply",
+      "note": "under the change with nobody acting, nothing runs at this address (no state set, no users, 0 calls in 90 days); the change only bites where users act, which is the proxy the removal names",
+      "checks": []
+    }
   },
-  "other-contract": {
-   "result": "does-not-apply",
-   "note": "The dossier lists no dependents: no other contract's code holds or calls this address. The stkLYRA proxy does not check a signature on this address's behalf; it runs this same code by delegatecall in its own frame, so recoveries happen at the proxy's address, which is the row the removal asks the reader to file."
-  },
-  "proxies": {
-   "result": "tried-holds",
-   "note": "The one proxy the scan names, 0xcb9f85730f57732fc899fb158164b9ed60c77d49, really runs this code: its implementation slot points at this address and it answers stkLYRA with a 256.4 million supply. But that is exactly what the removal says: the finding belongs to that proxy's row, because the registry files each in-use copy as its own finding and this row's address is never used on its own, so the disproof survives.",
-   "checks": ["impl-slot", "proxy-symbol"]
-  },
-  "disproof-read": {
-   "result": "tried-holds",
-   "note": "I re-read every deciding fact myself at block 26,438,999 through the gateway, one request at a time: the proxy's implementation slot, this address's own implementation slot (zero), its DOMAIN_SEPARATOR (zero), its totalSupply (0), its ETH balance (0), the proxy's symbol and total supply. Each says what the author says. The 90-day zero-call census I take from the dossier's own use read, which is pinned to the same block and which the author quotes accurately.",
-   "checks": ["impl-slot", "not-a-proxy", "impl-domain-separator", "impl-supply", "impl-no-eth", "proxy-symbol", "proxy-supply", "init-only-writer"]
-  },
-  "reopened": {
-   "result": "does-not-apply",
-   "note": "The disproof rests on the state at the pinned block, not on a closed path: nothing here is paused, ended or disabled, the implementation's storage is simply empty (DOMAIN_SEPARATOR zero, totalSupply 0) and the dossier's use read shows nothing called it. The only writer that could change that state is the initializer-guarded initialize of source lines 101-109, and no owner or setter of the implementation itself exists to restart anything; a row is judged at the block."
-  }
- },
- "verdict": "agree",
- "objections": [],
- "checks": [
-  {
-   "id": "impl-slot",
-   "storage": "0xcb9f85730f57732fc899fb158164b9ed60c77d49",
-   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
-   "is": "0x000000000000000000000000213062749d906f7a15156399f8dee230c28ea39a",
-   "says": "the live stkLYRA proxy's implementation slot points at this address, so the one contract running this code is the proxy the removal names"
-  },
-  {
-   "id": "not-a-proxy",
-   "storage": "0x213062749d906f7a15156399f8dee230c28ea39a",
-   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
-   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
-   "says": "this address's own implementation slot is empty, so it is not itself a proxy"
-  },
-  {
-   "id": "impl-domain-separator",
-   "call": "0x213062749d906f7a15156399f8dee230c28ea39a",
-   "fn": "DOMAIN_SEPARATOR()(bytes32)",
-   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
-   "says": "the one-time initialize has never run on this address itself, since a zero domain separator is its uninitialized value"
-  },
-  {
-   "id": "impl-supply",
-   "call": "0x213062749d906f7a15156399f8dee230c28ea39a",
-   "fn": "totalSupply()(uint256)",
-   "is": 0,
-   "says": "no stake token exists at this address itself: its own total supply is 0"
-  },
-  {
-   "id": "impl-no-eth",
-   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
-   "fn": "getEthBalance(address)(uint256)",
-   "args": ["0x213062749d906f7a15156399f8dee230c28ea39a"],
-   "is": 0,
-   "says": "this address holds no ETH"
-  },
-  {
-   "id": "proxy-symbol",
-   "call": "0xcb9f85730f57732fc899fb158164b9ed60c77d49",
-   "fn": "symbol()(string)",
-   "is": "stkLYRA",
-   "says": "the proxy answers stkLYRA by running this code against its own storage, so the copy in use is the proxy"
-  },
-  {
-   "id": "proxy-supply",
-   "call": "0xcb9f85730f57732fc899fb158164b9ed60c77d49",
-   "fn": "totalSupply()(uint256)",
-   "is": 256402873046351527453548266,
-   "says": "the stake, about 256.4 million stkLYRA, lives in the proxy's storage, not at this address"
-  },
-  {
-   "id": "init-only-writer",
-   "source": "0x213062749d906f7a15156399f8dee230c28ea39a",
-   "file": "VirtualAAVEStakedToken.sol",
-   "lines": [101, 109],
-   "has": "DOMAIN_SEPARATOR = keccak256(",
-   "says": "the only write of DOMAIN_SEPARATOR sits inside the initializer-guarded initialize, so a zero value proves initialize never ran on this address"
-  },
-  {
-   "id": "signed-path",
-   "source": "0x213062749d906f7a15156399f8dee230c28ea39a",
-   "file": "VirtualAAVEStakedToken.sol",
-   "line": 349,
-   "has": "require(owner == ecrecover(digest, v, r, s)",
-   "says": "the signed shortcut of the row is real in this code as a pure ECDSA permit, so the PQ-19 shape belongs where users call it, the proxy, as the removal says"
-  }
- ]
+  "verdict": "agree",
+  "objections": [],
+  "checks": [
+    {
+      "id": "impl-slot",
+      "storage": "0xcb9f85730f57732fc899fb158164b9ed60c77d49",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x000000000000000000000000213062749d906f7a15156399f8dee230c28ea39a",
+      "says": "the live stkLYRA proxy's implementation slot points at this address: the proxy runs this code"
+    },
+    {
+      "id": "not-a-proxy",
+      "storage": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "this address is not itself a proxy: its implementation slot is empty"
+    },
+    {
+      "id": "impl-supply",
+      "call": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "fn": "totalSupply()(uint256)",
+      "is": 0,
+      "says": "no stake token supply exists at this address itself: nothing was ever minted here"
+    },
+    {
+      "id": "proxy-supply",
+      "call": "0xcb9f85730f57732fc899fb158164b9ed60c77d49",
+      "fn": "totalSupply()(uint256)",
+      "is": 256402873046351527453548266,
+      "says": "the about 256.4 million stkLYRA supply lives at the proxy's storage"
+    },
+    {
+      "id": "impl-ds-zero",
+      "call": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "fn": "DOMAIN_SEPARATOR()(bytes32)",
+      "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "says": "DOMAIN_SEPARATOR is 0 at this address, so DOMAIN_SEPARATOR reads 0 at this address"
+    },
+    {
+      "id": "impl-no-eth",
+      "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "fn": "getEthBalance(address)(uint256)",
+      "args": [
+        "0x213062749d906f7a15156399f8dee230c28ea39a"
+      ],
+      "is": 0,
+      "says": "this address holds no ETH"
+    },
+    {
+      "id": "proxy-symbol",
+      "call": "0xcb9f85730f57732fc899fb158164b9ed60c77d49",
+      "fn": "symbol()(string)",
+      "is": "stkLYRA",
+      "says": "the proxy answers stkLYRA by running this implementation's code"
+    },
+    {
+      "id": "permit-line",
+      "source": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "file": "VirtualAAVEStakedToken.sol",
+      "line": 349,
+      "has": "require(owner == ecrecover(digest, v, r, s)",
+      "says": "the signed shortcut the row was about (permit) is in the code at this address"
+    },
+    {
+      "id": "init-guard",
+      "source": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "file": "VersionedInitializable.sol",
+      "lines": [
+        27,
+        29
+      ],
+      "has": "require(revision > lastInitializedRevision",
+      "says": "initialize is written to be called through the proxy"
+    },
+    {
+      "id": "init-external",
+      "source": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "file": "VirtualAAVEStakedToken.sol",
+      "line": 101,
+      "has": "external initializer",
+      "says": "initialize is external with no access control beyond the initializer modifier"
+    },
+    {
+      "id": "ds-only-init",
+      "source": "0x213062749d906f7a15156399f8dee230c28ea39a",
+      "file": "VirtualAAVEStakedToken.sol",
+      "lines": [
+        105,
+        113
+      ],
+      "has": "DOMAIN_SEPARATOR = keccak256(",
+      "says": "DOMAIN_SEPARATOR reads 0 at this address"
+    }
+  ]
 }

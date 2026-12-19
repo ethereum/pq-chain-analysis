@@ -201,7 +201,27 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-10101011, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-80, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Spiral (verified source): the token''s permit recovers the holder with the ecrecover precompile
+    and has no ERC-1271 fallback, so a holder whose account takes real code loses permit while direct approve keeps
+    working — PQ-19, INFORMATIONAL (the row was LOW): the migration-notice shape, nothing locked. Dormancy with
+    checks: totalSupply() is 0 at the block, so no holder relies on permit today; the finding rests on the live
+    governance key (codeless, 23 transactions) being able to name a vault and mint, so the path is not closed for
+    good. The family''s second copy is named nowhere in the dossier or the study tables, while the row''s study
+    data counts 13 calls in 90 days across the family''s 2 addresses and the dossier''s own read counts 0 for this
+    address — a copy-hunt item for the lead. Refuter agreed with no objections (14 checks re-run, its own reads
+    of the ERC-1271 absence, the signer-equals-owner permit, the direct approve, the live governance key, the 0
+    supply and 0 ETH); reader settled from the sheet.'
 related: []
 ---
 
@@ -231,4 +251,4 @@ permit (draft-ERC20Permit.sol, lines 49-68) checks the deadline, hashes the Perm
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.

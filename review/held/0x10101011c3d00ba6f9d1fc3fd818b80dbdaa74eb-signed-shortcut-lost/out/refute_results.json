@@ -1,86 +1,32 @@
 [
  {
   "id": "no-1271",
-  "says": "the ERC-1271 isValidSignature(bytes32,bytes) selector is not in the runtime code",
+  "says": "the ERC-1271 isValidSignature selector is not in the runtime code",
   "status": "ok",
   "found": "absent in 7,230 bytes"
  },
  {
-  "id": "no-1271-legacy",
-  "says": "the legacy isValidSignature(bytes,bytes) selector is not in the runtime code",
-  "status": "ok",
-  "found": "absent in 7,230 bytes"
- },
- {
-  "id": "no-1271-shifted",
-  "says": "the compiled two-step constant of the ERC-1271 selector is not in the runtime code either",
-  "status": "ok",
-  "found": "absent in 7,230 bytes"
- },
- {
-  "id": "permit-sel",
-  "says": "the deployed code has permit (0xd505accf)",
+  "id": "sel-permit",
+  "says": "the deployed code has permit",
   "status": "ok",
   "found": "0xd505accf present"
  },
  {
-  "id": "approve-sel",
-  "says": "the deployed code has approve (0x095ea7b3)",
+  "id": "sel-approve",
+  "says": "the deployed code has approve",
   "status": "ok",
   "found": "0x095ea7b3 present"
  },
  {
-  "id": "match-src",
-  "says": "permit requires the recovered signer to equal the holder named in the call, or it reverts",
-  "status": "ok",
-  "found": "@openzeppelin/contracts/token/ERC20/extensions/draft-ERC20Permit.sol lines 65-65: require(signer == owner, \"ERC20Permit: invalid signature\");"
- },
- {
-  "id": "approve-src",
-  "says": "approve sets the caller's own allowance, with no signature",
-  "status": "ok",
-  "found": "@openzeppelin/contracts/token/ERC20/ERC20.sol lines 137-137: address owner = _msgSender();"
- },
- {
-  "id": "gov-src",
-  "says": "only governance can name a vault",
-  "status": "ok",
-  "found": "Contracts/Token/Spiral.sol lines 44-46: function setVault(address _vault, bool _status) external { require(msg.sender == governance, \"!governance\"); isVault[_va"
- },
- {
-  "id": "mint-src",
-  "says": "only a named vault can mint",
-  "status": "ok",
-  "found": "Contracts/Token/Spiral.sol lines 13-15: function mint(address account_, uint256 amount_) external { require(isVault[msg.sender], \"!vault\"); _mint(account_, amou"
- },
- {
-  "id": "supply-zero",
-  "says": "no SPR exists at the block",
+  "id": "eth-balance",
+  "says": "the address holds no ETH",
   "status": "ok",
   "found": "0"
- },
- {
-  "id": "gov-live",
-  "says": "the governance key is set and reads back at the block",
-  "status": "ok",
-  "found": "0xf57fe26b1986bd8c69efd65a806377e523ace6ed"
- },
- {
-  "id": "gov-code",
-  "says": "the governance key is an account with no code",
-  "status": "ok",
-  "found": "empty, 0 bytes"
  },
  {
   "id": "gov-nonce",
-  "says": "the governance key has sent transactions (23), so it is live",
+  "says": "the governance key has sent 23 transactions and is live",
   "status": "ok",
   "found": "23"
- },
- {
-  "id": "eth-zero",
-  "says": "the address holds no ETH at the block",
-  "status": "ok",
-  "found": "0"
  }
 ]

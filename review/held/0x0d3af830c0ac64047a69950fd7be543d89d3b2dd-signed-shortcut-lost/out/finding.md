@@ -110,6 +110,13 @@ checks:
   says: the deployed code holds no legacy isValidSignature selector
   for:
   - notes
+- id: no-1271-shifted
+  bytecode: '0x5cd7484902341a8c1404469e27c94ce185c3cfc9'
+  has: 0b135d3f
+  absent: true
+  says: the deployed code holds no shifted-form ERC-1271 selector constant either
+  for:
+  - notes
 - id: deposit-in
   source: '0x5cd7484902341a8c1404469e27c94ce185c3cfc9'
   file: src/minter/StabilityPool_v3.sol
@@ -155,6 +162,31 @@ checks:
   says: the pool names itself a Harbor stability pool
   for:
   - notes
+- id: eth-zero
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x0d3af830c0ac64047a69950fd7be543d89d3b2dd'
+  is: 0
+  says: the pool holds no ETH at the block
+  for:
+  - notes
+- id: asset-token
+  call: '0x0d3af830c0ac64047a69950fd7be543d89d3b2dd'
+  fn: ASSET_TOKEN()(address)
+  is: '0x8415371e36bee02b99059c30049f4bbfe8e55785'
+  says: the address of the asset token the pool's deposits pull in
+  for:
+  - notes
+- id: asset-balance
+  call: '0x8415371e36bee02b99059c30049f4bbfe8e55785'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x0d3af830c0ac64047a69950fd7be543d89d3b2dd'
+  is: 0
+  says: the pool held none of its asset token at the block
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -179,7 +211,7 @@ The pool is an ERC20 token: a holder approves a spender by signed permit or dire
 
 ### Mechanism
 
-permit (lib/solady/src/tokens/ERC20.sol, line 389) builds the EIP-712 digest, recovers the signature with the ecrecover precompile at line 448 with all remaining gas, and reverts InvalidPermit unless the recovered address equals the owner argument (line 454); it then stores the allowance for the owner-spender pair (line 463). approve (line 186) stores the caller's own allowance (lines 202-203). The pool overrides only the rebasing balance functions; allowance, approve, permit, nonces and DOMAIN_SEPARATOR come from Solady's ERC20 (src/minter/StabilityPool_v3.sol, line 848). A deposit (line 431) pulls the pool's asset token from the sender and credits the receiver's balance, emitting a mint Transfer (line 482). Under the change the precompile returns nothing for an account with real code, so that owner's permit reverts; a 7702 delegation still recovers. At block 26,438,999 the share token's supply is 0 and the pool's minimum supply is 1,000,000,000,000,000,000 base units, so one deposit reopens the pool; deposit has no pause. The pool names itself a Harbor stability pool (haEUR, hsSTETH).
+permit (lib/solady/src/tokens/ERC20.sol, line 389) builds the EIP-712 digest, recovers the signature with the ecrecover precompile at line 448 with all remaining gas, and reverts InvalidPermit unless the recovered address equals the owner argument (line 454); it then stores the allowance for the owner-spender pair (line 463). approve (line 186) stores the caller's own allowance (lines 202-203). The pool overrides only the rebasing balance functions; allowance, approve, permit, nonces and DOMAIN_SEPARATOR come from Solady's ERC20 (src/minter/StabilityPool_v3.sol, line 848). A deposit (line 431) pulls the pool's asset token from the sender and credits the receiver's balance, emitting a mint Transfer (line 482). Under the change the precompile returns nothing for an account with real code, so that owner's permit reverts; a 7702 delegation still recovers. At block 26,438,999 the share token's supply is 0 and the pool's minimum supply is 1,000,000,000,000,000,000 base units, so one deposit reopens the pool; deposit has no pause. The pool names itself a Harbor stability pool (haEUR, hsSTETH). At the block the pool held no ETH and none of its asset token.
 
 ### Checks
 
@@ -189,9 +221,10 @@ permit (lib/solady/src/tokens/ERC20.sol, line 389) builds the EIP-712 digest, re
 - Ruled out: A closed path: deposit has no pause and a first deposit reaching the 1,000,000,000,000,000,000-unit minimum supply reopens the pool, so the zero supply is the pool's state, not an end.
 - Ruled out: Other copies of this code: the study groups 4 addresses on it; this card covers this proxy alone, whose state was read here.
 - Ruled out: A fixed-gas angle: permit gives the precompile all remaining gas, not a constant, and the study lists no replay for this code family, so nothing is shown failing with nobody migrating.
+- Ruled out: What the pool holds: its ETH, its asset token and its share supply were all zero at the block, so no depositor's money sits there today.
 - Ruled out: Whether any permit ever ran here: the token's events were not read (a log read over the study's last-activity window did not return in time), so the card rests on the code, not on usage.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.
