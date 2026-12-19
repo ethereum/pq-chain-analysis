@@ -2,7 +2,7 @@
 id: contract-c6646010-withdraw-needs-no-code
 format: 2
 title: Players who move their account to code cannot withdraw their balance
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EXTCODESIZE gate at 0x13d7 on withdraw; player 24 (0.185 ETH) withdraws without code and reverts with Safe code or a 7702 designator; contract holds 3.198 ETH"
+  claims: "dbd82f9eaaa1b203406d231ef69bde48437b0ce264da7bbe6c1215ba40424f20"
 related: []
 checks:
 - id: name
@@ -146,6 +152,45 @@ checks:
   - evidence-2
   - justification
   - action
+- id: caller-safe-code
+  call: "0xc664601059699bcaf2a045943af8ad4dfd53d384"
+  data: "0x3ccfd60b"
+  from: "0xa6fa3aa000af552d1e68c88e015a35efa872fd3e"
+  override:
+    "0xa6fa3aa000af552d1e68c88e015a35efa872fd3e":
+      code: "0x608060405273ffffffffffffffffffffffffffffffffffffffff600054167fa619486e0000000000000000000000000000000000000000000000000000000060003514156050578060005260206000f35b3660008037600080366000845af43d6000803e60008114156070573d6000fd5b3d6000f3fea265627a7a72315820d8a00dc4fe6bf675a9d7416fc2d00bb3433362aa8186b750f76c4027269667ff64736f6c634300050e0032"
+  reverts_with: "sorry humans only"
+  says: "the same call reverts at the gate when the account carries a Safe proxy's code"
+  for:
+  - evidence-2
+  - justification
+- id: caller-7702-code
+  call: "0xc664601059699bcaf2a045943af8ad4dfd53d384"
+  data: "0x3ccfd60b"
+  from: "0xa6fa3aa000af552d1e68c88e015a35efa872fd3e"
+  override:
+    "0xa6fa3aa000af552d1e68c88e015a35efa872fd3e":
+      code: "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  reverts_with: "sorry humans only"
+  says: "the same call reverts at the gate when the account carries an EIP-7702 designator"
+  for:
+  - evidence-2
+  - justification
+- id: contract-balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args:
+  - "0xc664601059699bcaf2a045943af8ad4dfd53d384"
+  is: "3197517353077999437"
+  says: "the contract holds 3.198 ETH"
+  for:
+  - notes
+- id: safe-code
+  code: "0x690f0581ececcf8389c223170778cd9d029606f2"
+  is: "contract"
+  says: "the Safe code used in the override is deployed contract code"
+  for:
+  - evidence-2
 ---
 
 ## What happens
@@ -161,12 +206,13 @@ Fomo4d is a FOMO3D-style game that keeps players' winnings, dividends and referr
 
 ### Mechanism
 
-The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the function requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only" unless it is zero (the gate bytes are 5b3360003282146113d457600080fd5b50803b801561141b57). It then reads the caller's player id and pays that player's own address its vaults, zeroing them. The other ETH sends in the code pay the PlayerBook and game contracts, not a player's vaults. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the function requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only" unless it is zero (the gate bytes are 5b3360003282146113d457600080fd5b50803b801561141b57; EXTCODESIZE at offset 0x13d7). It then reads the caller's player id and pays that player's own address its vaults, zeroing them. The other ETH sends in the code pay the PlayerBook and game contracts, not a player's vaults. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
-- At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from player 24 (0xa6fa3aa000af552d1e68c88e015a35efa872fd3e), which has no code and has sent 13 transactions, it succeeds; with a state override that gives the account one byte of code it reverts with the same reason. getPlayerVaults(24) gives 0.185 ETH; the contract holds 3.198 ETH and 15 of its 38 players have a vault balance.
+- At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from player 24 (0xa6fa3aa000af552d1e68c88e015a35efa872fd3e), which has no code and has sent 13 transactions, it succeeds; with a state override that gives the account one byte of code it reverts with the same reason. getPlayerVaults(24) gives 0.185 ETH; the contract holds 3.198 ETH.
 
 ### History
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder; backed the contract's balance with a check and dropped the unchecked count of players with a vault balance; named the gate's disassembly offset.

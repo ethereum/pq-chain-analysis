@@ -2,7 +2,7 @@
 id: gfc-4e7768f2-claim-needs-no-code
 format: 2
 title: Users whose accounts take code lose their GFC rewards and balance
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a user's account takes code; then watch and course refuse it and its balance stays locked.
 category: migration-notice
@@ -267,7 +267,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman on watch and course; only course pays freeAmount and no admin calls it; user 28's watch reverts with Safe code or a 7702 designator; no owner USDT sweep"
+  claims: "ca5482395fd7981dabe6797a404505eec88ca567d39a2284cf785d46865ed3ae"
 related: []
 ---
 
@@ -298,3 +304,4 @@ watch (line 345) calls rapid(msg.sender), which calls care (line 397) and stalks
 ### History
 
 - 2026-12-19: filed from the scan of #3514's non-token matches holding priced tokens (#3714).
+- 2026-12-19: confirmed by a second reader (#3772).

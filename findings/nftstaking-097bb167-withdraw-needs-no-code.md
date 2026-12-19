@@ -2,7 +2,7 @@
 id: nftstaking-097bb167-withdraw-needs-no-code
 format: 2
 title: Stakers whose accounts take code cannot withdraw their NFTs
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a staker's account takes code; then withdraw refuses it and its NFTs and rewards stay locked.
 category: migration-notice
@@ -251,7 +251,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: noContractsAllowed on withdraw, emergencyWithdraw and claimRewards; withdrawTokens pays only the owner; staker's withdraw of 1079 reverts with Safe code or a 7702 designator"
+  claims: "b496189f0c4a98e93d64ccd5af681c0234ed9a5ebd7ada7ddf688426da8272a7"
 related: []
 ---
 
@@ -281,3 +287,4 @@ withdraw (line 1607) and emergencyWithdraw (line 1631) carry noContractsAllowed,
 ### History
 
 - 2026-12-19: filed from the scan of #3514's non-token matches holding priced tokens (#3714).
+- 2026-12-19: confirmed by a second reader (#3772).

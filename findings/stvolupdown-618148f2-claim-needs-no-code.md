@@ -2,7 +2,7 @@
 id: stvolupdown-618148f2-claim-needs-no-code
 format: 2
 title: Bettors whose accounts take code cannot claim their USDC
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a bettor's account takes code; then claim refuses it, and only the paused admin can redeem it.
 category: migration-notice
@@ -251,7 +251,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: notContract on claim and claimAll; admin's redeemAll pays a bettor while paused, so liveness is right; bettor's claim reverts with Safe code or a 7702 designator"
+  claims: "fe870775e3eb0301759288f88a50d1b7eda9bdb401e27e6b81fd4aea06222bfc"
 related: []
 ---
 
@@ -281,3 +287,4 @@ claim (lines 290-293) and claimAll (line 339) carry notContract, which calls _is
 ### History
 
 - 2026-12-19: filed from the scan of #3514's non-token matches holding priced tokens (#3714).
+- 2026-12-19: confirmed by a second reader (#3772).

@@ -2,7 +2,7 @@
 id: redenvelope-9c5f0aeb-withdraw-needs-no-code
 format: 2
 title: Envelope owners whose accounts take code cannot reclaim expired envelopes
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless an owner's account takes code; then sendBack refuses it and the envelope balance stays locked.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0x768f2ebd51176ad3783602dc86cca7c8355cdf94"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -94,6 +94,7 @@ checks:
   says: "sendBack transfers the remaining envelope balance to the owner"
   for:
   - what
+  - whose
   - evidence-1
   - notes
 - id: envelope-info
@@ -193,7 +194,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman on sendBack, the only return of an expired envelope; owner 0xf13b's sendBack reverts with Safe code or a 7702 designator; whose set to users"
+  claims: "b2383022c33a0296a3388ed0392d19cbecca5f7efa52b640d452001b9534a679"
 related: []
 ---
 
@@ -222,3 +229,4 @@ sendBack (line 365) carries isHuman, which reads extcodesize(msg.sender) (line 2
 ### History
 
 - 2026-12-19: filed from the scan of #3514's non-token matches holding priced tokens (#3714).
+- 2026-12-19: confirmed by a second reader (#3772); set whose to users (sendBack returns an envelope owner's own unclaimed tokens).

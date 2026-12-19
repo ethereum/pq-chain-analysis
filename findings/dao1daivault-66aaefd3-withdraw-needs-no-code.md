@@ -2,7 +2,7 @@
 id: dao1daivault-66aaefd3-withdraw-needs-no-code
 format: 2
 title: Depositors whose accounts take code cannot withdraw their DAI
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a depositor's account takes code; then withdraw refuses it and the owner cannot return the DAI.
 category: migration-notice
@@ -200,7 +200,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: noContractsAllowed on withdraw and emergencyWithdraw; owner sweeps refuse DAI (770, 778); depositor's 45.4 DAI withdraw reverts with Safe code or a 7702 designator"
+  claims: "5c2b5ee630654788a5996caaec8ab3c06826edfc43a7be5a57b6733f93b11924"
 related: []
 ---
 
@@ -230,3 +236,4 @@ withdraw (line 649) and emergencyWithdraw (line 672) carry noContractsAllowed, w
 ### History
 
 - 2026-12-19: filed from the scan of #3514's non-token matches holding priced tokens (#3714).
+- 2026-12-19: confirmed by a second reader (#3772).
