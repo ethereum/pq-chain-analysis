@@ -121,6 +121,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: cancelAndRefundFor needs ECDSA.recover==_keyOwner (PublicLock.sol:2031-2036), no 1271; direct cancelAndRefund (2014) remains with 2300-gas transfer (532); checks ok."
   claims: "decf7c54a717a019ff0d91ed718e4cf1da3a1e0b9ceb8307b517242ab02afd9e"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: The key owner can send the transaction and have its wallet vouch for the exact approval before its chosen helper calls cancelAndRefundFor. The approval binds that caller (2031–2036, 2105–2106). The helper, not the owner, receives the refund (2129) and can accept the 2,300-gas transfer (532)."
 related: []
 ---
 
