@@ -2,7 +2,7 @@
 id: contract-e381c59b-7702-own-key-only
 format: 2
 title: BatchCallAndSponsor account stops working if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -60,7 +60,7 @@ checks:
   - evidence-3
 - id: name
   source: '0x73e16effc32df9e232b753e07dc925f450f6eeb2'
-  file: contracts/BatchCallAndSponsor.sol
+  file: BatchCallAndSponsor.sol
   line: 22
   has: 'contract BatchCallAndSponsor {'
   says: 'the verified logic is BatchCallAndSponsor'
@@ -69,7 +69,7 @@ checks:
   - what
 - id: own
   source: '0x73e16effc32df9e232b753e07dc925f450f6eeb2'
-  file: contracts/BatchCallAndSponsor.sol
+  file: BatchCallAndSponsor.sol
   lines:
   - 59
   - 60
@@ -83,10 +83,39 @@ checks:
   - what
 - id: self
   source: '0x73e16effc32df9e232b753e07dc925f450f6eeb2'
-  file: contracts/BatchCallAndSponsor.sol
+  file: BatchCallAndSponsor.sol
   line: 72
   has: 'require(msg.sender == address(this), "Invalid authority");'
   says: 'an unsigned batch runs only when the account calls itself'
+  for:
+  - action
+  - evidence-2
+  - what
+- id: no-1271
+  selector: '0x73e16effc32df9e232b753e07dc925f450f6eeb2'
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: 'the logic offers no ERC-1271 path'
+  for:
+  - what
+  - notes
+- id: bad-sig
+  call: '0xe381c59bb3055afda99166361a02b5a8dd9e289d'
+  data: '0x6171d1c90000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041866152cac13049277d17efe33fa2c88d555e3baacba5d4646c6ce821809777746773611769f748d4f8ee09ce9b75d84eea223c29906100bb7c05bf683f64b9821c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: Invalid signature
+  says: 'a signed batch with a signature from a different key reverts Invalid signature'
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: self-call
+  call: '0xe381c59bb3055afda99166361a02b5a8dd9e289d'
+  data: '0x3f707e6b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: Invalid authority
+  says: 'the unsigned batch from an outside sender reverts Invalid authority'
   for:
   - action
   - evidence-2
@@ -108,7 +137,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28c2b-918e-7707-b998-0054b0a696e4, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BatchCallAndSponsor.sol requires recovered == address(this) (lines 59-60) and msg.sender == address(this) (line 72); wrong-key and outside calls revert as checked"
+  claims: "f6042742f05554574cdba06043f5e4017c11a84b10076f67388d4e1778b38c52"
 related: []
 ---
 
@@ -118,15 +153,15 @@ This account runs BatchCallAndSponsor through an EIP-7702 delegation, which keep
 
 ## Evidence
 
-- The [verified logic](https://etherscan.io/address/0x73e16effc32df9e232b753e07dc925f450f6eeb2#code) runs a signed batch only when the signature recovers the account itself.
-- The [logic](https://etherscan.io/address/0x73e16effc32df9e232b753e07dc925f450f6eeb2#code) runs an unsigned batch only on the account's own call.
+- The [verified logic](https://eth.blockscout.com/address/0x73e16effc32df9e232b753e07dc925f450f6eeb2?tab=contract) (verified on Blockscout/Routescan, not on Etherscan) runs a signed batch only when the signature recovers the account itself.
+- The [logic](https://eth.blockscout.com/address/0x73e16effc32df9e232b753e07dc925f450f6eeb2?tab=contract) runs an unsigned batch only on the account's own call.
 - The [account](https://etherscan.io/address/0xe381c59bb3055afda99166361a02b5a8dd9e289d) delegates to this logic, has nonce 1 and holds no ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponsor 0x73e16effc32df9e232b753e07dc925f450f6eeb2 (verified on Sourcify/Blockscout/Routescan, not on Etherscan). execute(calls, signature) (0x6171d1c9) hashes the batch with the stored nonce, recovers the signer with ECDSA and requires it to equal address(this) (lines 59-60). execute(calls) (0x3f707e6b, line 72) runs a batch only when msg.sender is the account itself. The only state is the batch nonce; there is no owner, stored key or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: it could no longer act through this logic. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponsor 0x73e16effc32df9e232b753e07dc925f450f6eeb2 (verified on Blockscout/Routescan, not on Etherscan). execute(calls, signature) (0x6171d1c9) hashes the batch with the stored nonce (1 on this account), recovers the signer with ECDSA and requires it to equal address(this) (lines 59-60). execute(calls) (0x3f707e6b, line 72) runs a batch only when msg.sender is the account itself. The only state is the batch nonce; there is no owner, stored key or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending: it could no longer act through this logic. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -136,16 +171,13 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 - Sourcify/Blockscout/Routescan for 0xe381c59bb3055afda99166361a02b5a8dd9e289d: not verified
 - Sourcify/Blockscout/Routescan for 0x73e16effc32df9e232b753e07dc925f450f6eeb2: verified, name BatchCallAndSponsor
 - value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
-- Source read (contracts/BatchCallAndSponsor.sol): the signed path compares the recovered address with address(this) (lines 59-60); the unsigned path requires msg.sender == address(this) (line 72); the only storage is the nonce.
+- Source read (BatchCallAndSponsor.sol, verified on Blockscout/Routescan): the signed path compares the recovered address with address(this) (lines 59-60); the unsigned path requires msg.sender == address(this) (line 72); the only storage is the nonce (1 on this account).
 - Ruled out: another key, owner or module: no state beside the nonce and no ERC-1271 function.
 - Ruled out: a fixed gas amount: ECDSA.recover forwards all gas to the precompile.
+- Second reading (#3606): the source and calls at the block: the signed batch requires ECDSA.recover == address(this) (lines 59-60); the unsigned batch requires msg.sender == address(this) (line 72); no ERC-1271; a signature from a different key reverts Invalid signature and the unsigned batch from an outside sender reverts Invalid authority. As real code the account recovers nothing and cannot send; this settles the replay question.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The delegate's source is verified on Sourcify/Blockscout/Routescan but not on Etherscan, which the Evidence links; is the Etherscan link the right one for readers?
+- 2026-12-19: #3606: second reading from the verified source and calls at the block: signed and unsigned paths require the account's own key or its own call; Evidence now links the source on Blockscout/Routescan; checks for the signature and authority guards added.
