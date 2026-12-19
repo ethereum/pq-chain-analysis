@@ -279,6 +279,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit and delegateBySig recover only with the plain ecrecover builtin (lines 66 and 176), no ERC-1271 is in the code, and approve and delegate ran directly at the block."
   claims: "03cfdf491e28d1e324a6813b9eb4b448281042403000d071cb846913af7a2eee"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit and delegateBySig recover only by the plain ecrecover builtin with no ERC-1271 selector in the code, and direct approve and delegate ran from a plain address at the block"
+  claims: "7ecb67bbf8863eefd75dd383635817725075175818f705e8e5bde398d46eb824"
 related: []
 ---
 
@@ -305,7 +311,7 @@ The proxy (EIP-1967 slot -> KpkToken 0x5af203018e9043f2aaa5622c3f5014b0aa82904c)
 - Ruled out: a fixed gas amount: the recovery is the plain ecrecover builtin (ECDSA.sol line 142), which forwards all gas; nothing fails without a holder migrating.
 - Ruled out: a signature rechecked later: permit and delegateBySig check and use the signature in the same call, so this is a notice, not a rated finding.
 - Ruled out: another signed path: permit and delegateBySig are the only recovering functions; the owner-gated functions (mint, unpause, rescueToken, transferAllowlist) check msg.sender.
-- Ruled out: an address not in use: the proxy is the live kpk token at the block, supply minted and half beyond the owner; the uninitialized spare 0x3fda41fb…8825 was settled as a removal separately.
+- Ruled out: an address not in use: the proxy is the live kpk token at the block, supply minted and half beyond the owner; the bare spare copy 0x3fda41fb…8825 was settled as a removal separately.
 - Ruled out: a path closed by the pause: the four functions are not pause-gated (approve and delegate succeeded from a plain address at the block), and the owner can unpause (KpkToken.sol line 139).
 - Ruled out: the owner's key as this card's subject: the owner functions check msg.sender, not a signature, so the owner's own migration breaks nothing here; the owner is also the largest holder.
 

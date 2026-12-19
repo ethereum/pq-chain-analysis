@@ -138,13 +138,19 @@ reviews:
     bundles minted). Its ERC-721 permit recovers the approval''s signer with the ecrecover precompile and requires
     it to be the bundle token''s owner, so a bundle owner whose account takes real code loses the gasless approval
     while direct approve survives; no ERC-1271 in either selector form. The implementation slot at the block names
-    0x21b346622e607fcc936a320d3ab8224fb36b3c0c (the uninitialized copy removed earlier), not the address the copy
+    0x21b346622e607fcc936a320d3ab8224fb36b3c0c (the bare implementation copy removed earlier), not the address the copy
     context named. No unfixed value: sweep-eligible. Both readers agree.'
 - who: "reader-80"
   date: 2026-12-19
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers the signer with ecrecover and requires it to be the token owner (ERC721PermitUpgradeable.sol:128-129); approve is the direct twin (ERC721Upgradeable.sol:117); no ERC-1271 selector."
+  claims: "a6fae767ea28aebdd715625ff4635f7aff8fe2937171b31d00def5331efebf66"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims settled: permit's recovered signer must be the token owner (ERC721PermitUpgradeable.sol:128-129) beside direct approve (ERC721Upgradeable.sol:117); paths live, 3,713 bundles minted."
   claims: "a6fae767ea28aebdd715625ff4635f7aff8fe2937171b31d00def5331efebf66"
 related: []
 ---

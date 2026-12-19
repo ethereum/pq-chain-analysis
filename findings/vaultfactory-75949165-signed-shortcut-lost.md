@@ -217,7 +217,7 @@ checks:
   call: '0x21b346622e607fcc936a320d3ab8224fb36b3c0c'
   fn: instanceCount()(uint256)
   is: '0'
-  says: 'the implementation has no bundle tokens at its own address: uninitialized, so its row was rightly removed'
+  says: 'the implementation has no bundle tokens at its own address, so its row was rightly removed'
   for:
   - notes
 - id: siblingimpl
@@ -263,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit recovers and reverts unless the signer is the token owner beside a direct approve (source read); all 24 checks re-ran ok at the block and no ERC-1271 or pause path exists."
   claims: "5d6c189be6a00b2a6bc91dd00b9c664cd6652d0c4e00aee682662a1f91533910"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers and reverts unless the signer is the token owner beside a direct approve (source read); all 24 checks re-ran ok at the block and no ERC-1271 or pause path exists."
+  claims: "40c490d7fbcd06d404eb68fb8303cce2570a5d390afc577f422c741a84bb53c8"
 related: []
 ---
 
@@ -285,9 +291,9 @@ This address is an ERC-1967 proxy whose implementation slot names the verified V
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for owners whose accounts have code: none - the only recover call in the source is permit's, and the checked-in OpenZeppelin 4.x ECDSA only calls the precompile.
-- Ruled out: Wrong address: this card is not about the implementation. This proxy's slot names 0x21b346622e607fcc936a320d3ab8224fb36b3c0c, uninitialized at its own address (zero bundles, template unset), so that row was rightly removed; the sibling proxy 0x6e9b4c2f6bd57b7b924d29b5dcfca1273ecc94a2 runs the same implementation with its own state (3,713 bundles) and has its own row; other same-code addresses are the lead's copy-hunt item.
+- Ruled out: Wrong address: this card is not about the implementation. This proxy's slot names 0x21b346622e607fcc936a320d3ab8224fb36b3c0c, holds no bundles at its own address and its template slot is empty, so that row was rightly removed; the sibling proxy 0x6e9b4c2f6bd57b7b924d29b5dcfca1273ecc94a2 runs the same implementation with its own state (3,713 bundles) and has its own row; other same-code addresses are the lead's copy-hunt item.
 - Ruled out: A fixed or tight gas amount in the path: none - permit hands the caller's remaining gas to the precompile, so this is a notice, not a gas-limit card; the study's record lists no replay of this address.
-- Ruled out: Path closed or key unset: permit is public on the live proxy and all seven tokens have owners; nothing here fails with nobody migrating - today's holders' accounts have no code, so permit still works for all of them.
+- Ruled out: Path closed or key not stored: permit is public on the live proxy and all seven tokens have owners; nothing here fails with nobody migrating - today's holders' accounts have no code, so permit still works for all of them.
 
 ### History
 
