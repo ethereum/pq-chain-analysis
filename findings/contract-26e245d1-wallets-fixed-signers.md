@@ -1,11 +1,11 @@
 ---
 id: contract-26e245d1-wallets-fixed-signers
 format: 2
-title: Owner-signed wallet opens to anyone if its fixed owner moves to real code
+title: 'Fixed owner key: if it takes code, anyone could pass with a junk signature'
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the owner's account takes real code (an EIP-7702 delegation keeps working); the owner
-  can empty it first.
+justification: Breaks only if the owner key takes code; it cannot vouch in a stranger's transaction, so a junk signature
+  would pass.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
+unfixed: third-party
 action: 'No function replaces the owner: move what it holds out and stop using it before the owner key''s account
   takes real code.'
 evidence_level: bytecode
@@ -220,12 +221,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner fixed at deployment with no setter; override checks show owner() reads zero and both signed paths accept an invalid signature; controls revert today"
   claims: "bef35ce651756755584f8a098d87da7dde9e7ddaf21d5c2c08cd147521ed99d2"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
+  claims: "f0753969e385bf401234ca045c60ed1affcbcb98ae874da6939e0082192ee0b6"
 related: []
 ---
 
 ## What happens
 
-This unverified contract runs batches of calls and sends its ETH to its owner on the owner's ECDSA signature. Its owner is recovered from a signature fixed at deployment. If the owner's account takes real code, the owner reads as zero and an invalid signature passes: anyone can use both paths.
+This unverified contract runs batches of calls and sends its ETH to its owner on the owner's ECDSA signature. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
 
 ## Evidence
 
@@ -237,7 +244,7 @@ This unverified contract runs batches of calls and sends its ETH to its owner on
 
 ### Mechanism
 
-Unverified runtime (2,899 bytes), from its disassembly. owner() (0x8da5cb5b, body at 0x06ec) returns ecrecover(0xa2538e6a..7f14, v=slot0, r=slot2, s=slot1); the constructor stores v=27, r=0x39b6..63f9, s=0x4f1b..39b7, which recover 0x3ef438c34ce51a697a24247fe033c4562c94f0fd offline (the tool's admin). The output word is zeroed before each STATICCALL to 0x01, so a recovery that returns nothing reads as 0. Fallback (0x00bd): with calldata of at least 0x75 bytes, r=cd[0:32], s=cd[32:64], v=cd[64], key=cd[65:97], and cd[97:117] must equal msg.sender (0x0343); used[key] (slot 3 mapping) must be unset; hash = keccak(chainid, this, caller, key, cd[117:]) under the eth_sign prefix; ecrecover must equal owner() (0x049a); then used[key]=1 and each packed (2-byte length, 20-byte target, data) is CALLed with value 0 (0x0172). A failed check does not revert: it logs a deposit event 0xe54c6868... 0x56c91c6f(r,s,v,key,to): to must be msg.sender; hash = keccak(chainid, this, to, key, 0x77) prefixed; used[key] must be unset (0x1f6d5aef), then set; ecrecover must equal owner() (0x5cd5d233); then CALLs owner() with SELFBALANCE (0x0688). Under EIP-8151, once 0x3ef4.. has real code owner() is 0, a signature that recovers nothing (v=0) matches, and anyone can run zero-value calls as this contract or send its ETH to address 0. Both SSTOREs (0x04e8, 0x07d6) write only used[key]; slots 0-2 are written only by the constructor. Precompile calls forward all gas.
+Unverified runtime (2,899 bytes), from its disassembly. owner() (0x8da5cb5b, body at 0x06ec) returns ecrecover(0xa2538e6a..7f14, v=slot0, r=slot2, s=slot1); the constructor stores v=27, r=0x39b6..63f9, s=0x4f1b..39b7, which recover 0x3ef438c34ce51a697a24247fe033c4562c94f0fd offline (the tool's admin). The output word is zeroed before each STATICCALL to 0x01, so a recovery that returns nothing reads as 0. Fallback (0x00bd): with calldata of at least 0x75 bytes, r=cd[0:32], s=cd[32:64], v=cd[64], key=cd[65:97], and cd[97:117] must equal msg.sender (0x0343); used[key] (slot 3 mapping) must be unset; hash = keccak(chainid, this, caller, key, cd[117:]) under the eth_sign prefix; ecrecover must equal owner() (0x049a); then used[key]=1 and each packed (2-byte length, 20-byte target, data) is CALLed with value 0 (0x0172). A failed check does not revert: it logs a deposit event 0xe54c6868... 0x56c91c6f(r,s,v,key,to): to must be msg.sender; hash = keccak(chainid, this, to, key, 0x77) prefixed; used[key] must be unset (0x1f6d5aef), then set; ecrecover must equal owner() (0x5cd5d233); then CALLs owner() with SELFBALANCE (0x0688). Under EIP-8151 an owner with real code makes owner() read zero, which a junk signature also recovers; the vouch would not help, as a stranger's transaction runs no owner code and the stranger would gain. Recoveries get all gas, so 5,900 gas cold would stop nothing. Both SSTOREs (0x04e8, 0x07d6) write only used[key]; slots 0-2 are written only by the constructor. Precompile calls forward all gas.
 
 ### Checks
 
@@ -256,3 +263,4 @@ Unverified runtime (2,899 bytes), from its disassembly. owner() (0x8da5cb5b, bod
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151.

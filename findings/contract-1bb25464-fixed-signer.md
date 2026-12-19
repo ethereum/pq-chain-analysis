@@ -1,11 +1,11 @@
 ---
 id: contract-1bb25464-fixed-signer
 format: 2
-title: Relay with a fixed owner key accepts anyone once the owner takes real code
+title: 'Fixed owner key: if it takes code, anyone could pass with a junk signature'
 status: candidate
 severity: INFORMATIONAL
-justification: 'Only if the fixed owner''s account takes real code: the signed functions then accept anyone; nothing
-  replaces the owner.'
+justification: Breaks only if the owner key takes code; it cannot vouch in a stranger's transaction, so a junk signature
+  would pass.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
+unfixed: third-party
 action: 'No function replaces the owner: move what it holds out and stop using it before the owner key''s account
   takes real code.'
 evidence_level: bytecode
@@ -38,6 +39,7 @@ checks:
   - action
   - evidence-1
   - justification
+  - notes
   - what
 - id: cmp
   bytecode: '0x1bb2546466e304b78437e722e6598fc99f9c8163'
@@ -181,12 +183,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner fixed at deployment, no slot write replaces it; override checks show owner() reads zero and an invalid signature passes, while the same call reverts today"
   claims: "0649c87110f0731cd071581ce2b95009f8bc0f08e81765e4c412da42d60af723"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
+  claims: "531065aa175ceca4a859a3714fdc55810cb500194fad425a286298b1693021f8"
 related: []
 ---
 
 ## What happens
 
-It sends its ETH to its owner, or makes listed calls, for a caller with the owner's signature; the owner key is fixed at deployment. If the owner's account takes real code, the owner and an invalid signature both read as zero, so anyone passes.
+It sends its ETH to its owner, or makes listed calls, for a caller with the owner's signature; the owner key is fixed at deployment. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
 
 ## Evidence
 
@@ -197,7 +205,7 @@ It sends its ETH to its owner, or makes listed calls, for a caller with the owne
 
 ### Mechanism
 
-owner() (internal 0x7b4) is not stored: it STATICCALLs ecrecover with all gas on the constant hash 0xa2538e6a...7f14 with v = slot 0, r = slot 2, s = slot 1. The constructor writes slots 0-2 from its arguments (v=27) and requires a non-zero owner; owner() reads 0x3ef438c34ce51a697a24247fe033c4562c94f0fd at the block, an account without code. 0x56c91c6f(bytes32 r, bytes32 s, uint8 v, uint256 nonce, address to) requires to == msg.sender, hashes chainid || this || to || nonce || 0x77, refuses and then marks a used hash (mapping at slot 3), recovers the EIP-191 hash, requires it to equal owner(), and CALLs owner() with the whole balance. The fallback (117+ bytes, unknown selector) checks r(32) s(32) v(1) nonce(32) caller(20) the same way over calldata from byte 117, then CALLs each listed target (2-byte length, 20-byte target, data) with value 0 and logs the result; a failed check only logs an ETH-received event. Under EIP-8151, once the owner's account has real code, the owner() recovery returns nothing, so owner() reads 0 (memory 0 is zeroed before the call); an invalid signature also recovers nothing and reads 0, so both signed paths pass for any caller: 0x56c91c6f then sends the balance to the zero address and the fallback runs any calls as this contract. The override checks stand in for this by setting slot 0 (the stored v, 27) to 0, which makes the precompile return nothing for the stored signature.
+owner() (internal 0x7b4) is not stored: it STATICCALLs ecrecover with all gas on the constant hash 0xa2538e6a...7f14 with v = slot 0, r = slot 2, s = slot 1. The constructor writes slots 0-2 from its arguments (v=27) and requires a non-zero owner; owner() reads 0x3ef438c34ce51a697a24247fe033c4562c94f0fd at the block, an account without code. 0x56c91c6f(bytes32 r, bytes32 s, uint8 v, uint256 nonce, address to) requires to == msg.sender, hashes chainid || this || to || nonce || 0x77, refuses and then marks a used hash (mapping at slot 3), recovers the EIP-191 hash, requires it to equal owner(), and CALLs owner() with the whole balance. The fallback (117+ bytes, unknown selector) checks r(32) s(32) v(1) nonce(32) caller(20) the same way over calldata from byte 117, then CALLs each listed target (2-byte length, 20-byte target, data) with value 0 and logs the result; a failed check only logs an ETH-received event. Under EIP-8151 an owner with real code makes owner() read zero, which a junk signature also recovers; the vouch would not help, as a stranger's transaction runs no owner code and the stranger would gain. Recoveries get all gas, so 5,900 gas cold would stop nothing. The override checks stand in for this by setting slot 0 (the stored v, 27) to 0, which makes the precompile return nothing for the stored signature.
 
 ### Checks
 
@@ -213,3 +221,4 @@ owner() (internal 0x7b4) is not stored: it STATICCALLs ecrecover with all gas on
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151.

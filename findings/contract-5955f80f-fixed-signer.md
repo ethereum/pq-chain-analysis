@@ -1,11 +1,11 @@
 ---
 id: contract-5955f80f-fixed-signer
 format: 2
-title: If its fixed owner's account takes real code, anyone can use this contract
+title: 'Fixed owner key: if it takes code, anyone could pass with a junk signature'
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the fixed owner moves to real code; then an invalid signature passes, and no function
-  replaces the owner.
+justification: Breaks only if the owner key takes code; it cannot vouch in a stranger's transaction, so a junk signature
+  would pass.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
+unfixed: third-party
 action: 'No function replaces the owner: move what it holds out and stop using it before the owner key''s account
   takes real code.'
 evidence_level: bytecode
@@ -173,6 +174,12 @@ checks:
   - evidence-2
   - justification
   - what
+- id: gas
+  bytecode: '0x5955f80f7def9bd076cf099299790eb32b7983dc'
+  has: 4051602081039080840390855afa
+  says: each recovery's STATICCALL is given all remaining gas (GAS right before STATICCALL)
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -202,12 +209,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner/slot0/owner-code back the fixed plain-key owner; owner-zero, sim-today and sim-open show an empty signature passes withdraw once the stored recovery fails; no 1271"
   claims: "6591dd5ebff3ecb208e1274cb6c9210aa0e28ef4633b0878fd87755f1778291e"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
+  claims: "eb7d6155507dec4a926660cfc2c8c56f356b6b74c1e98a847bfec5a9a284ad46"
 related: []
 ---
 
 ## What happens
 
-Calls and ETH payouts here need an ECDSA signature from an owner fixed at deployment, today a plain key. If that owner's account takes real code, the owner and any invalid signature both read as the zero address, so anyone can make this contract call any address or send its ETH away.
+Calls and ETH payouts here need an ECDSA signature from an owner fixed at deployment, today a plain key. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
 
 ## Evidence
 
@@ -218,7 +231,7 @@ Calls and ETH payouts here need an ECDSA signature from an owner fixed at deploy
 
 ### Mechanism
 
-Read from the disassembly. owner() (0x0725) calls the ecrecover precompile on the constant hash 0xa2538e6a... with v from slot 0, r from slot 2 and s from slot 1, after zeroing the output word, and returns that word. The constructor stored v=27, r=0x39b6f361..., s=0x4f1b0fc5... (creation arguments) and reverts InvalidOwner() if the result is zero; offline recovery of that signature gives 0x3ef438c34ce51a697a24247fe033c4562c94f0fd, the admin the tool read. The runtime has two SSTOREs, both to the used(bytes32) nonce mapping at slot 3, so no function replaces the owner, and the code is not a proxy. Fallback with calldata of at least 117 bytes: r, s, v (1 byte), nonce, executor (20 bytes, must equal the caller), then a list of calls (2-byte length, 20-byte target, data); the signed hash is EIP-191 over keccak(chainid, this, executor, nonce, list). If the recovered word equals owner() the nonce is marked used and each call runs with value 0 and all gas, logging CallExecuted; otherwise it logs EtherReceived and stops. withdraw(bytes32,bytes32,uint8,bytes32,address) (0x56c91c6f) checks executor == caller, nonce unused, an owner signature over keccak(chainid, this, executor, nonce, 'w'), then sends the whole ETH balance to owner(). Both checks zero the output word before calling the precompile, so an empty answer reads as the zero address. Under EIP-8151, once the owner account has real code, owner() returns zero and any signature that recovers nothing (v=0) equals it.
+Read from the disassembly. owner() (0x0725) calls the ecrecover precompile on the constant hash 0xa2538e6a... with v from slot 0, r from slot 2 and s from slot 1, after zeroing the output word, and returns that word. The constructor stored v=27, r=0x39b6f361..., s=0x4f1b0fc5... (creation arguments) and reverts InvalidOwner() if the result is zero; offline recovery of that signature gives 0x3ef438c34ce51a697a24247fe033c4562c94f0fd, the admin the tool read. The runtime has two SSTOREs, both to the used(bytes32) nonce mapping at slot 3, so no function replaces the owner, and the code is not a proxy. Fallback with calldata of at least 117 bytes: r, s, v (1 byte), nonce, executor (20 bytes, must equal the caller), then a list of calls (2-byte length, 20-byte target, data); the signed hash is EIP-191 over keccak(chainid, this, executor, nonce, list). If the recovered word equals owner() the nonce is marked used and each call runs with value 0 and all gas, logging CallExecuted; otherwise it logs EtherReceived and stops. withdraw(bytes32,bytes32,uint8,bytes32,address) (0x56c91c6f) checks executor == caller, nonce unused, an owner signature over keccak(chainid, this, executor, nonce, 'w'), then sends the whole ETH balance to owner(). Both checks zero the output word before calling the precompile, so an empty answer reads as the zero address. Under EIP-8151 an owner with real code makes owner() read zero, which a junk signature also recovers; the vouch would not help, as a stranger's transaction runs no owner code and the stranger would gain. Recoveries get all gas, so 5,900 gas cold would stop nothing.
 
 ### Checks
 
@@ -236,3 +249,4 @@ Read from the disassembly. owner() (0x0725) calls the ecrecover precompile on th
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151.
