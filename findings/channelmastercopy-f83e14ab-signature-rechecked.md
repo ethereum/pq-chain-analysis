@@ -116,6 +116,14 @@ checks:
   says: the channel holds 0.00546 ETH
   for:
   - notes
+- id: author
+  source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
+  file: src.sol/CMCWithdraw.sol
+  line: 15
+  has: '@author Connext <support@connext.network>'
+  says: the verified source of the channel code names Connext as its author
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -147,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 2, which matches the family's published in-use list"
   claims: "5bc556fdb78a20838ae84989ea1f0db0865777ee45754f6df7b9890f0f714431"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All ten checks re-run ok; the new author check (CMCWithdraw.sol line 15, @author Connext) backs project: connext; claims otherwise unchanged"
+  claims: "7a4b8e4a15e512326cdf66f5f1bc195c4b24ae375234c876a1360e612278e889"
 related: []
 ---
 
@@ -181,3 +195,4 @@ The address is a 45-byte minimal clone that delegates to ChannelMastercopy 0x840
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: added the author check (CMCWithdraw.sol line 15, `@author Connext`) that backs `project: connext`, so its copy channelmastercopy-675e4813 says no more than this card (#3750).
