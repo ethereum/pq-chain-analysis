@@ -92,7 +92,12 @@ The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover preco
 - The function selector, key value or storage slot, and key account code were checked at the block.
 - The runtime code was decompiled from bytecode at the block; the owner slot, getter and rotation function were read at the block.
 
+### Questions
+
+- Called directly by the owner, withdraw() succeeds at the block and pays the ETH balance to the owner; another address is refused ("not owner"). The function at selector 0xecd8dc3a also succeeds from the owner and is refused for another address; what the flag it writes controls is not established. The selector list of the decompiled code shows no transferOwnership, which the `rotate` check names. Whether the owner can rotate its key or move tokens with a direct call, which would make the card covered, is not established here.
+
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
+- 2026-12-19: #3805: checked by a second reader; kept a candidate with the question above.
