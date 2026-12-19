@@ -175,11 +175,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show sends need requiredSigners ecrecovered signers, addNewSigner only adds and raises slot 0, no remove/owner-change among the 13 selectors; node reads match"
   claims: "a26d1f63392b1e73581690514c93d2f64af22edfead082813b15d4de9c34ea84"
-- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: 'fixed: the owner submits the send after calling the signer''s account first, whose code vouches for its signature; the sends are general calls to approved recipients, so nothing else locks'
 related: []
 ---
 
