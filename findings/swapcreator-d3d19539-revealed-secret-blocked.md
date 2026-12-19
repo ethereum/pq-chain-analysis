@@ -39,7 +39,7 @@ checks:
   lines: [135, 139]
   has: "address qRes = ecrecover(0, 27, bytes32(gx), bytes32(mulmod(scalar, gx, m)));"
   says: a secret is checked by computing the address of secret times G with ecrecover and comparing it with the commitment
-  for: [what, evidence-1]
+  for: [what, evidence-1, action]
 - id: claim-checks-secret
   source: "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
   file: SwapCreator.sol
@@ -111,6 +111,7 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+  - action
 - id: open-swap
   call: "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
   fn: swaps(bytes32)(uint8)
@@ -203,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover secret check (SwapCreator.sol:135-139, 387-389), late claim refused 0x497df9d1, upgradeTo reverts, empty EIP-1967 slot, balance 0.0084 ETH = pending swap deposit"
   claims: "8d955094deee0c3db479b6b7414f9d1e9bd82a14ce9013a20ca79f0dd52c6f6b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover secret check (SwapCreator.sol:135-139, 387-389), late claim refused 0x497df9d1, upgradeTo reverts, empty EIP-1967 slot, balance 0.0084 ETH = pending swap deposit"
+  claims: "ada681a0cbf676bb5dee933fe089325ac922d6aefd76ff617c850cce0455a892"
 related: []
 ---
 
