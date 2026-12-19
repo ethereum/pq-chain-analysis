@@ -46,6 +46,12 @@ reviews:
   verdict: confirmed
   note: 'tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that re-ran at the block: the account''s code is a 23-byte delegation to Antidrain; its ERC-1271 answer and rescue accept only the account''s own key; the account holds $1 of priced tokens; as real code its own key recovers nothing and EIP-3607 stops it sending, so its funds lock. Candidate with no open question.'
   claims: fdeab549a72bfebfa3c2554985f777a88c5e260bd037e65fe4d31a84b8cdd742
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own-key-only logic shown: isValidSignature line 232 and rescue line 533 recover the account; with the code placed at the account rescue and moveERC20 revert NotDelegatedToAntidrain"
+  claims: "c974215150196da06134c284c37553f4ee97e75d959a93a3afa672bba1d1e959"
 related: []
 checks:
 - id: logiccode

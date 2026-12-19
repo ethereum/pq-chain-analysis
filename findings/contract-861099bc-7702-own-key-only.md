@@ -46,6 +46,12 @@ reviews:
   verdict: confirmed
   note: 'tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to the unverified logic; own/other show a batch signed by the account''s key runs and another key reverts; the logic has no ERC-1271 selector; as real code its key recovers nothing, so its signed batches stop. Candidate; the open question on unpriced tokens keeps impact liveness.'
   claims: 49229adcb638778aad5ea9cb5d66a0dedb6b4986efcd56860c97df99a04d63d2
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own/other calls at the block: delegated logic runs a batch signed by address(this)'s key, another key reverts 0x8baa579f; no 1271 selector; deleg check shows the live 7702 delegation"
+  claims: "53faa7f10d5c72a9344a0e23cdb5f0364f411c3dc81b1e92877b7d46d63943a8"
 related: []
 checks:
 - id: logiccode

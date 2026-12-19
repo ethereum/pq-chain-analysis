@@ -46,6 +46,12 @@ reviews:
   verdict: confirmed
   note: 'tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0x8e9f05fa; isValidSignature and validateUserOp accept only the account''s own recovered address, and execute functions are guarded to the account or EntryPoint; the account has nonce 24 and 0.000354 ETH; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question.'
   claims: ddef5eafec0a4c3b16f337038d98733c3d8f476a1adc96ac244e03cd222b9327
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Delegation to 0x8e9f05fa read at the block; calls show isValidSignature/validateUserOp refuse another key and execute/executeBatch revert for a stranger; ETH and nonce match; no other card."
+  claims: "efeb2621cde51e58cabdebf5abb6cbe43e837760a759dd7fc47276e3f966c20a"
 related: []
 checks:
 - id: ivs

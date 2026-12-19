@@ -46,6 +46,12 @@ reviews:
   verdict: confirmed
   note: 'tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0x5875d41c; the logic has isValidSignature and answers the ERC-1271 magic value to the account''s own key and 0xffffffff to another; the account has nonce 1 and 0.304689 USDT; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question.'
   claims: d213f8155cf5796fbe616b1db2efc97a0d2881dba9b4644364e840735d5de6ab
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Own/other isValidSignature and execute calls show only the account's key (or its own call) works; owner and strangers revert; relayer path read live; refs back EIP-8151/3607."
+  claims: "179dbc85c6ae6b9058a2bbb06807c30c42183c1f368c119dee60d6d1bede367d"
 related: []
 checks:
 - id: logiccode
