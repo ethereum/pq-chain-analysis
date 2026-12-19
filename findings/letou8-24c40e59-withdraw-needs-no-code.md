@@ -1,8 +1,8 @@
 ---
 id: letou8-24c40e59-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: "Players who move their account to code cannot withdraw from this game"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -24,13 +24,13 @@ contract:
   admin:
 value:
   usd: 2
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: "Tell players to withdraw their vaults before they move their accounts to code."
 evidence_level: onchain
 checks:
 - id: gate
@@ -185,18 +185,106 @@ checks:
   for:
   - evidence-2
   - notes
+- id: book-const
+  source: "0x24c40e598a5e40dd8e908a3ffc3cf4bcd88d62d2"
+  file: "Letou8.sol"
+  line: 129
+  has: "0xfA795c9072a786AE5a2f909Ef53f7C6276AA6A52"
+  says: "PlayerBook is a constant of the code"
+  for:
+  - notes
+- id: book-only
+  source: "0x24c40e598a5e40dd8e908a3ffc3cf4bcd88d62d2"
+  file: "Letou8.sol"
+  line: 1119
+  has: "msg.sender == address(PlayerBook)"
+  says: "only PlayerBook may set a player's address otherwise"
+  for:
+  - notes
+- id: book-new
+  source: "0xfa795c9072a786ae5a2f909ef53f7c6276aa6a52"
+  file: "PlayerBook.sol"
+  line: 393
+  has: "if (pIDxAddr_[_addr] == 0)"
+  says: "the PlayerBook creates an id only for an address that has none"
+  for:
+  - notes
+- id: book-write
+  source: "0xfa795c9072a786ae5a2f909ef53f7c6276aa6a52"
+  file: "PlayerBook.sol"
+  line: 397
+  has: "plyr_[pID_].addr = _addr;"
+  says: "the PlayerBook writes an address only to the id it creates for it"
+  for:
+  - notes
+- id: pid-new
+  source: "0x24c40e598a5e40dd8e908a3ffc3cf4bcd88d62d2"
+  file: "Letou8.sol"
+  line: 1155
+  has: "if (_pID == 0)"
+  says: "determinePID gives an address an id only when it has none here"
+  for:
+  - notes
+- id: pid-addr
+  source: "0x24c40e598a5e40dd8e908a3ffc3cf4bcd88d62d2"
+  file: "Letou8.sol"
+  line: 1164
+  has: "plyr_[_pID].addr = msg.sender"
+  says: "that new id gets the caller's address"
+  for:
+  - notes
+- id: send-1256
+  source: "0x24c40e598a5e40dd8e908a3ffc3cf4bcd88d62d2"
+  file: "Letou8.sol"
+  line: 1256
+  has: "community_addr.transfer(_com);"
+  says: "endRound sends ETH to community_addr"
+  for:
+  - whose
+  - notes
+- id: send-1370
+  source: "0x24c40e598a5e40dd8e908a3ffc3cf4bcd88d62d2"
+  file: "Letou8.sol"
+  line: 1370
+  has: "community_addr.transfer(_com);"
+  says: "distributeExternal sends ETH to community_addr"
+  for:
+  - notes
+- id: decl-community-addr
+  source: "0x24c40e598a5e40dd8e908a3ffc3cf4bcd88d62d2"
+  file: "Letou8.sol"
+  line: 128
+  has: "address community_addr = 0x8B55bc87097356cC22aABae8Dc85cDC2f6526672"
+  says: "community_addr is set here"
+  for:
+  - notes
+- id: com-pot
+  source: "0x24c40e598a5e40dd8e908a3ffc3cf4bcd88d62d2"
+  file: "Letou8.sol"
+  line: 1239
+  has: "uint256 _com = (_pot.mul(6) / 50)"
+  says: "when a round ends, a share of the pot is the operator's"
+  for:
+  - whose
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28c10-396e-70e6-ad1b-3bb34f4aa12d, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at the block: isHuman (Letou8.sol lines 214-215) gates withdraw (501-503), the only player payout (lines 533 and 562); every other send pays the operator's addresses only. The node calls agree: a coded caller reverts with \"sorry humans only\", the player succeeds."
+  claims: "0d3e17c8c34f1064c56de390a6eb8c5b8796ab2a78dd21581f831f7707983ebc"
 related: []
 ---
 
 ## What happens
 
-Letou8 is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+This FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw what the game keeps for it.
 
 ## Evidence
 
@@ -207,14 +295,14 @@ Letou8 is a FoMo3D-style game that keeps players' winnings, dividends and referr
 
 ### Mechanism
 
-withdraw (lines 501-503) carries isHuman, which reads extcodesize of the caller (lines 214-215) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 533 and 562). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (Letou8.sol lines 501 and 503) carries isHuman, which reads the code size of the caller and reverts with "sorry humans only" unless it is zero (lines 214-215). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 533 and 562). A player's address comes from PlayerBook at 0xfa795c9072a786ae5a2f909ef53f7c6276aa6a52, a constant of the code (line 129). The game writes it itself only for a caller new to the game (lines 1155 and 1164); otherwise only PlayerBook may set it (line 1119). PlayerBook writes an address to an id only when it creates that id for a new address (PlayerBook.sol lines 393 and 397), so an id keeps the address it was created for. The other sends of ETH, in distributeExternal and endRound (lines 1256 and 1370), pay community_addr only (community_addr is set at line 128). When a round ends, a share of the pot goes to the operator (lines 1239 and 1256), so part of what the game holds is the operator's. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 7 (0x16b0e870302e68a07b5e09728f8ef588fe6d755b), which has no code and has sent 6 transactions, it succeeds. Its vaults: 0.000011549 ETH.
+- At block 26,653,800: activated_ is true; withdraw called from WETH reverts with "sorry humans only"; from player 7 (0x16b0e870302e68a07b5e09728f8ef588fe6d755b), which has no code and has sent 6 transactions, it succeeds. Its vaults: 0.000011549 ETH.
 - Upgradeability: the scaffold left it open because a 0xf4 byte appears outside push data; that byte sits in the compiler metadata at the end of the code. The source has no delegatecall, the code no upgrade selector, and the EIP-1967 implementation slot is empty.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 10 players, 3 with a balance.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-19: #3558: confirmed.
