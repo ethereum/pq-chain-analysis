@@ -139,6 +139,11 @@ checks:
   says: that server key holds no balance of its own in the contract
   for:
   - notes
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -179,12 +184,18 @@ reviews:
   rating: MEDIUM
   note: "tools/verify_card.py, another model, from --prepare: Source re-read at 26,438,999: both close paths recover the player key and server key with ECDSA; a migrated player key voids the losses it signed, which the server holds (operator's own money: MEDIUM). Question answered: two OPEN sessions hold all 0.02854 ETH, server balance 0."
   claims: "4e65bc3b0a5328fcb63a9cc0ef4fc42db9cdc1636de1cb221d47117a3b759303"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both close paths compare ecrecover results with the session's keys (StateChannel.sol:620,1209-1210,1221-1222); only the player key's code could vouch, which the server cannot force"
+  claims: "9e0f3e02e9d2556c6ba1c2a09e36b4e9fc097754bc960d6f7fd664ec336a20ab"
 related: []
 ---
 
 ## What happens
 
-This payment channel settles a session from a balance that both the player's key and the server's key signed off chain. If a player's key moves to real code, the losses it signed stop counting and the session closes at the deposit after a 7-day timeout; the server's winnings are lost.
+This payment channel's sessions settle from a balance both keys signed off chain. If the player's key moves to real code, the losses it signed stop counting and the session closes at the deposit after a 7-day timeout. Only the key's own code could vouch, which the server cannot make it do.
 
 ## Evidence
 
@@ -199,7 +210,7 @@ Both close functions (lines 1229-1340) check the signed hash of (session, balanc
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Open sessions: of the players who ever called createSession (XATU, to the block), two hold an OPEN ETH session with server key 0x86f573f1, at seq 0 with 0.00273 and 0.02581 ETH, which make up all 0.02854 ETH held; that server key's own balance is 0.
+- Open sessions: two players hold an OPEN ETH session with server key 0x86f573f1, at seq 0 with 0.00273 and 0.02581 ETH; that server key's own balance is 0.
 - Ruled out: an ERC-1271 path for keys with code: the recovery compares the recovered address directly (lines 1209-1210, 1221-1222).
 - Ruled out: a fixed gas amount: ecrecover is called as a builtin with all gas (line 620).
 
@@ -207,3 +218,4 @@ Both close functions (lines 1229-1340) check the signed hash of (session, balanc
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

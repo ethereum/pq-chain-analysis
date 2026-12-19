@@ -1,11 +1,11 @@
 ---
 id: paprcontroller-f4d4e4ae-fixed-signer
 format: 2
-title: NFT loans here stop if the price oracle's key moves to real code
+title: Borrowers' NFTs lock here if the fixed oracle key's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the oracle key's account takes real code; the key is fixed in the code and cannot
-  be replaced.
+justification: Borrowers submit the oracle's signed price; the key is fixed in code, and only the oracle's account
+  could vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,8 +26,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Keep the oracle key's account free of real code, or have borrowers withdraw their NFTs, before that account
-  moves to code.
+unfixed: third-party
+action: Keep the oracle key's account free of real code, or have borrowers withdraw their NFTs before it moves;
+  borrowers cannot make it vouch.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -148,6 +149,18 @@ checks:
   says: the delegatecall in the code targets the contract's own address
   for:
   - upgradeable
+- id: user-submits
+  source: '0xf4d4e4ae7fd9cbafc24b9b0da2596260c8368314'
+  file: src/PaprController.sol
+  lines:
+  - 106
+  - 110
+  has: ReservoirOracleUnderwriter.OracleInfo calldata oracleInfo
+  says: the borrower passes the oracle's signed price into its own removeCollateral call
+  for:
+  - action
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -182,12 +195,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecdsa, compare and immutable show prices must recover to the immutable oracleSigner; remove shows NFTs leave only with a signed price; eip1967 and multicall back upgradeable no"
   claims: "ab92fdf44663374bcb38fade72fdcee23f05d0002e42e352cbc7dd426597a149"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecdsa, compare, immutable, inbytecode and remove settle it: borrowers submit a price that must recover to the immutable oracleSigner, and removeCollateral always needs one"
+  claims: "4592b0e8d37491e7905750506e0a211dec478638e5a59413d7f7debc0f0ad7eb"
 related: []
 ---
 
 ## What happens
 
-This lending controller takes users' NFTs as collateral and needs an oracle price signed by one key, fixed in its code, to withdraw them, borrow or start a liquidation. If that key's account takes real code, every price is refused and deposited NFTs stay locked; an EIP-7702 delegation keeps working.
+This lender holds borrowers' NFTs and returns them only on a price signed by one oracle key fixed in its code, which the borrower submits in its call. If that key's account takes real code, prices fail and NFTs stay locked; warming does not help, and only the oracle's account could vouch.
 
 ## Evidence
 
@@ -218,3 +237,4 @@ underwritePriceForCollateral (ReservoirOracleUnderwriter.sol, lines 88-134) reco
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: borrowers submit the price signed by an oracle key fixed in code, and only the oracle's own account could vouch.

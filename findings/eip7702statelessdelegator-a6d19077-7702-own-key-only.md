@@ -2,7 +2,7 @@
 id: eip7702statelessdelegator-a6d19077-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its 7702 wallet logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping the delegation keeps it working.
 category: migration-notice
@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node checks settle it: 7702 delegation to stateless logic, isValidSignature only accepts recovered==ADDRESS (cmp, other=0xffffffff), self/manager-only gates, no validateUserOp; fits PQ-20."
   claims: "328709ab031c0d11f2ed0f7acbc7f7361f1a8c9f887028b6650dd11130306586"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic's code answers a signature check as valid only when the signer recovers to the account itself. All 16 checks re-ran ok on the node at block 26,438,999."
+  claims: "f521cd4d9a8dbb4f0c5c779444d23bb421f5bb880132e28fe8b856d1ea41717b"
 related: []
 ---
 
@@ -209,3 +215,4 @@ The address is an EOA (nonce 3) whose code is the EIP-7702 indicator to 0x000000
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

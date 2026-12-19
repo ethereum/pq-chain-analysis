@@ -2,7 +2,7 @@
 id: contract-b5be1639-7702-own-key-only
 format: 2
 title: Account's token-bridging logic stops if the account takes it as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works while the account keeps its EIP-7702 delegation; breaks only if its holder gives it real code.
 category: migration-notice
@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the delegate compares the recovered signer with ADDRESS, has no ERC-1271 selector, and pays PIEVERSE to the caller; the account holds a 7702 delegation and has used the path"
   claims: "0091f772060ddc573d186452e3a14b2bd1c401785bec216bf9eb2d70887a9e4c"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the bridge logic requires recovery to equal ADDRESS before transferring PIEVERSE, no ERC-1271 selector, one use shown by nonce and Transfer log; no other finding filed."
+  claims: "a83e785c2a0f775cee3c6a641a95d6ae80403b378043d5071a7509f7610c037a"
 related: []
 ---
 

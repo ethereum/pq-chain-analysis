@@ -135,6 +135,11 @@ checks:
   for:
   - evidence-2
   - whose
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -158,12 +163,18 @@ reviews:
     and seals, so the opponent can neither settle nor prove a cheat; no proxy, no key replacement. PQ-15, CRITICAL.
     Fight 2 open with a 500 SPORE challenge. Refuter agreed with no objection. Replay 0x1adf656d belongs to the
     address''s sender-gas-limits row.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _signedBy (M4Arena.sol:497-500) has no ERC-1271 path and takes all gas; the opponent loses and cannot make the cheater's code vouch; 500 SPORE and no-proxy read"
+  claims: "704b24374a56b2e70661241ed6dbc182641765ed98abe5af4905c3940b884098"
 related: []
 ---
 
 ## What happens
 
-M4Arena holds two players' SPORE and pays from turns both fight keys signed with ECDSA; a changed move is proven by the cheater's signed seal. A player who moves its fight key to real code voids those signatures, so the opponent can neither settle nor prove a cheat. EIP-7702 delegations still work.
+M4Arena holds the players' SPORE and pays from turns both fight keys signed. A player who moves its fight key to real code voids them, so the opponent can neither settle nor prove a cheat. Only the player's own code could vouch, which the opponent cannot make it do. EIP-7702 delegations still work.
 
 ## Evidence
 
@@ -174,7 +185,7 @@ M4Arena holds two players' SPORE and pays from turns both fight keys signed with
 
 ### Mechanism
 
-challenge and accept store each side's fight key (keyA, keyB) and take the entry. settle and dispute replay the turns through _replay, which requires each turn's digest to recover, with OpenZeppelin ECDSA in _signedBy, to keyA and keyB (lines 485-489). lockCommit binds a walked-away player to its signed seal the same way (line 314), and proveCheat makes a player lose when its signed seal differs from the one it sealed on chain (_cheat, line 540). The keys are fixed for the fight; the owner functions (lines 395-413) only pause, set entries and the rewards address, and there is no proxy. Under EIP-8151, once a fight key's account has real code, every signature of that key stops recovering: the opponent cannot settle from the signed turns or prove a changed move, so a player can play turns on the site, move its key to real code, take the fight on chain and seal different moves, and the on-chain result pays the winner (lines 549-575). At the block the arena is not paused, six fights exist and it holds 500 SPORE.
+challenge and accept store each side's fight key (keyA, keyB) and take the entry. settle and dispute replay the turns through _replay, which requires each turn's digest to recover, with OpenZeppelin ECDSA in _signedBy, to keyA and keyB (lines 485-489). lockCommit binds a walked-away player to its signed seal the same way (line 314), and proveCheat makes a player lose when its signed seal differs from the one it sealed on chain (_cheat, line 540). The keys are fixed for the fight; the owner functions (lines 395-413) only pause, set entries and the rewards address, and there is no proxy. Under EIP-8151, once a fight key's account has real code, every signature of that key stops recovering: the opponent cannot settle from the signed turns or prove a changed move, so a player can play turns on the site, move its key to real code, take the fight on chain and seal different moves, and the on-chain result pays the winner (lines 549-575). At the block the arena holds 500 SPORE.
 
 ### Checks
 
@@ -187,3 +198,4 @@ challenge and accept store each side's fight key (keyA, keyB) and take the entry
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

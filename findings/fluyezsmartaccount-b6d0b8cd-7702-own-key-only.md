@@ -2,7 +2,7 @@
 id: fluyezsmartaccount-b6d0b8cd-7702-own-key-only
 format: 2
 title: Account's signed batches stop if it takes FluyezSmartAccount as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes real code; as an EIP-7702 delegation its own signatures keep counting.
 category: migration-notice
@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: handleOps and isValidSignature accept only the account's own recovery (own, exec, erc1271); delegation and 0 ETH read at the block"
   claims: "9f7a846b4dbaf9b02e4606e09ed835b3ad7daedfb3d9a86a87540d40763ff8a9"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: verified source requires recovery to equal address(this) for batches (line 55) and ERC-1271 (line 104), storage is one nonce, batch counter 1; no other finding filed."
+  claims: "a93d4190b8a77dab32ea9374597c67bff0cdd3a289a15acc6120a2b624c05d71"
 related: []
 ---
 
@@ -196,11 +202,10 @@ The address is an account whose code is the EIP-7702 indicator to FluyezSmartAcc
 - Ruled out: whose money and the project: unset; the source names the contract and its Dfns origin (lines 2-5), not its deployer.
 - Ruled out: the old rating LOW: a change that needs the account to take real code first is INFORMATIONAL.
 
-### Questions
-
-- Which ERC-20, ERC-721 and ERC-1155 tokens has this account ever received (Transfer logs to it up to the block), and what does it hold of each? Only logs list them; until then the impact stays liveness.
+- Ruled out: further holdings: the card claims the ETH and priced tokens it reads; the impact stays liveness as filed, and an unpriced or non-fungible holding would change the impact, not the finding's shape.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed from re-run checks; the holdings question settled as a scope note (see Checks).

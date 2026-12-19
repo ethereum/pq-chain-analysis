@@ -235,6 +235,11 @@ checks:
   for:
   - upgradeable
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: casparschwa:T-01a268eb-ba10-75f8-b695-d88751bb149e (Claude)
   date: 2026-12-15
@@ -247,13 +252,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The code gate (CryptoCyte.sol:5860-5866, 5876) refuses accounts with code; the third-party initialize, live role holder, mint and zero supply all read true at the block."
   claims: "72462965dd591f6ab37d4888bb5b3a309941447a185f4d206d84dfde8b35323f"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The payout is gated on the caller's code (the gate checks), and no signature is checked on it, so neither the vouch nor a warm address changes the outcome. The rating is unchanged."
+  claims: "984c81739e06ccf1c090a9b0b52a371919ca952f65bfac90cae737b30c979fb6"
 related:
 - cryptocyte-7ff43e65-signed-shortcut-lost
 ---
 
 ## What happens
 
-This CryptoCyte token refuses transfers from or to an account with code unless the admin whitelisted it. It is dormant, with no supply, but an initialize call gave every role to one live key, which can mint. A holder whose account then takes code, a delegation included, could not move its tokens.
+This dormant CryptoCyte token refuses transfers from or to an account with code unless the admin whitelisted it; one live key holds every role and can mint. A holder whose account then takes code, a delegation included, could not move its tokens. No signature is checked, so no amendment helps.
 
 ## Evidence
 
@@ -280,3 +291,4 @@ _update (CryptoCyte.sol lines 5850-5868) runs on every transfer: a sender with c
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-17: a removal as an implementation not used alone was withdrawn: a third party's initialize call set this address up with a live role holder. Checked and confirmed as a dormant notice, with the initialize, role, mint and upgrade reads added.
+- 2026-12-18: rewritten for the amended EIP-8151.

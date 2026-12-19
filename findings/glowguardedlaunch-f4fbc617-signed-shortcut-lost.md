@@ -1,10 +1,10 @@
 ---
 id: glowguardedlaunch-f4fbc617-signed-shortcut-lost
 format: 2
-title: GLW-BETA holders lose permit once their accounts take real code
+title: "GLW-BETA blocks accounts that have code"
 status: confirmed
 severity: INFORMATIONAL
-justification: Permit stops only if a holder moves its own account to real code; approve still sets the same allowance.
+justification: "The block is a code-size check. Vouching for permit does not make a transfer succeed."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,8 +25,8 @@ value:
 activity:
   txs_90d: 3146
 impact: funds-locked
-action: 'Tell holders to move their GLW-BETA out before their account takes any code: transfers then revert, and
-  permit stops for real code.'
+unfixed: no-signature
+action: "Move the tokens out before the account takes code: code cannot send or receive them."
 evidence_level: source
 checks:
 - id: recover
@@ -51,9 +51,7 @@ checks:
   - 145
   has: function approve(address spender, uint256 value) public virtual returns (bool) {
   says: a holder can set the same allowance directly with approve
-  for:
-  - justification
-  - what
+  for: [justification, what, action, notes]
 - id: guard
   source: '0xf4fbc617a5733eaaf9af08e1ab816b103388d8b6'
   file: src/GuardedLaunch/Glow.GuardedLaunch.sol
@@ -62,10 +60,7 @@ checks:
   - 163
   has: _revertIfNotAllowlistedContract(from);
   says: every transfer that is not a mint checks sender and receiver against the contract rule
-  for:
-  - action
-  - evidence-2
-  - what
+  for: [action, evidence-2, what, justification, notes]
 - id: iscontract
   source: '0xf4fbc617a5733eaaf9af08e1ab816b103388d8b6'
   file: src/GuardedLaunch/Glow.GuardedLaunch.sol
@@ -74,10 +69,7 @@ checks:
   - 204
   has: isContract := gt(extcodesize(_address), 0)
   says: an address with any code that is not allowlisted makes the transfer revert
-  for:
-  - action
-  - evidence-2
-  - what
+  for: [action, evidence-2, what, justification, notes]
 - id: allowlist
   source: '0xf4fbc617a5733eaaf9af08e1ab816b103388d8b6'
   file: src/GuardedLaunch/Glow.GuardedLaunch.sol
@@ -106,6 +98,10 @@ checks:
   says: about 50.8 million GLW-BETA are held by holders at the block
   for:
   - whose
+- id: amended-recovery
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A prior vouch covers one signature in the same transaction or frame. Recovery costs 3,000 gas warm or 5,900 cold.
+  for: [what, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -134,12 +130,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: permit recovers by ECDSA only, no ERC-1271 (ERC20Permit.sol:62-67), approve remains (ERC20.sol:141-145), guard/allowlist/frozen checks ok: PQ-19 fits"
   claims: "6618f3c306b621be0f5adf4b2dfceeaaae2c3ed9437aae8bcf31a533884619d2"
+- who: "vs77bb:bc-53198ddd-8cec-5ad0-bcf7-ec27416bd4bb, grok-4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The published code-size check blocks a transfer even if permit recovers."
+  claims: "1216ca918960a7b1209fa2699a6ff870184f840f80b8fac1ca9eee6258fd3ea9"
 related: []
 ---
 
 ## What happens
 
-GLW-BETA lets a holder approve a spender by an ECDSA permit signature, or by calling approve itself. A holder whose account takes real code loses permit; an EIP-7702 delegation keeps it. Transfers to or from an account with any code, a delegation included, already revert unless it is allowlisted.
+A permit can be vouched for, but every transfer still reverts when either side has code and is not on the deployment allowlist. Approving the token does not bypass that code-size check.
 
 ## Evidence
 
@@ -150,17 +152,15 @@ GLW-BETA lets a holder approve a spender by an ECDSA permit signature, or by cal
 
 ### Mechanism
 
-permit (OpenZeppelin ERC20Permit, lines 45-68) hashes the EIP-712 message, recovers the signer with ECDSA.recover and reverts unless it equals owner, then calls _approve. There is no ERC-1271 branch, so under EIP-8151 an owner whose account has real code cannot pass it; approve (ERC20, lines 141-145) sets the same allowance from msg.sender. GlowGuardedLaunch overrides _update (lines 154-163): unless transfers are permanently frozen (false at the block) or it is a mint, both from and to must be EOAs (extcodesize 0, lines 200-204) or allowlisted (lines 187-193). The allowlist is written only in the constructor (lines 113-124); no function changes it. So an account with any code, an EIP-7702 delegation included (its extcodesize is 23), cannot send or receive GLW-BETA today, whether or not EIP-8151 activates; an allowance it grants by approve cannot be spent with transferFrom either.
+permit recovers the owner with ECDSA. _update then checks extcodesize for both sides. The allowlist is set in the constructor and has no setter. Warm or cold recovery does not change that check.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for owners with code: permit has none (ERC20Permit lines 45-68).
-- Ruled out: a closed path: permanentlyFreezeTransfers is false at the block, and the address had about 3,100 calling transactions in the 90 days before it (dossier lead).
-- Ruled out: a rated issue: permit is checked in the same call that uses it, and no fixed gas amount is given to the precompile; no replay fails for this code.
-- Ruled out: an allowlist setter: allowlistedContracts is assigned only in the constructor (lines 113-124); Ownable adds only ownership transfer.
+- A vouch must come from the signer’s own code before recovery in the same transaction or frame. Warming changes recovery from 5,900 to 3,000 gas; neither changes the code-size check.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: Rechecked the transfer restriction against the amended EIP-8151.

@@ -2,7 +2,7 @@
 id: contract-bb61d1f6-7702-own-key-only
 format: 2
 title: MaxGuard account's own-key signatures stop if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation to 0x0000fe19, isValidSignature returning 0x1626ba7e only when recovery equals the account (okcall/badcall), and the rescue tx moving NFT 0x8995 out of the account all hold at the block"
   claims: "6e494ce5863cc8683d7bc74eb036ac5b1aa8da706bfa084e59b8a6dfc63fa9a8"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: MaxGuard ERC-1271 accepts only recovery to the account, the cited rescue's digest recovers the account itself and the NFT transfer succeeded; no other finding filed."
+  claims: "5fd5969ed0c1501d8ee2f766f4ebc03315b467ce609b212a409841c836bcc8c5"
 related: []
 ---
 

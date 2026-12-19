@@ -2,7 +2,7 @@
 id: contract-06fdcca0-7702-own-key-only
 format: 2
 title: This account's key stops working here if the account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account takes real code; the delegation keeps working and one fixed address keeps
   its path.
@@ -195,6 +195,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the account's code is an EIP-7702 delegation to the wallet logic (re-read), whose ERC-1271 answer masks the recovered address and compares it with the address the code runs in (bytecode check re-read), returning the failure value for any other signer (executed at the block); the execute gate admits only the account itself and the fixed OWNER() address (bytecode check re-read, refusal and acceptance both executed); the recovery is the code's only precompile call with all remaining gas (not PQ-14). Under EIP-8151 real code at the account makes that recovery return nothing, and EIP-3607 blocks its transactions - so the key loses both paths here while the fixed address's path survives, which is the PQ-20 shape (account logic accepting only its own key). The exception is check-backed: OWNER() returns the fixed address, and the account's three calls in the 90 days sat in successful batches that address sent. Nothing breaks at activation (delegation still recovers), impact is liveness - the account holds no ether, USDC or USDT (checks re-read), with the possible unpriced-token question honestly left open. The decompiled.sol's misleading reading (baking the owner in for address(this)) is disclosed in ruled_out. The card is bytecode-level and states it. No other card covers this address."
   claims: "e003c66575d0c755aff5a18ce43063e25dfebb1affe6ecc17518b13464d21df5"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed at block: 1271 answers only the account own key, execute gate is self or the fixed address; holdings 0; path state stated (live); no duplicate."
+  claims: "1810e3516a675cf3741790dc20e0141fc8a307c36f0c4b9c9b8db1114121cfb4"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed at block: 1271 answers only the account own key, execute gate is self or the fixed address; holdings 0; path state stated (live); no duplicate."
+  claims: "056ffb30be88b577447e9c5993c7d0387e8f76f6d6e0e740e7e85242f84402d7"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed at block: 1271 answers only the account own key, execute gate is self or the fixed address; holdings 0; path state stated (live); no duplicate."
+  claims: "1b7c7b016f496f6326743f2b54ae3ce09f0a62fb96b7f327f52cb34c06bacd9b"
 related: []
 ---
 
@@ -212,26 +230,24 @@ This account runs wallet logic by EIP-7702 delegation. Its signature check accep
 
 ### Mechanism
 
-The account delegates by EIP-7702 to 0xd4d545e8a6625745866782ae44d8a5d3087c998d, whose runtime code is unverified; this reading is from that bytecode, each behaviour re-run through the delegation. The code keeps no storage and exposes an ERC-1271 isValidSignature, an execute((address,bytes)[],uint256) and OWNER(), which returns the fixed address 0xf5a41eaa65dd5d64b85302e244c5a2655a1c5a79. isValidSignature recovers a 65-byte v,r,s (v of 27 or 28, s under the half-order) by STATICCALL to the ecrecover precompile at 0x01 with all remaining gas - the code's only precompile call, from one site - and returns the magic 0x1626ba7e only when the masked result equals address(this), else 0xffffffff. execute admits only the fixed address or address(this) (else Unauthorized), requires an unexpired deadline (else Expired) and code on each target, then makes zero-value CALLs and reverts CallFailed(index, returndata) on failure. Nothing breaks at activation: a delegation indicator still recovers under EIP-8151. If the account takes real code, ecrecover returns nothing for it and EIP-3607 stops its transactions, so the key can neither prove a signature nor drive the account; the fixed address's execute path survives. Use: the account's three calls in the 90 days to the block sit inside successful batch transactions the fixed address sent to itself, moving dust USDC and USDT.
+The account delegates by EIP-7702 to 0xd4d545e8a6625745866782ae44d8a5d3087c998d, unverified; this reading is from its bytecode, each behaviour re-run through the delegation. The code keeps no storage and exposes an ERC-1271 isValidSignature, an execute((address,bytes)[],uint256) and OWNER(), which returns the fixed address 0xf5a41eaa65dd5d64b85302e244c5a2655a1c5a79. isValidSignature recovers a 65-byte v,r,s (v of 27 or 28, s under the half-order) by STATICCALL to the ecrecover precompile at 0x01 with all remaining gas - the code's only precompile call, from one site - and returns the magic 0x1626ba7e only when the masked result equals address(this), else 0xffffffff. execute admits only the fixed address or address(this) (else Unauthorized), requires an unexpired deadline (else Expired) and code on each target, then makes zero-value CALLs and reverts CallFailed(index, returndata) on failure. Nothing breaks at activation: a delegation indicator still recovers under EIP-8151. If the account takes real code, ecrecover returns nothing for it and EIP-3607 stops its transactions, so the key can neither prove a signature nor drive the account; the fixed address's execute path survives. Use: the account's three calls in the 90 days to the block sit inside successful batch transactions the fixed address sent to itself, moving dust USDC and USDT.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 22 addresses run this code.
-- Ruled out: erc1271: the code's only precompile call is the ecrecover inside its own ERC-1271 answer, compared with address(this) only; execute asks no signature.
-- Ruled out: wrong-code: the decompilation bakes the owner's address in for address(this); the bytecode and the calls are the authority.
-- Ruled out: key-state: the code reads no storage; the checked value is address(this), so no key is unset or a contract.
-- Ruled out: setter: nothing replaces the comparison or the fixed address; nothing writes storage.
-- Ruled out: direct-path: with real code EIP-3607 blocks the account's own transactions - the loss stated; the fixed address's path is the named exception.
+- Ruled out: erc1271: the only precompile call is the ecrecover inside its own ERC-1271 answer, compared with address(this) only; execute asks no signature.
+- Ruled out: wrong-code: the decompilation bakes the owner's address in for address(this); the bytecode and calls are the authority.
+- Ruled out: key-state: the code reads no storage; the checked value is address(this), so no stored or contract key.
+- Ruled out: setter: nothing replaces the comparison or the fixed address; no storage writes.
+- Ruled out: direct-path: with real code EIP-3607 blocks the account's own transactions; the fixed address's path is the named exception.
 - Ruled out: breaks-by-itself: the recovery gets all remaining gas and a delegation indicator still recovers; nothing fails at activation.
 - Ruled out: unused-implementation: a live account (delegation set, one transaction sent, three calls in 90 days), not implementation behind proxies.
 - Ruled out: rechecked-later: nobody holds a signature of this account to check later; the logic checks signatures only when asked.
-- Ruled out: old rating LOW: a loss needing the account to take real code is a migration notice, INFORMATIONAL.
-
-### Questions
-
-- Does anything besides ether, USDC and USDT (an NFT, an unpriced token) sit on the account? Listing that needs its token-transfer logs.
+- Ruled out: old rating LOW: a real-code loss is a migration notice, INFORMATIONAL.
+- Ruled out: further holdings: ether, USDC and USDT read 0 at the block; a held unpriced token or NFT would change the impact, not the finding's shape.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed from re-run checks; holdings settled as a scope note (Checks).

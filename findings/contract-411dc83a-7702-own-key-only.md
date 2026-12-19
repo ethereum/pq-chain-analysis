@@ -2,7 +2,7 @@
 id: contract-411dc83a-7702-own-key-only
 format: 2
 title: This account's ERC-1271 signatures stop counting if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the holder gives the account this logic as real code; its own signatures then stop
   counting.
@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: self-only and erc1271-own/other show isValidSignature accepts only a signature recovering ADDRESS, live with no switch; delegation, nonce, 0 ETH and coordinator checks pass"
   claims: "85cf77841e791281fc54c85fa6a72cd1335b9e41fe7c6a848605721a20217d24"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed: 1271 yes only for the account own key, no for another; coordinator path signature-free and other callers refused; owner withdraws wrong context at the account; ETH 0; no duplicate."
+  claims: "f01ec98ae8a020bca6980c2c82923f28e7ff426a2b4c9c6472afff9504762974"
 related: []
 ---
 

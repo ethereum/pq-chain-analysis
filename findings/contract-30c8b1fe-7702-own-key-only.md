@@ -2,7 +2,7 @@
 id: contract-30c8b1fe-7702-own-key-only
 format: 2
 title: Trading account's own-key logic would lock its ETH if it took real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account itself moves to real code.
 category: migration-notice
@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "3b648841f5f1448f3f9fe6b518e3f279e9df458caa2ebf46ae43d9e529216cc1"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account delegates to trading logic that compares the recovered signer with its own address. All 12 checks re-ran ok on the node at block 26,438,999."
+  claims: "f1d791f7bebfeb7e5e4c9401e840131eeef92f16dc6b24341002599357d15f2d"
 related: []
 ---
 
@@ -181,3 +187,4 @@ The account's code is an EIP-7702 delegation to 0x7a68631b958b8bc6bacc9656ad8b06
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

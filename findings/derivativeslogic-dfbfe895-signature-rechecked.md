@@ -4,7 +4,7 @@ format: 2
 title: 'Gluon derivatives app: users'' exits fail if its fixed operator takes real code'
 status: confirmed
 severity: HIGH
-justification: Users exit only with entries the fixed operator signed, checked later; the halted app cannot be upgraded.
+justification: exitOnHalt pays only on entries the fixed operator signed, checked later; the halted app cannot be upgraded.
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -101,6 +101,31 @@ checks:
   says: the operator has no code today
   for:
   - notes
+- id: app-id
+  call: '0xdfbfe895e07e5115773cb9631cb2148114589cac'
+  fn: id()(uint32)
+  is: 3
+  says: this contract is app 3
+  for:
+  - what
+  - notes
+- id: app-gluon
+  call: '0xdfbfe895e07e5115773cb9631cb2148114589cac'
+  fn: gluon()(address)
+  is: '0x75ace7a086ea0fb1a79e43cc6331ad053d8c67cb'
+  says: this contract's Gluon is 0x75ace7a0
+  for:
+  - what
+  - notes
+- id: app-state
+  call: '0xdfbfe895e07e5115773cb9631cb2148114589cac'
+  fn: state()(uint8)
+  is: 0
+  says: this app's state is 0, OFF (halted), not RETIRED
+  for:
+  - what
+  - justification
+  - notes
 - id: dai
   call: '0x75ace7a086ea0fb1a79e43cc6331ad053d8c67cb'
   fn: getBalance(uint32,address)(uint256)
@@ -112,6 +137,11 @@ checks:
   for:
   - what
   - whose
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -134,12 +164,18 @@ reviews:
     the user exits. If the operator''s account takes real code, those entries no longer verify and the 4,922 DAI
     the app holds stays locked. Keep the operator''s account free of real code, and tell users holding signed entries
     to exit with exitOnHalt HIGH PQ-15 (confirmed), moved from the old INFORMATIONAL entry. Refuter agreed.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: off, app-state, halt, op, rec and fixed show exitOnHalt pays users only on entries the constructor-fixed operator signed, recovered by plain ecrecover; only its code could vouch"
+  claims: "4b992c9ff4a392345139fe567ca178c5c370d4e625b25193e34a8eafe6d1c21a"
 related: []
 ---
 
 ## What happens
 
-This halted Gluon app pays out users' balances only against balance entries its operator signed with ECDSA, checked when the user exits. If the operator's account takes real code, those entries no longer verify and the 4,922 DAI the app holds stays locked.
+This halted Gluon app pays users through exitOnHalt only on balance entries its operator signed; if the operator takes real code, those stop verifying. Gluon holds 4,922 DAI for it. Only the operator's own code could vouch, which the party who relied on it cannot make it do.
 
 ## Evidence
 
@@ -156,9 +192,9 @@ exitOnHalt (lines 1500-1510, whenOff) calls parseAndValidateEntry (1565-1570): p
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: the operator taking the entries back without migrating: entries carry no nonce or expiry, and the app is halted.
 - Ruled out: a setter for the operator: the only write is in the constructor (line 1353).
-- Ruled out: other assets: ETH is zero; the reader checked USDT, USDC, WETH, LEV and WBTC (all zero).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3537: added the amended-text sentence.

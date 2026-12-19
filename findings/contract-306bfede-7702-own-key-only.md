@@ -2,7 +2,7 @@
 id: contract-306bfede-7702-own-key-only
 format: 2
 title: This account's logic accepts only its own key; real code would lock it
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works while delegated; if the account takes this logic as real code, it can no longer sign or move
   its ETH.
@@ -142,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check, including calls showing the account accepts its own Permit2 signature and refuses another key's: it breaks only if the account takes this logic as real code: PQ-20 at INFORMATIONAL, candidate on bytecode evidence."
   claims: "dce12b8852cf9cdfce9041eb8cd6b9f9487fc16f2af25478b7451b8008be5af9"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic recovers the signer with ECDSA and returns the ERC-1271 value only when it is the account's own address. All 11 checks re-ran ok on the node at block 26,438,999."
+  claims: "7b9d93aeefdb40308cae7655d494dafd0bbff0f2ec713be6301f83f9e65089d8"
 related: []
 ---
 
@@ -172,3 +178,4 @@ The account 0x306b... holds an EIP-7702 delegation to unverified code at 0x42c8.
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

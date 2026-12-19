@@ -201,6 +201,11 @@ checks:
   says: the exit challenge that shows a mismatched input is in the code
   for:
   - notes
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -231,12 +236,18 @@ reviews:
   rating: LOW
   note: "tools/verify_card.py, another model, from --prepare: Bytecode re-read at 26,438,999: startExit recovers the plasma tx signer and fails on an empty recovery; an eth_call of the real startExit with 0x01 overridden to return nothing reverts, and passes as is. Questions answered: operator 0x42ab15b9 (no code); exit challenges re-check signers too; a payer"
   claims: "066aec78604d418d2ae0ae5f447749baf3ef5bb3ae20cabcd789f6877e0feaf5"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: startExit recovers the payer's signature and checks only that the caller is the recipient (recstore, zerochk, exitcaller); the recipient loses and cannot make the payer vouch"
+  claims: "a5b43bacd9190b2999e5c1d4d846b2007c226e76ad5297df6195fc51e94ebd7d"
 related: []
 ---
 
 ## What happens
 
-This plasma contract holds 1.06 ETH from 4 deposits; 14 blocks were submitted. To exit, a recipient re-submits the signed plasma transaction that paid it; the contract recovers that signer again. If the signer's account has real code, recovery returns nothing and the exit cannot start.
+This plasma contract holds 1.06 ETH from 4 deposits; 14 blocks were submitted. To exit, a recipient re-submits the signed plasma transaction that paid it; if its signer's account has real code, the exit cannot start. Only the payer's own code could vouch, which the recipient cannot make it do.
 
 ## Evidence
 
@@ -261,3 +272,4 @@ startExit (0x50790907, 0.05 ETH bond) parses the submitted plasma transaction: t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

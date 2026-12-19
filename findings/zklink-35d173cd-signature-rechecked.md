@@ -370,6 +370,11 @@ checks:
   for:
   - action
   - justification
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -404,12 +409,18 @@ reviews:
     justification and action say the upgrade must land before exodus. Refuter''s checks added with an rf- prefix.
     Stays a candidate with the author''s two open questions (whether ChangePubKey ops ever reach this chain; whether
     a validator can omit the op), neither of which changes the rating. Resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A ChangePubKey witness must recover to the owner via plain ecrecover (Utils 45, ZkLink 386-387); the validator who commits cannot make the owner's code vouch; gatekeeper and Safe checked."
+  claims: "599c350de8277a4ef5de3e1885ca958638c6f810ff4bf743113a8625a47b8a05"
 related: []
 ---
 
 ## What happens
 
-zkLink's validators commit rollup blocks here; a ChangePubKey with an ECDSA witness passes only if it recovers to the account's L1 owner. If that owner takes real code and does not authorise the key by its own L1 call, commits revert; once a deposit expires, exodus can start and bars upgrades.
+zkLink's validators commit rollup blocks here. If a ChangePubKey's L1 owner takes real code and does not authorise the key by its own L1 call, commits revert; once a deposit expires, exodus can start and bars upgrades. Only the owner's own code could vouch, which the validator cannot make it do.
 
 ## Evidence
 
@@ -421,27 +432,26 @@ zkLink's validators commit rollup blocks here; a ChangePubKey with an ECDSA witn
 
 ### Mechanism
 
-commitCompressedBlocks (ZkLink.sol 133-155, onlyValidator) must extend the last stored block (139) and walks the validator's list of on-chain operations. For a ChangePubKey (230-239) an ECRECOVER witness (382-388) must recover (Utils.sol 45, all gas forwarded) to op.owner, else "k0" reverts the commit. An empty witness needs authFacts[owner][nonce], written only by the owner's own setAuthPubkeyHash call (periphery 77-94). The commit carries the block's new L2 state hash and pubdata into the sync hash (170, 214) sent to master chain 9; execution needs the block committed (415-418) and confirmed (266). So the L2 has applied the key change on the signature before this contract checks it; an owner whose account took real code in between stops this chain's commits at that block. Admin: UpgradeGatekeeper 0xfbd68679, master Safe 0xf9f8794a (4 of 6); notice period 0, isReadyForUpgrade true. Validator 0x48184910 (no code) sent commit 0xbf9457ed at block 26,438,638.
+commitCompressedBlocks (ZkLink.sol 133-155, onlyValidator) must extend the last stored block (139) and walks the validator's list of on-chain operations. For a ChangePubKey (230-239) an ECRECOVER witness (382-388) must recover (Utils.sol 45, all gas forwarded) to op.owner, else "k0" reverts the commit. An empty witness needs authFacts[owner][nonce], written only by the owner's own setAuthPubkeyHash call (periphery 77-94). The commit carries the block's new L2 state hash and pubdata into the sync hash (170, 214) sent to master chain 9; execution needs the block committed (415-418) and confirmed (266). So the L2 has applied the key change on the signature before this contract checks it; an owner whose account took real code in between stops this chain's commits at that block. Admin: gatekeeper 0xfbd68679, Safe 0xf9f8794a; isReadyForUpgrade true. Validator 0x48184910 (no code) sent commit 0xbf9457ed at block 26,438,638.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code; the dossier names no copy.
 - Ruled out: A signed-shortcut notice: setAuthPubkeyHash is the owner's direct path, but once the L2 applied the change on the ECDSA witness, the stored fact helps only if the owner's new code sets the same hash and nonce. The owner cannot take the signature back without migrating.
 - Ruled out: ERC-1271: neither implementation nor periphery holds 0x1626ba7e or 0x20c13b0b.
-- Ruled out: Fixed gas: ecrecover builtin, all gas forwarded.
 - Ruled out: CREATE2 witness: no signature; nonce 0 only.
 - Ruled out: Path closed: exodusMode false; 38,719 blocks committed.
-- Ruled out: Use here: 37 commits in blocks 26,399,000-26,438,999 carried 205 deposits, 48 withdrawals, no ChangePubKey (decoded inputs; see questions).
-- Ruled out: Row stands for 2 addresses; no copy named in the dossier.
+- Ruled out: Use here: 37 commits in blocks 26,399,000-26,438,999 carried 205 deposits, 48 withdrawals, no ChangePubKey (decoded inputs).
 - Ruled out: liveness only: L2 balances leave only through executed blocks; exodus refunds only open deposits and, once on, makes isReadyForUpgrade false so the gatekeeper refuses upgrades (fpu13): impact funds-locked (reader, on the refuter's objection).
-- Ruled out: commits stop for good: the witness is not hashed, so if the owner sets its auth fact on L1 (setAuthPubkeyHash via the periphery) the validator can resend the block without it; only an owner who does not stops commits. Still PQ-15: only the owner can make that call.
+- Ruled out: commits stop for good: the witness is not hashed, so if the owner sets its auth fact on L1 the validator can resend the block without it; only an owner who does not stops commits.
 
 ### Questions
 
-- Does the operator ever route a ChangePubKey to this chain (op type 6 in commitCompressedBlocks input to 0x35d173cd, witness type 0)? None in 37 commits (BlockCommit topic 0x81a92942…) from blocks 26,399,000-26,438,999.
+- Does the operator ever route a ChangePubKey to this chain (op type 6 in commitCompressedBlocks input to 0x35d173cd, witness type 0)? None in the 37 commits above (BlockCommit topic 0x81a92942…).
 - Can a validator commit the block without listing the ChangePubKey in onchainOperations, and would master chain 9 still confirm that sync hash? Then the validator alone gets past it (still LOW).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

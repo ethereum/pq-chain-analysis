@@ -139,6 +139,11 @@ checks:
   has: "* @notice Copyright (c) 2023 Special Mechanisms Group"
   says: the verified source carries Special Mechanisms Group's copyright
   for: [project]
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -183,12 +188,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settle and unstake check the notary's ECDSA signature over the commitment; the verified source carries Special Mechanisms Group's copyright, backing the project"
   claims: "cab43c7404f2517a94ed84bfc9030f3b6721a702723d908cd67047b096c5999f"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settle (782) and challenge (857) recheck the staker; the notary's pool loses and only the staker's code could vouch; notary and notary-code read the stake notary"
+  claims: "5a6297361bbf015e68aba989dfea2975d2e0ed4b4f7108b0699d93a49b11206c"
 related: []
 ---
 
 ## What happens
 
-Stakers pay with commitments they and the stake notary sign; anyone settles them later into the pool that pays claims. Settlement recovers the staker's signature again; once its account has real code, unsettled spend can no longer settle.
+Stakers pay with commitments they and the stake notary sign; anyone settles them later into the pool that pays claims. Once a staker's account has real code, its unsettled spend can no longer settle. Only the staker's own code could vouch, which the notary cannot make it do.
 
 ## Evidence
 
@@ -199,7 +210,7 @@ Stakers pay with commitments they and the stake notary sign; anyone settles them
 
 ### Mechanism
 
-settleStakeCommitments (750-808) requires each stakerSignature to recover to commitment.stakerAddress (782), then checks the stake notary (788), and adds new spend to totalClaimableAmount (804). claim (1017-1049) pays only up to that pool (1037). Under EIP-8151 real code at the staker voids its held commitments. startTimelockedUnstake (837-886) can be challenged by the notary with a newer commitment (850), but that challenge rechecks the staker signature (857). If the staker starts a timer on an older commitment before migrating, the newer challenge fails and executeTimelockedUnstake (897-926) pays the stored unspent ETH after seven days without another signature, provided the recipient code accepts ETH. Migration before any timer instead prevents starting one; instant unstake (967) also needs the signature. All three notary keys are one account without code at the block; no proxy or upgrade function.
+settleStakeCommitments (750-808) requires each stakerSignature to recover to commitment.stakerAddress (782), then checks the stake notary (788), and adds new spend to totalClaimableAmount (804). claim (1017-1049) pays only up to that pool (1037). Under EIP-8151 real code at the staker voids its held commitments. startTimelockedUnstake (837-886) can be challenged by the notary with a newer commitment (850), but that challenge rechecks the staker signature (857). If the staker starts a timer on an older commitment before migrating, the newer challenge fails and executeTimelockedUnstake (897-926) pays the stored unspent ETH after seven days without another signature, provided the recipient code accepts ETH. Migration before any timer instead prevents starting one; instant unstake (967) also needs the signature. The stake notary key is an account without code; no proxy or upgrade function.
 
 ### Checks
 
@@ -215,3 +226,4 @@ settleStakeCommitments (750-808) requires each stakerSignature to recover to com
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-27: reviewed again and rewritten from checks that were re-run.
 - 2026-12-08: OpenAI second reading corrects the locked-stake claim: an already-started timer pays without another signature if the recipient accepts ETH.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

@@ -2,7 +2,7 @@
 id: contract-e6f87b8e-7702-own-key-only
 format: 2
 title: Swap bot account's funds lock if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; it can keep the delegation or move its
   funds first.
@@ -193,6 +193,12 @@ reviews:
     what-2 now says operators swap at a price floor they set and what-3 that the funds move only by operator swaps,
     with the refuter''s guard and self-only checks; impact stays funds-locked, since swap output returns to the
     account and only builder payments leave, so the holder has no exit (stated in ruled_out). Resubmitted ACCEPTED.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The deployed logic answers isValidSignature only when ECDSA recovers the account's own address. All 17 checks re-ran ok on the node at block 26,438,999."
+  claims: "cd46c9278d5512586e7dc48713aea534a23723c4aea0745dbacd2e7844c270cb"
 related: []
 ---
 
@@ -226,3 +232,4 @@ The address is an EIP-7702 delegation to 0x3525...d1ff (unverified, 3,667 bytes,
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

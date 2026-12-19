@@ -1,11 +1,10 @@
 ---
 id: wormhole-f92cd566-rotate-signer-before-migrating
 format: 2
-title: Wormhole Solana bridge guardians must rotate before accounts take real code
+title: 'Wormhole Solana bridge users lose payouts if guardians'' accounts take code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if guardians move their accounts to real code; 13 of the 19 can install a new guardian
-  set first.
+justification: Users submit guardian signatures; guardians with code cannot vouch there, and only guardians change the set.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 31
 impact: funds-locked
+unfixed: third-party
 action: Install a new guardian set, signed by 13 guardians, before any takes real code; set 1 expires a day later,
   so re-sign its pending messages.
 evidence_level: source
@@ -604,6 +604,15 @@ checks:
   says: the submitVAA in block 26,259,430 minted this wrapped token
   for:
   - evidence-3
+- id: open-submit
+  source: '0xf92cd566ea4864356c5491c177a430c222d7e678'
+  file: '/home/hhofstadt/Dev/certus/wormhole/ethereum/contracts/Wormhole.sol'
+  lines: [89, 91]
+  has: ') public nonReentrant {'
+  says: submitVAA has no sender check, only a reentrancy guard
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -633,12 +642,18 @@ reviews:
     showed the guardian quorum can re-sign or void pending messages without migrating and the user locked before
     any guardian signed; the reader ruled accordingly (new ruling in local://rulings.md) and the card was redone
     to the notice, keeping the first refuter''s corrections; the same refuter agreed with no objection.'
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
+  claims: "9bd8e3d980dc80a9a9457b8c9b49aec388b266c7a1e815b7176e4d73132752db"
 related: []
 ---
 
 ## What happens
 
-This Wormhole bridge to Solana pays out and changes guardians only on ECDSA signatures of 13 of its 19 guardians; it has no owner or upgrade. Real code at a guardian voids 13-signature messages it co-signed until another signs; seven end payouts and set changes for good. EIP-7702 still works.
+This Wormhole bridge to Solana pays out when 13 of its 19 guardians sign with ECDSA; anyone submits the message. A guardian whose account takes real code recovers nothing there, and a new set needs the same signatures, so seven such guardians end payouts for good. EIP-7702 still works.
 
 ## Evidence
 
@@ -650,7 +665,7 @@ This Wormhole bridge to Solana pays out and changes guardians only on ECDSA sign
 
 ### Mechanism
 
-submitVAA (Wormhole.sol 89-105) calls parseAndVerifyVAA (109-147): the named set must have keys and no passed expiration (126-128); 13 signatures are needed for the 19 keys of set 1 (130); each, in ascending index order, must ecrecover to the guardian at its index (142), else the call reverts. No ERC-1271 or code-size branch. The hash covers only the body after the signatures (123); the body is consumed after success (104), so other guardians can sign an unpaid body again. Action 0x10 mints a wrapped asset for a foreign token (186-198) or pays an Ethereum token out of the bridge (208). Action 0x01 replaces the set when the current set signs it (94-96); the old set then expires after 86,400 seconds (165). A guardian with real code recovers to nothing: a message with exactly 13 signatures that include it fails until another guardian signs its body. With seven such guardians, 12 remain, below 13: no transfer or set change passes again, and the bridge's tokens stay. The 2026 submitVAA calls (blocks 26,259,428 and 26,259,430, both from 0x134bb647bafb51b0eb18a78aa65d49379888d499) carried 13 set-1 signatures each, body timestamps 2021-02-28 and 2022-04-05, and minted wrapped Solana tokens (WWT). Only ReentrancyGuard is inherited; the EIP-1967 slot is empty.
+submitVAA (Wormhole.sol 89-105) calls parseAndVerifyVAA (109-147): the named set must have keys and no passed expiration (126-128); 13 signatures are needed for the 19 keys of set 1 (130); each, in ascending index order, must ecrecover to the guardian at its index (142), else the call reverts. No ERC-1271 or code-size branch. The hash covers only the body after the signatures (123); the body is consumed after success (104), so other guardians can sign an unpaid body again. Action 0x10 mints a wrapped asset for a foreign token (186-198) or pays an Ethereum token out of the bridge (208). Action 0x01 replaces the set when the current set signs it (94-96); the old set then expires after 86,400 seconds (165). A guardian with real code recovers to nothing: a message with exactly 13 signatures that include it fails until another guardian signs its body. With seven such guardians, 12 remain, below 13: no transfer or set change passes again, and the bridge's tokens stay. The 2026 submitVAA calls (blocks 26,259,428 and 26,259,430, both from 0x134bb647bafb51b0eb18a78aa65d49379888d499) carried 13 set-1 signatures each, body timestamps 2021-02-28 and 2022-04-05, and minted wrapped Solana tokens (WWT). Amended text: submitVAA takes any caller (open-submit); the guardian's code never runs there to vouch.
 
 ### Checks
 
@@ -663,9 +678,9 @@ submitVAA (Wormhole.sol 89-105) calls parseAndVerifyVAA (109-147): the named set
 - Ruled out: an unused address: submitVAA calls in blocks 26,259,428 and 26,259,430 and a lockAssets call in block 26,335,260 succeeded; no other address runs this code.
 - Ruled out: late redemptions drawing on the WBTC: both 2026 submitVAA calls minted wrapped Solana tokens (WWT); whether unredeemed messages exist, and their value, cannot be read on Ethereum.
 - Ruled out: a break with nobody migrating: ecrecover gets all remaining gas (no fixed amount); the dossier lists no replays.
-- Ruled out: a conflict with filed cards: the current core bridge's card (0x98f3c9e6e3face36baad05fe09d375ef1464288b) is another contract.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

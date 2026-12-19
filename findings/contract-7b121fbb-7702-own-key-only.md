@@ -2,7 +2,7 @@
 id: contract-7b121fbb-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its delegated 4337 logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -195,6 +195,12 @@ reviews:
     needs co-signer 0x980d...083b''s approval (its own card) and the account''s own signature over a Merkle root,
     compared only with ADDRESS; execute paths are EntryPoint-only; no ERC-1271. As real code the account''s funds
     lock. LOW -> INFORMATIONAL PQ-20, funds-locked, users, candidate (unverified). Refuter agreed with no objection.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated code accepts an operation only when ECDSA recovers the account's own address from its signature. All 19 checks re-ran ok on the node at block 26,438,999."
+  claims: "80c4e26e2a9a713895cbfe1b4e406d6fed9228a43451015eba63dfa70527bab7"
 related: []
 ---
 

@@ -4,8 +4,7 @@ format: 2
 title: Payment channel provider loses user-signed balances once users take real code
 status: confirmed
 severity: MEDIUM
-justification: 'A user that takes real code voids the balance it signed: the provider loses those earnings, or they
-  stay locked.'
+justification: 'A user that takes real code voids the balance it signed: the provider loses those earnings.'
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -25,8 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Settle each open channel with its latest user-signed balance before EIP-8151 goes live; this code cannot
-  be changed.
+action: Settle each open channel with its user-signed balance before EIP-8151 goes live.
 evidence_level: bytecode
 checks:
 - id: recover
@@ -40,7 +38,7 @@ checks:
 - id: helper
   bytecode: '0x11d0b2243739656f54c0277ed0eecde46658a537'
   has: 6000612f518386613742565b90508573ffffffffffffffffffffffffffffffffffffffff168173ffffffffffffffffffffffffffffffffffffffff161415612f9357600193505050506130ae56
-  says: the user-signature helper returns 1 only when the recovered address equals the user address it is given
+  says: the user-signature helper returns 1 when the recovered address equals the user address it is given
   for:
   - action
   - evidence-1
@@ -65,8 +63,7 @@ checks:
 - id: settlement
   bytecode: '0x11d0b2243739656f54c0277ed0eecde46658a537'
   has: 6000612449898989898660000160019054906101000a900473ffffffffffffffffffffffffffffffffffffffff168a612f2c565b905060018160ff161415612478576000871115612473578782600401819055508682600501819055505b6124e6565b
-  says: the provider's settlement of an open channel checks the user's signature against the channel's user and
-    jumps to the revert otherwise
+  says: settlement checks the user's signature via the helper and stores the new balance and nonce only on result 1
   for:
   - action
   - evidence-2
@@ -80,28 +77,28 @@ checks:
 - id: window
   bytecode: '0x11d0b2243739656f54c0277ed0eecde46658a537'
   has: 6000809054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff163373ffffffffffffffffffffffffffffffffffffffff161461323d578060010154431161323c57
-  says: settling lets the provider (slot 0) through at once and anyone else only after the stored settle block
+  says: settling lets the account in slot 0 through at once and anyone else only after the stored settle block
   for:
   - what
 - id: no-1271
   selector: '0x11d0b2243739656f54c0277ed0eecde46658a537'
   fn: isValidSignature(bytes32,bytes)
   absent: true
-  says: the code never dispatches the ERC-1271 selector
+  says: the code does not dispatch the ERC-1271 selector
   for:
   - notes
 - id: no-1271-legacy
   selector: '0x11d0b2243739656f54c0277ed0eecde46658a537'
   fn: isValidSignature(bytes,bytes)
   absent: true
-  says: the code never dispatches the legacy ERC-1271 selector
+  says: the code does not dispatch the legacy ERC-1271 selector
   for:
   - notes
 - id: provider
   call: '0x11d0b2243739656f54c0277ed0eecde46658a537'
   fn: provider()(address)
   is: '0x3b12309c7544cD27BFc39c1367537c7a444eaF80'
-  says: the provider key stored in slot 0
+  says: the provider key the provider() getter returns
   for:
   - notes
 - id: provider-eoa
@@ -113,7 +110,7 @@ checks:
 - id: provider-nonce
   nonce: '0x3b12309c7544cd27bfc39c1367537c7a444eaf80'
   is: 135
-  says: the provider key has sent 135 transactions
+  says: the provider key's nonce is 135
   for:
   - notes
 - id: channel
@@ -128,7 +125,7 @@ checks:
 - id: channel-user-eoa
   code: '0x5a3b326d65de1a4fc82ff5d3d007452b2365d4d8'
   is: empty
-  says: that channel's user has no code today
+  says: that channel's user has no code at the block
   for:
   - notes
 - id: eth
@@ -152,9 +149,14 @@ checks:
 - id: user-transfer
   bytecode: '0x11d0b2243739656f54c0277ed0eecde46658a537'
   has: 8260000160019054906101000a900473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff166108fc839081150290604051600060405180830381858888f193505050
-  says: an ETH channel's settlement pays the user's share by a 2,300-gas transfer and reverts if it fails
+  says: an ETH channel's settlement pays the user's share by a call with the 2,300-gas stipend
   for:
   - justification
+  - what
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
   - what
 sources:
 - study: eip-8151-impact
@@ -198,36 +200,42 @@ reviews:
   rating: MEDIUM
   note: "tools/verify_card.py, another model, from --prepare: Bytecode re-read at 26,438,999: dispute and settlement apply a user-signed balance only when ecrecover (all gas, no ERC-1271 selector) returns the channel's user; the provider who served relies on it and loses it if the user migrates first. 4.06 ETH and 275.3 USDT held."
   claims: "901026f5042e1fce2deadd0ed5566aa363726f073bff61adce9d34810afa939a"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks helper, dispute and settlement show a user-signed balance applies only when it recovers to the channel's user, and recover shows a STATICCALL with all gas; the provider cannot vouch"
+  claims: "6b098a8366454e4f91f1e0e98724d835a974d5c155cad38dcc21ec7f1919964c"
 related: []
 ---
 
 ## What happens
 
-Users pay the provider with balances they sign off chain. Its dispute and settlement compare the recovered signer with the channel's user. If that user takes real code, its own claim settles instead; in an ETH channel, unless its code accepts a 2,300-gas transfer, the ETH stays locked.
+Users pay the provider with off-chain signed balances, recovered with ECDSA. If a user takes real code, neither dispute nor settlement can apply the balance it signed. Neither amended rule helps: only the user's own code could vouch, which the provider cannot force; warming changes only the price.
 
 ## Evidence
 
-- [The provider's dispute](https://etherscan.io/address/0x11d0b2243739656f54c0277ed0eecde46658a537#code) applies a balance only when the user's signature recovers to the channel's user, then settles.
-- [The settlement](https://etherscan.io/address/0x11d0b2243739656f54c0277ed0eecde46658a537#code) of an open channel reverts with "invalid user signature" unless it does.
+- [The dispute](https://etherscan.io/address/0x11d0b2243739656f54c0277ed0eecde46658a537#code) applies a user-signed balance only on the helper's result 1, which it returns when the signature recovers to the channel's user, then settles.
+- [The settlement](https://etherscan.io/address/0x11d0b2243739656f54c0277ed0eecde46658a537#code) applies a balance only on the same result; the code holds the revert text "invalid user signature".
 - [The contract](https://etherscan.io/address/0x11d0b2243739656f54c0277ed0eecde46658a537#code) holds 4.06 ETH and 275.3 USDT; at least one channel is open.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Disassembly of the runtime code. A shared helper (pc 0x37b1) calls the ecrecover precompile (address 1) by STATICCALL with all remaining gas. The user-signature helper (pc 0x2f2c) recovers the signed balance under two hashes and returns 1 when the result equals the user address it is passed, 2 when it equals the provider (slot 0), else 0. Dispute 0x57a4bfed (pc 0x117d): requires the channel's status byte to be 2 (closed) and the caller to be the provider, then, if the given balance or nonce differs from the stored claim, calls the helper with the user read from bytes 1-20 of the channel record's first word (mapping at slot 5) and stores the new balance and nonce only on a result of 1; it then settles at once (pc 0x30b8) with whatever is stored, so a failed recovery leaves the user's own claim. Settlement 0x908c1c06 (pc 0x21ec): open channel, provider only, same helper call, reverts 'invalid user signature' on anything but 1. The settle routine lets the provider settle at any time and anyone else only after the stored settle block. Under EIP-8151 a user whose account has real code recovers to nothing, so the provider can neither prove a later balance in a dispute nor settle an open channel with it.
+Disassembly of the runtime code. A shared helper calls the ecrecover precompile (address 1) by STATICCALL with all remaining gas. The user-signature helper returns 1 when the recovered address equals the user address it is passed. The dispute requires the channel's status byte (mapping at slot 5) to be 2 (closed), calls the helper with the user read from bytes 1-20 of the channel record's first word, stores the new balance and nonce only on a result of 1, and then settles with whatever is stored, so a failed recovery leaves the stored balance. The settlement calls the same helper with the channel's user and stores the new balance and nonce only on a result of 1; the code holds the revert text 'invalid user signature'. The settle routine lets the account in slot 0 settle at any time and anyone else only after the stored settle block. Under EIP-8151 a user whose account has real code recovers to nothing, so neither the dispute nor the settlement can apply a balance that user signed.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: an ERC-1271 path: neither selector 0x1626ba7e nor 0x20c13b0b is pushed in the code; the only STATICCALL is the ecrecover call.
-- Ruled out: a fixed gas amount: the ecrecover STATICCALL forwards GAS (pc 0x37fc), so nothing fails at activation by itself.
-- Ruled out: the user taking back the balance without migrating: a user's close only starts the settle window; until the settle block passes, only the provider can settle, and its dispute applies the user-signed balance.
-- Ruled out: a dead provider: the provider 0x3b12309c7544cd27bfc39c1367537c7a444eaf80 has no code and has sent 135 transactions.
-- Ruled out: the decompiler's reading of the comparisons (inverted, require(0 == 1)): the disassembly shows an EQ against the channel's user.
+- Ruled out: an ERC-1271 path: the code dispatches neither selector 0x1626ba7e nor 0x20c13b0b.
+- Ruled out: a fixed gas amount: the ecrecover STATICCALL forwards GAS, so nothing fails at activation by itself.
+- Ruled out: the user taking back the balance without migrating: until the stored settle block passes, only the account in slot 0 can settle, and the dispute applies the user-signed balance.
+- Ruled out: a dead provider: the provider 0x3b12309c7544cd27bfc39c1367537c7a444eaf80 has no code and its nonce is 135.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-27: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed (#3483).
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

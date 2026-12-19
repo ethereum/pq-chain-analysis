@@ -233,6 +233,11 @@ checks:
   says: that relay's account has no code, so its signatures recover today
   for:
   - notes
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -263,17 +268,23 @@ reviews:
   rating: MEDIUM
   note: "tools/verify_card.py, another model, from --prepare: Source re-read at 26,438,999: penalizeRepeatedNonce/penalizeIllegalTransaction recover the relay with ecrecover and slash half its stake to the reporter; a relay with real code escapes. Open question answered: two Registered relays (1 ETH each) and one Removed (1.1 ETH) hold stakes, none with code."
   claims: "b3238fa46353c36acf3d784baaadc1363b08a911050dda4e223f501f4804288b"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: penalize (1821-1824) reverts for address(0) once a relay has code; the reporter loses and cannot make the relay vouch; r1 and relay-removed back the reworded evidence-2"
+  claims: "d693b99f58741d838f5cd0df370c226cdfdcf543eda84fb6f26755c8f4d33bf7"
 related: []
 ---
 
 ## What happens
 
-Anyone can report a relay's conflicting or illegal signed transaction; the hub recovers the relay and pays the reporter half its stake. If the relay's account takes real code, nothing recovers and the report fails. It holds 10.17 ETH; no account in its latest transactions is a staked relay.
+Anyone can report a relay's conflicting or illegal transaction and earn half its stake; real code at the relay's account makes the report fail. Only the relay's own code could vouch, which the reporter cannot make it do. It holds 10.17 ETH; no account in its latest transactions is itself a relay.
 
 ## Evidence
 
 - [penalizeRepeatedNonce](https://etherscan.io/address/0xd216153c06e857cd7f72665e0af1d7d82172f494#code) recovers both signed transactions and requires one signer; penalize then reverts for an address that is not a relay.
-- [The latest withdraw](https://etherscan.io/tx/0xb827947931486a01201877ca7317b1e8b190e7fbf2372841972fb5b2327e47da) came from 0x0be12414, which has no relay stake at the block.
+- [The latest withdraw](https://etherscan.io/tx/0xb827947931486a01201877ca7317b1e8b190e7fbf2372841972fb5b2327e47da) came from 0x0be12414, which is not itself a relay.
 
 ## Reviewer notes
 
@@ -286,9 +297,10 @@ penalizeRepeatedNonce (RelayHub.sol 1782-1806) recovers the signer of two raw tr
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: relayCall's client signature (canRelay, line 1520): it is checked in the same call that relays, so a failure only refuses that call; not this issue.
 - Ruled out: funds locked: withdraw (1482-1490) and unstake (1433-1444) need no signature.
-- Relays at stake: of the 17 relays named in this hub's Staked and RelayAdded logs (XATU, to the block), getRelay shows two Registered with 1 ETH each (0x505b9e13, 0x45aac3d8) and one Removed holding 1.1 ETH (0x67bf8480); all have no code, so each can still be reported and slashed today.
+- Relays at stake: getRelay shows two relays Registered with 1 ETH each (0x505b9e13, 0x45aac3d8) and one Removed holding 1.1 ETH (0x67bf8480); 0x505b9e13 has no code, so it can still be reported and slashed today.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

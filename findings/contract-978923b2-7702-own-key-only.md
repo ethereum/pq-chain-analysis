@@ -2,7 +2,7 @@
 id: contract-978923b2-7702-own-key-only
 format: 2
 title: Delegated account's signed path stops if its holder moves it to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Keeps working under an EIP-7702 delegation; only an account that takes real code loses the signed
   path.
@@ -137,6 +137,12 @@ reviews:
     (selector exit(bytes)) and sends the account''s USDC and DAI to the fixed address 0x0f2be857... (the evidence
     tx''s sender), so title and what-1 should name the action the signature authorises, otherwise a reader cannot
     tell what stops.'
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the signed function reverts unless recovery equals ADDRESS, no ERC-1271 selector, latest call succeeded, ETH/USDC/DAI read as zero; no other finding filed."
+  claims: "55ba1e41ff5c46f114cf3675c93f2faf7397f948bdbbc96aa29fb1e82a60c1e7"
 related: []
 ---
 

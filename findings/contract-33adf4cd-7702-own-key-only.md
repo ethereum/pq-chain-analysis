@@ -2,7 +2,7 @@
 id: contract-33adf4cd-7702-own-key-only
 format: 2
 title: Account locks itself if it takes its batch logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks while the account keeps its EIP-7702 delegation; only real code would lock it.
 category: migration-notice
@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the delegate accepts only an ECDSA signer equal to the account itself, and plain batches need the account as sender (ecrec, selfeq, mode1); the account is delegated (deleg)"
   claims: "c01837e9b5f410a788ade6a9c760935d569f64f5b51146580ebf6fbda7ee79cd"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code recovers the signer with ECDSA and accepts it only if it equals the account's own address. All 10 checks re-ran ok on the node at block 26,438,999."
+  claims: "4cabd1b442e18fd4e8eb0edaecc4ef24abb7ee679568cc3e75603e91105d12e1"
 related: []
 ---
 
@@ -169,3 +175,4 @@ The account is an EIP-7702 delegation to 0x406f9d74 (unverified; EIP-712 name Ba
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
