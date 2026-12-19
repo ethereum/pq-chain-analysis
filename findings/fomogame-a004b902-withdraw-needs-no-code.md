@@ -1,8 +1,8 @@
 ---
 id: fomogame-a004b902-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: "Players who move their account to code cannot withdraw from this game"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -24,13 +24,13 @@ contract:
   admin:
 value:
   usd: 1153
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: "Tell players to withdraw their vaults before they move their accounts to code."
 evidence_level: onchain
 checks:
 - id: gate
@@ -187,18 +187,130 @@ checks:
   for:
   - evidence-3
   - notes
+- id: gate-origin
+  source: "0xa004b902bdcf710462f905ed487642031d17521c"
+  file: "FoMoGame.sol"
+  line: 217
+  has: "require (_addr == tx.origin);"
+  says: "isHuman also requires the caller to be the transaction's sender"
+  for:
+  - notes
+- id: pid-new
+  source: "0xa004b902bdcf710462f905ed487642031d17521c"
+  file: "FoMoGame.sol"
+  line: 1172
+  has: "if (_pID == 0)"
+  says: "determinePID gives an address an id only when it has none here"
+  for:
+  - notes
+- id: pid-addr
+  source: "0xa004b902bdcf710462f905ed487642031d17521c"
+  file: "FoMoGame.sol"
+  line: 1181
+  has: "plyr_[_pID].addr = msg.sender;"
+  says: "that new id gets the caller's address"
+  for:
+  - notes
+- id: book-only
+  source: "0xa004b902bdcf710462f905ed487642031d17521c"
+  file: "FoMoGame.sol"
+  line: 1136
+  has: "msg.sender == address(PlayerBook)"
+  says: "only the PlayerBook may set a player's address otherwise"
+  for:
+  - notes
+- id: book-const
+  source: "0xa004b902bdcf710462f905ed487642031d17521c"
+  file: "FoMoGame.sol"
+  line: 132
+  has: "0x6D6c7B51f42B8A7359F468fba224593e1340c24E"
+  says: "the PlayerBook is a constant of the code"
+  for:
+  - notes
+- id: book-new
+  source: "0x6d6c7b51f42b8a7359f468fba224593e1340c24e"
+  file: "PlayerBook.sol"
+  line: 397
+  has: "if (pIDxAddr_[_addr] == 0)"
+  says: "the PlayerBook creates an id only for an address that has none"
+  for:
+  - notes
+- id: book-write
+  source: "0x6d6c7b51f42b8a7359f468fba224593e1340c24e"
+  file: "PlayerBook.sol"
+  line: 401
+  has: "plyr_[pID_].addr = _addr;"
+  says: "the PlayerBook writes an address only to the id it creates for it"
+  for:
+  - notes
+- id: send-1274
+  source: "0xa004b902bdcf710462f905ed487642031d17521c"
+  file: "FoMoGame.sol"
+  line: 1274
+  has: "team.transfer(_com);"
+  says: "endRound sends ETH to team"
+  for:
+  - whose
+  - notes
+- id: send-1283
+  source: "0xa004b902bdcf710462f905ed487642031d17521c"
+  file: "FoMoGame.sol"
+  line: 1283
+  has: "team.transfer(_p3d);"
+  says: "endRound sends ETH to team"
+  for:
+  - notes
+- id: send-1382
+  source: "0xa004b902bdcf710462f905ed487642031d17521c"
+  file: "FoMoGame.sol"
+  line: 1382
+  has: "team.transfer(_com);"
+  says: "distributeExternal sends ETH to team"
+  for:
+  - notes
+- id: send-1404
+  source: "0xa004b902bdcf710462f905ed487642031d17521c"
+  file: "FoMoGame.sol"
+  line: 1404
+  has: "team.transfer(_p3d);"
+  says: "distributeExternal sends ETH to team"
+  for:
+  - notes
+- id: decl-team
+  source: "0xa004b902bdcf710462f905ed487642031d17521c"
+  file: "FoMoGame.sol"
+  line: 131
+  has: "address private team = 0xBd01103c36f400344b427Cb51934B765007e16f6"
+  says: "team is set here"
+  for:
+  - notes
+- id: com-pot
+  source: "0xa004b902bdcf710462f905ed487642031d17521c"
+  file: "FoMoGame.sol"
+  line: 1256
+  has: "uint256 _com = (_pot / 50)"
+  says: "when a round ends, a share of the pot is the operator's"
+  for:
+  - whose
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-dd29-723f-a447-b3b4918ae819, Anthropic Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman (FoMoGame.sol 221-222) gates withdraw (509), the only payout to a player (541, 570); other sends go to operator addresses; ids keep their address (1172, 1136); node calls agree"
+  claims: "87ea074afa9a4e6a44fd08351a1f072f50575b617561d6f807c664423d2c5c13"
 related: []
 ---
 
 ## What happens
 
-FoMoGame is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+This FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw what the game keeps for it.
 
 ## Evidence
 
@@ -210,13 +322,13 @@ FoMoGame is a FoMo3D-style game that keeps players' winnings, dividends and refe
 
 ### Mechanism
 
-withdraw (lines 509-511) carries isHuman, which reads extcodesize of the caller (lines 221-222) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 541 and 570). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (FoMoGame.sol lines 509-511) carries isHuman, which requires the caller to be the transaction's sender (line 217) and reads the code size of the caller, reverting with "sorry humans only" unless it is zero (lines 221-222). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 541 and 570). A player's address comes from the PlayerBook at 0x6d6c7b51f42b8a7359f468fba224593e1340c24e, a constant of the code (line 132). The game writes it itself only for a caller new to the game (lines 1172 and 1181); otherwise only the PlayerBook may set it (line 1136). The PlayerBook writes an address to an id only when it creates that id for a new address (PlayerBook.sol lines 397 and 401), so an id keeps the address it was created for. The other sends of ETH, in distributeExternal and endRound (lines 1274, 1283, 1382 and 1404), pay team only (team is set at line 131). When a round ends, a share of the pot goes to the operator (lines 1256 and 1274), so part of what the game holds is the operator's. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 37 (0x210bd5f7b138ffaf090140f1e605319f504330bf), which has no code and has sent 5 transactions, it succeeds. Its vaults: 0.1883 ETH. Player 63 (0xb327d112a560f832765a12c72451de40af3c2be2) already holds an EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b and is refused today with 0.0000218967 ETH in its vaults; 2 delegated players with a balance in all. The same code runs at 3 addresses at the block: 0xa004b902bdcf710462f905ed487642031d17521c, 0xe29b387b1342beb44a14f3f25f1429734d596467, 0x2021144e6d0ead0f33d311aa86cb6bd93bee4a44.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 71 players, 26 with a balance.
+- At block 26,653,800: activated_ is true; withdraw called from WETH reverts with "sorry humans only"; from player 37 (0x210bd5f7b138ffaf090140f1e605319f504330bf), which has no code and has sent 5 transactions, it succeeds. Its vaults: 0.1883 ETH. Player 63 (0xb327d112a560f832765a12c72451de40af3c2be2) holds an EIP-7702 delegation and is refused today with 0.0000218967 ETH in its vaults.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-19: #3557: confirmed.
