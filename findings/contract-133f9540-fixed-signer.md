@@ -143,30 +143,6 @@ checks:
   says: the address holds no DAI
   for:
   - what
-- id: eth-entry
-  bytecode: '0xf4d5aa8e67a2dc3ef0aa4c1ec74c39b8dfd1a0a2'
-  has: 5b47806101ac57604051636aeb820560e01b815260040160405180910390fd5b5f8281526020819052604090205460ff16156101db57604051637969d1f560e11b815260040160405180910390fd5b6040805130602082015246918101919091526001600160a01b0384166060820152608081018390525f906102549060a001
-  says: recoverETH begins with the balance and nonce checks and hashes this address, chain id, recipient and nonce, with no caller check
-  for:
-  - notes
-- id: eth-out
-  bytecode: '0xf4d5aa8e67a2dc3ef0aa4c1ec74c39b8dfd1a0a2'
-  has: 5b5f83815260208190526040808220805460ff19166001179055516001600160a01b0386169084908381818185875af1
-  says: after the match it marks the nonce used and sends the balance to the recipient with all remaining gas
-  for:
-  - notes
-- id: token-hash
-  bytecode: '0xf4d5aa8e67a2dc3ef0aa4c1ec74c39b8dfd1a0a2'
-  has: 5b6040805130602082015246918101919091526001600160a01b0380861660608301528416608082015260a08101839052
-  says: recoverERC20 hashes this address, the chain id, the recipient, the token and the nonce
-  for:
-  - notes
-- id: token-out
-  bytecode: '0xf4d5aa8e67a2dc3ef0aa4c1ec74c39b8dfd1a0a2'
-  has: 5b60405163a9059cbb60e01b5f8181526001600160a01b038616600452602485905291602083604481808b5af1
-  says: the token leaves by transfer(recipient, amount) with all remaining gas
-  for:
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -195,11 +171,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative or action hold. A migration notice at INFORMATIONAL, a candidate with its questions."
   claims: "9221818b53839d25046072cefef1a66e29d8fcd11ce8eb7b5fb07c44a1a2e529"
-- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the recovery key's holder loses what it would recover; anyone, so the holder itself, sends recoverETH 0x4f079834 or recoverERC20 0x76dfb20e (checks eth-entry, token-hash; decoded opcode by opcode to 0x1281, the implementation has no CALLER or ORIGIN instruction) and its wallet vouches first for its signature, recovered and compared with the clone's recovery address (ecdsa-compare, recovery-addr); ETH leaves by a full-gas CALL (eth-out) and tokens by transfer (token-out), both to the signed recipient."
 related: []
 ---
 
@@ -239,4 +210,3 @@ The address is a minimal clone that delegates every call to 0xf4d5…a0a2 (unver
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: #3673: moved to fixed/: anyone, so the recovery key's holder, sends the recovery and its wallet vouches first.

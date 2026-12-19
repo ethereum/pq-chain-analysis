@@ -165,22 +165,6 @@ checks:
   says: the clone holds no USDT
   for:
   - evidence-2
-- id: erc20-open
-  source: '0x129efe21db94d9b7004a542081b76edb9d578642'
-  file: src/periphery/SIPABase.sol
-  line: 120
-  has: function recoverERC20(bytes calldata signature, address target, address token, bytes32 nonce) public {
-  says: recoverERC20 is public with no caller check, so anyone, the key holder too, may send it
-  for:
-  - notes
-- id: eth-open
-  source: '0x129efe21db94d9b7004a542081b76edb9d578642'
-  file: src/periphery/SIPABase.sol
-  line: 134
-  has: function recoverETH(bytes calldata signature, address target, bytes32 nonce) public {
-  says: recoverETH is public with no caller check, so anyone, the key holder too, may send it
-  for:
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -219,11 +203,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fixed recovery key's signature is the only exit after the one sweep (swept, resweepable false), the key is code-less at the block, and the balances read zero"
   claims: "e921148f9cc484820e694753b1a1e1b1e20399a7d17f71bd0cc2e847f6c13004"
-- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the recovery key's holder loses what it would recover; anyone, so the holder itself, sends recoverERC20 or recoverETH (checks erc20-open, eth-open: public, no caller check) and its wallet vouches first for its signature, recovered with all gas and compared with the clone's recoveryAddress (recover-erc20, recover-eth); ETH leaves by a full-gas call to the signed target (recover-eth)."
 related: []
 ---
 
@@ -256,4 +235,3 @@ The address is a clone (OpenZeppelin clone with immutable args) of RegistrationS
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: #3673: moved to fixed/: the recovery key's holder sends the recovery itself and its wallet vouches first.

@@ -141,24 +141,6 @@ checks:
   for:
   - evidence-2
   - what
-- id: eth-entry
-  bytecode: '0xa2b76635a0378f66a2720ad99cbd37b1489f95c2'
-  has: 5b478061041757604051636aeb820560e01b815260040160405180910390fd5b5f8281526020819052604090205460ff161561044657604051637969d1f560e11b815260040160405180910390fd5b6040805130602082015246918101919091526001600160a01b0384166060820152608081018390525f906104bf9060a001
-  says: the ETH rescue begins with the balance and used-hash checks and hashes this address, chain id, recipient and nonce, with no caller check
-  for:
-  - notes
-- id: token-hash
-  bytecode: '0xa2b76635a0378f66a2720ad99cbd37b1489f95c2'
-  has: 5b6040805130602082015246918101919091526001600160a01b0380861660608301528416608082015260a08101839052
-  says: the token rescue hashes this address, the chain id, the recipient, the token and the nonce
-  for:
-  - notes
-- id: token-out
-  bytecode: '0xa2b76635a0378f66a2720ad99cbd37b1489f95c2'
-  has: 5b60405163a9059cbb60e01b5f8181526001600160a01b038616600452602485905291602083604481808b5af1
-  says: the token leaves by transfer(recipient, amount) with all remaining gas
-  for:
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -187,11 +169,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show a clone with the signer fixed in its arguments, ECDSA-only recovery and no 1271; the logic's selectors are only the signed rescues, the deposit and getters."
   claims: "8d78e8851c13cb456af32345fbf024337227a3e95d9a63b4b58ca972c8822677"
-- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the signer key's holder loses what it would rescue; anyone, so the holder itself, sends the signed withdrawal 0x4f079834 or 0x76dfb20e (checks eth-entry, token-hash; decoded opcode by opcode to 0x0e9c, the logic has no CALLER or ORIGIN instruction) and its wallet vouches first for its signature, recovered with all gas (recover) and compared with the signer in the clone arguments (compare); ETH leaves by a full-gas CALL (eth-out) and tokens by transfer (token-out), both to the signed recipient."
 related: []
 ---
 
@@ -228,4 +205,3 @@ The address is a 237-byte clone with immutable arguments that delegates every ca
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: #3673: moved to fixed/: anyone, so the signer key's holder, sends the signed withdrawal and its wallet vouches first.
