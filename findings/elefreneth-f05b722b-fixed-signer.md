@@ -1,10 +1,10 @@
 ---
 id: elefreneth-f05b722b-fixed-signer
 format: 2
-title: Staked Elefren NFTs stay locked if the unstake signer takes real code
+title: Staked Elefren NFTs lock if the fixed unstake signer takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the unstake signer moves its account to real code; no function can replace that key.
+justification: Holders submit the project's unstake signature and lose; the key is fixed and only its account can vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,8 +25,9 @@ value:
 activity:
   txs_90d: 6
 impact: funds-locked
-action: 'Keep the unstake signer''s account free of real code: the contract cannot replace that key, and staked
-  tokens need its signature.'
+unfixed: third-party
+action: Unstake every staked Elefren NFT with the project's signature before the unstake signer's account takes real
+  code.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -50,6 +51,7 @@ checks:
   for:
   - action
   - evidence-1
+  - justification
   - what
 - id: signer
   source: '0xf05b722b9f12f80aa00acad5d552efbb24c00927'
@@ -154,12 +156,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unstake's _validSignature (ElefrenETH.sol:213) needs ECDSA.recover == signatureAddress, set only at line 32; stakingController is zero and _setStakingController is never called"
   claims: "0f122133737369cd38424d249432618f4d5cc296c33e89151dafd45fba34029f"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unstake requires ECDSA.recover == signatureAddress (ElefrenETH.sol:213), set only at line 32; controller is zero; token 1553 is staked and untransferable; holders cannot make the signer vouch"
+  claims: "2cf92f0d57cf494150a7b038a3f1ccbfcc5e48560f314df990beb88cecbe2c87"
 related: []
 ---
 
 ## What happens
 
-Elefren NFTs that are staked cannot be transferred; unstaking needs a signature from one signer key set at deployment. No function replaces that key and the contract cannot be upgraded. If the signer's account takes real code, staked tokens stay locked; an EIP-7702 delegation keeps working.
+Staked Elefren NFTs cannot be transferred; the holder unstakes by sending a signature of one project key set at deployment, and nothing replaces it. If that account takes real code, holders' NFTs stay locked: a warm signer does not help, and only the project's own account can vouch.
 
 ## Evidence
 
@@ -186,3 +194,4 @@ unstake (ElefrenETH.sol lines 194-208) runs the _validSignature modifier (lines 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3439: kept with unfixed: third-party: holders submit the fixed project signer's signature and cannot make that account vouch.
