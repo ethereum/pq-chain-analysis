@@ -254,6 +254,28 @@ checks:
   - what
   - action
   - notes
+- id: debox-name
+  bytecode: '0x5875d41c1261002786005199dab0cbfc396c680f'
+  has: 4465426f78373730324163636f756e74
+  says: the logic's code carries the name DeBox7702Account, which its eip712Domain() returns
+  for:
+  - what
+  - notes
+- id: debox-version
+  call: '0x5875d41c1261002786005199dab0cbfc396c680f'
+  fn: VERSION()(string)
+  is: v0.4.0
+  says: the logic's VERSION() is v0.4.0
+  for:
+  - notes
+- id: unknown-sel
+  call: '0x6d15d581026927a859d33d83754b28339f5c6960'
+  data: '0xdeadbeef'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts: true
+  says: a call of an unknown selector to the account reverts
+  for:
+  - notes
 ---
 ## What happens
 
@@ -268,13 +290,13 @@ This account delegates to unverified DeBox logic at 0x5875d41c through EIP-7702,
 
 ### Mechanism
 
-The account's code is the EIP-7702 delegation to 0x5875d41c1261002786005199dab0cbfc396c680f, unverified DeBox7702Account v0.4.0 (5,002 bytes). Its isValidSignature(bytes32,bytes) entry (selector 0x1626ba7e) returns the ERC-1271 magic value when the signature recovers address(this) and 0xffffffff for another key; the call checks own and other differ only in the signing key. Its execute entry also takes a call from a submitter other than the account only when that submitter is a relayer listed at the logic (bytecode 0x645, 0xc16), and the signature must still recover address(this) (0xcde): the relayer list narrows who may submit, not who signs. As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; as real code the account's own signature would recover nothing, and EIP-3607 stops it sending, so the account's 0.305089 USDT locks.
+The account's code is the EIP-7702 delegation to 0x5875d41c1261002786005199dab0cbfc396c680f, unverified DeBox7702Account v0.4.0 (5,002 bytes). Its isValidSignature(bytes32,bytes) entry (selector 0x1626ba7e) returns the ERC-1271 magic value when the signature recovers address(this) and 0xffffffff for another key; the call checks own and other differ only in the signing key. Its execute entry also takes a call from a submitter other than the account only when that submitter is a relayer listed at the logic (bytecode 0x645, 0xc16), and the signature must still recover address(this) (0xcde): the relayer list narrows who may submit, not who signs. The relayer path is live at the block: a listed relayer exists. As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; as real code the account's own signature would recover nothing, and EIP-3607 stops it sending, so the account's 0.305089 USDT locks.
 
 ### Checks
 
 Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0 ETH and 0.305089 USDT; value.usd rounds to 0); nonce 1. The logic's call checks and selector check were re-run at the block. The study's delegate scan lists 1 account delegated to this logic at the block; this card is it and has no copies. Ruled out: another key path (own and other differ only in the signing key); a fixed gas amount (the logic's recovery is ECDSA.recover from Solidity).
 - Reviewer (#3522): execute 0x3b9d435a runs a call batch for the account's own call, or for a caller submitting a signature that must recover ADDRESS (bytecode 0x4dc and 0xcde).
-- Reviewer (#3522): the logic dispatches eleven entries. Besides execute and isValidSignature, setRelayer and setRelayers revert at the account for the fixed owner (ImplementationOnly) and for anyone else (Unauthorized); 309e2330 and hashActions only hash, and usedNonces, isRelayer, owner, eip712Domain and VERSION only read. Empty calldata does nothing and an unknown selector reverts.
+- Reviewer (#3522): the logic dispatches eleven entries. Besides execute and isValidSignature, setRelayer and setRelayers revert at the account for the fixed owner (ImplementationOnly) and for anyone else (Unauthorized); the other entries are 309e2330, hashActions, usedNonces, isRelayer, owner, eip712Domain and VERSION. An unknown selector reverts.
 
 ### History
 

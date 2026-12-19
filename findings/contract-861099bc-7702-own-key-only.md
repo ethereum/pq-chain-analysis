@@ -161,7 +161,7 @@ The account's code is the EIP-7702 delegation to 0x02ee251b0cf63d5f9a17134ad9cf3
 ### Checks
 
 Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0 ETH and no priced tokens); nonce 19. The logic's call checks were re-run at the block. The study's delegate scan lists 6 accounts delegated to this logic at the block; this card is the one with the most activity and the other 5 are its copies. Ruled out: an ERC-1271 path (no isValidSignature selector); a direct unsigned path (the entry runs a batch only when the signature recovers the account; another key reverts).
-- Reviewer (#3522): of the tokens the account ever received (XATU ERC-20 transfers up to the block), it still holds 1 CAT and 1 DOG, unpriced tokens of no established value; impact stays liveness.
+- Reviewer (#3522): the account holds 1 CAT and 1 DOG at the block (checks cat and dog), tokens with no price in tools/tokens.json; impact stays liveness.
 
 ### History
 

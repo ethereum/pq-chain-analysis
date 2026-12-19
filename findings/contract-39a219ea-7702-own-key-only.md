@@ -215,7 +215,7 @@ checks:
   args:
   - '0x39a219ead70246b479351f388d94ff91b7f34576'
   is: '0'
-  says: the account holds no USDT, the only token it ever received
+  says: the account holds no USDT
   for:
   - notes
 ---
@@ -238,7 +238,7 @@ The account's code is the EIP-7702 delegation to 0x00000000484fb1df9c6682ac252c1
 ### Checks
 
 Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0 ETH and no priced tokens); nonce 1. The logic's source checks, selector checks and call checks were re-run at the block. The study's delegate scan lists 3 accounts delegated to this logic at the block; this card is one of them and the other 2 are its copies. Ruled out: an ERC-1271 path (no isValidSignature selector); a stored key, owner or admin (no owner() selector; the only storage is a nonce map); a fixed gas amount for ecrecover (ECDSA forwards all gas); another entry point (receive and fallback do nothing).
-- Reviewer (#3522): the only token the account ever received is USDT (XATU ERC-20 transfers up to the block), and it holds 0 of it, so nothing is held beyond the priced list.
+- Reviewer (#3522): the account holds no ETH and no USDT at the block (checks bal and usdt0); no other token is read, and impact stays liveness at a value of $0.
 
 ### History
 
