@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xb197b363d5329b31fd0aeeac74c7b12602b71a69#code
   proxy_of: null
-  copies: 47
+  copies: 113
   family: '0x80e0f4a5918796d74c4276a4cbb2b9f77787af2eba4ed2eefd1c00277f624ebb'
   upgradeable: null
   admin: null
@@ -168,6 +168,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xb197b363d5329b31
 - Header facts at block 26,590,000. The post-snapshot scan (#524) counted 47 new accounts delegating to 0xb197b363d5329b31fd0aeeac74c7b12602b71a69; type-4 authorizations since 2026-10-20 show 89 accounts delegating to it at the block, and this one holds the most.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - Every entry point read: in the delegate's dispatcher only 0xb63d5113 writes (0x3644e515, 0x570ca735, 0x5d00bb12, 0x6d584de6 and 0x9537bee2 are views). A stranger's call reverts NotOperator (not-operator), and the operator's own call with another signature reverts InvalidSignature (operator-needs-sig): the operator cannot move value without the account's key.
+- Copies (#3670): 113 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 47, was every account the scan found on it.
 
 ### History
 
@@ -176,3 +177,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xb197b363d5329b31
 - 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): every entry point read; the signed entry point is 0xb63d5113, operator-only (0x5d00bb12 is isNonceUsed); the open question is settled in Checks.
 - 2026-12-10: back to its #764 version at block 26590000, which lane reader-29's filing in #900 had overwritten with
   its own reading at block 26438999 (status candidate); that reading is kept as a source.
+- 2026-12-19: copies 47 -> 113, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

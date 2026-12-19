@@ -15,7 +15,7 @@ contract:
   address: '0x070bbd59f5f61a91186c55be2066f395c75f4e0d'
   code: bytecode
   code_url: https://etherscan.io/address/0x070bbd59f5f61a91186c55be2066f395c75f4e0d#code
-  copies: 281
+  copies: 25
   family: 3ca5e18d5c858e6da787f510ecf52252
 value:
   usd: 91
@@ -191,9 +191,11 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to unverifi
 - Ruled out: the EntryPoint as a way out: it calls execute only after validateUserOp, which needs the account's own signature.
 - Ruled out: breaks-by-itself: the recovery forwards all gas (GAS before STATICCALL), so no fixed gas amount breaks under EIP-8151; the family has no replays.
 - Ruled out: unused-implementation: this is a live account (nonce 2, 0.05 ETH), not the logic; the 281 accounts with this delegation are their own rows.
+- Copies (#3670): 25 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 281, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-19: copies 281 -> 25, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

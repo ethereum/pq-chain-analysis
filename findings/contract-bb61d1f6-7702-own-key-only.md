@@ -15,7 +15,7 @@ contract:
   address: '0xbb61d1f644903b259f5f93dba167b09eceded139'
   code: decompiled
   code_url: code/0x26ba78e0c147c5b208ab91be8af26df4a3e61a2de1c42a19af526d961f5aeaf3.sol
-  copies: 229
+  copies: 226
   family: 1b8730a9325e4deb21298edde89fef66
 value:
   usd: 0
@@ -187,8 +187,10 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x0000fe19cc85d172
 - Ruled out: Another key that moves the account's assets: the service's signed entry points compare the recovered signer with the account, the account's execute functions answer only the service's address, and the owner functions (block list, pause, auto-forward recipient, ownership) run only at the service's own address. The owner at the block is 0xfc2ad131183fd86bbf1177a86c93811435f0251e; the service is not paused and does not block this account.
 - Ruled out: The rescue service itself: it refuses any account whose code is not the delegation to it, so an account with real code loses the rescue path whatever EIP-8151 does; that is a property of the service, not of the change.
 - Ruled out: Other copies: the study counts 229 accounts delegating to this logic; this card covers this account only.
+- Copies (#3670): 226 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 229, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 229 -> 226, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

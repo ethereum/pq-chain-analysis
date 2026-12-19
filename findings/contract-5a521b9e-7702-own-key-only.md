@@ -15,7 +15,7 @@ contract:
   address: '0x5a521b9e32f07dae2ba46c7d9140ba81de8ee4b1'
   code: verified
   code_url: https://etherscan.io/address/0xdb3744ed921422688ebabf1d6a67076377d8ce93#code
-  copies: 601
+  copies: 472
   family: 46eae12d8cb76c6b31e7cef2d9c54616
 value:
   usd: 385
@@ -186,8 +186,10 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to BatchCal
 - Ruled out: a direct path for another party: execute(Call[]) reverts unless the caller is the account itself (line 73); fallback and receive only accept value.
 - Ruled out: unused-implementation: this is a live account (nonce 1, 0.21 ETH, one signed batch run), not the logic; the other 600 addresses that run this logic are their own rows.
 - Ruled out: breaks-by-itself: the recovery is OpenZeppelin ECDSA.recover, which forwards all gas; no fixed-gas call is in the code (the scanner finds one recovery and no constant gas).
+- Copies (#3670): 472 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 601, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 601 -> 472, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

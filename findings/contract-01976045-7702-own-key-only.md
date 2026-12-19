@@ -15,7 +15,7 @@ contract:
   address: '0x019760458a3f203157b41731d12a732daae2984a'
   code: bytecode
   code_url: https://etherscan.io/address/0x019760458a3f203157b41731d12a732daae2984a#code
-  copies: 51
+  copies: 30
   family: 262897c0d4d5f69b9d6bfb7bb005facc
 value:
   usd: 0
@@ -216,9 +216,11 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 delegation indicator 
 - Ruled out: breaks-by-itself: the account's code is a delegation, which EIP-8151 still recovers, and the dossier replays no real transaction of it, so nothing fails on activation.
 - Ruled out: unused-implementation: this address is the account in use (nonce 2, factory counter 7), not the delegate 0x5e0e959a; the delegate and the other 50 addresses that run its code are their own rows.
 - Ruled out: the factory's own code: not read for this card beyond the gate on execute; what the factory does with the power the account gave it belongs to its own row.
+- Copies (#3670): 30 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 51, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-19: copies 51 -> 30, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

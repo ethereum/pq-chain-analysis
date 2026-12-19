@@ -15,7 +15,7 @@ contract:
   address: '0x6dff6587bf0bcb14b004d0d0c9357234cca63923'
   code: decompiled
   code_url: code/0x6709ecb1745b775600ddbb52a596f1e612048c3552c4c9e65f6fb102a3c3c7e7.sol
-  copies: 2646
+  copies: 196
   family: e6702ca5ec461f9e37e5d16fb90e1d89
 value:
   usd: 8
@@ -223,9 +223,11 @@ An EOA (nonce 3, 0.0047 ETH) delegated by EIP-7702 to unverified logic 0xd2c66eb
 - Ruled out: a relayed call with a foreign signature: no gateway answer to that reverting call; bytecode checks back the 'bad signature' path.
 - Ruled out: copies: the study counts 2,646 accounts on this logic; its richest is 0x7fa17b50bdd05cc508198e022a51b2e8767dac2b ($2,404 in the study's data). Etherscan lists two more contracts with the same bytecode as the logic. EIP-7702 accounts get no copy rows: this row carries the logic's card.
 - Ruled out: consistency: the only other card on this logic or address is this row's old format-1 card, filed LOW with impact liveness; an own-key notice is INFORMATIONAL and, with no exit but the own key, funds-locked.
+- Copies (#3670): 196 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 2,646, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-19: copies 2,646 -> 196, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

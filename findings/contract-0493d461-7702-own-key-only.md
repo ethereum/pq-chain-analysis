@@ -15,7 +15,7 @@ contract:
   address: '0x0493d461e9b6dc8277fe541f08927c954e82268e'
   code: bytecode
   code_url: https://etherscan.io/address/0x0493d461e9b6dc8277fe541f08927c954e82268e#code
-  copies: 85
+  copies: 41
   family: 2712b810d8f077f79cd4b312b07307e3
 value:
   usd: 0
@@ -169,9 +169,11 @@ The address holds an EIP-7702 delegation to unverified code (no verified source)
 - Ruled out: a fixed gas amount: the precompile call forwards all gas (GAS STATICCALL), so nothing breaks under EIP-8151 with nobody migrating; the dossier lists no replays.
 - Ruled out: ETH: the account holds 0 ETH at the block (eth-balance); only the RLS balance read here is claimed, other unpriced tokens were not listed.
 - Ruled out: the 84 other addresses on this code are separate accounts with their own state and are not described here.
+- Copies (#3670): 41 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 85, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-19: copies 85 -> 41, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

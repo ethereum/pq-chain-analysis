@@ -15,7 +15,7 @@ contract:
   address: '0xac9d665a297b9900beeaab49c50d230fa4778082'
   code: bytecode
   code_url: https://etherscan.io/address/0xac9d665a297b9900beeaab49c50d230fa4778082#code
-  copies: 782
+  copies: 150
   family: 1af9a3b9dd1d6fa64e0e7b71ebd7ffe0
 value:
   usd: 1
@@ -186,9 +186,11 @@ The account holds an EIP-7702 delegation to 0x61bea528a149f6082f59e57432c580ea00
 - Ruled out: an exit through the operator contract after a migration: it calls an account only when the account's code hash equals the delegation's, which real code would not.
 - Ruled out: a copy row: 781 other accounts run the same delegate code; EIP-7702 accounts get no copy rows, and this card covers this account alone.
 - Ruled out: the operator contract's owner, operator and guardian were not read: they matter only while the account keeps its delegation.
+- Copies (#3670): 150 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 782, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-19: copies 782 -> 150, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

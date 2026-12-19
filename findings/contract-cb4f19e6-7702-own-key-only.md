@@ -15,7 +15,7 @@ contract:
   address: '0xcb4f19e685922d6f0a7d53d3f975e019566231d9'
   code: verified
   code_url: https://etherscan.io/address/0x92dfbe8cbefadd7fdd2222c61834456dd9887453#code
-  copies: 51
+  copies: 27
   family: 4349ff8d8ae98ccbea6f271bc71e7ceb
 value:
   usd: 80
@@ -239,8 +239,10 @@ An EOA (nonce 1, 0.0435 ETH and 1.14 USDC) whose code is the EIP-7702 indicator 
 - Ruled out: unused address: the study counts 234 calls to this account in the 90 days to the block; the cited signed call landed at block 26,429,398 (2026-11-16), and the delegation is unchanged at block 26,538,999.
 - Ruled out: copies: the study counts 51 accounts on this logic ($998 in all, richest 0x2223280efbbefd990eef09e3769f1be45f450b7c at $168); EIP-7702 accounts get no copy rows.
 - Ruled out: old card: filed LOW with impact liveness; an own-key notice is INFORMATIONAL and, with no exit but the account's own signature, funds-locked.
+- Copies (#3670): 27 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 51, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-04: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 51 -> 27, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

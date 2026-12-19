@@ -17,7 +17,7 @@ contract:
   project: ambire
   code: verified
   code_url: https://etherscan.io/address/0x8d6220c9961e8dd1844108c854f514e120226e20#code
-  copies: 282
+  copies: 39
   family: a8dadc5a689089c3da1b5dcf9f99e9f5
 value:
   usd: 822973
@@ -317,8 +317,10 @@ EOA (nonce 25) delegated by EIP-7702 to AmbireAccount7702 0x8d62...6e20 (verifie
 - Ruled out: rotate-signer-before-migrating (second row here): added keys keep the SmartWallet (ERC-1271) mode and executeBySender after taking real code; proposed not-affected.
 - Ruled out: conflict: earlier cards ambire-d7974ab5 (both LOW) re-rated, as the accepted cards for Ambire accounts 0x66b71dc6 and 0x9701ae64.
 - Ruled out: reader: the open question on its LogPrivilegeChanged logs is answered by the reader's scan from Pectra (22,431,084) to 26,438,999 in 10,000-block windows: none; the check cites the range from its delegation block 25,324,637.
+- Copies (#3670): 39 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 282, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 282 -> 39, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

@@ -15,7 +15,7 @@ contract:
   address: '0x4b078cfbbb5af94e0785ebe69026efff5d19a10f'
   code: bytecode
   code_url: https://etherscan.io/address/0x4b078cfbbb5af94e0785ebe69026efff5d19a10f#code
-  copies: 424
+  copies: 159
   family: 59f091998391878a3ec8f01034133635
 value:
   usd: 0
@@ -175,8 +175,10 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x40a4382dcd16c926
 - Ruled out: breaks by itself: the recovery forwards all remaining gas (GAS before STATICCALL), so no gas amount is fixed; the family's replays (0x2c38675f..., 0x589d695c...) are other accounts' transactions that succeed under EIP-8151 alone, and are not cited.
 - Ruled out: a direct path that survives migration: the logic checks no caller; the account's only other way to act is sending transactions as an EOA, which EIP-3607 stops once it has real code.
 - Ruled out: unused address: nonce 2 and logic nonce 1 at the block; transaction 0x1369d977... (block 26,422,191, to Multicall3) carries this account's delegation in its authorization list, read with cast tx.
+- Copies (#3670): 159 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 424, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 424 -> 159, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

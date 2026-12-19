@@ -15,7 +15,7 @@ contract:
   address: '0x0068089d93f9de3e473f592a0a3539d2d1cb1bf8'
   code: bytecode
   code_url: https://etherscan.io/address/0x0068089d93f9de3e473f592a0a3539d2d1cb1bf8#code
-  copies: 54
+  copies: 33
   family: 9edf3bb2bc6f3c8c5e8991a340de7bc1
 value:
   usd: 0
@@ -136,8 +136,10 @@ The account holds an EIP-7702 delegation to 0x36d098ba. That code has three func
 - Ruled out: a fixed gas amount for the recovery: the precompile gets all remaining gas (GAS before STATICCALL), so nothing breaks under EIP-8151 while the account stays delegated.
 - Ruled out: the hotWallet constant 0x976c924d816d31c476c7912c81322dc2adc7240b: it is only returned by its getter; execute does not use it.
 - Ruled out: unpriced tokens: only the ETH balance was read; no claim is made that the account holds nothing else.
+- Copies (#3670): 33 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 54, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 54 -> 33, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

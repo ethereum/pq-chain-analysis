@@ -16,7 +16,7 @@ contract:
   name: PairSendAccount
   code: verified
   code_url: https://etherscan.io/address/0x4b684f414ad0535041953f1f751220094e57d0f7#code
-  copies: 33
+  copies: 32
   family: d99415f85d9d7bd6028a199bd87db865
 value:
   usd: 0
@@ -180,8 +180,10 @@ The address is an EOA whose code is the EIP-7702 indicator to PairSendAccount 0x
 - Ruled out: the onlyDelegated guard (lines 72-75) already refuses execute when this logic runs as real code, whatever EIP-8151 does; the notice stands because the account loses its signed path either way.
 - Ruled out: unused-implementation: this row is a delegating account, not the logic 0x4b68...57d0f7; the other accounts running this code are their own rows.
 - Ruled out: holdings: the scaffold reads 0 ETH and no priced tokens at the block; unpriced tokens were not read, so the card claims nothing about what the account holds.
+- Copies (#3670): 32 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 33, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 33 -> 32, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

@@ -14,7 +14,7 @@ contract:
   address: '0xa9a46630b51abb8fb33de9c9cf4d04b537154e75'
   code: bytecode
   code_url: https://etherscan.io/address/0xa9a46630b51abb8fb33de9c9cf4d04b537154e75#code
-  copies: 280
+  copies: 25
   family: bb602f2e398c19dae79ea9812f0c7fb0
 value:
   usd: 16
@@ -121,9 +121,11 @@ The account holds only an EIP-7702 delegation to 0xeb96...ce54 (unverified, 8,70
 - Ruled out: an ERC-1271 path: neither isValidSignature selector is in the delegate code.
 - Ruled out: a fixed-gas or rated issue: no gas amount is fixed for the recovery site read (GAS is forwarded); the other functions (token swaps and transfers) were not read for signatures.
 - Ruled out: calls in the last 90 days: the dossier lists none; the account is delegated but dormant.
+- Copies (#3670): 25 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 280, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-19: copies 280 -> 25, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

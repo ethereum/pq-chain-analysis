@@ -14,7 +14,7 @@ contract:
   address: '0xc5e1cc098645d0efe467a08246f244b83b8a5bbb'
   code: decompiled
   code_url: code/0xd1596a99608e02d0468c876e8ab0c639ca4d4590848f3b901f724e64d4957611.sol
-  copies: 597
+  copies: 124
   family: 5f64ccb1f89da67b1707fc3ec72e1112
 value:
   usd: 0
@@ -150,9 +150,11 @@ The account's code is an EIP-7702 delegation to 0x0a180eef (unverified, 12,829 b
 - Ruled out: A fixed gas amount: the recovery is called with GAS (all remaining gas), so nothing fails under EIP-8151 with nobody migrating; the dossier lists no replays for this family.
 - Ruled out: An ERC-1271 path for a signer with code: the signer is the account itself; the code asks no other contract about the signature.
 - Ruled out: Other copies: the dossier counts 597 addresses running this code; each is its own account and is not covered here.
+- Copies (#3670): 124 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 597, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-19: copies 597 -> 124, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

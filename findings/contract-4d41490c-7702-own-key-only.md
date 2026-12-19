@@ -14,7 +14,7 @@ contract:
   address: '0x4d41490c1118c5670f631df418c187b2afb3f375'
   code: bytecode
   code_url: https://etherscan.io/address/0x4d41490c1118c5670f631df418c187b2afb3f375#code
-  copies: 576
+  copies: 232
   family: 229375886da3cf8451f9a711103becac
 value:
   usd: 0
@@ -155,8 +155,10 @@ The address is an EOA (nonce 11) delegated by EIP-7702 to 0xd75ba5e1…, unverif
 - Ruled out: a direct path: the runtime code has no CALLER opcode in its instruction stream, so nothing accepts a call from the account itself in place of the signature.
 - Ruled out: a break under EIP-8151 alone: the family's replay 0x395ee758… succeeds under the eip8151 run; the recovery forwards all gas, so no fixed gas amount.
 - Ruled out: the copy that holds the most per the study, 0xb153d70ca4ba5506b3f67eb682575919a6e26f02: delegated to the same code (0xef0100d75ba5…), nonce 153, 0 ETH at the block; each delegated account is its own wallet, and this address is in use itself (a signed sweep in the 90 days to the block).
+- Copies (#3670): 232 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 576, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 576 -> 232, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

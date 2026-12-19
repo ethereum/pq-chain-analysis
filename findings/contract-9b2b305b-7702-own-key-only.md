@@ -15,7 +15,7 @@ contract:
   address: '0x9b2b305b0831c9afce839a14cbda6b0051275a51'
   code: verified
   code_url: https://etherscan.io/address/0xd5a7b2cecd76a34328e483a2258b615109b71dea#code
-  copies: 267
+  copies: 260
   family: 717b2b0227e1d0de3f715579fd08d385
 value:
   usd: 4464
@@ -146,8 +146,10 @@ The account's code is an EIP-7702 delegation to Cypher7702SwapExecutor (0xd5a7b2
 - Ruled out: a fixed gas amount: ECDSA.recover uses Solidity's ecrecover, which forwards all gas.
 - Ruled out: a direct path that survives migration: execute and the swaps are onlySelf, and an account whose real code is this logic cannot start a transaction, so no self-call reaches them.
 - Ruled out: dormancy: the account's nonce is 53 at block 25,800,000 and at the block; it still holds ETH and a live delegation.
+- Copies (#3670): 260 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 267, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 267 -> 260, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

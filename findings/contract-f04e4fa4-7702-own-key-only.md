@@ -14,7 +14,7 @@ contract:
   address: '0xf04e4fa4a7d6cf552f69d40186979aaec8c6d853'
   code: bytecode
   code_url: https://etherscan.io/address/0xf04e4fa4a7d6cf552f69d40186979aaec8c6d853#code
-  copies: 606
+  copies: 321
   family: ed84a1cc47194cc107f7b5257c401d2a
 value:
   usd: 10980
@@ -159,8 +159,10 @@ The address is an externally owned account whose code is an EIP-7702 delegation 
 - Ruled out: a gas finding: the recovery passes all remaining gas, and the replay under EIP-8151 alone succeeds (65,477 gas of a 200,000 limit), so no rated issue sits beside this notice.
 - Ruled out: a bundled replay: the replayed transaction carries one call, a USDT transfer, which checks no signature; only this logic's own check fails when the account holds real code.
 - Ruled out: an unused or dead account: this address has sent 3 transactions and run one signed batch (nonces = 1); the logic is delegated to by 606 accounts.
+- Copies (#3670): 321 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 606, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 606 -> 321, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

@@ -14,7 +14,7 @@ contract:
   address: '0xee1270ab435413396a050ee0758907e805eae607'
   code: bytecode
   code_url: https://etherscan.io/address/0xee1270ab435413396a050ee0758907e805eae607#code
-  copies: 779
+  copies: 33
   family: cd1f0b12386ffa1074c399d5179355e6
 value:
   usd: 2
@@ -211,9 +211,11 @@ An EOA (nonce 12) delegated by EIP-7702 to unverified logic 0x597c...06f1 (EIP-7
 - Ruled out: breaks-by-itself: the study's replay record has no transaction of this account or logic; the dossier lists none. Its last recovery (study table) was in tx 0xc8a1...12c3 of 2025-10, a type-4 relayer batch sent to the logic's address, which succeeded.
 - Ruled out: unused address: nonce 12, 0.0009 ETH, and an ETH transfer in at block 26,349,421; EIP-7702 accounts get no per-copy rows, and 779 addresses run this logic.
 - Ruled out: other assets: only the ETH balance was read; whether it holds unpriced tokens was not read, so the card names only its ETH.
+- Copies (#3670): 33 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 779, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-19: copies 779 -> 33, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

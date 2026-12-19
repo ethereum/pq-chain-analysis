@@ -15,7 +15,7 @@ contract:
   address: '0x01b511ad1fe4ed0d7ad915e928b403535d82f256'
   code: bytecode
   code_url: https://etherscan.io/address/0x01b511ad1fe4ed0d7ad915e928b403535d82f256#code
-  copies: 31
+  copies: 30
   family: a8e92f26419fcb412128236829def780
 value:
   usd: 0
@@ -169,8 +169,10 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 - Ruled out: a fixed gas amount for the recovery: the call to the precompile forwards GAS, all remaining gas.
 - Ruled out: the dossier's latest transactions (selector 0x39ecce49) as uses of this logic: they are the account's own transactions to another contract, 0x227be0f88ecb7899a0e6e0347888b909d622c8e1, so they show the account is in use but not a recovery here.
 - Ruled out: the 30 other accounts that run this code: each is its own row; this card is about this account's state only.
+- Copies (#3670): 30 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 31, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 31 -> 30, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

@@ -14,7 +14,7 @@ contract:
   address: '0xd9f4a02d1bb064c31dc89702d97b2a30c08139c5'
   code: verified
   code_url: https://etherscan.io/address/0x000066a00056cd44008768e2af00696e19a30084#code
-  copies: 2229
+  copies: 36
   family: f3198b4ed80d0524641502d31352a652
 value:
   usd: 212
@@ -135,8 +135,10 @@ The account (code 0xef0100 + 0x000066a0...0084) is an EIP-7702 delegation to TKG
 - Ruled out: an ERC-1271 or second-key path: _validateSignature compares only with address(this) (line 347).
 - Ruled out: a replay failing under EIP-8151 alone: the family's replay 0x3373461d… passes under eip8151 and fails only under eip8151_self_real_code.
 - Ruled out: 2,228 other accounts delegate to the same code; each has its own state and holdings.
+- Copies (#3670): 36 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 2,229, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 2,229 -> 36, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

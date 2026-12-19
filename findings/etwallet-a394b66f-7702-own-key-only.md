@@ -16,7 +16,7 @@ contract:
   name: ETWallet
   code: verified
   code_url: https://etherscan.io/address/0xa58588fbff536471a529833eb7fb818d7287844f#code
-  copies: 183
+  copies: 182
   family: f9c2d29261530a318371035ee9222550
 value:
   usd: 2605
@@ -225,8 +225,10 @@ EOA (nonce 22) delegated by EIP-7702 to ETWallet 0xa58588fbff536471a529833eb7fb8
 - Ruled out: unused-implementation: a live EOA (nonce 22, 1.44 ETH), the richest of the 183 accounts with this logic in the study's data. EIP-7702 accounts get no per-copy rows: this row carries the family's card.
 - Ruled out: a stranger calling an onlySelf function was not run: new reverting calls with custom errors did not answer through the gateway; the source lines back it.
 - Ruled out: old card findings/etwallet-a394b66f-7702-own-key-only.md: filed LOW, liveness; an own-key notice is INFORMATIONAL and, with no exit but the own key, funds-locked. No other filed card names this logic.
+- Copies (#3670): 182 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 183, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 183 -> 182, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

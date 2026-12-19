@@ -15,7 +15,7 @@ contract:
   address: '0x02b3a7a8f6eb526819e192de877a3d106b7a6755'
   code: verified
   code_url: https://etherscan.io/address/0x9a4cfb6bbb22112c36f9e585b47ccc27b7270f0f#code
-  copies: 88
+  copies: 60
   family: 25389f99c26b41da2a992d6b3ac72b77
 value:
   usd: 0
@@ -171,8 +171,10 @@ The address is an externally owned account whose code is an EIP-7702 delegation 
 - Ruled out: a direct path without a signature: executeBatch is the only function that makes calls or moves value; receive and fallback are empty (lines 196-201).
 - Ruled out: a failure with nobody migrating: the ECDSA library forwards all gas to the recovery and the dossier lists no replays for this code.
 - Ruled out: other accounts that delegate to the same code (88 addresses in the study's family) are their own rows; this card covers this account only.
+- Copies (#3670): 60 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 88, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 88 -> 60, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

@@ -16,7 +16,7 @@ contract:
   name: ExecutorV2
   code: verified
   code_url: https://etherscan.io/address/0x6d154b2eccaf6c9d2ae0d07897d4cf522ecb2e93#code
-  copies: 1399
+  copies: 137
   family: a26b4c788fab1ce853b7266e478b1909
 value:
   usd: 755
@@ -262,8 +262,10 @@ The address is an EOA (nonce 13) whose code is the EIP-7702 indicator to Executo
 - Ruled out: unused-implementation: this row is a live account (nonce 13, 0.26 ETH, 283.39 USDC); per the reader's rulings the 1,399 accounts delegating to this logic share this card. The richest in the study's data, 0xdfbc0bee04dde84567d0a1e6c316bedc422a4c02, also delegates to it and holds 49,854.31 USDC.
 - Ruled out: the bulk card executorv2-ba0826d8-7702-own-key-only rated this LOW with impact liveness; the rulings make it a migration notice, funds-locked. Its mechanism (recovered signer compared with the account's own address) agrees with the code.
 - Ruled out: the LimitOrderSettler card (limitordersettler-d06dfc33-entry-by-own-signature-only) covers a different contract that recovers the order's user, some of whom delegate to this logic; it is not this check.
+- Copies (#3670): 137 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 1,399, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 1,399 -> 137, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

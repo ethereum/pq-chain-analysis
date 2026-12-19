@@ -15,7 +15,7 @@ contract:
   address: '0x79f23f471a194421096b7d1a2bcdf789bf087130'
   code: verified
   code_url: https://etherscan.io/address/0xcea43594f38316f0e01c161d8dabde0a07a1f512#code
-  copies: 1343
+  copies: 131
   family: 4b927346928337186365f7a656877b5a
 value:
   usd: 476
@@ -171,8 +171,10 @@ The address is an EOA whose code is the EIP-7702 indicator to DfnsSmartAccount 0
 - Ruled out: unused-implementation: this address is an account delegating to the logic (code is a 23-byte delegation indicator), not the logic itself; the other 1,342 accounts running this code are their own rows.
 - Ruled out: 2,300-gas exit: the batch executor calls with gas() (line 76), not transfer or send.
 - Ruled out: whose money: left unset; no check shows who owns the ETH beyond the account's own key.
+- Copies (#3670): 131 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 1,343, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 1,343 -> 131, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

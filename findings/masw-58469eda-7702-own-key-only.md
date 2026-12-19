@@ -16,7 +16,7 @@ contract:
   name: MASW
   code: verified
   code_url: https://etherscan.io/address/0x50055dc4c85b0c1f6ec8fe34b16aa059ec297896#code
-  copies: 200
+  copies: 188
   family: 4741b8a523a58e2bbdc1af9286e9d897
 value:
   usd: 2018
@@ -226,8 +226,10 @@ The address is an EOA (nonce 1008) whose code is the EIP-7702 indicator to MASW 
 - Ruled out: unused-implementation: a live EOA (nonce 1008) holding 0.08 ETH and 1,880.12 USDC, not the logic; the dossier counts 200 accounts with this code, of which 0x7f3d30510d4ac3c338328de4bae08d95c0f53493 is the richest; EIP-7702 accounts get no per-copy rows.
 - Ruled out: consistency: no other filed card covers MASW.
 - Ruled out: old card: filed LOW with impact liveness; an own-key notice is INFORMATIONAL and, with no exit but the own key, funds-locked.
+- Copies (#3670): 188 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 200, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 200 -> 188, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).

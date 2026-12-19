@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x6d94554900937c5b3efb52ed21c09a4953b7c451#code
   proxy_of: null
-  copies: 41
+  copies: 184
   family: '0x6f656c4f4becb874b7eb2aaf0656a9ff808102bac8da7a9b1cb3ac868bc1f015'
   upgradeable: null
   admin: null
@@ -180,9 +180,11 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x6d94554900937c5b
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - Ruled out: other entry points. Of the service's functions reachable on a delegated account, executeMoveERC20 answers only a call from the service itself (execgate), and the service's own moveERC20 recovers a signer from an EIP-712 message and reverts InvalidSigner for anything that is not that signature, re-run with a forged one (badsig). Traced on a local replay of this state: the recovered signer is compared with the `account` argument itself, not a fixed operator key, and the per-account nonce and block-list (be0c742c, notblocked) are keyed the same way. Every other selector (owner, feeWallet, pause, blockAccount and the rest) reverts with the same "not self" guard whenever address(this) is the account rather than the service, so none of them reaches a delegated account at all.
 - In use: nonce 979 at the block; the account has sent many transactions since authorizing the delegation.
+- Copies (#3670): 184 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 41, was every account the scan found on it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 29 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): the service only moves tokens on a signature that recovers to the account itself; every owner/admin path is unreachable through the delegated account.
+- 2026-12-19: copies 41 -> 184, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
