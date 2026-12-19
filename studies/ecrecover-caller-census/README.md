@@ -7,7 +7,7 @@ started: 2026-12-19
 published: 2026-12-19
 topic: eip-8151
 code:
-  - https://gist.github.com/CPerezz/0329d1be3d6932ff9b9d356e764fc44d/fc92833939b4a6c297aec938496748e6c47e132f
+  - https://gist.github.com/CPerezz/0329d1be3d6932ff9b9d356e764fc44d/c642e5170237d37117fb4092362531ab706a984f
 spec:
   repo: ethereum/EIPs
   path: EIPS/eip-8151.md
@@ -88,24 +88,26 @@ named family. The other 15,150, with the 6,925 unnamed families, were routed (`r
 study read as not affected, 693 scam kits (counted, not listed), 229 in a covered shape, 4 in an uncovered shape, 357
 with value or recent use, and 4,987 below that, listed and not read.
 
-**Read:** 841 items, each a family or a group of callers on one code (`results/reviewed.csv`, without the scam kits and
-the items set aside for other reasons). 527 were to be filed, 257 are not affected, 21 are left with their question,
-and 30 were set aside (18 scam kits). The most frequent reason for "not affected": an EIP-7702 account that has since
+**Read:** 860 items, each a family or a group of callers on one code (`results/reviewed.csv`, without the scam kits and
+the items set aside for other reasons). 554 were to be filed, 264 are not affected, 3 are left with their question,
+and 33 were set aside (18 scam kits). A second pass read again, with their questions, the 20 items a first reader
+could not decide, and 19 families below the thresholds whose verified source (201 of the 2,069 are on Sourcify) names
+a channel, voucher, ticket, challenge or settlement near a recovery (`srcscan.py`). The most frequent reason for "not affected": an EIP-7702 account that has since
 delegated to code with no recovery (a sweeper, a batch executor), while its recoveries ran under a delegate a card
 already names; then signer code asked first (ERC-1271).
 
-**Filed:** 738 rows in the review queue, named for this study (`results/filed.csv`):
+**Filed:** 763 rows in the review queue, named for this study (`results/filed.csv`):
 
 | Rows | Count | ETH held (block 26,666,599) |
 |---|---|---|
-| Read, and not covered by the amended text as read | 197 | 436.7 |
-| Read, and covered as read | 312 | 19.8 |
+| Read, and not covered by the amended text as read | 211 | 437.6 |
+| Read, and covered as read | 323 | 56.0 |
 | Placed in a covered shape by the EIP-8151 study's own reading, not read again | 229 | 35.0 |
 
-Of the 197, 30 are `7702-own-key-only` (accounts whose delegate accepts only the account's own key) and 10
-`signature-rechecked` (a DKG result checked against each member's key, an escrow voucher, a payment channel, a node
-registry's conviction, a certificate notary). Most others are services whose users submit an operator's signature
-(`unfixed: third-party` as read). One exchange holds 405.8 ETH of the 436.7: Switcheo's BrokerV2, whose operator
+Of the 211, 30 are `7702-own-key-only` (accounts whose delegate accepts only the account's own key) and 12
+`signature-rechecked` (a DKG result checked against each member's key, an escrow voucher, payment and casino
+channels, a node registry's conviction, a certificate notary). Most others are services whose users submit an operator's signature
+(`unfixed: third-party` as read). One exchange holds 405.8 ETH of the 437.6: Switcheo's BrokerV2, whose operator
 submits users' signed withdrawals; users keep a delayed direct withdrawal. A reading is a first reading: the queue's
 readers check every claim before a card is written.
 
