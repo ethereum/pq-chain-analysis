@@ -2,7 +2,7 @@
 id: contract-3ce316d3-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its DeBox7702Account logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -166,6 +166,12 @@ reviews:
     the account itself; isValidSignature accepts only the account''s own key; the fixed owner 0xc248...0ab5 can
     only manage relayers. As real code the account could neither sign nor send: INFORMATIONAL PQ-20, funds-locked,
     candidate (bytecode). Refuter agreed with no objection.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account logic runs a relayed batch only when the signature recovers to the account's own address. All 15 checks re-ran ok on the node at block 26,438,999."
+  claims: "10dbaa1afdf68d24a647368a839c616b547611fc27be63ee869cc5774e11eded"
 related: []
 ---
 
@@ -199,3 +205,4 @@ EOA (nonce 417) delegated by EIP-7702 to unverified logic 0x14eb85c766a24fa18a20
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -2,7 +2,7 @@
 id: contract-6b6020b8-7702-own-key-only
 format: 2
 title: Trading account's own signed orders stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -189,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The logic reverts with Invalid signature unless the recovered address is the account itself (own, invsig), withdraw is self-call only (selfgate, stranger), and the account holds USDT and ETH"
   claims: "9fadfacf8aebaa6453cb5e981c2696e12440c546bd39052085094d6637f7efb7"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Trades revert with \"Invalid signature\" unless ECDSA recovers the account's own address; there is no isValidSignature. All 17 checks re-ran ok on the node at block 26,438,999."
+  claims: "6ebf83f83e13406ce48d40c3ee2affb4094d1bae011222de1c635978e9f54a99"
 related: []
 ---
 
@@ -220,3 +226,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic 0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

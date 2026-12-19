@@ -2,7 +2,7 @@
 id: contract-161a7465-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its smart-account logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account moves to real code; as an EIP-7702 delegation its own signatures still
   count.
@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode checks show validateUserOp compares ecrecover result with ADDRESS, executeBatch is EntryPoint-only even for self-calls, and the account is a 7702 delegation holding 0.0025 ETH"
   claims: "fdaf11ffb1c0cb6b156e1c9184e34c63ebc09df96e0c066acefcbe43a2bee6a0"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic accepts a user operation only when ecrecover returns the account's own address. All 13 checks re-ran ok on the node at block 26,438,999."
+  claims: "025404821c6c5826cea5a3ad09761de3d783910854ae261a490b47e9c3c536d1"
 related: []
 ---
 
@@ -188,3 +194,4 @@ The address is an EOA (nonce 6) whose code is the EIP-7702 indicator to unverifi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -1,11 +1,10 @@
 ---
 id: bridge-31341687-rotate-signer-before-migrating
 format: 2
-title: HASHI bridge freezes if any of its three peers moves to real code
+title: 'HASHI bridge users are locked out if a peer''s key account takes code'
 status: confirmed
 severity: INFORMATIONAL
-justification: The three peers can replace a key while all of them still sign; once one stops counting, nothing
-  can.
+justification: 'Users submit the peers'' signatures; a peer with code cannot vouch there, and only all peers'' signatures change peers.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,6 +25,7 @@ value:
 activity:
   txs_90d: 472
 impact: funds-locked
+unfixed: third-party
 action: Before a peer moves its account to real code, have all three peers sign addPeerByPeer for its successor,
   then removePeerByPeer for it.
 evidence_level: source
@@ -256,6 +256,15 @@ checks:
   says: the bridge holds 166.42 ETH of bridged deposits
   for:
   - whose
+- id: open-receive
+  source: '0x313416870a4da6f12505a550b67bb73c8e21d5d3'
+  file: 'Bridge/Bridge.sol'
+  line: 500
+  has: ') external shouldBeInitialized {'
+  says: receiveByEthereumAssetAddress has no sender check, only the initialisation guard
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -285,12 +294,18 @@ reviews:
     The old card wrongly said the key could be rotated afterwards and that an owner exists. Refuter objected only
     to evidence-1''s statement of the threshold formula; the reader corrected it to ''minus a third of one less
     than it, rounded down'' and resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
+  claims: "c2f2211c5aba791523bffea8868ecc1c0e68ea7e322bb1ed0d535f9d2e28c1d9"
 related: []
 ---
 
 ## What happens
 
-SORA's HASHI bridge pays out, mints, migrates and changes peers only on ECDSA signatures of its stored peers; with three peers today, all three must sign. If one peer moves its account to real code, all of that stops for good; an EIP-7702 delegation keeps working.
+SORA's HASHI bridge pays out and mints when its three stored peers sign with ECDSA; anyone submits the signatures. If a peer's account takes real code, its key recovers nothing in a user's transaction, and changing peers needs that same signature, so payouts stop. EIP-7702 still works.
 
 ## Evidence
 
@@ -301,7 +316,7 @@ SORA's HASHI bridge pays out, mints, migrates and changes peers only on ECDSA si
 
 ### Mechanism
 
-checkSignatures (Bridge.sol 598-642) requires peersCount >= 1, computes needSigs = peersCount - (peersCount - 1) / 3 (line 614), recovers each signature with ecrecover over the eth_sign hash (recoverAddress, 652-663), skips addresses that are not in isPeer or repeat (623-628), and returns count >= needSigs (641). At block 26,438,999 peersCount() is 3, isPeer is true for 0x6219d0ba6a0bafa69cd2b1b15633a3fd864dd371, 0x6c9e8391a0444c739e7e2edd37a2c6e3381b1cbf and 0xef22d478a53bc8bbe854cef8ba2eb79c49a1a171 (the three addresses recovered in the study window), so needSigs is 3: every peer must sign. All three have no code. Every state-changing path except deposits calls checkSignatures: receiveByEthereumAssetAddress (ETH by transfer, tokens by safeTransfer), receiveBySidechainAssetId (mints), addEthNativeToken, addNewSidechainToken, prepareForMigration, shutDownAndMigrate, addPeerByPeer, removePeerByPeer. Under EIP-8151 a peer whose account has real code recovers to nothing, so only two can count and every one of those reverts, including the peer changes that could repair it. Bridge inherits only EthTokenReciever and has no owner function, so no one else can reset the peers. Slot 0 is 1: initialized, not prepared for migration. It holds 166.42 ETH and the tokens users deposit by sendERC20ToSidechain and sendEthToSidechain.
+checkSignatures (Bridge.sol 598-642) requires peersCount >= 1, computes needSigs = peersCount - (peersCount - 1) / 3 (line 614), recovers each signature with ecrecover over the eth_sign hash (recoverAddress, 652-663), skips addresses that are not in isPeer or repeat (623-628), and returns count >= needSigs (641). At block 26,438,999 peersCount() is 3, isPeer is true for 0x6219d0ba6a0bafa69cd2b1b15633a3fd864dd371, 0x6c9e8391a0444c739e7e2edd37a2c6e3381b1cbf and 0xef22d478a53bc8bbe854cef8ba2eb79c49a1a171 (the three addresses recovered in the study window), so needSigs is 3: every peer must sign. All three have no code. Every state-changing path except deposits calls checkSignatures: receiveByEthereumAssetAddress (ETH by transfer, tokens by safeTransfer), receiveBySidechainAssetId (mints), addEthNativeToken, addNewSidechainToken, prepareForMigration, shutDownAndMigrate, addPeerByPeer, removePeerByPeer. Under EIP-8151 a peer whose account has real code recovers to nothing, so only two can count and every one of those reverts, including the peer changes that could repair it. Bridge inherits only EthTokenReciever and has no owner function, so no one else can reset the peers. Slot 0 is 1: initialized, not prepared for migration. It holds 166.42 ETH and the tokens users deposit by sendERC20ToSidechain and sendEthToSidechain. Amended text: receiveByEthereumAssetAddress takes any caller (open-receive); the peer's code never runs there to vouch.
 
 ### Checks
 
@@ -309,7 +324,7 @@ checkSignatures (Bridge.sol 598-642) requires peersCount >= 1, computes needSigs
 - Ruled out: an ERC-1271 path for a peer with code: checkSignatures only calls ecrecover (lines 598-663) and the code has no isValidSignature selector.
 - Ruled out: an owner or admin who could replace the peers: Bridge is EthTokenReciever only (line 14) and owner() reverts; Ownable.sol is imported for the tokens it creates and hands over on migration.
 - Ruled out: rotating after a peer migrates, as the old card said (it also named an owner): with three peers both peer changes need all three signatures, so a migrated peer cannot be removed.
-- Ruled out: a signature another party already relies on (PQ-15): a user's withdrawal signatures are checked in the same call that pays; used[txHash] is set only on success, so the peers can sign it again after a rotation. Consistent with the filed cBridge card bridge-5427fefa-rotate-signer-before-migrating (PQ-17).
+- Ruled out: a signature another party already relies on (PQ-15): a user's withdrawal signatures are checked in the same call that pays; used[txHash] is set only on success, so the peers can sign it again after a rotation.
 - Ruled out: breaking by itself: the replay of withdrawal 0xeef3d0efaff0dae679b64c91b0af6dde03bf9cba6ef81469ef860ee215ddeff7 fails under EIP-8151 alone, on its sender's gas limit; that is this address's separate sender-gas-limits row, not folded here.
 - Ruled out: the old LOW rating: a peer must move its own account to code before anything breaks, so this is a migration notice (INFORMATIONAL).
 
@@ -317,3 +332,4 @@ checkSignatures (Bridge.sol 598-642) requires peersCount >= 1, computes needSigs
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

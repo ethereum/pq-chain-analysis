@@ -117,6 +117,11 @@ checks:
   is: true
   says: the offboarded oracle keeps other authed admins, who can drop feeds, lift and set the bar themselves
   for: [justification, action]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -142,14 +147,36 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
   claims: "3c1545ef76dc58e2132396bb57dc1adf08cebb3fcf34bfc314d8795893ca5c99"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
+  claims: "68ce3b9c19922366d0b376da1b2a3b9a8272f5c479762c4eff0ca3665ea23065"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run checks settle it: the feed key is a public source constant, each offboard lifts feed 0x03da1db2 with a fixed signature the oracle's _lift checks by ecrecover, and that address held no code."
+  claims: "6b047c5a2d413de76c8bffc92f6cc491487f61023f1415461f1a940b113b1602"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims settled by re-run checks and the source: the feed key is a public constant, the fixed-signature lift recovers to 0x03da1db2 through ecrecover, and that address held no code at the block."
+  claims: "8fc6775375099126e69ad6468625d80c64932fa1d35a7ac748ceae2944c6594d"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run checks settle it: the feed key is a public source constant, each offboard lifts feed 0x03da1db2 with a fixed signature the oracle's lift checks by ecrecover, and that address held no code."
+  claims: "3c1545ef76dc58e2132396bb57dc1adf08cebb3fcf34bfc314d8795893ca5c99"
 related: []
 ---
 
 ## What happens
 
-This tool retires a Chronicle oracle by lifting a feed whose private key is public in its code. Under EIP-8151 with
-EIP-7851, anyone can give that feed's address real code: the oracle's check of the feed's signature then fails, and
-every offboarding through this tool reverts.
+This tool retires a Chronicle oracle by lifting a feed whose private key is public in its code. Anyone can give that feed's address code: the oracle's check then fails and every offboarding reverts. No amendment helps: a griefer's code won't vouch, and the failure is from code, not gas.
 
 ## Evidence
 
@@ -187,6 +214,7 @@ the oracle as it was. The poke's Schnorr commitment (`_signSchnorr`) is a second
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282); among the codes holding the generator's x at the study's block, set
+- 2026-12-18: rewritten for the amended EIP-8151.
   aside in a first pass and read again once its newer sibling showed the public feed key.
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).
 - 2026-12-13: claims resting on unrecorded replays moved to Questions (#2320)

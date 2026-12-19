@@ -252,6 +252,12 @@ reviews:
   rating: CRITICAL
   note: "tools/verify_card.py, another model, from --prepare: Bytecode re-read at 26,438,999: register/concludeFinal need each participant's ECDSA signature (GAS STATICCALL to 1), no ERC-1271, no CALLER or ORIGIN read, no upgrade path; a counterparty holding a co-signed state relies on it later: PQ-15. Called 55 times in 90 days."
   claims: "5f7a0790af3f0e4c3adcd02e7ec61eeda487c31395922ba1b5da4cd17f5f40c4"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Agree CRITICAL: register and concludeFinal recheck each participant's ECDSA signature; a peer's real code voids a co-signed state, locking the counterparty's deposit with no update path."
+  claims: "5f7a0790af3f0e4c3adcd02e7ec61eeda487c31395922ba1b5da4cd17f5f40c4"
 related: []
 ---
 

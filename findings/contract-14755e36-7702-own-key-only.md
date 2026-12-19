@@ -2,7 +2,7 @@
 id: contract-14755e36-7702-own-key-only
 format: 2
 title: Account's signature check stops working if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account takes this logic as real code; its EIP-7702 delegation keeps signatures
   valid.
@@ -96,6 +96,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check: the account is an EIP-7702 delegation, and the delegated ERC-1271 check accepts only a signature recovering to the account itself. It breaks only if the account takes this logic as real code: a PQ-20 notice at INFORMATIONAL, candidate on bytecode evidence."
   claims: "f3269cb894fe22ef6e33ee3a1bd1a03df70dcb2be52ee47a9ab0f571dd9c3cc1"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: 1271 magic only when recovery equals ADDRESS; batcher mint/sweep paths signature-free and stated to survive; no ETH; no duplicate."
+  claims: "a18dbffe8f249e3794f88243455411f23e1fdb6d8703a5f69390eb484221466e"
 related: []
 ---
 

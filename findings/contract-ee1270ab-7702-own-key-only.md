@@ -2,7 +2,7 @@
 id: contract-ee1270ab-7702-own-key-only
 format: 2
 title: Account's own key stops counting if it takes this delegate logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping the delegation avoids it.
 category: migration-notice
@@ -177,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode check: recovered signer must equal ADDRESS (pc 0x948); simulated batch with another key reverts 'invalid signature'; owner slot 0 is zero, owner calls revert."
   claims: "c9e34f2a33fcbba3b3578eda3859dd765b6f55720e8d3b8dbec506f892ea5b1e"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic runs a signed batch only if the recovered signer is the account; another key's signature reverts. All 15 checks re-ran ok on the node at block 26,438,999."
+  claims: "c9e9fcbfadd1feb1f5bc35c8c87688fd930f77851c8df5dcaa09d49ec5be5e45"
 related: []
 ---
 
@@ -210,3 +216,4 @@ An EOA (nonce 12) delegated by EIP-7702 to unverified logic 0x597c...06f1 (EIP-7
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

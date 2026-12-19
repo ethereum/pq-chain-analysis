@@ -2,7 +2,7 @@
 id: contract-28a9648a-7702-own-key-only
 format: 2
 title: Account would lock its funds if it takes its batch logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account moves to real code; its own signature then stops counting.
 category: migration-notice
@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node confirms the 7702 delegation to 0xf10e95e8, whose bytecode recovers via 0x01, compares with ADDRESS and reverts \"bad signature\"; no 1271; 1.716361 USDC held; relayed tx and nonce verified"
   claims: "07ee222d6559ad83c3a44ebfd8b749f2c5be5bf7f2f0f300e86ca265c50dbdc7"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated code recovers the signer and reverts with \"bad signature\" unless it is the account itself. All 9 checks re-ran ok on the node at block 26,438,999."
+  claims: "06388a81fad5f4de8b32215e7c1cad117920db5fc458645f718864f8719aa8f4"
 related: []
 ---
 
@@ -160,3 +166,4 @@ The account's code is an EIP-7702 delegation to 0xf10e95e8 (unverified). Selecto
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

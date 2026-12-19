@@ -40,12 +40,18 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: "parithosh:01a25a43-beea, Claude"
+- who: skylenet:T-01a287aa-6942-7241-a001-c92f756d59b4, DeepSeek
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Antidrain.sol:232 and :533 accept only the account's own key; relay-realcode shows moveERC20 reverts NotDelegatedToAntidrain with the logic as real code; deleg and balances read"
-  claims: "dda7e735726343c6acd9321861f18ffd3d0db53ad2e4f5f0d6193d34725e92c9"
+  note: 'tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that re-ran at the block: the account''s code is a 23-byte delegation to Antidrain; its ERC-1271 answer and rescue accept only the account''s own key; the account holds $1 of priced tokens; as real code its own key recovers nothing and EIP-3607 stops it sending, so its funds lock. Candidate with no open question.'
+  claims: fdeab549a72bfebfa3c2554985f777a88c5e260bd037e65fe4d31a84b8cdd742
+- who: parithosh:01a25a43-beea, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'tools/verify_card.py, another model, from --prepare: Antidrain.sol:232 and :533 accept only the account''s own key; relay-realcode shows moveERC20 reverts NotDelegatedToAntidrain with the logic as real code; deleg and balances read'
+  claims: dda7e735726343c6acd9321861f18ffd3d0db53ad2e4f5f0d6193d34725e92c9
 related: []
 checks:
 - id: logiccode
@@ -175,6 +181,7 @@ checks:
   - justification
   - action
   - evidence-3
+  - name
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)

@@ -40,12 +40,18 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: "parithosh:01a25a43-beea, Claude"
+- who: skylenet:T-01a287aa-6942-7241-a001-c92f756d59b4, DeepSeek
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: own/other and exec-own/exec-other calls show the logic accepts only the account's own key; deleg, usdt pass; exec-owner/stranger and setRelayer attempts revert; EIP refs back the rest"
-  claims: "b982700147763ed843e8f73335e2e2cee30d08ff8e91829843d53ea4ad17663a"
+  note: 'tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0x5875d41c; the logic has isValidSignature and answers the ERC-1271 magic value to the account''s own key and 0xffffffff to another; the account has nonce 1 and 0.304689 USDT; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question.'
+  claims: d213f8155cf5796fbe616b1db2efc97a0d2881dba9b4644364e840735d5de6ab
+- who: parithosh:01a25a43-beea, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'tools/verify_card.py, another model, from --prepare: own/other and exec-own/exec-other calls show the logic accepts only the account''s own key; deleg, usdt pass; exec-owner/stranger and setRelayer attempts revert; EIP refs back the rest'
+  claims: b982700147763ed843e8f73335e2e2cee30d08ff8e91829843d53ea4ad17663a
 related: []
 checks:
 - id: logiccode
@@ -131,6 +137,7 @@ checks:
   - justification
   - action
   - evidence-2
+  - name
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)

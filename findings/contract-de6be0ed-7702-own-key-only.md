@@ -40,12 +40,18 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: "parithosh:01a25a43-beea, Claude"
+- who: skylenet:T-01a287aa-6942-7241-a001-c92f756d59b4, DeepSeek
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: ivs and vuo bytecode compare the recovered address with ADDRESS; guard plus exec-stranger (reverts 0xa7300adb) show execute is only for self or EntryPoint; deleg, bal, nonce read"
-  claims: "55ef7231f55fc59e0d2314f498c775e56a07cf6e45579953e3c237edaf638549"
+  note: 'tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0x8e9f05fa; isValidSignature and validateUserOp accept only the account''s own recovered address, and execute functions are guarded to the account or EntryPoint; the account has nonce 24 and 0.000354 ETH; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question.'
+  claims: ddef5eafec0a4c3b16f337038d98733c3d8f476a1adc96ac244e03cd222b9327
+- who: parithosh:01a25a43-beea, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'tools/verify_card.py, another model, from --prepare: ivs and vuo bytecode compare the recovered address with ADDRESS; guard plus exec-stranger (reverts 0xa7300adb) show execute is only for self or EntryPoint; deleg, bal, nonce read'
+  claims: 55ef7231f55fc59e0d2314f498c775e56a07cf6e45579953e3c237edaf638549
 related: []
 checks:
 - id: ivs
@@ -108,6 +114,7 @@ checks:
   - justification
   - action
   - evidence-3
+  - name
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)

@@ -1,11 +1,11 @@
 ---
 id: fnxai-93906972-fixed-signer
 format: 2
-title: FNXAI redeem signer cannot be replaced and must not move to real code
+title: Stakers cannot redeem if the fixed redeem signer's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Redeem works until the fixed signer's account takes real code; ownership is renounced, so nobody
-  can replace the key.
+justification: Stakers send the server's signature; only its own account can vouch, and with ownership renounced no
+  one can replace it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +24,8 @@ value:
 activity:
   txs_90d: 37
 impact: funds-locked
-action: Keep the signer account free of real code; the contract has no way to replace that key.
+unfixed: third-party
+action: Keep the redeem signer's account free of real code; ownership is renounced, so nothing can replace that key.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -60,6 +61,28 @@ checks:
   - action
   - justification
   - what
+- id: stake-in
+  source: '0x939069722d568b5498ccba4356e800eaefefd2a5'
+  file: FNXAI/FNXAI.sol
+  lines:
+  - 35
+  - 38
+  has: super._transfer(msg.sender, address(this), stakeAmount);
+  says: stake moves the caller's own tokens into the contract
+  for:
+  - what
+  - justification
+- id: redeem-caller
+  source: '0x939069722d568b5498ccba4356e800eaefefd2a5'
+  file: FNXAI/FNXAI.sol
+  lines:
+  - 58
+  - 69
+  has: abi.encodePacked(msg.sender, amount, nonce, timestamp)
+  says: the signed message names the caller, and redeem pays the caller, so each staker sends the server's signature in their own transaction
+  for:
+  - what
+  - justification
 - id: signer-set
   storage: '0x939069722d568b5498ccba4356e800eaefefd2a5'
   slot: '0x8'
@@ -115,12 +138,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeem (FNXAI.sol:62-65) recovers via ECDSA only and compares with serverSigner; setServerSigner is onlyOwner (22-24) and owner() is zero; no ERC-1271, unstake or other exit."
   claims: "7b39b00796f6bf772b915b7dbc510e487bab0941c91eb6c03c8e5373e5161b30"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecdsa, setter and owner-zero settle it: redeem pays stakers only on serverSigner's ECDSA signature, and setServerSigner is onlyOwner with owner zero, so the key is fixed"
+  claims: "2671d53f76b34898a8ba75ebf28c4c8b241716a65baf751fe99b2580292ff0f2"
 related: []
 ---
 
 ## What happens
 
-FNXAI pays staked tokens back only against a signature recovered with ECDSA that must match a stored signer. Ownership is renounced, so the signer cannot change. If that account takes real code, redeem stops; an EIP-7702 delegation keeps working. No redeem since block 22,498,475.
+Users stake FNXAI here and redeem it in their own transactions with a signature from a stored server key. Ownership is renounced, so the key cannot change. If its account takes real code, redeem fails: a warm signer does not help, and only that key's own account can vouch, not the staker's.
 
 ## Evidence
 
@@ -143,3 +172,4 @@ redeem (FNXAI.sol lines 40-71) recovers the signer of a hash over caller, amount
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: stakers send the server's signature, the key cannot be replaced, and only its own account could vouch.

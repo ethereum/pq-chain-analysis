@@ -2,7 +2,7 @@
 id: contract-6f0d563e-withdraw-needs-no-code
 format: 2
 title: Players whose accounts take real code can no longer withdraw from this game
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player's account takes code; then the withdrawal refuses it.
 category: migration-notice
@@ -18,6 +18,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 4166
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -68,6 +69,7 @@ checks:
   for:
   - evidence-2
   - what
+  - whose
 - id: no-proxy
   storage: '0x6f0d563eee0aee5154474129fc45110ca12d6a58'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -75,6 +77,11 @@ checks:
   says: the game is no EIP-1967 proxy
   for:
   - action
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,12 +110,36 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The two calls show the withdrawal refuses a caller with code and lets a caller without code through to the signature check; the runtime code does CALLER EXTCODESIZE ISZERO and never reads ORIGIN, so this is PQ-26 and an INFORMATIONAL migration notice with funds-locked impact, as the rules say."
   claims: "3c932a7edb8ca2146f67fd3cca48703bb35393f53cfd4c6344668040a996c8ba"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The payout is gated on the caller's code (the gate checks), and no signature is checked on it, so neither the vouch nor a warm address changes the outcome. The rating is unchanged."
+  claims: "e2eb81b9ec067cd8131d8be56cd50dcabc11a2e7af9763ee1a1f524d966dafc5"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: decompiled code gates deposit, withdraw and payout on empty msg.sender code and pays the caller's own balance; node calls show the gate refuse code and pass no-code callers."
+  claims: "7a5f62b3318b0b16eafb5197f6734bfe395abc925548c11373f13a93f514d3fe"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled code and the node calls settle the no-code gate on deposit, withdraw and payout; my read of slot 6 at the block shows the pause flag clear, as the card's notes say."
+  claims: "7805a886086e86825de196a868141098bae66624a83bb9e679782b7eab5e862a"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the no-code gate on deposit, withdraw and payout is settled by the node calls and the decompiled code, and my slot 6 read at the block shows the pause flag clear, so the withdraw path is live though dormant"
+  claims: "8480604a6f2cb6d7f5cef05a063dd00a8fc53344907aae546316731b40259242"
 related: []
 ---
 
 ## What happens
 
-This unverified game takes ETH deposits and pays them out only to a caller that has no code. A player whose account takes real code, or an EIP-7702 delegation, is refused at that check, so its balance here stays out of its reach.
+This unverified game takes ETH deposits and pays them out only to a caller that has no code. A player whose account takes real code, or an EIP-7702 delegation, is refused at that check, so its balance stays out of reach. The check reads code, not a signature, so neither amendment helps.
 
 ## Evidence
 
@@ -124,15 +155,13 @@ Decompiled code. Deposit 0x336d477f, withdraw 0x973cbcd8 and payout 0x7be8f3c7 e
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- whose: deposits credit players and the withdrawal pays a caller's own balance, so the held balance is users' (the deposit tx, the caller-without-code path); the per-player split of the 0.15 ETH and tokens is not established.
 - Ruled out: the row's old issue (account logic accepting only the account's own key): this is a game contract, not an account's logic; the recovered address is compared with msg.sender, which must already have no code, so EIP-8151 changes nothing on this path.
 - Ruled out: an ERC-1271 path or fixed recovery gas: none seen in the decompiled code.
 - Ruled out: a proxy: the EIP-1967 slot is empty and the tool reads it as not upgradeable.
-
-### Questions
-
-- Which players hold a balance here, and how much of the 0.15 ETH and tokens the contract holds is theirs, needs the deposit and withdrawal logs.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

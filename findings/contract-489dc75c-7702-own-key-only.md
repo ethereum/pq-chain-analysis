@@ -2,7 +2,7 @@
 id: contract-489dc75c-7702-own-key-only
 format: 2
 title: Claim-sweeper account would lock its ETH if it took this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the holder gives the account real code; its EIP-7702 delegation keeps working under
   the change.
@@ -216,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Own-key-only check (self, len65, no1271) and dormancy hold: claimed flag set at the computed slot, BalanceClaim has no reset, proxy impl is 0xe890 under a 2-of-N Safe admin"
   claims: "d2fe5018710c32da8f8bb9b73405edf9ac382f862cb9208210256443c30940f7"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: sweep needs the account own-key signature, no execute or withdraw exists, claim contract pays once (verified source) and already claimed, upgrade path is a 2-of-2 Safe; replay under EIP-8151 succeeded while delegated."
+  claims: "96fb02b6cef419dd8ba527013c16c93aaf2e135ab6b9f25d6ec12f8c202666d8"
 related: []
 ---
 

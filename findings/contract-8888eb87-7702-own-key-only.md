@@ -2,7 +2,7 @@
 id: contract-8888eb87-7702-own-key-only
 format: 2
 title: Batch-call account's funds lock if it moves to real code, not a delegation
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegate 0xf8d750c2 compares the ecrecover result with ADDRESS (bytecode check, 0x8baa579f revert from another sender); no CALLER bypass in code; cited tx is the account's own execute"
   claims: "6b60b9f2c16c3a7c0f412db92eb54a1c388f8ad0abb260f6056d8a644a6b4331"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account logic runs a batch only if the signature recovers the account itself; it has no stored key. All 12 checks re-ran ok on the node at block 26,438,999."
+  claims: "55416aca1f548372a7ac1b733453a6ee25fe5e3e0c9242f1a8f37481b72b0005"
 related: []
 ---
 
@@ -181,3 +187,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xf8d750c2 (3,073 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

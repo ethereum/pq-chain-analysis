@@ -162,6 +162,20 @@ checks:
   says: Gluon holds 62,379.79 LEV for app 2
   for:
   - notes
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
+- id: state
+  call: '0x2d627ff93d32f5febb04d68409a889895b4aef2d'
+  fn: state()(uint8)
+  is: 0
+  says: the app is OFF (state 0), not retired
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -191,12 +205,24 @@ reviews:
   rating: HIGH
   note: "tools/verify_card.py, another model, from --prepare: Source re-read at 26,438,999: with the app off, exitOnHalt is the only exit and needs an entry whose ecrecover signer is the constructor-fixed operator; upgrade is whenOn. Question answered by calls: Gluon holds 6.56 ETH, 4,032 DAI, 745 USDC, 0.0859 WBTC, L2 and LEV for app 2."
   claims: "cfcaf72dd0cc67af02acfcdfcefba99b6871ae9debe35b8def66a8d9e7097216"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Agree HIGH: the halted app's only exit rechecks an operator-signed balance entry with ecrecover; upgrade is whenOn, so the operator's real code locks users' 6.56 ETH with no update path."
+  claims: "cfcaf72dd0cc67af02acfcdfcefba99b6871ae9debe35b8def66a8d9e7097216"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: exitOnHalt (2035-2043, whenOff) needs the operator's entry (2105); state() reads 0, upgrade is whenOn (1905); users lose and cannot make the operator vouch"
+  claims: "9c5a5ac1a46108e478d8e63726cf55fad584b83a9c55f6f66e8621676e45ad78"
 related: []
 ---
 
 ## What happens
 
-Gluon's spot app is switched off; users take their funds back by showing a balance entry the operator signed before the halt. If the operator account takes real code, those signatures no longer recover and the app's 6.56 ETH stays locked.
+Gluon's spot app is off; users take their funds back by showing a balance entry the operator signed before the halt. If the operator account takes real code, those entries fail and the app's 6.56 ETH stays locked. Only the operator's own code could vouch, which users cannot make it do.
 
 ## Evidence
 
@@ -213,10 +239,11 @@ Gluon.withdraw(appId 2) calls SpotLogic.debit; with the app OFF (state 0, isOn f
 
 - Header facts: this address alone, at block 26,438,999.
 - Tokens of app 2: of the tokens ever sent to Gluon (XATU transfers, to the block), getBalance(2, token) is 4,032.10 DAI, 745.49 USDC, 0.0859 WBTC, 71,822.3 L2 and 62,379.79 LEV, beside the 6.56 ETH; all leave only by the same signed exit.
-- Ruled out: an upgrade path: upgrade is whenOn and upgradeOperator is zero; Gluon.activate needs the current logic as caller.
+- Ruled out: an upgrade path: upgrade is whenOn; Gluon.activate needs the current logic as caller.
 - Ruled out: the replay of 0x06751d741f6d9bfeff3982352049ccc3e72afe0e87d5421c8c8229dea656335a fails under EIP-8151 with no code at the signer; that transaction calls Gluon 0x75ace7a086ea0fb1a79e43cc6331ad053d8c67cb, so a sender-gas-limit notice belongs there.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

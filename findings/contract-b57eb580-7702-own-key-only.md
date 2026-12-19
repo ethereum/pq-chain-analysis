@@ -2,7 +2,7 @@
 id: contract-b57eb580-7702-own-key-only
 format: 2
 title: This account loses signature validation if it adopts its delegate as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Delegation keeps working. The same logic as real code cannot recover the account’s own address.
 category: migration-notice
@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The delegation, ERC-1271 branch, recovery comparison to ADDRESS and zero result on an empty signature support the validation notice."
   claims: "866175c443460b6dd2d9e88f041666946b6390976b75967d3d51af6f0429aa09"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the delegate's ERC-1271 routine returns the magic value only for an error-free recovery equal to ADDRESS; empty signature returned zero as the notes say."
+  claims: "32da646fbc20306c0246cc1982c9d237df1d0b9f93c336f341c93eeb3048c065"
 related: []
 ---
 

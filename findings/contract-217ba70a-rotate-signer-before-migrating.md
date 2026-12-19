@@ -2,7 +2,7 @@
 id: contract-217ba70a-rotate-signer-before-migrating
 format: 2
 title: Hybrid smart account locks if its owner key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the owner key's account takes real code; the owner can be replaced first with rotateOwner.
 category: migration-notice
@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
   claims: "c9e3660f605a88ec1133ef2d1624b50ede52fee667965fce76809ec61b706c14"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. validateUserOp recovers the ECDSA half of the hybrid signature and compares it with the stored owner, then asks the fixed verifier; no ERC-1271 path, execute and rotateOwner take only the EntryPoint or the account itself (the owner key's direct calls revert), so the owner's key is never recovered where its code could have run first and no vouch can be set: unfixed no-vouch holds."
+  claims: "18e7f9180b4e61fd96f3a116e7de5cdf2629eb98f6863cfb411244544e651c36"
 related: []
 ---
 

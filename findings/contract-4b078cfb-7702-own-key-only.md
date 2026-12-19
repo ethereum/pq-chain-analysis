@@ -2,7 +2,7 @@
 id: contract-4b078cfb-7702-own-key-only
 format: 2
 title: Account's own signed calls stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping its EIP-7702 delegation avoids
   it.
@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg, own (recovered == ADDRESS), sel1271 absent and valzero settle the own-key-only 7702 logic; bal and store back the holdings and the one signed call"
   claims: "3cc8a2070ed522f308361f6add4a986986e4ef87146bba82cf91db2331557aac"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: signed call recovers to ADDRESS only (bad sig), zero-value CALL, no 1271, three selectors, nonce and ETH balance match; no duplicate."
+  claims: "eb4204f0a081c0bac8978ff161aa276343c72ceba053a0144859f97109174736"
 related: []
 ---
 

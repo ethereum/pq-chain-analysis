@@ -2,7 +2,7 @@
 id: contract-1de4abc7-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its delegate logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -147,6 +147,12 @@ reviews:
     is the relayer''s type-4 tx whose authorization set the delegation, so nonce 1 is the authorization, not a sent
     transaction; the check''s ''says'' should be corrected. Reader (overnight rule): whose set to null (no check
     shows whose money it is).'
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: signed call recovers to ADDRESS only, two call functions CALLER==ADDRESS, no 1271, one storage write (counter), relayer use logged, balances 0; no duplicate."
+  claims: "ec184bf1abbba70d6f2fcdd8a19d79b2cac271d163a59f6355159bb2a39c0958"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-cad97616-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its delegate logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -186,6 +186,12 @@ reviews:
     the recovery to equal the account itself (no ERC-1271); owner slot zero so no owner exit; as real code its 0.289
     ETH locks; the account is the operator key of relayer 0xfd03...b7f0 (operator). INFORMATIONAL PQ-20, funds-locked,
     candidate. Refuter objected only to whose; the reader set operator with its code check and resubmitted ACCEPTED.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic runs a signed call only when the recovery equals the account's own address, and has no ERC-1271 reply. All 18 checks re-ran ok on the node at block 26,438,999."
+  claims: "2d9dd95c1703df284a7f579c661d92eccb775729822927a467046d8e5fc60904"
 related: []
 ---
 
@@ -219,3 +225,4 @@ This account sends its own transactions and runs its logic through an EIP-7702 d
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-04: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

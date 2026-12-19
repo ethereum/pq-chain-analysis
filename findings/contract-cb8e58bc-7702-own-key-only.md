@@ -2,7 +2,7 @@
 id: contract-cb8e58bc-7702-own-key-only
 format: 2
 title: Account's signature check accepts only its own key, lost if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works while the account is delegated; with real code its own key stops counting and no other key
   can sign.
@@ -104,6 +104,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation to 0x93ebd637 confirmed; its one ecrecover call and one recovered==ADDRESS compare are in the code, and isValidSignature refuses another key's signature (0xffffffff)"
   claims: "be50018241b653c1d084cf09d0038de2f64a01a49062a74d1498e92ba2af2782"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account delegates to code that compares the recovered signer with the account's own address. All 5 checks re-ran ok on the node at block 26,438,999."
+  claims: "5681086bd000be315f388b993d1a1fdfafd4d98ded51bdf94b91f8158b89ef84"
 related: []
 ---
 
@@ -134,3 +140,4 @@ The account's code is an EIP-7702 delegation to 0x93ebd637 (unverified). Its isV
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

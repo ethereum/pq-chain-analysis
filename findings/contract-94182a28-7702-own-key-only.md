@@ -2,7 +2,7 @@
 id: contract-94182a28-7702-own-key-only
 format: 2
 title: The account's own key stops working if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the delegation or
   set another key first.
@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the account is a 7702 delegation whose ERC-1271 check accepts only its own key, the owner slot is unset, and transferOwnership answers the account itself."
   claims: "1ec571b7e7de5226a500a7ad68839fc2dcffe648020fcc88caa6c9254553ae9f"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: ERC-1271 accepts only the key of the account's own 7702 authorization, owner slot zero so the fallback key is the account itself; no other finding filed."
+  claims: "69c02002dd9283c87bc90a1d9a7b611ee9095da6159fcfc676c242b9cb274ea5"
 related: []
 ---
 
