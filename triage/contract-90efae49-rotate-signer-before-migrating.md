@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x90efae495b731f8084339b6ef3f9bfcc631236e7"
-  name: 
+  name: "BaliolaPaymaster"
   project:
   label:
   code: decompiled
@@ -38,7 +38,7 @@ checks:
   selector: "0x90efae495b731f8084339b6ef3f9bfcc631236e7"
   fn: "validatePaymasterUserOp((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes),bytes32,uint256)(bytes,uint256)"
   says: "the code has validatePaymasterUserOp"
-  for: [what, evidence-1]
+  for: [what, evidence-1, name]
 - id: key-code
   bytecode: "0x90efae495b731f8084339b6ef3f9bfcc631236e7"
   has: "64dfa15fc14bc2125512820881ea364ea647db1f"
