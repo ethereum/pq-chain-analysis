@@ -248,11 +248,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the wallet holds 2,872,222.86 TEL (2 decimals), and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "4089bf703826dc19045a1003179e8b31e145580c09803faecd3bc5b97edc926a"
-- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: 'fixed: the wallet''s key holders, or a relayer they choose, send the signed payout (no caller check); the sender warms both recovered signer addresses with an access list, and the fixed 3,072 gas then covers the 3,000-gas warm recovery.'
 related: []
 ---
 
