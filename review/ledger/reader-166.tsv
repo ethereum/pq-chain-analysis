@@ -332,3 +332,9 @@ at	key	who	step	outcome	detail
 2026-12-19T07:51:57Z	7702-own-key-only|0x11288fd5a2b9afac4652885effade25ba84e5435	reader-166	file	removed	findings/11288fd5-7702-own-key-only.md
 2026-12-19T07:51:57Z	7702-own-key-only|0x13b84cd58182e5e571c4dd020bc70194b27a783e	reader-166	file	removed	findings/13b84cd5-7702-own-key-only.md
 2026-12-19T07:51:57Z	7702-own-key-only|0x165a7dcee3a63755a7a626573d7ee2caa2cebee3	reader-166	file	removed	findings/165a7dce-7702-own-key-only.md
+2026-12-19T07:53:55Z	7702-own-key-only|0x19950317f772da1652b02fe4aa11f89824fa2de7	reader-166	take		
+2026-12-19T07:53:55Z	7702-own-key-only|0x1cf36ad9ab0d9a23e1bebf34ea0749184c4f343f	reader-166	take		
+2026-12-19T08:07:01Z	7702-own-key-only|0x19950317f772da1652b02fe4aa11f89824fa2de7	a-19950317	author	finding	candidate INFORMATIONAL PQ-20 as contract-19950317-7702-own-key-only
+2026-12-19T08:20:22Z	7702-own-key-only|0x19950317f772da1652b02fe4aa11f89824fa2de7	r-19950317	refuter	agree	
+2026-12-19T08:20:42Z	7702-own-key-only|0x19950317f772da1652b02fe4aa11f89824fa2de7	reader-166	reader	question	Not settled here; released: unverified delegate code; its authorisation path cannot be confirmed from source.
+2026-12-19T08:36:30Z	7702-own-key-only|0x1cf36ad9ab0d9a23e1bebf34ea0749184c4f343f	a-1cf36ad9	author	not-affected	not-affected
