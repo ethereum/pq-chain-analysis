@@ -256,6 +256,22 @@ checks:
   for:
   - evidence-2
   - what
+- id: recover-any-sender
+  source: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  file: SIPABase.sol
+  line: 184
+  has: function recoverERC20(bytes calldata signature, address target, address token, bytes32 nonce) public {
+  says: recoverERC20 is public with no caller check, so the recovery key's own account can send the recovery itself
+  for:
+  - notes
+- id: recover-eth-any-sender
+  source: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  file: SIPABase.sol
+  line: 199
+  has: function recoverETH(bytes calldata signature, address target, bytes32 nonce) public {
+  says: recoverETH is public with no caller check as well
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -292,6 +308,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the sweep is spent (swept true, resweepable false), only recoverERC20/recoverETH move funds, and both need ECDSA.recover == the key fixed in the clone's immutable args."
   claims: "ed2f6a0664d7ea0f1829da18e96872526b1bf6f9ac77ec86a706a9885607b78f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: recoverERC20 and recoverETH are public with no caller check (SIPABase.sol:184, :199), and the recovery key is the payer''s own legacy account (the team''s registrationDepositSeed.ts), the one who loses a later deposit. So that account sends the recovery itself, and its own wallet vouches for its signature in that transaction (the plain rule of #3442: the one who acts is the one who loses). No operator or relayer has to submit it.'
 related: []
 ---
 
@@ -323,3 +344,4 @@ This address is an EIP-1167 clone whose 173-byte code carries one constant, the 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: moved to fixed/: the key holder, who loses, sends the recovery itself (#3598).
