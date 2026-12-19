@@ -2,7 +2,7 @@
 id: eigenpod-da3a73f0-bls-validator-format
 format: 2
 title: EigenPods cannot verify new validators once keys turn post-quantum
-status: candidate
+status: confirmed
 severity: LOW
 justification: New restaking and slashing proofs stop at the fork; EigenLayer's beacon owner can upgrade every pod.
 category: breaks-at-activation
@@ -24,7 +24,7 @@ contract:
   admin: "0x369e6f597e22eab55ffb173c6d9cd234bd699111"
 value:
   usd: 243503
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -137,6 +137,14 @@ checks:
   says: this pod has 2,975 active restaked validators
   for:
   - notes
+- id: pod-withdraw
+  source: '0x53cc2d82e08370fe1e44a96f69cec7d5b54ae868'
+  file: src/contracts/pods/EigenPod.sol
+  line: 390
+  has: function withdrawRestakedBeaconChainETH(
+  says: the pod's ETH leaves only through the pod manager's withdrawal, to the staker the delegation manager names
+  for:
+  - whose
 - id: eip8530
   ref: https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md
   says: the pq branch's beacon-chain spec at a pinned commit, where the Validator record has a 32-byte XMSS key, vrf_root and nine fields
@@ -147,7 +155,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28e7b-2be0-72dd-9716-1233215a3dcb, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the verified BeaconChainProofs requires exactly eight validator fields and reads the withdrawal credentials at index 1; EigenPod's verifyWithdrawalCredentials and verifyStaleBalance both go through verifyValidatorFields against an EIP-4788 root, while checkpoints prove balances from the balances list; the pod is a beacon proxy whose UpgradeableBeacon answers owner() 0x369e6f59, a contract, and only that owner can call upgradeTo; the pinned pq spec gives the Validator a 32-byte XMSS pubkey, a vrf_root second field and nine fields, so both proof paths stop at the fork. The whose judgment is users: the pod sends ETH out only through withdrawRestakedBeaconChainETH, callable only by EigenLayer's pod manager, whose withdrawSharesAsTokens passes the withdrawing staker as the recipient. No other card covers this address."
+  claims: "6b40606328b109f1f76548f1bf9e314045ffc9e75364ac1bfa9eff9ffea01440"
 related: []
 ---
 
@@ -174,7 +188,7 @@ This address is a beacon proxy of EigenLayer's EigenPod beacon 0x5a2a4f2f, whose
 - owner() of the beacon at block 26,660,000: 0x369e6f597e22eab55ffb173c6d9cd234bd699111
 - Sourcify/Blockscout/Routescan for 0xda3a73f0e56b6f97204031f278f43d2175b6f50d: verified, name BeaconProxy
 - Sourcify/Blockscout/Routescan for 0x53cc2d82e08370fe1e44a96f69cec7d5b54ae868: verified, name EigenPod
-- value at block 26,660,000: 162.40 ETH + 1 priced token = $243,503
+- value at block 26,660,000: 162.40 ETH + 1 priced token = $243,503; whose is users: the pod owner's withdrawn restaked ETH, paid out only by the pod manager to the staker (withdrawSharesAsTokens).
 - Copies: every pod is the same beacon proxy code (keccak of the runtime code 0xabfd2dfb…); EigenLayer's pod manager reports 34,744 pods deployed. This card is the pod with the most active validators (2,975) of five recent callers sampled; the other pods are its copies.
 - Read the verified EigenPod source on Etherscan (implementation 0x53cc2d82, compiler 0.8.30). Earlier implementations of the same beacon (0xcb27a481, 0x792ffea0, 0x6d225e97, 0xb132a8da, 0xe2e2db23) last ran before block 24,350,000.
 - Found from the scan for code that pushes the beacon-roots address: up to 4,708 accounts a million blocks delegatecalled this implementation, the last at block 26,659,990. Texts: EIP-8530 at ethereum/EIPs 94433ac718cc93de3a0cc1ce674c019ccd4d1d5f; consensus-specs specs/_features/pq at 901d0903e7f59fba1243f9ad3bd8e2d490560360 (pq branch).
@@ -183,3 +197,4 @@ This address is a beacon proxy of EigenLayer's EigenPod beacon 0x5a2a4f2f, whose
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judgment written for issue #3678.
+- 2026-12-19: confirmed for issue #3699: checks re-read at the block, the proof paths re-read in the verified source, and whose read as users from the withdrawal paths.
