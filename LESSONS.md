@@ -221,7 +221,8 @@ and disclosure").
   FiatToken-style allowances count down even a max approval; a flow limit of 1 freezes an ITS token manager. On an
   EIP-7702 account, "only X can move its funds" holds only inside the delegate code: the key holder can always move
   funds directly. A holder whose only ETH exit is a 2,300-gas `transfer` is `funds-locked` (the `0x08fc…f1`
-  withdrawal).
+  withdrawal). (Narrowed by the owner on 2026-12-19, #3455: only a push someone else sends who does not lose by its
+  failure, or receive code that cannot take the stipend even when warm; see `AGENTS.md`, "Severity".)
 - Retry of: -
 - Killed by: claims written from the code's intent, not from how the tools value a field or what each path allows.
 - Worth retrying: yes. Before writing or advising on a field, read how the tools value it (`review.submit.render`).
