@@ -392,6 +392,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: requestWithdraw is open (Bridge.sol:694-696), keys change only by owner plus cold quorum (220-255), and deposits leave only on quorum-signed paths (563-787)"
   claims: "5f2dbc498974b0f6fba15b1a3e8bfb7ccc8113e63085c8bdb10edb4aae3790f3"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: requestWithdraw takes any caller (open-submit, Bridge.sol:694-748) and needs a 2-of-3 hot-key quorum whose recovery reverts on empty; only updateValidatorSet (220-304), owner-only and signed by a cold-key quorum, replaces the set; all 38 node checks re-ran ok at the block."
+  claims: "5f2dbc498974b0f6fba15b1a3e8bfb7ccc8113e63085c8bdb10edb4aae3790f3"
 related: []
 ---
 

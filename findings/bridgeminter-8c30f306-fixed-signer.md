@@ -312,6 +312,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bridge has no caller check (bridge_minter.sol 43-44); approver and notary are written only in the constructor (23-24), with no owner, setter or upgrade (no-owner, no-upgrade)"
   claims: "8dc006190fda39f62cce6c70785c308ff75b7ea5b8e30d800dc171d81eaf43b6"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge takes any caller (open-submit, bridge_minter.sol:43) and both keys are written only in the constructor (lines 23-24) with no owner, setter or upgrade; a real mint succeeded at block 26,373,318; all 30 node checks re-ran ok at the block."
+  claims: "8dc006190fda39f62cce6c70785c308ff75b7ea5b8e30d800dc171d81eaf43b6"
 related: []
 ---
 

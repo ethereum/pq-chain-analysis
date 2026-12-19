@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeUnlock is open (AtomicLockContract.sol:135), updateExecutors needs the set's own signatures (Permissions.sol:192), upgrade is onlyAdmin (:26); executed locks leave only via executeUnlock"
   claims: "1b339e754c3dfbd817957c52aca835278ee70a180df423205688cb4fe8c1bb62"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeUnlock takes any caller (open-submit, AtomicLockContract.sol:135-144) and only executor-signed updateExecutors (Permissions.sol:176-199) or an admin upgrade replaces the set; three of six executors sign, all without code at the block; all 12 node checks re-ran ok."
+  claims: "1b339e754c3dfbd817957c52aca835278ee70a180df423205688cb4fe8c1bb62"
 related: []
 ---
 

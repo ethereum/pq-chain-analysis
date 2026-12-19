@@ -305,6 +305,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bridge has no caller check (bridge_minter.sol:43-44), keys written only in the constructor (:23-24), and ELMT's 2-of-2 Safe owner can setIssuer, named as the repair path"
   claims: "5d566c92a01eae5f48c6d2bc9cfd1ae042ee489558f79483053956612c9865b6"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge is the only external function and takes any caller (open-submit, bridge_minter.sol:43-59); both keys are constructor-written with no setter, proxy or upgrade; a real mint succeeded and ELMT's 2-of-2 Safe owner can repoint the issuer to a new minter; all 26 node checks re-ran ok."
+  claims: "5d566c92a01eae5f48c6d2bc9cfd1ae042ee489558f79483053956612c9865b6"
 related: []
 ---
 

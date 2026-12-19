@@ -224,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bridgeIn takes any caller (BridgeIn.sol 24) and the one authority (auth-len, auth-0) is replaced only by its own signed changeAuthorities or signed upgrade (Governance.sol 23-47)"
   claims: "c31c3426611539790de561f214eb20e1fcd969d139a4028b2cef2ef268034d47"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn takes any caller (open-submit, BridgeIn.sol:24-29) and the single authority key changes only by an authority-signed changeAuthorities message or a signed upgrade; the owner has no authority or upgrade function and the implementation lacks upgradeTo selectors; all 17 node checks re-ran ok at the block."
+  claims: "c31c3426611539790de561f214eb20e1fcd969d139a4028b2cef2ef268034d47"
 related: []
 ---
 

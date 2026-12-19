@@ -242,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: batchedRequestWithdrawals takes any caller (Bridge.sol:413-416); only hot-signed updateValidatorSet or cold-signed emergencyUnlock replace the set; deposits leave only by withdrawal (463)"
   claims: "466e186354bf27c2c387041adb13a032d74923d2a3de7328aaf61d5bfd276fa7"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: batchedRequestWithdrawals takes any caller (open-submit, Bridge.sol:391-396) and the set changes only by hot-signed updateValidatorSet (575-602) or cold-signed emergencyUnlock while paused (967-995); a real withdrawal request succeeded 2026-11-10; all 19 node checks re-ran ok at the block."
+  claims: "466e186354bf27c2c387041adb13a032d74923d2a3de7328aaf61d5bfd276fa7"
 related: []
 ---
 
