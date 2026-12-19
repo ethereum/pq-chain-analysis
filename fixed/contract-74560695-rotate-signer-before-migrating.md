@@ -286,6 +286,14 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: what holds: the payout requires a recovered signature from the owner key among two of five, no function replaces that key, and the fifteen deposits with no payout event show the balance sits there at the block"
   claims: "c3e0ca341f6c83358fd4db09d72a3584ea672d46c5f9e6eb867ba80a8bb52ae7"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the balance is the operator''s own (the deposits checks name the owner as the only depositor), so
+    the one who acts is the one who loses: any relayer may submit the payout and the owner''s signature authorizes
+    it, with the owner''s account vouching for its signature in the payout transaction once the submitter calls it
+    first, the second signer''s likewise; the payout is a general call, so nothing else locks'
 related: []
 ---
 
