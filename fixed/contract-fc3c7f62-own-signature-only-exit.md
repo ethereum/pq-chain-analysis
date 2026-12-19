@@ -196,6 +196,12 @@ checks:
   says: the first key's account has sent 209 transactions
   for:
   - evidence-3
+- id: batch-out
+  bytecode: '0xfc3c7f624123ed6950a7037f7cc625f9dd5c62a4'
+  has: 51602001516040516111579190611fb9565b5f6040518083038185875af1
+  says: the key's batch function 0xd11633dc makes each call with its value and all remaining gas
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -230,6 +236,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: selector 0x7556a6ea recovers one of two signatures stored in slots 6-12 and requires the recovered address to be msg.sender before sending SELFBALANCE, the two keys 0xb14910ba and 0x9bcd8076 are code-free EOAs, no other selector or the fallback reaches the ETH without the same check, and a call from one key emptied the balance at block 26,350,983."
   claims: "561ee2ca3d82eab7a16cd87bcba14b41dae6d924742a4065c1234c708f46c40b"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the key holder sends the call itself (the code requires the recovered key to be msg.sender: checks key1, key2, stranger), so its own account, once it has real code, vouches for its stored signature first; 0xd11633dc moves the ETH with all gas (batch-out), so the 2,300-gas transfer is not the only exit."
 related: []
 ---
 
@@ -268,3 +279,4 @@ The dispatcher has sixteen functions. 0x7556a6ea takes no argument: it reads one
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/: the key holder sends the call itself and its own account vouches first.
