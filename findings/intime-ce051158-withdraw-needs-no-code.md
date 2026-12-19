@@ -2,7 +2,7 @@
 id: intime-ce051158-withdraw-needs-no-code
 format: 2
 title: The team address cannot withdraw its balance once it moves to code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the team address moves to code; then safeWithdrawal and helpWithdrawal refuse it.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman gate on safeWithdrawal and helpWithdrawal; the team address is the only holder and both refuse it once it has code (help-team-code)"
+  claims: "4a12fd88b7e2ca31a6f70ed4388848a0ce6a9d0b2903d454820f8969d56bf192"
 related: []
 checks:
 - id: gate-size

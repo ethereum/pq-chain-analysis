@@ -2,7 +2,7 @@
 id: saturn-43aa26d6-withdraw-needs-no-code
 format: 2
 title: Players who move their account to code cannot withdraw their ETH
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; then transfer, the only payout, refuses it.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isAccount extcodesize gate (346-353) on transfer's withdraw branch (474-520), the only player payout; other sends pay feeOwner"
+  claims: "0efc98fa6aab8399592eb1c018a67be84a48fb16a2ce3d3a761b89ff56ed79e5"
 related: []
 checks:
 - id: gate-size
