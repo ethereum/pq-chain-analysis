@@ -26,6 +26,7 @@ value:
   basis: held
 activity:
   txs_90d: 1
+unfixed: third-party
 impact: funds-locked
 action: Tell users to recover any later deposit by signature before the recovery account takes real code; a delegation
   keeps working.
@@ -76,10 +77,12 @@ checks:
   for:
   - project
 - id: holder-ref
-  ref: https://github.com/aztec-labs-eng/zkmoney/blob/c46c3413aad4315f1569b60488561371fc3c9869/packages/front-core/src/engine/registration/registrationDepositSeed.ts
-  says: the team's wallet code sets a registration clone's recovery address from the payer's own legacy account
+  ref: https://github.com/aztec-labs-eng/zkmoney/blob/c46c3413aad4315f1569b60488561371fc3c9869/packages/sdk/src/services/sipa/sipaSelfResolve.ts#L143-L150
+  says: the team's SDK sets the recovery address from the registering wallet's stealth key, not the payer's account
   for:
   - action
+  - what
+  - notes
 - id: args-struct
   source: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
   file: SIPABase.sol
@@ -256,6 +259,22 @@ checks:
   for:
   - evidence-2
   - what
+- id: recover-any-sender
+  source: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  file: SIPABase.sol
+  line: 184
+  has: function recoverERC20(bytes calldata signature, address target, address token, bytes32 nonce) public {
+  says: recoverERC20 is public with no caller check, so the recovery key's own account can send the recovery itself
+  for:
+  - notes
+- id: recover-eth-any-sender
+  source: '0x777a3f233aeb11658ee75605baa8831a4c84b5ea'
+  file: SIPABase.sol
+  line: 199
+  has: function recoverETH(bytes calldata signature, address target, bytes32 nonce) public {
+  says: recoverETH is public with no caller check as well
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -292,12 +311,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the sweep is spent (swept true, resweepable false), only recoverERC20/recoverETH move funds, and both need ECDSA.recover == the key fixed in the clone's immutable args."
   claims: "ed2f6a0664d7ea0f1829da18e96872526b1bf6f9ac77ec86a706a9885607b78f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Recovery needs the clone's fixed key (SIPABase.sol 192, 206, 213-218); the team SDK derives it from the registrant's stealth key (sipaSelfResolve.ts 143-150), and another account paid"
+  claims: "c05c4d149d085e05f53b568249ddbbd4571eecf1da6b6017ed1c2f46c4be1067"
 related: []
 ---
 
 ## What happens
 
-A zkMoney payment clone: a payer funded it with 15 DAI, a relayer swept it into the deposit pool; its one sweep is spent. Only the recovery key's signature can move tokens sent to it later; if that account takes real code, the signature fails and they are stuck; a delegation still works.
+A zkMoney payment clone: a payer funded it with 15 DAI, a relayer swept it into the deposit pool; its one sweep is spent. Only the registering wallet's recovery key can move tokens sent later. If that key's account takes real code, the signature fails unless its holder vouches; the payer cannot.
 
 ## Evidence
 
@@ -308,7 +333,7 @@ A zkMoney payment clone: a payer funded it with 15 DAI, a relayer swept it into 
 
 ### Mechanism
 
-This address is an EIP-1167 clone whose 173-byte code carries one constant, the implementation 0x777a3f23 (RegistrationSIPA, verified on Sourcify), and delegates every call to it. The clone's appended immutable args hold (intentHash, recoveryAddress, rollupVersion, resweepable); _args() decodes them from the clone's own code (SIPABase.sol lines 213-218), so the recovery key is fixed at deployment and no function can set another. sweep (lines 131-143) is permissionless: it checks the pool's rollup version, requires !swept and sets it for a non-resweepable clone, requires keccak256(intentData) == the committed intentHash, then _route pays routing.fee to the fee recipient and bridges the rest through the pinned DEPOSIT_POOL. The signed paths are recoverERC20 (lines 184-196) and recoverETH (lines 199-211): anyone calls them with an EIP-191-prefixed signature over keccak256(address(this), chainid, target, token, nonce) (ETH: without token); ECDSA.recover must equal args.recoveryAddress, the nonce burns in usedNonces, and the whole balance then goes to target. No other function moves funds, there is no ERC-1271 branch and no caller check, so under EIP-8151 an account that takes real code (not a 7702 delegation) recovers to nothing and both exits revert. At the block the clone had been funded 15 DAI and swept once (swept true, resweepable false, allowance to the pool 0), holding 0 ETH and 0 DAI; its recovery key 0x2e58b220 has no code and a zero transaction count.
+This address is an EIP-1167 clone whose 173-byte code carries one constant, the implementation 0x777a3f23 (RegistrationSIPA, verified on Sourcify), and delegates every call to it. The clone's appended immutable args hold (intentHash, recoveryAddress, rollupVersion, resweepable); _args() decodes them from the clone's own code (SIPABase.sol lines 213-218), so the recovery key is fixed at deployment and no function can set another. sweep (lines 131-143) is permissionless: it requires !swept (set for a non-resweepable clone) and the committed intentHash, pays the fee and bridges the rest through the pinned DEPOSIT_POOL. The signed paths are recoverERC20 (lines 184-196) and recoverETH (lines 199-211): anyone calls them with an EIP-191-prefixed signature over keccak256(address(this), chainid, target, token, nonce); ECDSA.recover must equal args.recoveryAddress, the nonce burns in usedNonces, and the whole balance then goes to target. No other function moves funds, there is no ERC-1271 branch and no caller check, so under EIP-8151 an account that takes real code (not a 7702 delegation) recovers to nothing and both exits revert. At the block the clone had been funded 15 DAI and swept once (swept true, resweepable false, allowance to the pool 0), holding 0 ETH and 0 DAI; its recovery key 0x2e58b220 has no code and a zero transaction count. The team's SDK derives that key per deposit from the registering wallet's stealth key (sipaSelfResolve.ts 143-150); the 15 DAI came from another account, 0x45e6cfe2. Amended text: only the key's account can vouch, so a later payer cannot (third-party).
 
 ### Checks
 
@@ -317,9 +342,10 @@ This address is an EIP-1167 clone whose 173-byte code carries one constant, the 
 - Ruled out: The row's claimed root issue (a signed shortcut beside a direct call) does not fit: no function acts on the caller, and the recovery act has no direct-call path; the code compares the recovered address with a key fixed in the clone's args, which is the fixed-signer notice (PQ-17).
 - Ruled out: Another exit for later deposits: the sweep is spent (swept true, resweepable false), the DAI allowance to the deposit pool is 0, and the verified source gives the base no other fund-moving function.
 - Ruled out: Thirteen addresses run this implementation as clones; this card is this address alone. The other twelve carry their own args, keys and state and are the reader's rows.
-- Ruled out: A token event shows 4.5 of a token this address never received leaving it in a transaction that did not call it; that token's balanceOf reverts, so the card states only the ETH and DAI balances it can read.
+- Ruled out: A 4.5 out-event of a token this address never held (its balanceOf reverts); the card states only the ETH and DAI balances.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: kept under the amended EIP-8151: the key is the registering wallet's stealth key, not the payer's (#3598).
