@@ -17,7 +17,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -428,6 +428,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; no state was ever stored, the one payout executed, and no unexecuted withdrawal another party acted on is recorded."
   claims: "e92be5ed85cecd15b2dbc89099e3934507230cede6760cd975cee2cdf5fb5b93"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
+  claims: "c0a80798711db5cd6d7efc5f30c6a69ca67c2b15f691a814ac84a51fca68a80a"
 related: []
 ---
 
@@ -449,7 +455,7 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: ERC-1271 or another path for a signer with code: checkSignature (LibChannelCrypto 13-19) only compares the recovered address.
 - Ruled out: an exit without both signatures: nothing exitable, no dispute stored, no owner, admin or rescue function.
 - Ruled out: the signer taking it back alone: a dispute needs a state both signed and can be answered by a newer one; no timeout lets one party leave alone.
@@ -465,3 +471,4 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: nothing on chain records a state or withdrawal newer than the 2021 one, so only the holder's own act is lost. Confirmed by a reader of another model family (Z.ai GLM).
 - 2026-12-11: objection settled: the rating rests on what is on record, not on excluding a state held off chain. The rating stands.
+- 2026-12-19: copies set to 100, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

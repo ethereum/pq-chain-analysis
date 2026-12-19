@@ -17,7 +17,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -464,6 +464,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both exits need both participants' ECDSA signatures; nothing newer than the 2021 withdrawal is recorded, so no signature another party can present is voided; a migration notice"
   claims: "cd0fc3c645635d5515db12c312478871fcbd0052a86c50466484d3738eda8ba6"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
+  claims: "73acf2a6389d7a1be559ea4d8e40204cf44c398128ec22525a2146b6edb523c3"
 related: []
 ---
 
@@ -485,7 +491,7 @@ A 45-byte clone fixed to ChannelMastercopy 0xd105…0476; alice and bob are set 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path: checkSignature only compares the ECDSA-recovered address (LibChannelCrypto 13-19).
 - Ruled out: an owner or sweep exit: owner(), transferOwnership(address), transferAnyERC20Token(address,uint256) and withdraw() are absent from the mastercopy; exit has no registered DAI.
 - Ruled out: other holdings: of every token Etherscan lists as received, MANA, three link-named tokens and both ERC-1155 airdrops are at 0; ETH is 0; only DAI and two unpriced tokens remain.
@@ -499,3 +505,4 @@ A 45-byte clone fixed to ChannelMastercopy 0xd105…0476; alice and bob are set 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: nothing on chain records a state or withdrawal newer than the 2021 one, so no signature another party can still present is voided and only the holder's own act is lost. Confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-19: copies set to 100, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

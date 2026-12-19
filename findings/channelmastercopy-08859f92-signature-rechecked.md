@@ -17,7 +17,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -614,6 +614,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; the nonce-16 dispute lapsed with nothing defunded and nothing above it on record, so only the holder's own act is lost."
   claims: "b81577092698d1c13400f8c7902fee6d873319038c2fa6c627cec9dd48349499"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
+  claims: "67d6f3e9e17bc319e5f82594cf8b3b1ca9cc91df0822da4ecbef9026a78eb3a9"
 related: []
 ---
 
@@ -635,7 +641,7 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a timed exit the signer takes alone: exit amounts are 0 and the 2021 dispute's defund phase ended with nothing defunded.
 - Ruled out: an unused implementation: this clone has its own parties, dispute and USDC; the mastercopy refuses direct calls.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is recorded.
@@ -651,3 +657,4 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: nothing on chain records a state above nonce 16 or an unexecuted withdrawal, so no signature another party can still present is voided and only the holder's own act is lost. Confirmed by a reader of another model family (DeepSeek).
 - 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed; checked again and confirmed by another model family (DeepSeek).
+- 2026-12-19: copies set to 100, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

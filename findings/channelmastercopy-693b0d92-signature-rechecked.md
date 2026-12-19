@@ -17,7 +17,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -643,6 +643,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; the nonce-1 dispute lapsed with nothing defunded and nothing above it on record, so only the holder's own act is lost."
   claims: "9f52638e2e66f3b7cad6136c0f6cd333082407736be65df5eecccd597479fcc1"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
+  claims: "fdaea56c4a987ff36e2a979cc74e33c2cc65e8aa658d16c246a7cc6cc2b21a9f"
 related: []
 ---
 
@@ -664,7 +670,7 @@ This channel holds 39,930 USDC and pays out only on both participants' ECDSA sig
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: an exit without both signatures: exitable USDC is 0 for both, the defund phase is over, defundTransfer needs it too; no owner, admin, rescue or upgrade.
 - Ruled out: the lapsed 2021 dispute closing the path: disputeChannel needs only no defund phase and a nonce above 1 (lines 96-113).
 - Ruled out: taken-back: neither participant can take the other's balance alone today; a stale dispute is answered with a newer co-signed state.
@@ -680,3 +686,4 @@ This channel holds 39,930 USDC and pays out only on both participants' ECDSA sig
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: the only way the 39,930 USDC locks is a participant moving its own account to code, the same as refusing to sign, and nothing above nonce 1 is recorded. Confirmed by a reader of another model family (DeepSeek).
 - 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed; checked again and confirmed by another model family (DeepSeek).
+- 2026-12-19: copies set to 100, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

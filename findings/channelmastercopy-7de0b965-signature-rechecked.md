@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -564,6 +564,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs (CMCWithdraw 92-99, CMCAdjudicator 351-358); only the migrated party's code could vouch; recovery gets all gas (gas-all); 1,500 DAI held"
   claims: "3c3d988493cd1c67b9a364a1507c317a93858521899a6e3a4fb7f9abd0559a4b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
+  claims: "c3403ddc6780418217a0fe31446968c63a3162ea8ada5ebcc9994ae212b932e2"
 related: []
 ---
 
@@ -585,7 +591,7 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call.
 - Ruled out: the signer taking back alone what the other relies on: withdraw and disputeChannel both need both signatures, and exit pays only registered amounts (getExitableAmount 0 for both); there is no timeout path for one party and no owner, admin or rescue function.
 - Ruled out: an unused implementation: this is a clone with its own state, set up (participants set) and used (a transaction in block 13,349,555 succeeded; 11.14 MANA paid out in all). The mastercopy refuses direct calls. The other clones of this code are other channels, not read here.
@@ -601,3 +607,4 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
 - 2026-12-12: value.whose set to users and backed by a check (task #2225).
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-19: copies set to 100, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

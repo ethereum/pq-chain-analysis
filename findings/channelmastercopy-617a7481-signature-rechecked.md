@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -456,6 +456,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both-signature ECDSA checks on withdraw and disputeChannel (withdraw-both, dispute-both), no dispute stored, 94,373.88 DAI and none out; vouch is the signer's alone, all gas forwarded"
   claims: "dd72df081e339531c91b1a598c6f41874e12d39dff7aa235b74fb3aab9949ded"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
+  claims: "62d30d35abbacfe7cddfa46ebabf05c6fe3fbda1cf41a42491896c5fee8b091b"
 related: []
 ---
 
@@ -477,7 +483,7 @@ A 45-byte clone of ChannelMastercopy 0xd105b6b4…0476. alice and bob are set on
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call, no code-size branch.
 - Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount is 0 for both participants and getChannelDispute is all zero. The source has no owner, admin or rescue function.
 - Ruled out: an unused implementation: this row is a clone with its own state. The mastercopy reverts ONLY_VIA_PROXY when called directly. Other clones were not read.
@@ -492,3 +498,4 @@ A 45-byte clone of ChannelMastercopy 0xd105b6b4…0476. alice and bob are set on
 - 2026-11-24: reviewed again and rewritten from checks that were re-run.
 - 2026-12-12: value.whose set to users and backed by a check (task #2225).
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-19: copies set to 100, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

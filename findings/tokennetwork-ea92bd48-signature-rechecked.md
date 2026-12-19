@@ -16,7 +16,7 @@ contract:
   project: raiden-network
   code: verified
   code_url: https://etherscan.io/address/0xea92bd481e54bbb9bb6c927970a54e82ee26c6b4#code
-  copies: 5
+  copies: 2
   family: 4c461c57446e3e0f9cec219f328fab55
   upgradeable: 'no'
 value:
@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Partner's proof recovered at close (534-543) and update (635-642) with plain ecrecover; payee cannot make it vouch; 798.95 DAI, switch off, channel 168 Opened checked."
   claims: "f2621f08f7229f2b12dd0754bcf8f63a80b35189f76a75a05d32f93ef3608776"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 2, which matches the family's published in-use list"
+  claims: "a6ba185124fa39eacd0d4fa9bc55438a00fc9503d88a13e0ccb1519f8d65d5ed"
 related: []
 ---
 
@@ -238,7 +244,7 @@ Participants deposit DAI into a channel (setTotalDeposit) and pay each other off
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Team attribution: TokenNetwork.sol:1213 links raiden-network/raiden-contracts; its header describes the Raiden Network channels it manages.
 - Ruled out: an ERC-1271 or code-size branch: ECVerify (lines 5-40) only calls ecrecover.
 - Ruled out: a path without the partner's signature: setTotalWithdraw recovers both participants' signatures (lines 408-421), itself needing the withdrawing participant's own signature; that migration hazard is separate and not folded in here.
@@ -251,3 +257,4 @@ Participants deposit DAI into a channel (setTotalDeposit) and pay each other off
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-19: copies set to 2, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

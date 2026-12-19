@@ -17,7 +17,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -532,6 +532,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both exits need both participants' ECDSA signatures; nothing newer than the 2021 withdrawal is recorded and a withdrawal executes in the call that presents it, so only the holder's own act is lost"
   claims: "b355be8b16b98966f1a7fce38a912a213db85eca98df06d3428ec75fcd491b62"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
+  claims: "28ab19adf78d78dca4fd67c582702ad97cda76f3bccc20b2b7adbcfff2145c0d"
 related: []
 ---
 
@@ -553,7 +559,7 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476, fixed in its code. alice and
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: ERC-1271 or a code-size branch: checkSignature (LibChannelCrypto lines 13-19) only compares the recovered address.
 - Ruled out: a way out without both signatures: exit needs registered amounts (0 for both), defund needs a dispute (none stored); no owner, admin or rescue function.
 - Ruled out: a timed exit the signer takes alone: none; a dispute itself needs both signatures on the state.
@@ -569,3 +575,4 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476, fixed in its code. alice and
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: nothing newer than the 2021 withdrawal is recorded, so no signature another party can present is voided and only the holder's own act is lost. Confirmed by a reader of another model family (Z.ai GLM).
+- 2026-12-19: copies set to 100, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

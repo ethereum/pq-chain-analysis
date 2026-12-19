@@ -17,7 +17,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -351,6 +351,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; no dispute, withdrawal or deposit is recorded and no state was ever stored, so only the holder's own act is lost."
   claims: "c755337c14e5d7df036f596f34ad6f2c0cdb6c80df937e6b28dc3b24fda4956d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
+  claims: "2fd42a72d7723348140ab6fc181be7853b13507bd653399e06327e6a0fe9bb3a"
 related: []
 ---
 
@@ -371,7 +377,7 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: ERC-1271 or another way to ask a signer with code: checkSignature (LibChannelCrypto lines 13-19) only compares the recovered address.
 - Ruled out: A way out without signatures: exit pays only registered amounts, both 0; no dispute is stored; the source has no owner, admin or rescue function and the clone cannot be upgraded.
 - Ruled out: An unused implementation: this clone has its own parties and USDC; the mastercopy refuses direct calls.
@@ -387,3 +393,4 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: no transaction ever called the channel and nothing co-signed is recorded, so no signature another party can still present is voided; only the holder's own act is lost. Confirmed by a reader of another model family (Z.ai GLM).
 - 2026-12-11: objection settled: the card no longer says no transaction ever called it (no check backs it); the rating rests on the state read. The rating stands.
+- 2026-12-19: copies set to 100, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

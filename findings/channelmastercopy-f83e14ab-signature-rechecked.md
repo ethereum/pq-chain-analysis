@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea#code
   proxy_of: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
-  copies: 30
+  copies: 2
   family: 356434880283283fb67b67b84dd58f13
   upgradeable: 'no'
 value:
@@ -141,6 +141,12 @@ reviews:
     funds either, and the last dispute (nonce 170) ended in July 2024. Refuter agreed with the rating and objected
     only to the empty action; the reader added it (co-sign a withdrawal before either migrates), backed by the withdraw
     and EOA checks.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 2, which matches the family's published in-use list"
+  claims: "5bc556fdb78a20838ae84989ea1f0db0865777ee45754f6df7b9890f0f714431"
 related: []
 ---
 
@@ -161,7 +167,7 @@ The address is a 45-byte minimal clone that delegates to ChannelMastercopy 0x840
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 30 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 path: checkSignature only compares ECDSA.recover with the participant (LibChannelCrypto 19-28).
 - Ruled out: a one-party exit: exit pays only exitable amounts, set by defundChannel or withdraw, both behind the two signatures; neither participant can take the balance back alone.
 - Ruled out: an update path: the address is a fixed minimal clone of the mastercopy.
@@ -175,3 +181,4 @@ The address is a 45-byte minimal clone that delegates to ChannelMastercopy 0x840
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies set to 2, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

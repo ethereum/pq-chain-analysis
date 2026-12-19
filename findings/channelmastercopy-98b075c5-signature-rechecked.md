@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -589,6 +589,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs (CMCWithdraw 92-99, CMCAdjudicator 351-358); only the migrated party's code could vouch; recovery gets all gas; 12,099 USDT held, no dispute"
   claims: "5750df1c15c9055e196da6c41cf7ffd8a03a039bd89a3e0a47c7ebe9cb16f960"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
+  claims: "5075316eaa1fb7fcc9b26e9411d842d799b6e70278988245d17310a553c9cb06"
 related: []
 ---
 
@@ -610,7 +616,7 @@ A 45-byte EIP-1167 clone of ChannelMastercopy 0xd105b6b4...0476. alice and bob a
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call.
 - Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount(USDT) is 0 for both participants and getChannelDispute is all zero; the source has no owner, admin or rescue function.
 - Ruled out: a lapsed dispute that makes migration add nothing: no channel state was ever stored (getChannelDispute all zero), so neither party can already take the balance back alone.
@@ -626,3 +632,4 @@ A 45-byte EIP-1167 clone of ChannelMastercopy 0xd105b6b4...0476. alice and bob a
 - 2026-12-11: rule #1764 checks added (each received token; no sweep); no claim changed.
 - 2026-12-12: value.whose set to users and backed by a check (task #2225).
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-19: copies set to 100, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

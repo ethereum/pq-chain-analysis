@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -601,6 +601,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358), no ERC-1271; fixed clone; node: no dispute, 1,860.50 DAI"
   claims: "3f377659b95b353a5238927c559a1106fc341e97a7db64da95ffe0d2fc871911"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
+  claims: "f969303bc5a48108401c04be1aae9642b241ddcd803b5a09c055122d320df64a"
 related: []
 ---
 
@@ -622,7 +628,7 @@ The address is a 45-byte clone delegating to ChannelMastercopy 0xd105b6b4...0476
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call, no code-size branch.
 - Ruled out: a way out without both signatures: exit pays only registered amounts, no DAI is registered for either participant, and no dispute is stored; the mastercopy has no owner(), transferOwnership, transferAnyERC20Token or withdraw() selector.
 - Ruled out: the signer taking back what the other relies on: alice alone cannot withdraw, and a dispute she opens on an older state can be answered by bob's newer co-signed state before the defund phase (CMCAdjudicator.sol lines 96-103); no dispute is open now.
@@ -639,3 +645,4 @@ The address is a 45-byte clone delegating to ChannelMastercopy 0xd105b6b4...0476
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
 - 2026-12-12: value.whose set to users and backed by a check (task #2225).
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-19: copies set to 100, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).
