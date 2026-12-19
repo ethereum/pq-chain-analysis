@@ -132,7 +132,7 @@ Swaps pay out when one side reveals a secret key, checked with ecrecover. Whoeve
 ### Mechanism
 
 The same runtime design as the SwapCreator at `0x377ed3a6`, at the timeout1/timeout2 version of it:
-`claim` (open to any caller; the payout goes to the terms' claimer) and `claimRelayer` run `_claim`, which runs
+`claim` (whoever sends it, the payout goes only to the terms' claimer) and `claimRelayer` run `_claim`, which runs
 `verifySecret(_secret, claimCommitment)`; `refund` runs it with the refund commitment. `verifySecret` calls
 `mulVerify`, which computes `ecrecover(0, 27, gx, secret·gx mod n)`, the address of secret·G, and compares its low 160
 bits with the commitment. The revealed secret is the private key of that address. Under EIP-7851 whoever sees the
