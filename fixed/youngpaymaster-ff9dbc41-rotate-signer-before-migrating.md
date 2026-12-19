@@ -192,6 +192,16 @@ checks:
   - action
   - evidence-3
   - notes
+- id: guard
+  source: '0xff9dbc41559ad67c8d885ac22e41b5a528f3962c'
+  file: lib/openzeppelin-contracts/contracts/access/Ownable.sol
+  lines:
+  - 63
+  - 64
+  has: if (owner() != _msgSender()) {
+  says: onlyOwner checks only that the caller is the owner and recovers no signature
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -206,6 +216,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _verifySigner (Paymaster.sol:416-421) accepts only isAllowedSigner after ECDSA.recover; owner-only addSigners (BasePaymaster.sol:82) and the cited add/remove txs back the dormant, reopenable path"
   claims: "6dcd36af47f4578dd9373e32fa7d5871245ad73e22d6969c375f2ff5963eefa1"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner 0x0a5c...b74b, an account without code that has sent transactions and cannot renounce (owner, owner-code, owner-live, no-renounce), calls addSigners and removeSigners directly behind onlyOwner, a plain caller check (setter, signer-add-write, signer-remove-write, guard), and installs a new signer without any signature being recovered."
 related: []
 ---
 
@@ -238,3 +253,4 @@ _verifySigner (src/paymaster/Paymaster.sol, line 409) recovers a signer on line 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-10: second reading (#520) states the empty signer list and the owner's way to add a signer; migration notice and rating stand.
+- 2026-12-19: #3781: kept in fixed/: addSigners and removeSigners replace the key by a direct caller-checked call.
