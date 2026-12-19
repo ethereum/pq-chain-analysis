@@ -1,10 +1,10 @@
 ---
 id: ntech3dlong-b3640c4e-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
+title: "Players who move their account to code cannot withdraw from this game"
 status: candidate
 severity: INFORMATIONAL
-justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
+justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only ETH payout, refuses it."
 category: migration-notice
 pattern: PQ-26
 study:
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1287
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -150,35 +150,223 @@ checks:
   for:
   - evidence-2
   - notes
+- id: pid-new
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 1174
+  has: "if (_pID == 0){"
+  says: "determinePID gives an address an id only when it has none here"
+  for:
+  - notes
+- id: pid-addr
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 1179
+  has: "plyr_[_pID].addr = msg.sender;"
+  says: "that new id gets the caller's address"
+  for:
+  - notes
+- id: book-only
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 1149
+  has: "msg.sender == address(PlayerBook)"
+  says: "only the PlayerBook may set a player's address otherwise"
+  for:
+  - notes
+- id: book-const
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 496
+  has: "0x410526CD583AF0bE0530166d53Efcd7da969F7B7"
+  says: "the PlayerBook is a constant of the code"
+  for:
+  - notes
+- id: book-new
+  source: "0x410526cd583af0be0530166d53efcd7da969f7b7"
+  file: "PlayerBook.sol"
+  line: 468
+  has: "if (pIDxAddr_[_addr] == 0){"
+  says: "the PlayerBook creates an id only for an address that has none"
+  for:
+  - notes
+- id: book-write
+  source: "0x410526cd583af0be0530166d53efcd7da969f7b7"
+  file: "PlayerBook.sol"
+  line: 471
+  has: "plyr_[pID_].addr = _addr;"
+  says: "the PlayerBook writes an address only to the id it creates for it"
+  for:
+  - notes
+- id: send-1245
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 1245
+  has: "communityAddr_.transfer(_com);"
+  says: "endRound sends ETH to communityAddr_"
+  for:
+  - whose
+  - notes
+- id: send-1255
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 1255
+  has: "NTFoundationAddr_.transfer(_nt);"
+  says: "endRound sends ETH to NTFoundationAddr_"
+  for:
+  - whose
+  - notes
+- id: send-1342
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 1342
+  has: "otherNTech3D_.potSwap.value(_long)();"
+  says: "distributeExternal sends ETH to otherNTech3D_ when set"
+  for:
+  - notes
+- id: send-1366
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 1366
+  has: "communityAddr_.transfer(_com);"
+  says: "distributeExternal sends ETH to communityAddr_"
+  for:
+  - notes
+- id: send-1377
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 1377
+  has: "address(NTTokenSeller_).transfer(_nt);"
+  says: "distributeExternal sends ETH to NTTokenSeller_"
+  for:
+  - notes
+- id: decl-community
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 661
+  has: "communityAddr_ = address(0x3C07f9f7164Bf72FDBefd9438658fAcD94Ed4439);"
+  says: "communityAddr_ is set here (in the constructor)"
+  for:
+  - notes
+- id: decl-foundation
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 663
+  has: "NTFoundationAddr_ = address(0x89b2E7Ee504afd522E07F80Ae7b9d4D228AF3fe2);"
+  says: "NTFoundationAddr_ is set here (in the constructor)"
+  for:
+  - notes
+- id: decl-seller
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 662
+  has: "NTTokenSeller_ = address(0x531100a6b3686E6140f170B0920962A5D7A2DD25);"
+  says: "NTTokenSeller_ is set here (in the constructor)"
+  for:
+  - notes
+- id: decl-token
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 659
+  has: "NTToken_ = ERC20(address(0x09341B5d43a9b2362141675b9276B777470222Be));"
+  says: "NTToken_ is set here (in the constructor)"
+  for:
+  - notes
+- id: setter-token
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 515
+  has: "NTToken_ = ERC20(addr);"
+  says: "the admin can replace the NTToken_ contract at any time (setNTToken)"
+  for:
+  - notes
+- id: setter-other
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 588
+  has: "otherNTech3D_ = OtherNTech3D(_otherNTech3D);"
+  says: "the admin can set otherNTech3D_ once (setOtherNTech3D)"
+  for:
+  - notes
+- id: token-read
+  storage: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  slot: "0x4"
+  is: "0x109341b5d43a9b2362141675b9276b777470222be"
+  says: "slot 4 holds NTToken_ (packed with activated_) set in the constructor"
+  for:
+  - notes
+- id: other-read
+  storage: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  slot: "0x6"
+  is: "0x0"
+  says: "otherNTech3D_ holds no address at the block"
+  for:
+  - notes
+- id: token-transfer
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 1375
+  has: "NTToken_.transfer(msg.sender,amount);"
+  says: "distributeExternal pays the buyer NT tokens through NTToken_"
+  for:
+  - notes
+- id: com-pot
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 1227
+  has: "uint256 _com = (_pot / 50);"
+  says: "when a round ends, a share of the pot is the operator's"
+  for:
+  - whose
+  - notes
+- id: com-nt
+  source: "0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c"
+  file: "NTech3DLong.sol"
+  line: 1231
+  has: "uint256 _nt = (_pot.mul(potSplit_[_winTID].nt)) / 100;"
+  says: "when a round ends, the NT foundation's share is a cut of the pot"
+  for:
+  - whose
+  - notes
 sources:
 - who: "CPerezz:01a28342, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28e53-0a04-7530-bbcd-e65a70b5c309, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The node confirms the code-size gate on withdraw, its full ETH payout, and the round-end operator share; the admin can replace NTToken_ and set otherNTech3D_, so it stays a candidate on its question."
+  claims: "b86dce34984595388afd76075c58d18f1be56833d221f6d44c680aa5bf42a604"
 related: []
 ---
 
 ## What happens
 
-NTech3DLong is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again.
+This FoMo3D-style game keeps players' ETH winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw what the game keeps for it.
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c#code) pays players only in withdraw, whose isHuman check reverts unless the caller has no code.
+- The [verified source](https://etherscan.io/address/0xb3640c4e8b8317cbe65aa4f20c7851996e6b406c#code) pays out players' ETH only in withdraw, whose isHuman check reverts unless the caller has no code.
 - Called from a contract, withdraw reverts with "Humans only"; [player 46](https://etherscan.io/address/0xd7adad4a5cb2f0bb1f2314699915af7d165f818a), holding 0.109223 ETH, succeeds.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw (line 758) carries isHuman, which reads extcodesize of the caller (lines 488-489) and reverts with "Humans only" unless it is zero. withdraw pays the player's own address (lines 771 and 792). An EIP-7702 delegation reads as 23 bytes of code and is refused too; an account that takes code for good keeps its vaults here.
+withdraw (NTech3DLong.sol line 758) carries isHuman, which reads the code size of the caller and reverts with "Humans only" unless it is zero (lines 488-489). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 771 and 792). A player's address comes from the PlayerBook at 0x410526CD583AF0bE0530166d53Efcd7da969F7B7, a constant of the code (line 496). The game writes it itself only for a caller new to the game (lines 1174 and 1179); otherwise only the PlayerBook may set it (line 1149). The PlayerBook writes an address to an id only when it creates that id for a new address (PlayerBook.sol lines 468 and 471), so an id keeps the address it was created for. The other sends of ETH, in endRound and distributeExternal (lines 1245, 1255, 1342, 1366 and 1377), pay communityAddr_, NTFoundationAddr_, NTTokenSeller_ and otherNTech3D_ only (communityAddr_ is set at line 661, NTFoundationAddr_ at line 663 and NTTokenSeller_ at line 662, in the constructor; otherNTech3D_ holds no address at the block and can be set once by the admin at line 588). When a round ends, a share of the pot goes to the operator (lines 1227, 1231, 1245 and 1255), so part of what the game holds is the operator's. distributeExternal also pays the buyer NT tokens through NTToken_ (line 1375), which holds the token contract set in the constructor (line 659) and which the admin can replace at any time (setNTToken, lines 513-515). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
 - At block 26,663,900: withdraw called from WETH reverts with "Humans only"; from player 46 (0xd7adad4a5cb2f0bb1f2314699915af7d165f818a), which has no code and has sent 41 transactions, it succeeds. Its vaults: 0.109223 ETH. No player with a balance holds an EIP-7702 delegation today.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 393 players, 36 with a balance, 0.582283 ETH owed in all.
+
+### Questions
+
+- The admin can replace the NTToken_ contract at any time (setNTToken, lines 513-515) and set otherNTech3D_ once (setOtherNTech3D, lines 585-588): whether the game's token payout (line 1375) or pot-swap destination can change is not established here.
 
 ### History
 
 - 2026-12-19: found as a selector cousin of carded PQ-26 games and read on #3658; scaffolded by tools/new_finding.py at block 26663900.
+- 2026-12-19: #3682: left a candidate; the admin can replace the NTToken_ contract at any time.
