@@ -26,6 +26,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Install a new signer with updateVerifyingSigner before 0x13dc...dbc2 moves its account to real code.
 evidence_level: source
 checks:
@@ -125,6 +126,11 @@ checks:
   says: no ERC-1271 selector in the code
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -147,12 +153,18 @@ reviews:
     that account takes real code, sponsored operations fail (an EIP-7702 delegation keeps working); the owner can
     replace the signer first. Install a new signer with updateVerifyingSigner before 0x13dc...dbc2 moves its account
     to real code. INFORMATIONAL PQ-17 (confirmed), kept from the old INFORMATIONAL entry. Refuter agreed.'
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "9d23724fe4fb66c45b3251965690edba4cb9e2f880a829f2d6e1e97eaa82f060"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors user operations only when their paymaster signature recovers to its stored signer 0x13dc...dbc2. If that account takes real code, sponsored operations fail (an EIP-7702 delegation keeps working); the owner can replace the signer first.
+This paymaster sponsors user operations only when their paymaster signature recovers to its stored signer 0x13dc...dbc2. If that account takes real code, sponsoring stops: the recovery runs before any code of the signer. The owner can replace the signer first.
 
 ## Evidence
 
@@ -174,3 +186,4 @@ A proxy to VerifyingPaymaster. _validatePaymasterUserOp (lines 205, 265, 307) re
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

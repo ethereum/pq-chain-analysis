@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 27248
 impact: liveness
+unfixed: no-vouch
 action: Call transferOwnership from the smart account to a new key before moving its owner's address to real code.
 evidence_level: source
 checks:
@@ -139,6 +140,11 @@ checks:
   for:
   - project
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -173,12 +179,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, GLM-5.3-Flash: All claims settled: source shows ECDSA-only owner check (ECDSAValidator.sol:303,322) with transferOwnership rotation (:141-148); node confirms live Startale accounts and codeless owner"
   claims: "e5284405f7102b4e377dfb751fee2d7f12a51aa3b687f73609d0dcb4f477570b"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the module's validateUserOp recovers the stored owner; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "989d12591649b57ea2f8e8aea42c19d42b04164180d173b49d2b665305bcaa4b"
 related: []
 ---
 
 ## What happens
 
-This module stores one owner per smart account and accepts the account's operations and signed messages only when ECDSA recovers that owner. An owner whose address takes real code is refused until the account names a new owner; an EIP-7702 delegation keeps working.
+This module stores one owner per smart account and accepts the account's operations and signed messages only when ECDSA recovers that owner. An owner whose address takes real code is refused until the account names a new owner: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -205,3 +217,4 @@ onInstall (lines 87-106) stores the owner given by the calling account in smartA
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

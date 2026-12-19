@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 19604
 impact: liveness
+unfixed: no-vouch
 action: Swap an owner out (add new, then remove old) before its account takes real code; stateless-check callers
   update the list they pass.
 evidence_level: source
@@ -164,6 +165,11 @@ checks:
   says: the stateless check counts a signer only if it is in the caller's list
   for:
   - evidence-3
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -199,12 +205,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recoverNSignatures picks ECDSA or ERC-1271 by v (CheckNSignatures.sol:49-63,117-120), owners matched at OwnableValidator.sol:394; addOwner/removeOwner (182-232) act on msg.sender"
   claims: "57cd70127f1e79451cac84dfc7a725991f3c6e071284d990899f06f8783c36e7"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "58f8663f0c1385a82b03fde6e52f77cce7b8fb6a6754c1e8e3bcdc61f1ebf95a"
 related: []
 ---
 
 ## What happens
 
-This validator lets a smart account approve operations when enough of its stored owners sign; owners sign with ECDSA today. An owner whose account takes real code stops counting through ECDSA, and counts only if its new code answers ERC-1271; an EIP-7702 delegation keeps working.
+This validator lets a smart account approve operations when enough of its stored owners sign; owners sign with ECDSA today. An owner whose account takes real code stops counting through ECDSA, and counts only if its new code answers ERC-1271: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -230,3 +242,4 @@ validateUserOp and isValidSignatureWithSender call _validateSignatureWithConfig 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

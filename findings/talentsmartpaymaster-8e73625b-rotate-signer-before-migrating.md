@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 2
 impact: liveness
+unfixed: no-vouch
 action: Replace the signer with setVerifyingSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -164,6 +165,11 @@ checks:
   says: The owner has sent transactions
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -178,12 +184,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp (TalentSmartPaymaster.sol:242-245) requires EntryPoint deposit >= maxCost before _verifySignature; getDeposit is 0; deposit/depositTo refund it; signer is a 7702 EOA"
   claims: "9bdb05b77d224906329535c4afa7373fc2bba032f1d730e7a1c014c53ae5c6a8"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "434e0bcae683f08663eae97e4b2d980f899916db21098e30fb6fda78635134e8"
 related: []
 ---
 
 ## What happens
 
-TalentSmartPaymaster checks the signer's ECDSA signature to sponsor operations, but its deposit is zero, so it refuses any operation with a nonzero gas price. Anyone can fund it; then a signer that takes real code breaks sponsorship. EIP-7702 delegations still work. The signer can be replaced first.
+TalentSmartPaymaster checks the signer's ECDSA signature to sponsor operations, but its deposit is zero, so it refuses any operation with a nonzero gas price until funded. Then a signer with real code breaks sponsorship: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -210,3 +222,4 @@ _verifySignature (contracts/paymaster/TalentSmartPaymaster.sol, line 297) recove
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.
+- 2026-12-18: rewritten for the amended EIP-8151.
