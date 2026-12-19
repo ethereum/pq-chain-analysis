@@ -564,12 +564,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs (CMCWithdraw 92-99, CMCAdjudicator 351-358); only the migrated party's code could vouch; recovery gets all gas (gas-all); 1,500 DAI held"
   claims: "3c3d988493cd1c67b9a364a1507c317a93858521899a6e3a4fb7f9abd0559a4b"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
-  claims: "c3403ddc6780418217a0fe31446968c63a3162ea8ada5ebcc9994ae212b932e2"
 related: []
 ---
 

@@ -604,12 +604,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both stored participants' ECDSA signatures (CMCWithdraw 92-99, CMCAdjudicator 351-358); no ERC-1271; only the migrated signer's code could vouch"
   claims: "49b9ebf7c4be3da52688d412bd53abaf8fdbfde409e65b1751c4bff624de2df0"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
-  claims: "db58f3ec63ade6fb4c43abf1f0572a2743dcc5b90e571d480ca000c696aa6e43"
 related: []
 ---
 

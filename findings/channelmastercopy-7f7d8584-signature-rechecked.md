@@ -679,12 +679,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both stored participants' ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute stored; recovery gets all gas"
   claims: "cb2ad644a755d530b4d0afe9bc132afb75769d82497a5e0df6565c2f481987cf"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
-  claims: "2b0c54aadbfffb36a0fccee13609115b0c58e610226fe2d71867b9be00f77760"
 related: []
 ---
 

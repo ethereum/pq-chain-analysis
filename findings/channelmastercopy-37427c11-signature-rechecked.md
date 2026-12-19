@@ -439,18 +439,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; no state was ever stored, the one payout executed, and no unexecuted withdrawal another party acted on is recorded."
   claims: "e92be5ed85cecd15b2dbc89099e3934507230cede6760cd975cee2cdf5fb5b93"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
-  claims: "c0a80798711db5cd6d7efc5f30c6a69ca67c2b15f691a814ac84a51fca68a80a"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; copies 100 matches the family list; whose users rests on CMCCore.sol 37-38 of the shared implementation"
-  claims: "bcc77f40bba287f77a6ca7a365690ab38b46d1b7880d55ee6011873a5d3c8f9e"
 related: []
 ---
 

@@ -625,18 +625,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; the nonce-16 dispute lapsed with nothing defunded and nothing above it on record, so only the holder's own act is lost."
   claims: "b81577092698d1c13400f8c7902fee6d873319038c2fa6c627cec9dd48349499"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
-  claims: "67d6f3e9e17bc319e5f82594cf8b3b1ca9cc91df0822da4ecbef9026a78eb3a9"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; copies 100 matches the family list; whose users rests on CMCCore.sol 37-38 of the shared implementation"
-  claims: "662a6b250e7c3f82b2f3f848202b54db8c59cd565221ee7f036f58db590990cd"
 related: []
 ---
 

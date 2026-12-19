@@ -531,12 +531,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both-signature ECDSA checks (withdraw-both, dispute-both), no dispute or exitable DAI/MANA, no owner or sweep selectors; vouch is the signer's own code alone and gas-all rules out fixed gas"
   claims: "b88cb8da684191f0db3d8909af056a2a80facb53b758d6c664a404539d0d4858"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
-  claims: "5acb4c2cc55bc4a21d85b697bf1859f24830caf0978f60c8b9437efa1f5a001e"
 related: []
 ---
 
