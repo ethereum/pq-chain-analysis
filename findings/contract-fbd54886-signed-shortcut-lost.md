@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Upgrade the wallet to logic that accepts the new account before moving the owner to real code, or call the
   wallet directly.
 evidence_level: bytecode
@@ -143,6 +144,11 @@ checks:
   says: upgradeToAndCall refuses a caller other than the owner or the wallet
   for:
   - evidence-2
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -172,12 +178,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 wallet proxy to unverified 0xbadb54a4 (bytecode): relayed operations count only for the owner's ECDSA signature (0x71b0...f9f4, no code, 43 txs; no ERC-1271; no transferOwnership, initiali..."
   claims: "6615d9c8e7393c914f487d49472f9341b5dbb93c49bb0b841f9f3cfe3c2dead3"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "2c62a5b3bc23397e7da6c3b29f392df48aa7baeefa00e6a47d8989d60f13dbb9"
 related: []
 ---
 
 ## What happens
 
-This smart wallet runs a relayed operation only when its stored owner key signs it with ECDSA. If the owner's account takes real code, those signatures stop counting; an EIP-7702 delegation keeps working, and the owner can still call the wallet directly.
+This wallet runs a relayed operation only when its stored owner key signs it with ECDSA. If the owner's account takes real code, those signatures stop counting: the recovery runs before any code of the owner. The owner can still call the wallet directly.
 
 ## Evidence
 
@@ -203,3 +215,4 @@ The address is an EIP-1967 proxy to unverified ERC-4337 account logic (SimpleAcc
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -21,10 +21,12 @@ contract:
   admin: '0x8ede5103b180b1c07bec48da17d4e0c0d12d58f5'
 value:
   usd: 10
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: If a signer is set again, replace it with setPriceOracle before its account moves to real code.
 evidence_level: source
 checks:
@@ -75,6 +77,21 @@ checks:
   - evidence-3
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
+- id: withdraw-owner
+  source: '0x2baff11b8a235150bfae2af8d944816efbcdd1d4'
+  file: contracts/paymaster/TokenPaymaster.sol
+  lines:
+  - 83
+  - 87
+  has: ') external onlyOwner {'
+  says: the tokens it holds leave only by the owner's withdrawERC20
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -82,13 +99,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "56da5a3a0ebf6ef5832e42f120f37891d12630b302674d206b85860718c20281"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the USDT it holds leaves only by the owner's withdrawERC20, so whose is operator; the recovery runs before any code of the signer, so unfixed no-vouch holds"
+  claims: "2dbe534f91e4acab0a7e7dc2215a601ccaaee58aacd583713187d3f728a2ba54"
 related: []
 ---
 
 ## What happens
 
-TokenPaymaster checks an ECDSA signature in validatePaymasterUserOp and accepts only the signer it keeps in storage. No signer is set at the block; setPriceOracle sets one. A signer set later is refused once its account takes real code; an EIP-7702 delegation keeps working.
+TokenPaymaster accepts only the signer it keeps in storage; no signer is set at the block, and setPriceOracle sets one. A signer set later is refused once its account takes real code: the recovery runs before any code of the signer. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -114,3 +143,4 @@ validatePaymasterUserOp (contracts/paymaster/TokenPaymaster.sol, line 147) recov
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

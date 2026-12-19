@@ -270,6 +270,15 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; the team field is empty, as no verified line or call names one"
   claims: "ecfb48f93bac853c4f155d4f2713a38431409c5c5397596ca1cfde89ffbb9744"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the amended EIP-8151 covers it. The bundler sends the transaction, and the recovered signer
+    is each operation''s own account: the entry point''s call to validateUserOp has already warmed it, so
+    each of its two recoveries (operation, paymaster permit) costs today''s 3,000 and the tight limits hold
+    (source acct-rec, acct-deleg). If an account later takes real code, its own wallet vouches for the
+    signature in the same validation.'
 related: []
 ---
 

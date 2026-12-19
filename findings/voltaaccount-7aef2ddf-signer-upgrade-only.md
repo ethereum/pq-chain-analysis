@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Upgrade to code that can replace the Volta key before that key's account moves to real code.
 evidence_level: bytecode
 checks:
@@ -193,6 +194,11 @@ checks:
   says: the wallet holds 0.127 ETH
   for:
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -224,12 +230,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: updateOwners keeps the Volta key (keepvolta), and upgradeTo/updateOwners are EntryPoint-only; a validateUserOp eth_call with overridden owners passed only Volta+A+B, failing A+B and Volta+A."
   claims: "9194dde2c1af91f3f180c746ea3e1149666b226f50faf155dedf1f85dffc73cf"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "ce10446071a4f59189902423231812bd5382aa1b61a97790032a01fed9bfe840"
 related: []
 ---
 
 ## What happens
 
-This VoltaAccount is a smart wallet whose upgrades and owner changes need ECDSA signatures from the Volta key and two owners. If that key's account moves to real code, they stop: updateOwners keeps the Volta key, and an upgrade needs its signature. An EIP-7702 delegation keeps working.
+This VoltaAccount is a smart wallet whose upgrades and owner changes need ECDSA signatures from the Volta key and two owners. If that key's account moves to real code, they stop: the recovery runs before any code of the key. updateOwners keeps the Volta key, and an upgrade needs its signature.
 
 ## Evidence
 
@@ -261,3 +273,4 @@ The proxy runs the unverified VoltaAccount implementation, an ERC-4337 account o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

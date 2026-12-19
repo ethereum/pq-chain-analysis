@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Add a new signer with addSigner before moving a signer's account to real code.
 evidence_level: source
 checks:
@@ -93,6 +94,11 @@ checks:
   for:
   - evidence-1
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -115,12 +121,18 @@ reviews:
     its sponsorships are refused; an EIP-7702 delegation keeps working. The owner, a plain account, can add another
     signer. Add a new signer with addSigner before moving a signer''s account to real code. INFORMATIONAL PQ-17
     (candidate), re-rated from the old unrated entry. Refuter agreed.'
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "cb261a6c458a44b9eefc5945855e1d707c7bea87301e91d9c9c735e8b5cae9dd"
 related: []
 ---
 
 ## What happens
 
-This paymaster sponsors a user operation only when ECDSA recovers a key in its signers set. If that signer's account takes real code, its sponsorships are refused; an EIP-7702 delegation keeps working. The owner, a plain account, can add another signer.
+This paymaster sponsors a user operation only when ECDSA recovers a key in its signers set. If that signer's account takes real code, sponsorship stops: the recovery runs before any code of the signer. The owner, a plain account, can add another signer.
 
 ## Evidence
 
@@ -146,3 +158,4 @@ _validatePaymasterUserOp recovers the sponsor with OpenZeppelin ECDSA and accept
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

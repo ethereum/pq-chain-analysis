@@ -1,0 +1,229 @@
+---
+id: mailbox-964677f3-rotate-signer-before-migrating
+format: 2
+title: Lombard's mailbox stops delivering if four notary validators take real code
+status: candidate
+severity: INFORMATIONAL
+justification: Relayers submit validator signatures; validators with code cannot vouch there, and only validators change the
+  set.
+category: migration-notice
+pattern: PQ-17
+study: null
+as_of: 2026-12-18
+block: 26660000
+contract:
+  address: '0x964677f337d6528d659b1892d0045b8b27183fc0'
+  name: Mailbox
+  project: lombard-finance
+  label: null
+  code: verified
+  code_url: https://etherscan.io/address/0x964677f337d6528d659b1892d0045b8b27183fc0#code
+  proxy_of: '0x052359563d104867a42c48cb7e688b1af22f0080'
+  copies: 1
+  family: null
+  upgradeable: 'yes'
+  admin: '0x4dbd4b9af0adc43df500c56971a0eeee6059d52b'
+value:
+  usd: 0
+  whose: null
+  basis: held
+activity:
+  txs_90d: null
+  last: null
+impact: funds-locked
+unfixed: third-party
+action: Rotate the notary validator set, with nine validators' signatures, before any validator's account takes real code.
+evidence_level: source
+checks:
+- id: deliver
+  source: '0x052359563d104867a42c48cb7e688b1af22f0080'
+  file: contracts/gmp/Mailbox.sol
+  lines:
+  - 441
+  - 447
+  has: whenNotPaused
+  says: deliverAndHandle has no role or sender check beyond the pause
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: proof
+  source: '0x052359563d104867a42c48cb7e688b1af22f0080'
+  file: contracts/gmp/Mailbox.sol
+  line: 497
+  has: $.consortium.checkProof(payloadHash, proof);
+  says: a message is delivered only when the consortium accepts its proof
+  for:
+  - what
+  - evidence-1
+- id: init-only
+  source: '0x052359563d104867a42c48cb7e688b1af22f0080'
+  file: contracts/gmp/Mailbox.sol
+  lines:
+  - 100
+  - 110
+  has: $.consortium = consortium_;
+  says: the consortium is written only in the initializer
+  for:
+  - what
+  - evidence-2
+  - action
+- id: consortium
+  call: '0x964677f337d6528d659b1892d0045b8b27183fc0'
+  fn: consortium()(address)
+  is: '0xdad58dfa5c1a7a34419afdbe1f0d610efeea95e4'
+  says: the mailbox's consortium is Lombard's notary consortium
+  for:
+  - what
+  - evidence-1
+- id: cons-impl
+  storage: '0xdad58dfa5c1a7a34419afdbe1f0d610efeea95e4'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x000000000000000000000000ed43b662a6a69d3b2cdd651763435507e920ebe5'
+  says: the consortium proxy runs the verified Consortium code
+  for:
+  - evidence-1
+- id: skip
+  source: '0xed43b662a6a69d3b2cdd651763435507e920ebe5'
+  file: contracts/consortium/Consortium.sol
+  lines:
+  - 227
+  - 229
+  has: if (signer != validators[i]) {
+  says: a signature whose recovered address is not the stored validator is skipped
+  for:
+  - what
+  - evidence-1
+- id: threshold
+  source: '0xed43b662a6a69d3b2cdd651763435507e920ebe5'
+  file: contracts/consortium/Consortium.sol
+  lines:
+  - 239
+  - 240
+  has: revert NotEnoughSignatures();
+  says: the proof reverts when the signed weight is below the set's threshold
+  for:
+  - what
+  - evidence-1
+- id: rotate
+  source: '0xed43b662a6a69d3b2cdd651763435507e920ebe5'
+  file: contracts/consortium/Consortium.sol
+  lines:
+  - 91
+  - 118
+  has: checkProof(payloadHash, proof);
+  says: setNextValidatorSet installs the next epoch's set only with a proof signed by the current set
+  for:
+  - what
+  - evidence-2
+  - justification
+  - action
+- id: initonce
+  source: '0xed43b662a6a69d3b2cdd651763435507e920ebe5'
+  file: contracts/consortium/Consortium.sol
+  lines:
+  - 66
+  - 68
+  has: revert ValSetAlreadySet();
+  says: the owner's setInitialValidatorSet reverts once an epoch is set
+  for:
+  - evidence-2
+  - justification
+- id: epoch
+  call: '0xdad58dfa5c1a7a34419afdbe1f0d610efeea95e4'
+  fn: curEpoch()(uint256)
+  is: '23'
+  says: the consortium is at epoch 23
+  for:
+  - what
+  - action
+- id: valset
+  call: '0xdad58dfa5c1a7a34419afdbe1f0d610efeea95e4'
+  fn: getValidatorSet(uint256)((address[],uint256[],uint256))
+  args:
+  - '23'
+  is:
+  - - '0xf44925c34508ecd28605a41970f992907e12bce6'
+    - '0x68f830fb84b7d10f130561d7decf22d00d0edb1a'
+    - '0x299ecf4b514e78313aa362794559e8ab1ae24f9d'
+    - '0x725c9e107bc3696dd65e43fd8247ebc590dd8dea'
+    - '0xe6dbf636a3233f065ba9fa0fe153a5ad4ce3b3b3'
+    - '0x8770bedc9faeff7f08681f66108d2ed5f1f19fe0'
+    - '0xf75896276f13fd92e3f824bf49d3cf90034e777b'
+    - '0x3163dae4376e93d9caf227e4e2a56494ab16e8cd'
+    - '0x484f56e434c91a5fae0273ba697564bb038a2478'
+    - '0x35cb24c2d047763876d1e9c985041e5fb606b1f9'
+    - '0x3b0f3c1f61171428cba9210b31b4f169ebce649f'
+    - '0xfd2de0eb5801d343335ad89cd777b3ae1a1b96f5'
+  - - '1'
+    - '1'
+    - '1'
+    - '1'
+    - '1'
+    - '1'
+    - '1'
+    - '1'
+    - '1'
+    - '1'
+    - '1'
+    - '1'
+  - '9'
+  says: epoch 23 has 12 validators of weight 1 and a threshold of 9
+  for:
+  - what
+  - evidence-1
+  - action
+- id: project
+  source: '0x052359563d104867a42c48cb7e688b1af22f0080'
+  file: contracts/gmp/Mailbox.sol
+  line: 21
+  has: '@author Lombard.Finance'
+  says: the mailbox's verified source names Lombard
+  for:
+  - project
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code unless that account vouches in the same transaction
+  for:
+  - what
+  - justification
+sources:
+- who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- consortium-dad58dfa-rotate-signer-before-migrating
+---
+
+## What happens
+
+Lombard's mailbox delivers a cross-chain message, such as an LBTC mint, only with a proof its notary consortium checks: ECDSA signatures from 9 of 12 validators, sent by relayers. Its consortium is fixed at setup and validators change only by their own proof, so four with real code stop deliveries.
+
+## Evidence
+
+- [deliverAndHandle](https://etherscan.io/address/0x052359563d104867a42c48cb7e688b1af22f0080#code) takes a message with no role check once the [consortium](https://etherscan.io/address/0xed43b662a6a69d3b2cdd651763435507e920ebe5#code) accepts 9 of 12 validators' ECDSA signatures.
+- The mailbox sets its consortium only at [initialization](https://etherscan.io/address/0x052359563d104867a42c48cb7e688b1af22f0080#code); a new validator set needs the current set's proof.
+
+## Reviewer notes
+
+### Mechanism
+
+deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _deliver checks the message path and _verifyPayload has the consortium check the proof (497), then _handle calls the recipient, such as the asset router that mints LBTC. The consortium (Consortium.sol 165-242) recovers one ECDSA signature per validator of the current epoch, skips those that do not recover to the validator (227-229) and reverts below the threshold (239-240): 9 of 12 at epoch 23. setNextValidatorSet needs a proof from the current set (91-118), and the owner's setInitialValidatorSet reverts once an epoch exists (66-68). The mailbox writes its consortium only in its initializer (100-110). Relayers submit, so a validator's code never runs to vouch. Four validators with code leave 8, below 9: no message is delivered and the set cannot change; only upgrades of the mailbox or the consortium remain.
+
+### Checks
+
+- eth_getCode at block 26,660,000: 1,159 bytes
+- EIP-1967 implementation slot at block 26,660,000: 0x052359563d104867a42c48cb7e688b1af22f0080
+- EIP-1967 admin slot at block 26,660,000: 0x4dbd4b9af0adc43df500c56971a0eeee6059d52b
+- Sourcify/Blockscout/Routescan for 0x964677f337d6528d659b1892d0045b8b27183fc0: verified, name TransparentUpgradeableProxy
+- Sourcify/Blockscout/Routescan for 0x052359563d104867a42c48cb7e688b1af22f0080: verified, name Mailbox
+- value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
+- The consortium's own rotate notice is filed separately and is not re-read here.
+- Not read: which messages wait at the block, or which other contracts trust this consortium.
+
+### History
+
+- 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).

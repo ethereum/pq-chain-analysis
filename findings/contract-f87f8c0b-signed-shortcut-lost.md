@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Before the owner's account takes real code, make sure that code can call this wallet, or move ownership
   with transferOwner.
 evidence_level: bytecode
@@ -161,6 +162,11 @@ checks:
   says: the wallet holds no ETH at the block
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -188,12 +194,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode validateUserOp compares ecrecover with the slot-0 owner, no 1271; owner's direct execute and transferOwner succeed at the block"
   claims: "084f7c8e31950f8c1eb1fbbfc9c9a4d96a4971d719654d14a6a1b2f6bd54c47f"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "cd32fc5c773df8835e2ec319a73804aa5d884f6f275f9b353a39da73fc370162"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 wallet runs a user operation when its ECDSA signature recovers to the stored owner key. If the owner's account takes real code, that signature stops counting; the owner can still call the wallet directly. An EIP-7702 delegation keeps working.
+This wallet runs a user operation when its ECDSA signature recovers to the stored owner key. If the owner's account takes real code, that signature stops counting: the recovery runs before any code of the owner. The owner can still call the wallet directly.
 
 ## Evidence
 
@@ -220,3 +232,4 @@ The proxy delegates to the unverified account implementation 0xfb375e25 (ERC-433
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

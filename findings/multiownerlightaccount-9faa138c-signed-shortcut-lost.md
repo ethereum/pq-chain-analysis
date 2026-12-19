@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Call the wallet directly, add an owner with updateOwners, or upgrade, before the owner's account takes real
   code.
 evidence_level: source
@@ -221,6 +222,11 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -249,12 +255,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MultiOwnerLightAccount proxy of 0xd2c27f9e (verified): the only ECDSA path is the EOA branch (lines 162-164) beside an ERC-1271 branch; the owner (no code, nonce 0) can still call execute, updateOw..."
   claims: "274f0f7447f82acb62d0329d6c8dc1a47e269ae6cc4dafe1c16828aeef0ab009"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "45c866b365464b47da45bc1c858810a8348d30ae8071aa9e834c433aacdd771e"
 related: []
 ---
 
 ## What happens
 
-This multi-owner wallet runs user operations its one owner, a plain address, signs by ECDSA or through ERC-1271. If that owner takes real code that cannot answer ERC-1271, operations fail; an EIP-7702 delegation still works. The owner can still call the wallet directly. It holds nothing now.
+This multi-owner wallet runs user operations its one owner signs by ECDSA or through ERC-1271. If that owner takes real code that cannot answer ERC-1271, operations fail: the recovery runs before any code of the the owner. The owner can still call the wallet directly.
 
 ## Evidence
 
@@ -281,3 +293,4 @@ The address is an EIP-1967 proxy (61 bytes) of MultiOwnerLightAccount 0xd2c27f9e
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
