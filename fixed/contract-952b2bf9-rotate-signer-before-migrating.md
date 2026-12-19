@@ -448,8 +448,8 @@ checks:
     '0x6c0f58ad4eb24da5769412bf34ddee698c4d185b':
       code: '0x600160005500'
   reverts: true
-  says: 'withdraw reverts when the master''s code spends over 2,300 gas on receipt (here a storage write): it pays
-    with a 2,300-gas transfer'
+  says: 'a simulated receive path that writes storage reverts the 2,300-gas withdraw: a simulation, not named
+    code'
   for:
   - action
   - what
@@ -484,6 +484,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signer-list ECDSA gate shown by claim-none/claim-signer overrides; not paused, known relayer reverts, owner can addRelayer; master add/remove/withdraw and 2,300-gas withdraw checked"
   claims: "1c17d0c9a1643847d4245a94b242cc2d3751468c82addbc5cfd782251c758267"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the master''s withdraw pays the master itself — the holder sends the push and its own withdrawal runs the holder''s code first, so the push arrives warm (the owners'' option-B ruling, #3455); the withdraw-code check''s storage-writing stub was a simulation, not the master''s named receive code, and the claims side leaves the held ETH with the master, whose exit does not lock'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok, and the option-B ground holds: only the master can call withdraw, the withdraw-code check itself shows the push goes to the master (overriding the master's account code reverted the withdraw), the master is an empty account at the block and the storage-writing stub was an author simulation, not named receive code; the signer list is rotatable by the master (addSigner/removeSigner behind plain caller checks), so PQ-17 is covered."
+  claims: "62690b51a1d87ae6baf47fecb97aa7557a0868d92d6a378bee7baaf568a86995"
 related: []
 ---
 
@@ -521,3 +532,4 @@ The address is an EIP-1167 clone of unverified code at 0x0169…8a18e; read from
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: moved under the owners' option-B ruling (#3455): the master's own withdrawal sends the push to itself and runs its code first; the withdraw-code check's stub was a simulated receive path, not named receive code, so the exit does not lock.
