@@ -275,3 +275,7 @@ noContract calls Address.isContract(account) (dire.sol lines 705-708), which rea
 ### History
 
 - 2026-12-19: read on #3690 from the gist of #3658; scaffolded by tools/new_finding.py at block 26663900.
+
+### Questions
+
+- Whose is the 0.6 ETH the farm holds (value.usd 940)? receive() reverts and no function sends ETH, so it is not the staker's LP stake; a reader of #3737 could not establish whose it is, and the merge gate wants value.whose on a confirmed card that holds value.

@@ -2,7 +2,7 @@
 id: companyshare-ab274af9-withdraw-needs-no-code
 format: 2
 title: Team members who move their account to code cannot withdraw earnings
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a team member moves its account to code; then withdraw, the only payout, refuses it.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman gate on withdraw (CompanyShare.sol 82-94), the only ETH send; four team balances read"
+  claims: "005e5f69a6e438def98104d50f25f11c347f11cee54e5105be7e6d7618868056"
 related: []
 checks:
 - id: gate-size
