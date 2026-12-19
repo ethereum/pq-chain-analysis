@@ -97,6 +97,30 @@ checks:
   says: the contract holds no ETH at the block
   for:
   - what
+- id: operator-set
+  source: '0x0000000020e0a4bc775eb0cbefc7cfbeafc88444'
+  file: LogOfClaimedMEVBlocks.sol
+  line: 23
+  has: blockSubmissionsOperator[msg.sender] = newBlockSubmissionsOperator;
+  says: any address sets its own claim operator, keyed to the caller, with no signature recovered
+  for:
+  - notes
+- id: operator-submit
+  source: '0x0000000020e0a4bc775eb0cbefc7cfbeafc88444'
+  file: LogOfClaimedMEVBlocks.sol
+  line: 67
+  has: msg.sender == blockSubmissionsOperator[miningPoolAddress]
+  says: the pool's operator may also send submitClaim
+  for:
+  - notes
+- id: pool-signed
+  source: '0x0000000020e0a4bc775eb0cbefc7cfbeafc88444'
+  file: LogOfClaimedMEVBlocks.sol
+  line: 68
+  has: blockPayment, miningPoolAddress));
+  says: the pool that receives the payment is inside the hash the producer signs
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -140,6 +164,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submitClaim requires producer recovery (70-75); withdrawUpTo only transfers with a stipend (41-50), matching the migration-notice stipend rule; supplied node checks pass and no duplicate is listed."
   claims: "db461d4f1e3a7b123ec0957021e29c8f6ae96a586358e6dea405ebb1f2a07449"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the producer names an address it controls as pool, that address makes the producer's wallet its operator (setBlockClaimsOperator), and the producer's wallet vouches and sends submitClaim itself; the deposit is paid to the pool address it signed (checks operator-set, operator-submit, pool-signed, ecdsa, pay)."
 related: []
 ---
 
@@ -171,3 +200,4 @@ depositAndLock (lines 29-38) credits msg.value to the caller and sets its exit t
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading moves PQ-19 to PQ-16: the direct ETH exit has a 2,300-gas stipend. INFORMATIONAL and funds-locked stay unchanged.
+- 2026-12-19: #3673: moved to fixed/: the producer's own wallet, made operator of a pool address it controls, vouches and sends submitClaim itself.

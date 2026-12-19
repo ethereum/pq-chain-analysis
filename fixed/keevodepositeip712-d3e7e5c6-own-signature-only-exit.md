@@ -198,6 +198,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: collectDeposit (KeevoDepositEip712.sol:107-126) pays only on ecrecover == offer.customer, no 1271 or other path; withdrawDeposit uses 2,300-gas transfer (96); roles and balances ok on node"
   claims: "a2091bab6204fde041a3c29b08a5230d875826611e9354a3572019fef55660a6"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the customer sends withdrawDeposit itself, with no signature, and the transfer pays it in its own transaction (withdraw), which does not lock under the owner's #3455 ruling; the signed collectDeposit pays the owner, not the customer (pay)."
 related: []
 ---
 
@@ -230,3 +235,4 @@ collectDeposit (lines 107-129) is onlyDepositer. It rebuilds the EIP-712 hash of
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/ under the owner's 2,300-gas ruling (#3455): the holder sends its own exit.

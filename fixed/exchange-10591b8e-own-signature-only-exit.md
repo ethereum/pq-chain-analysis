@@ -209,6 +209,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trade (580) and cancelOrder (822) require the user signature, trade is onlyAdmin, no ERC-1271, direct withdraw pays by 2,300-gas send (374); lead ruled PQ-16 on #874"
   claims: "026e198c8016a99a591b1dd8b42fca6e90ad1f18ceaebd4a75128f871a587fc7"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the holder sends withdraw itself, with no signature (direct-withdraw), and the 2,300-gas send pays it in its own transaction (send), which does not lock under the owner's #3455 ruling; trade and cancel move nothing out."
 related: []
 ---
 
@@ -241,3 +246,4 @@ adminWithdraw (lines 414-447, onlyAdmin) hashes (this, token, amount, user, nonc
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/ under the owner's 2,300-gas ruling (#3455): the holder sends its own exit.

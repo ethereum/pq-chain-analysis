@@ -158,6 +158,12 @@ checks:
   says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
   for:
   - what
+- id: ticket-pays-caller
+  bytecode: '0x4c1f06cdc59dd46f6d763d995e938605c0d9e8f0'
+  has: 5b3383156108fc0284604051600060405180830381858888f1
+  says: ticket() pays its 2,300-gas transfer to the caller, the winner who sends it
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -181,6 +187,11 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the oracle's callback sender warms the proof key with an access list, so the 3,000-gas recovery (fixed-gas) passes; a failed proof only emits an event and settles nothing (proof-fail). A winner takes the pot by sending ticket() itself (ticket-pays-caller), which does not lock under the owner's #3455 ruling."
 related: []
 ---
 
@@ -214,3 +225,4 @@ Unverified code. The bytecode holds one call to precompile 1 with a constant 3,0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/ under the owner's 2,300-gas ruling (#3455): the holder sends its own exit.

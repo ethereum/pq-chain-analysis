@@ -282,6 +282,24 @@ checks:
   says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
   for:
   - what
+- id: ledger
+  source: '0xb9b2c64757fdc01a66f528dfa8e4b31a15a0ae24'
+  file: HexLotto.sol
+  line: 1171
+  has: sigok = verifySig(sha256(tosign3), sig3, LEDGERKEY);
+  says: the proof's last signature is checked against the Ledger key fixed in the code, known to any sender in advance
+  for:
+  - notes
+- id: v-both
+  source: '0xb9b2c64757fdc01a66f528dfa8e4b31a15a0ae24'
+  file: HexLotto.sol
+  lines:
+  - 1139
+  - 1143
+  has: (sigok, signer) = safer_ecrecover(_tosignh, 28, sigr, sigs);
+  says: each signature is recovered with v 27 and, if that misses, v 28, both computable from the proof
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -302,6 +320,11 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: Provable's callback sender (check cb) warms the proof's recovered addresses (the Ledger key, the app key and the session key, each v candidate: checks ledger, v-both) with an access list, so the fixed 3,000-gas recovery (gas) costs 3,000 and the proof passes; a failed proof only reverts the callback (revert)."
 related: []
 ---
 
@@ -332,3 +355,4 @@ __callback (line 2113) requires the oracle's callback sender (line 2120) and rev
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/: the callback sender warms the proof's signers, so the 3,000-gas recovery passes, and a failed proof only reverts.

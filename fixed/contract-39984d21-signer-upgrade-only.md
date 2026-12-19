@@ -153,6 +153,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All node checks hold: the batch compares the recovery with the stored owner, owner direct batch and upgradeTo revert, initializer is spent, owner has no code"
   claims: "eec998a931fcd6cc525176b09e6a09ae7ce6ab06c25bedb7cd1e4e42b19d1b26"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner sends the batch itself; anyone may submit it (check direct: sent from the owner it fails only at the signature; the one caller comparison, self-only, guards upgrades), so the owner's own account, once it has real code, vouches for its signature first in the same transaction (cmp)."
 related: []
 ---
 
@@ -184,3 +189,4 @@ EIP-1967 proxy to the unverified implementation 0xeb12a4fe (an OpenZeppelin UUPS
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/: the owner sends the batch itself and its own account vouches first.

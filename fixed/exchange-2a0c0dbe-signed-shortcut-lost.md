@@ -139,6 +139,11 @@ reviews:
     ETH leaves only by a 2,300-gas send, so impact is funds-locked for code that refuses it. Re-rated MEDIUM to
     INFORMATIONAL, PQ-19. The first refuter''s objections (impact, ETH exit, the wait) were applied by the author;
     a second refuter agreed.'
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the holder sends withdraw itself, with no signature, after the admin-set wait (withdraw, setter, cap); its own code runs first or it warms itself, so the 2,300-gas send to it (send) does not lock under the owner's #3455 ruling. The signed paths are admin-sent shortcuts."
 related: []
 ---
 
@@ -168,3 +173,4 @@ trade (Exchange.sol 145-183, onlyAdmin) recovers the maker's order signature and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/ under the owner's 2,300-gas ruling (#3455): the holder sends its own exit.

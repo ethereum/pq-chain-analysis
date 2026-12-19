@@ -366,6 +366,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeem/redeemBatch require hasRole(MINTER_ROLE, ECDSA signer) (lines 1891, 1930); path live (voucherRedemptions 0, ids free, minter codeless); grantRole attempts revert and nobody holds 0x00"
   claims: "9869887f73f626d2b4d36b092284b68855165de0102653c4cad192888bf75039"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the ETH at stake is the minter's own: only the minter sends withdraw and it pays the caller (withdraw-role, withdraw-transfer), which does not lock under the owner's #3455 ruling; buyers who submit vouchers lose nothing if one fails (price)."
 related: []
 ---
 
@@ -395,3 +400,4 @@ redeem and redeemBatch (lines 1886-1969) hash the voucher with EIP-712, recover 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/ under the owner's 2,300-gas ruling (#3455): the holder sends its own exit.
