@@ -15,7 +15,8 @@ contract:
   name: OtcTreasury
   code: verified
   code_url: https://etherscan.io/address/0xdcbb69b85d174d466dec98da93ab30fba160708b#code
-  copies: 1
+  copies: 12
+  family: fadfeead5236f4194006cb00f11b3449
   upgradeable: 'no'
   admin: '0x2e817052fcfbb2c875957f20d36b6432989e7664'
 value:
@@ -220,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (Contract.sol:177-198) needs ecrecover to return the stored verifier and only marks claimed; setVerifier is onlyOwner and succeeds from the owner; paused false: live"
   claims: "b3305f45d0ee36afc5f3b01344147aa378d26c7270f6fe926799f1d5785e384c"
+- who: "skylenet:T-01a28ea4-43d4-7439-9b45-e278ee67d594, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw's ecrecover-to-verifier check, the owner's setVerifier and the nothing-held state are what the card says; its checks re-ran ok at the block."
+  claims: "5abf986181df15184fd7f5a2498fc8e659f22cba15408dacb958e3084fe24b48"
 related: []
 ---
 
