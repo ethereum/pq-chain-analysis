@@ -106,6 +106,13 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: ep-open
+  source: "0x4337084d9e255ff0702461cf8895ce9e3b5ff108"
+  file: "contracts/core/EntryPoint.sol"
+  lines: [58, 61]
+  has: "function handleOps( PackedUserOperation[] calldata ops, address payable beneficiary ) external nonReentrant {"
+  says: the EntryPoint's handleOps has no caller check, so the key holder may send the user operation itself
+  for: [notes]
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -129,6 +136,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xda0d7cd0, verified on Sourcify or Blockscout (#1114)"
   claims: "29de657a621db16cd9aec581662537a3f0a933ded7d633bf0f02713cc08053d0"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the bootstrap key's holder, who loses, sends handleOps to the EntryPoint itself (no caller check, ep-open) after its own wallet vouches in that transaction, so validateUserOp's recovery of the key passes (entry-point, ecdsa-bootstrap)."
 related: []
 ---
 
@@ -167,3 +179,4 @@ it under EIP-8151, so no user operation validates and nothing can add a passkey:
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified implementation (task #554, family 16 of the post-snapshot proxy rows).
 - 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
+- 2026-12-19: #3673: moved to fixed/: the key holder sends handleOps itself and vouches.

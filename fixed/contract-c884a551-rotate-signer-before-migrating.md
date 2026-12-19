@@ -305,6 +305,12 @@ checks:
   says: the vault holds no USDG at the block
   for:
   - notes
+- id: guardian-gate
+  bytecode: '0xc884a55146d8aac61982bab13bb505dbc7b8d3cc'
+  has: 336001600160a01b037f000000000000000000000000c4e5bb484f97a99169732931fcc0b5ab503a798d1614
+  says: the code compares the caller with the guardian's address, the gate on its pause
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -337,6 +343,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Four signers with threshold three, a payout and a signer-set update that both refuse without signatures and pass only with the threshold overridden to zero, plus no ERC-1271 selector, show two code-bearing signers leave too few."
   claims: "3f5eceb00f9b2a81030e40fb92ac759f9669db2a7110ff2c42ea449efed568a1"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the signers send the payout or signer-set update and first call each other's wallets to vouch, as neither has a caller gate (payout-threshold-zero, update-threshold-zero); the only caller check is the guardian's pause (guardian-gate, pause-guard, pause-guardian)."
 related: []
 ---
 
@@ -375,3 +386,4 @@ The code has no verified source; this is read from the 12,236-byte runtime at bl
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/: anyone may send the payout and the signer-set update, so the signers send them and vouch for each other.
