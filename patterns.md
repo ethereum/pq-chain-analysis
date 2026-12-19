@@ -83,6 +83,9 @@ For EIP-8151 (PQ-14 to PQ-23, and PQ-35), in this order:
    A `msg.sender == tx.origin` gate is not a loss by itself and is not filed on its own: under EIP-8141 an account with
    code sends its own frame transaction and is `tx.origin`, so the gate locks out only an account that acts through a
    relay (an ERC-4337 bundler), and the act stays open by a direct call (PQ-19 when a signed path beside it is lost).
+   A 2,300-gas transfer that is the holder's only exit is PQ-26 when the holder's own exit is gated by the caller's
+   code size, and PQ-16, PQ-19 or PQ-21 (with their 2,300-gas clause) when a signature is checked on the path. PQ-40
+   is only for a payout with neither.
 4. Then, for a pattern with a `Fixed by` line: whether the amended text covers this contract. Who loses, and is it
    the one who sends the transaction (and can warm the signer) or the one whose account vouches? If not, the card
    says `unfixed` (`AGENTS.md`, "Severity") and stays a finding.
@@ -822,15 +825,15 @@ curve arithmetic.
 **Detection:** a 256-byte modulus constant (the RSA-2048 challenge number starts `c7970ceedcc3b075`) in runtime
 code, next to calls to the modexp precompile; then the contracts that call the verifier or name it in storage.
 
-## PQ-40: ETH paid only by a 2,300-gas transfer that a coded account cannot take
+## PQ-40: ETH paid only by a 2,300-gas transfer that someone else sends
 
 **Category:** migration-notice
 
-**In words:** Pays a user's ETH only by a 2,300-gas transfer; once the user's account has code, a push someone else sends or code that cannot take the stipend fails.
+**In words:** Pays a user's ETH only by a 2,300-gas transfer someone else sends; once the user's account has code whose receive does not fit the stipend, the payout fails.
 
 A contract keeps a user's ETH (a prize, a dividend, a refund, a balance) and pays it out only with `transfer` or `send`,
 a `CALL` that forwards the 2,300-gas stipend. No signature is checked on the path and no code-size check on the caller:
-the transfer itself fails once the recipient's account has code that cannot accept it within the stipend. Two cases
+the transfer itself fails once the recipient's account has code whose receive does not fit the stipend. Two cases
 lock the ETH (the owner's ruling of 2026-12-19, #3455):
 
 - Someone other than the holder sends the transaction that pushes the transfer and does not lose by its failure: a
@@ -845,6 +848,9 @@ A holder's own withdrawal with `transfer` is not this pattern: the holder's own 
 smart account's execute, an EIP-8141 frame's verification frame, or an access list warms the account and its
 implementation), and a wallet that only forwards to its implementation then takes the stipend. What remains is a push
 someone else sends, or receive code that cannot take the stipend warm.
+
+A push that already fails with nobody migrating is not this pattern: an oracle or keeper that no longer sends it, or a
+recipient whose code already refuses it (rule 1 of "Choosing between patterns").
 
 The holder loses the ETH once its account takes real code (EIP-8298 code in place, or a smart account with code),
 unless it withdraws first or moves to code whose receive fits the stipend. An EIP-7702 delegation is code too:
