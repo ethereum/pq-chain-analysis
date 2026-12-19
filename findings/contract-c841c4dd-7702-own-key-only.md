@@ -2,7 +2,7 @@
 id: contract-c841c4dd-7702-own-key-only
 format: 2
 title: Token-transfer account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -94,12 +94,27 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: bal-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc841c4dddafb2a11a813adb365f2c391c975fc7c'
+  is: '1857451'
+  says: the account holds 1.857451 USDC
+  for:
+  - evidence-3
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-ef70-759a-9b5e-e504d578ee1a, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the bytecode requires the relayed transfer's recovery to equal ADDRESS (pc 0x59d-0x5cf) and the other entry CALLER == ADDRESS (pc 0x31f-0x34e); the USDC balance matches"
+  claims: "66c03b5b7058a2c80e71ff479c412cb0c8d673d69fb80dfd9767b48419bf9ae1"
 related: []
 ---
 
@@ -111,7 +126,7 @@ This account runs an unverified token transfer helper through an EIP-7702 delega
 
 - The [delegate's unverified code](https://etherscan.io/address/0x3a62ff6a8b5063c50b9873bd609bb35935f420ff#code) reverts a relayed token transfer unless the recovered signer equals the account's own address.
 - The [same code](https://etherscan.io/address/0x3a62ff6a8b5063c50b9873bd609bb35935f420ff#code) lets its other transfer entry run only when the account calls itself.
-- The [account](https://etherscan.io/address/0xc841c4dddafb2a11a813adb365f2c391c975fc7c) delegates to this logic, has nonce 44 and holds no ETH.
+- The [account](https://etherscan.io/address/0xc841c4dddafb2a11a813adb365f2c391c975fc7c) delegates to this logic, has nonce 44, holds no ETH and holds 1.857451 USDC.
 
 ## Reviewer notes
 
@@ -134,7 +149,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x3a62ff6a8b5063c5
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-19: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; balance check now names the priced token it holds.

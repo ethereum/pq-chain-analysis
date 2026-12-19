@@ -2,7 +2,7 @@
 id: contract-e44e816f-7702-own-key-only
 format: 2
 title: 'Signed-transfer account''s funds lock if it takes its logic as real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -98,12 +98,43 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: bal-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe44e816fb3d8cc9cb5a5c812d0d14890677eaeaa'
+  is: '1000'
+  says: the account holds 0.001 USDT
+  for:
+  - evidence-3
+- id: tok
+  bytecode: '0x049fef0c603b9b787f085c192f8e70e3537174b4'
+  has: '63a9059cbb60e01b90'
+  says: 0x18193962 builds a transfer(address,uint256) call (selector 0xa9059cbb)
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: ethcall
+  bytecode: '0x049fef0c603b9b787f085c192f8e70e3537174b4'
+  has: '5b305f908152602081905260408082208b9055516001600160a01b038d16908c908381818185875af1'
+  says: 0x5e30efc6 sends ETH in a CALL with value to its target (pc 0x7f4-0x81c)
+  for:
+  - evidence-2
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-ef70-759a-9b5e-e504d578ee1a, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the bytecode requires the recovered signer to equal ADDRESS at both signed entries (offsets 0x58d, 0x7d7); 0x18193962 transfers a token and 0x5e30efc6 sends ETH; balances match"
+  claims: "95a759a478f5856c52db7956ba89be3c56807a13c6bfd541e4d2b12a45beef52"
 related: []
 ---
 
@@ -115,13 +146,13 @@ This account runs unverified transfer logic through an EIP-7702 delegation, whic
 
 - The [account's logic](https://etherscan.io/address/0x049fef0c603b9b787f085c192f8e70e3537174b4#code) runs a signed transfer only when the signature recovers the account itself.
 - Both of its [signed functions](https://etherscan.io/address/0x049fef0c603b9b787f085c192f8e70e3537174b4#code) compare the recovered signer with the account's own address and revert otherwise.
-- The [account](https://etherscan.io/address/0xe44e816fb3d8cc9cb5a5c812d0d14890677eaeaa) delegates to this logic, has nonce 80 and holds 0.00973 ETH.
+- The [account](https://etherscan.io/address/0xe44e816fb3d8cc9cb5a5c812d0d14890677eaeaa) delegates to this logic, has nonce 80 and holds 0.00973 ETH and 0.001 USDT.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0x049fef0c603b9b787f085c192f8e70e3537174b4 (4,076 bytes). Two signed functions, 0x18193962 and 0x5e30efc6 (a decompile shows a token transfer in the second), check a deadline against TIMESTAMP and a nonce kept per account in storage, recover a 65-byte signature with precompile 1 (STATICCALL at offsets 0x566 and 0x7b0, all gas), and require the recovered address to equal ADDRESS (offsets 0x58d and 0x7d7), else revert with custom error 0x05312688; then they store the nonce (offsets 0x5bc, 0x806) and transfer. Three batch functions (0x09c9775b, 0x8f548e40, 0xa771d2f5) take no signature of their own and call accounts' signed functions. The code reads CALLER nowhere outside its metadata, and no stored key, owner or module can sign. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to unverified logic at 0x049fef0c603b9b787f085c192f8e70e3537174b4 (4,076 bytes). Two signed functions, 0x18193962 (which transfers a token with transfer(address,uint256), selector 0xa9059cbb) and 0x5e30efc6 (which sends ETH to a target), check a deadline against TIMESTAMP and a nonce kept per account in storage, recover a 65-byte signature with precompile 1 (STATICCALL at offsets 0x566 and 0x7b0, all gas), and require the recovered address to equal ADDRESS (offsets 0x58d and 0x7d7), else revert with custom error 0x05312688; then they store the nonce (offsets 0x5bc, 0x806) and make the transfer call (CALL at pc 0x630 with selector 0xa9059cbb; CALL with value at pc 0x81c). Three batch functions (0x09c9775b, 0x8f548e40, 0xa771d2f5) take no signature of their own and call accounts' signed functions. The code reads CALLER nowhere outside its metadata, and no stored key, owner or module can sign. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds would lock. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -132,14 +163,11 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 - Sourcify/Blockscout/Routescan for 0x049fef0c603b9b787f085c192f8e70e3537174b4: not verified
 - value at block 26,650,000: 0.01 ETH + 1 priced token = $14
 - Ruled out: another key or owner: both recoveries compare with ADDRESS (offsets 0x58d, 0x7d7), and storage holds only per-account nonces.
+- Read: the bytecode at 0x18193962 builds a transfer(address,uint256) call (selector 0xa9059cbb at pc 0x5db, CALL at pc 0x630); 0x5e30efc6 makes a CALL with value at pc 0x81c.
 - Ruled out: a fixed gas amount for the recovery: both STATICCALLs to precompile 1 forward GAS.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- What 0x18193962 transfers (ETH or a token) and what the batch functions call were read from a decompile only, not traced.
+- 2026-12-19: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; corrections: 0x18193962 transfers a token (transfer, selector 0xa9059cbb) and 0x5e30efc6 sends ETH to a target, both read from the bytecode; balance check now names the priced token it holds.

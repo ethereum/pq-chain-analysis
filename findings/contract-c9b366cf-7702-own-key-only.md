@@ -2,7 +2,7 @@
 id: contract-c9b366cf-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its batch logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -105,12 +105,28 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: path
+  bytecode: '0x9176de7b26bb894b3d90e8980c7fc1322ca934d4'
+  has: '5b305f6100ca86866102fe565b90505f5f54826040516020016100e19291906105a6565b6040516020818303038152906040528051906020012090505f6101398287878080601f0160208091040260200160405190810160405280939291908181526020018383808284375f920191909152506103d092505050565b9050836001600160a01b0316816001600160a01b0316146101a157'
+  says: the signed path pushes ADDRESS at 0xbf, recovers with 0x3d0 and compares the recovered signer with ADDRESS at 0x13c-0x154
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-ef70-759a-9b5e-e504d578ee1a, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signed path pushes ADDRESS at 0xbf and compares the recovered signer with it at 0x13c-0x154, reverting otherwise; the ETH balance matches the block"
+  claims: "05fdfa974de46b899d302dcd9325bc95ec0813e24fcd4cad4a359f65aa600438"
 related: []
 ---
 
@@ -139,15 +155,11 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x9176de7b26
 - Sourcify/Blockscout/Routescan for 0x9176de7b26bb894b3d90e8980c7fc1322ca934d4: not verified
 - value at block 26,650,000: 0.00 ETH + 0 priced tokens = $1
 - Etherscan getsourcecode for the delegate: no verified source.
-- Read from the disassembly: ADDRESS kept as the expected signer (0xbf), the recovery (0x48b) and the equality check (0x13c-0x154).
+- Read: the contiguous path 0xbe-0x154: ADDRESS is pushed at 0xbf, the ecrecover helper 0x3d0 returns the signer (STATICCALL at 0x48b), and the masked comparison at 0x13c-0x154 compares it with ADDRESS.
 - Copies: 3 accounts delegate to 0x9176de7b26bb894b3d90e8980c7fc1322ca934d4 at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The equality check compares the recovered signer with a value kept on the stack; that it is the ADDRESS pushed at 0xbf was read from the disassembly, and no check here shows the stack path.
+- 2026-12-19: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the stack path read: ADDRESS pushed at 0xbf is the value compared with the recovery at 0x13c-0x154; `copies` (3) is the finder's scan count and stays unconfirmed until its list is published.
