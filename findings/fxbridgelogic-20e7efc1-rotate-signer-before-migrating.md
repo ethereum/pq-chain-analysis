@@ -4,7 +4,7 @@ format: 2
 title: FX bridge validators must replace keys before their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a validator's account takes real code; the current set can replace that key
+justification: Batches can stop only once a validator's account takes real code; the current set can replace that key
   first.
 category: migration-notice
 pattern: PQ-17
@@ -26,6 +26,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Have validators sign updateValset with a set that replaces a key before that key's account takes real code.
 evidence_level: source
 checks:
@@ -157,6 +158,32 @@ checks:
   says: the bridge is not paused
   for:
   - what
+- id: setter
+  source: '0xe3b188a37cfab3980aeebfa0115eeb7f9773c419'
+  file: contracts/FxBridgeLogic.sol
+  lines:
+  - 123
+  - 125
+  has: 'checkValidatorSignatures(_currentValidators, _currentPowers, _v, _r, _s, newCheckpoint, state_powerThreshold);'
+  says: 'updateValset stores the new checkpoint only after the current validators'' signatures pass'
+  for:
+  - notes
+- id: open-submit
+  source: '0xe3b188a37cfab3980aeebfa0115eeb7f9773c419'
+  file: contracts/FxBridgeLogic.sol
+  lines:
+  - 145
+  - 149
+  has: ') public nonReentrant {'
+  says: 'submitBatch has no caller check, only a reentrancy guard'
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -184,12 +211,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySig (FxBridgeLogic.sol:275) needs ecrecover to match each validator; updateValset (99-131) lets the current set replace a key; node reads confirm no tokens, FX mint refused, owner live"
   claims: "c330041f41dc0274271dd20cd28276b59774fd1c56c999b9af05750e612dff90"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: open-submit (submitBatch, any caller) pays destinations on validator ECDSA power; only updateValset (setter) or a proxy upgrade replaces the set; dormant state stated from mintfail/notokens"
+  claims: "02e11687e7834e497f6c794e4280f1d3932e96fb8b115153a27d3da0bb4e9165"
 related: []
 ---
 
 ## What happens
 
-This bridge sends batches and changes its validator set only when validators holding enough power sign with ECDSA. Today it lists no bridge token and cannot mint FX, so no batch pays out; its owner can add a token. A validator whose account takes real code stops counting.
+Anyone may submit a batch; it pays out only if validators with enough power sign. A validator whose account takes real code cannot vouch, as its code does not run in that transaction. Only the current set or an upgrade replaces it, so batches stop. No batch pays out today; the owner can add a token.
 
 ## Evidence
 
@@ -200,7 +233,7 @@ This bridge sends batches and changes its validator set only when validators hol
 
 ### Mechanism
 
-The address is an EIP-1967 proxy running FxBridgeLogic (bridge id fx-bridge-eth). checkValidatorSignatures (lines 284-300) loops over the supplied set; for each signature with v != 0 it calls verifySig, which compares the stored validator with plain ecrecover of the eth-signed hash (line 275) and reverts on a mismatch; the signing power must exceed state_powerThreshold (line 299). There is no ERC-1271 path. submitBatch (145-227) and updateValset (99-131) both rely on it; updateValset installs a new checkpoint signed by the current set, so a key can be replaced before its account moves to real code. Under EIP-8151 such a key recovers nothing; the submitter passes v = 0 for it and the others must exceed the threshold. State at the block: not paused; bridgeTokens is empty; the only accepted token is FX (0x097c...), whose owner is another bridge proxy (0x3f2a...), so mint from this address reverts and every batch reverts; the owner (an account with 1,292 transactions) can add a token with addBridgeToken or change the FX token with setFxOriginatedToken, which reopens payouts. The proxy admin (never sent a transaction, presumed live) can upgrade.
+The address is an EIP-1967 proxy running FxBridgeLogic. checkValidatorSignatures (lines 284-300) loops over the supplied set; for each signature with v != 0 it calls verifySig, which compares the stored validator with plain ecrecover of the eth-signed hash (line 275) and reverts on a mismatch; the signing power must exceed state_powerThreshold (line 299). There is no ERC-1271 path. submitBatch (145-227) and updateValset (99-131) both rely on it; updateValset installs a new checkpoint signed by the current set, so a key can be replaced before its account moves to real code. Under EIP-8151 such a key recovers nothing; the submitter passes v = 0 for it and the others must exceed the threshold. State at the block: not paused; bridgeTokens is empty; the only accepted token is FX (0x097c...), whose owner is another address (0x3f2a...), so mint from this address reverts and every batch reverts; the owner (an account with 1,292 transactions) can add a token with addBridgeToken or change the FX token with setFxOriginatedToken, which reopens payouts. The proxy admin can upgrade. Amended text: submitBatch takes any caller (open-submit); the validator's code never runs there to vouch, and only updateValset (setter) or a proxy upgrade replaces the set.
 
 ### Checks
 
@@ -208,10 +241,11 @@ The address is an EIP-1967 proxy running FxBridgeLogic (bridge id fx-bridge-eth)
 - Ruled out: an ERC-1271 or code-size branch for validators with code: verifySig (lines 273-276) only compares the ecrecover result.
 - Ruled out: a fixed gas amount for the recovery: ecrecover is called by Solidity with all gas, so no fixed-gas fault.
 - Ruled out: the implementation 0xe3b188a37cfab3980aeebfa0115eeb7f9773c419 is not this card: this address is the initialized proxy in use (owner set, a validator checkpoint stored).
-- Ruled out: another proxy with the same bridge id, 0x3f2ae98f4e1aba32b0777bfc485468d8175eb6a2 (owner of the FX token, different implementation), has its own row and is not covered here.
+- Ruled out: the FX token's owner, 0x3f2ae98f4e1aba32b0777bfc485468d8175eb6a2, is not covered here.
 - Ruled out: the owner cannot change the validator set: only updateValset writes state_lastValsetCheckpoint (lines 62 and 125); if too many validators migrated unrotated, only a proxy upgrade would restore it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
