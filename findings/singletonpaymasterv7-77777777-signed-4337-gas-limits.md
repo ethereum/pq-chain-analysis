@@ -23,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Leave room for EIP-8151 recovery costs in signed paymaster limits; operations signed earlier need new Pimlico
   and sender signatures.
 evidence_level: executed
@@ -180,11 +179,6 @@ checks:
   says: the verified source names Pimlico as its author
   for:
   - what
-- id: amended
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
-  for:
-  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -213,18 +207,12 @@ reviews:
     candidate (no more-gas run; whose $576 open). Refuter objected only that the action implied Pimlico could re-sign
     alone (the account''s signature covers paymasterAndData); the reader fixed what-1 and the action (no figure)
     and resubmitted ACCEPTED. Consistent with the filed 00000000-signed-4337-gas-limits LOW card.'
-- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the cold recovery costs 5,900 under the amended text inside the signed limit; nobody can warm the signer in the bundler's validation"
-  claims: "ea7178e3a4e8a488ba37339a09a2b76d1419cdaf1b8b9dd6dbf9fef6d12bc92e"
 related: []
 ---
 
 ## What happens
 
-This Pimlico paymaster recovers its signer's ECDSA signature during validation, within a paymaster verification gas limit both its signer and the account sign. A real bundle it sponsored passes today and still reverts under the amended text: its cold recovery costs 5,900 there.
+This Pimlico paymaster recovers its signer's ECDSA signature during validation, within a paymaster verification gas limit both its signer and the account sign. A real bundle it sponsored passes today and reverts under EIP-8151 alone.
 
 ## Evidence
 
@@ -236,7 +224,7 @@ This Pimlico paymaster recovers its signer's ECDSA signature during validation, 
 
 ### Mechanism
 
-ERC-20 mode (mode byte 0x02 here) hashes the operation's gas limits and paymasterAndData up to the signature (lines 348-358), recovers the signer with ECDSA (199; ecrecover with all gas) and checks signers (201). The EntryPoint calls it with only the signed limit (538) and reverts with AA36 when that window, with its own deposit and call costs, exceeds it (549-550). Bundle 0xb153...1678: Safe 0xa9b2...fa3b, verificationGasLimit 61,698, paymaster limit 35,470, signed by signer 0x4337...6afe and Safe owner 0x7a12...d9f6. eth_call of that handleOps at block 26,438,999 from its bundler, Safe nonce set back to 1 by state override, reaches AA22 (expired): both gas checks pass. A wrapper at the paymaster burning extra gas (775 of its own, measured) gives AA36 from 934 extra: about 1,700 spare, below the 2,900 a cold recovery adds under the amended text (3,100 under the study text).
+ERC-20 mode (mode byte 0x02 here) hashes the operation's gas limits and paymasterAndData up to the signature (lines 348-358), recovers the signer with ECDSA (199; ecrecover with all gas) and checks signers (201). The EntryPoint calls it with only the signed limit (538) and reverts with AA36 when that window, with its own deposit and call costs, exceeds it (549-550). Bundle 0xb153...1678: Safe 0xa9b2...fa3b, verificationGasLimit 61,698, paymaster limit 35,470, signed by signer 0x4337...6afe and Safe owner 0x7a12...d9f6. eth_call of that handleOps at block 26,438,999 from its bundler, Safe nonce set back to 1 by state override, reaches AA22 (expired): both gas checks pass. A wrapper at the paymaster burning extra gas (775 of its own, measured) gives AA36 from 934 extra: about 1,700 spare, below the 3,100 a cold recovery adds.
 
 ### Checks
 
@@ -258,4 +246,3 @@ ERC-20 mode (mode byte 0x02 here) hashes the operation's gas limits and paymaste
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: rewritten for the amended EIP-8151.

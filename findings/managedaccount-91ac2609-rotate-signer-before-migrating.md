@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
 action: Add a new admin key with setPermissionsForSigner before moving the admin account to real code.
 evidence_level: source
 checks:
@@ -147,11 +146,6 @@ checks:
   says: a relayed operation of this wallet went through the EntryPoint in 2025
   for:
   - notes
-- id: amended
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
-  for:
-  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -178,18 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setPermissionsForSigner (AccountPermissions.sol:57-77) sets admins only after verifySignerPermissionRequest recovers an admin via ECDSA (line 146); no direct-call admin setter exists"
   claims: "ef7cfaf3abbb529795dbe013308645d9dabae09ac8b5750dce4af5d4a813bb72"
-- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
-  claims: "7de9e2f16cfdbcfa0dc22c544cba62f1f42b8fd0bf69729bcefc9ca801bd3b2b"
 related: []
 ---
 
 ## What happens
 
-This smart wallet accepts relayed operations and signer changes signed with ECDSA by its admin. If the admin's account takes real code, its signatures stop counting and it cannot sign to add an admin: the recovery runs before any code of the admin. It can still call the wallet directly.
+This smart wallet accepts relayed operations and signer changes signed with ECDSA by its admin, its one active key. If the admin's account takes real code, its signatures stop counting and it cannot sign to add an admin; it can still call the wallet directly. An EIP-7702 delegation still works.
 
 ## Evidence
 
@@ -216,4 +204,3 @@ The address is a minimal clone of ManagedAccount (thirdweb account code). valida
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: rewritten for the amended EIP-8151.

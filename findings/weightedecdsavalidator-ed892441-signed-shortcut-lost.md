@@ -25,7 +25,6 @@ value:
 activity:
   txs_90d: 7389
 impact: liveness
-unfixed: no-vouch
 action: Before moving a guardian's account to real code, replace it with renew, or vote by calling approve and use
   a paymaster.
 evidence_level: source
@@ -148,11 +147,6 @@ checks:
   says: the module holds no ETH
   for:
   - whose
-- id: amended
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
-  for:
-  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -181,18 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: claims settled: op-sig/sig-vote/erc1271 recover guardian ECDSA and revert on empty recovery, while approve records msg.sender's vote; PQ-19 fits, no other finding filed"
   claims: "b5f0ba7bb86c47f1f785bc24a8ad6b0ede1aa4d283817eb53486c6c9c24efdb6"
-- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
-  claims: "5301c63da7e2fe881e75290b27153b04d6273aeb1893f95c0067c4e89f6e43ab"
 related: [weightedecdsavalidator-ed892441-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-This module lets a Kernel account's guardians approve its operations by ECDSA signature: in the operation, through approveWithSig, or as the account's signature. A guardian whose account takes real code can no longer sign: the recovery runs before any code of the guardian.
+This module lets a Kernel account's guardians approve its operations by ECDSA signature: in the operation, through approveWithSig, or as the account's signature. A guardian whose account takes real code can no longer sign (a delegation still can), but still votes by calling approve.
 
 ## Evidence
 
@@ -218,4 +206,3 @@ onInstall (lines 85-95) stores, per calling account, a list of guardians with we
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: rewritten for the amended EIP-8151.
