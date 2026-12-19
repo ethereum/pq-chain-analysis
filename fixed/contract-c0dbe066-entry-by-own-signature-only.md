@@ -278,6 +278,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the fee account sends withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas transfer; the taker of a signed order calls the maker's wallet first, whose code vouches for the order signature."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fee account sends withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "73a71bf8671b7773e696ab1ffdb833ecb19830872821cf25715fd517f8618ed6"
 related: []
 ---
 

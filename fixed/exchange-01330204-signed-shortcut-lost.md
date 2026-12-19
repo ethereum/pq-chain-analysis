@@ -185,6 +185,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the depositor sends withdrawRequest and withdrawUser itself after the delay (no signature), so its code runs first and warms it for the 2,300-gas transfer; the operator's signed withdrawal is vouched by the depositor's wallet when the operator calls it first."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the depositor sends withdrawRequest and withdrawUser itself after the delay (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "5a98a41569d8bbb4f29981c9424fdb647bc89c8e3e3ca974c76ac24061332e19"
 related: []
 ---
 

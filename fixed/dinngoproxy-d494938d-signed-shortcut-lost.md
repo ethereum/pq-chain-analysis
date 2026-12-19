@@ -250,6 +250,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the depositor sends lock and withdraw itself after the lock period (no signature), so its code runs first and warms it for the 2,300-gas transfer; the admin's signed withdrawal is vouched by the depositor's wallet when the admin calls it first."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the depositor sends lock and withdraw itself after the lock period (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "e8b22ed23db5b57d81377dd6fb6af8479bcc1a2f367cb2ac963a9d240575648a"
 related: []
 ---
 

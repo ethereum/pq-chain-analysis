@@ -192,6 +192,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the user sends emergencyWithdraw itself after the idle period (no signature), so its code runs first and warms it for the 2,300-gas send; the admin's signed withdrawal is vouched by the user's wallet when the admin calls it first."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the user sends emergencyWithdraw itself after the idle period (no signature), so its code runs first and warms it for the 2,300-gas send"
+  claims: "05336e774b9734d9575f1239411277e7cf9ea14c2af7a09506bf9baf7c529314"
 related: []
 ---
 

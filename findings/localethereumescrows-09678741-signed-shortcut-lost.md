@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card holds: release is seller-only and pays the buyer by a 2,300-gas transfer; the seller keeps the escrow if it fails and can cancel it back, so unfixed: no-signature fits."
   claims: "49340f525893b2ae91bc404f4cd23b3b17877c55c080765a627f85fdd456d17e"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the seller alone sends release, paying the buyer by a 2,300-gas transfer, and keeps the ETH either way; no signature is checked, so a vouch cannot help: unfixed: no-signature holds."
+  claims: "49340f525893b2ae91bc404f4cd23b3b17877c55c080765a627f85fdd456d17e"
 related: []
 ---
 

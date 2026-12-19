@@ -217,6 +217,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the user sends announceWithdraw and slowWithdraw itself after the delay (no signature), so its code runs first and warms it for the 2,300-gas transfer; the coordinator's signed withdrawal is vouched by the user's wallet when the coordinator calls it first."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the user sends announceWithdraw and slowWithdraw itself after the delay (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "0dadef13fdc776f127194d1c66b1d490f4923a3e89cebf9c10dc04c2ef978a4c"
 related: []
 ---
 

@@ -201,6 +201,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the owner sends withdraw itself (checked as the caller), so its code runs first and warms it for the 2,300-gas transfer; a signed relayed call is vouched by the signer's wallet when its sender calls it first."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the owner sends withdraw itself (checked as the caller), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "563f7371131fce7cce392bcba1a4e89a1e76dd6f10f32459a9795209edab7843"
 related: []
 ---
 

@@ -204,6 +204,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the trader sends batch withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas transfer; the taker who sends matchOrders calls each migrated trader's wallet first, whose code vouches for the order signature."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the trader sends batch withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "044580cd42e2f5f1e33b67f7708c1a493f040c8cbd08636f55575710e1d5532f"
 related: []
 ---
 

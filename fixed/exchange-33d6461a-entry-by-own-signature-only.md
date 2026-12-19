@@ -173,6 +173,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the depositor sends withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas send; the operator who submits a signed order calls the depositor's wallet first, whose code vouches for the signature."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the depositor sends withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas send"
+  claims: "cb765b4f1b1c2a97b5c0b52c6ccb316787d10229807172626927b4bf2c949375"
 related: []
 ---
 

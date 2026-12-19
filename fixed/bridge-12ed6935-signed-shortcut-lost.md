@@ -327,6 +327,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card holds: the source's EIP-712 domain names RSK Token Bridge, backing project rsk, and every check re-ran at the block; the only change is adding project to the rsk check's for list."
   claims: "d46558fb80df8148adeb7cb11a991eef355700d220530429ec35861566765b5a"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recipient sends claim itself (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "d46558fb80df8148adeb7cb11a991eef355700d220530429ec35861566765b5a"
 related: []
 ---
 

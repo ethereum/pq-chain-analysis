@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card holds: collectors submit the creator's voucher and cannot make that key vouch; the creator is fixed at creation and only a proxy upgrade replaces it, so unfixed: third-party fits."
   claims: "6d634d1883c9cbde986355a09fa5e371551170463e38d469784cc650b3b196e7"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the collector submits the creator's voucher and cannot make the creator's code vouch; distribute takes no caller restriction, so payouts do not lock: stays unfixed: third-party, liveness."
+  claims: "6d634d1883c9cbde986355a09fa5e371551170463e38d469784cc650b3b196e7"
 related: []
 ---
 

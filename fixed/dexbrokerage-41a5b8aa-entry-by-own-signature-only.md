@@ -145,6 +145,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the trader sends withdraw itself after the idle period (no signature), so its code runs first and warms it for the 2,300-gas transfer; the admin who submits a signed trade calls each trader's wallet first, whose code vouches for its order signature."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the trader sends withdraw itself after the idle period (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "3bb185835d81656f580742e6a78bdbfa5aa91c483d43c030f36c8f274a29719e"
 related: []
 ---
 

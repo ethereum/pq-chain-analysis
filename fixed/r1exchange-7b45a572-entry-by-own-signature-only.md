@@ -247,6 +247,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the depositor sends withdrawNoLimit or withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas send; the admin who submits a signed trade calls each trader's wallet first, whose code vouches for its order signature."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the depositor sends withdrawNoLimit or withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas send"
+  claims: "927d47395008587f58b53392b5d3f3a434013034b02b34108a5355e4d01eea26"
 related: []
 ---
 

@@ -320,6 +320,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the wallet sends exitWallet and withdrawExit itself (no signature), so its code runs first and warms it for the Custodian's 2,300-gas send; the dispatcher's signed withdrawal is vouched by the wallet when the dispatcher calls it first."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the wallet sends exitWallet and withdrawExit itself (no signature), so its code runs first and warms it for the Custodian's 2,300-gas send"
+  claims: "62ac2da5d0bc88e5662a50f950456b793eebff3639207551964f615b7439ac32"
 related: []
 ---
 

@@ -139,6 +139,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the depositor sends withdraw itself after the idle period (no signature), so its code runs first and warms it for the 2,300-gas transfer; the admin's signed withdrawal is vouched by the depositor's wallet when the admin calls it first."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the depositor sends withdraw itself after the idle period (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "ef40c76265fd1eead91a3d309de4d93a0cd21a00f6125d7d1c8597e6c0a9ca8f"
 related: []
 ---
 

@@ -155,6 +155,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the player sends apply and withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas transfer; the croupier who submits a signed bet calls the player's wallet first, whose code vouches for the bet signature."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the player sends apply and withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "cfb0e64130f706bc6673379c1030ef0d1b431851a59d35fe9c74b90c2fe04d4b"
 related: []
 ---
 

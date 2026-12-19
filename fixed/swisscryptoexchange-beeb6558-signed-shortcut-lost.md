@@ -140,6 +140,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the maker sends withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas transfer; it can still post orders on chain, and its wallet vouches for a signed order when the taker calls it first."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the maker sends withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "3bb4b61c26c8494bf58a8184a2564c8003907cc85c1c04552dd52894dd860177"
 related: []
 ---
 

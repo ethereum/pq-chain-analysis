@@ -154,6 +154,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the sender sends hiddenRetrieve itself (no signature), so its code runs first and warms it for the 2,300-gas transfer; hiddenCollect works again when the activator calls the sender's wallet first, whose code vouches for the signature."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the sender sends hiddenRetrieve itself (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "a58309e093d545ab7ffc3b2a654c93c5bda359bd8e546d170a08824028297e09"
 related: []
 ---
 

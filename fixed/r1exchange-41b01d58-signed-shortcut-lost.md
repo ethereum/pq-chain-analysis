@@ -219,6 +219,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the user sends applyWithdraw and withdraw itself after the wait (no signature), so its code runs first and warms it for the 2,300-gas send; the admin's signed withdrawal is vouched by the user's wallet when the admin calls it first."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the user sends applyWithdraw and withdraw itself after the wait (no signature), so its code runs first and warms it for the 2,300-gas send"
+  claims: "55b940a2ff553bbdfd7fc65cfb77cbf919ff2d4e88df617350e8010d0688f2a8"
 related: []
 ---
 

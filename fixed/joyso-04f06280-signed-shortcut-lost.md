@@ -150,6 +150,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the user sends lockMe and withdraw itself after the 30-day lock (no signature), so its code runs first and warms it for the 2,300-gas transfer; the admin-submitted signed withdrawal is vouched by the user's wallet when the admin calls it first."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the user sends lockMe and withdraw itself after the 30-day lock (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "2a35afd5d5869b4086d847515f9c842eec23fca263e3c48df9e8feefb590e60c"
 related: []
 ---
 

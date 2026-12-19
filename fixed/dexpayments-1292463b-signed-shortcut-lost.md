@@ -286,6 +286,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the depositor sends requestHardWithdraw and withdraw itself after the wait (no signature), so its code runs first and warms it for the 2,300-gas transfer; the admin's signed withdrawal is vouched by the depositor's wallet when the admin calls it first."
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the depositor sends requestHardWithdraw and withdraw itself after the wait (no signature), so its code runs first and warms it for the 2,300-gas transfer"
+  claims: "0afdcf044ccd050fa14ec879b8f5409b41b553e52712c3941d2df1f925cdd9f9"
 related: []
 ---
 

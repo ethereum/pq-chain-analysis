@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The published code-size check blocks a transfer even if permit recovers."
   claims: "1216ca918960a7b1209fa2699a6ff870184f840f80b8fac1ca9eee6258fd3ea9"
+- who: "parithosh:01a25f3a-cd7a, Zhipu GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the lock is the transfer's extcodesize check with a deployment-time allowlist, not the 2,300-gas stipend; warm or vouched recovery does not change it: stays unfixed: no-signature."
+  claims: "1216ca918960a7b1209fa2699a6ff870184f840f80b8fac1ca9eee6258fd3ea9"
 related: []
 ---
 
