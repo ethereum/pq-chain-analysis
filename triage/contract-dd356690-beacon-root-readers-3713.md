@@ -106,8 +106,10 @@ The runtime code (Vyper 0.8-style, unverified) reads the beacon-roots address ou
 
 - Who calls this verifier, and what do they gate on it? The scan sees deployed code, not traces.
 - Which record the proved tree is: the 48-byte key leaf and the beacon-root anchor are established; whether the tree also carries the withdrawal credentials (the pattern's eight-field shape) is not.
+- Is this verifier in use? The evidence that would settle it: no contract references this address, and no call reaches it in the window to the block. Neither is read here.
 
 ### History
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judgment written for issue #3713.
+- 2026-12-19: #3771: kept a candidate.
