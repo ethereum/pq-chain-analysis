@@ -165,6 +165,12 @@ checks:
   says: the wallet holds no ETH
   for:
   - evidence-2
+- id: caller-refund
+  bytecode: '0x037635bd7246947bb27f79c3a3584e27c329aff8'
+  has: 5b6040515f90339083908381818185875af1
+  says: execute refunds gas to whoever calls it, with all remaining gas, so submission is open to any sender
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -194,6 +200,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner-only ECDSA execute and self-only upgrade hold: bad-sig and upgrade-self revert on the node, and the dispatcher at 0x0376\u2026aff8 has no other owner or ERC-1271 path"
   claims: "a6820ff57a9c695c12897e4f3ad0d8f93ae06a442831cc4eb182c14fe2c6bc15"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner sends execute itself; anyone may submit it (check bad-sig: sent from the owner it fails only at the signature; caller-refund: the gas refund goes to whoever calls), so the owner's own account, once it has real code, vouches for its signature first in the same transaction (owner-cmp)."
 related: []
 ---
 
@@ -226,3 +237,4 @@ The address is an EIP-1967 proxy to unverified code. execute((address,uint256,by
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/: the owner sends execute itself and its own account vouches first.

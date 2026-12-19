@@ -80,6 +80,32 @@ checks:
   for:
   - what
   - whose
+- id: execute-open
+  source: '0xb221ac6622ae5348375d0048dcff0049ebb97d89'
+  file: Escrow_v1_0.sol
+  lines:
+  - 364
+  - 375
+  has: inFundedState(scriptHash)
+  says: execute is external with only the escrow-exists and funded modifiers, so any party can send it
+  for:
+  - notes
+- id: dest-party
+  source: '0xb221ac6622ae5348375d0048dcff0049ebb97d89'
+  file: Escrow_v1_0.sol
+  line: 529
+  has: t.isOwner[destinations[i]],
+  says: every payout destination must be one of the escrow's parties
+  for:
+  - notes
+- id: dest-signed
+  source: '0xb221ac6622ae5348375d0048dcff0049ebb97d89'
+  file: Escrow_v1_0.sol
+  line: 607
+  has: destinations,
+  says: the destinations are part of the hash the parties sign
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -107,6 +133,11 @@ reviews:
     transfers. Re-rated HIGH to INFORMATIONAL, PQ-16 (not PQ-15: no signature another party relied on is re-checked
     later). The refuter objected that a buyer or moderator cannot release alone and that the 2,300-gas clause did
     not unlock anything; the reader corrected the justification and what-2.'
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: a party owed the money sends execute itself (no caller gate, execute-open), its own wallet vouches, and it calls the co-signers' wallets first so they vouch in the same transaction (recover, owner-check, threshold); the payout goes to the party destinations they signed (dest-signed, dest-party)."
 related: []
 ---
 
@@ -134,3 +165,4 @@ execute (lines 364-404) is callable by anyone; _verifySignatures (585-634) recov
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/: the party owed the money sends execute, vouches with its own wallet and calls its co-signers' wallets first.
