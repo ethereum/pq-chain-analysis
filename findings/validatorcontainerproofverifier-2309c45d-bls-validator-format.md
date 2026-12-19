@@ -2,7 +2,7 @@
 id: validatorcontainerproofverifier-2309c45d-bls-validator-format
 format: 2
 title: Linea's validator proof verifier fails once keys turn post-quantum
-status: candidate
+status: confirmed
 severity: LOW
 justification: Permissionless unstaking of Linea's staked ETH stops at the fork; Linea can upgrade the yield manager that relies on it.
 category: breaks-at-activation
@@ -126,13 +126,19 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28e7b-2be0-72dd-9716-1233215a3dcb, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the verified source rebuilds the Validator from the caller's 48-byte key and the vault's 0x02 withdrawal credentials, merkleises eight nodes with a 48-byte key copy, and proves the container against an EIP-4788 parent block root; the yield provider holds this verifier as an immutable and calls it in the permissionless unstake path, so a third party can force the unstake through it; the yield manager's proxy admin slot names a live ProxyAdmin, so Linea can switch providers; the pinned pq spec gives the record nine fields with a 32-byte XMSS key and the credentials third, so every container proof fails after the fork. No other card covers this address."
+  claims: "8fe5881709a56fe03f2e3b4f4b498dc12c4f5b8d7f56676e3a61a8f49c4e0846"
 related: []
 ---
 
 ## What happens
 
-This contract proves that a validator staked with Linea's reserve is active, so anyone can force it to unstake when the reserve runs low. It rebuilds the validator as eight fields with a 48-byte BLS key. After EIP-8530 records have nine fields, so every proof fails.
+This contract proves that a validator staked with Linea's reserve is active, so its unstake can be forced by a third party when the reserve runs low. It rebuilds the validator as eight fields with a 48-byte BLS key. After EIP-8530 records have nine fields, so every proof fails.
 
 ## Evidence
 
@@ -161,3 +167,4 @@ verifyActiveValidatorContainer (line 155) rebuilds a Validator from the caller's
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judgment written for issue #3678.
+- 2026-12-19: confirmed for issue #3699; every check re-read at block 26,660,000, the proof path and the provider's unstake flow re-read in the verified source. The pending-partial-withdrawals proof beside it proves a state list, not a validator record, and its gindex is admin-updatable.
