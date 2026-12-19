@@ -2,7 +2,7 @@
 id: swapcreator-d3d19539-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this SwapCreator's claim
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A blocked claim leaves the deposit to the owner's refund and the claimer loses; the contract cannot be changed.
 category: voided-by-migration
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 13
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -111,12 +111,98 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: open-swap
+  call: "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
+  fn: swaps(bytes32)(uint8)
+  args:
+  - "0xe2d180bae03bdc955e16a11b8133a7b3c3618585c0df650bace932367a8291d6"
+  is: "1"
+  says: the swap 0xe2d180ba is still pending at the block, neither claimed nor refunded
+  for: [whose, notes]
+- id: done-swap
+  call: "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
+  fn: swaps(bytes32)(uint8)
+  args:
+  - "0x309744d92f597a44bc68f72331c17f844a07453d6fc605da6fa6d6fca998f751"
+  is: "3"
+  says: a claimed swap reads 3 (completed), so 1 is the pending stage
+  for: [notes]
+- id: open-swap-new
+  logs: "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
+  topic: "0x91446ce035ac29998b5473504609a5ef5e961005daba4630a1684b63be848f56"
+  from: 17138657
+  to: 17138657
+  has: "e2d180bae03bdc955e16a11b8133a7b3c3618585c0df650bace932367a8291d6"
+  says: the swap 0xe2d180ba was opened at block 17,138,657
+  for: [whose, notes]
+- id: open-swap-amount
+  logs: "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
+  topic: "0x91446ce035ac29998b5473504609a5ef5e961005daba4630a1684b63be848f56"
+  from: 17138657
+  to: 17138657
+  has: "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001dd7c1681d0000"
+  says: it escrows 0.0084 ETH (asset zero, value 8,400,000,000,000,000 wei), the contract's whole balance
+  for: [whose, notes]
+- id: open-swap-deadlines
+  logs: "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
+  topic: "0x91446ce035ac29998b5473504609a5ef5e961005daba4630a1684b63be848f56"
+  from: 17138657
+  to: 17138657
+  has: "00000000000000000000000000000000000000000000000000000000644aaea700000000000000000000000000000000000000000000000000000000644abcb7"
+  says: its deadlines are 1682615975 and 1682619575 (2023-04-27 17:19:35 and 18:19:35 UTC)
+  for: [notes]
+- id: upgrade-attempt
+  call: "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
+  data: "0x3659cfe6000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: an upgradeTo call reverts; the contract has no upgrade function
+  for: [justification, notes]
+- id: no-upgrade-selectors
+  selector: "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall entry
+  for: [justification, notes]
+- id: no-owner
+  selector: "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
+  fn: owner()
+  absent: true
+  says: the code has no owner() entry
+  for: [justification, notes]
+- id: impl-slot
+  storage: "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the EIP-1967 implementation slot is empty; the contract is not a proxy
+  for: [justification, notes]
+- id: late-claim
+  call: "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
+  data: "0x5cb9691600000000000000000000000032a7f12eded464047d9c6d2cefa0f3889b9c9c4d0000000000000000000000009017f022ae58452949f092363505b0196142ec3b0d5280b64ac59c979df5acdf57d6018141d1eaadf2037439555702612b4cc952afb95c576d8418c8f3a3a0af7e484834842b2c5f42722227e7912ae99640e33300000000000000000000000000000000000000000000000000000000644aaea700000000000000000000000000000000000000000000000000000000644abcb70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001dd7c1681d00007ad62ac3c1da1ff0a19e7a954e17cc8d94eb615be3e086b0ac39b510f9b9ee510000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x9017f022ae58452949f092363505b0196142ec3b"
+  reverts_with: "0x497df9d1"
+  says: the pending swap's claimer, claiming with its terms at the block, is refused TooLateToClaim
+  for: [justification, notes]
+- id: balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args:
+  - "0xd3d19539d61bb0e7617e499c7262594e71ca1c66"
+  is: "8400000000000000"
+  says: the contract holds 0.0084 ETH, the pending swap's whole deposit
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a28dff-a686-74ea-b573-ed7ebd08aeaf, Z.ai GLM"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover secret check (SwapCreator.sol:135-139, 387-389), late claim refused 0x497df9d1, upgradeTo reverts, empty EIP-1967 slot, balance 0.0084 ETH = pending swap deposit"
+  claims: "8d955094deee0c3db479b6b7414f9d1e9bd82a14ce9013a20ca79f0dd52c6f6b"
 related: []
 ---
 
@@ -156,15 +242,11 @@ the claim secret Bob's share of the Monero key, so the owner also takes the Mone
   (Jiashuo-Zhang/CryptoScan, source verified 2023-04-25, created at block 17,123,416, 19 transactions and 0.0084 ETH
   at its scrape). It was alive with the generator's x in its code at the study's snapshot block 26,438,999, so the
   study's generator-x scan read its code; no card or ruling on task #282 names it.
-- A read of its logs for claim, new-swap and refund events over the 90 days to the block found none, with a few
-  chunk reads that failed and could hide events; activity is otherwise not established here (no explorer key).
-
-### Questions
-
-- Whose the 0.0084 ETH in the escrow is, and whether a swap was live at the block: the swaps mapping is keyed by the
-  terms' hash, which no check here can recover, and the lifetime use (19 transactions at the dataset's scrape) is not
-  established by any check. This keeps the entry a candidate.
+- Its whole balance, 0.0084 ETH, is the deposit of one swap, `0xe2d180ba`, opened at block 17,138,657 and still
+  pending at the block. Both its deadlines passed in April 2023, so only its owner's refund, which reveals the refund
+  secret, can release it.
 
 ### History
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-19: checked by parithosh:01a25a43-beea (#3705): the escrow is one pending swap's deposit; the question is settled.
