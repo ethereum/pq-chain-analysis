@@ -48,8 +48,9 @@ PQ-22 (10), PQ-23 (4), PQ-26 (16) and PQ-35 (20). This is a list for outreach. I
    `balanceOf` on the node. XATU counts depositors, deposits above zero and those delegated. The 25 largest
    deposits per EntryPoint are listed and re-read with `balanceOf` at the block (`rows-pq23.csv`).
 4. **PQ-26 (only an account without code may withdraw).**
-   - The eight FoMo3D-style games: every player id, with `plyr_(id)` and `getPlayerVaults(id)` read at the block,
-     until five empty batches of 300 ids in a row. Each player with `win + gen + aff > 0` is listed
+   - The nine FoMo3D-style games (f3dplus, fomo3dlightning, fomo3dlong, the two fomo3dshort cards, fomogame,
+     readyplayerone, star3dlong and supercard): every player id, with `plyr_(id)` and `getPlayerVaults(id)` read at
+     the block, until five empty batches of 300 ids in a row. Each player with `win + gen + aff > 0` is listed
      (`rows-pq26_fomo.csv.gz`).
    - DCBVault: `users(0, account)` shares for its transaction senders that are delegated at the block.
    - CryptoCyte: `balanceOf` for every recipient of its `Transfer` logs.
@@ -90,7 +91,7 @@ WHERE meta_network_name='mainnet' AND block_number<=26650000 AND to_address IN (
 -- PQ-15, PQ-22, PQ-35 named addresses
 SELECT DISTINCT address, concat('0x',substring(tp,27)) FROM (SELECT address, arrayJoin([topic1,topic2,topic3]) tp
   FROM default.canonical_execution_logs WHERE meta_network_name='mainnet' AND block_number<=26650000
-  AND address IN (<contracts>)) WHERE startsWith(tp,'0x000000000000000000000000') AND substring(tp,27,8) != '00000000'
+  AND address IN (<contracts>)) WHERE startsWith(tp,'0x000000000000000000000000') AND substring(tp,27) != '0000000000000000000000000000000000000000'
 -- PQ-20 accounts per delegate: the "delegated at the block" query, grouped by substring(cur,9), joined with the
 -- latest canonical_execution_balance_diffs.to_value of each account.
 ```
@@ -119,7 +120,7 @@ The FoMo3D id scan is about 300 calls and took about 20 minutes. Everything else
 | PQ-35 | 20 | 109 named addresses | 8 | 40 | 14 |
 
 - **PQ-26 is where accounts with money are already locked out.**
-  - The eight FoMo3D-style games owe 18,646 players 1,299.6 ETH in unwithdrawn vaults.
+  - The nine FoMo3D-style games owe 18,646 players 1,299.6 ETH in unwithdrawn vaults.
   - **499 of those players already have code or an EIP-7702 delegation**, so `withdraw()` refuses them at the
     block. They are owed 13.57 ETH, 12.79 ETH of it in FoMo3Dlong (425 players).
   - 244 hold a delegation, and each can clear it with its own key and withdraw. 255 are contracts,
@@ -129,6 +130,8 @@ The FoMo3D id scan is about 300 calls and took about 20 minutes. Everything else
 - **PQ-23 (EntryPoints):**
   - v0.6 (0x5ff137d4) holds 327.2 ETH of deposits for 221,755 accounts, 43,738 of them delegated.
   - v0.7 (0x00000000…a032) holds 66.5 ETH for 103,563 accounts, 65,763 delegated.
+  - v0.8 (0x4337084d…f108) has 1,247 accounts with a deposit, 1,087 delegated.
+  - v0.9 (0x43370900…d009) has 77 accounts, 28 delegated.
   - Almost every depositor is a smart account or a paymaster. Deposits are small: 6,652 accounts hold 0.01 ETH or
     more.
 - **PQ-20:**
