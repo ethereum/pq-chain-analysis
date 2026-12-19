@@ -2,7 +2,7 @@
 id: swiftsource-40ffe85a-rotate-signer-before-migrating
 format: 2
 title: Mayan Swift source unlocks stop if seven Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
   set.
@@ -78,6 +78,14 @@ checks:
   says: only the refund path's verifier is set by a message
   for:
   - evidence-2
+  - notes
+- id: refund-core
+  call: '0x40ffe85a28dc9993541449464d7529a922142960'
+  fn: refundVerifier()(address)
+  is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  says: the refund path's verifier is the same Wormhole core, so refunds need the guardians too
+  for:
+  - what
   - notes
 - id: project
   source: '0x40ffe85a28dc9993541449464d7529a922142960'
@@ -158,7 +166,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock verifies with the core; refund-core reads the refund verifier as the same core, set only by a guardian message (449); rescue also needs one"
+  claims: "2c2cb881b2af0b816e7490b20a36ce07a98cf1a9483a76785499c1faadb3363a"
 related:
 - swiftsource-40ffe85a-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -177,7 +191,7 @@ This Mayan Swift contract pays out a locked order once the Wormhole core verifie
 
 ### Mechanism
 
-unlockSingle (SwiftSource.sol 339-340) has the Wormhole core verify the unlock message, checks the order's destination chain and emitter (353), and unlockOrder transfers the deposit to the message's receiver (247). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Relayers submit, so a guardian's code never runs to vouch. The contract is not a proxy; setRefundVerifier (449) changes only the refund path's verifier, and rescue (385-418) also needs a Wormhole message. Seven guardians with code leave 12, below 13: open orders are never unlocked.
+unlockSingle (SwiftSource.sol 339-340) has the Wormhole core verify the unlock message, checks the order's destination chain and emitter (353), and unlockOrder transfers the deposit to the message's receiver (247). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Relayers submit, so a guardian's code never runs to vouch. The contract is not a proxy; setRefundVerifier (449) changes only the refund path's verifier, which is the Wormhole core itself at the block, and setting it takes a guardian message; rescue (385-418) also needs a Wormhole message. Seven guardians with code leave 12, below 13: open orders are never unlocked.
 
 ### Checks
 
@@ -194,3 +208,4 @@ unlockSingle (SwiftSource.sol 339-340) has the Wormhole core verify the unlock m
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-19: review added that the refund path's verifier is the Wormhole core at the block, so refunds lock too.

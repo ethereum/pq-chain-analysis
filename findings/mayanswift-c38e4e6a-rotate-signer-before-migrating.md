@@ -2,7 +2,7 @@
 id: mayanswift-c38e4e6a-rotate-signer-before-migrating
 format: 2
 title: Mayan Swift order unlocks stop if seven Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
   set.
@@ -180,7 +180,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock and refund both verify with the immutable core (MayanSwift.sol 28, 575, 631), no upgrade selectors, guardian role only pauses and sets fees"
+  claims: "bc8c433e27bdc403c56d4e18e5598b523f8880ccd146bd1d80286716a7ea02ab"
 related:
 - mayanswift-c38e4e6a-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating

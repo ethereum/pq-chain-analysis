@@ -2,10 +2,10 @@
 id: circleintegrationimplementation-aada05bd-rotate-signer-before-migrating
 format: 2
 title: Wormhole's USDC integration stops redeeming if seven guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
-  set.
+justification: Recipients submit guardian signatures; guardians with code cannot vouch there, and only guardians change
+  the set.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -61,6 +61,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: mint
   source: '0x37f26277b1927c6bedbd94e5c21c337a706af31c'
   file: src/circle_integration/CircleIntegration.sol
@@ -190,7 +191,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: caller (CircleIntegration.sol 174) makes the mint recipient submit; ecdsa, quorum 13/19 and current-only settle that guardians alone sign and rotate"
+  claims: "eec353778f04c831e4d62d7fb08e5d900f0f67eaabfd539051a5b2fffcb8a33c"
 related:
 - circleintegrationimplementation-aada05bd-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -227,3 +234,4 @@ redeemTokensWithPayload (CircleIntegration.sol 158-190) requires the caller to b
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-19: justification corrected in review: the mint recipient submits the redemption, not a relayer; the guardians still cannot vouch there.

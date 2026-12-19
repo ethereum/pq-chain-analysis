@@ -1,8 +1,8 @@
 ---
-id: nttmanagernoratelimiting-12e068ae-rotate-signer-before-migrating
+id: nttmanager-1e0fe9dd-rotate-signer-before-migrating
 format: 2
-title: PEPE NTT manager locks its tokens if seven Wormhole guardians take real code
-status: candidate
+title: MORPHO NTT manager locks its tokens if seven Wormhole guardians take real code
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner acts only on those signatures.
 category: migration-notice
@@ -11,13 +11,13 @@ study: null
 as_of: 2026-12-18
 block: 26660000
 contract:
-  address: '0x12e068ae92b4cf4b945cc87a33f890f01c72fdd1'
-  name: NttManagerNoRateLimiting
+  address: '0x1e0fe9dd7256f0950c6c1b69d16235fa7756fa3a'
+  name: NttManager
   project: null
   label: null
   code: verified
-  code_url: https://etherscan.io/address/0x12e068ae92b4cf4b945cc87a33f890f01c72fdd1#code
-  proxy_of: '0xbe86d0a3aee758b9040a6dd62fe30506245bf7ba'
+  code_url: https://etherscan.io/address/0x1e0fe9dd7256f0950c6c1b69d16235fa7756fa3a#code
+  proxy_of: '0xe85782ecb9ef5657592a279b48302839b3b8acc0'
   copies: 1
   family: null
   upgradeable: 'yes'
@@ -36,16 +36,16 @@ action: Have the guardians move this manager to another transceiver, or rotate t
 evidence_level: source
 checks:
 - id: transceivers
-  call: '0x12e068ae92b4cf4b945cc87a33f890f01c72fdd1'
+  call: '0x1e0fe9dd7256f0950c6c1b69d16235fa7756fa3a'
   fn: getTransceivers()(address[])
   is:
-  - '0xce8d8fdc0b66b112fe99cd0252678d449638a834'
+  - '0x43d0fce6125704b40aa8449864a31d1062baec67'
   says: its only transceiver is the Wormhole transceiver
   for:
   - what
   - evidence-1
 - id: threshold
-  call: '0x12e068ae92b4cf4b945cc87a33f890f01c72fdd1'
+  call: '0x1e0fe9dd7256f0950c6c1b69d16235fa7756fa3a'
   fn: getThreshold()(uint8)
   is: 1
   says: one transceiver's attestation approves a message
@@ -53,7 +53,7 @@ checks:
   - what
   - evidence-1
 - id: t-core
-  call: '0xce8d8fdc0b66b112fe99cd0252678d449638a834'
+  call: '0x43d0fce6125704b40aa8449864a31d1062baec67'
   fn: wormhole()(address)
   is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   says: the transceiver verifies messages with Wormhole's core bridge
@@ -61,7 +61,7 @@ checks:
   - what
   - evidence-1
 - id: t-verify
-  source: '0xb4ae30350916bb3ee2160be0bfe59afbe98d1724'
+  source: '0x6f5cd5173a75fd7062e622f06d0f51561b6d4426'
   file: WormholeTransceiver.sol
   line: 148
   has: wormhole.parseAndVerifyVM(encodedMessage);
@@ -70,7 +70,7 @@ checks:
   - what
   - evidence-1
 - id: approved
-  source: '0xbe86d0a3aee758b9040a6dd62fe30506245bf7ba'
+  source: '0xe85782ecb9ef5657592a279b48302839b3b8acc0'
   file: ManagerBase.sol
   line: 170
   has: if (!isMessageApproved(digest)) {
@@ -78,14 +78,14 @@ checks:
   for:
   - what
 - id: mode
-  call: '0x12e068ae92b4cf4b945cc87a33f890f01c72fdd1'
+  call: '0x1e0fe9dd7256f0950c6c1b69d16235fa7756fa3a'
   fn: getMode()(uint8)
   is: 0
   says: 'the manager runs in locking mode: it pays out tokens it holds'
   for:
   - what
 - id: unlock
-  source: '0xbe86d0a3aee758b9040a6dd62fe30506245bf7ba'
+  source: '0xe85782ecb9ef5657592a279b48302839b3b8acc0'
   file: NttManager.sol
   line: 650
   has: IERC20(token).safeTransfer(recipient, untrimmedAmount);
@@ -94,24 +94,24 @@ checks:
   - what
   - evidence-2
 - id: symbol
-  call: '0x6982508145454ce325ddbe47a25d4ec3d2311933'
+  call: '0x58d97b57bb95320f9a05dc918aef65434969c2b2'
   fn: symbol()(string)
-  is: PEPE
-  says: the token is PEPE
+  is: MORPHO
+  says: the token is MORPHO
   for:
   - what
   - evidence-2
 - id: balance
-  call: '0x6982508145454ce325ddbe47a25d4ec3d2311933'
+  call: '0x58d97b57bb95320f9a05dc918aef65434969c2b2'
   fn: balanceOf(address)(uint256)
   args:
-  - '0x12e068ae92b4cf4b945cc87a33f890f01c72fdd1'
-  is: '255685226444697800000000000000'
-  says: the manager holds 255.7 billion PEPE
+  - '0x1e0fe9dd7256f0950c6c1b69d16235fa7756fa3a'
+  is: '359204406926180000000000'
+  says: the manager holds 359,204.41 MORPHO
   for:
   - evidence-2
 - id: set-transceiver
-  source: '0xbe86d0a3aee758b9040a6dd62fe30506245bf7ba'
+  source: '0xe85782ecb9ef5657592a279b48302839b3b8acc0'
   file: ManagerBase.sol
   lines:
   - 361
@@ -122,7 +122,7 @@ checks:
   - evidence-2
   - action
 - id: upgrade
-  source: '0xbe86d0a3aee758b9040a6dd62fe30506245bf7ba'
+  source: '0xe85782ecb9ef5657592a279b48302839b3b8acc0'
   file: ManagerBase.sol
   lines:
   - 331
@@ -133,7 +133,7 @@ checks:
   - evidence-2
   - upgradeable
 - id: owner
-  call: '0x12e068ae92b4cf4b945cc87a33f890f01c72fdd1'
+  call: '0x1e0fe9dd7256f0950c6c1b69d16235fa7756fa3a'
   fn: owner()(address)
   is: '0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf'
   says: the manager's owner is Wormhole's governance executor
@@ -227,36 +227,42 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one transceiver, threshold 1, t-verify, locking mode, owner the governance executor and setTransceiver/upgrade onlyOwner settle it"
+  claims: "fe26b90c3505ad378090ee93ee5b043952f3ee42d8d1d8443509462d3335ad13"
 related:
-- nttmanagernoratelimiting-12e068ae-guardian-signatures
+- nttmanager-1e0fe9dd-guardian-signatures
 - governance-23fea551-rotate-signer-before-migrating
 - implementation-98f3c9e6-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This NTT manager releases the PEPE it locks when its one transceiver passes a message the Wormhole core verified: 13 of 19 guardians' ECDSA signatures, sent by relayers. Its owner, Wormhole's governance executor, acts only on those signatures, so seven guardians with real code lock the PEPE.
+This NTT manager releases the MORPHO it locks when its one transceiver passes a message the Wormhole core verified: 13 of 19 guardians' ECDSA signatures, sent by relayers. Its owner, Wormhole's governance executor, acts only on those signatures, so seven guardians with real code lock the MORPHO.
 
 ## Evidence
 
-- Its only [transceiver](https://etherscan.io/address/0xce8d8fdc0b66b112fe99cd0252678d449638a834#code) passes a transfer after the Wormhole core verifies 13 of 19 guardians' ECDSA signatures; one approval releases it.
-- The [manager](https://etherscan.io/address/0xbe86d0a3aee758b9040a6dd62fe30506245bf7ba#code) holds 255.7 billion PEPE; only its owner can swap transceivers or upgrade it.
+- Its only [transceiver](https://etherscan.io/address/0x43d0fce6125704b40aa8449864a31d1062baec67#code) passes a transfer after the Wormhole core verifies 13 of 19 guardians' ECDSA signatures; one approval releases it.
+- The [manager](https://etherscan.io/address/0xe85782ecb9ef5657592a279b48302839b3b8acc0#code) holds 359,204.41 MORPHO; only its owner can swap transceivers or upgrade it.
 - Its owner is [Wormhole's governance executor](https://etherscan.io/address/0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf#code), which acts only on messages the guardians sign.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The Wormhole transceiver's receiveMessage (WormholeTransceiver.sol 148) has the core verify the message and passes it to the manager, which needs one approval (threshold 1, one transceiver) before executeMsg releases PEPE from its balance in locking mode (NttManager.sol 650; no inbound rate limit). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch. setTransceiver and upgrade are onlyOwner (ManagerBase.sol 331-333, 361-363), and the owner is the governance executor 0x23fea551, which calls only on a guardian message the core verifies. Relayers submit, so a guardian's code never runs to vouch. With seven guardians holding code, 12 remain, below 13: no transfer arrives, and nobody can swap the transceiver or upgrade.
+The Wormhole transceiver's receiveMessage (WormholeTransceiver.sol 148) has the core verify the message and passes it to the manager, which needs one approval (threshold 1, one transceiver) before executeMsg releases MORPHO from its balance in locking mode (NttManager.sol 650). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch. setTransceiver and upgrade are onlyOwner (ManagerBase.sol 331-333, 361-363), and the owner is the governance executor 0x23fea551, which calls only on a guardian message the core verifies. Relayers submit, so a guardian's code never runs to vouch. With seven guardians holding code, 12 remain, below 13: no transfer arrives, and nobody can swap the transceiver or upgrade.
 
 ### Checks
 
 - eth_getCode at block 26,660,000: 209 bytes
-- EIP-1967 implementation slot at block 26,660,000: 0xbe86d0a3aee758b9040a6dd62fe30506245bf7ba
+- EIP-1967 implementation slot at block 26,660,000: 0xe85782ecb9ef5657592a279b48302839b3b8acc0
 - EIP-1967 admin slot empty and upgradeable is yes, by the upgrade path the checks cite
-- Sourcify/Blockscout/Routescan for 0x12e068ae92b4cf4b945cc87a33f890f01c72fdd1: verified, name ProxyForUpgradeable
-- Sourcify/Blockscout/Routescan for 0xbe86d0a3aee758b9040a6dd62fe30506245bf7ba: verified, name NttManagerNoRateLimiting
+- Sourcify/Blockscout/Routescan for 0x1e0fe9dd7256f0950c6c1b69d16235fa7756fa3a: verified, name ERC1967Proxy
+- Sourcify/Blockscout/Routescan for 0xe85782ecb9ef5657592a279b48302839b3b8acc0: verified, name NttManager
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - The executor has no owner and no upgrade; its verifier is in its code.
 - Managers whose owner is a team's own account can swap transceivers by a function and are not filed.

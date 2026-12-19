@@ -2,7 +2,7 @@
 id: tokenrouter-70287c79-rotate-signer-before-migrating
 format: 2
 title: Wormhole Liquidity Layer fills stop if seven guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Redeemers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
 category: migration-notice
@@ -191,7 +191,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (WormholeCctpTokenMessenger.sol 302), immutable core (55), with-caller/t-caller and owner upgrade (Admin.sol 83) settle it"
+  claims: "e7f83b6b47f31c269ccef1a3c3958b62647f24c5faf2a116ee3cf19509efc217"
 related:
 - tokenrouter-70287c79-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
