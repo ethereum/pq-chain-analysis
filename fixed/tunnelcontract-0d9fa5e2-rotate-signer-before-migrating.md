@@ -26,8 +26,7 @@ value:
   basis: held
 activity:
   txs_90d: 48
-impact: funds-locked
-unfixed: third-party
+impact: liveness
 action: Replace any executor key with updateExecutors, signed by three current executors, before moving that executor's
   account to real code.
 evidence_level: source
@@ -190,28 +189,6 @@ checks:
   says: all 20 USDT are locked deposits of users
   for:
   - whose
-- id: setter
-  source: '0x6a65ef9d38fa1f85135883bb3c0cdf06b4ad2554'
-  file: 'contracts/utils/Permissions.sol'
-  lines: [182, 200]
-  has: '_checkMultiSignatures(digest, r, yParityAndS, executors, exeIndex);'
-  says: 'updateExecutors installs a new set only with the current executors'' threshold signatures'
-  for:
-  - notes
-- id: open-submit
-  source: '0x6a65ef9d38fa1f85135883bb3c0cdf06b4ad2554'
-  file: 'contracts/Tunnel/LockContract.sol'
-  lines: [158, 158]
-  has: 'function executeUnlock(bytes32 reqId, bytes32[] memory r, bytes32[] memory yParityAndS, address[] memory executors, uint256 exeIndex) external {'
-  says: 'executeUnlock has no caller check'
-  for:
-  - what
-  - notes
-- id: amended
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
-  for:
-  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -240,18 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeLock/executeUnlock/updateExecutors need 3 of 4 set-0 executors via ecrecover (SigVerifier.sol:19, Permissions.sol:254); all four have no code; updateExecutors rotates"
   claims: "58cf0e5c91e90b1cd4d95cb08f70c46cd9f0e74af5ba0691246ce64789370981"
-- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: executeUnlock (LockContract.sol:158) takes any caller and needs 3 of 4 executors; only updateExecutors signed by them or an admin upgrade replaces the set; 20 USDC and 20 USDT are locked deposits"
-  claims: "51da14c287ada1bf5e86499f67189b79b5400a857a52b7fea92c16f877f23307"
 related: []
 ---
 
 ## What happens
 
-This bridge releases locked tokens only with ECDSA signatures from 3 of its 4 executors; anyone submits them. An executor whose account takes real code cannot vouch, as its code does not run there; only the executors' signatures or an upgrade replace the set, so if two move, users' unlocks stop.
+This bridge confirms deposits and releases locked tokens only with ECDSA signatures from 3 of its 4 executors. An executor whose account moves to real code stops counting; an EIP-7702 delegation keeps working. If two move before being replaced, unlocks and executor updates stop.
 
 ## Evidence
 
@@ -262,7 +233,7 @@ This bridge releases locked tokens only with ECDSA signatures from 3 of its 4 ex
 
 ### Mechanism
 
-The proxy runs TunnelContract (lock mode). executeLock and executeUnlock (LockContract.sol) call _checkMultiSignatures, which requires at least exeThresholdForIndex[exeIndex] distinct executors of the active set and checks each one with __checkSignature: ecrecover of the digest must equal the named executor (SigVerifier.sol line 19). Solidity's ecrecover forwards all gas, so no gas amount is fixed. updateExecutors (Permissions.sol line 182) installs a new set after 1.5 to 5 days, signed by the current set through the same check. The admin cannot replace executors; it acts by direct call (upgradeTunnel, addToken, transferAdmin). Set 0 is active: four executors, threshold 3, no later set. One executor migrating leaves three, enough to rotate; two leave unlocks and updates stuck until an admin upgrade. Amended text: executeUnlock takes any caller (open-submit); the executor's code never runs there to vouch, and only updateExecutors (setter) or an admin upgrade replaces the set.
+The proxy runs TunnelContract (lock mode, tunnel "Taker EVM Bridge"). executeLock and executeUnlock (LockContract.sol) call _checkMultiSignatures, which requires at least exeThresholdForIndex[exeIndex] distinct executors of the active set and checks each one with __checkSignature: ecrecover of the digest must equal the named executor (SigVerifier.sol line 19). Solidity's ecrecover forwards all gas, so no gas amount is fixed. updateExecutors (Permissions.sol line 182) installs a new set after 1.5 to 5 days, signed by the current set through the same check. The admin cannot replace executors; it acts by direct call (upgradeTunnel, addToken, transferAdmin). Set 0 is active: four executors, threshold 3, no later set. One executor migrating leaves three, enough to rotate; two leave unlocks and updates stuck until an admin upgrade.
 
 ### Checks
 
@@ -277,4 +248,3 @@ The proxy runs TunnelContract (lock mode). executeLock and executeUnlock (LockCo
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
