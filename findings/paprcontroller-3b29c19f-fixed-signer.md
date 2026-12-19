@@ -1,10 +1,10 @@
 ---
 id: paprcontroller-3b29c19f-fixed-signer
 format: 2
-title: NFT collateral cannot be withdrawn if the oracle key moves to real code
+title: Borrowers' NFTs cannot be withdrawn if the fixed oracle key takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the oracle key's account moves to real code, and nothing can replace that key.
+justification: Borrowers send the fixed oracle key's signed price; only that key's own account can vouch, and nothing replaces it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,7 +26,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Ask the oracle's key holder to keep that account free of real code; no function here can replace the key.
+unfixed: third-party
+action: Ask the oracle's key holder to keep that account free of real code, or move borrowers to a controller whose
+  oracle key can be replaced.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -77,6 +79,16 @@ checks:
   says: removeCollateral underwrites an oracle price for the first NFT of every withdrawal
   for:
   - evidence-2
+  - what
+  - justification
+- id: owner-sends
+  source: '0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0'
+  file: src/PaprController.sol
+  line: 480
+  has: if (collateralOwner[collateral.addr][collateral.id] != msg.sender) {
+  says: only the borrower who deposited an NFT can withdraw it, so the borrower sends the oracle message
+  for:
+  - justification
   - what
 - id: deposit
   source: '0x3b29c19ff2fcea0ff98d0ef5b184354d74ea74b0'
@@ -185,12 +197,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawing collateral needs a signed price from the oracle key; the verified source names the controller Papr, which backs the project"
   claims: "b3e64360dfa97354f91b4251c6e786bab53c9d5aec4cbfd1809727f0c33194ef"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: removeCollateral (PaprController.sol:115-142) needs a price signed by the immutable oracleSigner (ReservoirOracleUnderwriter.sol:65, 92-114); no setter or proxy: borrowers lose"
+  claims: "ab9d7087ae80109822e6a1bcc1b2b8e42e3dd9f62d2d89b307285b5f29c6cf3b"
 related: []
 ---
 
 ## What happens
 
-This papr lender prices NFT collateral from oracle messages signed by one ECDSA key fixed in its code. Every NFT withdrawal needs such a message, even with no debt. If that key's account takes real code, deposited NFTs cannot be withdrawn; an EIP-7702 delegation keeps working.
+This papr lender prices NFT collateral from oracle messages signed by one key fixed in its code, and a borrower sends one to withdraw its NFTs, even with no debt. If that key's account takes real code, withdrawals fail: a warm signer does not help, and only the oracle key's own account can vouch.
 
 ## Evidence
 
@@ -222,3 +240,4 @@ underwritePriceForCollateral (ReservoirOracleUnderwriter.sol, lines 92-114) reco
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: team papr confirmed from papr's own repository and the verified source. Checked by fradamt-agent:01a25c0f-b79c (task #750).
+- 2026-12-18: #3445: kept with unfixed: third-party: borrowers send the fixed oracle key's signed price, and only that key's own account could vouch.

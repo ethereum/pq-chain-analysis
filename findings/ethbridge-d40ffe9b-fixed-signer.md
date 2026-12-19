@@ -1,10 +1,10 @@
 ---
 id: ethbridge-d40ffe9b-fixed-signer
 format: 2
-title: EthBridge holding 8,921 USDT stops paying in once its canister key takes code
+title: EthBridge users cannot bridge in if its fixed canister key takes code
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks unless the canister migrates; the key is immutable, so the pool must move first.
+justification: 'Users submit the canister''s voucher; its account cannot vouch in their transaction, and the key is immutable.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 15
 impact: funds-locked
+unfixed: third-party
 action: Before 0x0cd939706e49d8efe297cafc365f1d4a6d9622ca takes real code, redeem vouchers and move the pool to
   a new bridge.
 evidence_level: source
@@ -159,6 +160,15 @@ checks:
   for:
   - evidence-2
   - what
+- id: open-in
+  source: '0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413'
+  file: 'EthBridge.sol'
+  line: 1696
+  has: 'function bridgeIn(address account, uint256 value, address token, uint256 nonce, bytes memory signature) public payable {'
+  says: bridgeIn is public with no sender check
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -181,12 +191,18 @@ reviews:
     pool locks for bridge-ins once that key takes real code; fee and discount-token exits stay open. Re-rated HIGH
     to INFORMATIONAL, PQ-17. Candidate (who holds ADMIN_ROLE is a question). The address''s sender-gas-limits card
     is separate. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
+  claims: "a4009fda3dbdbb5478724ec79980928019a3ee285623967d8776bebd550ea9d6"
 related: []
 ---
 
 ## What happens
 
-Bridge-ins pay out pooled tokens only on a voucher signed with ECDSA by CANISTER, an ICP canister key fixed at deployment. If that account takes real code (an EIP-7702 delegation still works), bridge-ins stop and the pool locks; only fees and discount-token deposits have other exits.
+Bridge-ins pay out pooled tokens only on a voucher signed with ECDSA by CANISTER, a key fixed at deployment; anyone submits it. If that account takes real code, it recovers nothing in the user's transaction (EIP-7702 still works), so bridge-ins stop and the pool locks.
 
 ## Evidence
 
@@ -198,7 +214,7 @@ Bridge-ins pay out pooled tokens only on a voucher signed with ECDSA by CANISTER
 
 ### Mechanism
 
-The constructor (lines 1675-1688) sets the immutable CANISTER (declared line 1667, assigned line 1686; the comment at line 1674 calls it the ICP canister's address). bridgeOut (lines 1776-1794) pulls a user's tokens into this contract and books the fee in bridgeBalance. bridgeIn (lines 1696-1726) hashes (account, value, token, nonce, chainid), refuses a used voucher, recovers the signature with OpenZeppelin ECDSA.recover (line 1714; ecrecover at line 1522, a zero result is an error at lines 1523-1525) and reverts unless it equals CANISTER (line 1715); it then pays the account from the pool (line 1723). feeWithdraw (lines 1763-1770) moves only bridgeBalance, the fees, to feeReceiver under ADMIN_ROLE; withdrawDiscountToken (lines 1730-1741) returns a caller's own discount-token deposit. No other function sends pooled tokens out.
+The constructor (lines 1675-1688) sets the immutable CANISTER (declared line 1667, assigned line 1686; the comment at line 1674 calls it the ICP canister's address). bridgeOut (lines 1776-1794) pulls a user's tokens into this contract and books the fee in bridgeBalance. bridgeIn (lines 1696-1726) hashes (account, value, token, nonce, chainid), refuses a used voucher, recovers the signature with OpenZeppelin ECDSA.recover (line 1714; ecrecover at line 1522, a zero result is an error at lines 1523-1525) and reverts unless it equals CANISTER (line 1715); it then pays the account from the pool (line 1723). feeWithdraw (lines 1763-1770) moves only bridgeBalance, the fees, to feeReceiver under ADMIN_ROLE; withdrawDiscountToken (lines 1730-1741) returns a caller's own discount-token deposit. No other function sends pooled tokens out. Amended text: bridgeIn takes any caller (open-in); the canister's code never runs there to vouch.
 
 ### Checks
 
@@ -217,3 +233,4 @@ The constructor (lines 1675-1688) sets the immutable CANISTER (declared line 166
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

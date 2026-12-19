@@ -1,10 +1,10 @@
 ---
 id: warstaking-259c2ff4-fixed-signer
 format: 2
-title: Staked Rota tokens lock if the fixed signer's account takes real code
+title: Stakers' Rota tokens lock if the fixed exit signer's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the signer's account takes real code; no function can replace that signer.
+justification: Stakers send the fixed signer's signature to exit; only its own account can vouch, and nothing replaces it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,8 +24,9 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-action: Keep the signer account free of real code until every staked token has left; an EIP-7702 delegation keeps
-  working.
+unfixed: third-party
+action: Keep the signer account free of real code until every staked token has left; no function can replace that
+  signer.
 evidence_level: source
 checks:
 - id: verify
@@ -89,6 +90,16 @@ checks:
   - evidence-1
   - what
   - whose
+  - justification
+- id: caller-hash
+  source: '0x259c2ff4e10e7e2b31a2045c93ed8513299c8e04'
+  file: WarStaking.sol
+  line: 962
+  has: bytes32 hash = keccak256(abi.encodePacked(msg.sender, tokenIds, randomNumbers, battleIndices));
+  says: the signed hash names the caller, so each staker sends the signer's signature in their own transaction
+  for:
+  - what
+  - justification
 - id: signer
   call: '0x259c2ff4e10e7e2b31a2045c93ed8513299c8e04'
   fn: SIGNER()(address)
@@ -231,12 +242,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: leaveWar (WarStaking.sol:962-963) needs ECDSA.recover == SIGNER, fixed at line 921 with no setter or ERC-1271; _leaveWar is the only exit; node confirms 83 held, token 5 staked"
   claims: "de5b8d5a5344700aef180faf3929fbf53ce9e4778583f5457abc0a2abfb2b98d"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: leaveWar (WarStaking.sol:958-1004) needs ECDSA.recover to equal SIGNER (921), which no owner setter (1039-1065) writes; 83 Rota held, token 5 staked: stakers lose"
+  claims: "2ba888fb9fe00fccd7cec77120e9625fa249bee2331b290444c3a7f9fbf59af9"
 related: []
 ---
 
 ## What happens
 
-This contract holds 83 Rota tokens and releases a staked one only with an ECDSA signature from a signer address set at deployment, which no function can change. If the signer's account takes real code, every exit fails and the staked tokens stay locked here; an EIP-7702 delegation keeps working.
+Stakers get a Rota token back only by sending, in their own transaction, a signature from a signer set at deployment that no function changes; 83 are held. If its account takes real code, exits fail: a warm signer does not help, and only that key's own account can vouch, not the staker's.
 
 ## Evidence
 
@@ -264,3 +281,4 @@ leaveWar hashes the caller, the token ids, the random numbers and the battle ind
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: stakers send the fixed signer's signature, and only that key's own account could vouch.
