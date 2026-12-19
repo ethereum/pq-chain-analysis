@@ -2,7 +2,7 @@
 id: contract-d13d2151-7702-own-key-only
 format: 2
 title: BatchCallAndSponsor account loses its batches if it moves to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -107,13 +107,7 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs CALLER == ADDRESS, or CALLER == an allowed relayer constant (ALLOWED_RELAYER_1/2, lines 38-39) together with a signature recovering ADDRESS (the account); checks ok at 26650000"
-  claims: "d24f623875f8a39625315129173c402baa67a9eae77a28ae26011495dab27f81"
+reviews: []
 related: []
 ---
 
@@ -143,10 +137,12 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 - value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
 - Etherscan getsourcecode for the delegate: verified as BatchCallAndSponsor (solc 0.8.30), src/BatchCallAndSponsor.sol.
 - Ruled out: another key, owner or module: the only state is the nonce, and the signed path compares the recovered address with address(this) (lines 72-73).
-- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs CALLER == ADDRESS, or CALLER == an allowed relayer constant (ALLOWED_RELAYER_1/2, lines 38-39) together with a signature recovering ADDRESS (the account). As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.
+
+### Questions
+
+- No real transaction of this account has been replayed with the delegate's code placed at the account.
