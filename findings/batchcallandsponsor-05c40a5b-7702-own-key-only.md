@@ -207,6 +207,12 @@ reviews:
     no ERC-1271, empty fallback/receive. As real code the account could neither sign nor send: INFORMATIONAL PQ-20,
     impact funds-locked (0.39 ETH, 9,597.4 USDT here; 81 accounts, richest 0xff26...410c). Carries the family card
     (no per-copy rows). Refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BatchCallAndSponsor.sol:57,72-73,85 accepts only the account's own recovered key or self-call, with no ERC-1271 or stored key; the relno, badsig, selfno, btx and blog checks pass."
+  claims: "8c51792567b15c7a17b893069f0d2ed1d1a24e8059a76a92387c9fc3a74e26d2"
 related: []
 ---
 

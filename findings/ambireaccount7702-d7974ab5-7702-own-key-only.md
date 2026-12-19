@@ -287,6 +287,12 @@ reviews:
     block (count 0), removed the question, so the card is confirmed; this also closes the refuter''s gap about a
     privilege left by an earlier delegation. Refuter agreed with no objection (it reported two parallel reads once,
     against its brief).'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: AmbireAccount7702.sol:17,22 and AmbireAccount.sol:97-101,156-161,183-188,312-317 need a privileged key, the stored ones only the account writes; setno, bysenderno and privlogs (0 logs) pass."
+  claims: "1cf1a044dbfb7c87615ca2b6720ffd8d4c6049c48529d56f7c6328bb94b77a6d"
 related: []
 ---
 

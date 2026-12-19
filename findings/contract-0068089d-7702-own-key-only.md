@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks: execute compares the recovery with ADDRESS and even a self-call with a bad signature reverts; only three selectors exist; the ETH balance is read."
   claims: "488d30a03a93f88a524a6e9d98d7e4372d4f07d08fd5bd53734dccfe3f6970ae"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode of 0x36d098ba at the block: only 3 selectors, ADDRESS at 0xbf compared at 0x13c, all-gas STATICCALL at 0x49b, no CALLER; the self-call check reverts 'EIP7702: invalid signature'."
+  claims: "72775ec7c2751a920af6865f6983257ae0ae9018c6b2899dc723b3f35eb80cef"
 related: []
 ---
 

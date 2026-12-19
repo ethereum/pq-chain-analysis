@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account is an EIP-7702 delegation to 0x5e0e959a1a1975a41ad2a7a47a86138408e52020. All 14 checks re-ran ok on the node at block 26,438,999."
   claims: "c07452fcc5eebc0c099948f25fb746237db1e6a8facdd0cc0fe632578926656b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ownsig bytes require the recovered address to equal ADDRESS; ercreject (foreign signature, nonce 7) reverts 0x8baa579f; execgate and notauth show only the stored factory executes."
+  claims: "3b10e39c83a440aac0b691dbffcc377058d53ac1438d185b9fd0d79a16ade2fa"
 related: []
 ---
 
