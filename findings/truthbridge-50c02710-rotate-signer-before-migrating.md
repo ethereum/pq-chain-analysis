@@ -25,7 +25,8 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Before an author's account takes real code, add a new author with fresh T1 and T2 keys, remove the old one
   and re-sign its pending proofs.
 evidence_level: source
@@ -403,6 +404,28 @@ checks:
   says: the bridge's truth token has symbol TRUU
   for:
   - notes
+- id: setter
+  source: '0x965983977c29158ec53a296a6f47be145ddecc36'
+  file: 'contracts/TruthBridge.sol'
+  lines: [150, 162]
+  has: '_verifyConfirmations(false, keccak256(abi.encode(t1PubKey, t2PubKey, expiry, t2TxId)), confirmations);'
+  says: 'addAuthor changes the authors only with the current authors'' confirmations'
+  for:
+  - notes
+- id: open-submit
+  source: '0x965983977c29158ec53a296a6f47be145ddecc36'
+  file: 'contracts/TruthBridge.sol'
+  lines: [414, 414]
+  has: 'function claimLower(bytes calldata proof) external whenNotPaused nonReentrant {'
+  says: 'claimLower has no caller check'
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -425,12 +448,18 @@ reviews:
     none with code; the authors rotate themselves (addAuthor with fresh keys, then removeAuthor while >4 active);
     the owner Safe (2 signatures) can pause and upgrade. 44,920.52 USDC of users. INFORMATIONAL PQ-17, liveness.
     Refuter agreed with no objection.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimLower is open (open-submit), only addAuthor with authors' confirmations or the Safe owner's upgrade replaces authors; usdc, claim-pay and lift-src back whose and funds-locked"
+  claims: "ffc44bcb2b36832b6794c83ee0039e6800711bd4202f51a686f3621e372db8e1"
 related: []
 ---
 
 ## What happens
 
-TruthBridge pays out tokens lowered from Truth Network on a proof that 2 of its 5 active authors sign with ECDSA; anyone can submit it. An author whose account takes real code stops counting, so a proof that needs its signature fails until others sign; EIP-7702 delegations keep working.
+TruthBridge pays out tokens lowered from Truth Network on a proof that 2 of its 5 active authors sign with ECDSA; anyone submits it. An author whose account takes real code cannot vouch, as its code does not run there; only their signatures or an upgrade replace them, so users' payouts can stop.
 
 ## Evidence
 
@@ -442,7 +471,7 @@ TruthBridge pays out tokens lowered from Truth Network on a proof that 2 of its 
 
 ### Mechanism
 
-claimLower (anyone) and relayerLower (registered relayers) take a proof: token, amount, recipient, lower id, then 65-byte signatures. _processLower marks the lower used and calls _verifyConfirmations, which for lowers recovers each signature with ecrecover (line 562) and maps the address through t1AddressToId; an active, not yet counted author adds one, and the call succeeds when the count reaches numActiveAuthors minus two thirds of it rounded down: 2 of the 5 active authors (ids 6-10, no code at the block). A failed claim reverts the used mark, so other authors can sign the same lower again. publishRoot, addAuthor and removeAuthor use the same check but count the sending author without a signature (line 618). addAuthor takes a 64-byte T1 public key and needs a T2 key never used (line 476); removeAuthor needs more than 4 active authors (line 191), so a rotation adds the new author first. Authors 1-5 were removed earlier (isAuthor false). The owner, a Safe 1.4.1 needing 2 signatures (nonce 723), can pause and upgrade (UUPS, onlyOwner) but has no function to add or remove authors. The bridge holds 44,920.515377 USDC and 224.82 TRUU; lowers were claimed in the last 2,000 blocks.
+claimLower (anyone) and relayerLower (registered relayers) take a proof: token, amount, recipient, lower id, then 65-byte signatures. _processLower marks the lower used and calls _verifyConfirmations, which for lowers recovers each signature with ecrecover (line 562) and maps the address through t1AddressToId; an active, not yet counted author adds one, and the call succeeds when the count reaches numActiveAuthors minus two thirds of it rounded down: 2 of the 5 active authors (ids 6-10, no code at the block). A failed claim reverts the used mark, so other authors can sign the same lower again. publishRoot, addAuthor and removeAuthor use the same check but count the sending author without a signature (line 618). addAuthor takes a 64-byte T1 public key and needs a T2 key never used (line 476); removeAuthor needs more than 4 active authors (line 191), so a rotation adds the new author first. Author 1 was removed earlier (isAuthor false). The owner, a Safe 1.4.1 needing 2 signatures (nonce 723), can pause and upgrade (UUPS, onlyOwner) but has no function to add or remove authors. The bridge holds 44,920.515377 USDC and 224.82 TRUU; lowers were claimed in the last 2,000 blocks. Amended text: claimLower takes any caller (open-submit); the author's code never runs there to vouch, and only addAuthor (setter) or an upgrade replaces the set.
 
 ### Checks
 
@@ -450,11 +479,11 @@ claimLower (anyone) and relayerLower (registered relayers) take a proof: token, 
 - Ruled out: signature-rechecked: the user lowers on Truth Network before the authors sign, and the proof is checked in the call that pays; other authors can sign the same lower again (a failed claim leaves it unused), so a migrated author voids nothing the author set cannot redo: a notice, per the bridge-release ruling.
 - Ruled out: direct-path: an author's own transaction counts for publishRoot, addAuthor and removeAuthor without a signature (line 618), but a lower counts only recovered signatures (lines 612-615); no author can confirm a lower by a direct call.
 - Ruled out: erc1271: the code has no ERC-1271 call (no 0x1626ba7e in the implementation's bytecode) and no code-size branch.
-- Ruled out: breaks-by-itself: replays 0x919606da...51fb (claimLower) and 0x68254916...92f4 (publishRoot) revert under EIP-8151 alone on their senders' gas limits; that is this address's separate sender-gas-limits row.
 - Ruled out: permitLift, predictionMarketPermitLift and relayerLift pass a permit to the token, which checks that signature itself; not this contract's check.
-- Ruled out: unused-implementation: this is the proxy in use; its implementation 0x965983977c29158ec53a296a6f47be145ddecc36 was removed as code only. No card in findings/ names this proxy or its implementation.
+- Ruled out: unused-implementation: this is the proxy in use.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
