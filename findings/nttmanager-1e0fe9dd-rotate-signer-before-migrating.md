@@ -2,7 +2,7 @@
 id: nttmanager-1e0fe9dd-rotate-signer-before-migrating
 format: 2
 title: MORPHO NTT manager locks its tokens if seven Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner acts only on those signatures.
 category: migration-notice
@@ -227,7 +227,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one transceiver, threshold 1, t-verify, locking mode, owner the governance executor and setTransceiver/upgrade onlyOwner settle it"
+  claims: "fe26b90c3505ad378090ee93ee5b043952f3ee42d8d1d8443509462d3335ad13"
 related:
 - nttmanager-1e0fe9dd-guardian-signatures
 - governance-23fea551-rotate-signer-before-migrating

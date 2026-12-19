@@ -2,7 +2,7 @@
 id: degodsv2-8821bee2-rotate-signer-before-migrating
 format: 2
 title: Bridged DeGods stop arriving if seven Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
 category: migration-notice
@@ -166,7 +166,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (BaseWormholeBridgedNft.sol 140), core immutable in bytecode, upgrade onlyOwner (94) and owner Safe settle it; receiveAndMint has no pause, so the path is live"
+  claims: "91f03ad25036684aef3a67a7becc360ee1d61c6e0e81db74adb4bc74872b4f4c"
 related:
 - degodsv2-8821bee2-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating

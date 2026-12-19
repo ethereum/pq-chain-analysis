@@ -2,7 +2,7 @@
 id: wormholerelayer-27428dd2-rotate-signer-before-migrating
 format: 2
 title: Wormhole's standard relayer stops delivering if seven guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
   set.
@@ -171,7 +171,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (WormholeRelayerDelivery.sol 67), immutable core, governance-only upgrade (104, 198-199) and empty admin slot settle it"
+  claims: "ca388b1d344f422515d24d769d756feb0b1ec22daca0469d51fcaa5e5822f00e"
 related:
 - wormholerelayer-27428dd2-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating

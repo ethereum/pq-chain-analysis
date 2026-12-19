@@ -2,7 +2,7 @@
 id: mayanswift-c38e4e6a-rotate-signer-before-migrating
 format: 2
 title: Mayan Swift order unlocks stop if seven Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
   set.
@@ -25,7 +25,7 @@ contract:
   admin: null
 value:
   usd: 36454
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -74,6 +74,7 @@ checks:
   for:
   - what
   - evidence-1
+  - whose
 - id: unlock-eth
   source: '0xc38e4e6a15593f908255214653d3d947ca1c2338'
   file: MayanSwift.sol
@@ -180,7 +181,19 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock and refund both verify with the immutable core (MayanSwift.sol 28, 575, 631), no upgrade selectors, guardian role only pauses and sets fees"
+  claims: "bc8c433e27bdc403c56d4e18e5598b523f8880ccd146bd1d80286716a7ea02ab"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock and refund both verify with the immutable core (MayanSwift.sol 28, 575, 631); unlock (525) pays users' order amounts; no upgrade selectors or admin sweep"
+  claims: "93f85906c811691c4e604d57cddf26e077df4318ae0d0a62c3dbab46e05878f2"
 related:
 - mayanswift-c38e4e6a-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -216,3 +229,4 @@ unlockSingle and unlockBatch (MayanSwift.sol 630-633) have the immutable Wormhol
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-19: review set whose to users (held: the locked amounts of users' open orders).

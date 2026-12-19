@@ -2,7 +2,7 @@
 id: nftbridgeimplementation-6ffd7ede-rotate-signer-before-migrating
 format: 2
 title: Wormhole NFT bridge stops releasing NFTs if seven guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
   set.
@@ -158,7 +158,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (NFTBridge.sol 106), pay (147) and upgrade only by governance VAA (NFTBridgeGovernance.sol 41-44, 78) settle it"
+  claims: "c8a4cf756b6a4aca7a7d755fd3e0ea05ef0c3e47d27c1a3379e5fb65696b6acb"
 related:
 - nftbridgeimplementation-6ffd7ede-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating

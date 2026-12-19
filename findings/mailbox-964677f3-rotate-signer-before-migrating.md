@@ -2,10 +2,10 @@
 id: mailbox-964677f3-rotate-signer-before-migrating
 format: 2
 title: Lombard's mailbox stops delivering if four notary validators take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Relayers submit validator signatures; validators with code cannot vouch there, and only validators change the
-  set.
+justification: Relayers submit validator signatures; validators with code cannot vouch; only their proof or an upgrade
+  rotates.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -32,7 +32,8 @@ activity:
   last: null
 impact: funds-locked
 unfixed: third-party
-action: Rotate the notary validator set, with nine validators' signatures, before any validator's account takes real code.
+action: Rotate the notary validator set, with nine validators' signatures, or upgrade the consortium before any validator's
+  account takes real code.
 evidence_level: source
 checks:
 - id: deliver
@@ -173,6 +174,31 @@ checks:
   - what
   - evidence-1
   - action
+- id: cons-admin
+  storage: '0xdad58dfa5c1a7a34419afdbe1f0d610efeea95e4'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x0000000000000000000000001629ae77cc70daac95ec479caaea23ece77c67c5'
+  says: the consortium proxy has a proxy admin that can upgrade it
+  for:
+  - what
+  - justification
+  - action
+- id: cons-admin-owner
+  call: '0x1629ae77cc70daac95ec479caaea23ece77c67c5'
+  fn: owner()(address)
+  is: '0x055e84e7fe8955e2781010b866f10ef6e1e77e59'
+  says: the consortium's proxy admin belongs to the timelock 0x055e84e7
+  for:
+  - what
+  - justification
+  - action
+- id: timelock-delay
+  call: '0x055e84e7fe8955e2781010b866f10ef6e1e77e59'
+  fn: getMinDelay()(uint256)
+  is: '86400'
+  says: the timelock waits one day before an upgrade runs
+  for:
+  - what
 - id: project
   source: '0x052359563d104867a42c48cb7e688b1af22f0080'
   file: contracts/gmp/Mailbox.sol
@@ -192,14 +218,26 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: proof (Mailbox.sol 497), skip and threshold (Consortium.sol 227-240), valset 9 of 12 and cons-admin/owner (timelock 1 day) settle it as corrected"
+  claims: "04931f7a0afc88910e77b9fdda80509705af817c867bcdf67a78d168eb7c1f42"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: proof (Mailbox.sol 497), skip and threshold (Consortium.sol 227-240), valset 9 of 12, and cons-admin owned by a one-day timelock settle the corrected text"
+  claims: "490aca3155487cfdb191d9b2814b33134e9bf01dcc1a3c4ae6ac795fab9d2433"
 related:
 - consortium-dad58dfa-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-Lombard's mailbox delivers a cross-chain message, such as an LBTC mint, only with a proof its notary consortium checks: ECDSA signatures from 9 of 12 validators, sent by relayers. Its consortium is fixed at setup and validators change only by their own proof, so four with real code stop deliveries.
+Lombard's mailbox delivers a message, such as an LBTC mint, only with a proof its notary consortium checks: ECDSA signatures from 9 of 12 validators, sent by relayers. Validators change only by their own proof or a timelocked upgrade, so four with real code stop deliveries until an upgrade.
 
 ## Evidence
 
@@ -227,3 +265,4 @@ deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _d
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-19: review corrected the face: a timelocked upgrade of the consortium can also replace the validator set; justification, what happens and action now say so.

@@ -2,7 +2,7 @@
 id: governance-23fea551-rotate-signer-before-migrating
 format: 2
 title: Wormhole's governance executor stops acting if seven guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
   set.
@@ -190,7 +190,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (Governance.sol 119), anycall (100), owner-* reads of four NTT managers and no other external entry settle it"
+  claims: "b57b1058224c3d799b6591f31cfba91e46f471b52233f022ba9d7536aecc998f"
 related:
 - governance-23fea551-governance-executor
 - implementation-98f3c9e6-rotate-signer-before-migrating

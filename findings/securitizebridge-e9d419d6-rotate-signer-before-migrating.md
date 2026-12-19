@@ -2,7 +2,7 @@
 id: securitizebridge-e9d419d6-rotate-signer-before-migrating
 format: 2
 title: Securitize bridge stops issuing BUIDL if seven Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
 category: migration-notice
@@ -94,6 +94,13 @@ checks:
   - evidence-2
   - upgradeable
   - action
+- id: upgrade-selector
+  selector: '0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e'
+  fn: upgradeToAndCall(address,bytes)
+  says: the implementation's code has the UUPS upgrade entry
+  for:
+  - upgradeable
+  - notes
 - id: owner
   call: '0xe9d419d61935bb511dd6b59c495ca16d5e084e76'
   fn: owner()(address)
@@ -181,7 +188,19 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (SecuritizeBridge.sol 330), core-set only in initialize (189), upgrade onlyOwner (BaseContract.sol 38) and owner read settle it"
+  claims: "302395d30d081fd7e89e85de2dc192b95cb34033dae4e169cf9653a459fa6316"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (SecuritizeBridge.sol 330), core-set only in initialize (189), onlyOwner _authorizeUpgrade (BaseContract.sol 38) with upgradeToAndCall present, and owner read settle it"
+  claims: "1409a8524af6cee27bf7eec4b800f6e6e2353a5b210a0ad0bc93634b73124014"
 related:
 - securitizebridge-e9d419d6-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -212,12 +231,10 @@ executeVAAv1 (SecuritizeBridge.sol 328-400) has the Wormhole core verify the mes
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - The owner upgrades the bridge; no function replaces the verifier.
 - Not read: whether the token's issuer can reissue a stuck transfer by hand.
+- SecuritizeBridge (SecuritizeBridge.sol 105) inherits BaseContract, whose _authorizeUpgrade (BaseContract.sol 38) is onlyOwner; no override follows it, and the runtime code has upgradeToAndCall.
 
 ### History
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
-
-### Questions
-
-- Is the implementation 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e upgradeable? The tool did not follow its upgrade path (cannot tell which _authorizeUpgrade is the most derived); upgradeable says yes until a person reads it.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-19: review settled the upgrade question: SecuritizeBridge inherits BaseContract, whose _authorizeUpgrade is the only one in its chain and is onlyOwner, and its code has upgradeToAndCall.

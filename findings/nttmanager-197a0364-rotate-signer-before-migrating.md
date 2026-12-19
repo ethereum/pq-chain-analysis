@@ -2,7 +2,7 @@
 id: nttmanager-197a0364-rotate-signer-before-migrating
 format: 2
 title: AAVE NTT manager locks its tokens if seven Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner acts only on those signatures.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: null
 value:
   usd: 388707
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -93,6 +93,7 @@ checks:
   for:
   - what
   - evidence-2
+  - whose
 - id: symbol
   call: '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9'
   fn: symbol()(string)
@@ -227,7 +228,19 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one transceiver, threshold 1, t-verify, mode locking, owner the governance executor and setTransceiver/upgrade onlyOwner settle it"
+  claims: "da09e7872d3b7a23cd197c2f013477c49b19d3b5591bc30975d2041f23af65d2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one transceiver, threshold 1, t-verify, locking mode paying held AAVE to users (650), owner the governance executor, setTransceiver/upgrade onlyOwner"
+  claims: "abb4a1ba8eb23c03098b31986b795dc74df293be9e0e8026053c4865f194fb24"
 related:
 - nttmanager-197a0364-guardian-signatures
 - governance-23fea551-rotate-signer-before-migrating
@@ -265,3 +278,4 @@ The Wormhole transceiver's receiveMessage (WormholeTransceiver.sol 148) has the 
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-19: review set whose to users (held: AAVE locked for users' transfers to other chains).
