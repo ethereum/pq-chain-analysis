@@ -338,3 +338,15 @@ at	key	who	step	outcome	detail
 2026-12-19T08:20:22Z	7702-own-key-only|0x19950317f772da1652b02fe4aa11f89824fa2de7	r-19950317	refuter	agree	
 2026-12-19T08:20:42Z	7702-own-key-only|0x19950317f772da1652b02fe4aa11f89824fa2de7	reader-166	reader	question	Not settled here; released: unverified delegate code; its authorisation path cannot be confirmed from source.
 2026-12-19T08:36:30Z	7702-own-key-only|0x1cf36ad9ab0d9a23e1bebf34ea0749184c4f343f	a-1cf36ad9	author	not-affected	not-affected
+2026-12-19T08:46:18Z	7702-own-key-only|0x1cf36ad9ab0d9a23e1bebf34ea0749184c4f343f	r-1cf36ad9	refuter	agree	
+2026-12-19T08:57:29Z	7702-own-key-only|0x1cf36ad9ab0d9a23e1bebf34ea0749184c4f343f	r-1cf36ad9-2	refuter	agree	
+2026-12-19T09:00:16Z	7702-own-key-only|0x1cf36ad9ab0d9a23e1bebf34ea0749184c4f343f	reader-166	reader	removed	Not affected: 0x1cf36ad9 is the unverified 5,192-byte EIP-7702 delegate logic contract itself (not a delegation, not a proxy, nonce 1, 0 ETH, signed-call nonce 0). Its signed entry executeWithSig requires the recovered signer to equal address(this), a keyless contract here (a foreign-key signature reverts BadSignature 0x5cd5d233); it has no ERC-1271 selector, upgrade path or DELEGATECALL. No proxy, copy, delegate caller or EIP-7702 account runs this code: the study's runs table records proxies_here, copies_direct, copies_same_deployer, run_by_proxy, run_by_delegate and run_by_7702 all 0. Two refuters agreed with no objections.
+2026-12-19T09:00:57Z	7702-own-key-only|0x20ac083fb4d82224627fcf89c0fbb67cf766a932	reader-166	take		
+2026-12-19T09:00:57Z	7702-own-key-only|0x2452201d2f5c9660878b7248220a8af154366760	reader-166	take		
+2026-12-19T09:17:05Z	7702-own-key-only|0x20ac083fb4d82224627fcf89c0fbb67cf766a932	a-20ac083f	author	not-affected	not-affected
+2026-12-19T09:27:17Z	7702-own-key-only|0x20ac083fb4d82224627fcf89c0fbb67cf766a932	r-20ac083f	refuter	agree	
+2026-12-19T09:28:35Z	7702-own-key-only|0x02850fd30e99aede6bef7ea214fc9606afc143ff	reader-166	reopen		Reword the reviewer notes: replace a banned phrase about the signed functions' guard.; deleted findings/delegatetransfer-02850fd3-7702-own-key-only.md
+2026-12-19T09:28:50Z	7702-own-key-only|0x02850fd30e99aede6bef7ea214fc9606afc143ff	reader-166	author	finding	confirmed INFORMATIONAL PQ-20 as delegatetransfer-02850fd3-7702-own-key-only
+2026-12-19T09:28:52Z	7702-own-key-only|0x02850fd30e99aede6bef7ea214fc9606afc143ff	reader-166	reader	re-rated	LOW->INFORMATIONAL: EIP-7702 account in use delegating to verified DelegateTransfer logic; its three signed paths accept only the account's own key and it has no other exit. Breaks only if it takes the logic as real code (PQ-20 migration notice). Refuter agrees; card delegatetransfer-02850fd3-7702-own-key-only.
+2026-12-19T09:30:28Z	7702-own-key-only|0x02850fd30e99aede6bef7ea214fc9606afc143ff	reader-166	file	re-rated	findings/delegatetransfer-02850fd3-7702-own-key-only.md
+2026-12-19T09:30:28Z	7702-own-key-only|0x1cf36ad9ab0d9a23e1bebf34ea0749184c4f343f	reader-166	file	removed	findings/1cf36ad9-7702-own-key-only.md
