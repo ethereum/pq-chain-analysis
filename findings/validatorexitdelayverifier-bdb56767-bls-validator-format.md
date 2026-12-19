@@ -2,7 +2,7 @@
 id: validatorexitdelayverifier-bdb56767-bls-validator-format
 format: 2
 title: Lido's exit-delay verifier cannot prove late exits once keys turn post-quantum
-status: candidate
+status: confirmed
 severity: LOW
 justification: Late-exit reports against node operators stop at the fork; Lido's Agent can point the locator at a fixed verifier.
 category: breaks-at-activation
@@ -103,7 +103,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28e7b-2be0-72dd-9716-1233215a3dcb, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the verified source unpacks exit requests from the validators exit bus, rebuilds the Validator with the request's pubkey and exitEpoch fixed to FAR_FUTURE_EPOCH, merkleises eight nodes from a 48-byte key copy, proves it against a beacon block header root read from EIP-4788, and reports a passing delay to the staking router; the pinned pq spec gives the Validator a 32-byte XMSS pubkey, a vrf_root second field and nine fields with new keys at the fork, so neither the leaf nor the key matches after it. The locator names this verifier and the Agent administers the locator proxy. No other card covers this address."
+  claims: "5cb43e886de12550fa342e3089a0c9867f40e34ec362ee47375704e6ac619f2e"
 related: []
 ---
 
@@ -138,3 +144,4 @@ verifyValidatorExitDelay and verifyHistoricalValidatorExitDelay (lines 203, 248)
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judgment written for issue #3678.
+- 2026-12-19: confirmed for issue #3699; every check re-read at block 26,660,000, the proof path re-read in the verified source.
