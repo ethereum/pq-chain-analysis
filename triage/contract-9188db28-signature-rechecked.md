@@ -159,11 +159,6 @@ checks:
   ok: true
   says: a relayer called execute with two signatures and the call succeeded
   for: [evidence-2, notes]
-- id: target-code
-  bytecode: '0x1ce24ad9908a0964acc91b8edbd104dd6f9ffac4'
-  has: 7f0000000000000000000000009188db2825bd0ad76a2ba3aba21274428dc696e5
-  says: the controlled contract embeds the multisig address as its owner
-  for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a28df1-c13b-70e9-b7a9-54bd3e59753f, DeepSeek"
   date: 2026-12-19
@@ -196,7 +191,6 @@ The runtime code is 4,808 bytes and not a proxy. execute(uint8[] v,bytes32[] r,b
 - Target balances at block 26,660,000: 1,390.439559749586 ETH and 446,360.596969 USDC.
 - Recent use: in the 90 days to the block, 3,548 direct calls to execute came from relayer 0xa4c542fc03ab644b35d0ef51bc3c58380f78b7c5 and one from 0x98257a73b02857679aac5b76f550d39d1c2d16c5, 3,549 direct transactions in all; the last was at block 26,659,956. Transaction 0x617d1c9b0018a5b1f6fd0eef5b65658ce80a23c9f590e161da3bf5f000dd1cf1 succeeded with two signatures and called the controlled contract.
 - Ruled out: an owner or upgrade setter; the dispatcher has only isOwner, threshold, execute, nonces and fullNonce, and upgradeTo, upgradeToAndCall, transferOwnership, addOwner, removeOwner and changeThreshold are absent.
-- Blockscout gap: during verification the explorer returned HTTP 500; Sourcify and Routescan returned no source. This card rests on bytecode.
 
 ### History
 
@@ -205,4 +199,4 @@ The runtime code is 4,808 bytes and not a proxy. execute(uint8[] v,bytes32[] r,b
 
 ### Questions
 
-- Blockscout returned HTTP 500 during verification, so its source could not be checked; is verified source available elsewhere? Does a recipient hold a signed execute call before execution, or only the relayer? The contract keeps no record of off-chain reliance.
+- Blockscout returned HTTP 500 during verification, so its source could not be checked; is verified source available elsewhere? Does a recipient hold a signed execute call before execution, or only the relayer?
