@@ -262,22 +262,6 @@ checks:
     so it is no exit'
   for:
   - what
-- id: op-only
-  source: '0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26'
-  file: 'contracts/Bridge.sol'
-  lines: [89, 97]
-  has: ') external onlyOp() notUsed(uuid) {'
-  says: the bridge's out(), which this verifier decides, is external and gated by onlyOp
-  for:
-  - notes
-- id: op-modifier
-  source: '0xa0bb1ebf52a9307f30509d3b385754c33b7f2e26'
-  file: 'contracts/Bridge.sol'
-  lines: [52, 53]
-  has: 'require(ops[msg.sender] || ops[tx.origin]);'
-  says: onlyOp passes only when the sender or the transaction's origin is an operator
-  for:
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -309,17 +293,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show a 4-of-4 ECDSA verifier with no owner or 1271; setSigners needs all four; the bridge's out and setVerifier (even from its owner) call this verifier and pay pulls from the caller, so the bridge's USDT is stuck if a signer migrates unprepared: funds-locked. Replays back the break with signer code and the 7702 case. Candidate on bytecode; PQ-17 INFORMATIONAL as a migration notice. Trace refused by the gateway; replays cover it."
   claims: "45224e2590cc42c7d21a4a6949f5571984e01715fc443a3c38b9c2e1dee32751"
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the bridge's operator submits; out() takes only an operator as sender or origin (the paying bridge 0xa0bb1ebf, Bridge.sol 52-53 and 89-97: out is external onlyOp() notUsed(uuid), and onlyOp requires ops[msg.sender] || ops[tx.origin]; checks op-modifier, op-only), so the operator's own transaction calls its four signer accounts first, which vouch, as they sign today; setSigners is signed the same way."
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check passes: the verifier's four signers change only through their own signatures (setSigners), and the paying bridge 0xa0bb1ebf runs out() only for an operator: out is external onlyOp() notUsed(uuid) (Bridge.sol 89-97, op-only) and onlyOp requires ops[msg.sender] || ops[tx.origin] (52-53, op-modifier). The operator submits and can call its signer accounts first in its own transaction, so the amended text covers it, as the fixed: note says."
-  claims: "650af3bf7e7d145ba58ca75f4fe2570885ce750b2ac406b5e4a74517b9d096ca"
 related: []
 ---
 
