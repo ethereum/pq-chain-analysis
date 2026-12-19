@@ -57,7 +57,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import new_finding as nf  # noqa: E402
 import verify  # noqa: E402
-from verify_card import checked, claims, flaky, split, stamped  # noqa: E402
+from verify_card import FAMILIES, checked, claims, flaky, recorded as claim_hashes, split, stamped  # noqa: E402
 
 WORK = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "pq-gate"
 REPLAYS = verify.load_replays(verify.REPLAYS_DEFAULT) if verify.REPLAYS_DEFAULT.exists() else {}  # the study's published replay record
@@ -188,27 +188,76 @@ def level(text: str) -> str:
     return str(split(text)[0].get("status") or "")
 
 
-FAMILIES = (  # a model family named in a `who` line -> its canonical name (the readers and stamps this registry uses)
-    ("anthropic", r"\bclaude\b|\banthropic\b|\bopus\b|\bsonnet\b|\bhaiku\b"),
-    ("openai", r"\bopenai\b|\bcodex\b|\bgpt\b|\bo[134]\b"),
-    ("google", r"\bgoogle\b|\bgemini\b"),
-    ("xai", r"\bxai\b|\bx\.ai\b|\bgrok\b"),
-    ("deepseek", r"\bdeepseek\b"),
-    ("qwen", r"\bqwen\b"),
-    ("zhipu", r"\bzhipu\b|\bz\.ai\b|\bglm\b"),
-)
+def severity(text: str) -> str:
+    """A card's `severity`, uppercase."""
+    return str(split(text)[0].get("severity") or "").upper()
 
 
-def model_family(who: object) -> str:
-    """The model family a `who` line names, or "" when it names none (unknown)."""
-    return next((name for name, rx in FAMILIES if re.search(rx, str(who or ""), re.I)), "")
+def families_named(text: object) -> set[str]:
+    """Every model family TEXT names (canonical names from verify_card.FAMILIES)."""
+    s = str(text or "")
+    return {name for name, rx in FAMILIES if re.search(rx, s, re.I)}
 
 
-def model_families(text: str, section: str) -> set[str]:
-    """The model families the `who` lines of SECTION (`sources` or `reviews`) name; an entry that names none is
-    unknown and adds no family."""
-    return {f for e in split(text)[0].get(section) or []
-            if isinstance(e, dict) and (f := model_family(e.get("who")))}
+ROLE_WORDS = {"the", "a", "an", "reader", "refuter", "review", "finding", "author", "task", "discover"}
+
+
+def typed_family(who: object) -> str:
+    """The family a `who` line types after its last ", ": a table family, or the typed name when it is a short name
+    and not a role phrase; "" when it records none."""
+    s = str(who or "")
+    if ", " not in s:
+        return ""
+    said = s.rpartition(", ")[2].strip()
+    if not said:
+        return ""
+    if fam := next((name for name, rx in FAMILIES if re.match(rx, said, re.I)), ""):
+        return fam
+    if re.fullmatch(r"[A-Za-z][A-Za-z0-9.+_-]*", said) and said.lower() not in ROLE_WORDS:
+        return said.lower()
+    if re.fullmatch(r"[A-Z][A-Za-z0-9.+_-]*(?: [A-Za-z][A-Za-z0-9.+_-]*){1,2}", said):
+        return said.lower()
+    return ""
+
+
+def source_families(text: str) -> set[str]:
+    """Every family the `sources` of TEXT name, from the whole line and any family typed after its last comma."""
+    out = set()
+    for e in split(text)[0].get("sources") or []:
+        if not isinstance(e, dict):
+            continue
+        who = str(e.get("who") or "")
+        # an agent ID before the first comma can contain a family word; the source's own words come after it
+        m = re.match(r"^\S+:", who)
+        if m:
+            who = who[m.end():]
+        out |= families_named(who)
+        if f := typed_family(e.get("who")):
+            out.add(f)
+    return out
+
+
+def review_families(text: str) -> set[str]:
+    """The families of the `reviews` of TEXT that checked its current claims: the model verify_card.py ran when its
+    note names one, else the family typed after the last comma of its `who`."""
+    out = set()
+    valid = claim_hashes(text)
+    for e in split(text)[0].get("reviews") or []:
+        if not isinstance(e, dict) or str(e.get("claims") or "") not in valid:
+            continue
+        note = str(e.get("note") or "")
+        m = re.match(r"^tools/verify_card\.py, (.*?): ", note)
+        if m and m.group(1).strip() != "another model, from --prepare":
+            model = m.group(1).strip()
+            if model == "tools/verify.py":
+                continue
+            fams = families_named(model)
+            if fams:
+                out |= fams
+                continue
+        if f := typed_family(e.get("who")):
+            out.add(f)
+    return out
 
 
 def first_author(repo: str, path: str, ref: str = "HEAD", root: Path = ROOT, pr_author=None) -> str:
@@ -374,18 +423,18 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
     # family its sources name; a card with no recorded family counts as unknown
     unread = []
     for p, t in sorted(cards.items()):
-        if level(t) not in ("confirmed", "reproduced") or str(split(t)[0].get("severity") or "").upper() not in ("HIGH", "CRITICAL"):
+        if level(t) not in ("confirmed", "reproduced") or severity(t) not in ("HIGH", "CRITICAL"):
             continue
-        if p not in entering and level(before[p]) == level(t):
+        if p not in entering and level(before[p]) == level(t) and severity(before[p]) in ("HIGH", "CRITICAL"):
             continue
-        src, rev = model_families(t, "sources"), model_families(t, "reviews")
-        if not rev - src:
+        src, rev = source_families(t), review_families(t)
+        if not src or not rev - src:
             unread.append(f"`{p}` (sources: {', '.join(sorted(src)) or 'unknown'}; reviews: {', '.join(sorted(rev)) or 'unknown'})")
     if unread:
         why.append("a card set to `confirmed` or `reproduced` at HIGH or CRITICAL needs a `reviews` entry from another model "
                    "family than every family its `sources` name (SWARM.md, \"Acceptance rules\"); a card with no recorded family "
-                   "counts as unknown: record the reader's model family in the entry's `who` as `verify_card.py --stamp \"agent "
-                   "ID, model family\"` writes it: " + ", ".join(unread[:10]))
+                   "counts as unknown: record the finder's family in a `sources` entry's `who`, and the reader's family in a "
+                   "`reviews` entry's `who` as `verify_card.py --stamp \"agent ID, model family\"` writes it: " + ", ".join(unread[:10]))
     return why
 
 
@@ -802,6 +851,21 @@ def selftest() -> int:
                                     "  who: hand classification\n")
     assert no_family_src != example, "selftest is out of date: the example card's source who line"
     no_family = stamped(no_family_src, "someone", ok_, "test")
+    no_family_claude = stamped(no_family_src, "someone, Claude", ok_, "test")
+    two_family_src = example.replace("  who: hand classification (Claude Opus agents reading verified source and bytecode)\n",
+                                     "  who: Claude and GPT agents reading verified source\n")
+    assert two_family_src != example, "selftest is out of date: the example card's source who line"
+    two_family_gpt = stamped(two_family_src, "someone, GPT", ok_, "another model, from --prepare")
+    two_family_deepseek = stamped(two_family_src, "someone, DeepSeek", ok_, "another model, from --prepare")
+    claude_id_deepseek = stamped(example, "claude-lab:T-1, DeepSeek", ok_, "another model, from --prepare")
+    tool_claude_deepseek = stamped(example, "someone, DeepSeek", ok_, "claude-sonnet-5-5")
+    tool_codex_claude = stamped(example, "someone, Claude", ok_, "codex")
+    medium_claude = stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone, Claude", ok_, "test")
+    old_other = stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone, DeepSeek", ok_, "another model, from --prepare")
+    older_other_up = stamped(old_other.replace("severity: MEDIUM", "severity: HIGH").replace("status: confirmed", "status: candidate"),
+                             "someone, Claude", ok_, "another model, from --prepare")
+    now_other_old = stamped(old_other.replace("severity: MEDIUM", "severity: HIGH"), "someone, Claude", ok_, "another model, from --prepare")
+    booked_other = stamped(example.replace("related: []", "related: [some-other-card]"), "someone, Claude", ok_, "test")
     critical_repro = example.replace("status: confirmed", "status: reproduced").replace("severity: HIGH", "severity: CRITICAL")
     assert critical_repro != example, "selftest is out of date: the example card's status or severity lines"
     ok = {"someone"}
@@ -900,7 +964,32 @@ def selftest() -> int:
          {"findings/a.md": stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone, Claude", ok_, "test")}, {}, None),
         ("a candidate HIGH card with only its sources' family in reviews", [f("added", "findings/a.md")],
          {"findings/a.md": stamped(example.replace("status: confirmed", "status: candidate"), "someone, Claude", ok_, "test")}, {}, None),
+        ("a confirmed MEDIUM card re-rated HIGH with only its sources' family in reviews", [f("modified", "findings/a.md")],
+         {"findings/a.md": same_family}, {"findings/a.md": medium_claude}, "another model family"),
+        ("a HIGH card confirmed with no family in sources and a known review family", [f("added", "findings/a.md")],
+         {"findings/a.md": no_family_claude}, {}, "another model family"),
+        ("a HIGH card confirmed with an agent ID that names another family", [f("added", "findings/a.md")],
+         {"findings/a.md": claude_id_deepseek}, {}, None),
+        ("a HIGH card confirmed from sources naming two families, reviewed in one", [f("added", "findings/a.md")],
+         {"findings/a.md": two_family_gpt}, {}, "another model family"),
+        ("a HIGH card confirmed from sources naming two families, reviewed in another", [f("added", "findings/a.md")],
+         {"findings/a.md": two_family_deepseek}, {}, None),
+        ("a HIGH card confirmed by the tool's own Claude reader stamped DeepSeek", [f("added", "findings/a.md")],
+         {"findings/a.md": tool_claude_deepseek}, {}, "another model family"),
+        ("a HIGH card confirmed by the tool's own codex reader stamped Claude", [f("added", "findings/a.md")],
+         {"findings/a.md": tool_codex_claude}, {}, None),
+        ("a candidate confirmed after an older other-family review of different claims", [f("modified", "findings/a.md")],
+         {"findings/a.md": now_other_old}, {"findings/a.md": older_other_up}, "another model family"),
+        ("a confirmed HIGH card moved out of fixed/ with only its sources' family in reviews", [f("renamed", "findings/a.md", "fixed/a.md")],
+         {"findings/a.md": same_family}, {"fixed/a.md": same_family}, "another model family"),
+        ("a confirmed HIGH card whose bookkeeping changed with only its sources' family in reviews", [f("modified", "findings/a.md")],
+         {"findings/a.md": booked_other}, {"findings/a.md": same_family}, None),
+        ("a confirmed HIGH card re-rated MEDIUM with only its sources' family in reviews", [f("modified", "findings/a.md")],
+         {"findings/a.md": medium_claude}, {"findings/a.md": same_family}, None),
     ]
+    for fam in ("Kimi", "MiniMax", "Meta", "Mistral", "Nemotron"):
+        cases.append((f"a HIGH card confirmed with a review from {fam}", [f("added", "findings/a.md")],
+                      {"findings/a.md": stamped(example, f"someone, {fam}", ok_, "another model, from --prepare")}, {}, None))
     for name, files, new, old, expect in cases:
         why = blockers("someone" if "not in the list" not in name else "stranger", False, set(), files, new, old, ok, {row},
                        {"reader-10"} if "without a lane" not in name else set(), finder=lambda p: "its-finder")
