@@ -1,11 +1,11 @@
 ---
 id: usdpvault-adae7b70-rotate-signer-before-migrating
 format: 2
-title: USDP vault reserves lock if either signer's account takes real code
+title: USDP vault reserves wait on the operator's two signers vouching or rotating
 status: confirmed
 severity: INFORMATIONAL
-justification: Both signers have no code at the block, so they can still replace a key before its account moves
-  to real code.
+justification: Users' reserves leave only on both operator signatures; users cannot make the signers' accounts
+  vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,8 +25,9 @@ value:
 activity:
   txs_90d: 10
 impact: funds-locked
-action: Replace a signer key through admin operation 1, signed by both signers, before that signer's account moves
-  to real code.
+unfixed: third-party
+action: Have both signers vouch for their signatures or rotate both keys through admin operation 1 before either
+  account takes code.
 evidence_level: source
 checks:
 - id: recover
@@ -192,12 +193,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the 2-of-2 recovery and signer replacement are source-checked; the real admin call succeeded, and evidence_level is source now that the unrecorded replays are gone."
   claims: "99d9f6019d543f92373a6425494d132bae12bd5325d549618dbec68750e48eba"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checked every claim against the node re-runs in brief.md (all source, call, tx and code checks returned ok) and against the verified source: _check2 (UsdpVault.sol 603-610) recovers both signatures with ECDSA and requires the stored signerA and signerB, with no ERC-1271 path (no isValidSignature or 1626ba7e anywhere in src); signerA/signerB are written only by the constructor and admin op 1, which itself calls _check2, so no user can rotate the keys; the only unsigned exits, reclaimPending (24h) and claim, return a depositor's own pending coin or owed fees, and the owner functions (setPeer, setDelegate, lock) move no funds. The unfixed: third-party reading holds: users lose the reserves and can neither make the operator's signer accounts vouch (only the signer's own code can write the vouch) nor use the signer setter."
+  claims: "dd6e44e3f1d68ca80a3a27935014f75e22f35d7f6b8dadd0d5840d5a16ce0072"
 related: []
 ---
 
 ## What happens
 
-This vault pays withdrawals and moves its reserves only with ECDSA signatures of both stored signers, and replacing a signer needs both too. If either signer's account takes real code, reserves can no longer leave and no key can be replaced. An EIP-7702 delegation keeps working.
+This vault pays withdrawals and moves its reserves only with ECDSA signatures of both stored signers, and replacing a signer needs both. The reserves are users' deposits, and no user can make the signers' accounts vouch once either takes code that does not.
 
 ## Evidence
 
@@ -219,6 +226,7 @@ release, rebalance, swapPending, refundToElysium, cancel, resume, sendConfig and
 - Ruled out: a signature another party already relied on: release and the other 2-of-2 calls check the signatures in the same call that acts; a withdrawer relies on its burn on the other chain, not on a signature it holds, so this is not a rechecked signature.
 - Ruled out: an owner path to the signers or the funds: the owner functions are setPeer (once, hub only), setDelegate and lock (lines 494-533, OAppCore lines 43 and 80); none writes signerA or signerB or moves tokens.
 - Ruled out: a direct call for the same act: no function pays out or moves the token reserves without _check2; reclaimPending and claim return only a depositor's own pending native coin or owed fee leftover.
+- Ruled out: a fix the users can run: the setter (admin operation 1, lines 471-479) recovers both current signers' signatures like _check2, so once either account has code that does not vouch, only the operator's signers can revive the checks; hence unfixed: third-party.
 
 ### History
 
