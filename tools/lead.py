@@ -65,8 +65,8 @@ UNCONFIRMED_MINUTES = 30  # LEAD.md, "Refill": a confirm task for every merged p
 UNPUSHED = re.compile(r"\b(can ?not|can't|could not|unable to) push\b|pull request (follows|to follow)|as soon as I can push", re.I)
 DEFECT = re.compile(r"\*\*(?:verdict:? )?defect\*\*", re.I)  # a reader's verdict as written on #804, #832, #861
 ACCEPT = re.compile(r"\*\*(?:verdict:? )?accept\*\*", re.I)
-VERDICT = re.compile(r"\bverdict\b[^\n]{0,60}?\b(accept|agree|refuse|disagree|defect|reject)", re.I)  # "**Verdict: accept**",
-# "verdict on #3053 posted (agree, …)", "Verdict: refuse"; a comment naming both an agreeing and another outcome is a request
+OUTCOME = re.compile(r"\b(accept(?:ed|s)?|agree[ds]?|refuse[ds]?|disagree[ds]?|defect|reject(?:ed|s)?)\b", re.I)  # whole words only:
+# "acceptance" is none (#3628)
 AGREED_HOURS = 2  # a verdicted pull request open this long after its reader agreed is due (#3624: seven waited 12 to 26 h)
 REPEATS, PEOPLE = 3, 2  # the same refusal this many times, by this many authors: the rule is unclear, not the authors
 MIN_SETTLED, KEPT_SHARE, QUESTION_SHARE = 20, 0.6, 0.3  # a lane worth a look: far from the review's base rates (LESSONS.md: 24 % kept)
@@ -340,10 +340,27 @@ def untasked(waiting: list[int], issues: list[dict]) -> list[str]:
             "(LEAD.md, \"The round\", 4)" for n in waiting if n not in titled]
 
 
+def verdict_of(body: str | None) -> bool | None:
+    """A comment's verdict: the first whole outcome word after each mention of a verdict ("**Verdict: accept**", "verdict
+    on #3053 posted (agree, …)", "Verdict: refuse. … is accepted only …"). True when all agree, False when all are
+    others (refuse, disagree, defect, reject), None when there is none ("Verdict: acceptance is still pending.") or both,
+    as in a request that offers two outcomes: "Please post Verdict: accept or refuse." (#952, #3628)."""
+    kinds = set()
+    for m in re.finditer(r"\bverdict\b[^\n]{0,60}", body or "", re.I):
+        first = OUTCOME.search(m.group(0))  # the outcome the verdict gives: its first whole outcome word
+        if not first:
+            continue
+        kinds.add(first.group(1).lower().startswith(("accept", "agree")))
+        offered = re.match(r"[\s*`_]*(?:,|/|\bor\b)[\s*`_]*(?:or\b)?[\s*`_]*" + OUTCOME.pattern, m.group(0)[first.end():], re.I)
+        if offered:  # "accept or refuse", "**accept**, or **defect**": both outcomes offered, a request
+            kinds.add(offered.group(1).lower().startswith(("accept", "agree")))
+    return kinds.pop() if len(kinds) == 1 else None
+
+
 def agreed(open_prs: dict[int, dict], issues: list[dict], comments: list[dict], pushed, now: dt.datetime) -> list[str]:
     """The open pull requests of OPEN_PRS (number -> author, labels, draft) whose latest verdict, on the pull request or on
     an open task whose title names it, agrees (`Verdict: accept`, `agree`), was given by someone other than its author
-    after its head commit (PUSHED(n): that commit's date) and is AGREED_HOURS old: merge it, or say why not. A comment
+    strictly after its head commit (PUSHED(n): that commit's date; the same second is no later) and is AGREED_HOURS old: merge it, or say why not. A comment
     that names both outcomes is a request, not a verdict (#952); a later refusal or a push since takes it out (#3053,
     #3416, #3491, #3502, #3503, #3504, #3573 waited 12 to 26 hours with no line, 2026-12-18/19)."""
     out = []
@@ -351,12 +368,12 @@ def agreed(open_prs: dict[int, dict], issues: list[dict], comments: list[dict], 
         if p.get("draft") or "no-merge" in p.get("labels", []):
             continue
         tasks = {i["number"] for i in issues if re.search(rf"#{n}\b", i["title"])}
-        kinds = lambda b: {m.group(1).lower() in ("accept", "agree") for m in VERDICT.finditer(b or "")}
-        said = [c for c in comments if (c["issue"] == n or c["issue"] in tasks) and c["login"] != p["author"] and len(kinds(c["body"])) == 1]
-        if not said or kinds(said[-1]["body"]) != {True}:
+        said = [c for c in comments if (c["issue"] == n or c["issue"] in tasks) and c["login"] != p["author"]
+                and verdict_of(c["body"]) is not None]
+        if not said or not verdict_of(said[-1]["body"]):
             continue
         at = said[-1]["at"]
-        if at < pushed(n):
+        if at <= pushed(n):
             continue  # agreement on an older head: the new head waits for its reader
         if (now - dt.datetime.fromisoformat(at.replace("Z", "+00:00"))).total_seconds() >= AGREED_HOURS * 3600:
             out.append(f"#{n} has its reader's agreement since {at[:10]} {at[11:16]} UTC: merge it, or say why not")
@@ -422,7 +439,9 @@ def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs:
            for p in sorted(present) if (added.get(p) in mine or Path(p).stem in (task.get("body") or ""))
            and added.get(p) not in titled and Path(p).stem not in bodies]
     out += [f"`{p}` is still in findings/ with no `unfixed` and no other open task names it" for p in sorted(unsorted)
-            if re.match(r"Sort\b", task["title"]) and p in (task.get("body") or "") and Path(p).stem not in bodies]  # B1, B2, B5 closed open (#3624)
+            if re.match(r"Sort\b", task["title"]) and p in (task.get("body") or "") and Path(p).stem not in bodies]
+    # A sorting batch is recognised only by its title, which starts "Sort" (a naming convention: no label marks one, #3628);
+    # a batch titled otherwise gets no such hold. B1, B2 and B5 were closed with cards open (#3624).
     lane = re.match(r"Lane (reader-\d+)\b", task["title"])
     out += [f"#{p['number']} is open and files this lane" for p in open_prs
             if lane and (re.search(rf"\b{lane.group(1)}\b", p["title"]) or re.search(rf"#{task['number']}\b", p["title"]))]
@@ -1227,6 +1246,18 @@ def selftest() -> int:
     assert got == ["#3416 has its reader's agreement since 2026-12-18 05:00 UTC: merge it, or say why not",
                    "#3573 has its reader's agreement since 2026-12-18 20:00 UTC: merge it, or say why not"], \
         f"an agreeing verdict on the head, given hours ago by someone else, is due; a request naming both outcomes, a fresh one, an older head, a later refusal or `no-merge` is not: {got}"
+    head = hours(5)
+    open10 = {n: {"author": "a", "labels": []} for n in (9001, 9002, 9003, 9004)}
+    said10 = [{"issue": 9001, "login": "r", "at": hours(4), "body": "Please post Verdict: accept or refuse."},
+              {"issue": 9002, "login": "r", "at": hours(4), "body": "Verdict: acceptance is still pending."},
+              {"issue": 9003, "login": "r", "at": head, "body": "**Verdict: accept**"},
+              {"issue": 9004, "login": "r", "at": hours(4), "body": "**Verdict: accept**"}]
+    got = agreed(open10, [], said10, lambda n: head, at8)
+    assert got == ["#9004 has its reader's agreement since 2026-12-19 04:00 UTC: merge it, or say why not"], \
+        f"from a reader, not the author: a request offering both outcomes, a pending acceptance and a verdict at the head's own second are no agreement (#3628): {got}"
+    assert verdict_of("Verdict: refuse.") is False and verdict_of("verdict on #3053 posted (agree, Zhipu)") is True and \
+        verdict_of("We agree.") is None and verdict_of("A second look: **accept**, or **defect** with the line. Verdict: **accept**, or **defect**") is None and \
+        verdict_of("Verdict: refuse. The sync fix is accepted.") is False, "a verdict line gives one outcome; a line without the word verdict gives none"
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "findings").mkdir()
         card = lambda name, extra="": (Path(tmp) / "findings" / name).write_text(f"---\nid: {name[:-3]}\n{extra}status: confirmed\n---\n\n## What happens\n\nunfixed: no\n")
