@@ -2,7 +2,7 @@
 id: bo3kmain-269a6ffb-withdraw-needs-no-code
 format: 2
 title: Players who move their account to code cannot withdraw their revenue
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman extcodesize gate (BO3KMain.sol 120-128) on withdraw (445-482), the only payout to a player; other sends go to Admin"
+  claims: "79068b289f35374d6c418f638256d03ed4c3ee51946eb5c1855991f81a683d7e"
 related: []
 checks:
 - id: gate-size

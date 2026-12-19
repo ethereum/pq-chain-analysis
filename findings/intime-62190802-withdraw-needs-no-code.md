@@ -2,9 +2,9 @@
 id: intime-62190802-withdraw-needs-no-code
 format: 2
 title: Players who move their account to code cannot withdraw their balance
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless a player moves its account to code; then only the team can pay 95% through helpWithdrawal.
+justification: Nothing breaks unless a player moves its account to code; then only the team's 95% push pays, and a Safe refuses it.
 category: migration-notice
 pattern: PQ-26
 study:
@@ -29,15 +29,21 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: Tell players to withdraw before they move their accounts to code; the team can still pay 95% through helpWithdrawal.
+impact: funds-locked
+action: Tell players to withdraw before they move their accounts to code; the team's 95% push reaches only code that takes 2,300 gas.
 evidence_level: onchain
 sources:
 - who: skylenet:T-01a28e6e-b292-71a7-84a1-0cd6786ecf97, DeepSeek
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman gate on safeWithdrawal; the team's helpWithdrawal 2,300-gas push reaches a 7702 delegate (help-7702) and reverts for a Safe (help-safe), as corrected"
+  claims: "9f3399148410cf368ce54837aac20918386c839ef0e53aadfa5e1d3d5c973338"
 related: []
 checks:
 - id: gate-size
@@ -239,6 +245,39 @@ checks:
   for:
   - what
   - notes
+- id: help-7702
+  call: '0x62190802001819f42cb2eda7017d3c617af431c1'
+  fn: helpWithdrawal(address)()
+  args:
+  - '0x0a0a6e7988bb0d7aa79ef4be35e27f7e1b582bf7'
+  from: '0xb15abd315e436616ffc1bdd042fe0114dea9279f'
+  override:
+    '0x0a0a6e7988bb0d7aa79ef4be35e27f7e1b582bf7':
+      code: '0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b'
+  is: 0x
+  says: the team's 95% push still reaches the player once it is an EIP-7702 delegate
+  for:
+  - what
+  - justification
+  - action
+- id: help-safe
+  call: '0x62190802001819f42cb2eda7017d3c617af431c1'
+  fn: helpWithdrawal(address)()
+  args:
+  - '0x0a0a6e7988bb0d7aa79ef4be35e27f7e1b582bf7'
+  from: '0xb15abd315e436616ffc1bdd042fe0114dea9279f'
+  override:
+    '0x0a0a6e7988bb0d7aa79ef4be35e27f7e1b582bf7':
+      code: '0x608060405273ffffffffffffffffffffffffffffffffffffffff600054167fa619486e0000000000000000000000000000000000000000000000000000000060003514156050578060005260206000f35b3660008037600080366000845af43d6000803e60008114156070573d6000fd5b3d6000f3fea264697066735822122003d1488ee65e08fa41e58e888a9865554c535f2c77126a82cb4c0f917f31441364736f6c63430007060033'
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x00000000000000000000000041675c099f32341bf84bfc5382af534df5c7461a'
+  reverts: true
+  says: the team's 2,300-gas push reverts once the player runs a Safe proxy's code
+  for:
+  - what
+  - justification
+  - action
+  - notes
 - id: help-team-code
   call: '0x62190802001819f42cb2eda7017d3c617af431c1'
   fn: helpWithdrawal(address)()
@@ -269,7 +308,7 @@ checks:
 
 ## What happens
 
-INTIME keeps each player's balance and pays it in safeWithdrawal, which refuses a caller that has code. A player whose account moves to code cannot withdraw directly; the team address can pay 95% through helpWithdrawal while it has no code.
+INTIME keeps each player's balance and pays it in safeWithdrawal, which refuses a caller that has code. A player with code cannot withdraw; the team can pay 95% through helpWithdrawal, a 2,300-gas push that reaches a 7702 delegate but not a Safe.
 
 ## Evidence
 
@@ -289,3 +328,4 @@ isHuman reads extcodesize of the caller (INTIME.sol lines 81-88) and reverts wit
 ### History
 
 - 2026-12-19: read on #3690 from the gist of #3658; scaffolded by tools/new_finding.py at block 26663900.
+- 2026-12-19: review set impact to funds-locked: helpWithdrawal pays with a 2,300-gas transfer the team sends, which reaches a 7702 delegate but reverts for a Safe proxy (#3455's B, first leg).

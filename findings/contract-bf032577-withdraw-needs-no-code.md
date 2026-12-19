@@ -2,7 +2,7 @@
 id: contract-bf032577-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never claim their winnings"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then awardByRndNo refuses it."
 category: migration-notice
@@ -123,7 +123,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gate 33803b and reason in bytecode; awardByRndNo(5) reverts from WETH and from the player given code, succeeds from the player as it is"
+  claims: "eca060bc4883c2a9b24828971bb68327402545982d5baaf7b7d17fcd5233cd22"
 related: []
 ---
 

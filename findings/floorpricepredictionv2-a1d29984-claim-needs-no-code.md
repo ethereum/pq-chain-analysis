@@ -2,7 +2,7 @@
 id: floorpricepredictionv2-a1d29984-claim-needs-no-code
 format: 2
 title: Bettors who move their account to code cannot claim their winnings
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a bettor moves its account to code; then only the admin Safe can free the claim by an upgrade.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: notContract reads extcodesize (418-424) on claim (82-150) and claimReferralRewards; admin Safe can upgrade, which the card states"
+  claims: "e9acb11b7b1ad822a062600c8ec92fb0fea582f4eaff58e04e4bf44badbbb54c"
 related: []
 checks:
 - id: gate-size

@@ -2,7 +2,7 @@
 id: gamefair-86ab844a-withdraw-needs-no-code
 format: 2
 title: Players who move their account to code cannot withdraw or redeem
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; then withdrawProfit and redeem refuse it.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman extcodesize gate (362-370) on withdrawProfit and redeem, both paying msg.sender; only other send is the dev fee"
+  claims: "4fcca8d34d539ca77945fafbab5862419b01b4c6b1a875dbfe0b4c3ec291ae09"
 related: []
 checks:
 - id: gate-size

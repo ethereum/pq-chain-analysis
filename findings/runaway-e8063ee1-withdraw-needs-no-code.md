@@ -2,7 +2,7 @@
 id: runaway-e8063ee1-withdraw-needs-no-code
 format: 2
 title: Holders who move their account to code cannot withdraw their income
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a holder moves its account to code; then withdraw, the only payout, refuses it.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: onlyHuman gate on withdraw (372-385), paying income_ to the caller; the other sends pay the community addresses"
+  claims: "7cdbf4f07b1a467f400c762ba9234480127697b62887834cddd01decde5c0a44"
 related: []
 checks:
 - id: gate-size
