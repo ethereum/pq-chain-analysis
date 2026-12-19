@@ -368,7 +368,7 @@ changes only by an upgrade or an administrator.
 Under the amended text the user's account can vouch for its own signature from its code, in the transaction that
 exits, so the way out stays open once its wallet does that. Not covered: an exit that someone else must submit and
 that fails for good when they do not call the user's wallet first, one that also needs another party's signature that
-party will not vouch for, or funds that arrive only by a 2,300-gas transfer.
+party will not vouch for, or funds that arrive only by a 2,300-gas transfer that locks them (`AGENTS.md`, "Severity").
 
 **Detection:** a function that moves a user's own balance, or exercises a user's right, where the recovered address
 must equal the user named in the call or the caller, and no other function reaches the same effect. Confirmed by
@@ -391,10 +391,20 @@ who depends on it, until an upgrade or a new deployment.
 Under the amended text the key's account can vouch for each signature from its own code, in the transaction that uses
 it. A wallet with a fixed list of owners stays usable by owners that migrated, once their wallets vouch and whoever
 sends the transaction calls them first; this is the case the amendment was written for. A key that a function can
-replace was never lost for good: whoever may call that function rotates it, before or after the migration, and the
-vouch is a second way that needs the transaction to call the signer's wallet first. Not covered: code that takes an
-empty answer for a match, so that anyone passes once the key's account has code; or a failed check that costs someone
-who cannot make the signer vouch.
+replace on a direct call, behind a plain caller check, was never lost for good: whoever may call that function
+rotates it, before or after the migration, and the vouch is a second way that needs the transaction to call the
+signer's wallet first. Not covered: code that takes an empty answer for a match, so that anyone passes once the key's
+account has code; or a failed check that costs someone who cannot make the signer vouch.
+
+The owner's rulings of 2026-12-19 (#3442, #3437) apply this to services that sign for their users:
+
+- Users who submit the key's signatures (a voucher, a claim, a bridge message) cannot make that key vouch. When the
+  key is fixed in the code, replaceable only by an upgrade, or replaced only by signatures of the keys it replaces,
+  the card says `unfixed: third-party`, and names the upgrade path when there is one.
+- When only the signers or their operator can send the transaction that pays (the card shows that caller gate), or
+  the money is the operator's own, the signers vouch in their own transaction: covered.
+- A payout by a 2,300-gas transfer to a recipient the signers name in what they sign does not lock: they can name an
+  account that takes it.
 
 **Detection:** the recovered address is compared with a stored value (and the function that writes it, if any), an
 immutable, or a constant. Confirmed by replaying a real call with code at the signer.
@@ -432,7 +442,7 @@ is locked; gasless and relayed flows stop for that user.
 
 Under the amended text the signed path works again for an account whose wallet vouches in the transaction that uses
 the signature, and the direct call was never lost. Not covered: funds behind either path that leave only by a
-2,300-gas transfer to an account that will have code (`unfixed: no-signature`).
+2,300-gas transfer that locks them (`AGENTS.md`, "Severity"; `unfixed: no-signature`).
 
 **Detection:** a function whose recovered address must equal a named user, next to a direct function for the same
 act.
@@ -467,7 +477,8 @@ Registering, joining or placing an order requires an ECDSA signature of the entr
 Under EIP-8151 an account with real code can no longer enter. Nothing it already holds is affected.
 
 Under the amended text an account whose wallet vouches for its signature in the same transaction can enter again. Not
-covered: funds it already has there that leave only by a 2,300-gas transfer (`unfixed: no-signature`).
+covered: funds it already has there that leave only by a 2,300-gas transfer that locks them (`AGENTS.md`, "Severity";
+`unfixed: no-signature`).
 
 **Detection:** a function whose recovered address becomes the participant, with no function that registers the caller.
 
