@@ -2,7 +2,7 @@
 id: contract-91100d71-7702-own-key-only
 format: 2
 title: Account's own-key-only deploy logic stops working if it takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -121,19 +121,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS (the CREATE included); checks ok at 26650000"
-  claims: "93673e55feb2913a0ca4048d976b00a05aa0248a3d605f32e8e3dff71688937f"
+reviews: []
 related: []
 ---
 
 ## What happens
 
-This account delegates to logic that deploys a contract from the account when the account calls itself or when a signature recovers the account itself. A delegation keeps working. As real code its key would recover nothing and it could not send transactions; it holds no ETH.
+This account delegates to logic that deploys a contract from the account when the account calls itself or when a signature recovers the account itself. A delegation keeps working. As real code its key would recover nothing and it could not send transactions; it holds nothing.
 
 ## Evidence
 
@@ -157,10 +151,12 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xeb52c3ef (unveri
 - value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
 - Read: the disassembly and text constants of the delegate's runtime code at block 26,650,000; selectors: 0x1030a4f9, deployNonce(), deployedContract().
 - Ruled out: funds at stake through this logic: it moves only the call's own ETH into the new contract, and the account holds none.
-- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS (the CREATE included). As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.
+
+### Questions
+
+- No real transaction of this account has been replayed with the delegate's code placed at the account.

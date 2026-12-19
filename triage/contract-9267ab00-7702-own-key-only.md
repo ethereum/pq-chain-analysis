@@ -2,7 +2,7 @@
 id: contract-9267ab00-7702-own-key-only
 format: 2
 title: Account's signed batches stop if it takes this logic as real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -102,13 +102,7 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS; checks ok at 26650000"
-  claims: "b10d85fe0dd8135817ca2cfdb675d3c3e1229482326453dc5edc5c03108fc2ce"
+reviews: []
 related: []
 ---
 
@@ -138,10 +132,13 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x605eabda2e
 - value at block 26,650,000: 0.00 ETH + 1 priced token = $0
 - Etherscan getsourcecode for the delegate: no verified source.
 - Read from the disassembly: the comparison with ADDRESS (0x683), the self-call gate (0x29b-0x2cd) and the owner gate on changeOwner (0x399).
-- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS. The slot-0 owner gates only changeOwner (0xa6f9dae1), whose only write is slot 0. The fallback sends ETH to the fixed 0x461f3851332a07408d08a75a65439cccc4a2e2f7 (pc 0x1e6) for any caller; it needs no key and grants none. As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.
+
+### Questions
+
+- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- The stored owner (slot 0, set by changeOwner) was read as gating only changeOwner itself; what the fixed recipient 0x461f3851332a07408d08a75a65439cccc4a2e2f7 receives was not read.

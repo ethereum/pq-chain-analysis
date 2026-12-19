@@ -2,7 +2,7 @@
 id: contract-b9da40f8-7702-own-key-only
 format: 2
 title: Sponsored-executor account stops working if it moves to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -106,13 +106,7 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs CALLER == the fixed relayer 0x0e1730aab680245971603f9edeaa0c85ebeaaaaa together with a signature recovering ADDRESS (the account); checks ok at 26650000"
-  claims: "59bd6a57df03519d7085e97b734425f5b2018da9893d9f3b9b0fe546c70ceebb"
+reviews: []
 related: []
 ---
 
@@ -143,10 +137,14 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0xb096cfe487
 - Bytecode read: relayer gate at pc 0x270-0x28a and 0x6f0; signer comparisons at 0x383 and 0x804.
 - Ruled out: another key: the relayer can only submit the account's signature.
 - Copies: 3 accounts delegate to 0xb096cfe487914e0da194700732a304339dc66e8a at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
-- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs CALLER == the fixed relayer 0x0e1730aab680245971603f9edeaa0c85ebeaaaaa together with a signature recovering ADDRESS (the account). If that relayer stops, the signed entries cannot be submitted; the account can still send its own transactions while it is an EOA. As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.
+
+### Questions
+
+- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- The delegate's code is unverified; the reading rests on its bytecode, not on source.
+- If the fixed relayer stops, the account's signed entries cannot be submitted at all; the account can still send its own transactions while it is an EOA.
