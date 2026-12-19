@@ -95,6 +95,11 @@ checks:
   says: the proxy has no EIP-1967 admin; only the implementation's governance path upgrades it
   for:
   - notes
+- id: project
+  ref: https://github.com/wormhole-foundation/wormhole-sdk-ts/blob/9008e5cd24262c34a5884fbc9c47621901d29691/core/base/src/constants/contracts/relayer.ts
+  says: Wormhole's own SDK lists this address as the Ethereum relayer
+  for:
+  - project
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol

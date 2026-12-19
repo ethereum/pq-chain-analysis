@@ -82,6 +82,11 @@ checks:
   for:
   - what
   - evidence-2
+- id: sdk
+  ref: https://github.com/wormhole-foundation/wormhole-sdk-ts/blob/9008e5cd24262c34a5884fbc9c47621901d29691/core/base/src/constants/contracts/nftBridge.ts
+  says: Wormhole's own SDK lists this address as the Ethereum NFT bridge
+  for:
+  - project
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol

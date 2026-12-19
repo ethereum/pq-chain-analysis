@@ -115,6 +115,11 @@ checks:
   for:
   - evidence-2
   - action
+- id: project
+  ref: https://github.com/wormhole-foundation/wormhole-docs/blob/9341a2573c8d67570c84473bcd2653b84ede7112/products/reference/contract-addresses.md
+  says: Wormhole's own documentation lists this address as the Ethereum Settlement Token Router
+  for:
+  - project
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol
