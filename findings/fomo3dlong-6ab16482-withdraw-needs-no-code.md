@@ -1,8 +1,8 @@
 ---
 id: fomo3dlong-6ab16482-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: "Players who move their account to code cannot withdraw from this game"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: "Tell players to withdraw their vaults before they move their accounts to code."
 evidence_level: onchain
 checks:
 - id: gate
@@ -150,18 +150,81 @@ checks:
   for:
   - evidence-2
   - notes
+- id: pid-new
+  source: "0x6ab16482010915d89c6a9e2fdd60176eb4c01f1d"
+  file: "FoMo3Dlong.sol"
+  line: 1170
+  has: "if (_pID == 0)"
+  says: "determinePID gives an address an id only when it has none here"
+  for:
+  - notes
+- id: pid-addr
+  source: "0x6ab16482010915d89c6a9e2fdd60176eb4c01f1d"
+  file: "FoMo3Dlong.sol"
+  line: 1179
+  has: "plyr_[_pID].addr = msg.sender;"
+  says: "that new id gets the caller's address"
+  for:
+  - notes
+- id: book-only
+  source: "0x6ab16482010915d89c6a9e2fdd60176eb4c01f1d"
+  file: "FoMo3Dlong.sol"
+  line: 1134
+  has: "msg.sender == address(PlayerBook)"
+  says: "only the PlayerBook may set a player's address otherwise"
+  for:
+  - notes
+- id: book-const
+  source: "0x6ab16482010915d89c6a9e2fdd60176eb4c01f1d"
+  file: "FoMo3Dlong.sol"
+  line: 186
+  has: "0x2Ddad27212769D5C87cba9112c6C232628F545bc"
+  says: "the PlayerBook is a constant of the code"
+  for:
+  - notes
+- id: book-new
+  source: "0x2ddad27212769d5c87cba9112c6c232628f545bc"
+  file: "PlayerBook.sol"
+  line: 362
+  has: "if (pIDxAddr_[_addr] == 0)"
+  says: "the PlayerBook creates an id only for an address that has none"
+  for:
+  - notes
+- id: book-write
+  source: "0x2ddad27212769d5c87cba9112c6c232628f545bc"
+  file: "PlayerBook.sol"
+  line: 366
+  has: "plyr_[pID_].addr = _addr;"
+  says: "the PlayerBook writes an address only to the id it creates for it"
+  for:
+  - notes
+- id: pot-kept
+  source: "0x6ab16482010915d89c6a9e2fdd60176eb4c01f1d"
+  file: "FoMo3Dlong.sol"
+  line: 1254
+  has: "uint256 _com = 0"
+  says: "when a round ends, the community share stays in the game instead of going to the operator"
+  for:
+  - whose
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-dd29-723f-a447-b3b4918ae819, Anthropic Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman (FoMo3Dlong.sol 271-272) gates withdraw (558), the only payout to a player (591, 620); withdraw is the only function that sends ETH; ids keep their address (1170, 1134); node calls agree"
+  claims: "7a34ac12ba52dc6898c4bf3f16deed655fa5e37373430011448f88147876cf96"
 related: []
 ---
 
 ## What happens
 
-FoMo3Dlong is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+This FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw what the game keeps for it.
 
 ## Evidence
 
@@ -172,13 +235,13 @@ FoMo3Dlong is a FoMo3D-style game that keeps players' winnings, dividends and re
 
 ### Mechanism
 
-withdraw (lines 558-560) carries isHuman, which reads extcodesize of the caller (lines 271-272) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 591 and 620). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (FoMo3Dlong.sol lines 558-560) carries isHuman, which reads the code size of the caller and reverts with "sorry humans only" unless it is zero (lines 271-272). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 591 and 620). A player's address comes from the PlayerBook at 0x2ddad27212769d5c87cba9112c6c232628f545bc, a constant of the code (line 186). The game writes it itself only for a caller new to the game (lines 1170 and 1179); otherwise only the PlayerBook may set it (line 1134). The PlayerBook writes an address to an id only when it creates that id for a new address (PlayerBook.sol lines 362 and 366), so an id keeps the address it was created for. withdraw is the only function that sends ETH. When a round ends, no share of the pot goes to the operator (line 1254); the game sends no fee out at all, so what it holds is the players'. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 17 (0x776b4f0ff9857f764873db4913129f88494a9a12), which has no code and has sent 674 transactions, it succeeds. Its vaults: 0.1376 ETH.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 63 players, 27 with a balance.
+- At block 26,653,800: activated_ is true; withdraw called from WETH reverts with "sorry humans only"; from player 17 (0x776b4f0ff9857f764873db4913129f88494a9a12), which has no code and has sent 674 transactions, it succeeds. Its vaults: 0.1376 ETH.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-19: #3557: confirmed.
