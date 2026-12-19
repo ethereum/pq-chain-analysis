@@ -21,10 +21,12 @@ contract:
   admin: '0xeb7a5de7924946082520fc2b3d953fdf12684804'
 value:
   usd: 23
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Before a signer's account moves to real code, use removeSigner so that another key can sign in its place.
 evidence_level: source
 checks:
@@ -146,6 +148,21 @@ checks:
   for:
   - evidence-2
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
+- id: withdraw-owner
+  source: '0xa4fd0dd242f7e51caee98de78d93d5b717b542e3'
+  file: src/base/BasePaymaster.sol
+  lines:
+  - 34
+  - 34
+  has: 'public onlyOwner'
+  says: the paymaster's balance leaves only by the owner's withdrawTo
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -160,12 +177,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EntryPoint.sol:533 reverts AA31 before validatePaymasterUserOp (538) when deposit < gas*maxFeePerGas (412); deposit 0 at block; deposit() public; removeSigner onlyOwner"
   claims: "c76c1ac6fc027715f471286fb15765feb2add39c0e5c141196cc40645f462e94"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "049e6d3dc884525bb824e9c0317923d4febbc931034c8ac1ffd1a18e3cce6d77"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the paymaster's balance leaves only by the owner's withdrawTo, so whose is operator; the recovery runs before any code of the signer, so unfixed no-vouch holds"
+  claims: "c1033985662d31c5654973d16d23c50e7d241b6d58636cf93b3f8f246fce95a4"
 related: []
 ---
 
 ## What happens
 
-SingletonPaymasterV7 sponsors nothing: its EntryPoint deposit is 0, so the EntryPoint refuses every op with a nonzero fee before the paymaster's check. Anyone can fund it with deposit(); then a signer with real code breaks sponsorships. EIP-7702 delegations work. removeSigner changes who may sign.
+SingletonPaymasterV7 sponsors nothing: its deposit is 0, so the EntryPoint refuses every operation with a nonzero fee before the paymaster's check. Once funded, a signer with real code breaks sponsorships: the recovery runs before any code of the signer. removeSigner changes who may sign.
 
 ## Evidence
 
@@ -191,3 +220,4 @@ _validateVerifyingMode (src/SingletonPaymasterV7.sol, line 107) recovers a signe
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-10: the sweep's reading states the shut signed path and the way to reopen it; migration notice and rating stand.
+- 2026-12-18: rewritten for the amended EIP-8151.

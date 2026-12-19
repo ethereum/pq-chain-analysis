@@ -28,6 +28,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Tell the owner that user operations stop once its account takes real code; it can still call execute directly.
 evidence_level: source
 checks:
@@ -86,6 +87,11 @@ checks:
   for:
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -114,12 +120,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignature compares hash.recover with owner (Vault.sol:105); execute also accepts the owner directly (Vault.sol:94); no 1271; owner is a 7702 delegation at the block"
   claims: "c8c5cc182b81b0de13b95976df1ded169a7bb9183ee15a2dddcdfac0ec25418c"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "aa17caa70b139d6a603fb8503c4117527be084ce8232495752d933147c93a697"
 related: []
 ---
 
 ## What happens
 
-This Vault account runs a user operation only when its owner's ECDSA signature recovers to the owner; the owner can also call execute directly. If the owner's account takes real code, user operations stop; direct calls keep working, and an EIP-7702 delegation (the owner's today) still recovers.
+This Vault account runs a user operation only when its owner's ECDSA signature recovers to the owner; the owner can also call execute directly. If the owner's account takes real code, they stop: the recovery runs before any code of the owner. The owner's EIP-7702 delegation still recovers.
 
 ## Evidence
 
@@ -144,3 +156,4 @@ The proxy delegates to the Vault implementation 0xf45e0fd6. validateUserOp (Base
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 evidence_level: source
 checks:
 - id: name
@@ -111,6 +112,22 @@ checks:
   says: the submitter has sent no transactions
   for:
   - what
+- id: open-submit
+  source: '0x0215cc1eed633665d3cd385f7a891df616ab1706'
+  file: DPRBridge.sol
+  lines:
+  - 710
+  - 711
+  has: 'function confirmWithdrawTransfer(bytes32 messageID, bytes memory signature) public withdrawMessage(messageID)'
+  says: 'confirmWithdrawTransfer is public and has no caller check'
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -138,12 +155,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: confirmWithdrawTransfer (DPRBridge.sol:710-716) requires ecrecover result == submiter; submiter reads 0x304f..., no code, nonce 0; changeSubmiter onlyOwner, owner() reads the contract itself."
   claims: "7c31b673211df640a434195af5b8fdc489e4b4fb66f36cd3b79b85cc991b829a"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: open-submit and DPRBridge.sol 710-724 show any caller and payout to message.spender; changeSubmiter is onlyOwner and owner is the contract itself, which never calls it"
+  claims: "0437d4a3148c91c64964f9a0878704d2e0ed47794a21f15415580ec6dbab7584"
 related: []
 ---
 
 ## What happens
 
-confirmWithdrawTransfer accepts a confirmation when an ECDSA signature recovers to the stored submitter. The submitter reads an address with no code and no sent transactions. changeSubmiter needs the owner, which reads the contract's own address.
+Anyone may call confirmWithdrawTransfer; it confirms a withdrawal when an ECDSA signature recovers to the stored submitter. A submitter with real code cannot vouch, as its code does not run in that transaction. changeSubmiter needs the owner, the contract's own address, so confirmations stop.
 
 ## Evidence
 
@@ -153,7 +176,7 @@ confirmWithdrawTransfer accepts a confirmation when an ECDSA signature recovers 
 
 ### Mechanism
 
-confirm: the function recovers the signature and compares the result with the stored submitter. setter and guard: changeSubmiter carries onlyOwner, which compares the caller with owner; owner reads the contract's own address.
+confirm: the function recovers the signature and compares the result with the stored submitter. setter and guard: changeSubmiter carries onlyOwner, which compares the caller with owner; owner reads the contract's own address. Amended text: confirmWithdrawTransfer takes any caller (open-submit); the submitter's code never runs there to vouch, and only changeSubmiter (setter, guard, owner), whose owner is the contract itself, replaces the submitter.
 
 ### Checks
 
@@ -167,3 +190,4 @@ confirm: the function recovers the signature and compares the result with the st
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

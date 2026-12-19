@@ -1,11 +1,11 @@
 ---
 id: contract-b1a71b35-fixed-gas-recovery
 format: 2
-title: This Fuel v1 rollup lets anyone prove an honest block invalid
+title: 'Fuel v1 rollup: a prover who leaves the signer cold voids honest blocks'
 status: candidate
 severity: CRITICAL
-justification: The 3,000 gas is fixed in code that cannot change, and a wrong fraud verdict pays the caller half
-  of the block's bond.
+justification: The fraud prover gains from a failed recovery and leaves the signer cold, so the fixed 3,000 gas fails for
+  good.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 8
 impact: funds-loss
+unfixed: third-party
 action: Warn users not to commit blocks or bonds to this rollup after EIP-8151 activates; its code cannot be changed.
 evidence_level: bytecode
 checks:
@@ -53,10 +54,10 @@ checks:
   - justification
   - what
 - id: price
-  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
-  says: 'EIP-8151 at the study''s pinned commit: a successful recovery costs 200 (warm) or 3,100 (cold) gas more
-    than 3,000'
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: 'the amended EIP-8151: a recovery costs 2,800 gas, plus 200 for a warm signer (3,000) or 3,100 for a cold one (5,900)'
   for:
+  - justification
   - what
 - id: prove-fn
   selector: '0xb1a71b3526a3494857c4ef873f7702a11e2e3265'
@@ -204,12 +205,18 @@ reviews:
     Refuter agreed with every part but the action (''commit no block''): after the producer''s 33,230-block window
     anyone may commit. Reader replaced it with a warning not to commit blocks or bonds after activation, backed
     by the refuter''s a-anyone and a-subdelay checks.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fixed-gas, null-fraud and fraud-pay show a 3,000-gas recovery whose zero result is fraud paying the caller; the prover sends and gains, the bond's producer loses"
+  claims: "9b76ba14eb9d99c3ec180e5db1b270e4c024985e57090aae0bd87ffc000b36ab"
 related: []
 ---
 
 ## What happens
 
-This Fuel v1 rollup recovers each signature with a fixed 3,000 gas, ignores a failed call and reads a cleared word. Its witness fraud proof treats a zero signer as fraud, paying the caller half the block's 0.5 ETH bond. Under EIP-8151 any block not yet final can be proved invalid this way.
+This Fuel v1 rollup gives each recovery a fixed 3,000 gas and counts a zero signer as fraud. The fraud prover takes half the block's 0.5 ETH bond, so it leaves the signer cold (5,900 gas) and can prove any block not yet final invalid.
 
 ## Evidence
 
@@ -220,7 +227,7 @@ This Fuel v1 rollup recovers each signature with a fixed 3,000 gas, ignores a fa
 
 ### Mechanism
 
-Unverified code. The routine at 0x2a00 switches on the witness type; for a Signature witness it stores the transaction hash, v, r and s at memory 0-127, clears the word at 0xa0 (DUP3 of the zeroed result, MSTORE 0xa0), runs CALL(3000, 0x01, 0, 0, 128, 0xa0, 32), POPs the success flag and returns mload(0xa0). Under EIP-8151 a recovery that returns an address costs more than 3,000, so the call fails and the routine returns zero. One caller (0x487f) passes the result to the fraud assertion at 0x336a with error code 0x95 and the condition result != 0, so a zero signer is fraud. That assertion, when it fails, checks the block is not yet final, moves the tip back (slot 6), clears the commitment, and transfers to CALLER half (DIV by 2 at 0x0b67) of an amount through 0x1103. The published Fuel v1 source (FuelLabs/fuel-v1-contracts: Witness.yulp ecrecover, InvalidWitness.yulp null-witness, Fraud.yulp) matches this sequence and names the amount as the block's bond; it is a lead, since this build differs from the repository's recorded deployment 0x6880f6fd (24,361 vs 24,407 bytes). The witness prover entry proveInvalidWitness(bytes) is in the dispatcher.
+Unverified code. The routine at 0x2a00 switches on the witness type; for a Signature witness it stores the transaction hash, v, r and s at memory 0-127, clears the word at 0xa0 (DUP3 of the zeroed result, MSTORE 0xa0), runs CALL(3000, 0x01, 0, 0, 128, 0xa0, 32), POPs the success flag and returns mload(0xa0). Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the fraud prover warms it, which it does not; so the call fails and the routine returns zero. One caller (0x487f) passes the result to the fraud assertion at 0x336a with error code 0x95 and the condition result != 0, so a zero signer is fraud. That assertion, when it fails, checks the block is not yet final, moves the tip back (slot 6), clears the commitment, and transfers to CALLER half (DIV by 2 at 0x0b67) of an amount through 0x1103. The published Fuel v1 source (FuelLabs/fuel-v1-contracts: Witness.yulp ecrecover, InvalidWitness.yulp null-witness, Fraud.yulp) matches this sequence and names the amount as the block's bond; it is a lead, since this build differs from the repository's recorded deployment 0x6880f6fd (24,361 vs 24,407 bytes). The witness prover entry proveInvalidWitness(bytes) is in the dispatcher.
 
 ### Checks
 
@@ -231,6 +238,7 @@ Unverified code. The routine at 0x2a00 switches on the witness type; for a Signa
 - Ruled out: dormancy: the rollup is rarely used but not dormant; the same account 0x46c6e5b2d8bc00ff84e043cf567aa31fd5c6dcea committed block 4 and withdrew its bond in the 90 days before the block read. operator() is 0x9af7f772ef1f7dfc3af1889af02038d42a0afe94, a contract.
 - Ruled out: the same card as 0x6880f6fd: that rollup runs other bytecode (different length) with its own state; this card is about this address only.
 - Ruled out: a replay: none exists for this address; the effect is read from the bytecode, not executed.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): the fixed 3,000 passes only if the sender warms the signer. The fraud prover sends the proof and gains from a failed recovery, so it leaves the signer cold.
 
 ### Questions
 
@@ -240,3 +248,4 @@ Unverified code. The routine at 0x2a00 switches on the witness type; for a Signa
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

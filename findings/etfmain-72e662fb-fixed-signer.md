@@ -1,10 +1,10 @@
 ---
 id: etfmain-72e662fb-fixed-signer
 format: 2
-title: ETF claim payouts stop if the fixed claim key's account takes real code
+title: Investors' claims stop if the fixed claim key's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until the claim key's account takes real code; no function can replace that key.
+justification: Investors send the fixed claim key's signature; only that key's own account can vouch, and nothing replaces it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,8 +25,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Keep the claim key's account free of real code while claims are wanted, or deploy a new contract with a
-  replaceable key.
+unfixed: third-party
+action: Keep the claim key's account free of real code while claims are open, or deploy a new contract with a
+  replaceable claim key.
 evidence_level: source
 checks:
 - id: recover
@@ -84,6 +85,17 @@ checks:
   for:
   - what
   - whose
+  - justification
+- id: caller-signed
+  source: '0x72e662fb393dcb9c6d96b6d63d13eb84370fd583'
+  file: ETFmain.sol
+  line: 183
+  has: require(keccak256(abi.encodePacked(prefix, msg.sender, claim2amount))==hash);
+  says: the signed message names the caller, so each investor sends the claim key's signature in their own transaction
+  for:
+  - what
+  - justification
+  - action
 - id: invest
   source: '0x72e662fb393dcb9c6d96b6d63d13eb84370fd583'
   file: ETFmain.sol
@@ -171,12 +183,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified ETFmain: claim pays only when the recovered signer (all gas) equals 0x00099ab8...1388, returned by a function whose loop never runs, so fixed; no setter. Dormant (0 ETH) but invest is pu..."
   claims: "c7f4ceb6a67b61e7b1ffa0926ae82279c9d9903022288164337b405eb0f00f2a"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (ETFmain.sol:181-192) pays the caller only if recover equals generateCheck's constant (loop never runs: k&s > 0x4E9B), no setter (209-218): investors lose, not the signer"
+  claims: "729f6c0ba6d1918df954e166d794c113271c6a156eab9dcfd4df1cf795df543b"
 related: []
 ---
 
 ## What happens
 
-Investors send ETH to this contract and later claim it back with a signature from one key written into its code. It holds no ETH at this block, so claims pay nothing until someone invests again. If that key's account takes real code, every claim fails; an EIP-7702 delegation keeps working.
+Investors send ETH here and claim it back in their own transactions with a signature from a key fixed in the code; no function replaces that key. If its account takes real code, claims fail: a warm signer does not help, and only that key's own account can vouch, not the investor's.
 
 ## Evidence
 
@@ -201,3 +219,4 @@ claim (lines 181-192) requires the hash to be the signed-message hash of the cal
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: investors send the fixed claim key's signature, and only that key's own account could vouch.

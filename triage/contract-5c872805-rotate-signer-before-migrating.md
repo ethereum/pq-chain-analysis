@@ -1,0 +1,99 @@
+---
+id: contract-5c872805-rotate-signer-before-migrating
+format: 2
+title: "Account accepts only its stored owner's signature"
+status: candidate
+severity: INFORMATIONAL
+justification: "A stored owner key validates operations; if that account takes real code, signatures stop and the account locks."
+category: migration-notice
+pattern: PQ-17
+study:
+as_of: 2026-12-18
+block: 26660000
+contract:
+  address: "0x5c8728057bc07542757432ab4c45c29759162c16"
+  name: 
+  project:
+  label:
+  code: decompiled
+  code_url: code/6435b346e78c044cf3fac7863ae65226d0fc15361c4cb609214ec46759548790.sol
+  proxy_of: 
+  copies: 1
+  family: 
+  upgradeable: "no"
+  admin: "0x4e415680cec42f6ee4a2426880b33241abd065f6"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+unfixed: no-vouch
+action: "Move any funds out before the owner's account takes real code; the code has no owner rotation."
+evidence_level: bytecode
+checks:
+- id: validate
+  selector: "0x5c8728057bc07542757432ab4c45c29759162c16"
+  fn: "validateUserOp((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes),bytes32,uint256)(uint256)"
+  says: "the code has validateUserOp"
+  for: [what, evidence-1]
+- id: key-slot
+  storage: "0x5c8728057bc07542757432ab4c45c29759162c16"
+  slot: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000004e415680cec42f6ee4a2426880b33241abd065f6"
+  says: "the owner stored at slot 0 is 0x4e415680cec42f6ee4a2426880b33241abd065f6 at the block"
+  for: [what, evidence-2, justification]
+- id: key-getter
+  call: "0x5c8728057bc07542757432ab4c45c29759162c16"
+  data: "0x8da5cb5b"
+  is: "0x0000000000000000000000004e415680cec42f6ee4a2426880b33241abd065f6"
+  says: "owner() returns the owner key at the block"
+  for: [what, evidence-2]
+- id: owner-code
+  code: "0x4e415680cec42f6ee4a2426880b33241abd065f6"
+  is: "empty"
+  says: "the owner account has no code at the block, so an ECDSA key controls it"
+  for: [evidence-3, justification]
+- id: no-rotate
+  selector: "0x5c8728057bc07542757432ab4c45c29759162c16"
+  fn: "transferOwnership(address)"
+  absent: true
+  says: "the code has no transferOwnership function"
+  for: [action, justification]
+sources:
+- who: "skylenet:T-01a28f8c-b9f0-770a-97b5-b2c41a33ecb8"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+An ERC-4337 account: validateUserOp recovers the signature with ECDSA and accepts it only when it equals the owner key it stores. If that owner's account takes real code, its signatures stop counting and the account can no longer move what it holds.
+
+## Evidence
+
+- [validateUserOp](code/6435b346e78c044cf3fac7863ae65226d0fc15361c4cb609214ec46759548790.sol) recovers the signature with ecrecover and compares it with the owner stored at slot 0.
+- owner() returns [0x4e41…65f6](https://etherscan.io/address/0x4e415680cec42f6ee4a2426880b33241abd065f6) at the block, and the code has no function that replaces it.
+- [The owner account](https://etherscan.io/address/0x4e415680cec42f6ee4a2426880b33241abd065f6) has no code at the block, so an ECDSA key still controls it.
+
+## Reviewer notes
+
+### Mechanism
+
+The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0x4e415680cec42f6ee4a2426880b33241abd065f6. The code has no function that replaces the owner key (it offers no transferOwnership). Under EIP-8151 the recovery returns no address once the owner's account has real code, so validation fails and the account cannot move what it holds. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+
+### Checks
+
+- Header facts: this address alone, at block 26,660,000; not a proxy, no EIP-1967 slots; value 0.
+- The function selector, key value or storage slot, and key account code were checked at the block.
+- The runtime code was decompiled from bytecode at the block; the owner slot and getter were read at the block.
+
+### History
+
+- 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-19: filed from the ERC-4337 validation family scan.

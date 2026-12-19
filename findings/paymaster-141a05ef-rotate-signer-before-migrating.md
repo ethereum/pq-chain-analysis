@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Replace the signer with updateSigner before moving that key's account to real code.
 evidence_level: source
 checks:
@@ -241,6 +242,11 @@ checks:
   says: the owner can add stake at the entry point
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -275,12 +281,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, codex: Paymaster.sol:103 requires the stored ECDSA signer; updateSigner permits rotation, and pinned checks confirm zero deposit and stake, a live signer and Safe ownership; no duplicate exists."
   claims: "5b241e7d54f40f27897e75be96cfa21fee285e2ab5d38ee6c9c4729d9dae427a"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "252cb2f69f1130b43f6c48820af33423c7d6e510bf20f900de33fcd28145533f"
 related: []
 ---
 
 ## What happens
 
-The paymaster pays gas for user operations one stored key signs with ECDSA. It is dormant: the entry point holds no deposit or stake for it. Anyone can fund it and the owner Safe can stake. If that key's account takes real code, validation reverts; an EIP-7702 delegation keeps working.
+The paymaster pays gas for user operations one stored key signs with ECDSA; it is dormant, with no deposit or stake at the entry point. If that key's account takes real code, validation reverts once it is funded: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -308,3 +320,4 @@ validatePaymasterUserOp (BasePaymaster.sol, lines 25-32) accepts calls from the 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

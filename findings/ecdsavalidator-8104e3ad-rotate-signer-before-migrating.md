@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 36
 impact: liveness
+unfixed: no-vouch
 action: Tell Kernel owners to change their account's root validator or owner before moving their own accounts to
   real code.
 evidence_level: source
@@ -141,6 +142,11 @@ checks:
   for:
   - evidence-2
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -177,12 +183,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover-op and recover-sig re-read at the block: both functions accept only ECDSA.recover == the stored owner, and the live-Kernel checks (root, owner, direct reverts) all matched"
   claims: "0ecd82b71916bf6238ec79b0cb46c55806ce1bf3b0e1a3bc2d5196621b53cda2"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the module's validateUserOp recovers the stored owner; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "b6b5f7049bad9a0e602c44f165c2062b2e6c635fcc1e658f71e2a5ee28ae710a"
 related: []
 ---
 
 ## What happens
 
-This module approves a Kernel account's operations and signatures only when ECDSA recovers the owner it stores for that account. An owner that moves its own account to real code is refused; an EIP-7702 delegation keeps working. Its direct call to the account is refused too.
+This module approves a Kernel account's operations and signatures only when ECDSA recovers the owner it stores for that account. An owner that moves its own account to real code is refused, and its direct call to the account is refused too: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -212,3 +224,4 @@ onInstall (lines 26-31) stores the owner the calling account gives, once; onUnin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

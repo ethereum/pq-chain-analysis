@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 5
 impact: liveness
+unfixed: no-vouch
 action: Enable a replacement session key before the old key's account takes real code; remove the old key once its
   lock expires.
 evidence_level: source
@@ -193,6 +194,11 @@ checks:
   says: the recovery forwards all remaining gas to the precompile, so no fixed gas amount can fail by itself
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -226,12 +232,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim matches the verified source (recover 398, stored-key match 399-403, enable 216-217, disable 246-249, claim 783-784); node spot-checks agree with the brief; stored replaceable key fits PQ-17; no duplicate filed."
   claims: "0fc4d68da386c98eee965c0fa04bf9db9f4f27feddde0130566f6b89e21f1d1e"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the module's validateUserOp recovers the wallet's stored keys; the key is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "e2d52f66fcb6573929e0425c18f2d70bce6b4ab02b0a7817fed8a55a4c698b4b"
 related: []
 ---
 
 ## What happens
 
-Wallets install this module and store session keys. An operation passes only if its signature recovers to the wallet's stored keys. Once a key's account holds real code, its signatures stop counting and its claims stop; an EIP-7702 delegation keeps working. The wallets traced store no keys now.
+Wallets install this module and store session keys. An operation passes only if its signature recovers to the wallet's stored keys. Once a key's account holds real code, its signatures stop counting and its claims stop: the recovery runs before any code of the key.
 
 ## Evidence
 
@@ -258,3 +270,4 @@ validateUserOp (lines 384-405) runs inside each wallet operation: it requires th
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

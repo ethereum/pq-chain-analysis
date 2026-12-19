@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Keep the approver and notary accounts free of real code; if either must take real code, deploy a replacement
   bridge first.
 evidence_level: source
@@ -266,6 +267,32 @@ checks:
   says: EIP-8151 returns nothing from a recovery once the recovered account has real code
   for:
   - what
+- id: setter
+  source: '0xce6e33945a931465f3778483688ec9a6db536330'
+  file: bridge_minter.sol
+  lines:
+  - 23
+  - 24
+  has: approver = _approver; notary = _notary;
+  says: approver and notary are written only in the constructor
+  for:
+  - notes
+- id: open-submit
+  source: '0xce6e33945a931465f3778483688ec9a6db536330'
+  file: bridge_minter.sol
+  lines:
+  - 43
+  - 44
+  has: external checkNonce(nonce){
+  says: bridge has no caller check
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -297,12 +324,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified BridgeMinter: the approver and notary are constructor-written, code-free and replaced by no function, so a signer taking real code stops minting for good. INFORMATIONAL PQ-17; the row's gas claim belongs to the copy 0x8c30f306 and got its own row; dormant, not closed, because the token's timelock owner can setIssuer."
   claims: "38cfd580145b22208e29dd64adaf3a0e7d120b487af379f992f8ce2e31ba9484"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Keys written only in the constructor (bridge_minter.sol:23-24), bridge open (43-44); dormant as stated: token issuer is 0xe506 and the timelock owner can setIssuer"
+  claims: "837120f41c9e0a002fbbe84c9b7ff2f23edf6a952f47bb235dc486ef47e63573"
 related: []
 ---
 
 ## What happens
 
-The bridge mints its token when signatures recover to the stored approver and notary. Both keys are set once at deployment and never replaced. It cannot mint today: its token's issuer is another deployment, but if the token's owner re-authorizes it, a signer taking real code stops it for good.
+The bridge mints when its fixed approver and notary sign; anyone sends the call. It cannot mint today: its token's issuer is another deployment. If the token's owner makes it the issuer, a key account with real code cannot vouch there, as its code does not run in that call, and mints stop for good.
 
 ## Evidence
 
@@ -314,18 +347,17 @@ The bridge mints its token when signatures recover to the stored approver and no
 
 ### Mechanism
 
-bridge() (bridge_minter.sol lines 43-59) takes a nonce, a message hash and two signatures. checkNonce reads the nonces mapping (slot 5); the re-entrancy flag is packed in slot 2 beside the token address and is clear at the block. It rebuilds the signed hash from the nonce, sender and amount, then checkEncoding (lines 61-68) rebuilds the EIP-712 digest from the domain separator (slot 4) and requires `signer == recoverSigner(...)` twice: against approver (slot 1) and against notary (slot 0). recoverSigner -> tryRecover (lines 97-114) calls ecrecover (line 108) with all gas and returns address(0) for a bad s, a bad v or an empty recovery, so a signer whose account has real code can never match. When both match, nonces[nonce] = true and IMinter(tokenAddress).mint(sender, bridgedAmount) runs (line 55). The token at 0xf7e9 mints only for its issuer (token.sol lines 101-103), and its issuer (slot 2) is 0xe506, another deployment of this same code with the same notary, approver and token, so the mint reverts for this address today and bridge() cannot complete. The token's owner (slot 0) is the timelock 0xe21e, whose setIssuer (lines 87-89) is only(owner): the token's owner can make this bridge the issuer again.
+bridge() (bridge_minter.sol lines 43-59) takes a nonce, a message hash and two signatures. checkNonce reads the nonces mapping (slot 5); the re-entrancy flag is packed in slot 2 beside the token address and is clear at the block. It rebuilds the signed hash from the nonce, sender and amount, then checkEncoding (lines 61-68) rebuilds the EIP-712 digest from the domain separator (slot 4) and requires `signer == recoverSigner(...)` twice: against approver (slot 1) and against notary (slot 0). recoverSigner -> tryRecover (lines 97-114) calls ecrecover (line 108) with all gas and returns address(0) for a bad s, a bad v or an empty recovery, so a signer whose account has real code can never match. When both match, nonces[nonce] = true and IMinter(tokenAddress).mint(sender, bridgedAmount) runs (line 55). The token at 0xf7e9 mints only for its issuer (token.sol lines 101-103), and its issuer (slot 2) is 0xe506, another deployment of this same code, so the mint reverts for this address today and bridge() cannot complete. The token's owner (slot 0) is the timelock 0xe21e, whose setIssuer (lines 87-89) is only(owner): the token's owner can make this bridge the issuer. Amended text: bridge takes any caller (open-submit); the key's code never runs there to vouch, and only the constructor (setter) writes the keys.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 9 addresses run this code.
-- Ruled out: the row's sender-gas-limits claim: the transaction it cites (0xb831, block 26,373,318) calls 0x8c30, a different address running this same code, not this one; that copy gets the gas card.
 - Ruled out: a fixed gas amount on the recovery: the ecrecover call forwards all gas and the code has no constant gas operand, so nothing here fails on the new price alone.
 - Ruled out: an ERC-1271 path for a signer with code: none; tryRecover returns address(0) and the code compares that with the stored key.
 - Ruled out: the re-entrancy guard: slot 2 packs the token address and the bridging flag, which is clear at the block, so the bridge is not stuck there.
-- Ruled out: eight other addresses run this code with their own signers and tokens; this card is this address's own.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

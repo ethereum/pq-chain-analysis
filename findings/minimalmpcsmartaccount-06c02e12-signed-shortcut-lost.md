@@ -28,6 +28,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Switch the owner to direct execute calls, or upgrade to logic that asks an owner with code via ERC-1271,
   before its key takes real code.
 evidence_level: source
@@ -192,6 +193,11 @@ checks:
   says: a recovery module is set
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -219,12 +225,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: userOps and ERC-1271 answers recover with ECDSA and compare with the owner key (userop-recover, userop-owner, erc1271); the owner can call execute directly (direct, execute)"
   claims: "13d861fdce7cdd7f218801ada8cc40931cff0c4b4ccfeba19c51d21b3e9dfac4"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "16e02e312d56c4e7f134ead5a355fdbb0da5a5da34823d4b471bdb867f8b96fb"
 related: []
 ---
 
 ## What happens
 
-This ZenX smart account runs signed operations and answers dapps' signature checks when ECDSA recovers its stored owner key. If that key's account takes real code, both stop; the owner can still call execute directly, and an EIP-7702 delegation keeps working.
+This ZenX smart account runs signed operations and answers dapps' signature checks when ECDSA recovers its stored owner key. If that key's account takes real code, both stop: the recovery runs before any code of the the owner. The owner can still call execute directly.
 
 ## Evidence
 
@@ -250,3 +262,4 @@ The address is an ERC-1967 proxy of MinimalMPCSmartAccount (UUPS). validateUserO
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

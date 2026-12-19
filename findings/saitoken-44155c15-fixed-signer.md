@@ -1,11 +1,11 @@
 ---
 id: saitoken-44155c15-fixed-signer
 format: 2
-title: Airdrop claims stop if the claim signer's account moves to real code
+title: Airdrop claimants lose their claims if the fixed claim signer takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Claims stop for everyone if the signer's account takes real code, and the contract has no way to
-  swap the key.
+justification: Claimants send the fixed signer's signature; only its own account can vouch, and nothing can replace
+  the key.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,8 +23,8 @@ value:
 activity:
   txs_90d: 1
 impact: funds-locked
-action: Keep the claim signer's account free of real code; this contract cannot replace its key. An EIP-7702 delegation
-  still works.
+unfixed: third-party
+action: Keep the claim signer's account free of real code while claims are open; this contract cannot replace its key.
 evidence_level: source
 checks:
 - id: sig
@@ -102,6 +102,16 @@ checks:
   says: a valid claim sends tokens from the contract to the caller
   for:
   - what
+  - justification
+- id: caller-digest
+  source: '0x44155c15a12dc786739d2485cc0a27fc33dede44'
+  file: src/SaiToken.sol
+  line: 48
+  has: bytes32 digest = keccak256(abi.encodePacked(msg.sender, _amount));
+  says: the signed digest names the caller, so each claimant sends the signer's signature in their own transaction
+  for:
+  - what
+  - justification
 - id: poolsrc
   source: '0x44155c15a12dc786739d2485cc0a27fc33dede44'
   file: src/SaiToken.sol
@@ -150,12 +160,18 @@ reviews:
     delegation keeps working. Keep the claim signer''s account free of real code; this contract cannot replace its
     key. An EIP-7702 delegation INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree. Reader
     (overnight rule): whose set to null (no check shows whose money it is).'
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (SaiToken.sol:45-54) needs ecrecover to equal cSigner (line 14, slot 4), which nothing writes; owner is zero (check owner): claimants lose and cannot make it vouch"
+  claims: "253a8b1fe52e8d639d984a9727702627ccc7e0023d0a511fa684782bf1eb96ff"
 related: []
 ---
 
 ## What happens
 
-StockAI's token releases airdrop tokens when one fixed key signs the claim, checked with ECDSA. Today the signer is a plain account; if it moves to real code, claims fail for everyone. The source has no function that changes the key; an EIP-7702 delegation keeps working.
+StockAI's token pays airdrop claims to each claimant who sends, in their own transaction, a signature from one key set at deployment; nothing can replace it. If its account takes real code, claims fail: a warm signer does not help, and only that key's own account can vouch, not the claimant's.
 
 ## Evidence
 
@@ -181,3 +197,4 @@ claim(amount, v, r, s) (SaiToken.sol, lines 45-54) hashes msg.sender and the amo
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: claimants send the fixed signer's signature, and only that key's own account could vouch.

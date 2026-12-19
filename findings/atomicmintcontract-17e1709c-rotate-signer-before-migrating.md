@@ -28,6 +28,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Replace any executor key with updateExecutors before moving that account to real code; two of the three
   must sign.
 evidence_level: source
@@ -204,6 +205,32 @@ checks:
   says: the verified source names the bridge channel Merlin mBTC Bridge
   for:
   - project
+- id: setter
+  source: '0x4fa09f02d5da21b53c32fa6172c099d5d25ac822'
+  file: contracts/Permissions.sol
+  lines:
+  - 180
+  - 196
+  has: _checkMultiSignatures(digest, r, yParityAndS, executors, exeIndex);
+  says: updateExecutors installs a new executor set only when the current executors' signatures pass
+  for:
+  - notes
+- id: open-submit
+  source: '0x4fa09f02d5da21b53c32fa6172c099d5d25ac822'
+  file: contracts/mint/AtomicMintContract.sol
+  lines:
+  - 68
+  - 68
+  has: function executeMint(bytes32 reqId, bytes32[] memory r, bytes32[] memory yParityAndS, address[] memory executors, uint256 exeIndex) external {
+  says: executeMint has no caller check
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -247,35 +274,40 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMint and executeBurn recover each signature with ecrecover against the stored executor set, three codeless accounts with threshold two and no pending rotation, and updateExecutors plus the admin upgrade keep the path fixable."
   claims: "f8a0f9732a2e886b29838271f48978fb984b3e16ce792bfb2067a74bacc1e7db"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint has no caller check (AtomicMintContract.sol:68); only executor-signed updateExecutors (Permissions.sol:180-196) or the admin's upgrade replaces the 2-of-3 set; liveness"
+  claims: "5c22b28ef1a0c5b344e7330aadcc31a8fe55230b3808130c348b09aae9ecf71a"
 related: []
 ---
 
 ## What happens
 
-This bridge mints Merlin BTC and burns deposited tokens only when two of its three stored executors sign. Its three keys are accounts without code. If an executor's account takes real code, its signature stops counting until the other two rotate the set; an EIP-7702 delegation still works.
+This bridge mints Merlin BTC when two of its three executors sign; anyone sends executeMint. An executor account with real code cannot vouch there, as its code does not run in that call. Only executor signatures or an admin upgrade replace the set, so users' mints stop. EIP-7702 still works.
 
 ## Evidence
 
 - [executeMint](https://etherscan.io/address/0x4fa09f02d5da21b53c32fa6172c099d5d25ac822#code) mints only after a threshold check of signatures from the three stored executors.
 - [updateExecutors](https://etherscan.io/address/0x4fa09f02d5da21b53c32fa6172c099d5d25ac822#code) installs a new set signed by the current executors; the [admin](https://etherscan.io/address/0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1) can upgrade.
-- A [real execution](https://etherscan.io/tx/0x069bb561f3a3505e34e492cbb120ef94d7511df06e29679ceb8b85db7b54bced) recovered two executors' signatures and minted Merlin BTC.
+- A [real execution](https://etherscan.io/tx/0x069bb561f3a3505e34e492cbb120ef94d7511df06e29679ceb8b85db7b54bced) of this contract succeeded; the registered token is named Merlin BTC.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The proxy runs implementation 0x4fa09f02 (UUPS, EIP-1967). The proposer registers a request (onlyProposer; a burn pulls the proposer's tokens in at line 127). executeMint (lines 68-90) and executeBurn (lines 132-146) call _checkMultiSignatures (Permissions.sol, lines 245-261): __checkExecutorsForIndex (lines 263-292) requires at least the stored threshold of distinct executors of the chosen index, each in the stored set, and the set active; __checkSignature (lines 294-301) requires each listed executor to equal ecrecover of its signature over an eth-signed text of the request. updateExecutors (lines 180-212) installs the next set, effective 1.5 to 5 days after the call, when the current executors' signatures pass the same check; once it activates, the previous set stops verifying. _authorizeUpgrade is onlyAdmin (line 27). At block 26,438,999 the only executor set is index 0: 0x0014eb4a, 0x4d9eb5be and 0xb16c8fbf, all accounts without code, threshold 2, activeSince 1; index 1 does not exist, so no rotation is pending. The admin 0x000039dd is an account without code. The one registered token is 0x2f913c82 (Merlin BTC). The path's guards: the proposer role, the request's encoding and created-time window, the executor set and threshold, and expiry windows for unsigned cancels.
+The proxy runs implementation 0x4fa09f02 (UUPS, EIP-1967). The proposer registers a request (onlyProposer; a burn pulls the proposer's tokens in at line 127). executeMint (lines 68-90) and executeBurn (lines 132-146) call _checkMultiSignatures (Permissions.sol, lines 245-261): __checkExecutorsForIndex (lines 263-292) requires at least the stored threshold of distinct executors of the chosen index, each in the stored set, and the set active; __checkSignature (lines 294-301) requires each listed executor to equal ecrecover of its signature over an eth-signed text of the request. updateExecutors (lines 180-212) installs the next set, effective 1.5 to 5 days after the call, when the current executors' signatures pass the same check; once it activates, the previous set stops verifying. _authorizeUpgrade is onlyAdmin (line 27). At block 26,438,999 the only executor set is index 0: 0x0014eb4a, 0x4d9eb5be and 0xb16c8fbf, all accounts without code, threshold 2, activeSince 1; index 1 does not exist, so no rotation is pending. The one registered token is 0x2f913c82 (Merlin BTC). The path's guards: the proposer role, the request's encoding and created-time window, the executor set and threshold, and expiry windows for unsigned cancels. Amended text: executeMint takes any caller (open-submit); the executor's code never runs there to vouch, and only executor-signed updateExecutors (setter) or an admin upgrade replaces the set.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: An ERC-1271 path for an executor with code: __checkSignature only compares it with ecrecover (Permissions.sol, line 300); the bundle has no isValidSignature.
 - Ruled out: The executors sign in the same call that mints or burns, so this is not the rechecked-signature root issue.
-- Ruled out: No fixed gas amount: the recovery is Solidity's built-in ecrecover, which forwards all remaining gas; the study lists no replay for this family.
-- Ruled out: The proxy's own source bundle is a different deployment (pumpBTC Bridge); the card follows the implementation the EIP-1967 slot names, whose source sets Merlin mBTC Bridge on chain 0x00 (ethereum).
-- Ruled out: The old note's name (tunnel signature verifier) is not in the source; the check is as it describes: the caller names the executors, each in the stored set and signed.
+- Ruled out: a fixed gas amount: Solidity's ecrecover forwards all remaining gas.
+- Ruled out: the proxy's own source bundle (pumpBTC Bridge): the card follows the implementation its EIP-1967 slot names (Merlin mBTC Bridge, chain 0x00).
 - Ruled out: The admin cannot write the executor set directly: only the initializer and updateExecutors write it (Permissions.sol, lines 167, 201, 208); the admin's route to the check is an upgrade.
-- Ruled out: Two addresses run this code; this card is this address's own state (set, admin, holdings, read here). The other copy holds nothing; the reader files it as its own row.
+- Ruled out: the other address running this code is its own row; this card reads this address's state.
 
 ### Questions
 
@@ -285,3 +317,4 @@ The proxy runs implementation 0x4fa09f02 (UUPS, EIP-1967). The proposer register
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

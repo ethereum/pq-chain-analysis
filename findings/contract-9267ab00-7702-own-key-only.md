@@ -97,18 +97,123 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: bal-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x9267ab00242ae21acb987ee7c8d3a1522c1d8b68'
+  is: '8045258841666'
+  says: the account holds 0.000008045258841666 WETH
+  for:
+  - evidence-3
+- id: owner
+  storage: '0x9267ab00242ae21acb987ee7c8d3a1522c1d8b68'
+  slot: '0x0'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the account owner slot 0 is address 0; changeOwner cannot pass its gate
+  for:
+  - notes
+- id: batch-nonce
+  call: '0x9267ab00242ae21acb987ee7c8d3a1522c1d8b68'
+  data: '0xaffed0e0'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: the account batch nonce in slot 1 is 1 at the block
+  for:
+  - notes
+- id: recip
+  call: '0x9267ab00242ae21acb987ee7c8d3a1522c1d8b68'
+  data: '0x66d003ac'
+  is: '0x000000000000000000000000461f3851332a07408d08a75a65439cccc4a2e2f7'
+  says: recipient() returns the fixed recipient 0x461f3851...
+  for:
+  - notes
+- id: recv
+  bytecode: '0x605eabda2e627021bc08d0f2e48eb3b775eee836'
+  has: '5b5f4790505f811161019557'
+  says: the fallback checks SELFBALANCE before sweeping
+  for:
+  - notes
+- id: recip-const
+  bytecode: '0x605eabda2e627021bc08d0f2e48eb3b775eee836'
+  has: '7f000000000000000000000000461f3851332a07408d08a75a65439cccc4a2e2f7'
+  says: the fallback sends the ETH balance to the fixed recipient 0x461f3851...
+  for:
+  - notes
+- id: ecrec
+  bytecode: '0x605eabda2e627021bc08d0f2e48eb3b775eee836'
+  has: '6020604051602081039080840390855afa15'
+  says: the signed batch recovers the signer through the ecrecover precompile
+  for:
+  - evidence-1
+  - what
+- id: chg-call
+  call: '0x9267ab00242ae21acb987ee7c8d3a1522c1d8b68'
+  data: '0xa6f9dae100000000000000000000000000000000000000000000000000000000000000b1'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: Caller is not owner
+  says: changeOwner from a non-owner reverts Caller is not owner
+  for:
+  - notes
+- id: sweep-call
+  call: '0x9267ab00242ae21acb987ee7c8d3a1522c1d8b68'
+  data: '0xdeadbeef'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: No ETH to sweep
+  says: 'the fallback reverts No ETH to sweep: the account holds no ETH'
+  for:
+  - notes
+  - evidence-3
+- id: bad-sig
+  call: '0x9267ab00242ae21acb987ee7c8d3a1522c1d8b68'
+  data: '0xb0b496410000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a3eb8a3051b84c92c81278bac5dc78fd5e2ac6a81052422e66857cce4f8db5ed1fb707adf6fffd4da49a83cd6b99708ef135fda19abb51a38afc6c8aa7d032161b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: Invalid signature
+  says: a signed batch with a signature from another key reverts Invalid signature
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: self-call
+  call: '0x9267ab00242ae21acb987ee7c8d3a1522c1d8b68'
+  data: '0x353e6aec00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: Invalid authority
+  says: the unsigned batch from an outside sender reverts Invalid authority
+  for:
+  - action
+  - evidence-2
+  - what
+- id: self-run
+  call: '0x9267ab00242ae21acb987ee7c8d3a1522c1d8b68'
+  data: '0x353e6aec00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9267ab00242ae21acb987ee7c8d3a1522c1d8b68'
+  is: '0x'
+  says: the unsigned batch succeeds when the account calls itself
+  for:
+  - action
+  - evidence-2
+  - what
+- id: no-1271
+  selector: '0x605eabda2e627021bc08d0f2e48eb3b775eee836'
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: the logic offers no ERC-1271 path
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
 reviews:
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
+- who: "skylenet:T-01a28d67-cb5d-747c-85ec-d07e05ec2967, DeepSeek"
+  date: 2026-12-19
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS; checks ok at 26650000"
-  claims: "b10d85fe0dd8135817ca2cfdb675d3c3e1229482326453dc5edc5c03108fc2ce"
+  note: "tools/verify_card.py, another model, from --prepare: Signed batches require a recovery equal to ADDRESS and unsigned batches require CALLER == ADDRESS; owner slot 0 is address 0 and gates only changeOwner; the fallback pays only the fixed recipient; no other key or ERC-1271 path."
+  claims: "80ac587c3dadc2363b89d3c1f74fbffbc4d81cb59b99812070d50989ebbb191b"
 related: []
 ---
 
@@ -120,13 +225,13 @@ This account runs unverified batch logic through an EIP-7702 delegation, which k
 
 - The [logic's code](https://etherscan.io/address/0x605eabda2e627021bc08d0f2e48eb3b775eee836#code) runs a signed batch only when the signature recovers the address it runs at.
 - The [same code](https://etherscan.io/address/0x605eabda2e627021bc08d0f2e48eb3b775eee836#code) runs an unsigned batch only when the account calls itself.
-- The [account](https://etherscan.io/address/0x9267ab00242ae21acb987ee7c8d3a1522c1d8b68) delegates to this logic, has nonce 128 and holds no ETH.
+- The [account](https://etherscan.io/address/0x9267ab00242ae21acb987ee7c8d3a1522c1d8b68) delegates to this logic, has nonce 128 and holds no ETH and 0.000008045258841666 WETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to logic 0x605eabda2e627021bc08d0f2e48eb3b775eee836 (no verified source). 0xb0b49641(calls, signature) takes a 65-byte signature with s at most n/2, recovers the signer with the ecrecover precompile (0xb8e) and reverts "Invalid signature" unless it equals ADDRESS (0x683-0x6a5). 0x353e6aec runs a batch only when CALLER equals ADDRESS (0x29b-0x2cd). A stored owner in slot 0 gates only changeOwner(address) (0xa6f9dae1, 0x399); the code also names a fixed recipient 0x461f3851332a07408d08a75a65439cccc4a2e2f7. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to logic 0x605eabda2e627021bc08d0f2e48eb3b775eee836 (no verified source). 0xb0b49641(calls, signature) takes a 65-byte signature with s at most n/2, recovers the signer with the ecrecover precompile (0xb8e) and reverts "Invalid signature" unless it equals ADDRESS (0x683-0x6a5). 0x353e6aec runs a batch only when CALLER equals ADDRESS (0x29b-0x2cd). The stored owner in slot 0 is address 0 at the block and gates only changeOwner(address) (0xa6f9dae1, 0x399); the fallback sends the account's whole ETH balance to the fixed recipient 0x461f3851332a07408d08a75a65439cccc4a2e2f7. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -138,10 +243,10 @@ The address is an EOA whose code is the EIP-7702 indicator to logic 0x605eabda2e
 - value at block 26,650,000: 0.00 ETH + 1 priced token = $0
 - Etherscan getsourcecode for the delegate: no verified source.
 - Read from the disassembly: the comparison with ADDRESS (0x683), the self-call gate (0x29b-0x2cd) and the owner gate on changeOwner (0x399).
-- Second reading (#3551): every bytecode path to SSTORE, CALL, DELEGATECALL or CREATE that moves value or changes the account's state, listed per selector with its comparisons, needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS. The slot-0 owner gates only changeOwner (0xa6f9dae1), whose only write is slot 0. The fallback sends ETH to the fixed 0x461f3851332a07408d08a75a65439cccc4a2e2f7 (pc 0x1e6) for any caller; it needs no key and grants none. As real code the account recovers nothing and cannot send, so none can run; this settles the replay question.
+- At the block slot 0 (owner) is 0, slot 1 (batch nonce) is 1, recipient() returns 0x461f3851..., and the fallback reverts No ETH to sweep (it would send the whole ETH balance to that fixed address); changeOwner reverts Caller is not owner; a signed batch with another key's signature reverts Invalid signature; the unsigned batch reverts Invalid authority from an outside sender and succeeds from the account itself.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-- 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.
+- 2026-12-19: #3625: second reading from the bytecode, state and calls at the block: every path to CALL or SSTORE needs a signature recovering the account or the account's own call; the stored owner slot 0 is address 0 and gates only changeOwner; the fallback sends the ETH balance only to the fixed recipient 0x461f3851...; no stored key or ERC-1271 can authorise; as real code the account recovers nothing and cannot send, which settles the replay question.
