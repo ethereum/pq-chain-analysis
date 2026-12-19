@@ -40,6 +40,7 @@ checks:
   has: '"RSK Token Bridge",'
   says: the verified source names the bridge's signing domain RSK Token Bridge
   for:
+  - project
   - what
 - id: ecdsa
   source: '0x9f29f9bda2052884d39f0f032b68aaa14fc363d8'
@@ -320,6 +321,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the recipient sends claim itself (no signature), so its code runs first and warms it for the 2,300-gas transfer; claimGasless works again when the relayer calls the recipient's wallet first, whose code vouches for the signature."
+- who: "skylenet:T-01a28f1f-6d4d-70b1-a528-dfd5c5b54c1b, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card holds: the source's EIP-712 domain names RSK Token Bridge, backing project rsk, and every check re-ran at the block; the only change is adding project to the rsk check's for list."
+  claims: "d46558fb80df8148adeb7cb11a991eef355700d220530429ec35861566765b5a"
 related: []
 ---
 
