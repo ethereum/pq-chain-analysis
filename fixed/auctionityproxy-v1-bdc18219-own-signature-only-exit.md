@@ -160,6 +160,16 @@ checks:
   for:
   - evidence-3
   - what
+- id: voucher-open
+  source: '0x31b3df6d528d4aecd75839a38bb1650d3d7d4a54'
+  file: AuctionityDeposit_V1.sol
+  lines:
+  - 203
+  - 206
+  has: 'function withdrawalVoucher_V1( bytes memory _withdrawalVoucherData, bytes memory _signedRawTxWithdrawal ) public {'
+  says: withdrawalVoucher_V1 has no caller check, so the depositor may send it itself
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -189,6 +199,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawalVoucher_V1 (AuctionityDeposit_V1.sol:203-255) pays only the ecrecover'd depositor via send; no direct withdrawal, ERC-1271 or timed exit exists; checks pass on node."
   claims: "e42c6980b7b82379936db1153ee744adabadb22aae55fc5280b2f5bd75046b8f"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the depositor sends withdrawalVoucher_V1 itself (no caller check: voucher-open) after its own wallet vouches for its signed withdrawal, and the send pays it in its own transaction (pay), which does not lock under the owner's #3455 ruling. The oracle's voucher is that key's own card."
 related: []
 ---
 
@@ -224,3 +239,4 @@ The address is a selector proxy: its fallback delegate-calls delegates[selector]
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/ under the owner's 2,300-gas ruling (#3455): the holder sends its own exit.

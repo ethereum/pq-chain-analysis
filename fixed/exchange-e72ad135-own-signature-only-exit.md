@@ -175,6 +175,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trade (Exchange.sol:586) and cancelOrder (828) recover the named user, no direct twin; withdraw pays ETH by send (380); matches the #874 DMEX ruling PQ-16"
   claims: "35c354ebc138eb2e6db396e27e3a16d10971ab301637ab2a8cf80626304bf84d"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the holder sends withdraw itself, with no signature (withdraw), and the 2,300-gas send pays it in its own transaction (send), which does not lock under the owner's #3455 ruling; trade and cancel move nothing out."
 related: []
 ---
 
@@ -208,3 +213,4 @@ adminWithdraw (lines 420-456, onlyAdmin) hashes the request and requires ecrecov
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3673: moved to fixed/ under the owner's 2,300-gas ruling (#3455): the holder sends its own exit.
