@@ -24,7 +24,7 @@ contract:
   admin: "0x79dea55ced75dfabfb95d3fe9c0aecd2d539680d"
 value:
   usd: 2
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -80,6 +80,14 @@ checks:
   reverts: true
   says: "rotateOwner called directly from the owner reverts: it runs only from the account or the EntryPoint"
   for: [notes, action]
+- id: account-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args:
+  - "0x7e6f81de3cd5af318a2ce95774ef66dc98a488fa"
+  is: "1446194625299628"
+  says: "the account holds its owner's ETH, which only operations the owner's key validates can move"
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a28e8b-9749-741e-a307-dfc71993ec3a"
   date: 2026-12-19
@@ -91,7 +99,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0x19822f7c dispatches to 0xd3; recovery STATICCALL to address 1 at 0x53d; key stored; rotateOwner runs only from self/EntryPoint (corrected); owner's execute reverts"
-  claims: "c58d99edbb9e436ca4062804a22926078073c6ef2c47330a39bcd63bba66a66e"
+  claims: "45fa8813d3271d10483644d985a77af43d48afdcc81b1364adac37375a715fd7"
 related: []
 ---
 
@@ -122,3 +130,4 @@ The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover preco
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
 - 2026-12-19: confirmed by a second reader (#3777); named the dispatch and recovery offsets; added that the owner cannot call execute directly; corrected the notes: rotateOwner needs a validated operation, so the owner must rotate before migrating.
+- 2026-12-19: set whose to users, backed by the account's ETH balance (#3777).
