@@ -1,8 +1,8 @@
 ---
 id: poohmo-1a050d77-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: "Players who move their account to code cannot withdraw from this game"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 9044
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -187,18 +187,163 @@ checks:
   for:
   - evidence-3
   - notes
+- id: gate-origin
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 203
+  has: "require(_addr == tx.origin);"
+  says: "isHuman also requires the caller to be the transaction's sender"
+  for:
+  - notes
+- id: pid-new
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 1077
+  has: "if (_pID == 0)"
+  says: "determinePID gives an address an id only when it has none here"
+  for:
+  - notes
+- id: pid-addr
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 1086
+  has: "plyr_[_pID].addr = msg.sender;"
+  says: "that new id gets the caller's address"
+  for:
+  - notes
+- id: book-only
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 1041
+  has: "msg.sender == address(PlayerBook)"
+  says: "only the PlayerBook may set a player's address otherwise"
+  for:
+  - notes
+- id: book-const
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 172
+  has: "PlayerBook = PlayerBookInterface(playerbook);"
+  says: "the constructor sets the PlayerBook once"
+  for:
+  - notes
+- id: book-read
+  storage: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  slot: "0x0"
+  is: "0x9ffbbea8028165c97ba98a7e0dd367a2ce6788e2"
+  says: "the PlayerBook the game holds at the block"
+  for:
+  - notes
+- id: book-new
+  source: "0x9ffbbea8028165c97ba98a7e0dd367a2ce6788e2"
+  file: "PlayerBook.sol"
+  line: 344
+  has: "if (pIDxAddr_[_addr] == 0)"
+  says: "the PlayerBook creates an id only for an address that has none"
+  for:
+  - notes
+- id: book-write
+  source: "0x9ffbbea8028165c97ba98a7e0dd367a2ce6788e2"
+  file: "PlayerBook.sol"
+  line: 348
+  has: "plyr_[pID_].addr = _addr;"
+  says: "the PlayerBook writes an address only to the id it creates for it"
+  for:
+  - notes
+- id: send-1167
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 1167
+  has: "admin.transfer(_dev);"
+  says: "endRound sends ETH to admin"
+  for:
+  - whose
+  - notes
+- id: send-1169
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 1169
+  has: "flushDivs.call.value(_POOH)(bytes4(keccak256(\"donate()\")));"
+  says: "endRound sends ETH to flushDivs"
+  for:
+  - whose
+  - notes
+- id: send-1253
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 1253
+  has: "if (!address(admin).call.value(_dev)())"
+  says: "distributeExternal sends ETH to admin"
+  for:
+  - notes
+- id: send-1279
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 1279
+  has: "flushDivs.call.value(_POOH)(bytes4(keccak256(\"donate()\")));"
+  says: "distributeExternal sends ETH to flushDivs"
+  for:
+  - notes
+- id: send-1295
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 1295
+  has: "admin.transfer(msg.value);"
+  says: "potSwap forwards incoming ETH to admin"
+  for:
+  - notes
+- id: decl-admin
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 131
+  has: "address private admin = msg.sender;"
+  says: "admin is set here"
+  for:
+  - notes
+- id: decl-flushdivs
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 171
+  has: "flushDivs = whaleContract;"
+  says: "flushDivs is set here (in the constructor)"
+  for:
+  - notes
+- id: com-pot
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 1148
+  has: "uint256 _dev = (_pot / 50);"
+  says: "when a round ends, a share of the pot is the operator's"
+  for:
+  - whose
+  - notes
+- id: com-pooh
+  source: "0x1a050d77003caee532df18d04d86b99ca15bf9e8"
+  file: "POOHMO.sol"
+  line: 1150
+  has: "uint256 _POOH = (_pot.mul(potSplit_[_winTID].pooh)) / 100;"
+  says: "the round-end dividend share is a cut of the pot"
+  for:
+  - whose
+  - notes
 sources:
 - who: "CPerezz:01a28342, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28e53-0a04-7530-bbcd-e65a70b5c309, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The node confirms the code-size and tx.origin gate on withdraw, its full payout, and the PlayerBook's write-once address; the round-end share to admin makes whose mixed."
+  claims: "cac7ac3219ad35bd3555ddafb74017ed080bb864f276943b46e072944c7e1b33"
 related: []
 ---
 
 ## What happens
 
-POOHMO is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again.
+This FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw what the game keeps for it.
 
 ## Evidence
 
@@ -210,13 +355,13 @@ POOHMO is a FoMo3D-style game that keeps players' winnings, dividends and referr
 
 ### Mechanism
 
-withdraw (lines 468-470) carries isHuman, which reads extcodesize of the caller (lines 201-202) and reverts unless it is zero. withdraw pays the player's own address (lines 500 and 529). An EIP-7702 delegation reads as 23 bytes of code and is refused too; an account that takes code for good keeps its vaults here.
+withdraw (POOHMO.sol lines 468-470) carries isHuman, which requires the caller to be the transaction's sender (line 203) and reads the code size of the caller, reverting unless it is zero (lines 201-202). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 500 and 529). A player's address comes from the PlayerBook at 0x9ffbbea8028165c97ba98a7e0dd367a2ce6788e2, set once by the constructor (line 172); the game holds it in slot 0 at the block. The game writes it itself only for a caller new to the game (lines 1077 and 1086); otherwise only the PlayerBook may set it (line 1041). The PlayerBook writes an address to an id only when it creates that id for a new address (PlayerBook.sol lines 344 and 348), so an id keeps the address it was created for. The other sends of ETH, in endRound, distributeExternal and potSwap (lines 1167, 1169, 1253, 1279 and 1295), pay admin and flushDivs only (admin is set at line 131; flushDivs is set in the constructor at line 171). When a round ends, a share of the pot goes to the operator (lines 1148, 1150, 1167 and 1169), so part of what the game holds is the operator's. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
 - At block 26,663,900: withdraw called from WETH reverts; from player 124 (0xc9fb528e6e478d7c36dd66cebad79ee0b2c87ac9), which has no code and has sent 472 transactions, it succeeds. Its vaults: 2.989991 ETH. Player 48 (0x18a57da87a37eaad6e380afce94803a87e9b2446) already holds an EIP-7702 delegation and is refused today with 0.010049 ETH in its vaults; 6 delegated players with a balance in all.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 236 players, 112 with a balance, 3.12991 ETH owed in all.
 
 ### History
 
 - 2026-12-19: found as a selector cousin of carded PQ-26 games and read on #3658; scaffolded by tools/new_finding.py at block 26663900.
+- 2026-12-19: #3682: confirmed.
