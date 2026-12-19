@@ -1,11 +1,10 @@
 ---
 id: gravity-69592e6f-rotate-signer-before-migrating
 format: 2
-title: Gravity bridge validators must be rotated out before moving to real code
+title: 'Gravity bridge users'' releases stop if a key validator''s account takes code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a validator migrates; one validator alone holds power above the threshold, and nothing
-  passes without it.
+justification: Users can submit batches; a validator with code cannot vouch there, and only validators sign a new set.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 7
 impact: funds-locked
+unfixed: third-party
 action: Sign a new set with updateValset before any validator migrates, first replacing the one whose power alone
   exceeds the threshold.
 evidence_level: source
@@ -131,6 +131,15 @@ checks:
   says: the dominant validator's account has no code yet
   for:
   - action
+- id: open-batch
+  source: '0x69592e6f9d21989a043646fe8225da2600e5a0f7'
+  file: 'Gravity.sol'
+  line: 1753
+  has: ') external nonReentrant {'
+  says: submitBatch has no sender check, only a reentrancy guard
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -167,12 +176,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySig/ECDSA.recover (Gravity.sol:1553) gates validators; one validator (0xe1a9190c) alone exceeds the 2,834,678,415 power threshold and has no code yet"
   claims: "e9d19a1c916999ca4d738fa565b51961b25acebd6e66152cb4af6de1d82f5d60"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
+  claims: "bbca14cb377b8429f3349f99621e4b46892cf023b1198b03ec2685227405356d"
 related: []
 ---
 
 ## What happens
 
-This bridge holds users' deposits and releases them when validators above the stored power threshold sign with ECDSA. A validator that moves to real code stops counting; one validator alone holds more than the threshold, so then nothing passes. The set last changed in block 26,090,889.
+This bridge releases users' deposits when validators above the power threshold sign with ECDSA; anyone submits the batch. A validator whose account takes real code stops counting there, and a new set needs the same signatures; one validator alone holds more than the threshold, so nothing passes.
 
 ## Evidence
 
@@ -182,7 +197,7 @@ This bridge holds users' deposits and releases them when validators above the st
 
 ### Mechanism
 
-submitBatch, submitLogicCall and updateValset check that the supplied set matches state_lastValsetCheckpoint, then checkValidatorSignatures (lines 1602-1637) calls verifySig (lines 1545-1554) for each signature whose v is not zero: it compares the listed validator with ECDSA.recover over the eth-signed hash and reverts on mismatch, summing power until it exceeds state_powerThreshold. Under EIP-8151 a validator with real code recovers nothing, so its signature must be left out (v = 0) and its power stops counting. updateValset (lines 1643-1733) is open to anyone with signatures of the current set over the new checkpoint, and stores the new checkpoint (line 1712), which removes a validator before it migrates.
+submitBatch, submitLogicCall and updateValset check that the supplied set matches state_lastValsetCheckpoint, then checkValidatorSignatures (lines 1602-1637) calls verifySig (lines 1545-1554) for each signature whose v is not zero: it compares the listed validator with ECDSA.recover over the eth-signed hash and reverts on mismatch, summing power until it exceeds state_powerThreshold. Under EIP-8151 a validator with real code recovers nothing, so its signature must be left out (v = 0) and its power stops counting. updateValset (lines 1643-1733) is open to anyone with signatures of the current set over the new checkpoint, and stores the new checkpoint (line 1712), which removes a validator before it migrates. Amended text: submitBatch takes any caller (open-batch); the validator's code never runs there to vouch.
 
 ### Checks
 
@@ -195,3 +210,4 @@ submitBatch, submitLogicCall and updateValset check that the supplied set matche
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
