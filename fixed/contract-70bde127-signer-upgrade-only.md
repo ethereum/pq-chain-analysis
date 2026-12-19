@@ -237,8 +237,7 @@ checks:
   data: '0xd4fa45341111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
   from: '0x9999999999999999999999999999999999999999'
   reverts: true
-  says: 'execute called from a non-signer with an unused nonce reverts bare, at the signature check, not a
-    caller gate'
+  says: 'execute called from a non-signer with an unused nonce reverts bare, at the signature check'
   for:
   - what
 sources:
@@ -307,6 +306,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The execute-probe's substance holds: my traces show the same bare revert for the probe call from a non-signer and from a stored signer (no caller gate, matching the bytecode read that execute reads CALLER nowhere), the probe's selector 0xd4fa4534 is a real dispatcher entry, and the signers' wallets can be called first to vouch, so the wallet stays usable after a signer migrates and the fixed/ move stands."
   claims: "54626d3345059ec32d15cfedd907a764434da260073d7607b47721a49117445f"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The wording change is substance-free: the execute-probe's call, sender and result re-ran unchanged on the node (bare revert, data 0x), and the dropped 'not a caller gate' clause was an inference no claim-bearing sentence cites - the who-may-submit claim rests on the bytecode read that execute reads CALLER nowhere, which the probe only corroborates. The decisions hold: every check in brief.md re-ran ok (2-of-2 signer list of codeless keys, self-call-guarded upgrade, no ERC-1271 in either code, nonce-bound executions with counter 20/21/24, one moving 1.5 USDT), the address is in use, no other finding covers it, and since PQ-17 is 'Fixed by: vouch' and the card shows the one who would lose (the wallet's owners) can act by having the signers' accounts vouch first in the submitting transaction, the fixed/ placement, candidate status and INFORMATIONAL migration-notice rating all stand."
+  claims: "8bbef128b4d064bf78563f3ea522b775c700a7dbedd9b5c4caa9de6a1666713d"
 related: []
 ---
 
