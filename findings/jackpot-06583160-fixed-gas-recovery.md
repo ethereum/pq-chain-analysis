@@ -194,11 +194,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All checks ok: safer_ecrecover calls 0x01 with literal 3000 gas (line 1178, bytecode 60006001610bb8f1); payout only in proof-success branch; no withdraw or upgrade path."
   claims: "25e785b95b82b585a9b4ff6edafdbbe1ab1d99c882624d55d7f5c79d0db8094b"
-- who: "vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717"
-  date: 2026-12-17
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the Oraclize callback sender submits the draw and can warm every recovered proof address in that transaction. The fixed 3,000 gas then covers a warm recovery. A cold check pays nobody, and that sender can submit again."
 related: []
 ---
 

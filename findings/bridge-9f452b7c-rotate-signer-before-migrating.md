@@ -127,11 +127,6 @@ reviews:
     If that key''s account moves to real code, releases, authority changes and upgrades all stop for good. An EIP-7702
     delegation keeps working. Sign a changeAuthorities message installing a new key before the authority''s account
     moves to real code. INFORMATIONAL PQ-17 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
-- who: "vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717"
-  date: 2026-12-17
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: The sole authority can submit changeAuthorities itself, or use a relayer. Its wallet can vouch for the signed message before submission in the same transaction, including for a rotation."
 related: []
 ---
 
