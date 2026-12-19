@@ -2,7 +2,7 @@
 id: contract-1fd2f0d6-7702-own-key-only
 format: 2
 title: BatchCallAndSponsor account stops working if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -108,7 +108,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-ef70-759a-9b5e-e504d578ee1a, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BatchCallAndSponsor.sol requires recovered == address(this) (lines 59-60) and msg.sender == address(this) (line 72); the account holds no ETH or priced token"
+  claims: "443d4b4d881b7299db499f12011ece8640364ff5f09a38097d306312e3c164ec"
 related: []
 ---
 
@@ -118,8 +124,8 @@ This account runs BatchCallAndSponsor through an EIP-7702 delegation, which keep
 
 ## Evidence
 
-- The [verified logic](https://etherscan.io/address/0xbed2cb49c84b94ca335e000e536779d88e2a7b19#code) runs a signed batch only when the signature recovers the account itself.
-- The [logic](https://etherscan.io/address/0xbed2cb49c84b94ca335e000e536779d88e2a7b19#code) runs an unsigned batch only on the account's own call.
+- The [verified logic](https://sourcify.dev/#/lookup/0xbed2cb49c84b94ca335e000e536779d88e2a7b19) runs a signed batch only when the signature recovers the account itself.
+- The [logic](https://sourcify.dev/#/lookup/0xbed2cb49c84b94ca335e000e536779d88e2a7b19) runs an unsigned batch only on the account's own call.
 - The [account](https://etherscan.io/address/0x1fd2f0d6004c6ae19c74f8389d2cdf091369aa96) delegates to this logic, has nonce 1 and holds no ETH.
 
 ## Reviewer notes
@@ -145,8 +151,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The delegate's source is verified on Sourcify/Blockscout/Routescan but not on Etherscan, which the Evidence links; is the Etherscan link the right one for readers?
+- 2026-12-19: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the Evidence now links the delegate's verified source on Sourcify; `copies` (5) is the finder's scan count and stays unconfirmed until its list is published.

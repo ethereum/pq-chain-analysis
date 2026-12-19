@@ -2,7 +2,7 @@
 id: contract-6665b63a-7702-own-key-only
 format: 2
 title: UxuySmartProxyV3 account stops working if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -116,12 +116,62 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: regimm
+  bytecode: '0x0b399090530a5884e387a08d718faf6b1f7bc41d'
+  has: '7f000000000000000000000000916edf041f40f71aa4b370b07b3e4371bf034cc5'
+  says: the logic's registry immutable is 0x916edf041f40f71aa4b370b07b3e4371bf034cc5
+  for:
+  - notes
+- id: regowner
+  call: '0x916edf041f40f71aa4b370b07b3e4371bf034cc5'
+  fn: owner()(address)
+  is: '0x8d496866c0ca058fa120bcf7848e4c374ff03739'
+  says: the registry's owner at the block is 0x8d496866c0ca058fa120bcf7848e4c374ff03739
+  for:
+  - notes
+- id: regpaused
+  call: '0x916edf041f40f71aa4b370b07b3e4371bf034cc5'
+  fn: paused()(bool)
+  is: false
+  says: the registry's global pause is off at the block
+  for:
+  - notes
+- id: regset
+  source: '0x0b399090530a5884e387a08d718faf6b1f7bc41d'
+  file: contracts/UxuyRegistry.sol
+  line: 37
+  has: function pause() external onlyOwner {
+  says: the registry's pause and allow-list setters are owner-only
+  for:
+  - notes
+- id: regadmin
+  source: '0x0b399090530a5884e387a08d718faf6b1f7bc41d'
+  file: contracts/UxuySmartProxyV3.sol
+  line: 86
+  has: require(REGISTRY.adminAllowed(msg.sender), "Not an authorized admin");
+  says: only a registry-approved admin may call executeBatchByAdmin, beside the owner-signature check
+  for:
+  - notes
+  - what
+- id: acctslot
+  storage: '0x6665b63a1371715cc5c7e2928ac0f3527452a941'
+  slot: '0x80abc97a9ce9dae85be38a85d843180ee29d5bbe2e5dc9c41bea855602141000'
+  is: '0x0000000000000000000000000000000000000000000000010000000000000009'
+  says: 'the account''s own storage: nonce 9, reentrancy status 0, not paused'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-ef70-759a-9b5e-e504d578ee1a, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: UxuySmartProxyV3.sol requires recovered == address(this) (lines 122-126, 194) and msg.sender == tx.origin == address(this) (lines 77-83); the registry only pauses and allow-lists"
+  claims: "ec0cc644bab00887b6eaaf1492b2475a0756fc6d55f21a90c76f30e652e931ed"
 related: []
 ---
 
@@ -139,26 +189,23 @@ This account runs UxuySmartProxyV3 through an EIP-7702 delegation, which keeps w
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to UxuySmartProxyV3 0x0b399090530a5884e387a08d718faf6b1f7bc41d (verified). executeBatchByAdmin (lines 181-212) may be called by a registry-approved admin, checks a deadline and the stored nonce, and requires an EIP-712 signature over the calls, gas fee and gas receiver, whose recovered signer must equal address(this) (lines 122-126, 194). executeBatch (line 166) and pause/unpause require msg.sender == tx.origin == address(this) (lines 77-83). isValidSignature returns the magic value only for address(this) (lines 258-264). There is no stored key or module. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so it could no longer act. 12 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to UxuySmartProxyV3 0x0b399090530a5884e387a08d718faf6b1f7bc41d (verified). executeBatchByAdmin (lines 181-212) may be called by a registry-approved admin (the immutable registry 0x916edf041f40f71aa4b370b07b3e4371bf034cc5, not paused at the block), checks a deadline and the stored nonce, and requires an EIP-712 signature over the calls, gas fee and gas receiver, whose recovered signer must equal address(this) (lines 122-126, 194). executeBatch (line 166) and pause/unpause require msg.sender == tx.origin == address(this) (lines 77-83). isValidSignature returns the magic value only for address(this) (lines 258-264). There is no stored key or module. The registry's owner-only setters pause all accounts or allow-list admins; it cannot sign or move an account's funds. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it and EIP-3607 would stop it sending, so it could no longer act. 12 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
 - eth_getCode at block 26,650,000: 23 bytes (an EIP-7702 delegation to 0x0b399090530a5884e387a08d718faf6b1f7bc41d)
-- the delegate 0x0b399090530a5884e387a08d718faf6b1f7bc41d is not a proxy that runs the EIP-1967 slot: the code that runs is the delegate's, and the account's proxy slots are not read
+- the delegate 0x0b399090530a5884e387a08d718faf6b1f7bc41d is not a proxy running the EIP-1967 slot: the code that runs is the delegate's
 - owner() and admin() at block 26,650,000: no answer
 - Sourcify/Blockscout/Routescan for 0x6665b63a1371715cc5c7e2928ac0f3527452a941: not verified
 - Sourcify/Blockscout/Routescan for 0x0b399090530a5884e387a08d718faf6b1f7bc41d: verified, name UxuySmartProxyV3
 - value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: the registry's admins signing for the account: they only relay; every relayed batch needs the account's own signature (line 194).
+- The registry 0x916edf041f40f71aa4b370b07b3e4371bf034cc5 at the block: owner 0x8d496866c0ca058fa120bcf7848e4c374ff03739, not paused; its setters are owner-only (UxuyRegistry.sol line 37). The account: nonce 9, not paused.
 - Ruled out: a fixed gas amount for the recovery: OpenZeppelin ECDSA.tryRecover calls the ecrecover builtin with all gas.
-- Copies: 12 accounts delegate to 0x0b399090530a5884e387a08d718faf6b1f7bc41d at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
+- Copies: 12 accounts delegate to 0x0b399090530a5884e387a08d718faf6b1f7bc41d at block 26,650,000 (XATU code diffs); this card holds the most.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The registry can pause all accounts globally (line 92), which stops both batch paths; it cannot sign for the account. The registry was not read.
+- 2026-12-19: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the registry read at the block: owner 0x8d496866..., not paused; its owner-only setters can pause it or allow-list admins, not sign for accounts; `copies` (12) is the finder's scan count and stays unconfirmed until its list is published.

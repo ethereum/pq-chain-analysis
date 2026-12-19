@@ -2,7 +2,7 @@
 id: contract-a52a6988-7702-own-key-only
 format: 2
 title: Batch-signing account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -93,12 +93,40 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: tracker
+  source: '0xbefc1cf958230c4ccfd05d213139773e43564474'
+  file: Tracker.sol
+  lines:
+  - 7
+  - 9
+  has: nonce = nonces[msg.sender]++;
+  says: the tracker's useNonce only increments the caller's own nonce counter and authorises nothing
+  for:
+  - notes
+- id: trk-read
+  bytecode: '0xec3cf3d8d6320fadffcd11a6df0ffd6c6b591414'
+  has: '73befc1cf958230c4ccfd05d213139773e4356447473ffffffffffffffffffffffffffffffffffffffff16637ecebe00'
+  says: execute reads the nonce from tracker 0xbefc1cf958230c4ccfd05d213139773e43564474 through nonces(address) (selector 0x7ecebe00)
+  for:
+  - notes
+- id: trk-use
+  bytecode: '0xec3cf3d8d6320fadffcd11a6df0ffd6c6b591414'
+  has: '73befc1cf958230c4ccfd05d213139773e4356447473ffffffffffffffffffffffffffffffffffffffff166369615a4c'
+  says: execute then calls the tracker's useNonce() (selector 0x69615a4c) to advance the nonce
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-ef70-759a-9b5e-e504d578ee1a, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the bytecode compares the recovered signer with ADDRESS (pc 0x555) and the tracker's verified source only counts nonces; the ETH balance matches the block"
+  claims: "b7806254a96247a3f25d84ffbeb1f890a0358ad8ec24e82d3124aeea63633d92"
 related: []
 ---
 
@@ -116,7 +144,7 @@ This account runs an unverified batch executor through an EIP-7702 delegation, w
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0xec3cf3d8d6320fadffcd11a6df0ffd6c6b591414 (bytecode only). Read from a disassembly: execute(calls, signature) (0x6171d1c9) recovers the signer with the ecrecover precompile (STATICCALL at pc 0x748) and requires it to equal ADDRESS (EQ at pc 0x555, else error 0x8baa579f) before the batch runs. The batch nonce lives in an external nonce contract 0xbefc1cf958230c4ccfd05d213139773e43564474, which cannot authorise. Entry 0x58624894 is a relay that reads nonces(account) and calls account.execute(calls, signature) on other accounts, paying block.coinbase; it adds no signer. No stored key or ERC-1271 path was found. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds locks. 25 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to 0xec3cf3d8d6320fadffcd11a6df0ffd6c6b591414 (bytecode only). Read from a disassembly: execute(calls, signature) (0x6171d1c9) recovers the signer with the ecrecover precompile (STATICCALL at pc 0x748) and requires it to equal ADDRESS (EQ at pc 0x555, else error 0x8baa579f) before the batch runs. The batch nonce lives in the external nonce contract 0xbefc1cf958230c4ccfd05d213139773e43564474 (verified Tracker.sol), which only counts nonces: execute reads nonces(address) (0x7ecebe00) and calls useNonce() (0x69615a4c), and the tracker cannot authorise. Entry 0x58624894 is a relay that reads nonces(account) and calls account.execute(calls, signature) on other accounts, paying block.coinbase; it adds no signer. No stored key or ERC-1271 path was found. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending, so what it holds locks. 25 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -128,14 +156,11 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xec3cf3d8d6320fad
 - value at block 26,650,000: 0.10 ETH + 0 priced tokens = $143
 - The delegate's source is not verified on Etherscan either; judged from a disassembly of its runtime code.
 - Ruled out: another key, owner or module: the only ecrecover result is compared with ADDRESS, and the code has no other signer path.
+- Ruled out: the tracker 0xbefc1cf958230c4ccfd05d213139773e43564474: its verified Tracker.sol holds only a nonce mapping and useNonce(), which increments the caller's own counter; the delegate reads nonces(address) and calls useNonce() on it.
 - Copies: 25 accounts delegate to 0xec3cf3d8d6320fadffcd11a6df0ffd6c6b591414 at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The external nonce contract 0xbefc1cf958230c4ccfd05d213139773e43564474 was not read; the classification holds that it only counts nonces and cannot authorise.
+- 2026-12-19: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the tracker 0xbefc1cf958230c4ccfd05d213139773e43564474 read: verified Tracker.sol holds only a nonce mapping and useNonce(), which increments the caller's own counter, so it cannot authorise.

@@ -2,7 +2,7 @@
 id: contract-cb00fa49-7702-own-key-only
 format: 2
 title: BatchCallAndSponsor account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -104,12 +104,27 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: bal-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xcb00fa49575057bac0250cc12f805262b23ba7c3'
+  is: '36855'
+  says: the account holds 0.036855 USDT
+  for:
+  - evidence-3
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-ef70-759a-9b5e-e504d578ee1a, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BatchCallAndSponsor.sol requires recovered == address(this) (lines 60-61) and msg.sender == address(this) (line 73); the USDT balance matches the block"
+  claims: "26ba5028f6edbf3d99beff08946ae93f4bd5b5281e924a00ca22bc0164df8314"
 related: []
 ---
 
@@ -121,7 +136,7 @@ This account runs BatchCallAndSponsor through an EIP-7702 delegation, which keep
 
 - The [verified logic](https://eth.blockscout.com/address/0x6191caaa93ba41af2e28920445615badffbe049e?tab=contract) runs a signed batch only when the signature recovers the account itself.
 - The [same code](https://eth.blockscout.com/address/0x6191caaa93ba41af2e28920445615badffbe049e?tab=contract) runs an unsigned batch only when the account calls itself.
-- The [account](https://etherscan.io/address/0xcb00fa49575057bac0250cc12f805262b23ba7c3) delegates to this logic, has nonce 14 and holds 0.00276 ETH.
+- The [account](https://etherscan.io/address/0xcb00fa49575057bac0250cc12f805262b23ba7c3) delegates to this logic, has nonce 14 and holds 0.00276 ETH and 0.036855 USDT.
 
 ## Reviewer notes
 
@@ -145,7 +160,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-19: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; balance check now names the priced token it holds; `copies` (33) is the finder's scan count and stays unconfirmed until its list is published.

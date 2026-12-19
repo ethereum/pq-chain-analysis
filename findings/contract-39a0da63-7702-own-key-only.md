@@ -2,7 +2,7 @@
 id: contract-39a0da63-7702-own-key-only
 format: 2
 title: Permit2-helper account can no longer act if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-ef70-759a-9b5e-e504d578ee1a, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the bytecode returns the ERC-1271 magic value only when the recovery equals ADDRESS (pc 0x62d), and Permit2 is called with the account as owner; it holds nothing"
+  claims: "671d30eaee608665c2d2d074dd803388d9849ebca5bb4ccc1f2af980a20b0585"
 related: []
 ---
 
@@ -132,7 +138,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x5ddc2b7e1a5a1a78
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-19: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; `copies` (26) is the finder's scan count and stays unconfirmed until its list is published.

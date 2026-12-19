@@ -2,7 +2,7 @@
 id: contract-f4ae64c5-7702-own-key-only
 format: 2
 title: BatchCallAndSponsor account's funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -107,12 +107,54 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: bal-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xf4ae64c5c4fb632d0e0d77097b957941c399d26e'
+  is: '11563046'
+  says: the account holds 11.563046 USDC
+  for:
+  - evidence-3
+- id: bal-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xf4ae64c5c4fb632d0e0d77097b957941c399d26e'
+  is: '42714882000095'
+  says: the account holds 0.0000427 WETH
+  for:
+  - evidence-3
+- id: bal-dai
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xf4ae64c5c4fb632d0e0d77097b957941c399d26e'
+  is: '202103480342710956'
+  says: the account holds 0.2021 DAI
+  for:
+  - evidence-3
+- id: bal-link
+  call: '0x514910771af9ca656af840dff83e8264ecf986ca'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xf4ae64c5c4fb632d0e0d77097b957941c399d26e'
+  is: '39798828170132511'
+  says: the account holds 0.0398 LINK
+  for:
+  - evidence-3
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-ef70-759a-9b5e-e504d578ee1a, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verified delegate requires the recovered signer to equal address(this) (lines 59-60) and msg.sender == address(this) (line 72); the ETH and four token balances match the block"
+  claims: "edb757a429811e9a5f69ec34c5d40eac01e77cff583e71d2c5d2e88b7de84f94"
 related: []
 ---
 
@@ -122,9 +164,9 @@ This account runs BatchCallAndSponsor through an EIP-7702 delegation, which keep
 
 ## Evidence
 
-- The [verified logic](https://etherscan.io/address/0x775c8d470cc8d4530b8f233322480649f4fab758#code) runs a signed batch only when the signature recovers the account itself.
-- The [logic](https://etherscan.io/address/0x775c8d470cc8d4530b8f233322480649f4fab758#code) runs an unsigned batch only on the account's own call, and stores no other key, owner or module.
-- The [account](https://etherscan.io/address/0xf4ae64c5c4fb632d0e0d77097b957941c399d26e) delegates to this logic, has nonce 336 and holds 0.875 ETH.
+- The [verified logic](https://eth.blockscout.com/address/0x775c8d470cc8d4530b8f233322480649f4fab758?tab=contract) runs a signed batch only when the signature recovers the account itself.
+- The [logic](https://eth.blockscout.com/address/0x775c8d470cc8d4530b8f233322480649f4fab758?tab=contract) runs an unsigned batch only on the account's own call, and stores no other key, owner or module.
+- The [account](https://etherscan.io/address/0xf4ae64c5c4fb632d0e0d77097b957941c399d26e) delegates to this logic, has nonce 336 and holds 0.875 ETH, 11.563046 USDC, 0.0000427 WETH, 0.2021 DAI and 0.0398 LINK.
 
 ## Reviewer notes
 
@@ -143,14 +185,10 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 - Source read (eip7702/src/BatchCallAndSponsor.sol): every signed path compares the recovered address with address(this) (lines 59-60); the unsigned path requires msg.sender == address(this) (line 72); the only storage is the nonce.
 - Ruled out: another key, owner or module: the contract has no state beside the nonce and no ERC-1271 function.
 - Ruled out: a fixed gas amount: ECDSA.recover forwards all gas to the precompile.
-- Etherscan's getsourcecode for the delegate returned no source at 2026-12-18; the classification record calls it an unverified variant, byte-identical up to metadata with 0x73e16eff.
+- Etherscan's getsourcecode for the delegate returned no source at 2026-12-18; the source read is the one verified on Blockscout/Routescan.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The delegate's source is verified on Sourcify/Blockscout/Routescan but not on Etherscan, which the Evidence links; is the Etherscan link the right one for readers?
+- 2026-12-19: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the Evidence now links the delegate's verified source on Blockscout; balance checks now name the priced tokens it holds.

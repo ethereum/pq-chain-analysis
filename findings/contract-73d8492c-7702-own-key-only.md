@@ -2,7 +2,7 @@
 id: contract-73d8492c-7702-own-key-only
 format: 2
 title: BatchCallAndSponsor account stops working if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -105,12 +105,27 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: bal-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x73d8492cc8a701bc2195252f23e448b00b38dc20'
+  is: '39946'
+  says: the account holds 0.039946 USDT
+  for:
+  - evidence-3
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-ef70-759a-9b5e-e504d578ee1a, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EIP7702Batch.sol requires recovered == address(this) (lines 59-60) and msg.sender == address(this) (line 72); the USDT balance matches the block"
+  claims: "4e29d9ea2b66cb4a3d24fe0e7b4738c540378882fed7ad904b8f71948a6d41c2"
 related: []
 ---
 
@@ -120,9 +135,9 @@ This account runs BatchCallAndSponsor through an EIP-7702 delegation, which keep
 
 ## Evidence
 
-- The [verified logic](https://etherscan.io/address/0x6e1439ceefd2be5faa43825bf820dd9947c67f8f#code) runs a signed batch only when the signature recovers the account itself.
-- The [logic](https://etherscan.io/address/0x6e1439ceefd2be5faa43825bf820dd9947c67f8f#code) runs an unsigned batch only on the account's own call, and stores no other key, owner or module.
-- The [account](https://etherscan.io/address/0x73d8492cc8a701bc2195252f23e448b00b38dc20) delegates to this logic, has nonce 9 and holds 0.0000119 ETH.
+- The [verified logic](https://eth.blockscout.com/address/0x6e1439ceefd2be5faa43825bf820dd9947c67f8f?tab=contract) runs a signed batch only when the signature recovers the account itself.
+- The [logic](https://eth.blockscout.com/address/0x6e1439ceefd2be5faa43825bf820dd9947c67f8f?tab=contract) runs an unsigned batch only on the account's own call, and stores no other key, owner or module.
+- The [account](https://etherscan.io/address/0x73d8492cc8a701bc2195252f23e448b00b38dc20) delegates to this logic, has nonce 9 and holds 0.0000119 ETH and 0.039946 USDT.
 
 ## Reviewer notes
 
@@ -148,8 +163,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
-- The delegate's source is verified on Sourcify/Blockscout/Routescan but not on Etherscan, which the Evidence links; is the Etherscan link the right one for readers?
+- 2026-12-19: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the Evidence now links the delegate's verified source on Blockscout; balance check now names the priced token it holds; `copies` (5) is the finder's scan count and stays unconfirmed until its list is published.

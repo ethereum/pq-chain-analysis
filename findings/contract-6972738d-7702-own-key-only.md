@@ -2,7 +2,7 @@
 id: contract-6972738d-7702-own-key-only
 format: 2
 title: Account's own-key-only batch logic stops working if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real code.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: deleg
   code: '0x6972738d6d655efe736bb70ea29dd56dd56f07d7'
@@ -129,7 +129,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ba2-ef70-759a-9b5e-e504d578ee1a, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BatchCallAndSponsor.sol requires recovered == address(this) (line 64) and msg.sender == address(this) (line 76); the account holds 1 gwei and no priced token"
+  claims: "ef2241e7ea74d0c9803b0f851748bf8a2ad7e7765aeb6581ba737a7514720712"
 related: []
 ---
 
@@ -139,15 +145,15 @@ This account delegates to batch logic that runs a sponsored batch only when the 
 
 ## Evidence
 
-- The [logic](https://etherscan.io/address/0x3efe7fe04bed5f9e7150897a9d57fe8d16eeccd1#code) (unverified) compares the recovered signer with the address the code runs at, and reverts with 'Invalid signature' otherwise.
-- Its unsigned batch runs only when the [account](https://etherscan.io/address/0x6972738d6d655efe736bb70ea29dd56dd56f07d7) calls itself.
+- The [logic](https://sourcify.dev/#/lookup/0x3efe7fe04bed5f9e7150897a9d57fe8d16eeccd1) (verified on Sourcify, not on Etherscan) compares the recovered signer with the address the code runs at, and reverts with 'Invalid signature' otherwise.
+- Its [unsigned batch](https://sourcify.dev/#/lookup/0x3efe7fe04bed5f9e7150897a9d57fe8d16eeccd1) runs only when the account calls itself.
 - The [account](https://etherscan.io/address/0x6972738d6d655efe736bb70ea29dd56dd56f07d7) delegates to this logic, has nonce 1 and holds 0.000000001 ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x3efe7fe0 (unverified, 1,954 bytes), a compact build of the BatchCallAndSponsor design with three entries: execute(calls, signature) 0x6171d1c9, execute(calls) 0x3f707e6b and nonce(). The signed entry hashes the nonce (slot 0) and the calls with the eth-signed prefix, recovers the signer (ecrecover at pc 0x072f) and requires it to equal ADDRESS (pc 0x0173-0x0183), else 'Invalid signature'. execute(calls) requires CALLER == ADDRESS (pc 0x028e-0x0294), else a revert with an error string ('Invalid authority' is in the code). No stored key, owner or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending. 91 accounts delegate to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponsor 0x3efe7fe04bed5f9e7150897a9d57fe8d16eeccd1 (verified on Sourcify, not on Etherscan; 1,954 bytes), a compact build of the BatchCallAndSponsor design with three entries: execute(calls, signature) 0x6171d1c9, execute(calls) 0x3f707e6b and nonce(). The signed entry hashes the nonce (slot 0) and the calls with the eth-signed prefix, recovers the signer (ecrecover at pc 0x072f) and requires it to equal ADDRESS (pc 0x0173-0x0183), else 'Invalid signature'. execute(calls) requires CALLER == ADDRESS (pc 0x028e-0x0294), else a revert with an error string ('Invalid authority' is in the code). No stored key, owner or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending. 91 accounts delegate to this logic; this card covers this account only.
 
 ### Checks
 
@@ -157,7 +163,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x3efe7fe0 (unveri
 - Sourcify/Blockscout/Routescan for 0x6972738d6d655efe736bb70ea29dd56dd56f07d7: not verified
 - Sourcify/Blockscout/Routescan for 0x3efe7fe04bed5f9e7150897a9d57fe8d16eeccd1: verified, name BatchCallAndSponsor
 - value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
-- Read: the disassembly and text constants of the delegate's runtime code at block 26,650,000; the dispatcher has three selectors (0x3f707e6b, 0x6171d1c9, 0xaffed0e0 nonce()).
+- Read: the source verified on Sourcify (src/BatchCallAndSponsor.sol: lines 23, 64, 76) and the disassembly and text constants of the delegate's runtime code at block 26,650,000; the dispatcher has three selectors (0x3f707e6b, 0x6171d1c9, 0xaffed0e0 nonce()).
 - Ruled out: an ERC-1271 path: selector 0x1626ba7e is absent.
 - Code 0x99ccad1d and 0x3efe7fe0 differ only in their metadata hash.
 - Copies: 91 accounts delegate to 0x3efe7fe04bed5f9e7150897a9d57fe8d16eeccd1 at block 26,650,000 (XATU code diffs); they share the code 0xef0100 + the delegate, and this card is the one that holds the most ETH.
@@ -166,7 +172,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x3efe7fe0 (unveri
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-19: #3550: second reading from the delegate's source: the delegate's every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the delegate's source (src/BatchCallAndSponsor.sol) is verified on Sourcify, not on Etherscan, so the card now links the Sourcify source; `copies` (91) is the finder's scan count and stays unconfirmed until its list is published.
