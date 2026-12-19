@@ -1,8 +1,8 @@
 ---
 id: zomo5d-95524cea-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: "Players who move their account to code cannot withdraw from this game"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -187,18 +187,139 @@ checks:
   for:
   - evidence-3
   - notes
+- id: pid-new
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  line: 980
+  has: "if (pIDxAddr_[_addr] == 0)"
+  says: "determinePID gives an address an id only when it has none here"
+  for:
+  - notes
+- id: pid-addr
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  line: 985
+  has: "plyr_[pID_].addr = _addr;"
+  says: "that new id gets the caller's address"
+  for:
+  - notes
+- id: grab-new
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  line: 362
+  has: "if (_pID_add == 0)"
+  says: "GrabName creates an id only for an address that has none"
+  for:
+  - notes
+- id: grab-addr
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  line: 367
+  has: "plyr_[pID_].addr = _addr;"
+  says: "that new id gets the caller's address"
+  for:
+  - notes
+- id: no-playerbook
+  selector: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  fn: "receivePlayerInfo(uint256,address,bytes32,uint256)"
+  absent: true
+  says: "the game has no function through which a PlayerBook sends a player's address"
+  for:
+  - notes
+- id: send-375
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  line: 375
+  has: "Z5DToken.deposit.value(msg.value)();"
+  says: "GrabName sends the name fee to Z5DToken"
+  for:
+  - notes
+- id: send-1117
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  line: 1117
+  has: "Z5DToken.deposit.value(z5dgame)();"
+  says: "distributeExternal sends the token share to Z5DToken"
+  for:
+  - notes
+- id: decl-token
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  line: 165
+  has: "0x8b4f4872434DB00eB34B9420946534179249d676"
+  says: "Z5DToken is fixed in the code"
+  for:
+  - notes
+- id: token-send-605
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  line: 605
+  has: "Z5DToken.transferTokensFromVault(plyr_[_pID].addr,token_temp);"
+  says: "withdraw sends the player's token vault to the same address"
+  for:
+  - notes
+- id: token-send-635
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  line: 635
+  has: "Z5DToken.transferTokensFromVault(plyr_[_pID].addr,token_temp);"
+  says: "withdraw sends the player's token vault to the same address"
+  for:
+  - notes
+- id: owner-credit
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  lines:
+  - 225
+  - 250
+  has: "plyr_[_pID].win = (plyr_[_pID].win).add(amount_);"
+  says: "the owner's distribution functions credit a player's win vault and move no ETH"
+  for:
+  - notes
+- id: pot-kept
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  line: 1045
+  has: "plyr_[_winPID].win = _win.add(plyr_[_winPID].win);"
+  says: "when a round ends, its shares are credited to the players' vaults"
+  for:
+  - whose
+  - notes
+- id: pot-next
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  line: 1061
+  has: "round_[_rID].pot = _res;"
+  says: "the rest of the pot stays in the game for the next round"
+  for:
+  - whose
+  - notes
+- id: book-ctor
+  source: "0x95524cea20f91fcad2c6cc8d6694760c28060088"
+  file: "ZoMo5D.sol"
+  line: 177
+  has: "plyr_[1].addr = 0xEAc1b04cBdd484244fC0dB0A8BEdA6212fFb32b1;"
+  says: "the constructor sets player 1's address"
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a28342, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28e53-0a04-7530-bbcd-e65a70b5c309, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The node confirms the code-size gate on withdraw, its full payout and token send, and the game's own write-once player ids; no round-end operator share makes whose users."
+  claims: "09cbec16ef049ec1aad6bbcab6dc66a3b69bf273eb408fd28e4ec14a623915ab"
 related: []
 ---
 
 ## What happens
 
-ZoMo5D is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again.
+This FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw what the game keeps for it.
 
 ## Evidence
 
@@ -210,13 +331,13 @@ ZoMo5D is a FoMo3D-style game that keeps players' winnings, dividends and referr
 
 ### Mechanism
 
-withdraw (line 569) carries NotContract, which reads extcodesize of the caller (lines 213-214) and reverts with "contract is not accepted" unless it is zero. withdraw pays the player's own address (lines 599 and 629). An EIP-7702 delegation reads as 23 bytes of code and is refused too; an account that takes code for good keeps its vaults here.
+withdraw (ZoMo5D.sol line 569) carries NotContract, which reads the code size of the caller and reverts with "contract is not accepted" unless it is zero (lines 213-214). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 599 and 629), and sends the player's token vault to the same address through Z5DToken.transferTokensFromVault (lines 605 and 635). The game has no PlayerBook: the constructor sets player 1's address to 0xEAc1b04cBdd484244fC0dB0A8BEdA6212fFb32b1 (line 177), and the game itself creates an id and writes the caller's address when a new caller plays or registers a name (determinePID lines 980 and 985; GrabName lines 362 and 367); no function through which a PlayerBook sends an address exists. The other ETH sends, in GrabName and distributeExternal (lines 375 and 1117), pay Z5DToken only (Z5DToken is fixed in the code, line 165). The owner's distribution functions credit a player's win vault from the game's pools and move no ETH (lines 225-250). When a round ends, its shares are credited to the winning players and key holders and the rest stays in the pot (lines 1031, 1045-1047 and 1061), so what the game holds is the players'. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
 - At block 26,663,900: withdraw called from WETH reverts with "contract is not accepted"; from player 38 (0xec494f889a8231e016835488852551ffa772d6ef), which has no code and has sent 472 transactions, it succeeds. Its vaults: 3.530692 ETH. Player 71 (0x153685a03c2025b6825ae164e2ff5681ee487667) already holds an EIP-7702 delegation and is refused today with 0.000022 ETH in its vaults; 1 delegated players with a balance in all.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 101 players, 25 with a balance, 5.379774 ETH owed in all.
 
 ### History
 
 - 2026-12-19: found as a selector cousin of carded PQ-26 games and read on #3658; scaffolded by tools/new_finding.py at block 26663900.
+- 2026-12-19: #3682: confirmed.

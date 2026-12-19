@@ -1,7 +1,7 @@
 ---
 id: rich3d-58232003-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
+title: "Players who move their account to code cannot withdraw from this game"
 status: candidate
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 11564
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -187,18 +187,181 @@ checks:
   for:
   - evidence-3
   - notes
+- id: pid-new
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 943
+  has: "if (_pID == 0){"
+  says: "determinePID gives an address an id only when it has none here"
+  for:
+  - notes
+- id: pid-addr
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 948
+  has: "plyr_[_pID].addr = msg.sender;"
+  says: "that new id gets the caller's address"
+  for:
+  - notes
+- id: book-only
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 921
+  has: "msg.sender == address(PlayerBook)"
+  says: "only the PlayerBook may set a player's address otherwise"
+  for:
+  - notes
+- id: book-const
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 449
+  has: "0x5d99e9AB040efa45DE99a44C8410Cf8f61Cc3101"
+  says: "the PlayerBook is a constant of the code"
+  for:
+  - notes
+- id: send-761
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 761
+  has: "communityAddr_.transfer(msg.value);"
+  says: "buyCore sends a buy before the round starts to communityAddr_"
+  for:
+  - notes
+- id: send-1000
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 1000
+  has: "communityAddr_.transfer(_com);"
+  says: "endRound sends ETH to communityAddr_"
+  for:
+  - whose
+  - notes
+- id: send-1005
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 1005
+  has: "FoundationAddr_.transfer(_nt);"
+  says: "endRound sends ETH to FoundationAddr_"
+  for:
+  - whose
+  - notes
+- id: send-1075
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 1075
+  has: "otherRich3D_.potSwap.value(_long)();"
+  says: "distributeExternal sends ETH to otherRich3D_ when set"
+  for:
+  - notes
+- id: send-1096
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 1096
+  has: "affAddr_.transfer(_aff);"
+  says: "distributeExternal sends ETH to affAddr_"
+  for:
+  - notes
+- id: send-1102
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 1102
+  has: "agentAddr_.transfer(_agent);"
+  says: "distributeExternal sends ETH to agentAddr_"
+  for:
+  - notes
+- id: send-1108
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 1108
+  has: "communityAddr_.transfer(_com);"
+  says: "distributeExternal sends ETH to communityAddr_"
+  for:
+  - notes
+- id: decl-community
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 517
+  has: "communityAddr_ = address(0x1E7360A6f787df468A39AF71411DB5DB70dB7C4e);"
+  says: "communityAddr_ is set here (in the constructor)"
+  for:
+  - notes
+- id: decl-foundation
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 518
+  has: "FoundationAddr_ = address(0xb1Fa90be11ac08Fca9e5854130EAF9eB595a94E0);"
+  says: "FoundationAddr_ is set here (in the constructor)"
+  for:
+  - notes
+- id: decl-aff
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 519
+  has: "affAddr_ = address(0x66A300Fc2257B17D6A55c3499AF1FF9308031a77);"
+  says: "affAddr_ is set here (in the constructor)"
+  for:
+  - notes
+- id: decl-agent
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 520
+  has: "agentAddr_ = address(0x3Ab69d2ac0cD815244A173252457815B3E1F26C4);"
+  says: "agentAddr_ is set here (in the constructor)"
+  for:
+  - notes
+- id: setter-other
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  lines:
+  - 479
+  - 482
+  has: "setOtherRich3D"
+  says: "the admin can set otherRich3D_ only once (setOtherRich3D)"
+  for:
+  - notes
+- id: other-read
+  storage: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  slot: "0x5"
+  is: "0x0cea1a3df6035f06dff9a83fcf1cc77711771654"
+  says: "otherRich3D_ is already set at the block"
+  for:
+  - notes
+- id: com-pot
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 986
+  has: "uint256 _com = (_pot / 50);"
+  says: "when a round ends, a share of the pot is the operator's"
+  for:
+  - whose
+  - notes
+- id: com-nt
+  source: "0x58232003b3d18021acfc9213d27d6f8b72f4f029"
+  file: "Rich3D.sol"
+  line: 988
+  has: "uint256 _nt = (_pot.mul(potSplit_[_winTID].r3)) / 100;"
+  says: "when a round ends, the foundation's share is a cut of the pot"
+  for:
+  - whose
+  - notes
 sources:
 - who: "CPerezz:01a28342, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28e53-0a04-7530-bbcd-e65a70b5c309, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The node confirms the code-size gate, full withdraw payout, round-end operator share, and closed otherRich3D_ setter; the PlayerBook has no verified source, so it stays a candidate."
+  claims: "d0bd64e3faf0af3b128f1899d0284a54fe216e2ab89a86f85db5a83670657148"
 related: []
 ---
 
 ## What happens
 
-Rich3D is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again.
+This FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw what the game keeps for it.
 
 ## Evidence
 
@@ -210,13 +373,17 @@ Rich3D is a FoMo3D-style game that keeps players' winnings, dividends and referr
 
 ### Mechanism
 
-withdraw (line 554) carries isHuman, which reads extcodesize of the caller (lines 444-445) and reverts with "Humans only" unless it is zero. withdraw pays the player's own address (lines 567 and 588). An EIP-7702 delegation reads as 23 bytes of code and is refused too; an account that takes code for good keeps its vaults here.
+withdraw (Rich3D.sol line 554) carries isHuman, which reads the code size of the caller and reverts with "Humans only" unless it is zero (lines 444-445). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 567 and 588). A player's address comes from the PlayerBook at 0x5d99e9AB040efa45DE99a44C8410Cf8f61Cc3101, a constant of the code (line 449). The game writes it itself only for a caller new to the game (lines 943 and 948); otherwise only the PlayerBook may set it (line 921). The other sends of ETH, in buyCore, endRound and distributeExternal (lines 761, 1000, 1005, 1075, 1096, 1102 and 1108), pay communityAddr_, FoundationAddr_, affAddr_, agentAddr_ and otherRich3D_ only. communityAddr_, FoundationAddr_, affAddr_ and agentAddr_ are set in the constructor at lines 517-520. otherRich3D_ was set through the admin's one-shot setter (lines 479-483) and holds 0x0cea1a3df6035f06dff9a83fcf1cc77711771654 at the block, so the setter is closed. When a round ends, a share of the pot goes to the operator (lines 986, 988, 1000 and 1005), so part of what the game holds is the operator's. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
 - At block 26,663,900: withdraw called from WETH reverts with "Humans only"; from player 676 (0xae844101bf3b0f6af0e86093d0bd80e03105035b), which has no code and has sent 9 transactions, it succeeds. Its vaults: 0.86897 ETH. Player 667 (0xbf6554783aed99b39a27e60fc456a983dbeaac8b) already holds an EIP-7702 delegation and is refused today with 0.007876 ETH in its vaults; 2 delegated players with a balance in all.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 760 players, 144 with a balance, 7.249339 ETH owed in all.
+
+### Questions
+
+- The PlayerBook at 0x5d99e9AB040efa45DE99a44C8410Cf8f61Cc3101, a constant of the code, has no verified source on Sourcify or Etherscan: whether it writes an address only to the id it creates for it is not established here.
 
 ### History
 
 - 2026-12-19: found as a selector cousin of carded PQ-26 games and read on #3658; scaffolded by tools/new_finding.py at block 26663900.
+- 2026-12-19: #3682: left a candidate; its PlayerBook has no verified source, so whether it writes an address only to the id it creates for it is not established here.
