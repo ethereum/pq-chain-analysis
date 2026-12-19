@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Deploy a new paymaster with a new signer and move the deposit to it before moving the signer's account to
   real code.
 evidence_level: source
@@ -114,6 +115,11 @@ checks:
   for:
   - action
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -143,12 +149,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp compares with the immutable signer (line 83); owner withdraws the EntryPoint deposit directly"
   claims: "e02e280128552f3f14237d08a15fdcac2501485522388f5452129ac8e61c8710"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "c9786f4ca6b633fc176f244fc291f6ef60dfec883eba461ad8ec1d67e9335e55"
 related: []
 ---
 
 ## What happens
 
-This paymaster pays gas for ERC-4337 user operations that one key, fixed at deployment, signs with ECDSA. If that key's account takes real code, every approval fails and sponsorship stops; an EIP-7702 delegation keeps working.
+This paymaster pays gas for user operations that one key, fixed at deployment, signs with ECDSA. If that key's account takes real code, sponsoring stops: the recovery runs before any code of the signer. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -174,3 +186,4 @@ validatePaymasterUserOp (BasePaymaster, lines 35-42) accepts calls only from the
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

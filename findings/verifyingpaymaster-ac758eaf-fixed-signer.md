@@ -2,7 +2,7 @@
 id: verifyingpaymaster-ac758eaf-fixed-signer
 format: 2
 title: Paymaster stops sponsoring if its fixed signer's account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if the signer moves its account to real code; the owner can still withdraw the deposit
   by a direct call.
@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Deploy a paymaster with a new signer and move the deposit with withdrawTo before the signer's account takes
   real code.
 evidence_level: source
@@ -151,6 +152,11 @@ checks:
   says: with an EIP-7702 delegation at the signer the operation still succeeds
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -173,12 +179,24 @@ reviews:
     only; withdrawTo is a direct owner call. The card''s $6 is this address''s own idle balance; the EntryPoint
     deposits across copies (~1.28 ETH) are what it discusses (refuter''s soft note, for the wording pass). 2 of
     27 copies'' signers unchecked.'
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "3b85f99b9b9ca852c425bca89b9302957592b4242cce1ded5261482077f96900"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validatePaymasterUserOp before any code of the fixed signer, so unfixed no-vouch holds; whose the small balance is stays open, so the card is a candidate"
+  claims: "c22b5a5c05e42cf0920288a71cfdc90d0120e9dcf352b91ed106aed0856278db"
 related: []
 ---
 
 ## What happens
 
-This paymaster pays for ERC-4337 operations only when they carry an ECDSA signature from one signer fixed in its code at deployment. If that signer's account takes real code, every operation it signs is refused; an EIP-7702 delegation keeps working.
+This paymaster pays for operations only when they carry an ECDSA signature from one signer fixed in its code at deployment. If that signer's account takes real code, sponsoring stops: the recovery runs before any code of the signer. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -203,7 +221,12 @@ EntryPoint v0.7 calls validatePaymasterUserOp (BasePaymaster, only from the Entr
 - Ruled out: value: the $6 the address holds itself (0.0028 ETH and 1 USDC) has no withdraw function and is not what the signer gates; whose it is was not established. The EntryPoint deposit belongs to the paymaster and the owner withdraws it.
 - Ruled out: copies: only this address and 0xff31…1386 were read; the other 25 copies' signers and deposits were not read.
 
+### Questions
+
+- Whose the 0.0028 ETH and 1 USDC it holds itself is was not established: no function on the implementation takes them, and they are not what the signer gates.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

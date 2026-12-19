@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Grant the operator role to a new key and revoke the old one before an operator's account moves to real code.
 evidence_level: bytecode
 checks:
@@ -191,6 +192,11 @@ checks:
   - name
   - project
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -222,12 +228,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode returns failure unless the ecrecover signer holds OPERATOR_ROLE (ec, role), with no 1271 selector; the live sole admin administers the role and grantRole/revokeRole exist"
   claims: "441224e5c14c9b2a2e78bb3d3227324f6da8cac566cd2ca6a368270150384ccb"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "1cdba5dbfa2401e2862ed7f5d89f45ba97e6ba2c87245438f2c4493c07b9a41e"
 related: []
 ---
 
 ## What happens
 
-This TeaFi paymaster sponsors a user operation only with an ECDSA signature from one of its two operator-role accounts. An operator whose account moves to real code is refused; an EIP-7702 delegation keeps working. It is not paused but has no deposit at its EntryPoint, so it is idle until funded.
+This TeaFi paymaster sponsors a user operation only with an ECDSA signature from one of its two operator-role accounts; it has no deposit, so it is idle until funded. An operator whose account moves to real code is refused: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -257,3 +269,4 @@ Unverified code, read from bytecode. validatePaymasterUserOp (0x52b7512c, EntryP
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
