@@ -471,4 +471,3 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (slot 1) and bob (slot
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: nothing on chain records a state or withdrawal newer than the 2021 one, so only the holder's own act is lost. Confirmed by a reader of another model family (Z.ai GLM).
 - 2026-12-11: objection settled: the rating rests on what is on record, not on excluding a state held off chain. The rating stands.
-- 2026-12-19: copies set to 100, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

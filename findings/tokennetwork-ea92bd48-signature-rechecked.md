@@ -257,4 +257,3 @@ Participants deposit DAI into a channel (setTotalDeposit) and pay each other off
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
-- 2026-12-19: copies set to 2, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).

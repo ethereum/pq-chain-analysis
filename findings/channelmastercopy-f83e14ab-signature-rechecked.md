@@ -181,4 +181,3 @@ The address is a 45-byte minimal clone that delegates to ChannelMastercopy 0x840
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: copies set to 2, the addresses running this code that hold value or were called in the 90 days to block 26,660,000, as the family's published list (#3669).
