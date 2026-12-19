@@ -2,7 +2,7 @@
 id: contract-c81a5b6c-rotate-signer-before-migrating
 format: 2
 title: "Account accepts only its stored owner's signature"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A stored owner key validates operations; if that account takes real code, signatures stop until the key is rotated."
 category: migration-notice
@@ -56,12 +56,42 @@ checks:
   is: empty
   says: "the signer account has no code at the block, so an ECDSA key controls it"
   for: [evidence-3, justification]
+- id: dispatch
+  bytecode: "0xc81a5b6c0a83df11d03424b485b37460afbdbc1f"
+  has: "6319822f7c146100d357"
+  says: "the dispatcher sends selector 0x19822f7c (validateUserOp) to offset 0xd3"
+  for: [notes]
+- id: ecrecover-call
+  bytecode: "0xc81a5b6c0a83df11d03424b485b37460afbdbc1f"
+  has: "6020816044817f000000000000000000000000433709009b8330fda32311df1c2afa402ed8d0096001600160a01b03165afa"
+  says: "a STATICCALL to the ecrecover precompile (address 1) ends at offset 0x53d"
+  for: [notes]
+- id: owner-direct
+  call: "0xc81a5b6c0a83df11d03424b485b37460afbdbc1f"
+  data: "0xb61d27f600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xa3aebd80ed32375b084b74a71b7b1d05e5b48364"
+  reverts: true
+  says: "the owner calling the account's execute function directly is refused"
+  for: [notes]
+- id: rotate-self-only
+  call: "0xc81a5b6c0a83df11d03424b485b37460afbdbc1f"
+  data: "0x3c037ee30000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xa3aebd80ed32375b084b74a71b7b1d05e5b48364"
+  reverts: true
+  says: "rotateOwner called directly from the owner reverts: it runs only from the account or the EntryPoint"
+  for: [notes, action]
 sources:
 - who: "skylenet:T-01a28e8b-9749-741e-a307-dfc71993ec3a"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 0x19822f7c dispatches to 0xd3; recovery STATICCALL to address 1 at 0x53d; key stored; rotateOwner runs only from self/EntryPoint (corrected); owner's execute reverts"
+  claims: "d68731747888f8d33bc3fe90379dd3993fde782ea00f5e077076b8296b8e7025"
 related: []
 ---
 
@@ -79,7 +109,7 @@ An ERC-4337 account: validateUserOp recovers the signature with ECDSA and accept
 
 ### Mechanism
 
-The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0xa3aebd80ed32375b084b74a71b7b1d05e5b48364. The rotateOwner function lets the current owner replace that key. Under EIP-8151 the recovery returns no address once the owner's account has real code, so validation fails until the owner rotates the key. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0xa3aebd80ed32375b084b74a71b7b1d05e5b48364. rotateOwner replaces that key, but it runs only from the account itself or the EntryPoint, so it needs an operation the current key signs. Under EIP-8151 the recovery returns no address once the owner's account has real code, so validation fails and the key can no longer be rotated: the owner must rotate before migrating. The signer is not the sender of the user operation, so a vouch from its account does not cover the check. In the bytecode, the dispatcher sends 0x19822f7c to offset 0xd3, and the recovery is the STATICCALL to address 1 at offset 0x53d (a second one at 0xbe1). Called directly from the owner, the account's execute function (0xb61d27f6) reverts, so the owner has no path that skips validation.
 
 ### Checks
 
@@ -91,3 +121,4 @@ The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover preco
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
+- 2026-12-19: confirmed by a second reader (#3777); named the dispatch and recovery offsets; added that the owner cannot call execute directly; corrected the notes: rotateOwner needs a validated operation, so the owner must rotate before migrating.
