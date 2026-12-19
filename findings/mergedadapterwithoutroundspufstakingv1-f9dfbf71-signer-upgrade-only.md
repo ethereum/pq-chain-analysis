@@ -195,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are constants (PrimaryProd.sol:15-21), 2 must sign; anyone updates after 40 s (MergedAdapter...sol:52-55); only the ProxyAdmin, owned by a 2-of-n Safe, upgrades"
   claims: "19632835c75d901f1ae9140d0e969a783308765e1f1c85f54b765c2a486d5d49"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: requireAuthorisedUpdater lets any sender update 40s after the last (52-55); the five signers are constants (15-21) only a ProxyAdmin upgrade replaces, owned by a live 2-of-3 Safe."
+  claims: "19632835c75d901f1ae9140d0e969a783308765e1f1c85f54b765c2a486d5d49"
 related: []
 ---
 

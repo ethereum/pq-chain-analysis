@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Hyperion.sol:209 ecrecover only, updateValset (341-363) needs the current set, submitBatch (398-415) open, paused() false; owner has no valset setter, so third-party and liveness hold"
   claims: "519d3d108bee735d82509c29e204b453d58c4499d7225a87a08af650006aed48"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitBatch takes any caller (Hyperion.sol:398-415) and only updateValset signed by the current set (300-363) replaces the checkpoint; not upgradeable, not paused."
+  claims: "519d3d108bee735d82509c29e204b453d58c4499d7225a87a08af650006aed48"
 related: []
 ---
 

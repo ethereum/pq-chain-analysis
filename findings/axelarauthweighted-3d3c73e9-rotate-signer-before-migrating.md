@@ -216,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute (AxelarGateway.sol:512) takes any caller; operators change only in a batch they sign (553-557, 725) or a governance upgrade's setup (435-499); signed commands move the tokens"
   claims: "a8d82019111040387821730afee82aad42144c4736acc6f2eb7fb23443a2a8c0"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute takes any caller (AxelarGateway.sol:512); operators change only in a batch they sign (725) or a governance upgrade's setup (490-499); all checks re-ran ok at the block."
+  claims: "a8d82019111040387821730afee82aad42144c4736acc6f2eb7fb23443a2a8c0"
 related: []
 ---
 

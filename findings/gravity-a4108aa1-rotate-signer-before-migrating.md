@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gravity.sol:161 ECDSA vs stored validator, 311-317 updateValset only on the current set's signatures, 344-359 submitBatch open; deposit-held backs whose for users' locked deposits"
   claims: "a55f17b36a53993bf52d4cbba94b436b18d8ee42a41ace3c83186097954b6876"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitBatch takes any caller (Gravity.sol:344-359) and only updateValset signed by the current set (309-317) replaces it; the contract is not upgradeable."
+  claims: "a55f17b36a53993bf52d4cbba94b436b18d8ee42a41ace3c83186097954b6876"
 related: [gravity-a4108aa1-sender-gas-limits]
 ---
 

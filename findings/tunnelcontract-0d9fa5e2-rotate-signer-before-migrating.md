@@ -246,6 +246,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeUnlock (LockContract.sol:158) takes any caller and needs 3 of 4 executors; only updateExecutors signed by them or an admin upgrade replaces the set; 20 USDC and 20 USDT are locked deposits"
   claims: "51da14c287ada1bf5e86499f67189b79b5400a857a52b7fea92c16f877f23307"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeUnlock takes any caller (LockContract.sol:158); only updateExecutors signed by the current set (Permissions.sol:182-200) or an admin upgrade replaces it; 3 of 4 executors sign, none with code."
+  claims: "51da14c287ada1bf5e86499f67189b79b5400a857a52b7fea92c16f877f23307"
 related: []
 ---
 

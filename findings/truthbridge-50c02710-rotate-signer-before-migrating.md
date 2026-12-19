@@ -454,6 +454,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimLower is open (open-submit), only addAuthor with authors' confirmations or the Safe owner's upgrade replaces authors; usdc, claim-pay and lift-src back whose and funds-locked"
   claims: "ffc44bcb2b36832b6794c83ee0039e6800711bd4202f51a686f3621e372db8e1"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimLower takes any caller (TruthBridge.sol:414); authors change only by their own confirmations (150-200) or the owner Safe's UUPS upgrade; 5 active authors, none with code, claims live."
+  claims: "ffc44bcb2b36832b6794c83ee0039e6800711bd4202f51a686f3621e372db8e1"
 related: []
 ---
 

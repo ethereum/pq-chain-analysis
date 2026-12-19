@@ -298,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover at line 552, claimLower (286) open and always needs a recovered confirmation (490), authors change only under their own quorum (179, 217), upgrade by owner (408) named; liftfrom backs whose"
   claims: "3e6e66e48131b7e4ec30cdb898644d0b84d7617b0e57f8ef51ddadac5c05b285"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimLower takes any caller (VOWBridge.sol:286); authors change only under their own quorum (167-221) or the owner's upgrade; lowering and authors both enabled, a root published at the block."
+  claims: "3e6e66e48131b7e4ec30cdb898644d0b84d7617b0e57f8ef51ddadac5c05b285"
 related: []
 ---
 
