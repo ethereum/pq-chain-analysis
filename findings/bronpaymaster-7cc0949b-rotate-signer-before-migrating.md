@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Install a new signer with setVerifyingSigner before 0xc0b3...85c7 moves its account to real code.
 evidence_level: source
 checks:
@@ -128,6 +129,18 @@ checks:
   says: the owner withdraws the deposit without a signature
   for:
   - whose
+- id: validate-sel
+  bytecode: '0x7cc0949bdde73c17eb56e46e636c01432e3242e9'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -150,12 +163,18 @@ reviews:
     that account takes real code, sponsored operations fail (an EIP-7702 delegation keeps working). Install a new
     signer with setVerifyingSigner before 0xc0b3...85c7 moves its account to real code. INFORMATIONAL PQ-17 (confirmed),
     kept from the old INFORMATIONAL entry. Refuter agreed.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored approved signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "bd95628c58ed33c731ba3a03f045d7e890eee98943b7a36d2ec75e211fead5e5"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors user operations only when their paymaster signature recovers to an approved signer, today 0xc0b3...85c7. If that account takes real code, sponsored operations fail (an EIP-7702 delegation keeps working).
+This ERC-4337 paymaster sponsors user operations only when their paymaster signature recovers to an approved signer, today 0xc0b3...85c7. If that account takes real code, sponsored operations fail; the check runs in the bundler's transaction, before the signer's code can, so no vouch can be set.
 
 ## Evidence
 
@@ -176,3 +195,4 @@ BronPaymaster on EntryPoint 0x4337...d009. _validatePaymasterUserOp (line 192) r
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
