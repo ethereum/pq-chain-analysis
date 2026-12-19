@@ -2,7 +2,7 @@
 id: contract-91100d71-7702-own-key-only
 format: 2
 title: Account's own-key-only deploy logic stops working if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -116,30 +116,73 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: deployed
+  call: '0x91100d7190cbf009c865bab081cdc4c924a37443'
+  data: '0xae242cdf'
+  is: '0x0000000000000000000000004750ce57ab39cc570a0b872d78f0ded97abbd033'
+  says: deployedContract() returns 0x4750ce57... at the block
+  for:
+  - evidence-2
+  - evidence-3
+  - notes
+  - what
+- id: deploy-nonce
+  call: '0x91100d7190cbf009c865bab081cdc4c924a37443'
+  data: '0x70cf7985'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: deployNonce() is 1 at the block
+  for:
+  - evidence-2
+  - evidence-3
+  - notes
+- id: deploy-call
+  call: '0x91100d7190cbf009c865bab081cdc4c924a37443'
+  data: '0x1030a4f90000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000b1'
+  reverts_with: Already deployed
+  says: the deploy entry reverts Already deployed at the block
+  for:
+  - action
+  - evidence-1
+  - evidence-2
+  - justification
+  - what
+- id: sel-deployed
+  selector: '0xeb52c3ef5e8f7e9ac79940da68331ab6a60fb507'
+  fn: deployedContract()
+  says: the logic has the deployedContract view
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28d67-cb5d-747c-85ec-d07e05ec2967, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The bytecode's only entry accepts the account's own call or a recovery equal to ADDRESS, and its deployedContract guard closes it at the block (deployNonce 1, revert Already deployed); no stored key or ERC-1271 path exists."
+  claims: "e813f9d1b25e3268239c1a42f76238cef67c99e4574b460f055fa30bd29ab8b4"
 related: []
 ---
 
 ## What happens
 
-This account delegates to logic that deploys a contract from the account when the account calls itself or when a signature recovers the account itself. A delegation keeps working. As real code its key would recover nothing and it could not send transactions; it holds nothing.
+This account delegates to logic that deploys a contract when the account calls itself or a signature recovers the account itself; the deploy ran, so a second reverts 'Already deployed'. A delegation keeps working. As real code its key would recover nothing and it could not send; it holds no ETH.
 
 ## Evidence
 
 - The [logic](https://etherscan.io/address/0xeb52c3ef5e8f7e9ac79940da68331ab6a60fb507#code) (unverified) compares the recovered signer with the address the code runs at, and reverts with 'Bad EOA signature' otherwise.
-- Without a signature, it deploys only when the [account](https://etherscan.io/address/0x91100d7190cbf009c865bab081cdc4c924a37443) calls itself; the new contract gets the call's ETH.
+- Without a signature, it deploys only when the [account](https://etherscan.io/address/0x91100d7190cbf009c865bab081cdc4c924a37443) calls itself; the deploy already ran (deployedContract 0x4750ce57..., deployNonce 1), so a second reverts 'Already deployed'.
 - The [account](https://etherscan.io/address/0x91100d7190cbf009c865bab081cdc4c924a37443) delegates to this logic, has nonce 2 and holds no ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0xeb52c3ef (unverified, 3,468 bytes). The entry 0x1030a4f9 skips the signature when CALLER == ADDRESS (EQ at pc 0x0179); otherwise it hashes ADDRESS, deployNonce (slot 1) and the init code's hash with the eth-signed prefix, recovers the 65-byte signature and requires it to equal ADDRESS (EQ at pc 0x0240), else 'Bad EOA signature'. It then runs CREATE with CALLVALUE (pc 0x028b), stores deployedContract and bumps the nonce; a second deploy reverts 'Already deployed'. It authorises contract creation only. No stored key, owner or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending. 1 account delegates to this logic; this card covers this account only.
+The address is an EOA whose code is the EIP-7702 indicator to 0xeb52c3ef (unverified, 3,468 bytes). The entry 0x1030a4f9 skips the signature when CALLER == ADDRESS (EQ at pc 0x0179); otherwise it hashes ADDRESS, deployNonce (slot 1) and the init code's hash with the eth-signed prefix, recovers the 65-byte signature and requires it to equal ADDRESS (EQ at pc 0x0240), else 'Bad EOA signature'. It then runs CREATE with CALLVALUE (pc 0x028b), stores deployedContract and bumps the nonce; a second deploy reverts 'Already deployed'. At the block deployedContract (slot 0) is 0x4750ce57ab39cc570a0b872d78f0ded97abbd033 and deployNonce (slot 1) is 1, so the entry's first guard closes it at this account. It authorises contract creation only. No stored key, owner or ERC-1271 path. As a delegation the account keeps recovering under EIP-8151; as real code ecrecover would return nothing for it and EIP-3607 would stop it sending. 1 account delegates to this logic; this card covers this account only.
 
 ### Checks
 
@@ -151,12 +194,10 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xeb52c3ef (unveri
 - value at block 26,650,000: 0.00 ETH + 0 priced tokens = $0
 - Read: the disassembly and text constants of the delegate's runtime code at block 26,650,000; selectors: 0x1030a4f9, deployNonce(), deployedContract().
 - Ruled out: funds at stake through this logic: it moves only the call's own ETH into the new contract, and the account holds none.
+- At the block deployedContract() is 0x4750ce57ab39cc570a0b872d78f0ded97abbd033 and deployNonce() is 1, so the deploy entry reverts Already deployed; the CREATE path is closed at this account; no stored key or ERC-1271.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
-
-### Questions
-
-- No real transaction of this account has been replayed with the delegate's code placed at the account.
+- 2026-12-19: #3625: second reading from the bytecode, state and call at the block: the only entry 0x1030a4f9 accepts the account's own call or a signature recovering the account, but its first guard closes it at this account (deployedContract is set, deployNonce 1, revert Already deployed); no stored key or ERC-1271; as real code the account recovers nothing and cannot send, which settles the replay question.
