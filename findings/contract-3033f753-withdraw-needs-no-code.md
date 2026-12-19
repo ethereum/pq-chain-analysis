@@ -2,7 +2,7 @@
 id: contract-3033f753-withdraw-needs-no-code
 format: 2
 title: Bettors who move their account to code cannot withdraw their balance
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a bettor moves its account to code; then withdraw, the only payout, refuses it.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EXTCODESIZE gate at 0x1018 on withdraw, the only send to a caller; two bettors withdraw without code and it reverts with Safe code or a 7702 designator"
+  claims: "73581ac869eb8480805039397f90313bd930ef52c62d0f9b86f38dfafa1c6656"
 related: []
 checks:
 - id: name
@@ -149,6 +155,36 @@ checks:
   - evidence-2
   - justification
   - action
+- id: caller-safe-code
+  call: "0x3033f7535ee265ab243f0ac1d51ac9df0ebc9d18"
+  data: "0x3ccfd60b"
+  from: "0x1070bac0e2c0373ffaa339e65c115360435f12f0"
+  override:
+    "0x1070bac0e2c0373ffaa339e65c115360435f12f0":
+      code: "0x608060405273ffffffffffffffffffffffffffffffffffffffff600054167fa619486e0000000000000000000000000000000000000000000000000000000060003514156050578060005260206000f35b3660008037600080366000845af43d6000803e60008114156070573d6000fd5b3d6000f3fea265627a7a72315820d8a00dc4fe6bf675a9d7416fc2d00bb3433362aa8186b750f76c4027269667ff64736f6c634300050e0032"
+  reverts_with: "sorry humans only"
+  says: "the same call reverts at the gate when the account carries a Safe proxy's code"
+  for:
+  - evidence-2
+  - justification
+- id: caller-7702-code
+  call: "0x3033f7535ee265ab243f0ac1d51ac9df0ebc9d18"
+  data: "0x3ccfd60b"
+  from: "0x1070bac0e2c0373ffaa339e65c115360435f12f0"
+  override:
+    "0x1070bac0e2c0373ffaa339e65c115360435f12f0":
+      code: "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  reverts_with: "sorry humans only"
+  says: "the same call reverts at the gate when the account carries an EIP-7702 designator"
+  for:
+  - evidence-2
+  - justification
+- id: safe-code
+  code: "0x690f0581ececcf8389c223170778cd9d029606f2"
+  is: "contract"
+  says: "the Safe code used in the override is deployed contract code"
+  for:
+  - evidence-2
 ---
 
 ## What happens
@@ -164,7 +200,7 @@ Index Bet is a betting game that keeps each bettor's balance and pays it only in
 
 ### Mechanism
 
-The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the function requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only" unless it is zero (the code-size test bytes are 5b50803b801561105c57). It then pays the caller's stored balance to msg.sender and zeroes it; it is the only ETH transfer to a caller in the code. An account that adopts code under EIP-8298 keeps it for good, so its balance stays here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the function requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only" unless it is zero (the code-size test bytes are 5b50803b801561105c57; EXTCODESIZE at offset 0x1018). It then pays the caller's stored balance to msg.sender and zeroes it; it is the only ETH transfer to a caller in the code. An account that adopts code under EIP-8298 keeps it for good, so its balance stays here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
@@ -173,3 +209,4 @@ The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the func
 ### History
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder; named the gate's disassembly offset.

@@ -2,7 +2,7 @@
 id: batmo-37238583-withdraw-needs-no-code
 format: 2
 title: Players who move their account to code cannot withdraw their balance
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman (BATMO.sol 193-195) gates withdraw, the only send to a player (493, 522); withdraw succeeds from player 15 and reverts with Safe code or a 7702 designator"
+  claims: "e248e0c691baae989b69a46ae4c5938694c410026407fdb67d862299a6609385"
 related: []
 checks:
 - id: gate
@@ -206,6 +212,45 @@ checks:
   - evidence-2
   - justification
   - action
+- id: caller-safe-code
+  call: "0x37238583c041a2f51964f23fde2710c4fbd29e9e"
+  data: "0x3ccfd60b"
+  from: "0xf84bbb72cbe7469385e01fa765c061a6f2e2d07c"
+  override:
+    "0xf84bbb72cbe7469385e01fa765c061a6f2e2d07c":
+      code: "0x608060405273ffffffffffffffffffffffffffffffffffffffff600054167fa619486e0000000000000000000000000000000000000000000000000000000060003514156050578060005260206000f35b3660008037600080366000845af43d6000803e60008114156070573d6000fd5b3d6000f3fea265627a7a72315820d8a00dc4fe6bf675a9d7416fc2d00bb3433362aa8186b750f76c4027269667ff64736f6c634300050e0032"
+  reverts: true
+  says: "the same call reverts at the gate when the account carries a Safe proxy's code"
+  for:
+  - evidence-2
+  - justification
+- id: caller-7702-code
+  call: "0x37238583c041a2f51964f23fde2710c4fbd29e9e"
+  data: "0x3ccfd60b"
+  from: "0xf84bbb72cbe7469385e01fa765c061a6f2e2d07c"
+  override:
+    "0xf84bbb72cbe7469385e01fa765c061a6f2e2d07c":
+      code: "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  reverts: true
+  says: "the same call reverts at the gate when the account carries an EIP-7702 designator"
+  for:
+  - evidence-2
+  - justification
+- id: contract-balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args:
+  - "0x37238583c041a2f51964f23fde2710c4fbd29e9e"
+  is: "729341599112859659"
+  says: "the contract holds 0.729342 ETH"
+  for:
+  - notes
+- id: safe-code
+  code: "0x690f0581ececcf8389c223170778cd9d029606f2"
+  is: "contract"
+  says: "the Safe code used in the override is deployed contract code"
+  for:
+  - evidence-2
 ---
 
 ## What happens
@@ -221,7 +266,7 @@ BATMO keeps each player's winnings, dividends and referral rewards and pays them
 
 ### Mechanism
 
-isHuman reads extcodesize of the caller (BATMO.sol lines 190-198) and reverts unless it is zero; it also requires msg.sender == tx.origin (line 193). withdraw (lines 461-463) carries isHuman and calls withdrawEarnings (lines 1342-1344), which is private, then pays the player's own address with plyr_[_pID].addr.transfer(_eth) (lines 493 and 522). The other ETH sends pay the admin (lines 1154-1155) and the ObokContract (line 1157), not a player's vault. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+isHuman reads extcodesize of the caller (BATMO.sol lines 190-198) and reverts unless it is zero; it also requires msg.sender == tx.origin (line 193). withdraw (lines 461-463) carries isHuman and calls withdrawEarnings (lines 1342-1344), which is private, then pays the player's own address with plyr_[_pID].addr.transfer(_eth) (lines 493 and 522). The other ETH sends pay the admins (lines 1154-1155 and 1237) and the ObokContract (lines 1157 and 1263), not a player's vault. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
@@ -230,3 +275,4 @@ isHuman reads extcodesize of the caller (BATMO.sol lines 190-198) and reverts un
 ### History
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder; listed every other ETH send (admins at 1237, ObokContract at 1263).

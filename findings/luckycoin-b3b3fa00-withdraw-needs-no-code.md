@@ -2,7 +2,7 @@
 id: luckycoin-b3b3fa00-withdraw-needs-no-code
 format: 2
 title: Players who move their account to code cannot withdraw their balance
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman gates withdraw (363); other sends pay community_addr and prize_addr; player 7 (1.704 ETH) withdraws without code and reverts with Safe code or a 7702 designator"
+  claims: "06c212c7d9412533c579e3df7b25332a83593f47385af18f1ad389fb21db2489"
 related: []
 checks:
 - id: gate
@@ -185,6 +191,45 @@ checks:
   - evidence-2
   - justification
   - action
+- id: caller-safe-code
+  call: "0xb3b3fa00a534ab0c7437bc5e9f4f97f1f98b930d"
+  data: "0x3ccfd60b"
+  from: "0x180a14af38384dc15ce96cbcabcfc8f47794ac3e"
+  override:
+    "0x180a14af38384dc15ce96cbcabcfc8f47794ac3e":
+      code: "0x608060405273ffffffffffffffffffffffffffffffffffffffff600054167fa619486e0000000000000000000000000000000000000000000000000000000060003514156050578060005260206000f35b3660008037600080366000845af43d6000803e60008114156070573d6000fd5b3d6000f3fea265627a7a72315820d8a00dc4fe6bf675a9d7416fc2d00bb3433362aa8186b750f76c4027269667ff64736f6c634300050e0032"
+  reverts_with: "sorry humans only================="
+  says: "the same call reverts at the gate when the account carries a Safe proxy's code"
+  for:
+  - evidence-2
+  - justification
+- id: caller-7702-code
+  call: "0xb3b3fa00a534ab0c7437bc5e9f4f97f1f98b930d"
+  data: "0x3ccfd60b"
+  from: "0x180a14af38384dc15ce96cbcabcfc8f47794ac3e"
+  override:
+    "0x180a14af38384dc15ce96cbcabcfc8f47794ac3e":
+      code: "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  reverts_with: "sorry humans only================="
+  says: "the same call reverts at the gate when the account carries an EIP-7702 designator"
+  for:
+  - evidence-2
+  - justification
+- id: contract-balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args:
+  - "0xb3b3fa00a534ab0c7437bc5e9f4f97f1f98b930d"
+  is: "1704191924393800327"
+  says: "the contract holds 1.704192 ETH"
+  for:
+  - notes
+- id: safe-code
+  code: "0x690f0581ececcf8389c223170778cd9d029606f2"
+  is: "contract"
+  says: "the Safe code used in the override is deployed contract code"
+  for:
+  - evidence-2
 ---
 
 ## What happens
@@ -209,3 +254,4 @@ isHuman reads extcodesize of the caller (LuckyCoin.sol lines 144-151) and revert
 ### History
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder.

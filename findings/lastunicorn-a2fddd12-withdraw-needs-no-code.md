@@ -2,7 +2,7 @@
 id: lastunicorn-a2fddd12-withdraw-needs-no-code
 format: 2
 title: Players who move their account to code cannot withdraw their balance
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman gates withdraw; other sends pay only TeamUnicorn (1135, 1244, corrected); player 62 withdraws without code and reverts with Safe code or a 7702 designator"
+  claims: "3e063e5a83d2bdc3f171c13963746d336c3ed7bb2eac622faa2e09d49d3e5557"
 related: []
 checks:
 - id: gate
@@ -197,6 +203,53 @@ checks:
   - evidence-2
   - justification
   - action
+- id: caller-safe-code
+  call: "0xa2fddd12b9a9fef488e24d446b8baf48a294a65c"
+  data: "0x3ccfd60b"
+  from: "0xc1c23a1e067ae05481dc7682c105b5051a4b94f0"
+  override:
+    "0xc1c23a1e067ae05481dc7682c105b5051a4b94f0":
+      code: "0x608060405273ffffffffffffffffffffffffffffffffffffffff600054167fa619486e0000000000000000000000000000000000000000000000000000000060003514156050578060005260206000f35b3660008037600080366000845af43d6000803e60008114156070573d6000fd5b3d6000f3fea265627a7a72315820d8a00dc4fe6bf675a9d7416fc2d00bb3433362aa8186b750f76c4027269667ff64736f6c634300050e0032"
+  reverts_with: "non smart contract address only"
+  says: "the same call reverts at the gate when the account carries a Safe proxy's code"
+  for:
+  - evidence-2
+  - justification
+- id: caller-7702-code
+  call: "0xa2fddd12b9a9fef488e24d446b8baf48a294a65c"
+  data: "0x3ccfd60b"
+  from: "0xc1c23a1e067ae05481dc7682c105b5051a4b94f0"
+  override:
+    "0xc1c23a1e067ae05481dc7682c105b5051a4b94f0":
+      code: "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  reverts_with: "non smart contract address only"
+  says: "the same call reverts at the gate when the account carries an EIP-7702 designator"
+  for:
+  - evidence-2
+  - justification
+- id: contract-balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args:
+  - "0xa2fddd12b9a9fef488e24d446b8baf48a294a65c"
+  is: "541616378029178247"
+  says: "the contract holds 0.541616 ETH"
+  for:
+  - notes
+- id: other-send
+  source: "0xa2fddd12b9a9fef488e24d446b8baf48a294a65c"
+  file: "LastUnicorn.sol"
+  line: 1135
+  has: "if (!address(TeamUnicorn).call.value(_com)(bytes4(keccak256(\"deposit()\"))))"
+  says: "the other ETH sends pay TeamUnicorn, not a player"
+  for:
+  - notes
+- id: safe-code
+  code: "0x690f0581ececcf8389c223170778cd9d029606f2"
+  is: "contract"
+  says: "the Safe code used in the override is deployed contract code"
+  for:
+  - evidence-2
 ---
 
 ## What happens
@@ -212,7 +265,7 @@ LastUnicorn keeps each player's winnings, dividends and referral rewards and pay
 
 ### Mechanism
 
-isHuman reads extcodesize of the caller (LastUnicorn.sol lines 171-180) and reverts with "non smart contract address only" unless it is zero; it also requires the caller to be the transaction origin (line 173). withdraw (lines 444-446) carries isHuman and calls withdrawEarnings (lines 1322-1324), which is private, then pays the player's own address with plyr_[_pID].addr.transfer(_eth) (lines 473 and 501). No other function sends ETH out. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+isHuman reads extcodesize of the caller (LastUnicorn.sol lines 171-180) and reverts with "non smart contract address only" unless it is zero; it also requires the caller to be the transaction origin (line 173). withdraw (lines 444-446) carries isHuman and calls withdrawEarnings (lines 1322-1324), which is private, then pays the player's own address with plyr_[_pID].addr.transfer(_eth) (lines 473 and 501). The other ETH sends pay TeamUnicorn (lines 1135 and 1244), not a player's vault. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
@@ -221,3 +274,4 @@ isHuman reads extcodesize of the caller (LastUnicorn.sol lines 171-180) and reve
 ### History
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder; corrected the notes: TeamUnicorn is paid at lines 1135 and 1244, so withdraw is the only send to a player.
