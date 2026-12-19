@@ -22,6 +22,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 3723
+  whose: users
   basis: held
 activity: {}
 impact: funds-locked
@@ -516,6 +517,16 @@ checks:
   says: the mastercopy has no argument-free withdraw function
   for:
   - notes
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -548,6 +559,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
   claims: "e2138275d2655b385ff3b387ec0a3e19e59937f266bb8fd547dbf79eef1b86f4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; copies 100 matches the family list; whose users rests on CMCCore.sol 37-38 of the shared implementation"
+  claims: "96621e513b2f92b28561c5c9d92b290a3ea2498ceaa6d3c724ff12b4b979335f"
 related: []
 ---
 

@@ -22,6 +22,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 5769
+  whose: users
   basis: held
 activity: {}
 impact: funds-locked
@@ -512,6 +513,16 @@ checks:
   says: 'the mastercopy the clone runs has no withdraw(): no owner or sweep moves funds out'
   for:
   - notes
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -538,6 +549,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
   claims: "28ab19adf78d78dca4fd67c582702ad97cda76f3bccc20b2b7adbcfff2145c0d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; copies 100 matches the family list; whose users rests on CMCCore.sol 37-38 of the shared implementation"
+  claims: "f781c1a473c0254b570baa77942a24be2134b66db2db6d4dbe0d9b1ce61c2e92"
 related: []
 ---
 

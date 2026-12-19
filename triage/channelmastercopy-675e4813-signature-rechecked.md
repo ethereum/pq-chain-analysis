@@ -117,6 +117,14 @@ checks:
   says: 'ETH held at the block: 0.000000000000000005 ETH'
   for:
   - notes
+- id: author
+  source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
+  file: src.sol/CMCWithdraw.sol
+  line: 15
+  has: '@author Connext <support@connext.network>'
+  says: the verified source of the channel code names Connext as its author
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)

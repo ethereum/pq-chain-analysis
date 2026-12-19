@@ -22,6 +22,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1021
+  whose: users
   basis: held
 activity: {}
 impact: funds-locked
@@ -444,6 +445,16 @@ checks:
   says: 'the mastercopy refuses direct calls: it is used only through clones'
   for:
   - notes
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -470,6 +481,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 100, which matches the family's published in-use list"
   claims: "73acf2a6389d7a1be559ea4d8e40204cf44c398128ec22525a2146b6edb523c3"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; copies 100 matches the family list; whose users rests on CMCCore.sol 37-38 of the shared implementation"
+  claims: "7f0e29eff80f9c8f32b32ef42fe64534d60664be2c9f4191996dc59168b17121"
 related: []
 ---
 
