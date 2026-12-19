@@ -2,7 +2,7 @@
 id: verifier-69b4c32a-bls-validator-format
 format: 2
 title: Second CSM verifier rejects every validator proof once keys turn post-quantum
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'Withdrawal and slashing reports stop at the fork; Lido''s Agent can grant the role to a fixed verifier.'
 category: breaks-at-activation
@@ -140,7 +140,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28e7b-2be0-72dd-9716-1233215a3dcb, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the verified source rebuilds the validator as eight leaves with a 48-byte key copy and refuses a proven key that differs from the module's stored signing key; the module reads as community-onchain-v1 with this verifier holding its VERIFIER_ROLE and its sole REPORT_REGULAR_WITHDRAWN_VALIDATORS_ROLE; the pinned pq spec gives the Validator a 32-byte XMSS pubkey, a vrf_root second field and nine fields, so both the leaf and the stored-key comparison fail after the fork. No other card covers this address."
+  claims: "d002b2f6c1ce00d0ab16f878469ee9d863c8f6a16a73d3091a5218ec4cee8586"
 related: []
 ---
 
@@ -175,3 +181,4 @@ The same verifier code as the first community module's verifier, wired to module
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judgment written for issue #3678.
+- 2026-12-19: confirmed for issue #3699; every check re-read at block 26,660,000, the proof paths re-read in the verified source. The same verifier code as the confirmed first-module card 0xfce7ab83, with fresh state.
