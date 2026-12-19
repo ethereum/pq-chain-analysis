@@ -330,7 +330,7 @@ PQ-18) by a warm signer; a holder's own signature (PQ-16, PQ-17, PQ-19, PQ-21) b
 | `unfixed` | The amended text does not cover it because | For example |
 |---|---|---|
 | `third-party` | someone else loses, or the one who acts gains from the failure: the sender leaves the signer cold, or the signer does not vouch | A fraud proof that reads a failed recovery as a fact; a contract that reads an empty answer as its unset owner |
-| `no-signature` | what locks is not a signature check | ETH that leaves only by a 2,300-gas transfer to an account that will have code |
+| `no-signature` | what locks is not a signature check | ETH that leaves only by a 2,300-gas push that someone other than the holder sends and does not lose by its failure, or only to receive code that cannot take the stipend even when warm |
 | `no-vouch` | the check runs where the signer's code cannot have run first, or where nobody can warm the signer | An EIP-8141 `VERIFY` frame (it starts with no vouch, and the public mempool's rules let nobody warm a signer other than the sender before it); a bundler's validation of a signer that is not the sender |
 
 The other patterns of EIP-8151 are not covered at all: the signer decides and someone else loses (PQ-15, PQ-22,
@@ -344,8 +344,12 @@ nobody can. When only the system's own permissioned actors can bring that verdic
 where only the chain's proposer and challenger may play), it is `MEDIUM`.
 
 A key that has never sent a transaction is presumed live; an admin is unable to act only when that is shown (zero or
-dead address, renounced, a contract with no way to call). For a migration notice, when the holder's only ETH exit
-is a 2,300-gas transfer (`transfer`, `send`) and every other path needs its signature, `impact` is `funds-locked`.
+dead address, renounced, a contract with no way to call). For a migration notice, a 2,300-gas transfer (`transfer`,
+`send`) that is the holder's only ETH exit, every other path needing its signature, makes `impact` `funds-locked` only
+when someone other than the holder sends the transaction that pushes it and does not lose by its failure, or when the
+card names receive code that cannot take the stipend even when warm (code that writes storage or forwards value). A
+holder's own withdrawal runs the holder's code first, or warms it with an access list, and a wallet that only
+forwards to its implementation then takes the stipend (the owner, 2026-12-19, #3455).
 
 One finding describes one address in use. A row whose address is not in use (an implementation never used alone, a
 retired copy) is not affected there; each copy in use is its own finding. What an address holds and whether anything
