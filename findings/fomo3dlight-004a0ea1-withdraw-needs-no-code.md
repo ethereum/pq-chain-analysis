@@ -1,8 +1,8 @@
 ---
 id: fomo3dlight-004a0ea1-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: "Players who move their account to code cannot withdraw from this game"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -24,13 +24,13 @@ contract:
   admin:
 value:
   usd: 17
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: "Tell players to withdraw their vaults before they move their accounts to code."
 evidence_level: onchain
 checks:
 - id: gate
@@ -185,18 +185,82 @@ checks:
   for:
   - evidence-2
   - notes
+- id: pid-new
+  source: "0x004a0ea16df8e38e9107461dffe34d6a7f9caab1"
+  file: "FoMo3DLight.sol"
+  line: 260
+  has: "if (pIDxAddr_[_addr] == 0)"
+  says: "determinePID gives an address an id only when it has none here"
+  for:
+  - notes
+- id: pid-addr
+  source: "0x004a0ea16df8e38e9107461dffe34d6a7f9caab1"
+  file: "FoMo3DLight.sol"
+  line: 264
+  has: "plyr_[pID_].addr = _addr"
+  says: "that new id gets the caller's address"
+  for:
+  - notes
+- id: send-1151
+  source: "0x004a0ea16df8e38e9107461dffe34d6a7f9caab1"
+  file: "FoMo3DLight.sol"
+  line: 1151
+  has: "admin.transfer(_com.add(_p3d / 2));"
+  says: "endRound sends ETH to admin"
+  for:
+  - whose
+  - notes
+- id: send-1256
+  source: "0x004a0ea16df8e38e9107461dffe34d6a7f9caab1"
+  file: "FoMo3DLight.sol"
+  line: 1256
+  has: "address(admin).call.value(_com)())"
+  says: "distributeExternal sends ETH to admin"
+  for:
+  - notes
+- id: send-1288
+  source: "0x004a0ea16df8e38e9107461dffe34d6a7f9caab1"
+  file: "FoMo3DLight.sol"
+  line: 1288
+  has: "admin.transfer(_p3d.sub(_potAmount));"
+  says: "distributeExternal sends ETH to admin"
+  for:
+  - notes
+- id: decl-admin
+  source: "0x004a0ea16df8e38e9107461dffe34d6a7f9caab1"
+  file: "FoMo3DLight.sol"
+  line: 134
+  has: "address private admin = msg.sender"
+  says: "admin is set here"
+  for:
+  - notes
+- id: com-pot
+  source: "0x004a0ea16df8e38e9107461dffe34d6a7f9caab1"
+  file: "FoMo3DLight.sol"
+  line: 1134
+  has: "uint256 _com = (_pot / 50); //2%"
+  says: "when a round ends, a share of the pot is the operator's"
+  for:
+  - whose
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a28c10-396e-70e6-ad1b-3bb34f4aa12d, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at the block: isHuman (FoMo3DLight.sol lines 215-216) gates withdraw (531-533), the only player payout (lines 563 and 592); every other send pays the operator's addresses only. The node calls agree: a coded caller reverts with \"sorry humans only\", the player succeeds."
+  claims: "ea398d5dde476f1c87be664e6df2d67175553e98c039aaca120fc1a7899de960"
 related: []
 ---
 
 ## What happens
 
-FoMo3DLight is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+This FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw what the game keeps for it.
 
 ## Evidence
 
@@ -207,14 +271,14 @@ FoMo3DLight is a FoMo3D-style game that keeps players' winnings, dividends and r
 
 ### Mechanism
 
-withdraw (lines 531-533) carries isHuman, which reads extcodesize of the caller (lines 215-216) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 563 and 592). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (FoMo3DLight.sol lines 531 and 533) carries isHuman, which reads the code size of the caller and reverts with "sorry humans only" unless it is zero (lines 215-216). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 563 and 592). The game itself writes an id only when it creates it for a caller new to the game (lines 260 and 264); no other line writes a player's address. The other sends of ETH, in distributeExternal and endRound (lines 1151, 1256 and 1288), pay admin only (admin is set at line 134). When a round ends, a share of the pot goes to the operator (lines 1134 and 1151), so part of what the game holds is the operator's. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 5 (0x94fc42a2f94f998dfb07e077c8610f7b72977ce3), which has no code and has sent 46 transactions, it succeeds. Its vaults: 0 ETH.
+- At block 26,653,800: activated_ is true; withdraw called from WETH reverts with "sorry humans only"; from player 5 (0x94fc42a2f94f998dfb07e077c8610f7b72977ce3), which has no code and has sent 46 transactions, it succeeds. Its vaults: 0 ETH.
 - Upgradeability: the scaffold left it open because a 0xf4 byte appears outside push data; that byte sits in the compiler metadata at the end of the code. The source has no delegatecall, the code no upgrade selector, and the EIP-1967 implementation slot is empty.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 6 players, 0 with a balance.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-19: #3558: confirmed.
