@@ -1,10 +1,10 @@
 ---
 id: supercard-86cd40f5-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: Players whose account takes code can no longer withdraw from this game
+status: confirmed
 severity: INFORMATIONAL
-justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
+justification: Nothing breaks unless a player's account takes code; then withdraw, its only payout, refuses it.
 category: migration-notice
 pattern: PQ-26
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: Tell players to withdraw their vaults before their accounts take code.
 evidence_level: onchain
 checks:
 - id: gate
@@ -152,22 +152,76 @@ checks:
   file: "SuperCard.sol"
   line: 1043
   has: "require (msg.sender == address(PlayerBook)"
-  says: "only the PlayerBook can set a player's address in the game"
+  says: only the PlayerBook may send the game a player's address
   for:
   - notes
   - justification
+- id: vaults
+  source: '0x86cd40f527bb402643f4b1ad13dcbff2b03c1c6e'
+  file: SuperCard.sol
+  line: 475
+  has: ethout = ((plyr_[_pID].win).add(plyr_[_pID].aff)).add(usedGen);
+  says: withdraw pays the sum of the player's own vaults
+  for:
+  - what
+  - whose
+  - notes
+- id: fee-1
+  source: '0x86cd40f527bb402643f4b1ad13dcbff2b03c1c6e'
+  file: SuperCard.sol
+  line: 1176
+  has: admin.transfer(_com);
+  says: this ETH send pays a fixed fee address, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: fee-2
+  source: '0x86cd40f527bb402643f4b1ad13dcbff2b03c1c6e'
+  file: SuperCard.sol
+  line: 1303
+  has: admin.transfer(_p3d);
+  says: this ETH send pays a fixed fee address, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: addr-new
+  source: '0x86cd40f527bb402643f4b1ad13dcbff2b03c1c6e'
+  file: SuperCard.sol
+  line: 1090
+  has: plyr_[_pID].addr = msg.sender;
+  says: the game writes a player's address when a new caller first plays
+  for:
+  - notes
+- id: pb-new
+  source: '0xbac825cdb506dcf917a7715a4bf3fa1b06abe3e4'
+  file: PlayerBook.sol
+  lines:
+  - 403
+  - 405
+  has: plyr_[pID_].addr = _addr;
+  says: the PlayerBook gives an address only to a player id it has just created
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman (234-235) gates withdraw (429-431), which alone pays the player (486); other sends go to the fixed admin (1176, 1303); node: WETH reverts, player 70 passes"
+  claims: "1e99d8c4be8d81460076d2e6cf6d83b6b2d443d04af88563340fdbe74cd8f8b6"
 related: []
 ---
 
 ## What happens
 
-SuperCard is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+SuperCard keeps each player's winnings, dividends and referral rewards and pays them only through withdraw, which refuses any caller that has code. A player whose account takes code can no longer withdraw.
 
 ## Evidence
 
@@ -178,12 +232,14 @@ SuperCard is a FoMo3D-style game that keeps players' winnings, dividends and ref
 
 ### Mechanism
 
-withdraw (lines 429-431) carries isHuman, which reads extcodesize of the caller (lines 234-235) and reverts with "sorry humans only" unless it is zero. withdraw is the only function that sends a player's vaults out: it pays the player's own address (lines 486). A player's address is set once when it first registers, by the PlayerBook at 0xbac825cdb506dcf917a7715a4bf3fa1b06abe3e4 held as a constant in the game. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (lines 429-431) carries isHuman, which reads the caller's code size (lines 234-235) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's stored address the vaults summed at line 475 (line 486). The game's other ETH sends pay fixed fee addresses (lines 1176 and 1303). The game writes a player's address when a new caller first plays (line 1090); the PlayerBook at 0xbac825cdb506dcf917a7715a4bf3fa1b06abe3e4 may also send one, and gives an address only to a player id it has just created (PlayerBook lines 403-405).
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 70 (0xc153d2d80db7dc15d8f31783a5f6e5a66aa22f7b), which has no code and has sent 20 transactions, it succeeds. The player's vaults: 0.0005 ETH. Value read: $17,053.
+- Header facts: this address alone, at block 26,653,800.
+- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 70 (0xc153d2d80db7dc15d8f31783a5f6e5a66aa22f7b), which has no code and has sent 20 transactions, it succeeds. The player's vaults: 0.0005 ETH.
 
 ### History
 
 - 2026-12-18: filed from a scan of verified sources for caller code-size gates (#3427).
+- 2026-12-18: confirmed by a second reader.

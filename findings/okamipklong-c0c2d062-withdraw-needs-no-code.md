@@ -1,10 +1,10 @@
 ---
 id: okamipklong-c0c2d062-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+title: Players whose account takes code can no longer withdraw from this game
+status: confirmed
 severity: INFORMATIONAL
-justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
+justification: Nothing breaks unless a player's account takes code; then withdraw, its only payout, refuses it.
 category: migration-notice
 pattern: PQ-26
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: Tell players to withdraw their vaults before their accounts take code.
 evidence_level: onchain
 checks:
 - id: gate
@@ -161,38 +161,111 @@ checks:
   file: "OkamiPKlong.sol"
   line: 1491
   has: "require (msg.sender == address(PlayerBook)"
-  says: "only the PlayerBook can set a player's address in the game"
+  says: only the PlayerBook may send the game a player's address
   for:
   - notes
   - justification
+- id: vaults
+  source: '0xc0c2d062306fe840e11f7fcf394df831a09ef20c'
+  file: OkamiPKlong.sol
+  line: 1938
+  has: uint256 _earnings = (plyr_[_pID].win).add(plyr_[_pID].gen).add(plyr_[_pID].aff);
+  says: withdraw pays the sum of the player's own vaults
+  for:
+  - what
+  - whose
+  - notes
+- id: fee-1
+  source: '0xc0c2d062306fe840e11f7fcf394df831a09ef20c'
+  file: OkamiPKlong.sol
+  line: 1622
+  has: Community_Wallet1.transfer(_com / 2);
+  says: this ETH send pays a fixed fee address, not a player
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: addr-new
+  source: '0xc0c2d062306fe840e11f7fcf394df831a09ef20c'
+  file: OkamiPKlong.sol
+  line: 1554
+  has: plyr_[_pID].addr = msg.sender;
+  says: the game writes a player's address when a new caller first plays
+  for:
+  - notes
+- id: pb-new
+  source: '0xc4665811782e94d0f496c715ca38d02dc687f982'
+  file: PlayerBook.sol
+  lines:
+  - 1170
+  - 1172
+  has: plyr_[pID_].addr = _addr;
+  says: the PlayerBook gives an address only to a player id it has just created
+  for:
+  - notes
+- id: delegated-code
+  code: '0xf2a9a3f59b5327be4feac80e6668e53bac3bb7f9'
+  is: delegation
+  target: '0x80296ff8d1ed46f8e3c7992664d13b833504c2bb'
+  says: this player's account holds an EIP-7702 delegation
+  for:
+  - evidence-3
+  - notes
+- id: delegated-refused
+  call: '0xc0c2d062306fe840e11f7fcf394df831a09ef20c'
+  data: '0x3ccfd60b'
+  from: '0xf2a9a3f59b5327be4feac80e6668e53bac3bb7f9'
+  reverts_with: sorry humans only
+  says: withdraw from that account reverts at the code-size check
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: other-game
+  source: '0xc0c2d062306fe840e11f7fcf394df831a09ef20c'
+  file: OkamiPKlong.sol
+  line: 1817
+  has: otherOPK_.potSwap.value(_long)();
+  says: this ETH send pays the paired game the devs set, not a player
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman (728-729) gates withdraw (896-898), the only payout to a player (928, 957); other sends go to fee contracts and the dev-set paired game (1622, 1817); node: WETH and 7702 account revert"
+  claims: "5023cf8f89b49385a7d75681ede5108548cf611df47110e32856f82f2db1a7f4"
 related: []
 ---
 
 ## What happens
 
-OkamiPKlong is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+OkamiPKlong keeps each player's winnings, dividends and referral rewards and pays them only through withdraw, which refuses any caller that has code. A player whose account takes code can no longer withdraw.
 
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0xc0c2d062306fe840e11f7fcf394df831a09ef20c#code) pays players only in withdraw, whose isHuman check reverts unless the caller has no code.
 - Called from a contract, withdraw reverts with "sorry humans only"; [player 10](https://etherscan.io/address/0xce7aed496f69e2afdb99979952d9be8a38ad941d#code), holding 1.6821 ETH, succeeds.
+- [An account with an EIP-7702 delegation](https://etherscan.io/address/0xf2a9a3f59b5327be4feac80e6668e53bac3bb7f9) is refused by withdraw today.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw (lines 896-898) carries isHuman, which reads extcodesize of the caller (lines 728-729) and reverts with "sorry humans only" unless it is zero. withdraw is the only function that sends a player's vaults out: it pays the player's own address (lines 928, 957). A player's address is set once when it first registers, by the PlayerBook at 0xC4665811782e94d0F496C715CA38D02dC687F982 held as a constant in the game. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (lines 896-898) carries isHuman, which reads the caller's code size (lines 728-729) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's stored address the vaults summed at line 1938 (lines 928 and 957). The game's other ETH sends pay fee addresses and a paired game the devs set (lines 1622 and 1817), never a player. The game writes a player's address when a new caller first plays (line 1554); the PlayerBook at 0xc4665811782e94d0f496c715ca38d02dc687f982 may also send one, and gives an address only to a player id it has just created (PlayerBook lines 1170-1172). Account 0xf2a9a3f59b5327be4feac80e6668e53bac3bb7f9 holds an EIP-7702 delegation, and withdraw from it reverts with "sorry humans only".
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 10 (0xce7aed496f69e2afdb99979952d9be8a38ad941d), which has no code and has sent 6 transactions, it succeeds. The player's vaults: 1.6821 ETH. Value read: $15,925.
+- Header facts: this address alone, at block 26,653,800.
+- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 10 (0xce7aed496f69e2afdb99979952d9be8a38ad941d), which has no code and has sent 6 transactions, it succeeds. The player's vaults: 1.6821 ETH.
 
 ### History
 
 - 2026-12-18: filed from a scan of verified sources for caller code-size gates (#3427).
+- 2026-12-18: confirmed by a second reader.
