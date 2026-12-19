@@ -2,7 +2,7 @@
 id: tokenunidirectional-59b941b5-signature-rechecked
 format: 2
 title: Token channel receivers lose unclaimed payments if the sender takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "No update path: a sender that moves to real code voids the payments it signed, and receivers cannot claim them."
 category: voided-by-migration
@@ -107,6 +107,7 @@ checks:
   says: a receiver's claim succeeded at block 7,939,198
   for:
   - evidence-1
+  - action
 - id: no-upgrade
   selector: "0x59b941b53403f84f42d5c11117b35564881b72f6"
   fn: upgradeTo(address)
@@ -133,7 +134,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "T-01a28fa9-c366-7151-88c9-12538bdf8587, Amazon Ergo"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim pays the receiver only when ECRecovery returns the channel sender, and the open channel has not started settling, so the receiver can still claim now; no owner or upgrade."
+  claims: "7210440f17067cd67634560ae3a91bdddc305b3c9594afa01bea08b2fc7c093d"
 related: []
 ---
 
@@ -155,7 +162,7 @@ claim (lines 425-442), callable by the receiver only, requires canClaim: the sen
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000. The token twin of the Unidirectional ETH channel contract filed separately.
-- Scan: not a row of review/ and no card or triage entry names it (tools/find.py). Its logs show six channels opened and five claimed; the sixth, read here, is open.
+- Scan: not a row of review/ and no card or triage entry names it (tools/find.py).
 - Ruled out: a fix by an owner: no owner and no upgrade function, and the recovery library is internal (no DELEGATECALL).
 - Ruled out: a migration notice: the open channel has not started settling, so its sender cannot take the deposit back without the receiver's window.
 - Not part of this card: the single-collateral DAI it holds has no on-chain price in the value list, so value is $0.

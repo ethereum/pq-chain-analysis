@@ -2,7 +2,7 @@
 id: raidenmicrotransferchannels-4d6e0922-signature-rechecked
 format: 2
 title: Channel receivers lose paid tokens if the sender's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "No update path: a sender that takes real code closes on a low balance, and the receiver's newer proof fails."
 category: voided-by-migration
@@ -62,6 +62,7 @@ checks:
   - what
   - evidence-1
   - justification
+  - action
   - notes
 - id: settle-wait
   source: "0x4d6e0922e6b703f0fdf92745343a9b83eb656402"
@@ -132,7 +133,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "T-01a28fa9-c366-7151-88c9-12538bdf8587, Amazon Ergo"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: uncooperativeClose opens the challenge on the sender's own proof, and the receiver's answering proof must recover to that sender; no owner or upgrade can change it."
+  claims: "b3387409c4901ffebc24e6b19261fc8aeb32534d5d9872cab185938a9234b381"
 related: []
 ---
 
