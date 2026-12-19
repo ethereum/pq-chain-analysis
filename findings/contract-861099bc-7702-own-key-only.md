@@ -2,7 +2,7 @@
 id: contract-861099bc-7702-own-key-only
 format: 2
 title: Account's signed batches stop if it takes batch logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -40,12 +40,18 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: "skylenet:T-01a287aa-6942-7241-a001-c92f756d59b4, DeepSeek"
+- who: skylenet:T-01a287aa-6942-7241-a001-c92f756d59b4, DeepSeek
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to the unverified logic; own/other show a batch signed by the account's key runs and another key reverts; the logic has no ERC-1271 selector; as real code its key recovers nothing, so its signed batches stop. Candidate; the open question on unpriced tokens keeps impact liveness."
-  claims: "49229adcb638778aad5ea9cb5d66a0dedb6b4986efcd56860c97df99a04d63d2"
+  note: 'tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to the unverified logic; own/other show a batch signed by the account''s key runs and another key reverts; the logic has no ERC-1271 selector; as real code its key recovers nothing, so its signed batches stop. Candidate; the open question on unpriced tokens keeps impact liveness.'
+  claims: 49229adcb638778aad5ea9cb5d66a0dedb6b4986efcd56860c97df99a04d63d2
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own/other calls at the block: delegated logic runs a batch signed by address(this)'s key, another key reverts 0x8baa579f; no 1271 selector; deleg check shows the live 7702 delegation"
+  claims: "53faa7f10d5c72a9344a0e23cdb5f0364f411c3dc81b1e92877b7d46d63943a8"
 related: []
 checks:
 - id: logiccode
@@ -124,6 +130,24 @@ checks:
   says: the account has a nonce of 19
   for:
   - notes
+- id: cat
+  call: '0x53fdca91fd33b9131b5ceade42a3edbd9b38edff'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x861099bc8e64dd1b82b320b0420ef39f341dfa6c'
+  is: '1000000000000000000'
+  says: the account holds 1 Royal Cat (CAT), an unpriced token
+  for:
+  - notes
+- id: dog
+  call: '0x00e2b6d170740c15bf9fb01d0b6e77c0d4510e32'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x861099bc8e64dd1b82b320b0420ef39f341dfa6c'
+  is: '1000000000000000000'
+  says: the account holds 1 Royal Dog (DOG), an unpriced token
+  for:
+  - notes
 ---
 ## What happens
 
@@ -143,10 +167,7 @@ The account's code is the EIP-7702 delegation to 0x02ee251b0cf63d5f9a17134ad9cf3
 ### Checks
 
 Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0 ETH and no priced tokens); nonce 19. The logic's call checks were re-run at the block. The study's delegate scan lists 6 accounts delegated to this logic at the block; this card is the one with the most activity and the other 5 are its copies. Ruled out: an ERC-1271 path (no isValidSignature selector); a direct unsigned path (the entry runs a batch only when the signature recovers the account; another key reverts).
-
-### Questions
-
-- Does the account hold any token outside the priced list at block 26,650,000? Only ETH and the priced tokens were read, so impact stays liveness until that is known.
+- Reviewer (#3522): the account holds 1 CAT and 1 DOG at the block (checks cat and dog), tokens with no price in tools/tokens.json; impact stays liveness.
 
 ### History
 
