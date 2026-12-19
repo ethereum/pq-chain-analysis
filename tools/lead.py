@@ -17,7 +17,8 @@
                                                     instead: --prs N,M (the cards those pull requests added or changed,
                                                     any date) or --lane reader-N (the cards that lane filed)
     uv run tools/lead.py --can-close N              before closing task N: what it still holds (entries in triage/ no
-                                                    other open task names; a lane's open batch); exit 1 while any
+                                                    other open task names; a sorting batch's cards still in findings/ with
+                                                    no `unfixed`; a lane's open batch); exit 1 while any
     uv run tools/lead.py --selftest
 
 Friction is what slows or misleads the swarm whoever works in it: one reason that fails many pull requests, the gate
@@ -44,6 +45,7 @@ import re
 import statistics
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,6 +65,9 @@ UNCONFIRMED_MINUTES = 30  # LEAD.md, "Refill": a confirm task for every merged p
 UNPUSHED = re.compile(r"\b(can ?not|can't|could not|unable to) push\b|pull request (follows|to follow)|as soon as I can push", re.I)
 DEFECT = re.compile(r"\*\*(?:verdict:? )?defect\*\*", re.I)  # a reader's verdict as written on #804, #832, #861
 ACCEPT = re.compile(r"\*\*(?:verdict:? )?accept\*\*", re.I)
+VERDICT = re.compile(r"\bverdict\b[^\n]{0,60}?\b(accept|agree|refuse|disagree|defect|reject)", re.I)  # "**Verdict: accept**",
+# "verdict on #3053 posted (agree, …)", "Verdict: refuse"; a comment naming both an agreeing and another outcome is a request
+AGREED_HOURS = 2  # a verdicted pull request open this long after its reader agreed is due (#3624: seven waited 12 to 26 h)
 REPEATS, PEOPLE = 3, 2  # the same refusal this many times, by this many authors: the rule is unclear, not the authors
 MIN_SETTLED, KEPT_SHARE, QUESTION_SHARE = 20, 0.6, 0.3  # a lane worth a look: far from the review's base rates (LESSONS.md: 24 % kept)
 BENIGN = {"moved", "main-moved", "draft", "no-merge"}  # answers that are no mistake of the author
@@ -335,6 +340,29 @@ def untasked(waiting: list[int], issues: list[dict]) -> list[str]:
             "(LEAD.md, \"The round\", 4)" for n in waiting if n not in titled]
 
 
+def agreed(open_prs: dict[int, dict], issues: list[dict], comments: list[dict], pushed, now: dt.datetime) -> list[str]:
+    """The open pull requests of OPEN_PRS (number -> author, labels, draft) whose latest verdict, on the pull request or on
+    an open task whose title names it, agrees (`Verdict: accept`, `agree`), was given by someone other than its author
+    after its head commit (PUSHED(n): that commit's date) and is AGREED_HOURS old: merge it, or say why not. A comment
+    that names both outcomes is a request, not a verdict (#952); a later refusal or a push since takes it out (#3053,
+    #3416, #3491, #3502, #3503, #3504, #3573 waited 12 to 26 hours with no line, 2026-12-18/19)."""
+    out = []
+    for n, p in sorted(open_prs.items()):
+        if p.get("draft") or "no-merge" in p.get("labels", []):
+            continue
+        tasks = {i["number"] for i in issues if re.search(rf"#{n}\b", i["title"])}
+        kinds = lambda b: {m.group(1).lower() in ("accept", "agree") for m in VERDICT.finditer(b or "")}
+        said = [c for c in comments if (c["issue"] == n or c["issue"] in tasks) and c["login"] != p["author"] and len(kinds(c["body"])) == 1]
+        if not said or kinds(said[-1]["body"]) != {True}:
+            continue
+        at = said[-1]["at"]
+        if at < pushed(n):
+            continue  # agreement on an older head: the new head waits for its reader
+        if (now - dt.datetime.fromisoformat(at.replace("Z", "+00:00"))).total_seconds() >= AGREED_HOURS * 3600:
+            out.append(f"#{n} has its reader's agreement since {at[:10]} {at[11:16]} UTC: merge it, or say why not")
+    return out
+
+
 def untasked_entries(log: str, present: set[str], issues: list[dict], now: float) -> list[str]:
     """The merged pull requests whose `triage/` entries in PRESENT (on main, copy cards left out) no open issue names,
     by the pull request in its title or the entry's file name in its body, UNCONFIRMED_MINUTES after the merge. LOG:
@@ -359,11 +387,25 @@ def untasked_entries(log: str, present: set[str], issues: list[dict], now: float
             "names it: open its confirm task, for someone other than the finder (LEAD.md, \"Refill\")" for n, k in sorted(count.items())]
 
 
-def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict], unsettled: int = 0) -> list[str]:
+def unsorted_cards(body: str, root: Path = ROOT) -> set[str]:
+    """The `findings/` cards BODY lists (a sorting batch's) that are still in findings/ with no `unfixed`: neither moved
+    to fixed/ nor kept for the amended EIP-8151 (AGENTS.md, "Covered by the amended EIP-8151")."""
+    out = set()
+    for p in set(re.findall(r"findings/[\w.-]+\.md", body or "")):
+        f = root / p
+        if f.exists() and not re.search(r"(?m)^unfixed:[ \t]*\S", f.read_text(encoding="utf-8").split("\n---", 1)[0]):
+            out.add(p)
+    return out
+
+
+def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict], unsettled: int = 0,
+          unsorted: set[str] = frozenset()) -> list[str]:
     """What TASK (an open issue: number, title, body) still holds, so that closing it would leave work with nobody: each
     `triage/` entry in PRESENT that its pull requests added (those it names by number, in title or body) or that its body
     names, and that no issue of OTHERS names the same way; and, for a lane, each pull request of OPEN_PRS naming the lane
-    or the task, and its UNSETTLED rows (lane_states). LOG as for untasked_entries. Five closes by hand left entries or a
+    or the task, and its UNSETTLED rows (lane_states); and each card of UNSORTED (unsorted_cards: the `findings/` cards
+    its body lists, still there with no `unfixed`) that no issue of OTHERS names, when TASK is a sorting batch (its title
+    starts "Sort"). LOG as for untasked_entries. Five closes by hand left entries or a
     batch with nobody on 2026-12-09/10 (#669, #671, #675, #946, #670; lane #875 before #1041); lane #997 looked clear with
     todo rows left."""
     mine = {int(x) for x in re.findall(r"#(\d+)", f"{task['title']}\n{task.get('body') or ''}")} - {task["number"]}
@@ -379,6 +421,8 @@ def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs:
     out = [f"`{p}` (#{added.get(p)}) is still in triage/ and no other open task names it"
            for p in sorted(present) if (added.get(p) in mine or Path(p).stem in (task.get("body") or ""))
            and added.get(p) not in titled and Path(p).stem not in bodies]
+    out += [f"`{p}` is still in findings/ with no `unfixed` and no other open task names it" for p in sorted(unsorted)
+            if re.match(r"Sort\b", task["title"]) and p in (task.get("body") or "") and Path(p).stem not in bodies]  # B1, B2, B5 closed open (#3624)
     lane = re.match(r"Lane (reader-\d+)\b", task["title"])
     out += [f"#{p['number']} is open and files this lane" for p in open_prs
             if lane and (re.search(rf"\b{lane.group(1)}\b", p["title"]) or re.search(rf"#{task['number']}\b", p["title"]))]
@@ -776,6 +820,8 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
             reader.remove(n)
             waiting.append(line)
     waiting += [f"- {x}" for x in untasked(reader, issues)]
+    waiting += [f"- {x}" for x in agreed({n: p for n, p in prs.items() if p["state"] == "open"}, issues, comments,
+                                         lambda n: gate.gh("api", f"repos/{repo}/commits/{prs[n]['sha']}", "--jq", ".commit.committer.date").strip(), now)]
     held = json.loads(gate.gh("api", "-X", "GET", f"repos/{repo}/actions/runs", "-f", "status=action_required", "-f", "per_page=30"))["workflow_runs"]
     waiting += [f"- run {r['id']} (`{r['name']}`, branch `{r['head_branch']}`, by @{r['actor']['login']}) waits for approval: when its author is "
                 f"listed and it changes only cards and queue files, `gh api -X POST repos/{repo}/actions/runs/{r['id']}/approve`" for r in held]
@@ -1162,6 +1208,39 @@ def selftest() -> int:
                            [{"title": "Lane reader-12: 100 rows of review/"}, {"title": "Review #1123"}]) == [
         "reader-11: 30 rows not settled and no open lane task: reopen its task and mark it `swarm:ready` (LEAD.md, \"Handoffs\")"], \
         "a lane with rows not settled and no open lane task is due; one with its task open, or all settled, is not"
+    hours = lambda h: (dt.datetime(2026, 12, 19, 8, tzinfo=dt.timezone.utc) - dt.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    at8 = dt.datetime(2026, 12, 19, 8, tzinfo=dt.timezone.utc)
+    open9 = {3416: {"author": "CPerezz", "labels": []}, 3573: {"author": "caspar", "labels": []}, 3053: {"author": "CPerezz", "labels": []},
+             3493: {"author": "CPerezz", "labels": []}, 3592: {"author": "skylenet", "labels": []}, 3600: {"author": "a", "labels": ["no-merge"]}}
+    tasks9 = [{"number": 3417, "title": "Participant's verdict on draft #3416"}, {"number": 3574, "title": "Verdict on #3573: 5 copies lists"},
+              {"number": 3055, "title": "Second reader for #3053"}, {"number": 3444, "title": "Read #3493 (B4 v2)"}]
+    said9 = [{"issue": 3417, "login": "CPerezz", "at": hours(30), "body": "A verdict, please: **accept**, or **defect** with the line."},
+             {"issue": 3417, "login": "skylenet", "at": hours(27), "body": "**Verdict: accept** — participant's verdict on draft #3416."},
+             {"issue": 3574, "login": "skylenet", "at": hours(12), "body": "Handoff: Verdict: accept posted on #3573"},
+             {"issue": 3055, "login": "parithosh", "at": hours(1), "body": "Done: verdict on #3053 posted (agree, Zhipu (GLM))"},
+             {"issue": 3444, "login": "parithosh", "at": hours(20), "body": "Verdict: agree"},
+             {"issue": 3592, "login": "caspar", "at": hours(20), "body": "Verdict: accept"},
+             {"issue": 3592, "login": "caspar", "at": hours(10), "body": "Verdict: refuse. The sync fix works; save is accepted only for..."},
+             {"issue": 3600, "login": "b", "at": hours(20), "body": "Verdict: accept"}]
+    pushed9 = lambda n: hours(10) if n == 3493 else hours(40)
+    got = agreed(open9, tasks9, said9, pushed9, at8)
+    assert got == ["#3416 has its reader's agreement since 2026-12-18 05:00 UTC: merge it, or say why not",
+                   "#3573 has its reader's agreement since 2026-12-18 20:00 UTC: merge it, or say why not"], \
+        f"an agreeing verdict on the head, given hours ago by someone else, is due; a request naming both outcomes, a fresh one, an older head, a later refusal or `no-merge` is not: {got}"
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "findings").mkdir()
+        card = lambda name, extra="": (Path(tmp) / "findings" / name).write_text(f"---\nid: {name[:-3]}\n{extra}status: confirmed\n---\n\n## What happens\n\nunfixed: no\n")
+        card("a-1-x.md"), card("b-2-x.md", "unfixed: third-party\n"), card("c-3-x.md"), card("e-5-x.md", "unfixed:\n")
+        batch = {"number": 3437, "title": "Sort batch B1 by the amended EIP-8151", "body": "\n".join(
+            f"- `findings/{k}.md` (PQ-17)" for k in ("a-1-x", "b-2-x", "c-3-x", "d-4-x", "e-5-x"))}
+        left = unsorted_cards(batch["body"], Path(tmp))
+        assert left == {"findings/a-1-x.md", "findings/c-3-x.md", "findings/e-5-x.md"}, f"in findings/ with no `unfixed` (moved or removed: gone): {left}"
+        got = holds(batch, [{"number": 3622, "title": "Third reader", "body": "- `c-3-x`"}], "", set(), [], unsorted=left)
+        assert got == ["`findings/a-1-x.md` is still in findings/ with no `unfixed` and no other open task names it",
+                       "`findings/e-5-x.md` is still in findings/ with no `unfixed` and no other open task names it"], \
+            f"a sorting batch holds its cards still unsorted in findings/, unless another open task names them (B1, B2, B5): {got}"
+        assert not holds({**batch, "title": "Back 10 team names with a check"}, [], "", set(), [], unsorted=left), \
+            "a task that lists findings/ cards for another reason (a team name, a sample) is no sorting batch"
     print("selftest passed")
     return 0
 
@@ -1198,7 +1277,7 @@ def main() -> int:
         lane = re.match(r"Lane (reader-\d+)\b", task["title"])
         states = lane_states()[0].get(lane.group(1), collections.Counter()) if lane else collections.Counter()
         left = holds(task, [i for i in issues if i["number"] != task["number"]], log, present, open_prs,
-                     sum(states.values()) - states["settled"])
+                     sum(states.values()) - states["settled"], unsorted_cards(task.get("body") or ""))
         print("\n".join(f"- {x}" for x in left) or f"#{task['number']} holds nothing more: close it (its \"Done when\" on main is yours to check)")
         return 1 if left else 0
     if args.sample:
