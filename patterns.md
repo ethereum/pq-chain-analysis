@@ -849,7 +849,11 @@ someone else sends, or receive code that cannot take the stipend warm.
 The holder loses the ETH once its account takes real code (EIP-8298 code in place, or a smart account with code),
 unless it withdraws first or moves to code whose receive fits the stipend. An EIP-7702 delegation is code too:
 resolving it costs the caller nothing, so a cheap receive fits even cold; a delegate whose receive writes storage or
-forwards value fails warm.
+forwards value fails warm. A harness that executed 55 wallet and delegate receive paths at block 26,660,000 found 49
+take the stipend once warm, 7 fail cold but pass warm (Safe 1.3.0/1.4.1, Coinbase Smart Wallet, AmbireAccount proxy,
+EIP7702Proxy ×2, SemiModularAccountBytecode), and 5 fail even warm: Kernel V2 proxies, EIP7702AccountLogicV2 and
+CTOCDelegate 0xf67b710f revert on any value, and the delegates behind 0x9da26fc2 (0x8a67b502) and 0xb57dda84
+(0x3ae1f70c) need about 6.9-7.2k gas warm ([#3740](https://github.com/ethereum/pq-chain-analysis/issues/3740#issuecomment-7871811465)).
 
 What tells it apart: PQ-26 gates on the caller's code size (`extcodesize(msg.sender) == 0`) and refuses a coded
 account outright; here no code-size check is involved, a coded account passes the caller check, and the 2,300-gas
