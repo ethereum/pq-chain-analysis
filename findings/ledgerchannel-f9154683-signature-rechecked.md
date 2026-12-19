@@ -2,7 +2,7 @@
 id: ledgerchannel-f9154683-signature-rechecked
 format: 2
 title: Ledger channel parties can void newer co-signed states by taking real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "No update path: a party that disputes with an old state and takes real code voids the newer state that answers it."
 category: voided-by-migration
@@ -53,6 +53,14 @@ checks:
   - what
   - evidence-1
   - justification
+- id: coop-close
+  source: "0xf91546835f756da0c10cfa0cda95b15577b84aa7"
+  file: LedgerChannel.sol
+  lines: [518, 519]
+  has: 'require(Channels[_lcID].partyAddresses[0] == ECTools.recoverSigner(_state, _sigA)); require(Channels[_lcID].partyAddresses[1] == ECTools.recoverSigner(_state, _sigI));'
+  says: a cooperative close also needs both parties' signatures, so it must happen before either account takes code
+  for:
+  - action
 - id: update-newer
   source: "0xf91546835f756da0c10cfa0cda95b15577b84aa7"
   file: LedgerChannel.sol
@@ -133,6 +141,7 @@ checks:
   says: the contract holds no ETH
   for:
   - evidence-2
+  - notes
 - id: eip-amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
@@ -144,7 +153,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "T-01a28fa9-c366-7151-88c9-12538bdf8587, Amazon Ergo"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: updateLCstate and the cooperative close both require the two parties' recovered signatures, so a migrated party voids the newer answer; no owner or upgrade exists."
+  claims: "730580269b8140726650ef68538f2a9ab957070599f9f1f03c1f8d7d96fd63b9"
 related: []
 ---
 
@@ -168,7 +183,7 @@ updateLCstate (lines 540-603), callable by anyone, stores a channel state with a
 - Header facts: this address alone, at block 26,660,000.
 - Scan: not a row of review/ and no card or triage entry names it (tools/find.py).
 - Ruled out: a fix by an owner: no owner or upgrade function; the only DELEGATECALL target is the linked library.
-- Not part of this card: the contract holds no ETH and no BOOTY today, so the 379 channels it counts have nothing left to pay; new channels would carry the issue.
+- Not part of this card: the contract holds no ETH at the block, so no ETH is at stake; new channels would carry the issue.
 
 ### History
 

@@ -2,7 +2,7 @@
 id: raidenmicrotransferchannels-1440317c-signature-rechecked
 format: 2
 title: Channel receivers lose paid tokens if the sender's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "No update path: a sender that takes real code closes on a low balance, and the receiver's signed proof fails."
 category: voided-by-migration
@@ -71,6 +71,7 @@ checks:
   for:
   - what
   - evidence-1
+  - action
 - id: withdraw-not-closing
   source: "0x1440317cb15499083dee3ddf49c2bd51d0d92e33"
   file: RaidenMicroTransferChannels.sol
@@ -156,7 +157,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "T-01a28fa9-c366-7151-88c9-12538bdf8587, Amazon Ergo"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The sender's unsigned close starts the challenge, while the receiver's only answer, cooperativeClose, recovers the sender's signature; the owner only manages trusted contracts."
+  claims: "0ec9d6df0429ee2dc8da8b411c909196f250ea564e795a4abec2b158f72a35a8"
 related: []
 ---
 
