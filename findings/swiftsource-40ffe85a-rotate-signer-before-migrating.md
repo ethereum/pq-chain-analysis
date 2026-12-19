@@ -25,7 +25,7 @@ contract:
   admin: null
 value:
   usd: 31508
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -70,6 +70,7 @@ checks:
   for:
   - what
   - evidence-1
+  - whose
 - id: refundverifier
   source: '0x40ffe85a28dc9993541449464d7529a922142960'
   file: src/swift/SwiftSource.sol
@@ -173,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock verifies with the core; refund-core reads the refund verifier as the same core, set only by a guardian message (449); rescue also needs one"
   claims: "2c2cb881b2af0b816e7490b20a36ce07a98cf1a9483a76785499c1faadb3363a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock verifies with the core and pays users' deposits (247); refund-core reads the refund verifier as the same core, set only by a guardian message (449)"
+  claims: "340d786ed9344418ed617904f635e94c8518ac823d2919df1f7324fc05204f76"
 related:
 - swiftsource-40ffe85a-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -208,4 +215,5 @@ unlockSingle (SwiftSource.sol 339-340) has the Wormhole core verify the unlock m
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-19: review set whose to users (held: users' order deposits).
 - 2026-12-19: review added that the refund path's verifier is the Wormhole core at the block, so refunds lock too.
