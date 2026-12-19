@@ -71,6 +71,20 @@ checks:
   says: the pq branch's beacon-chain spec at a pinned commit, where the Validator record has a 32-byte XMSS key, vrf_root and nine fields
   for:
   - evidence-3
+- id: locator-checker
+  call: '0xc1d0b3de6792bf6b4b37eccdcc24e45978cfd2eb'
+  fn: oracleReportSanityChecker()(address)
+  is: '0x147f8d3cf3004faf9bf94e88b54b6c06de507be9'
+  says: Lido's locator names this oracle report sanity checker
+  for:
+  - notes
+- id: second-opinion
+  call: '0x147f8d3cf3004faf9bf94e88b54b6c06de507be9'
+  fn: secondOpinionOracle()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: the sanity checker reads no second-opinion oracle at the block
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28edd-f170-7180-8b55-0f44ae7c15c9"
   date: 2026-12-19
@@ -110,8 +124,10 @@ submitReportData (line 146) decodes the public values, checks the report's beaco
 ### Questions
 
 - Which contracts or processes consume this contract's reports today (the LIP-23 second-opinion oracle flow is documented in the repo and its audit, but no on-chain caller is established by a check)?
+- In use? Lido's sanity checker reads no second-opinion oracle at the block. Settling it needs its replacement (address, setter or deployment) and no call since.
 
 ### History
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judgment written for issue #3713; the program's record format read at the repo's pinned commit.
+- 2026-12-19: #3771: kept a candidate.
