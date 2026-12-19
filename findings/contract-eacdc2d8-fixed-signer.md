@@ -1,11 +1,11 @@
 ---
 id: contract-eacdc2d8-fixed-signer
 format: 2
-title: Bid escrow's hardcoded signer check locks its USDT once that key takes real code
+title: Bid escrow payouts wait on the operator's hardcoded signer key vouching
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only once the signer moves to real code; the owner, who is the same address, has no setter
-  for it.
+justification: The holder of the escrowed USDT cannot make the hardcoded signer's account vouch once it takes
+  code.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +24,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Move the USDT out through a money-moving call signed by the key before that account takes real code.
+unfixed: third-party
+action: Move the USDT out through a money-moving call signed by the key before that account takes code that does
+  not vouch.
 evidence_level: bytecode
 checks:
 - id: dispatch
@@ -128,12 +130,18 @@ reviews:
     is also owner(); no setter for it. Re-rated HIGH to INFORMATIONAL, PQ-17. The refuter argued whose is bid participants''
     (bid 214''s token field is USDT); the reader keeps whose not established: bid 214''s amount (990,099) is half
     the balance and its status 3 is undecoded, so no check yet shows whose all of it is.'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checked the claims against the node re-runs in brief.md, all ok: the bytecode compares the recovered address with EQ against the PUSH20 constant 0x3ab9e9c755476e6b560330e732fd3457a295a04f at the comparison site, the eleven-selector dispatcher holds only the Ownable trio, a fee setter and six money-moving selectors, owner() returns that same address, neither ERC-1271 selector is present, the bal check re-verified the 1.98 USDT the escrow holds, and the cited 2021 transaction re-ran with ecrecover returning the same address, so the signed path has actually been used. No selector writes the constant and the owner functions do not reach it, so no user can revive the check. The unfixed: third-party reading holds: whoever holds the escrowed USDT loses and can neither make the operator's signer account vouch nor use any setter."
+  claims: "67357f49ddaa46cd1b7c69ad6640738eef67a6277352f880f893f1a9b8618938"
 related: []
 ---
 
 ## What happens
 
-Six money-moving calls on this bid escrow recover an ECDSA signature and require it match one hardcoded address. That address is also the contract's owner, but no owner function can change the hardcoded signer. Its 1.98 USDT locks once the key's account takes real code; a delegation still works.
+Six money-moving calls on this bid escrow recover an ECDSA signature and require it match one hardcoded address, which no owner function can change. Whoever holds the escrowed USDT cannot make that account vouch once it takes code that does not.
 
 ## Evidence
 
@@ -150,7 +158,7 @@ Unverified code (no source, verified:false). The dispatcher lists 11 selectors; 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for the signer with code: neither ERC-1271 selector is in the code.
-- Ruled out: a setter for the hardcoded signer: it is a PUSH20 constant at the comparison site, never an SSTORE target; the owner's own setters (fee, transferOwnership, renounceOwnership) do not reach it.
+- Ruled out: a setter for the hardcoded signer: it is a PUSH20 constant at the comparison site, never an SSTORE target; the owner's own setters (fee, transferOwnership, renounceOwnership) do not reach it, so whoever holds the USDT cannot revive the check and this stays unfixed: third-party.
 - Ruled out: an owner-only rescue of the USDT: no selector moves the token without passing the signature check.
 - Ruled out: breaks by itself (gas): the recovery forwards all remaining gas.
 - Ruled out: the key already has code: the signer/owner account is an EOA with nonce 49 at the block.
