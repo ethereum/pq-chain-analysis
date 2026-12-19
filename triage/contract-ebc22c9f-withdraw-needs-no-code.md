@@ -2,7 +2,7 @@
 id: contract-ebc22c9f-withdraw-needs-no-code
 format: 2
 title: "Depositors who move their account to code can never pick up their NFT"
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a depositor moves its account to code; then the pickup function refuses it."
 category: migration-notice
@@ -139,13 +139,7 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: gate 333b and reason in the implementation; pickup of token 2 succeeds from the depositor, reverts from WETH and with code on the depositor; token 2 held"
-  claims: "bebe6d1ae55789a1023f4346b0b54fddb73d12a01aee548bf129a39cdb4da23c"
+reviews: []
 related: []
 ---
 

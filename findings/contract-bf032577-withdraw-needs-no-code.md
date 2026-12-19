@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: gate 33803b and reason in bytecode; awardByRndNo(5) reverts from WETH and from the player given code, succeeds from the player as it is"
   claims: "eca060bc4883c2a9b24828971bb68327402545982d5baaf7b7d17fcd5233cd22"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gate 33803b and reason in bytecode; awardByRndNo(5) reverts from WETH and from the player given code, succeeds as it is; decompile shows no other payout"
+  claims: "1577071ef373cdb1f21479000dea0266d2ed665f5bb41efd93a2c1d1f37a531d"
 related: []
 ---
 
@@ -152,11 +158,9 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 
 - At block 26,664,000: isStartGame is true; awardByRndNo(5) from WETH reverts with "sorry humans only"; from 0x002f3f0752e66f41b7add937bd68695a5ada09c4 (no code, 4 transactions) it succeeds; with a state override that gives that account one byte of code it reverts with "sorry humans only". getPlayerAwardByRndNo(5, player) is 0 award, 0.12564534410729416 ETH share of the pot and 0.021 ETH referral reward, 0 withdrawn.
 - Player scan: the game's 130 transactions give 19 callers; getPlayerAwardByRndNo for rounds 1 to 9 finds 12 (round, player) pairs owed 0.4133 ETH in all. Round 1 reverts with INVALID (no keys in that round). owner() is 0x008895de040436831c4519747b09d57cc5b1af82.
-
-### Questions
-
-- The code is unverified: does any other function pay a player's balance, or let the owner move the contract's balance?
+- Decompiled with heimdall: the only ETH sends are awardByRndNo (to the caller), feeWithdraw (to receiver, capped at 5% of totalEth less ownerWithdraw) and refunds within buyKeyByAddr; no function lets the owner move the rest.
 
 ### History
 
 - 2026-12-19: read from its decompilation and filed from #3691; #3563 left it as a lead after awardByRndNo for round 1 hit INVALID.
+- 2026-12-19: review answered the open question from a heimdall decompilation (see Checks).
