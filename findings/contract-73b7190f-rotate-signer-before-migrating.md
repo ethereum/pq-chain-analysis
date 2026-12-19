@@ -72,7 +72,7 @@ checks:
   from: "0x0ee80ed54f952a4ab91112f6a874758535211dae"
   reverts: true
   says: "the owner calling the account's execute function directly is refused"
-  for: [notes]
+  for: [notes, action]
 sources:
 - who: "skylenet:T-01a28e8b-9749-741e-a307-dfc71993ec3a"
   date: 2026-12-19
@@ -84,7 +84,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0x19822f7c dispatches to 0x881; recovery STATICCALL to address 1 at 0xbb2; key stored with no setter; owner's direct execute reverts; owner key recovered, no-vouch pending #3673"
-  claims: "c65055394f8a45c0c3698b32a4b94a1d54879a4ed0fd0c28fa99986f9738782b"
+  claims: "f9654e2bc4685b1dc5f0f03d6105bb38ec88af23e4b858aced3c22aca8d4f19e"
 related: []
 ---
 

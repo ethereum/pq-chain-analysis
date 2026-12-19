@@ -70,7 +70,7 @@ checks:
   fn: "setVerifyingSigner(address)"
   absent: true
   says: "the paymaster has no setVerifyingSigner function"
-  for: [notes]
+  for: [notes, action]
 - id: no-signer-setter-2
   bytecode: "0x2e23ef1375aa642504bed97676a566f5a3e4ae5a"
   has: "6305b1737e"
@@ -88,7 +88,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0x52b7512c dispatches to 0x869; recovery STATICCALL to address 1 at 0x12f4; key fixed in code, no setter among owner functions; paymaster signer is not the sender: no-vouch"
-  claims: "19f91a3ace904ac09b0b3aa415abf86ed21bb77ff53f9868b470eeaf7bdda98b"
+  claims: "b109d5ea1d5eedfbe11924e35eb273604a840e183f6e9cc2b4b9ee259f02af21"
 related: []
 ---
 
