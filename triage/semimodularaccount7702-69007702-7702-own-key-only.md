@@ -99,7 +99,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: with no signer stored the fallback signer is address(this); EOA signatures must recover it; getFallbackSignerData returns the logic address, enabled; upgrades revert: PQ-20 holds"
+  claims: "f98f721387866a2b499ce3992c63186fc3c93f2f226d2ce03ac69ed23d016df6"
 related: []
 ---
 
@@ -117,7 +123,7 @@ ERC-4337 account logic: with no fallback signer stored, the fallback signer is t
 
 ### Mechanism
 
-SemiModularAccount7702 (src/account/SemiModularAccount7702.sol, line 31) falls back to address(this) when no signer is stored (line 60). Fallback user operations call _checkSignature(fallbackSigner) (SemiModularAccountBase.sol line 120); EOA-type signatures must recover that signer (lines 175-176). The contract-owner branch asks the signer through ERC-1271 (line 181); it cannot name a key other than the account. The runtime route needs msg.sender == signer; native functions pass only the EntryPoint, the account or an installed direct-call validation (ModularAccountBase.sol line 659). upgradeToAndCall reverts (SemiModularAccount7702.sol lines 43-44). As real code ecrecover returns nothing for the account and EIP-3607 stops it sending: its ETH locks. updateFallbackSignerData from the account itself succeeds at the block. The logic holds $3 at the block.
+SemiModularAccount7702 (src/account/SemiModularAccount7702.sol, line 31) falls back to address(this) when no signer is stored (line 60). Fallback user operations call _checkSignature(fallbackSigner) (SemiModularAccountBase.sol line 120); EOA-type signatures must recover that signer (lines 175-176). The contract-owner branch asks the signer through ERC-1271 (line 181); it cannot name a key other than the account. The runtime route needs msg.sender == signer; native functions pass only the EntryPoint, the account or an installed direct-call validation (ModularAccountBase.sol line 659). upgradeToAndCall reverts (SemiModularAccount7702.sol lines 43-44). As real code ecrecover returns nothing for the account and EIP-3607 stops it sending: its ETH locks.
 
 ### Checks
 
@@ -125,7 +131,12 @@ SemiModularAccount7702 (src/account/SemiModularAccount7702.sol, line 31) falls b
 - The function selector, key value or storage slot, and key account code were checked at the block.
 - Verified source lines were read from the verified source at the block.
 
+### Questions
+
+- The logic contract itself holds $3 at the block. Whose money that is, and whether anyone can move it (its fallback signer is its own address), is not established here, so `whose` stays empty.
+
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
+- 2026-12-19: #3805: checked by a second reader; kept a candidate with the question above.

@@ -2,7 +2,7 @@
 id: ambireaccount7702-8d6220c9-7702-own-key-only
 format: 2
 title: "Account logic accepts only the account's own key"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Its validation accepts only the account's own key; taking real code stops its signatures and locks what it holds."
 category: migration-notice
@@ -93,7 +93,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: privileges(address(this)) is 2 in code, other keys only from storage that setAddrPrivilege writes from the account itself; execute and validateUserOp need a privileged recovered signer: PQ-20 holds"
+  claims: "265611899585919629bdac77d0f6e08579ab3e41f513e9337e906e42ad38a9a1"
 related: []
 ---
 
@@ -111,7 +117,7 @@ ERC-4337 account logic for EIP-7702: privileges(address(this)) returns 2, so the
 
 ### Mechanism
 
-AmbireAccount7702 privileges(key) returns 2 for address(this), the marker 0x7171 for EntryPoint v0.7, else the stored value (contracts/AmbireAccount7702.sol, lines 16-23). setAddrPrivilege writes a key's privilege and requires msg.sender == address(this) (AmbireAccount.sol, line 98). execute (lines 156-161) and validateUserOp (lines 312-317) recover the signer (ecrecover, SignatureValidator.sol line 113) and require a privilege. As real code its own key would recover nothing and EIP-3607 would stop it sending, so only a key it had added could move its funds. The logic holds no value at the block.
+AmbireAccount7702 privileges(key) returns 2 for address(this), the marker 0x7171 for EntryPoint v0.7, else the stored value (contracts/AmbireAccount7702.sol, lines 16-23). setAddrPrivilege writes a key's privilege and requires msg.sender == address(this) (AmbireAccount.sol, line 98). execute (lines 156-161) and validateUserOp (lines 312-317) recover the signer (ecrecover, SignatureValidator.sol line 113) and require a privilege. As real code its own key would recover nothing and EIP-3607 would stop it sending, so only a key it had added could move its funds.
 
 ### Checks
 
@@ -123,3 +129,4 @@ AmbireAccount7702 privileges(key) returns 2 for address(this), the marker 0x7171
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
+- 2026-12-19: #3805: confirmed.

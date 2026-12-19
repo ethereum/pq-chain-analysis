@@ -2,7 +2,7 @@
 id: semimodularaccount7702-77021100-7702-own-key-only
 format: 2
 title: "Account logic accepts only the account's own key"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Its validation accepts only the account's own key; taking real code stops its signatures and locks what it holds."
 category: migration-notice
@@ -113,7 +113,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fallback signer defaults to address(this); EOA and bare ERC-1271 signatures must recover the account, a self contract-owner is refused; upgrades revert: PQ-20 holds"
+  claims: "8aacc6089b7e81b78c02d231f417117e411cefb15d6944aa4165a67ef46036f7"
 related: []
 ---
 
@@ -131,7 +137,7 @@ ERC-4337 account logic: with no fallback signer stored, the fallback signer is t
 
 ### Mechanism
 
-SemiModularAccount7702 (src/account/SemiModularAccount7702.sol, line 35) falls back to address(this) when no signer is stored (lines 84-89). Fallback user operations call _checkSignature(fallbackSigner) (SemiModularAccountBase.sol line 128); EOA-type signatures must recover that signer (lines 183-184); CONTRACT_OWNER-type is refused when it is the account (190-191); bare ERC-1271 signatures use the same own-key check (SemiModularAccount7702.sol line 106). The runtime route needs msg.sender == signer; native functions pass only the EntryPoint, the account or an installed direct-call validation (ModularAccountBase.sol line 682). upgradeToAndCall reverts (lines 52-53). As real code ecrecover returns nothing for the account and EIP-3607 stops it sending: its ETH locks. updateFallbackSignerData from the account itself succeeds at the block. The logic holds no value at the block.
+SemiModularAccount7702 (src/account/SemiModularAccount7702.sol, line 35) falls back to address(this) when no signer is stored (lines 84-89). Fallback user operations call _checkSignature(fallbackSigner) (SemiModularAccountBase.sol line 128); EOA-type signatures must recover that signer (lines 183-184); CONTRACT_OWNER-type is refused when it is the account (190-191); bare ERC-1271 signatures use the same own-key check (SemiModularAccount7702.sol line 106). The runtime route needs msg.sender == signer; native functions pass only the EntryPoint, the account or an installed direct-call validation (ModularAccountBase.sol line 682). upgradeToAndCall reverts (lines 52-53). As real code ecrecover returns nothing for the account and EIP-3607 stops it sending: its ETH locks.
 
 ### Checks
 
@@ -143,3 +149,4 @@ SemiModularAccount7702 (src/account/SemiModularAccount7702.sol, line 35) falls b
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
+- 2026-12-19: #3805: confirmed.

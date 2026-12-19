@@ -93,7 +93,12 @@ The decompiled validateUserOp at selector 0x3a871cdd reaches the ecrecover preco
 - The function selector, key value or storage slot, and key account code were checked at the block.
 - The runtime code was decompiled from bytecode at the block; the owner slot and getter were read at the block.
 
+### Questions
+
+- Called directly by the owner, the function at selector 0x584465f2 succeeds at the block and another address is refused ("Only contract account owner can call this function"); the decompiled code shows it writing the stored EntryPoint address, not the owner key. Whether the owner, once it names itself the EntryPoint, can move what the account holds through the EntryPoint-gated functions, and who may call the transfer at selector 0xf5537ede (it asks the contract at another address about the caller), is not established here, so neither the lock nor coverage is shown.
+
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
+- 2026-12-19: #3805: checked by a second reader; kept a candidate with the question above.

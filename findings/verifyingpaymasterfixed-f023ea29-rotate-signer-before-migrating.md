@@ -2,7 +2,7 @@
 id: verifyingpaymasterfixed-f023ea29-rotate-signer-before-migrating
 format: 2
 title: "Paymaster accepts only a signer key fixed in its code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A signer key fixed in code validates sponsorship; if that account takes real code, sponsorship stops."
 category: migration-notice
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: "Deploy a replacement paymaster with a new signer before the signer's account takes real code."
 evidence_level: source
 checks:
@@ -40,7 +40,7 @@ checks:
   line: 40
   has: "address public immutable verifyingSigner;"
   says: "the paymaster fixes its signer at deployment"
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, action]
 - id: signer-check
   source: "0xf023ea291f5beda4bf59bbdc9004f1d18be19d6f"
   file: "contracts/samples/VerifyingPaymasterFixed.sol"
@@ -64,7 +64,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyingSigner is immutable (line 40) and checked against ECDSA.recover (line 136); getter and empty signer code pass; sponsored users cannot make the signer vouch: third-party holds"
+  claims: "a19c21cb79b4dac0edfd1deaa8f888d6793698aef118c4db5b644cbf7d23dec2"
 related: []
 ---
 
@@ -82,7 +88,7 @@ An ERC-4337 paymaster: _validatePaymasterUserOp recovers the signature with ECDS
 
 ### Mechanism
 
-VerifyingPaymasterFixed fixes verifyingSigner at deployment (line 40) and _validatePaymasterUserOp refuses the operation unless ECDSA.recover gives that signer (line 136). No setter replaces the signer. Under EIP-8151 the recovery returns no address once the signer's account has real code, so every sponsorship is refused. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+VerifyingPaymasterFixed fixes verifyingSigner at deployment (line 40) and _validatePaymasterUserOp refuses the operation unless ECDSA.recover gives that signer (line 136). As an immutable, the signer can be replaced only by a new deployment. Under EIP-8151 the recovery returns no address once the signer's account has real code, so every sponsorship is refused. The users whose operations it sponsors lose: they submit the signer's signature and cannot make the signer's account vouch.
 
 ### Checks
 
@@ -94,3 +100,4 @@ VerifyingPaymasterFixed fixes verifyingSigner at deployment (line 40) and _valid
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
+- 2026-12-19: #3805: confirmed.
