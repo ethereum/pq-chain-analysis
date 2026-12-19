@@ -126,6 +126,34 @@ checks:
   for:
   - notes
   - justification
+- id: notary-setter
+  source: '0xd60eea947aae39e507430b30ce11f142304d9cb1'
+  file: src/PaymentChannels.sol
+  lines:
+  - 642
+  - 646
+  has: onlyOperator
+  says: an operator replaces the stake notary by a direct call that recovers no signature
+  for:
+  - notes
+- id: operator-gate
+  source: '0xd60eea947aae39e507430b30ce11f142304d9cb1'
+  file: src/OperatorRole.sol
+  line: 56
+  has: 'require(isOperator(_msgSender()), "OperatorRole: caller does not have the Operator role.");'
+  says: the operator gate is a role lookup on the caller, which still passes for an account with code
+  for:
+  - notes
+- id: operator
+  call: '0xd60eea947aae39e507430b30ce11f142304d9cb1'
+  fn: getRoleMember(bytes32,uint256)(address)
+  args:
+  - '0x97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929'
+  - 0
+  is: '0xa63717a9d0662355cffa2be6ae1badd8fdfb2093'
+  says: an operator holds the role and can name a new notary
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -154,6 +182,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unstake and startTimelockedUnstake both recover the staker's signature (timelock-sig, unstake-sig); executeTimelockedUnstake pays only after a started timer (timer-first)"
   claims: "a7f3673531dd5a8443b2abe5e21c46d751a85af48171874333e7bb21398e64ca"
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: only the staker may send unstake or startTimelockedUnstake (PaymentChannels.sol:956, :844), so its own wallet vouches for its signature; the stake notary co-signs as today, and if the notary''s key takes code an operator names a new one with setStakeNotaryAddress, a caller-checked setter, and the ETH leaves by a call with all gas.'
 related: []
 ---
 

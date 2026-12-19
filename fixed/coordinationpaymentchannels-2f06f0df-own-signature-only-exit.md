@@ -148,6 +148,40 @@ checks:
   says: the keeper's account has no code today
   for:
   - evidence-3
+- id: coord-setter
+  source: '0x2f06f0df5433fd9ed67845ef6bcc1f50be4117a6'
+  file: contracts/protocol/CoordinationPaymentChannels.sol
+  lines:
+  - 183
+  - 185
+  has: ) external onlyOperator {
+  says: an operator replaces the coordinator by a direct call that recovers no signature
+  for:
+  - notes
+- id: operator-gate
+  source: '0x2f06f0df5433fd9ed67845ef6bcc1f50be4117a6'
+  file: contracts/protocol/KRoles.sol
+  line: 23
+  has: 'require(isOperator(_msgSender()), "OperatorRole: caller does not have the Operator role");'
+  says: the operator gate is a role lookup on the caller, which still passes for an account with code
+  for:
+  - notes
+- id: coordinator
+  call: '0x2f06f0df5433fd9ed67845ef6bcc1f50be4117a6'
+  fn: coordinator()(address)
+  is: '0x3a8f4dff08c45814d730b5f6b268ad8378bebb36'
+  says: the coordinator is 0x3a8f...bb36
+  for:
+  - notes
+- id: coordinator-operates
+  call: '0x2f06f0df5433fd9ed67845ef6bcc1f50be4117a6'
+  fn: isOperator(address)(bool)
+  args:
+  - '0x3a8f4dff08c45814d730b5f6b268ad8378bebb36'
+  is: true
+  says: the same account holds the operator role, so it can name a new coordinator itself
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -170,6 +204,11 @@ reviews:
     (timelocked or instant withdrawal), no ERC-1271, WETH blacklisted from recoverTokens, so a keeper that moves
     to real code locks its own stake. Re-rated HIGH to INFORMATIONAL, PQ-16. The PQ-15 card of this address is filed
     separately. Refuter agreed with no objection.'
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: only the keeper may send executeInstantWithdrawal or initiateTimelockedWithdrawal (CoordinationPaymentChannels.sol:386, :310), so its own wallet vouches for its signature; the coordinator co-signs as today; if the coordinator''s key takes code, the operator (the same account) names a new coordinator with updateCoordinatorAddress (lines 183-185), a caller-checked setter that recovers no signature.'
 related: []
 ---
 

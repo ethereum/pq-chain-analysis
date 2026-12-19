@@ -178,6 +178,11 @@ reviews:
     commitRoot and commitBlock stay open to any caller after the producer''s 46,522-block window. Reader replaced
     it with a warning not to deposit or commit blocks after activation, backed by the refuter''s b-anyone and b-subdelay
     checks.'
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the challenger sends proveInvalidWitness or proveInvalidSum and wants it to pass (a failed recovery reverts); it warms the recovered signer''s address with an access list, and the fixed 3,000 gas then covers the 3,000-gas warm recovery.'
 related: []
 ---
 

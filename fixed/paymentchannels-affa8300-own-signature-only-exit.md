@@ -126,6 +126,34 @@ checks:
   for:
   - notes
   - justification
+- id: notary-setter
+  source: '0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1'
+  file: contracts/PaymentChannels.sol
+  lines:
+  - 488
+  - 492
+  has: onlyOperator
+  says: an operator replaces the stake notary by a direct call that recovers no signature
+  for:
+  - notes
+- id: operator-gate
+  source: '0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1'
+  file: contracts/OperatorRole.sol
+  line: 56
+  has: 'require(isOperator(_msgSender()), "OperatorRole: caller does not have the Operator role.");'
+  says: the operator gate is a role lookup on the caller, which still passes for an account with code
+  for:
+  - notes
+- id: operator
+  call: '0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1'
+  fn: getRoleMember(bytes32,uint256)(address)
+  args:
+  - '0x97667070c54ef182b0f5858b034beac1b6f3089aa2d3188bb1e8929f4fa9b929'
+  - 0
+  is: '0x320150a40212de9c7810c030949d9ef1e8d12660'
+  says: an operator holds the role and can name a new notary
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -154,6 +182,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unstake and startTimelockedUnstake both recover the staker's signature (timelock-sig, unstake-sig); executeTimelockedUnstake pays only after a started timer (timer-first)"
   claims: "53f8240355628704f19ea98648a935761d4b613c1bef9e33e9b3705ad59f969a"
+- who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: only the staker may send unstake or startTimelockedUnstake (PaymentChannels.sol:804, :696), so its own wallet vouches for its signature; the stake notary co-signs as today, and if the notary''s key takes code an operator names a new one with setStakeNotaryAddress, a caller-checked setter, and its own migration is the rotate card''s.'
 related: []
 ---
 

@@ -1,10 +1,11 @@
 ---
 id: ethereumpot-5a13caa8-fixed-gas-recovery
 format: 2
-title: EthereumPot's draws cannot settle once EIP-8151 raises the signature cost
+title: 'EthereumPot: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: 'No update path: the fixed gas makes the proof check fail for good, whatever the pot holds then.'
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: 'Tell players not to join new pots: nothing can change the proof check; winnings already credited stay withdrawable.'
 evidence_level: source
 checks:
@@ -35,7 +37,17 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: safer_ecrecover calls the precompile with a fixed 3,000 gas
   for:
+  - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0x5a13caa82851342e14cd2ad0257707cddb8a31b7'
+  file: EthereumPot.sol
+  line: 1078
+  has: if(msg.sender != oraclize_cbAddress()) throw;
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: sigcmp
@@ -232,13 +244,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cb-sender (line 1078) and gas (line 973) show only Provable's sender can warm the 3,000-gas check; the stakes sentence now adds 'unless Provable's sender answers and warms the signer'"
+  claims: "05c54e1850a8f42fdf9a6e22edca5027690afcaa4836b13686a89b94dec8053b"
 related: []
 ---
 
 ## What happens
 
-EthereumPot pays its winner only in a callback checking a proof signature with a fixed 3,000 gas. Under EIP-8151 the check fails and the callback reverts, so a pending draw never settles. Provable's two known senders, silent since early 2022, are unregistered; its admin can register one.
+EthereumPot's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and a pending draw never settles. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -250,16 +268,18 @@ EthereumPot pays its winner only in a callback checking a proof signature with a
 
 ### Mechanism
 
-joinPot (line 1120) accepts ETH while now <= endTime. rewardWinner (line 1161), callable by anyone once now > endTime, sets locked = true and, since two addresses already joined (addresses.length != 1), calls update() (line 1178), requesting an Oraclize random-number query. Only __callback (line 1075), gated by the oraclize_randomDS_proofVerify modifier, can answer it: the modifier (line 861) throws unless oraclize_randomDS_proofVerify__main returns true, which calls verifySig (step 5, line 914) on the session key's signature over the result. verifySig calls safer_ecrecover, whose inline assembly (line 973) does call(3000, 1, ...): a fixed 3,000 gas. Under EIP-8151 a successful recovery costs up to 6,100 gas, so the CALL fails, the recovered address never matches, verifySig returns false and the modifier throws: the callback always reverts. balances[winnerAddress] (line 1091) is credited only inside that callback, and withdrawBalance (line 1064) pays only an address's own balances entry, so once a draw starts its stakes can never be credited or withdrawn. Provable's connector already answers from neither known sender at the block, so draws are already dormant, but its admin can still register a sender again (addCbAddress), so this path is not closed for good; EIP-8151 closes it permanently even then.
+joinPot (line 1120) accepts ETH while now <= endTime. rewardWinner (line 1161), callable by anyone once now > endTime, sets locked = true and, since two addresses already joined (addresses.length != 1), calls update() (line 1178), requesting an Oraclize random-number query. Only __callback (line 1075), gated by the oraclize_randomDS_proofVerify modifier, can answer it: the modifier (line 861) throws unless oraclize_randomDS_proofVerify__main returns true, which calls verifySig (step 5, line 914) on the session key's signature over the result. verifySig calls safer_ecrecover, whose inline assembly (line 973) does call(3000, 1, ...): a fixed 3,000 gas. Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, the CALL fails, the recovered address never matches, verifySig returns false and the modifier throws: the callback always reverts. balances[winnerAddress] (line 1091) is credited only inside that callback, and withdrawBalance (line 1064) pays only an address's own balances entry, so once a draw starts its stakes can never be credited or withdrawn unless Provable's sender answers and warms the signer. Provable's connector already answers from neither known sender at the block, so draws are already dormant, but its admin can still register a sender again (addCbAddress), so this path is not closed for good; the amended EIP-8151 keeps it shut even then unless Provable's sender warms the signer.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an owner or admin rescue: EthereumPot has no onlyOwner modifier, no selfdestruct, and no function other than __callback that credits the balances mapping or sends ETH other than withdrawBalance (which pays only an already-credited balance).
-- Ruled out: a path closed for good already by Oraclize alone: the connector's admin (an account with no code) can still call addCbAddress to register a sender, so the draw is dormant, not closed; EIP-8151 makes the fixed-gas check fail even if Provable answers again.
+- Ruled out: a path closed for good already by Oraclize alone: the connector's admin (an account with no code) can still call addCbAddress to register a sender, so the draw is dormant, not closed; under the amended EIP-8151 the fixed-gas check fails even if Provable answers again, unless its sender warms the signer.
 - Ruled out: an update path for the gas: no proxy slot and no upgrade function in the 12,150-byte verified source.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.
