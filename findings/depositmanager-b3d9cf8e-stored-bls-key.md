@@ -2,7 +2,7 @@
 id: depositmanager-b3d9cf8e-stored-bls-key
 format: 2
 title: Swell swETH deposit manager cannot set up validators with new keys
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Setup needs a key the registry stored; operators can add new keys and the platform admin can delete pending ones."
 category: breaks-at-activation
@@ -142,7 +142,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the contract gates a deposit or top-up on a stored 48-byte BLS key, which EIP-8530 replaces at its fork; every fact and check re-ran ok on the node; LOW per the protocol-change rubric, since an upgrade or an operator key replacement fixes it; no duplicate card for this address and pattern"
+  claims: "f2267196bc7be2d37ec858c8fd5dead6bd723486395730f8d1a1a73288db07a1"
 related: []
 ---
 
@@ -176,3 +182,4 @@ setupValidators (DepositManager.sol 85) calls the registry's usePubKeysForValida
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: confirmed by a second reader (#3950): every fact and check re-read on a node; LOW holds (an upgrade or a key replacement fixes it).

@@ -2,7 +2,7 @@
 id: nodeoperatorsregistry-55032650-stored-bls-key
 format: 2
 title: Lido curated module cannot deposit validators after the post-quantum fork
-status: candidate
+status: confirmed
 severity: LOW
 justification: Deposits of the module's unused keys stop at the fork; operators can replace them and Lido's DAO sets the limit.
 category: breaks-at-activation
@@ -173,7 +173,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the contract gates a deposit or top-up on a stored 48-byte BLS key, which EIP-8530 replaces at its fork; every fact and check re-ran ok on the node; LOW per the protocol-change rubric, since an upgrade or an operator key replacement fixes it; no duplicate card for this address and pattern"
+  claims: "9aeba14031c9b977d152bc8c1d73f99babea5e3050dec2f33e864cbddca1fa9d"
 related: []
 ---
 
@@ -209,3 +215,4 @@ obtainDepositData (NodeOperatorsRegistry.sol 697) allocates deposits across node
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: confirmed by a second reader (#3950): every fact and check re-read on a node; LOW holds (an upgrade or a key replacement fixes it).

@@ -2,7 +2,7 @@
 id: ethgenesisvault-ac0f906e-stored-bls-key
 format: 2
 title: StakeWise Genesis vault cannot top up its validators once keys turn post-quantum
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Top-ups need a recorded key, and none is live after the fork; an approved consolidation or an upgrade records new ones."
 category: breaks-at-activation
@@ -142,7 +142,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the contract gates a deposit or top-up on a stored 48-byte BLS key, which EIP-8530 replaces at its fork; every fact and check re-ran ok on the node; LOW per the protocol-change rubric, since an upgrade or an operator key replacement fixes it; no duplicate card for this address and pattern"
+  claims: "d8576948b7868eb1b260ca899f30b8d90f75c7eef630e9b1625ceda15f9c106c"
 related: []
 ---
 
@@ -178,3 +184,4 @@ registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Valid
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: confirmed by a second reader (#3950): every fact and check re-read on a node; LOW holds (an upgrade or a key replacement fixes it).

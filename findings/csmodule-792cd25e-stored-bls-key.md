@@ -2,7 +2,7 @@
 id: csmodule-792cd25e-stored-bls-key
 format: 2
 title: Lido's 0x02 Community Staking module cannot top up validators after the fork
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Top-ups and deposits of stored keys stop at the fork; Lido's Agent can upgrade the module."
 category: breaks-at-activation
@@ -135,7 +135,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the contract gates a deposit or top-up on a stored 48-byte BLS key, which EIP-8530 replaces at its fork; every fact and check re-ran ok on the node; LOW per the protocol-change rubric, since an upgrade or an operator key replacement fixes it; no duplicate card for this address and pattern"
+  claims: "fe8d098da52735e87137067d3d93fe5738368f7e235b2ff30fdbd9fafb4a7f87"
 related: []
 ---
 
@@ -172,3 +178,4 @@ allocateDeposits (CSModule.sol 121) walks the top-up queue and calls TopUpQueueO
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: confirmed by a second reader (#3950): every fact and check re-read on a node; LOW holds (an upgrade or a key replacement fixes it).
