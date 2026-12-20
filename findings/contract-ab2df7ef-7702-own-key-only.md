@@ -207,25 +207,31 @@ checks:
 - id: exec-src
   source: '0xa928ab21cab2366d5e0ef73c68f85a6dc7d0cb9e'
   file: src/IthacaAccount.sol
-  line: 704
   has: (bool isValid, bytes32 keyHash) = unwrapAndValidateSignature(
   says: the execute path validates its signature with unwrapAndValidateSignature
+  lines:
+  - 679
+  - 712
   for:
   - notes
 - id: exec-orch
   source: '0xa928ab21cab2366d5e0ef73c68f85a6dc7d0cb9e'
   file: src/IthacaAccount.sol
-  line: 679
   has: if (msg.sender == ORCHESTRATOR) {
   says: the orchestrator workflow requires msg.sender to be the orchestrator
+  lines:
+  - 679
+  - 687
   for:
   - notes
 - id: exec-self
   source: '0xa928ab21cab2366d5e0ef73c68f85a6dc7d0cb9e'
   file: src/IthacaAccount.sol
-  line: 694
   has: if (msg.sender != address(this)) revert Unauthorized();
   says: the empty-opData execute workflow requires msg.sender to be the account itself
+  lines:
+  - 694
+  - 702
   for:
   - notes
 - id: auth-src
@@ -289,12 +295,12 @@ reviews:
     notice, INFORMATIONAL, liveness: the account holds no ETH at the block and value is $0 (unpriced tokens not
     read). Keep the delegation or move to logic with another key. Refuter agreed; corrected source-check line numbers
     for the live verified source (704, 679, 694) and re-checked; confirmed.'
-- who: "reader-168"
+- who: "T-01a29008-ad5c-743a-96d4-5ab48eff00af, DeepSeek"
   date: 2026-12-20
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks confirm the 23-byte delegation to the proxy falling back to IthacaAccount, its own-key-only ecrecover check with no stored keys or other path, so it breaks only if it takes real code."
-  claims: "9b65259297560501633f50b592eb7e1dbbe7cf65e72daa41aceb1770dc743182"
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold: the 23-byte EIP-7702 delegation falls back to IthacaAccount, whose own-key-only check (keyCount 0) stops validating under EIP-8151 if it takes real code; no duplicate."
+  claims: "454ec8d581a10d40f005dc4e8bb66eeec01edae602269aa13a5666fa90282511"
 related: []
 ---
 
