@@ -269,6 +269,14 @@ checks:
   says: the PlayerBook gives an address only to a player id it has just created
   for:
   - notes
+- id: book-constant
+  source: '0x978b15cd40f7286d674258588af4635dce055282'
+  file: FoMoGame.sol
+  line: 132
+  has: PlayerBookInterface constant private PlayerBook
+  says: the PlayerBook address is a constant of the code
+  for:
+  - notes
 - id: fee-to-1
   source: '0x978b15cd40f7286d674258588af4635dce055282'
   file: FoMoGame.sol
@@ -306,7 +314,7 @@ FoMoGame keeps each player's winnings, dividends and referral rewards and pays t
 
 ### Mechanism
 
-withdraw (lines 509-511) carries isHuman, which requires the caller to be the transaction's sender (line 217), reads the caller's code size (lines 221-222) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's stored address the vaults summed at line 1505 (lines 541 and 570). The game's other ETH sends pay fee addresses set when it was deployed (line 131; lines 1274, 1283, 1382 and 1404). The game writes a player's address when a new caller first plays (line 1181); only the PlayerBook at 0xb066135b92a122225bf786c38bc5d2284be7a27e may also send one (line 1136), and it gives an address only to a player id it has just created (PlayerBook lines 396-400).
+withdraw (lines 509-511) carries isHuman, which requires the caller to be the transaction's sender (line 217), reads the caller's code size (lines 221-222) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's stored address the vaults summed at line 1505 (lines 541 and 570). The game's other ETH sends pay fee addresses set when it was deployed (line 131; lines 1274, 1283, 1382 and 1404). The game writes a player's address when a new caller first plays (line 1181); only the PlayerBook at 0xb066135b92a122225bf786c38bc5d2284be7a27e may also send one (line 1136), and it gives an address only to a player id it has just created (PlayerBook lines 396-400). The book's address is a constant of the game's code (line 132), so no function can replace the registry.
 
 ### Checks
 
@@ -314,7 +322,10 @@ withdraw (lines 509-511) carries isHuman, which requires the caller to be the tr
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 5 (0xba88ad2107f00072b63ac3c70bf251c4ae81da0b), which has no code and has sent 9 transactions, it succeeds. Its vaults: 0.0074 ETH.
 - Upgradeability: the scaffold left it open because a 0xf4 byte appears outside push data; that byte sits in the compiler metadata at the end of the code. The source has no delegatecall, the code no upgrade selector, and the EIP-1967 implementation slot is empty.
 
+- The book's address is a constant of the game's code (line 132): no function can replace the registry.
+
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
 - 2026-12-18: #3558: confirmed by a second reader.
+- 2026-12-20: #4091: read whether the game's PlayerBook could be swapped: its address is a constant of the code, so no function can replace it.

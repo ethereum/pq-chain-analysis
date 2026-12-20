@@ -234,6 +234,14 @@ checks:
   says: the PlayerBook gives an address only to a player id it has just created
   for:
   - notes
+- id: book-constant
+  source: '0xbf06e2b5b97e375f7c0b3d8c61b8337a9c7ea23c'
+  file: FoMoRapid.sol
+  line: 126
+  has: PlayerBookInterface constant private PlayerBook
+  says: the PlayerBook address is a constant of the code
+  for:
+  - notes
 - id: fee-to-1
   source: '0xbf06e2b5b97e375f7c0b3d8c61b8337a9c7ea23c'
   file: FoMoRapid.sol
@@ -271,14 +279,17 @@ FoMoRapid keeps each player's winnings, dividends and referral rewards and pays 
 
 ### Mechanism
 
-withdraw (lines 499-501) carries isHuman, which requires the caller to be the transaction's sender (line 210), reads the caller's code size (lines 214-215) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's stored address the vaults summed at line 1696 (lines 531 and 560). The game's other ETH sends pay fee addresses set when it was deployed (line 190; lines 1444, 1563, 1577 and 1596). The game writes a player's address when a new caller first plays (line 1319); only the PlayerBook at 0x56a4d4e31c09558f6a1619dfb857a482b3bb2fb6 may also send one (line 1274), and it gives an address only to a player id it has just created (PlayerBook lines 355-359).
+withdraw (lines 499-501) carries isHuman, which requires the caller to be the transaction's sender (line 210), reads the caller's code size (lines 214-215) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's stored address the vaults summed at line 1696 (lines 531 and 560). The game's other ETH sends pay fee addresses set when it was deployed (line 190; lines 1444, 1563, 1577 and 1596). The game writes a player's address when a new caller first plays (line 1319); only the PlayerBook at 0x56a4d4e31c09558f6a1619dfb857a482b3bb2fb6 may also send one (line 1274), and it gives an address only to a player id it has just created (PlayerBook lines 355-359). The book's address is a constant of the game's code (line 126), so no function can replace the registry.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,653,800.
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 1 (0x0231f4bd16b8bdd0dec234e166d1ecfa01ba89e6), which has no code and has sent 254 transactions, it succeeds. Its vaults: 0.0025 ETH.
 
+- The book's address is a constant of the game's code (line 126): no function can replace the registry.
+
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
 - 2026-12-18: #3558: confirmed by a second reader.
+- 2026-12-20: #4091: read whether the game's PlayerBook could be swapped: its address is a constant of the code, so no function can replace it.
