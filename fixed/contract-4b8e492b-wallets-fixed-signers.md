@@ -155,7 +155,7 @@ checks:
 - id: xfer2300
   bytecode: '0x4b8e492b4029520adb8c7d0f469cf34a0f6a22f8'
   has: 87156108fc02918891818181858888f1
-  says: 'the payout CALL gets gas iszero(value)*2300 and no calldata: a 2,300-gas transfer'
+  says: 'the payout CALL gets gas iszero(value)*2300 and no calldata: a 2,300-gas transfer to the destination the signed request names'
   for:
   - action
 sources:
@@ -184,6 +184,17 @@ reviews:
     the payout is a 2,300-gas transfer. Locks once both owners take real code. Re-rated HIGH to INFORMATIONAL, PQ-17.
     A refuter showed the action''s destination must accept a 2,300-gas transfer; the reader corrected the action
     with a bytecode check.'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the signing owner names the destination and amount in the signed request (the decompiled execute pays payable(arg3) the signed arg4), so the owners direct the payout to an account that takes the stipend; the fixed executor only relays the owners'' signed request, and the signing owner''s account vouches for its signature in the same transaction once called first'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by the re-run checks plus the disassembly: the signed hash is keccak256(0x19 0x00 || address(this) || destination || value || extraData || nonce), so the signing owner names the payout destination and amount; the 2,300-gas push goes where the signers name it (rules.md PQ-17: such a payout does not lock), the loser is the signer whose account vouches, and both owners are still empty accounts, so the card is on its way to fixed/."
+  claims: "43daf203e211270c3fcf029faa9ca61a792dafa6c40a0162182f4836253a776a"
 related: []
 ---
 
@@ -205,7 +216,7 @@ Unverified SimpleMultiSig-like code, read from the disassembly and decompiler. F
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for an owner with code: neither ERC-1271 selector is in the code.
-- Ruled out: a direct path for an owner: the only caller check is the executor, and it never replaces a signature.
+- Ruled out: a direct path for an owner: execute accepts only the stored executor, and it never replaces a signature.
 - Ruled out: a way to replace owners, threshold or executor: five functions, and the only storage write is the nonce increment; the DELEGATECALL and SELFDESTRUCT bytes sit in the metadata after byte 1480 (0x4b8e code).
 - Ruled out: owners already with code: both owners are empty accounts at the block.
 - Ruled out: the other address running this code and the sibling wallet with the same owners and executor: this card covers this address only.
@@ -214,3 +225,4 @@ Unverified SimpleMultiSig-like code, read from the disassembly and decompiler. F
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: moved under the owners' option-B ruling (#3455): the 2,300-gas push goes to a destination the signing owner names in the signed request, so the holders direct it to an account that accepts the stipend; the fixed executor relays but does not choose the destination.
