@@ -1,8 +1,8 @@
 ---
-id: contract-604198bc-7702-own-key-only
+id: contract-5caa1da6-7702-own-key-only
 format: 2
 title: This account's signatures stop counting if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account's key holder gives it real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -11,7 +11,7 @@ study: null
 as_of: 2026-12-19
 block: 26664000
 contract:
-  address: '0x604198bc106f4d480de20229c7a3d03a90d00f4c'
+  address: '0x5caa1da60b1eb1dae0665ecc8e51a260f89d2eb9'
   name: null
   project: null
   label: null
@@ -19,7 +19,7 @@ contract:
   code_url: code/0x1e9facf34cf4714fddf51f7954e48d5f9aa3243d530d5585ddaab30c6dc736ee.sol
   proxy_of: null
   copies: 1
-  family: '0xbb11fb059f6a65b1b20eb0b16b08a8382cdd02eaf5ed453e424a3f493f323cb5'
+  family: '0xf5c7d853eff4ae6561cc0c87b9e88f05d48a4f92d80ae03196a8f24d509bfd5e'
   upgradeable: null
   admin: null
 value:
@@ -38,19 +38,25 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the delegate's code is byte-identical to the confirmed twin's (keccak 0x1e9facf3...36ee at the block), and checks erc1271, recover and self-compare re-run on this delegate: isValidSignature answers 0x1626ba7e only for a recovery equal to ADDRESS, and no storage holds another key; delegation, nonce and holdings re-read at 26664000; value.usd 0, so liveness"
+  claims: "d851c1c81b5a0c6eaa987f553e12d8121694edaee65a03382464ac0923a42f05"
 related:
 - contract-4063d5c9-7702-own-key-only
 checks:
 - id: erc1271
-  selector: '0x795e66f6eda2651bfd901fbaa55c4faedefe1e49'
+  selector: '0xe79ece4c5b475785fdd76df34de104b33a99e3cb'
   fn: isValidSignature(bytes32,bytes)
   says: the delegate code has the ERC-1271 isValidSignature function
   for:
   - evidence-1
   - what
 - id: recover
-  bytecode: '0x795e66f6eda2651bfd901fbaa55c4faedefe1e49'
+  bytecode: '0xe79ece4c5b475785fdd76df34de104b33a99e3cb'
   has: 60015afa15
   says: the delegate code calls the ecrecover precompile with all remaining gas
   for:
@@ -58,7 +64,7 @@ checks:
   - justification
   - what
 - id: self-compare
-  bytecode: '0x795e66f6eda2651bfd901fbaa55c4faedefe1e49'
+  bytecode: '0xe79ece4c5b475785fdd76df34de104b33a99e3cb'
   has: 159081611cf2575b5015611ce2576020630b135d3f60e11b5b6040516001600160e01b03199091168152f35b60206001600160e01b0319611ccf565b6001600160a01b03163014
   says: isValidSignature returns 0x1626ba7e only when the recovered address equals ADDRESS, else 0xffffffff
   for:
@@ -67,19 +73,19 @@ checks:
   - justification
   - what
 - id: deleg
-  code: '0x604198bc106f4d480de20229c7a3d03a90d00f4c'
+  code: '0x5caa1da60b1eb1dae0665ecc8e51a260f89d2eb9'
   is: delegation
-  target: '0x795e66f6eda2651bfd901fbaa55c4faedefe1e49'
-  says: the account's code is an EIP-7702 delegation to 0x795e…1e49
+  target: '0xe79ece4c5b475785fdd76df34de104b33a99e3cb'
+  says: the account's code is an EIP-7702 delegation to 0xe79e…e3cb
   for:
   - what
   - justification
   - action
   - evidence-2
 - id: nonce
-  nonce: '0x604198bc106f4d480de20229c7a3d03a90d00f4c'
-  is: 5
-  says: the account's transaction nonce is 5
+  nonce: '0x5caa1da60b1eb1dae0665ecc8e51a260f89d2eb9'
+  is: 7
+  says: the account's transaction nonce is 7
   for:
   - evidence-2
   - notes
@@ -87,9 +93,9 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x604198bc106f4d480de20229c7a3d03a90d00f4c'
-  is: 7104312117000
-  says: the account holds 0.0000071 ETH
+  - '0x5caa1da60b1eb1dae0665ecc8e51a260f89d2eb9'
+  is: 8210443563000
+  says: the account holds 0.00000821 ETH
   for:
   - evidence-2
 - id: eip
@@ -113,8 +119,8 @@ This account delegates to code that answers other contracts' signature checks (E
 
 ## Evidence
 
-- The [delegate code](https://etherscan.io/address/0x795e66f6eda2651bfd901fbaa55c4faedefe1e49#code) returns the ERC-1271 magic value only when the recovered address equals the account's own address.
-- The [account](https://etherscan.io/address/0x604198bc106f4d480de20229c7a3d03a90d00f4c) delegates to this logic, has nonce 5 and holds 0.0000071 ETH.
+- The [delegate code](https://etherscan.io/address/0xe79ece4c5b475785fdd76df34de104b33a99e3cb#code) returns the ERC-1271 magic value only when the recovered address equals the account's own address.
+- The [account](https://etherscan.io/address/0x5caa1da60b1eb1dae0665ecc8e51a260f89d2eb9) delegates to this logic, has nonce 7 and holds 0.00000821 ETH.
 
 ## Reviewer notes
 
@@ -124,7 +130,7 @@ The account's code is an EIP-7702 delegation to unverified logic that implements
 
 ### Checks
 
-- At block 26,664,000: the account's code is an EIP-7702 delegation to 0x795e66f6eda2651bfd901fbaa55c4faedefe1e49; the delegate's runtime code is 12,858 bytes and its hash equals the carded twin delegate 0xa25230ed5172346a9b9e00b13ce3f860d661a127's code. The account holds 0.0000071 ETH and has nonce 5.
+- At block 26,664,000: the account's code is an EIP-7702 delegation to 0xe79ece4c5b475785fdd76df34de104b33a99e3cb; the delegate's runtime code is 12,858 bytes and its hash equals the carded twin delegate 0xa25230ed5172346a9b9e00b13ce3f860d661a127's code. The account holds 0.00000821 ETH and has nonce 7.
 - Accounts on this delegate: 1. This is the only account on the delegate.
 - The code reading is the carded twin's (contract-4063d5c9-7702-own-key-only); its checks on the delegate's code are asked at this delegate, and the account's delegation and holdings are read here.
 
