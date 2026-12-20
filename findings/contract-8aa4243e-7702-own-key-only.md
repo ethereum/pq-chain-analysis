@@ -196,7 +196,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x6d94554900937c5b
 - The own-key call uses the account's authorization in transaction 0x1c6d78798d2dd520fbd8e377f48753c9a6c0b8017a0e711ecd036b569f467041: the hash keccak256(0x05 || rlp([1, delegate, 978])) and its (r, s, 27 + y_parity), which recover to the account.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - Ruled out: other entry points. Of the service's functions reachable on a delegated account, executeMoveERC20 answers only a call from the service itself (execgate), and the service's own moveERC20 recovers a signer from an EIP-712 message and reverts InvalidSigner for anything that is not that signature, re-run with a forged one (badsig). Traced on a local replay of this state: the recovered signer is compared with the `account` argument itself, not a fixed operator key, and the per-account nonce and block-list (be0c742c, notblocked) are keyed the same way. Its setters (pause, blockAccount and the like) revert with the same "not self" guard whenever address(this) is the account rather than the service (pause-on-account); its getters (owner, feeWallet, paused) only read the account's empty storage.
-- In use: nonce 979 at the block; the account has sent many transactions since authorizing the delegation.
+- In use: nonce 979 at the block.
 - Copies (#3670): 184 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 41, was every account the scan found on it.
 
 ### History

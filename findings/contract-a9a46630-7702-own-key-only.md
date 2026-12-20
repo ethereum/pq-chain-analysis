@@ -91,6 +91,49 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: dispatch-five
+  bytecode: '0xeb96daa7a587ea46ead1a2c2ed596cddd279ce54'
+  has: 806311e7c58e14610058578063874988d8146100805780639aebfad6146100a85780639e625f6c146100d0578063bf104f48146100f85761005456
+  says: the logic dispatches exactly five entries
+  for:
+  - what
+  - notes
+- id: signer-cmp-1
+  bytecode: '0xeb96daa7a587ea46ead1a2c2ed596cddd279ce54'
+  has: 163073ffffffffffffffffffffffffffffffffffffffff1614610ac557
+  says: signed path 1 compares the recovered signer with ADDRESS (the account) and reverts otherwise
+  for:
+  - what
+  - notes
+- id: signer-cmp-2
+  bytecode: '0xeb96daa7a587ea46ead1a2c2ed596cddd279ce54'
+  has: 163073ffffffffffffffffffffffffffffffffffffffff1614610d2c57
+  says: signed path 2 compares the recovered signer with ADDRESS (the account) and reverts otherwise
+  for:
+  - what
+  - notes
+- id: signer-cmp-3
+  bytecode: '0xeb96daa7a587ea46ead1a2c2ed596cddd279ce54'
+  has: 163073ffffffffffffffffffffffffffffffffffffffff1614610f1c57
+  says: signed path 3 compares the recovered signer with ADDRESS (the account) and reverts otherwise
+  for:
+  - what
+  - notes
+- id: e13-entry
+  bytecode: '0xeb96daa7a587ea46ead1a2c2ed596cddd279ce54'
+  has: 5b61030f8888888888888888610e1356
+  says: entry 0x9aebfad6 runs the routine at 0x0e13, which holds the third signer compare, before it acts
+  for:
+  - notes
+- id: forged-9e625f6c
+  call: '0xa9a46630b51abb8fb33de9c9cf4d04b537154e75'
+  data: '0x9e625f6c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111122222222222222222222222222222222222222222222222222222222222222221b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: Only admin
+  says: the entry holding the whole-balance ETH send, called with a forged signature, is refused
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -141,7 +184,7 @@ The account holds only an EIP-7702 delegation to 0xeb96...ce54 (unverified, 8,70
 
 - Header facts: this address alone, at block 26,438,999; 280 addresses run this code.
 - Ruled out: an ERC-1271 path: neither isValidSignature selector is in the delegate code.
-- Ruled out: a fixed-gas or rated issue: no gas amount is fixed for the recovery site read (GAS is forwarded); the other functions (token swaps and transfers) were not read for signatures.
+- Ruled out: a fixed-gas or rated issue: no gas amount is fixed for the recovery site read (GAS is forwarded); an exit for another key: the logic has five entries (dispatch-five); 0x11e7c58e and 0x874988d8 only forward to the other accounts they are given, and the three that act for this account each compare the recovered signer with the account (signer-cmp-1 to 3, e13-entry); the whole-balance send refuses a forged signature (forged-9e625f6c).
 - Ruled out: calls in the last 90 days: the dossier lists none; the account is delegated but dormant.
 - Copies (#3670): 25 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 280, was every account the scan found on it.
 

@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic runs a signed batch only if the recovered signer is the account; another key's signature reverts. All 15 checks re-ran ok on the node at block 26,438,999."
   claims: "c9e9fcbfadd1feb1f5bc35c8c87688fd930f77851c8df5dcaa09d49ec5be5e45"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed batch requires signer == ADDRESS (cmp, rexec 'invalid signature'); owner slot 0 zero and owner calls revert; other batch entries revert 'reentrant' with slot 2 = 0; 0.0009 ETH read"
+  claims: "0fd7c8e200303f9262c3b81af33655ba34d8090dcc6bf23b84ad3fc0e054d403"
 related: []
 ---
 
