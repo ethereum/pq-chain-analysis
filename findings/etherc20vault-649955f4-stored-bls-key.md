@@ -2,7 +2,7 @@
 id: etherc20vault-649955f4-stored-bls-key
 format: 2
 title: StakeWise ERC-20 vault cannot top up its validators once keys turn post-quantum
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Top-ups need a recorded key, and none is live after the fork; an approved consolidation or an upgrade records new ones."
 category: breaks-at-activation
@@ -162,7 +162,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: top-ups need v2Validators[keccak256(key)] (ValidatorUtils.sol 139); approved consolidation records new keys (274-275); admin upgrade (VaultVersion.sol 34): PQ-25, LOW"
+  claims: "435832833c6ffc93fb43f8cddfb2f9509382f85fc0ffdc5baa19f8ca166b9ac9"
 related: []
 ---
 
@@ -193,11 +199,12 @@ registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Valid
 - value at block 26,670,009: 0.83 ETH + 1 priced token = $1,276
 - admin() at block 26,670,009: 0x50c2a3802dad228567d736094ffc5a273e9f7ab5
 - totalAssets() at block 26,670,009: 240.370180 ETH; validatorsManager() 0xa6d1900923d657080487de615a19df283f0ae98d
-- copies: 17 proxies emitted Upgraded(0x36f3584391023a566fc1394a6aa5ff2975a8abf7) by block 26,670,009 in the public Xatu execution logs; all 17 EIP-1967 implementation slots read 0x36f3584391023a566fc1394a6aa5ff2975a8abf7 at the block
-- Read the verified source on Etherscan; EIP-8530 at ethereum/EIPs 94433ac7 and consensus-specs 901d0903.
+- copies: 17 proxies emitted Upgraded(0x36f3584391023a566fc1394a6aa5ff2975a8abf7) by block 26,670,009; all 17 EIP-1967 implementation slots read 0x36f3584391023a566fc1394a6aa5ff2975a8abf7 at the block
+- EIP-8530 at ethereum/EIPs 94433ac7 and consensus-specs 901d0903.
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3953.
 - 2026-12-20: copies settled to 17 from the EIP-1967 implementation slots of the 17 proxies that emitted Upgraded to 0x36f35843 at the block, all 17 still pointing at it.
+- 2026-12-20: #4069: confirmed; LOW holds.
