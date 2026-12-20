@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isHuman (LuckyCoin.sol:144-151) gates withdraw (341), the only payout (withdrawEarnings private, other sends pay community/prize); player 14's call succeeds, reverts once given code"
+  claims: "db86de342d000bd84cb163042a57abf446627b6a5725e4304151cda04dc23d4b"
 related: []
 checks:
 - id: "name"
