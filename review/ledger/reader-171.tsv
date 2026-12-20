@@ -138,3 +138,7 @@ at	key	who	step	outcome	detail
 2026-12-20T22:09:17Z	signature-rechecked|0x6ba29728e955ff970c94d7ab0a4ff17c628f325a	reader-171	file	kept	findings/edgelesscasino-6ba29728-signature-rechecked.md
 2026-12-20T22:09:17Z	signature-rechecked|0xb0fb8cb274e68d04f590afe96c08a6892906a0cb	reader-171	file	kept	findings/transactionmanager-b0fb8cb2-signature-rechecked.md
 2026-12-20T22:10:51Z	7702-own-key-only|0xbbbd29cfedb89fc583f246511b7bd6c44075c709	reader-171	file	kept	findings/contract-bbbd29cf-7702-own-key-only.md
+2026-12-20T22:33:01Z	7702-own-key-only|0x7b01752db54566e4d72d89457c243e2df2f7e6e8	a-7b01752d	author	finding	candidate INFORMATIONAL PQ-20 as contract-7b01752d-7702-own-key-only
+2026-12-20T22:54:56Z	7702-own-key-only|0x7b01752db54566e4d72d89457c243e2df2f7e6e8	r-7b01752d	refuter	agree	
+2026-12-20T22:55:21Z	7702-own-key-only|0x7b01752db54566e4d72d89457c243e2df2f7e6e8	reader-171	reader	kept	Kept as candidate INFORMATIONAL PQ-20 funds-locked: the account is a 23-byte EIP-7702 delegation to 0x6917fb339644d762558d794786b039b92caeb858 (unverified), whose validateUserOp and ERC-1271 isValidSignature recover an ECDSA signer and compare it with address(this), with no stored key and guardian address(0); recovery forwards all gas. The account holds 20 USDC and no ETH at the block, so migrating to real code locks it. Refuter agreed.
+2026-12-20T22:56:05Z	7702-own-key-only|0x7b01752db54566e4d72d89457c243e2df2f7e6e8	reader-171	file	kept	findings/contract-7b01752d-7702-own-key-only.md
