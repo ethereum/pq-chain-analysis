@@ -623,12 +623,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: New clause holds: the other participant loses, only the migrated account's code could vouch; gas-all shows the recovery gets all gas; 'latest' and the unread USDC/USDT/WETH are gone"
   claims: "45b740a9ef96baee804b00f35c36a234b96dde6a3ad5c353141a57798d99dc83"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: re-check after merging main into #3750: the only change to the claims is copies, now the 100 addresses of the family list this branch publishes (copies.py --check-lists passes); every check re-ran ok on the node; the PQ-15 reading and rating are unchanged"
-  claims: "7c010e27426700edc332233fb8c6d466f8dda44fd3ff66ce0ff45eee91de5731"
 related: []
 ---
 

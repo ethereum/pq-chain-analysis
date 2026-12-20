@@ -687,12 +687,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs; nonce-6 dispute lapsed 2021-04-13, defund needs its phase, defundNonce 0, nothing exitable: neither takes it alone"
   claims: "a4d3e2bb33e76f284c5e8c7e5fe233967b5cd1b4ca882ea520f99778dc707902"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: re-check after merging main into #3750: the only change to the claims is copies, now the 100 addresses of the family list this branch publishes (copies.py --check-lists passes); every check re-ran ok on the node; the PQ-15 reading and rating are unchanged"
-  claims: "ed5d73ebf68a7a180d27d77d553dffd614912ad48fd821b1dc872ec94ebe3c27"
 related: []
 ---
 

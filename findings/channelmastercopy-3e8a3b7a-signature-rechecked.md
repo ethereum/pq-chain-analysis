@@ -647,12 +647,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: New clause holds: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol 92-99, CMCAdjudicator.sol 351-358), the other cannot make the signer vouch, gas-all; cuts drop unread facts"
   claims: "00fa1489c7d66469e2c39cebbfe3de313714d7e913dee1c64af4439fe626062d"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: re-check after merging main into #3750: the only change to the claims is copies, now the 100 addresses of the family list this branch publishes (copies.py --check-lists passes); every check re-ran ok on the node; the PQ-15 reading and rating are unchanged"
-  claims: "caeb942f385e92ec6703a05c81c8ba3f2e86fffeb334d518f96b149ccdba3209"
 related: []
 ---
 

@@ -537,12 +537,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both signatures gate withdraw and disputeChannel; the other party loses, cannot make the signer vouch; gas-all: no fixed gas; amounts, path state and whose all checked"
   claims: "0dd87e0c05697b9c499d38e63d80ba7a1d25b1f0e9520b98c516297be92ff783"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: re-check after merging main into #3750: the only change to the claims is copies, now the 100 addresses of the family list this branch publishes (copies.py --check-lists passes); every check re-ran ok on the node; the PQ-15 reading and rating are unchanged"
-  claims: "ddeacbac7a3522295bff376929095dc95870a5f9a7ec3902ee83f3e8bf48c42c"
 related: []
 ---
 

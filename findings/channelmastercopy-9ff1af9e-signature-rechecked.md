@@ -519,12 +519,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs; no dispute stored, nothing exitable, no owner or sweep; DAI and received tokens read"
   claims: "dc4b3a2da64ec840bd2efb9841a2a3c3496a7ed1aadd75efee82011b78259879"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: re-check after merging main into #3750: the only change to the claims is copies, now the 100 addresses of the family list this branch publishes (copies.py --check-lists passes); every check re-ran ok on the node; the PQ-15 reading and rating are unchanged"
-  claims: "70fd97ad0f0282b16b403b757f81c81ea5f8efd7c73b10a3c22a7a94c2a969a5"
 related: []
 ---
 
