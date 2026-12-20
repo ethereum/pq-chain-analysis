@@ -601,6 +601,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358), no ERC-1271; fixed clone; node: no dispute, 1,860.50 DAI"
   claims: "3f377659b95b353a5238927c559a1106fc341e97a7db64da95ffe0d2fc871911"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-check after merging main into #3750: the only change to the claims is copies, now the 100 addresses of the family list this branch publishes (copies.py --check-lists passes); every check re-ran ok on the node; the PQ-15 reading and rating are unchanged"
+  claims: "f969303bc5a48108401c04be1aae9642b241ddcd803b5a09c055122d320df64a"
 related: []
 ---
 

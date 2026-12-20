@@ -662,6 +662,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both stored participants' ECDSA signatures (withdraw-both, dispute-both); only the signer's code can vouch and recovery forwards all gas (gas-all)"
   claims: "48d5b02774dde88a459d02ff7be9b6055b9922d428309fbfd16f54647e428162"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-check after merging main into #3750: the only change to the claims is copies, now the 100 addresses of the family list this branch publishes (copies.py --check-lists passes); every check re-ran ok on the node; the PQ-15 reading and rating are unchanged"
+  claims: "8fed7354403b23f6af285b85e1a04013780f29c9636662b7509bcdae1cdae0c3"
 related: []
 ---
 

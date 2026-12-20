@@ -521,6 +521,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw-both, dispute-both, recover, gas-all: the other participant relied on co-signed states, cannot make the migrated one vouch, and recovery gets all gas; mana and no-dispute give the state"
   claims: "d1530db3c73a1a95f40e7ea0a0eca3d118a0e28d344426941feb8b4e72d26a7e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-check after merging main into #3750: the only change to the claims is copies, now the 100 addresses of the family list this branch publishes (copies.py --check-lists passes); every check re-ran ok on the node; the PQ-15 reading and rating are unchanged"
+  claims: "61d6e0c7219d8aedbe345da536513331677b13ae6fcdbaaf32b3217a5da3b6c9"
 related: []
 ---
 
