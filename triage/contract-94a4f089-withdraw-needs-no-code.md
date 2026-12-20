@@ -120,7 +120,7 @@ This unverified game records each player's payout against the player's own addre
 
 ### Mechanism
 
-The code is an unverified FoMo3D-derived game (pIDxAddr_, plyr_, getLevel, setGameStatus); it was read from its decompilation. Its two payout functions (selectors 0x84b64ccb and 0xb8c8bcb0) require the caller's code size to be zero and revert with "sorry humans only" otherwise, then transfer the recorded balance to the address the game stores for the caller (the decompiled transfers read the recipient and the amount from the player's record). The buy path splits the incoming ETH to two fixed fee addresses. An account that adopts code under EIP-8298 keeps it for good, so what the game owes the player stays here; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
+The code is an unverified FoMo3D-derived game (pIDxAddr_, plyr_, getLevel, setGameStatus); it was read from its decompilation. Its two payout functions (selectors 0x84b64ccb and 0xb8c8bcb0) require the caller's code size to be zero and revert with "sorry humans only" otherwise, then transfer the recorded balance to the address the game stores for the caller (the decompiled transfers read the recipient and the amount from the player's record). The buy path splits the incoming ETH to two fixed fee addresses. The gate reads the caller's own code size (CALLER, EXTCODESIZE), never ORIGIN. The other ETH exits pay the fixed address 0xfcc4accc352135262c307058caa41e8bea7e5eed, or, through selector 0xd79be9d8, a recipient only the fixed account 0x73035afdd4b27640b00f50e83e7f908e476e794e can name (any other caller reverts with "you cannot do it!"); none pays a player. An account that adopts code under EIP-8298 keeps it for good, so what the game owes the player stays here; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
@@ -133,3 +133,4 @@ The code is an unverified FoMo3D-derived game (pIDxAddr_, plyr_, getLevel, setGa
 ### History
 
 - 2026-12-20: read from its decompilation and filed from #3691's left-over holders.
+- 2026-12-20: #3976: the payout paths read again from the runtime bytecode at block 26,664,000: the gate reads the caller's code size, and no other path pays a player; whether any payout can succeed stays open.
