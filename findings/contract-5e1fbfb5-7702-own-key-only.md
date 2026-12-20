@@ -39,7 +39,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own, ecrecover, self and erc1271 bytecode checks pass at the delegate (ADDRESS compares on the recovered signer and on CALLER); delegation, nonce and balance read ok"
+  claims: "e7e65645d09fdc8e2e18d1c7d9b08c97c89b56e6fca35865ffff3ce4a8acfd09"
 related:
 - contract-255fbd77-7702-own-key-only
 checks:
