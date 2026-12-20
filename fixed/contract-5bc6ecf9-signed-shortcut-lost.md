@@ -464,12 +464,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its two owner keys (one ECDSA, one P-256), the ECDSA key check, the direct execute path and its 0 ETH and 4 raw USDT balance hold on the re-run checks."
   claims: "225f9c275f07ce29a93216ea036dd7d3b59612bdac3032343a09e9d973ae63fb"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
 related: []
 ---
 
 ## What happens
 
-This proxy has two owners: one ECDSA and one P-256. An ECDSA owner whose account takes real code loses its signed operations and ERC-1271 replies; the recovery runs in this wallet, so no vouch helps. The owner can still call execute directly; an EIP-7702 delegation keeps working.
+This proxy has two owners: one ECDSA and one P-256. An ECDSA owner whose account takes real code loses its signed operations and ERC-1271 replies. The owner can still call execute directly; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -494,10 +499,10 @@ Proxy 0x5bc6… is 93 bytes: reads the EIP-1967 slot and delegatecalls 0x36d3…
 - Ruled out: exits: transferFromNative reverts NativeAllowanceExceeded; transferFromToken 0xc95c2f23; batchApproveToken NotFromSelf; initialize InvalidInitialization.
 - Ruled out: P-256 owner: validator 2 uses precompile 0x100; ECDSA recovery forwards all gas, so the gas-price change fails nothing; no replay is cited.
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself (others revert); owners upgrade via execute; proxiableUUID returns the slot only on the implementation.
-- Ruled out: value: 0 ETH, 4 raw USDT (about $0.000004, rounds to $0); unpriced tokens not scanned; 114,469 copies are own rows.
-- Ruled out: no-vouch: the EntryPoint, relayer or ERC-1271 caller sends the transaction; the owner's code cannot run first to vouch; warming changes only gas.
+- Ruled out: value: 0 ETH, 4 raw USDT (about $0.000004, rounds to $0); unpriced tokens not scanned.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-19: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: #3869: second reading; unbacked sentences dropped; moved to fixed/.
