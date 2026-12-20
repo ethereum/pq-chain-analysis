@@ -136,7 +136,7 @@ This unverified FoMo3D-style game keeps its players' winnings and its round pot,
 
 ### Mechanism
 
-The code is an unverified FoMo3D-family game (getPlayerPredictMask, onWithdraw, buy and withdraw-for-contract entries); it was read from its decompilation. withdraw (selector 0x3ccfd60b) requires the caller's code size to be zero and reverts with "sorry humans only" otherwise, then transfers to the caller what its vault records (two transfers to msg.sender in the decompiled body). The contract's remaining balance is the game's pot. An account that adopts code under EIP-8298 keeps it for good, so what the game holds for the player stays here; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
+The code is an unverified FoMo3D-family game (getPlayerPredictMask, onWithdraw, buy and withdraw-for-contract entries); it was read from its decompilation. withdraw (selector 0x3ccfd60b) requires the caller's code size to be zero and reverts with "sorry humans only" otherwise, then transfers to the caller what its vault records (two transfers to msg.sender in the decompiled body). The contract's remaining balance is the game's pot. The gate reads the caller's own code size (CALLER, EXTCODESIZE, checked at 0x0fa6), never ORIGIN, and the transfer to the caller is at 0x12d6. The only other ETH exit pays the fixed address 0x09e797dd3e328716e20c81e49dde9f9bd42b4871, and only the account stored in slot 0x1a can trigger it; no other path pays a player. An account that adopts code under EIP-8298 keeps it for good, so what the game holds for the player stays here; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
@@ -149,3 +149,4 @@ The code is an unverified FoMo3D-family game (getPlayerPredictMask, onWithdraw, 
 ### History
 
 - 2026-12-20: read from its decompilation and filed from #3691's left-over holders.
+- 2026-12-20: #3976: the payout path read again from the runtime bytecode at block 26,664,000: the gate reads the caller's code size, and no other path pays a player; who holds a balance stays open.
