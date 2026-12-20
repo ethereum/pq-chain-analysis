@@ -223,17 +223,11 @@ checks:
   for:
   - whose
 sources:
-- who: "skylenet:T-01a293a0-21cc-72b7-bd91-fee64605f0dd, Claude"
+- who: "skylenet:T-01a293a0-21cc-72b7-bd91-fee64605f0dd, Amazon Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a293a0-21cc-72b7-bd91-fee64605f0dd, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Source and node checks show the replayed transfer's signer is recovered, a failed replay reverts the challenge, finalization needs no successful challenge, and the manager can upgrade."
-  claims: "82d71f1733200fa344c96c9fd748100fbc1ee49384360b6c3a78f63cfe778d59"
+reviews: []
 related: []
 ---
 
