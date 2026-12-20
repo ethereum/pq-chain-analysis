@@ -2,7 +2,7 @@
 id: argentmodule-f6d98518-rotate-signer-before-migrating
 format: 2
 title: Older Argent module refuses owner or guardian keys that move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an owner or guardian moves to real code; the role can be handed to another key first.
 category: migration-notice
@@ -204,6 +204,23 @@ checks:
   for:
   - project
   line: 1
+- id: code-size
+  code: '0xf6d9851893c315ae6f4916e1e29a72dfb39612ac'
+  is: contract
+  bytes: 24505
+  says: the module's runtime code is 24,505 bytes at the block
+  for:
+  - notes
+- id: module-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xf6d9851893c315ae6f4916e1e29a72dfb39612ac'
+  is: 0
+  says: the module itself holds no ETH; the value at stake is the wallets' own
+  for:
+  - notes
+  - whose
 - id: relayed-tx
   tx: '0xc8dbc9a013b0c0961cbe5ef843a9d935216ca9016bdaa0481f151acb2e5c6ad6'
   to: '0xf6d9851893c315ae6f4916e1e29a72dfb39612ac'
@@ -244,7 +261,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2921f-f403-7672-a523-2c11a6ffb962, Amazon Ergo"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA-only owner/guardian checks; the owner rotates guardians by direct call and guardians can set a new owner; wallet 0x753a\u20265fb3 has the module enabled and a relayed execute succeeded at 26,601,270."
+  claims: "27854cab2626b22461e95fc6c4b94eeb2e9bb5524a6e5f437db8f48681d29661"
 related:
 - argentmodule-9d587793-rotate-signer-before-migrating
 ---
@@ -267,16 +290,17 @@ This is an older deployment of the module of argentmodule-9d587793: the verified
 
 ### Checks
 
-- eth_getCode at block 26,660,000: 24,505 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,660,000: no answer
-- Sourcify/Blockscout/Routescan for 0xf6d9851893c315ae6f4916e1e29a72dfb39612ac: verified, name ArgentModule
-- value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
+- Runtime code at the block: 24,505 bytes (code-size).
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone.
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector.
+- owner() and admin() at block 26,660,000: no answer.
+- Sourcify/Blockscout/Routescan for 0xf6d9851893c315ae6f4916e1e29a72dfb39612ac: verified, name ArgentModule.
+- The module itself holds no ETH (module-eth); the wallets hold the value (wallet-eth, whose).
 - Same source as argentmodule-9d587793: every source file of the two verified contracts is byte-identical; the runtime code hashes differ.
-- At block 26,660,000, wallets 0x753a…5fb3, 0x62be…1326 and 0xb9f3…2bd2 authorise this module (guardian counts 1, 1 and 2); XATU shows 2,535 transactions calling it since block 12,270,171, the last at 26,601,270.
+- At block 26,660,000, wallet 0x753a…5fb3 authorises this module and has one guardian (wallet-auth, wallet-guardians); its relayed execute succeeded at block 26,601,270 (relayed-tx).
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: found by the guardian-recovery scan of #3828; filed as its own card on the lead's ruling (an older build of argentmodule-9d587793).
+- 2026-12-20: confirmed in #3909; the module's source, its wallet 0x753a…5fb3 and the relayed execute at block 26,601,270 were re-read.
