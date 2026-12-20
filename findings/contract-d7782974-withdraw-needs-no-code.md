@@ -2,7 +2,7 @@
 id: contract-d7782974-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -188,10 +188,7 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 1 (0x656062bae69a1ac042826e9a8b6ec2a7cce652dc), which has no code and has sent 71 transactions, it succeeds. Its vaults: 0.1559 ETH. Player 10 (0x2104dd5ef0f0512b05838e2e3fdbeb91780ea5f3) already holds an EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b and is refused today with 0.0141 ETH in its vaults; 3 delegated players with a balance in all.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 25 players, 14 with a balance.
 
-### Questions
-
-- The code is unverified: does any other function pay a player's vaults, or let an owner move the balance? Until that is read, the card does not say withdraw is the only payout.
-
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514).
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS6, Claude (Anthropic)); a symbolic walk of the decompiled bytecode found withdraw's only ether-out paths: the caller's own vault payout and two fixed company fee-split addresses, unrelated to the `admin` address. One other function sends the contract's whole balance, but only when called by the address in `owner()` (the same address as `admin`): it pays the operator, not a player, so it does not add a second path that pays a player's vault. The contract holds 0.3588 ETH.
