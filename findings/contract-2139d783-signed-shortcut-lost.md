@@ -465,7 +465,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its two owner keys (one ECDSA, one P-256), the ECDSA key check, the direct execute path and its 0 ETH and no priced tokens hold on the re-run checks."
-  claims: "42711f90cf782454e7c89eece9e8b6b4d143d17f995f84c2e0283b78dc5f2011"
+  claims: "a01a6466f88f7f4971098e25d753acd25a714a804f522eb2d7c93277803671ea"
 related: []
 ---
 
@@ -496,7 +496,7 @@ Proxy 0x2139… is 93 bytes: it reads the EIP-1967 implementation slot and deleg
 - Ruled out: exits: transferFromNative reverts NativeAllowanceExceeded; batchApproveToken NotFromSelf; initialize InvalidInitialization.
 - Ruled out: P-256 owner: validator 2 uses precompile 0x100; ECDSA recovery forwards all gas, so the price change fails nothing; no replay.
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy.
-- Ruled out: value: 0 ETH and zero USDT, USDC and WETH; all 54 priced tokens read zero at the block; unpriced tokens not scanned.
+- Ruled out: value: 0 ETH and zero USDT, USDC and WETH; the address holds none of the 54 priced tokens at the block; unpriced tokens not scanned.
 - Ruled out: unused-implementation: this address is a deployed proxy with two owner keys set, not implementation code alone; 114,469 copies are own rows.
 - Ruled out: breaks-by-itself: no fixed-gas recovery here (the ECDSA branch forwards all gas); no replay in the dossier; not cited.
 
