@@ -2,7 +2,7 @@
 id: contract-e095fb63-signature-rechecked
 format: 2
 title: Channel receivers lose paid tokens if the sender's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "No update path: a sender that takes real code closes on a low balance, and the receiver's signed proof fails."
 category: voided-by-migration
@@ -44,7 +44,7 @@ checks:
 - id: close
   selector: '0xe095fb63a37f06db4d7d4ca63f2449efa405e412'
   fn: uncooperativeClose(address,uint32,uint192)
-  says: the sender starts a close on a balance it signed
+  says: the sender starts a close on a balance it names
   for:
   - what
   - evidence-1
@@ -121,30 +121,37 @@ checks:
   for:
   - what
   - justification
+  - action
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: uncooperativeClose 0x323cb59b (L235) sets the sender's unsigned balance; cooperativeClose 0x1c6f609b (L374) needs the sender's ECDSA proof; withdraw (L294) is shut once closing starts"
+  claims: "564718fc3b2bfde2561c002c8b1ad9f9bc46f128824f4258db4ea8ba959d2da5"
 related: []
 ---
 
 ## What happens
 
-A sender signs rising balances for a receiver, who serves against them. The sender can close with a low balance it signs in its own call; the receiver's answer, a newer balance, needs the sender's signature. If the sender takes real code, that answer fails and the sender settles on the low balance.
+A sender signs rising balances for a receiver, who serves against them. The sender can close naming a low balance, with no signature; the receiver's answer, a newer balance, needs the sender's signature. If the sender takes real code, that answer fails and the sender settles on the low balance.
 
 ## Evidence
 
-- [uncooperativeClose and cooperativeClose](code/f5120060fd70822e789ce71acb735ecbacd8ea139e6bf2b208d7d09621e35338.sol) recover the balance proof signer with ecrecover; the receiver's answer needs the sender's signature.
+- [cooperativeClose](code/f5120060fd70822e789ce71acb735ecbacd8ea139e6bf2b208d7d09621e35338.sol) recovers the sender's balance proof with ecrecover; the receiver's answer needs the sender's signature.
 - [The contract](https://etherscan.io/address/0xe095fb63a37f06db4d7d4ca63f2449efa405e412) holds 50 DALA. Its owner only manages trusted contracts and cannot change the signature check.
 
 ## Reviewer notes
 
 ### Mechanism
 
-uncooperativeClose (0x323cb59b) recovers the balance-proof signer and requires it to be msg.sender, so the sender can open a challenge on a balance it signed. cooperativeClose (0x1c6f609b) recovers the sender's balance proof and the receiver's closing signature. settle (0x5a8e9d66) pays after the challenge period. A sender whose account has real code can vouch for its own close, but the receiver's newer proof carries the sender's signature, which the sender's code gains by refusing; the receiver loses.
+uncooperativeClose (0x323cb59b) lets the sender close on a balance it names, unsigned, so the sender can open a challenge on that balance. cooperativeClose (0x1c6f609b) recovers the sender's balance proof and the receiver's closing signature. settle (0x5a8e9d66) pays after the challenge period. The receiver's newer proof carries the sender's signature, which the sender's code gains by refusing; the receiver loses.
 
 ### Checks
 

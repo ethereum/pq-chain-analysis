@@ -2,7 +2,7 @@
 id: contract-cadc52b6-signature-rechecked
 format: 2
 title: Channel parties can void newer co-signed balances by taking real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "No update path: a party can update an old co-signed balance, and the answer needs that party's signature."
 category: voided-by-migration
@@ -105,13 +105,20 @@ checks:
   for:
   - what
   - justification
+  - action
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Balance update 0x414c8f3d needs both agents' signatures and a higher nonce, so the answer to a party's old state needs that party's signature; no owner or upgrade; CRITICAL per lead."
+  claims: "f0ffa3f7c18e5fe1522d480fd904fabe488e2f9419a44c78f81890c6174583f9"
 related: []
 ---
 
