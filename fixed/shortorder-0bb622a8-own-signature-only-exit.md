@@ -269,14 +269,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the seller can already take buyers' ETH via buyLong and exerciseLong, and its own coupon needs its own signature; PQ-16 migration notice fits."
   claims: "6be4cf8d7545a44084f89ea22bdec1f3d146588662ad2c9ed3c4899776ae734b"
-- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the seller is the only address the check can match (ecrecover == msg.sender), so it sends
-    nonActivationShortWithdrawal itself and its own account code runs first in that transaction and vouches for
-    the order signature; the transfer then pays the seller's warm account in its own transaction, which does not
-    lock under the owner's #3455 ruling. A delegation still signs and works without the vouch."
 related: []
 ---
 
