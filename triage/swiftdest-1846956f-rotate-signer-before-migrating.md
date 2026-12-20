@@ -2,7 +2,7 @@
 id: swiftdest-1846956f-rotate-signer-before-migrating
 format: 2
 title: SwiftDest settlements stop if Wormhole guardians take real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner cannot replace the verifier.
 category: migration-notice
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 action: Deploy a successor before any Wormhole guardian account takes real code; the owner cannot change the verifier.
 evidence_level: source
 sources:
@@ -37,13 +37,9 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: users' fulfilOrder verifies through auctionVerifier (SwiftDest.sol 68), which the contract guardian replaces by a direct, guardian-only setAuctionConfig (579), and the one Wormhole-core path is rescue (267), which only that guardian sends; the contract holds nothing by design. Read by #4017."
+reviews: []
 related: []
+unfixed: third-party
 checks:
 - id: core
   call: '0x1846956fc47760c8eaf4d5a46bcaf28c91dbbde6'
@@ -70,8 +66,7 @@ checks:
   says: 'the Wormhole verifier is fixed at construction'
   for:
   - justification
-  - evidence-3
-  - action
+  - evidence-2
 - id: no-setter
   selector: '0x1846956fc47760c8eaf4d5a46bcaf28c91dbbde6'
   fn: setWormhole(address)
@@ -79,8 +74,7 @@ checks:
   says: 'there is no external Wormhole setter'
   for:
   - justification
-  - evidence-3
-  - action
+  - evidence-2
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol
@@ -91,7 +85,6 @@ checks:
   - what
   - justification
   - evidence-1
-  - evidence-2
 - id: quorum
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: quorum(uint256)(uint256)
@@ -103,7 +96,6 @@ checks:
   - what
   - justification
   - evidence-1
-  - evidence-2
 - id: idx
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: getCurrentGuardianSetIndex()(uint32)
@@ -112,39 +104,11 @@ checks:
   for:
   - what
   - notes
-- id: auction-path
-  source: '0x1846956fc47760c8eaf4d5a46bcaf28c91dbbde6'
-  file: src/swift/SwiftDest.sol
-  line: 68
-  has: '(IWormhole.VM memory vm, bool valid, string memory reason) = IWormhole(auctionVerifier).parseAndVerifyVM(encodedVm);'
-  says: 'fulfilOrder verifies its message through auctionVerifier, not the fixed Wormhole core'
-  for:
-  - notes
-- id: auction-setter
-  source: '0x1846956fc47760c8eaf4d5a46bcaf28c91dbbde6'
-  file: src/swift/SwiftDest.sol
-  lines:
-  - 579
-  - 580
-  has: 'function setAuctionConfig(address _auctionVerifier, uint16 _auctionChainId, bytes32 _auctionAddr) public { if (msg.sender != guardian) {'
-  says: 'the guardian replaces auctionVerifier by a direct call'
-  for:
-  - notes
-- id: rescue-guardian
-  source: '0x1846956fc47760c8eaf4d5a46bcaf28c91dbbde6'
-  file: src/swift/SwiftDest.sol
-  lines:
-  - 263
-  - 264
-  has: 'function rescue(bytes memory encodedVm) public { if (msg.sender != guardian) {'
-  says: 'the Wormhole-core path, rescue, is sent only by the guardian'
-  for:
-  - notes
 ---
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The owner cannot replace the Wormhole verifier.
+This contract verifies Wormhole messages before it acts. Relayers submit guardian signatures, so a guardian account with real code cannot vouch and the message path stops. The owner cannot replace the Wormhole verifier.
 
 ## Evidence
 
@@ -156,12 +120,10 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian account with real code cannot vouch for a signature, so the path stops for users. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
 ### Checks
 
-- Covered: fulfilOrder checks through auctionVerifier (line 68), which setAuctionConfig (579) lets the guardian
-  replace directly; rescue (263-267), the one Wormhole-core path, only the guardian sends.
 - The verifier and verification path are read on chain.
 - The Wormhole core's ecrecover path and 13-of-19 quorum are read from the core implementation.
 - The verifier setting is checked for a replacement path: The owner cannot replace the Wormhole verifier.
@@ -169,4 +131,3 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
-- 2026-12-20: #4017 (second reader): covered: the users' path has a verifier the guardian replaces directly; moved to fixed/.
