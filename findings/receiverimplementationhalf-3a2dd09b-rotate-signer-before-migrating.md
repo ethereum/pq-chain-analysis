@@ -2,7 +2,7 @@
 id: receiverimplementationhalf-3a2dd09b-rotate-signer-before-migrating
 format: 2
 title: Pyth's price receiver stops when three guardians' accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The oracle stops only if guardians migrate unprepared; whoever relies on the prices cannot make them
   vouch.
@@ -172,6 +172,20 @@ checks:
   says: the implementation exposes no upgradeTo, so the code does not change behind the guardians
   for:
   - notes
+- id: core-owner
+  call: "0x4305fb66699c3b2702d4d05cf36551390a4c69c6"
+  fn: owner()(address)
+  is: "0x0000000000000000000000000000000000000000"
+  says: Pyth Core has no owner, so only a governance message verified through this receiver changes it
+  for:
+  - notes
+- id: compatible-owner
+  call: "0x14b9932cc9ac8ee03301665a8644a753f46d8552"
+  fn: owner()(address)
+  is: "0x0000000000000000000000000000000000000000"
+  says: the companion contract has no owner either
+  for:
+  - notes
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code unless that account vouches in the same transaction
@@ -195,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All claims check out: ecrecover-only verification with a 3-of-5 quorum, set changes only by the current set's signatures, both Pyth contracts verified through this receiver, and no guardian holds code."
   claims: "e4b8686c76bf1fb638e9f174abdaa5a416c86f76971c60d6ebe9c34703b3d500"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,669,000: verifySignature accepts only ecrecover matching the guardian at its index (ReceiverMessages.sol 267) with a quorum of half plus one, three of set 1's five guardians, none with code; submitNewGuardianSet takes only a message the current set signed (ReceiverGovernance.sol 32, 68-70), and the receiver has no upgrade function; both Pyth contracts name it as their verifier and have no owner, so no other path replaces it. Price updates are submitted by anyone, so the guardians cannot vouch for those who rely on the prices: unfixed third-party holds, and the INFORMATIONAL migration notice fits PQ-17. The PQ-5 card on this address covers forgery, a different issue."
+  claims: "0d8b8e8c8054a14ec3fb36852cea19aa7b53ed098784194d2b8ce198f319ea5a"
 related:
 - receiverimplementationhalf-3a2dd09b-wormhole-receiver
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -223,8 +243,13 @@ Pyth Core (0x4305fb66) and its companion contract (0x14b9932c) name this receive
 - Ruled out: a second verifier or an administrator path: both Pyth contracts answer `wormhole()` with this receiver, and the receiver's implementation has no upgradeTo selector.
 - Ruled out: a break with nobody migrating: a message with signatures from three unmodified guardians still passes.
 - The same issue on the Wormhole core verifier is carded (`implementation-98f3c9e6-rotate-signer-before-migrating`); this receiver's quantum-exposure side is the PQ-5 card it is related to.
+- Both Pyth contracts have owner() zero at the block, so neither can be switched to another verifier except by a
+  governance message this receiver verifies. The receiver's source is verified on Routescan only; Etherscan, which
+  the links name, shows its bytecode.
 - Not read: Pyth's off-chain relayers, the receivers on other chains, and the PythLazer contracts' own migration paths (PythLazer rotates its signer by an owner function, so it is covered).
 
 ### History
 
 - 2026-12-20: filed for the operator-networks discovery task (#3890), as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-20: confirmed by a second reader (#3928): anyone submits price updates, the guardian set and both Pyth
+  contracts change only through this receiver's quorum, and the source is verified on Routescan only.
