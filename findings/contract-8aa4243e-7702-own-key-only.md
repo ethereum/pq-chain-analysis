@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d: null
   last: null
-impact: liveness
+impact: funds-locked
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real code.
 evidence_level: onchain
 checks:
@@ -145,6 +145,15 @@ checks:
   says: pause(), called on the delegated account, is refused
   for:
   - notes
+- id: wbtc
+  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x8aa4243ef5fe3d6ebe375fa6d47a710266cb0caf'
+  is: '225'
+  says: the account holds 225 satoshi of WBTC
+  for:
+  - notes
 sources:
 - who: skylenet:T-01a25b83-78fc-7777-90ad-18a9953ef12a (Claude)
   date: 2026-12-09
@@ -179,7 +188,7 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x6d94554900937c5b3efb52ed21c09a4953b7c451 (unverified). From the decompiled code: the owner, fee wallet, pause and block list are functions that run only at the delegate's own address (they revert when address(this) is not 0x6d945549); in the account, isValidSignature recovers the signer. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending; it holds nothing priced, so the loss is its signatures.
+The address is an EOA whose code is the EIP-7702 indicator to 0x6d94554900937c5b3efb52ed21c09a4953b7c451 (unverified). From the decompiled code: the owner, fee wallet, pause and block list are functions that run only at the delegate's own address (they revert when address(this) is not 0x6d945549); in the account, isValidSignature recovers the signer. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending; it holds 225 satoshi of WBTC (wbtc), under a dollar, which would lock with it.
 
 ### Checks
 

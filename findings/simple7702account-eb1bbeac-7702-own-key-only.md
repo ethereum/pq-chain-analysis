@@ -180,6 +180,12 @@ reviews:
     run only for the account itself or the EntryPoint (v0.8; no deposit). Re-rated LOW -> INFORMATIONAL PQ-20 notice,
     impact funds-locked: as real code it could neither sign nor send (EIP-3607). Fix: keep the delegation. Consistent
     with the 0x03ba854b card on the same code. Refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _checkSignature is ECDSA.recover == address(this) (Simple7702Account.sol:40) for user ops and ERC-1271; execute needs self or EntryPoint (plain call reverts); node backs 2.89 ETH and the user op"
+  claims: "56b3a0cf75fb6eafe7afafd659e2df23f71c9391db4653a3b716c2093b91d349"
 related: []
 ---
 

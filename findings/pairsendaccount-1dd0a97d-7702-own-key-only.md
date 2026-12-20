@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute runs a signed batch only if it recovers to the account itself (exec, recover); ERC-1271 reply the same (erc1271); onlyDelegated (onlydel); account delegates here (deleg)"
   claims: "448aa6b48056cd7d7f3be6d68d69a91059dccff395df065a51d419a0f9d9b07e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute is onlyDelegated (PairSendAccount.sol:72-75) and needs recover == address(this) (:85) unless self-called; relay only forwards to execute (:181); isValidSignature same key (:134)"
+  claims: "13787a126ee13f748c4758aff3039eda1f2f5dd6097b15a5576601d5b44093bb"
 related: []
 ---
 

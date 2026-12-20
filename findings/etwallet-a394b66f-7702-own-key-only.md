@@ -197,6 +197,12 @@ reviews:
     no owner, admin, upgrade or ERC-1271. As real code the account could neither sign nor send: INFORMATIONAL PQ-20,
     funds-locked. Pending pulls can be cancelled by the account without migrating and carry deadlines (not PQ-15).
     Refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pullTo and isValidSignature accept only recover == address(this) (ETWallet.sol:369, 153); trades are onlySelf (:106-109); unlockCallback needs the pool manager (:303); node backs balances and the pull"
+  claims: "64f9409f33287cbbafca91ed36b2192bca6805ccbacfa572818ec8c96901a25b"
 related: []
 ---
 

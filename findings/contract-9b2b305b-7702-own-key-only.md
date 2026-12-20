@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeWithSig reverts unless ECDSA.recover==address(this) (line 105); execute/swapNative/swapERC20 are onlySelf; no other key path; 2.47 ETH would lock if delegation is replaced by real code"
   claims: "fe8378a82388e9317c2ea2cc4b12f7a9f676310f780383f9df4d3939c3adf08e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeWithSig requires recover == address(this) (Cypher7702SwapExecutor.sol:105), other entries onlySelf (line 58); nonce 53 at both blocks and 2.47 ETH under a live delegation"
+  claims: "195aa89da45e7dad8651947f704b4dd0c5692df989b357d39a136daf0aa1dcf7"
 related: []
 ---
 

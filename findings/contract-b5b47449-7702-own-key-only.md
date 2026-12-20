@@ -126,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: signed execute reverts unless recovery equals ADDRESS, a signed call succeeded, delegation/nonce/balance read; no other finding filed."
   claims: "b1ea8e5606790f5390c04f0a48bae15c8c73162518255e7dd04b627d32791574"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode compares the recovered address with ADDRESS and reverts 0x5cd5d233; the logic has no CALLER opcode (disassembly at the block); 0 ETH, liveness matches"
+  claims: "ba96a88af9bdb096a3f72c7c853cda2141af604dfb92f74843209593766d3e81"
 related: []
 ---
 

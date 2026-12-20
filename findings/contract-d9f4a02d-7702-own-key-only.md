@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every signed path (execute*, session*, burn*, fallback) reaches _validateSignature, recover == address(this) (TKGasDelegate.sol:347); node shows the 7702 delegation, 0.118 ETH, nonce 2"
   claims: "bd6bb8a0e7a684ebd1cfa09cc50669b890b5742cdf8d21816a766efb8311517c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every signed path goes through _requireSelf/_validateSignature, recover == address(this) (TKGasDelegate.sol:340-347); node shows the delegation, 0.118 ETH and signed nonce 2 at both blocks"
+  claims: "59274239ee51b950e324ac5930689e871e1490eb97b9f8dd7c24ccd3294e09fd"
 related: []
 ---
 

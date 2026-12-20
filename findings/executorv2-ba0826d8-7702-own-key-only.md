@@ -234,6 +234,12 @@ reviews:
     are self-only; no ERC-1271. As real code the account could neither sign nor send: INFORMATIONAL PQ-20, funds-locked
     (re-rated from LOW/liveness). A copy''s replay reverts with the logic as real code and passes with the delegation.
     Refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: batchExecuteRelayed requires the ECDSA signer == address(this) (SanityChecks.sol:17-21), batchExecute/fallback are onlySelf; replays succeed under EIP-8151 and fail with real code"
+  claims: "240019269cdc18caeca4e9758fe739a8a95e85ab37b36c02bdd9b92abdbac290"
 related: []
 ---
 

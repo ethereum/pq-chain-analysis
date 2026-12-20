@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: MaxGuard ERC-1271 accepts only recovery to the account, the cited rescue's digest recovers the account itself and the NFT transfer succeeded; no other finding filed."
   claims: "5fd5969ed0c1501d8ee2f766f4ebc03315b467ce609b212a409841c836bcc8c5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature accepts the rescue signature that recovers to the account and refuses another; decompiled execute functions answer only 0x0000fe19, and owner functions run only there"
+  claims: "b2f9b1930bff8fc81308c05aac4f67971c282b5f7b2d4499e2ea148f0c56ccc7"
 related: []
 ---
 

@@ -132,6 +132,12 @@ reviews:
   rating: INFORMATIONAL
   note: 'kept: Claude dropped one unbacked word (''signed'' batch: a nonce of 1 does not show a signed batch) through
     submit; a fresh refuter agrees on every part. 606 delegated accounts.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Recovered signer must equal ADDRESS (self-sig bytecode); replays succeed under EIP-8151 and fail with real code; 0xb61d27f6/0xb6e0b5ae revert 0x48f5c3ed for a stranger (node, run here)"
+  claims: "d771c96da06dacd6c2dbb3f1b078b8e3f037c7cb450439f9e40730e7bd9f66b7"
 related: []
 ---
 

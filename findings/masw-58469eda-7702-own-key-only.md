@@ -198,6 +198,12 @@ reviews:
     recovering to the account itself; no ERC-1271. As real code the account''s funds lock (0.08 ETH, 1,880.12 USDC
     here). LOW -> INFORMATIONAL PQ-20, funds-locked, users. Refuter objected that the code is verified (MASW), to
     ''sender'' and to ''neither sign''; the author reworked the card; the same refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode and calls show executeBatch requires caller == named relayer and the recovered signer == the account (badsig, selfbad revert 0x8baa579f); no 1271; node backs balances and the batch"
+  claims: "8de7cc02d12783206b46ffbe13426dc4a153e42004aa31e94e8eb4ed86f5dbfe"
 related: []
 ---
 

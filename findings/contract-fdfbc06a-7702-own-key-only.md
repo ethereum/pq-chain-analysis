@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signed batch requires ECDSA recover == address(this) (BatchCallAndSponsor.sol:60-61), unsigned needs msg.sender == this (73); account is a 7702 delegation holding 0.018 ETH, LINK"
   claims: "1d86b4fa3164c80c291ea55a4676ffe87febb7b640949fdcd55215a58fb314dd"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute(calls,sig) needs ECDSA.recover == address(this) (BatchCallAndSponsor.sol:60-61), execute(calls) needs msg.sender == this (:73); no other value path; node shows delegation, ETH and LINK"
+  claims: "a8b9b5211d329aebcc10e431fd8dbe4e1898439c3f138174be419517901b33f4"
 related: []
 ---
 

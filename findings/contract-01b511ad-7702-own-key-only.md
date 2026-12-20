@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Recovery compares with ADDRESS, the sponsor gate and self-call gates are in the bytecode, no ERC-1271; a live user account (nonce 11) holding 0.00023 ETH."
   claims: "b593aef4c07301e9ae8851883d29864e24b86218715a17baffbea02c7ffd16d6"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Recovery compared with ADDRESS, sponsor and self-call gates in bytecode, stranger calls revert 0x29c3b7ee while the self call passes, no 0x1626ba7e; live delegation holding 0.00023 ETH"
+  claims: "2645914dee3e91f1072816d21c6b457b4a179c26e6b689d722b780cc14d56ab0"
 related: []
 ---
 

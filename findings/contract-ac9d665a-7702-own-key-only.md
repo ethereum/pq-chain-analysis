@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's code returns the ERC-1271 magic value only when ECDSA recovers the account's own address. All 12 checks re-ran ok on the node at block 26,438,999."
   claims: "b0e8aa822d5141d438c8adf2b99e5ad77b59757aa17cbb948d370e7bbf8e5f3f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature magic only on recover == ADDRESS, junk signature refused, execute gated to self or operator 0x4a1639ee, which calls only on the delegation code hash; 0.000776 ETH held"
+  claims: "8f1b9ce16b2fda0e7fa6da310d71459e7c5f539f426de21b8bdadf7a1bf951b0"
 related: []
 ---
 

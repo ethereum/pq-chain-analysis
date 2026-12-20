@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 action: Keep the EIP-7702 delegation, or move the funds out and use logic with another key, before the account takes
   real code.
 evidence_level: bytecode
@@ -77,6 +77,20 @@ checks:
   - justification
   - action
   - notes
+- id: bal-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xa9a46630b51abb8fb33de9c9cf4d04b537154e75'
+  is: '8723023541345375'
+  says: the account holds 0.0087 ETH
+  for:
+  - what
+- id: eip3607-ref
+  ref: https://github.com/ethereum/EIPs/blob/3e56771ce1ee7ebfcbe1dac119a6b71da89c46b6/EIPS/eip-3607.md
+  says: an account with real code cannot send transactions
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -111,7 +125,7 @@ related: []
 
 ## What happens
 
-This account runs EIP-7702 delegate code whose signed paths recover an ECDSA signature and check that the signer is the account itself. If the holder's account takes real code, those paths stop working; the delegation keeps working.
+This account runs EIP-7702 delegate code whose signed paths recover an ECDSA signature and check that the signer is the account itself. If the holder's account takes real code, those paths stop working and it cannot send, so its 0.0087 ETH would lock; the delegation keeps working.
 
 ## Evidence
 

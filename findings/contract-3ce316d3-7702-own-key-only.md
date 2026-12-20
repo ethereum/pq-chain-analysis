@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account logic runs a relayed batch only when the signature recovers to the account's own address. All 15 checks re-ran ok on the node at block 26,438,999."
   claims: "10dbaa1afdf68d24a647368a839c616b547611fc27be63ee869cc5774e11eded"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show recovery compared with ADDRESS, the self-call branch and relayer gate; owner-cannot-set call reverts; selfok passes; 0.295 ETH held under a live delegation"
+  claims: "2d851aa4eb15808f9a5d7b6f3c08f37c4db358e3ebcae13678cac332dc7cc77e"
 related: []
 ---
 

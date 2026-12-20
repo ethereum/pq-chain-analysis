@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code answers isValidSignature only when the recovered address equals the account itself. All 8 checks re-ran ok on the node at block 26,438,999."
   claims: "b656a94527e373ec45183213e534c59f998a0a2b4c31fd572a3b633448c8b633"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature compares the recovery with ADDRESS (bytecode checks); the decompiled code gates other entries to self, Morpho, Balancer, PoolManager or a self-initiated Spark call"
+  claims: "12bc04537c45248d7829919b462873f7c01ed8a1ed7d4b59f131d0ab448e9d81"
 related: []
 ---
 

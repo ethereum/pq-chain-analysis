@@ -211,6 +211,12 @@ reviews:
     accept only a signature recovering to the account itself, no caller check, no other exit; if the account adopts
     the logic as real code (EIP-8298 SETCODEFROM) its 0.0435 ETH and 1.14 USDC lock. LOW -> INFORMATIONAL PQ-20,
     funds-locked. Refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All four call entries require recover == address(this) (GasSponsor.sol:250-254, 281-284), isValidSignature too (line 209); 0.0435 ETH and 1.14 USDC read at the block"
+  claims: "f749453d556593c3ceefef43a68ae986341f8db8cbff04732e77d887605fb9a3"
 related: []
 ---
 

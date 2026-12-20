@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeBatch (GiddyEoaDelegator.sol:81-89) accepts only a signature recovering to address(this); node shows the 7702 delegation, balance, nonce 1 and the successful tx"
   claims: "d0b9441a37ab4561c57f986384512f272be66bbb4fe9ed7acdfe68dde3e2b2a2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeBatch reverts unless the recovered signer is address(this) (GiddyEoaDelegator.sol:81-89); the only other entries are views and empty receive/fallback; live delegation holding ETH"
+  claims: "c7ea214e8ea4d2753648dddffc3f07e87d2ebad0d0ce7a3c5c668a82537aa039"
 related: []
 ---
 

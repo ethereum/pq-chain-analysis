@@ -218,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account's logic compares the address ECDSA recovers with the account itself and refuses a batch signed by another key. All 17 checks re-ran ok on the node at block 26,438,999."
   claims: "bce646f8b1ebb8d21949f69f72750c0e2713df75678838471ac3a5c68cb4db1a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed execute requires the recovered address == ADDRESS (bytecode, foreign call reverts InvalidSignature); unsigned execute and invalidateNonce revert OnlySelf; no 1271/4337; node backs balances"
+  claims: "a6a06a8c900909a63d8994d33539eb89c452122667eed896faf998fa2edd57c6"
 related: []
 ---
 
