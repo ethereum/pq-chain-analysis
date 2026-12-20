@@ -38,7 +38,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ERC-1271 path recovers via precompile and returns 0x1626ba7e only when recovered == ADDRESS (self-compare, recover, erc1271 pass); delegation, nonce and balance read ok at the block"
+  claims: "8131f99a271521e369e3023f42a529e829fc4479281236ad576bd4257739c25a"
 related:
 - contract-4063d5c9-7702-own-key-only
 checks:
