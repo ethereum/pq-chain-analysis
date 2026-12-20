@@ -2,7 +2,7 @@
 id: contract-ab7edba8-7702-own-key-only
 format: 2
 title: Account's own-key-only delegate logic locks its funds as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account takes this logic as real code.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Delegate 0xa845c743 runs relayed batches only after validator 0x380ff867 checks a co-signer and a second signature against CALLER; validateUserOp recovers to the account; unsigned batch: caller 0."
+  claims: "763a5c78772dc8652d635a084b75831ef3430dbc0a470db6617e99252f091ac4"
 related: []
 checks:
 - id: deleg
@@ -157,7 +163,7 @@ checks:
   args:
   - '0xab7edba8ea85392d9fdb47dad5724824a426b914'
   is: '100000000000'
-  says: the account holds 0 WETH
+  says: the account holds 0.0000001 WETH
   for:
   - evidence-2
 - id: tokdai
@@ -166,7 +172,7 @@ checks:
   args:
   - '0xab7edba8ea85392d9fdb47dad5724824a426b914'
   is: '137994842'
-  says: the account holds 0 DAI
+  says: the account holds 0.000000000137994842 DAI
   for:
   - evidence-2
 ---
@@ -174,18 +180,18 @@ checks:
 
 ## What happens
 
-This account delegates through EIP-7702 to logic that accepts only the account's own key. As a delegation it keeps working. As real code the account can no longer authorise anything and, with code, it cannot send transactions, so what it holds locks.
+This account delegates through EIP-7702 to logic in which every path that moves value needs the account's own key; relayed batches also need a co-signer's signature. As a delegation it keeps working. As real code it can authorise nothing and cannot send transactions, so what it holds locks.
 
 ## Evidence
 
-- The [delegate code](code/e8a65d1e2f25056ad25ab39c2694e190633e926236877071662ac1e4220e9caa.sol) recovers a signer and compares it with the address it runs at.
+- The [delegate code](code/e8a65d1e2f25056ad25ab39c2694e190633e926236877071662ac1e4220e9caa.sol) recovers a signer and compares it with the address it runs at (runtime bytes 0x0895-0x08a8); its relayed batch also needs the account's signature.
 - The [account](https://etherscan.io/address/0xab7edba8ea85392d9fdb47dad5724824a426b914) delegates to this logic, has nonce 28 and holds 1,818.28 ETH and 2 priced tokens.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The decompiled validateUserOp recovers a signer and compares it with address(this); the unsigned batch function reverts unless the account calls, and no execute or executeUserOp entry exists. Relayed batches call the validator fixed in the logic, which checks one signature against its stored co-signer and a second against CALLER, the account itself. No stored key or other signer replaces the account's own key. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the account can no longer authorise anything.
+validateUserOp recovers a signer and compares it with address(this); the unsigned batch function (0xf0513f6e) reverts with InvalidSender unless CALLER is zero (0x00bd), so it runs only in an off-chain simulation; neither the account nor the EntryPoint can execute through it, and no execute or executeUserOp entry exists. Anyone may submit a relayed batch (0x9265bb9d has no caller check, and only its deadline is checked at 0x0155). It runs only if the validator fixed in the logic returns. The validator reverts unless the signature at calldata 0x64 recovers to its stored co-signer (slot 1) and the one at 0x84 recovers to CALLER, the account itself, over a digest that binds the chain, the account, the nonce, the deadline, the validator and every call. The co-signer cannot act alone. The validator's owner can replace the co-signer and its operator can pause the validator; either can stop relayed batches, but neither can move the account's value. No stored key or other signer replaces the account's own key. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the account can no longer authorise anything.
 
 ### Checks
 
@@ -196,4 +202,5 @@ The decompiled validateUserOp recovers a signer and compares it with address(thi
 
 ### History
 
-- 2026-12-20: found by task #3824 from public Xatu type-4 authorizations since 2026-10-20; scaffolded by tools/new_finding.py at block 26,668,129; the logic is read from #3733's decompiled code and the earlier account cards of the same code.
+- 2026-12-20: found by task #3824 from public Xatu type-4 authorizations since 2026-10-20; scaffolded by tools/new_finding.py at block 26,668,129; the logic is read from #3733's decompiled code and the earlier account cards of the same code, and checked against the runtime bytecode of the delegate and of validator 0x380ff867 at block 26,668,129.
+- 2026-12-20: #3864: second reading from the runtime bytecode of the delegate and of its fixed validator 0x380ff867 at block 26,668,129: every value-moving path needs a recovery equal to the account, the account's own call, or the fixed EntryPoint running this logic's own-key check; corrections: relayed batches need the account's signature plus a stored co-signer's, the unsigned batch runs only for caller zero, two token amounts are dust, not zero; `copies` is the finder's count and stays unconfirmed until its list is published.

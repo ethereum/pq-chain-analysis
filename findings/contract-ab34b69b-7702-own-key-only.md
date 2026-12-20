@@ -2,7 +2,7 @@
 id: contract-ab34b69b-7702-own-key-only
 format: 2
 title: Account's own-key-only delegate logic locks its funds as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account takes this logic as real code.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Delegate 0x490aac77 code at 26,668,129: every value path needs a recovery equal to the account (0x094e, validator 0x696ada22 checks CALLER) or caller zero; none runs without the account's key."
+  claims: "b37d3e629df553acd15b5a557907d7aae5351e8c79ffd2ecbe4260875165c91d"
 related: []
 checks:
 - id: deleg
@@ -120,7 +126,7 @@ checks:
 - id: valself
   bytecode: '0x696ada227454bd0bf38e8605ab7bacc02a293605'
   has: 6001600160a01b0390811691160361144d57565b638baa579f
-  says: the validator reverts unless a recovered address is the expected one
+  says: the validator reverts InvalidSignature unless the second recovered address equals CALLER
   for:
   - evidence-1
   - what
@@ -159,6 +165,18 @@ checks:
   says: the account holds 0.0001 crvUSD
   for:
   - evidence-2
+- id: valaddr
+  bytecode: '0x490aac77c960b0569c8e446ac7e12490bd44ca1d'
+  has: 7f000000000000000000000000696ada227454bd0bf38e8605ab7bacc02a293605
+  says: the delegate calls a constant validator 0x696ada22, not one from storage
+  for:
+  - notes
+- id: nosigbatch
+  bytecode: '0x490aac77c960b0569c8e446ac7e12490bd44ca1d'
+  has: 336100ef57
+  says: the unsigned batch functions revert for any non-zero caller
+  for:
+  - notes
 ---
 
 
@@ -175,7 +193,7 @@ This account delegates through EIP-7702 to logic that accepts only the account's
 
 ### Mechanism
 
-The decompiled validateUserOp (selector 0x19822f7c) recovers a signer and compares it with address(this); the unsigned batch functions revert unless the account or the EntryPoint calls, and no execute or executeUserOp entry exists. Relayed batches go through the validator fixed in the logic, which needs one signature from a listed co-signer and a second from the account itself (CALLER). No stored key or other signer replaces the account's own key. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the account can no longer authorise anything.
+The decompiled validateUserOp (selector 0x19822f7c) recovers a signer and compares it with address(this); the unsigned batch functions 0xf0513f6e and 0x3b135650 revert for every caller other than address zero (their only guard is CALLER at 0x00cd and 0x0318, error 0xddb5de5e), so they never run on chain, and no execute or executeUserOp entry exists. Relayed batches go through the validator fixed in the logic, which needs one signature from a co-signer listed in its storage (changeable by its owner) and a second that recovers to the account itself (CALLER); its owner cannot change that second requirement. No stored key or other signer replaces the account's own key: the co-signer is required in addition, and isValidSignature (0x1626ba7e) also accepts only a 64-byte signature that recovers to the account. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the account can no longer authorise anything.
 
 ### Checks
 
@@ -187,3 +205,4 @@ The decompiled validateUserOp (selector 0x19822f7c) recovers a signer and compar
 ### History
 
 - 2026-12-20: found by task #3824 from public Xatu type-4 authorizations since 2026-10-20; scaffolded by tools/new_finding.py at block 26,668,129; the logic is read from #3733's decompiled code and the earlier account cards of the same code.
+- 2026-12-20: #3864: second reading from the runtime bytecode of the delegate and of its fixed validator 0x696ada22 at block 26,668,129: every value-moving path needs a recovery equal to the account, the account's own call, or the fixed EntryPoint running this logic's own-key check; corrections: the unsigned batch functions run only for caller zero, the validator is a constant, its owner can change only the co-signer list; `copies` is the finder's count and stays unconfirmed until its list is published.
