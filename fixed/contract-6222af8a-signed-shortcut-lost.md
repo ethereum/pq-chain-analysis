@@ -1,5 +1,5 @@
 ---
-id: contract-842a5bf5-signed-shortcut-lost
+id: contract-6222af8a-signed-shortcut-lost
 format: 2
 title: Wallet's ECDSA owners lose signed paths if their accounts take real code
 status: candidate
@@ -12,9 +12,9 @@ study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
 contract:
-  address: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  address: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   code: bytecode
-  code_url: https://etherscan.io/address/0x842a5bf5303affc5d38506173fe9f26bd8e93b65#code
+  code_url: https://etherscan.io/address/0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe#code
   proxy_of: '0x36d3cbd83961868398d056efbf50f5ce15528c0d'
   copies: 114470
   family: 116a29a2fbac870e2d674ad40b02ef2e
@@ -28,21 +28,21 @@ action: Tell ECDSA owners to call execute directly, or rotate their key, before 
 evidence_level: bytecode
 checks:
 - id: code
-  code: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  code: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   is: contract
   bytes: 93
   says: 'the wallet has 93 bytes of code: a contract, not an EOA'
   for:
   - evidence-3
 - id: proxy
-  bytecode: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  bytecode: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   has: 363d3d373d3d363d7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc545af43d6000803e6038573d6000fd5b3d6000f3
   says: the proxy reads the EIP-1967 implementation slot and delegatecalls its target
   for:
   - evidence-3
   - what
 - id: implslot
-  storage: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  storage: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
   is: '0x00000000000000000000000036d3cbd83961868398d056efbf50f5ce15528c0d'
   says: the implementation slot holds the wallet logic 0x36d3…8c0d
@@ -56,21 +56,21 @@ checks:
   for:
   - notes
 - id: adminslot
-  storage: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  storage: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
   is: '0x0'
   says: the EIP-1967 admin slot is zero
   for:
   - notes
 - id: initslot
-  storage: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  storage: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   slot: '0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00'
   is: '1'
   says: 'the wallet''s initialization slot is 1: it is already initialized'
   for:
   - notes
 - id: owners
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: ownerCount()(uint256)
   is: '4'
   says: the wallet has four owner keys
@@ -78,119 +78,119 @@ checks:
   - evidence-3
   - what
 - id: ownerkeys
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0xda2f8895'
-  is: '0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000004867d8dfd5ba681779f9b9dc1f7290c426f1831a64792515e793f46375316e99fd12662b895d5a583ee0d074c973b56e3e8a7e34bff2659ed4ddd0887522a5a850919f3b67f90ba04137011835931e18a4817751cbbdab72fa8f44be8ab3c8919c5bec8afab9b42f54b623a4cc5f8941f62af644d164a824b9787a1a5df1cd3c4'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000004b75162dd959fc5086713d5e5c72e5d5427df7f865cffc6c3b4442a1198fa6391b17cdab60ddf22fb50a78e1c20f3cc9d4ef5203c8aa210f6914284586003c20e54728eb6fd79fd6f4f5d69c451dc26060fac92aeb859aebe8968eb3ece722ffff29506bf92c00eac741833a754e34e6fefdfd837d860988ac402878c59b6435d'
   says: getOwnerKeys returns four key hashes
   for:
   - evidence-1
   - what
 - id: val1
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: getVerifiedValidator(bytes32)(address)
   args:
-  - '0x867d8dfd5ba681779f9b9dc1f7290c426f1831a64792515e793f46375316e99f'
+  - '0xb75162dd959fc5086713d5e5c72e5d5427df7f865cffc6c3b4442a1198fa6391'
   is: '0x0000000000000000000000000000000000000002'
-  says: owner key 0x867d… uses the P-256 validator (2)
+  says: owner key 0xb751… uses the P-256 validator (2)
   for:
   - what
 - id: val2
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: getVerifiedValidator(bytes32)(address)
   args:
-  - '0xd12662b895d5a583ee0d074c973b56e3e8a7e34bff2659ed4ddd0887522a5a85'
+  - '0xb17cdab60ddf22fb50a78e1c20f3cc9d4ef5203c8aa210f6914284586003c20e'
   is: '0x0000000000000000000000000000000000000001'
-  says: owner key 0xd126… uses the built-in ECDSA validator (1)
+  says: owner key 0xb17c… uses the built-in ECDSA validator (1)
   for:
   - evidence-1
   - what
 - id: val3
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: getVerifiedValidator(bytes32)(address)
   args:
-  - '0xc5bec8afab9b42f54b623a4cc5f8941f62af644d164a824b9787a1a5df1cd3c4'
+  - '0x54728eb6fd79fd6f4f5d69c451dc26060fac92aeb859aebe8968eb3ece722fff'
   is: '0x0000000000000000000000000000000000000001'
-  says: owner key 0xc5be… uses the built-in ECDSA validator (1)
+  says: owner key 0x5472… uses the built-in ECDSA validator (1)
   for:
   - evidence-1
   - what
 - id: val4
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: getVerifiedValidator(bytes32)(address)
   args:
-  - '0x0919f3b67f90ba04137011835931e18a4817751cbbdab72fa8f44be8ab3c8919'
+  - '0xf29506bf92c00eac741833a754e34e6fefdfd837d860988ac402878c59b6435d'
   is: '0x0000000000000000000000000000000000000001'
-  says: owner key 0x0919… uses the built-in ECDSA validator (1)
+  says: owner key 0xf295… uses the built-in ECDSA validator (1)
   for:
   - evidence-1
   - what
 - id: set1
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: getOwnerSettings(bytes32)(address,address,uint40,bool,bool)
   args:
-  - '0x867d8dfd5ba681779f9b9dc1f7290c426f1831a64792515e793f46375316e99f'
+  - '0xb75162dd959fc5086713d5e5c72e5d5427df7f865cffc6c3b4442a1198fa6391'
   is:
   - '0x0000000000000000000000000000000000000002'
   - '0x0000000000000000000000000000000000000000'
   - 0
   - true
   - false
-  says: owner key 0x867d… uses validator 2 with no hook, no expiry, admin set
+  says: owner key 0xb751… uses validator 2 with no hook, no expiry, admin set
   for:
   - notes
 - id: set2
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: getOwnerSettings(bytes32)(address,address,uint40,bool,bool)
   args:
-  - '0xd12662b895d5a583ee0d074c973b56e3e8a7e34bff2659ed4ddd0887522a5a85'
+  - '0xb17cdab60ddf22fb50a78e1c20f3cc9d4ef5203c8aa210f6914284586003c20e'
   is:
   - '0x0000000000000000000000000000000000000001'
   - '0x0000000000000000000000000000000000000000'
   - 0
   - true
   - false
-  says: owner key 0xd126… has no hook, no expiry, is an admin and is not expired
+  says: owner key 0xb17c… has no hook, no expiry, is an admin and is not expired
   for:
   - notes
 - id: set3
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: getOwnerSettings(bytes32)(address,address,uint40,bool,bool)
   args:
-  - '0xc5bec8afab9b42f54b623a4cc5f8941f62af644d164a824b9787a1a5df1cd3c4'
+  - '0x54728eb6fd79fd6f4f5d69c451dc26060fac92aeb859aebe8968eb3ece722fff'
   is:
   - '0x0000000000000000000000000000000000000001'
   - '0x0000000000000000000000000000000000000000'
   - 0
   - true
   - false
-  says: owner key 0xc5be… has no hook, no expiry, is an admin and is not expired
+  says: owner key 0x5472… has no hook, no expiry, is an admin and is not expired
   for:
   - notes
 - id: set4
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: getOwnerSettings(bytes32)(address,address,uint40,bool,bool)
   args:
-  - '0x0919f3b67f90ba04137011835931e18a4817751cbbdab72fa8f44be8ab3c8919'
+  - '0xf29506bf92c00eac741833a754e34e6fefdfd837d860988ac402878c59b6435d'
   is:
   - '0x0000000000000000000000000000000000000001'
   - '0x4d8770bdef4d28f1bb56433c85b0b699b4cba6b9'
   - 0
   - true
   - false
-  says: owner key 0x0919… has hook 0x4d87…, no expiry, is an admin and is not expired
+  says: owner key 0xf295… has hook 0x4d87…, no expiry, is an admin and is not expired
   for:
   - notes
 - id: ownkey
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: getVerifiedValidator(bytes32)(address)
   args:
-  - '0x2257cf2eb5f7b4e38dc92f2449040962bb4878c0a93709f000e532c68770fb6d'
+  - '0x2a4272751062af4393f5fd054818303ad8903d8c83c256144ff442af3f74a645'
   is: '0x0000000000000000000000000000000000000001'
   says: the hash of the wallet's own address resolves to the ECDSA validator (1)
   for:
   - notes
 - id: otherkey
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: getVerifiedValidator(bytes32)(address)
   args:
   - '0x8dd832049319556c1cd22ed66ae790d07fea25830a6151c2f0a9879b3ef61305'
@@ -249,7 +249,7 @@ checks:
   for:
   - notes
 - id: execrandom
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0x3f707e6b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
   from: '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
   reverts_with: '0xcbd9d2e0'
@@ -257,19 +257,19 @@ checks:
   for:
   - evidence-2
 - id: execself
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0x3f707e6b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
-  from: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  from: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   is: 0x
   says: execute runs when the wallet itself calls it
   for:
   - evidence-2
 - id: execowner
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0x3f707e6b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
   from: '0x000000000000000000000000000000000000beef'
   override:
-    '0x842a5bf5303affc5d38506173fe9f26bd8e93b65':
+    '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe':
       stateDiff:
         '0x9c4b9613fd40e55ea6b514294373108f296750d0658498d81ca11e2331366dac': '0x000000000000000000000000000000000000000000000000000000000000000b'
         '0x63b469ec02bf1aa1594aebd6bc8cef70d698af2f9a7b6727e35ee1dccec99257': '0x0bdc87366b295f669b3e2c2dd1bba5d06dbdba4132daeb657842f8c809ce62e0'
@@ -283,15 +283,15 @@ checks:
   - justification
   - what
 - id: addself
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0x7935e1458dd832049319556c1cd22ed66ae790d07fea25830a6151c2f0a9879b3ef6130500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
-  from: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  from: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   is: 0x
   says: the wallet can add an owner key by calling itself
   for:
   - action
 - id: addstr
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0x7935e1458dd832049319556c1cd22ed66ae790d07fea25830a6151c2f0a9879b3ef6130500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
   from: '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
   reverts_with: '0xa575ba1c'
@@ -299,47 +299,47 @@ checks:
   for:
   - notes
 - id: updself
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
-  data: '0xac4c5fccd12662b895d5a583ee0d074c973b56e3e8a7e34bff2659ed4ddd0887522a5a8500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
-  from: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
+  data: '0xac4c5fccb17cdab60ddf22fb50a78e1c20f3cc9d4ef5203c8aa210f6914284586003c20e00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   is: 0x
   says: the wallet can update an owner key by calling itself
   for:
   - action
 - id: updstr
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
-  data: '0xac4c5fccd12662b895d5a583ee0d074c973b56e3e8a7e34bff2659ed4ddd0887522a5a8500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
+  data: '0xac4c5fccb17cdab60ddf22fb50a78e1c20f3cc9d4ef5203c8aa210f6914284586003c20e00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
   from: '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
   reverts_with: '0xa575ba1c'
   says: updateOwner reverts NotFromSelf for another address
   for:
   - notes
 - id: remself
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
-  data: '0xfccc3146d12662b895d5a583ee0d074c973b56e3e8a7e34bff2659ed4ddd0887522a5a85'
-  from: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
+  data: '0xfccc3146b17cdab60ddf22fb50a78e1c20f3cc9d4ef5203c8aa210f6914284586003c20e'
+  from: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   is: 0x
   says: the wallet can remove an owner key by calling itself
   for:
   - notes
 - id: remstr
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
-  data: '0xfccc3146d12662b895d5a583ee0d074c973b56e3e8a7e34bff2659ed4ddd0887522a5a85'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
+  data: '0xfccc3146b17cdab60ddf22fb50a78e1c20f3cc9d4ef5203c8aa210f6914284586003c20e'
   from: '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
   reverts_with: '0xa575ba1c'
   says: removeOwner reverts NotFromSelf for another address
   for:
   - notes
 - id: upgself
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0x4f1ef28600000000000000000000000036d3cbd83961868398d056efbf50f5ce15528c0d00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
-  from: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  from: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   is: 0x
   says: the wallet itself can call upgradeToAndCall
   for:
   - notes
 - id: upgrand
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0x4f1ef28600000000000000000000000036d3cbd83961868398d056efbf50f5ce15528c0d00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
   from: '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
   reverts_with: '0xa575ba1c'
@@ -347,7 +347,7 @@ checks:
   for:
   - notes
 - id: pull
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0x9659291c000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001'
   from: '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
   reverts_with: '0xc98f1814'
@@ -355,7 +355,7 @@ checks:
   for:
   - notes
 - id: initcall
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0x466e548300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
   from: '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
   reverts_with: '0xf92ee8a9'
@@ -370,14 +370,14 @@ checks:
   for:
   - notes
 - id: proxuuidproxy
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0x52d1902d'
   reverts_with: '0x9f03a026'
   says: proxiableUUID reverts UnauthorizedCallContext through the proxy
   for:
   - notes
 - id: isig
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: isValidSignature(bytes32,bytes)(bytes4)
   args:
   - '0x2222222222222222222222222222222222222222222222222222222222222222'
@@ -388,17 +388,17 @@ checks:
   - justification
   - what
 - id: isigowner
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: isValidSignature(bytes32,bytes)(bytes4)
   args:
   - '0x2222222222222222222222222222222222222222222222222222222222222222'
-  - '0xd12662b895d5a583ee0d074c973b56e3e8a7e34bff2659ed4ddd0887522a5a85000000000000cfd18ee918d6729134adbc61212142cf71fcf186dfc3123cfca8f7062e0fad5a703cc467d9857349ddb6e148bd1663f5050f3f6b9d788d64349c357f14eb4a5f1b'
+  - '0xb17cdab60ddf22fb50a78e1c20f3cc9d4ef5203c8aa210f6914284586003c20e000000000000cfd18ee918d6729134adbc61212142cf71fcf186dfc3123cfca8f7062e0fad5a703cc467d9857349ddb6e148bd1663f5050f3f6b9d788d64349c357f14eb4a5f1b'
   is: '0xffffffff'
   says: an ERC-1271 query under an owner key hash signed by another key is refused
   for:
   - notes
 - id: isigbad
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   fn: isValidSignature(bytes32,bytes)(bytes4)
   args:
   - '0x2222222222222222222222222222222222222222222222222222222222222222'
@@ -408,7 +408,7 @@ checks:
   for:
   - notes
 - id: vuop
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0x19822f7c0000000000000000000000000000000000000000000000000000000000000060222222222222222222222222222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000000000000000000000000000000006222af8ac12b7d3fe035b6f0fbab65eb4f26adfe000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041cfd18ee918d6729134adbc61212142cf71fcf186dfc3123cfca8f7062e0fad5a703cc467d9857349ddb6e148bd1663f5050f3f6b9d788d64349c357f14eb4a5f1b00000000000000000000000000000000000000000000000000000000000000'
   from: '0x0000000071727de22e5e9d8baf0edac6f37da032'
   is: '0x0000000000000000000000000000000000000001000000000000000000000000'
@@ -417,7 +417,7 @@ checks:
   - justification
   - what
 - id: vuopcaller
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0x19822f7c0000000000000000000000000000000000000000000000000000000000000060222222222222222222222222222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000000000000000000000000000000006222af8ac12b7d3fe035b6f0fbab65eb4f26adfe000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041cfd18ee918d6729134adbc61212142cf71fcf186dfc3123cfca8f7062e0fad5a703cc467d9857349ddb6e148bd1663f5050f3f6b9d788d64349c357f14eb4a5f1b00000000000000000000000000000000000000000000000000000000000000'
   from: '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
   reverts_with: '0xd663742a'
@@ -425,8 +425,8 @@ checks:
   for:
   - notes
 - id: relay
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
-  data: '0xa85a325c000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000067d12662b895d5a583ee0d074c973b56e3e8a7e34bff2659ed4ddd0887522a5a85000000000000cfd18ee918d6729134adbc61212142cf71fcf186dfc3123cfca8f7062e0fad5a703cc467d9857349ddb6e148bd1663f5050f3f6b9d788d64349c357f14eb4a5f1b00000000000000000000000000000000000000000000000000'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
+  data: '0xa85a325c000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000067b17cdab60ddf22fb50a78e1c20f3cc9d4ef5203c8aa210f6914284586003c20e000000000000cfd18ee918d6729134adbc61212142cf71fcf186dfc3123cfca8f7062e0fad5a703cc467d9857349ddb6e148bd1663f5050f3f6b9d788d64349c357f14eb4a5f1b00000000000000000000000000000000000000000000000000'
   from: '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
   reverts_with: '0x8baa579f'
   says: a relayed batch under an owner key signed by another key reverts InvalidSignature
@@ -434,7 +434,7 @@ checks:
   - justification
   - what
 - id: relaybad
-  call: '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  call: '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   data: '0xa85a325c000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000678dd832049319556c1cd22ed66ae790d07fea25830a6151c2f0a9879b3ef61305000000000000cfd18ee918d6729134adbc61212142cf71fcf186dfc3123cfca8f7062e0fad5a703cc467d9857349ddb6e148bd1663f5050f3f6b9d788d64349c357f14eb4a5f1b00000000000000000000000000000000000000000000000000'
   from: '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
   reverts_with: '0xc954459d'
@@ -445,7 +445,7 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
+  - '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
   is: '0'
   says: the wallet holds no ETH
   for:
@@ -454,9 +454,9 @@ checks:
   call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
   fn: balanceOf(address)(uint256)
   args:
-  - '0x842a5bf5303affc5d38506173fe9f26bd8e93b65'
-  is: '3'
-  says: the wallet holds 3 raw units of USDT (0.000003 USDT)
+  - '0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe'
+  is: '6'
+  says: the wallet holds 6 raw units of USDT (0.000006 USDT)
   for:
   - evidence-3
 - id: eip
@@ -466,12 +466,12 @@ checks:
   - action
   - justification
   - what
-- id: selfkh
-  bytecode: '0x36d3cbd83961868398d056efbf50f5ce15528c0d'
-  has: 6bffffffffffffffffffffffff193060601b1660208201525f906034016040516020818303038152906040528051906020012082036110bc5750600191
-  says: a key hash equal to keccak256 of the address the code runs at gets validator 1; others read the stored owner
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800
+    gas, plus 3,100 cold or 200 warm
   for:
-  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -484,8 +484,19 @@ reviews:
   date: 2026-12-19
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The proxy and its four owner keys, the ECDSA owner check and the direct execute path, and the wallet's 0 ETH and 3 raw USDT balance all hold on the re-run checks."
-  claims: "b5be39b035bc1bf01f023d583e45d5401e121b66a7410f099afb41e2c7e62129"
+  note: "tools/verify_card.py, another model, from --prepare: The proxy and its four owner keys, the ECDSA owner check and the direct execute path, and the wallet's 0 ETH and 6 raw USDT balance all hold on the re-run checks."
+  claims: "e4084adadf1835d95f12b3e39d10bcaa112cda1ccc72884c29b7c9c493b471c1"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "6d181ccbd0e782ededab87c8ac9746540fa8b7fbf709165ae30e636df476aa14"
 related: []
 ---
 
@@ -497,13 +508,13 @@ This proxy wallet has four owner keys: three checked with ECDSA and one with P-2
 
 - The [wallet logic](https://etherscan.io/address/0x36d3cbd83961868398d056efbf50f5ce15528c0d#code) recovers an ECDSA signer with ecrecover and accepts it only when its hash equals a stored owner key.
 - Its [direct execute](https://etherscan.io/address/0x36d3cbd83961868398d056efbf50f5ce15528c0d#code) runs calls from the wallet when the caller's address hashes to a live owner key, with no signature.
-- The [wallet](https://etherscan.io/address/0x842a5bf5303affc5d38506173fe9f26bd8e93b65) is a proxy to that logic with four owners; it holds no ETH and 3 raw units of USDT (0.000003 USDT).
+- The [wallet](https://etherscan.io/address/0x6222af8ac12b7d3fe035b6f0fbab65eb4f26adfe) is a proxy to that logic with four owners; it holds no ETH and 6 raw units of USDT (0.000006 USDT).
 
 ## Reviewer notes
 
 ### Mechanism
 
-Proxy 0x842a…3b65 is 93 bytes: it reads the EIP-1967 slot and delegatecalls 0x36d3…8c0d (23,615 bytes). getVerifiedValidator returns 1 for keccak256 of the packed own address, else a stored owner key's validator. Validator 1 is the ECDSA branch: a STATICCALL to precompile 1 with all gas, accepted when keccak of the packed recovery equals the key hash. Validator 2 is the P-256 branch (precompile 0x100). ownerCount is 4: 0xd126…, 0x0919…, 0xc5be… use validator 1, 0x867d… validator 2; 0x0919… has hook 0x4d8770…. isValidSignature, validateUserOp (EntryPoint only) and executeWithRelayer check signatures through it. execute(Call[]) (0x3f707e6b) hashes CALLER and runs the calls when its validator is nonzero; a random address reverts InvalidCaller. addOwner, updateOwner, removeOwner and upgradeToAndCall need msg.sender == address(this); an owner rotates keys or upgrades via execute. Under EIP-8151 ecrecover returns nothing for an ECDSA owner whose account takes real code: its signed paths stop, the direct execute call stays, and an EIP-7702 delegation works.
+Proxy 0x6222…adfe is 93 bytes: it reads the EIP-1967 slot and delegatecalls 0x36d3…8c0d (23,615 bytes). getVerifiedValidator returns 1 for keccak256 of the packed own address, else a stored owner key's validator. Validator 1 is the ECDSA branch: a STATICCALL to precompile 1 with all gas, accepted when keccak of the packed recovery equals the key hash. Validator 2 is the P-256 branch (precompile 0x100). ownerCount is 4: 0xb17c…, 0x5472…, 0xf295… use validator 1, 0xb751… validator 2; 0xf295… has hook 0x4d8770…. isValidSignature, validateUserOp (EntryPoint only) and executeWithRelayer check signatures through it. execute(Call[]) (0x3f707e6b) hashes CALLER and runs the calls when its validator is nonzero; a random address reverts InvalidCaller. addOwner, updateOwner, removeOwner and upgradeToAndCall need msg.sender == address(this); an owner rotates keys or upgrades via execute. Under EIP-8151 ecrecover returns nothing for an ECDSA owner whose account takes real code: its signed paths stop, the direct execute call stays, and an EIP-7702 delegation works.
 
 ### Checks
 
@@ -516,8 +527,8 @@ Proxy 0x842a…3b65 is 93 bytes: it reads the EIP-1967 slot and delegatecalls 0x
 - Ruled out: non-owner exits: transferFromNative reverts NativeAllowanceExceeded; initialize reverts InvalidInitialization (already initialized).
 - Ruled out: P-256 owners: validator 2 checks P-256 via precompile 0x100 without ecrecover; fixed gas: the ECDSA recovery forwards all gas.
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy; admin slot zero.
-- Ruled out: hook: owner 0x0919… has hook 0x4d8770…; the other three owners have none.
-- Ruled out: value: 0 ETH and 3 raw USDT (0.000003 USDT, priced $0); unpriced tokens not scanned; 114,469 other copies are their own rows.
+- Ruled out: hook: owner 0xf295… has hook 0x4d8770…; the other three owners have none.
+- Ruled out: value: 0 ETH and 6 raw USDT (0.000006 USDT, priced $0); unpriced tokens not scanned.
 
 ### History
 

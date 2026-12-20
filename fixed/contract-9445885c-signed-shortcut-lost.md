@@ -482,6 +482,12 @@ checks:
   for:
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800
+    gas, plus 3,100 cold or 200 warm
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -496,6 +502,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The proxy and its four owner keys, the ECDSA owner check and the direct execute path, and the wallet's 0 ETH and 9 raw USDT balance all hold on the re-run checks."
   claims: "5e4bb060a3390961c2760edf98fec5097695bb984a484cfa0a5fa3827fe4d938"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "d0ea1ebda7f2ae31b21bcec03eead378e85e7d6ae1b9160f88cb2ce86c89237d"
 related: []
 ---
 
@@ -525,7 +542,6 @@ Proxy 0x9445… is 93 bytes: it reads the EIP-1967 implementation slot and deleg
 - Ruled out: P-256 owner: validator 2 checks P-256 without ecrecover, so EIP-8151 does not touch it.
 - Ruled out: upgrade path: upgradeToAndCall needs the wallet itself as caller (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy; admin slot zero.
 - Ruled out: hook: key 0xb281… has hook 0x4d8770…; the other three owners have none.
-- Ruled out: copies: 114,469 other addresses run this code; this card covers this address alone.
 - Ruled out: value: 0 ETH and 9 raw USDT (priced $0) at the block; unpriced tokens not scanned.
 
 ### History
