@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: "Deploy a replacement paymaster with a new signer key before the signer's account takes real code."
 evidence_level: bytecode
 checks:
@@ -43,7 +43,7 @@ checks:
   bytecode: "0x38a94debfa939d46d68b154397ad215d941211a3"
   has: "56d68da73805e34589bae029d3bd7e487047ab0e"
   says: "the runtime code carries the signer address 56d68da73805e34589bae029d3bd7e487047ab0e"
-  for: [what, evidence-2, justification]
+  for: [what, evidence-2, justification, action]
 - id: key-getter
   call: "0x38a94debfa939d46d68b154397ad215d941211a3"
   data: "0x23d9ac9b"
@@ -60,7 +60,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the runtime code embeds the signer the getter returns, the signer has no code; sponsored users submit its signature and cannot make it vouch: third-party holds"
+  claims: "63e1a31370fc5171b91ea7b30ebd244573dc7c8f8948ce619de0cdf763ef3c4e"
 related: []
 ---
 
@@ -78,7 +84,7 @@ An ERC-4337 paymaster: validatePaymasterUserOp recovers the signature with ECDSA
 
 ### Mechanism
 
-The decompiled validatePaymasterUserOp at selector 0xf465c77e reaches the ecrecover precompile and compares the recovered address with the signer key 0x56d68da73805e34589bae029d3bd7e487047ab0e embedded in the runtime code; verifyingSigner() returns the same address. The code has no function that replaces this key. Under EIP-8151 the recovery returns no address once the signer's account has real code, so sponsorship stops. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+The decompiled validatePaymasterUserOp at selector 0xf465c77e reaches the ecrecover precompile and compares the recovered address with the signer key 0x56d68da73805e34589bae029d3bd7e487047ab0e embedded in the runtime code; verifyingSigner() returns the same address. The key is written into the runtime code, so only a new deployment or an upgrade replaces it. Under EIP-8151 the recovery returns no address once the signer's account has real code, so sponsorship stops. The users whose operations it sponsors lose: they submit the signer's signature and cannot make the signer's account vouch.
 
 ### Checks
 
@@ -86,7 +92,12 @@ The decompiled validatePaymasterUserOp at selector 0xf465c77e reaches the ecreco
 - The function selector, key value or storage slot, and key account code were checked at the block.
 - The runtime code was decompiled from bytecode at the block; the key address appears in the code and the getter returns it on chain.
 
+### Questions
+
+- The code has upgradeTo (selector 0x3659cfe6), restricted to 0x329ecaa413fe3a21f4f40499f457647b6ac9ef06 in the decompiled code, which writes one storage slot; no delegatecall appears in the decompiled code. Whether upgradeTo changes the code that runs at this address, and so whether the action should name it as the upgrade path, is not established here.
+
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
+- 2026-12-20: #3805: checked by a second reader; kept a candidate with the question above.

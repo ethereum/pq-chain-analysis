@@ -2,7 +2,7 @@
 id: contract-65257dd2-rotate-signer-before-migrating
 format: 2
 title: "Paymaster accepts only a relayer key fixed in its code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A relayer key fixed in code validates sponsorship; if that account takes real code, sponsorship stops."
 category: migration-notice
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: "Deploy a replacement paymaster with a new relayer key before the relayer's account takes real code."
 evidence_level: bytecode
 checks:
@@ -43,7 +43,7 @@ checks:
   bytecode: "0x65257dd2242b980d7529b1394d1e7997f284dbe5"
   has: "706431177041c87beb1c25fa29b92057cb3c7089"
   says: "the runtime code carries the signer address 706431177041c87beb1c25fa29b92057cb3c7089"
-  for: [what, evidence-2, justification]
+  for: [what, evidence-2, justification, action]
 - id: key-getter
   call: "0x65257dd2242b980d7529b1394d1e7997f284dbe5"
   data: "0x8406c079"
@@ -60,7 +60,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the runtime code embeds the signer the getter returns, the signer has no code; sponsored users submit its signature and cannot make it vouch: third-party holds"
+  claims: "29c14030c73c389c01e06e2c2f5cdf7c951f25b189898f2c294ae10dba016c35"
 related: []
 ---
 
@@ -78,7 +84,7 @@ An ERC-4337 paymaster: validatePaymasterUserOp recovers the signature with ECDSA
 
 ### Mechanism
 
-The decompiled validatePaymasterUserOp at selector 0xf465c77e reaches the ecrecover precompile and compares the recovered address with the relayer key 0x706431177041c87beb1c25fa29b92057cb3c7089 embedded in the runtime code; relayer() returns the same address. The code has no function that replaces this key. Under EIP-8151 the recovery returns no address once the relayer's account has real code, so sponsorship stops. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+The decompiled validatePaymasterUserOp at selector 0xf465c77e reaches the ecrecover precompile and compares the recovered address with the relayer key 0x706431177041c87beb1c25fa29b92057cb3c7089 embedded in the runtime code; relayer() returns the same address. The code has no function that replaces this key. Under EIP-8151 the recovery returns no address once the relayer's account has real code, so sponsorship stops. The users whose operations it sponsors lose: they submit the relayer's signature and cannot make the relayer's account vouch.
 
 ### Checks
 
@@ -90,3 +96,4 @@ The decompiled validatePaymasterUserOp at selector 0xf465c77e reaches the ecreco
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
+- 2026-12-20: #3805: confirmed.
