@@ -317,10 +317,10 @@ Slot 1 packs the owner address and a pause flag; slot 2 maps an address to a sig
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Fixed gas on the recovery: the single recovery call passes all remaining gas, so no fixed price can make the recovery fail; the dossier's trace window holds no recoveries for this address and no replay rows exist for it.
-- Ruled out: An ERC-1271 path for signers whose accounts hold code: neither ERC-1271 selector (0x1626ba7e, 0x20c13b0b) appears in the code, and the only external calls are the recovery precompile, a token balanceOf and the payout transfers.
+- Ruled out: An ERC-1271 path for signers whose accounts hold code: neither ERC-1271 selector appears in the code, and the only external calls are the recovery precompile, a token balanceOf and the payout transfers.
 - Ruled out: A second value exit without signatures: the dispatch table's 16 functions include no sweep, rescue or owner withdrawal; the only transfers out are the two payout calls inside the signature-gated function.
 - Ruled out: Not-affected shapes: the address is a live standalone contract, not an unused implementation; nothing has called it since block 25,036,656 (2026-05-06), but the owner account is active and could restart it, so the notice stands with the dormancy stated.
-- Ruled out: The fallback accepts a plain transfer with under 4 bytes of calldata silently; any such ETH would sit behind the same payout gate, and the balance matches the 15 recorded deposits.
+- Ruled out: The fallback accepts a plain transfer with under 4 bytes of calldata silently and emits nothing; any such ETH would sit behind the same payout gate, and the balance is consistent with the 15 recorded deposits.
 
 ### History
 

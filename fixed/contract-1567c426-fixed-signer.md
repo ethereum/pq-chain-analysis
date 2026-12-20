@@ -4,8 +4,8 @@ format: 2
 title: Payout contract's fixed signer stops its owner's payouts until it vouches
 status: candidate
 severity: INFORMATIONAL
-justification: The signer key is fixed, and the funded balance's owner and the approved recipients cannot make
-  its account vouch.
+justification: Only the owner sends a payout, so the signer's account vouches in that transaction; the signer
+  key is fixed.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: third-party
 action: Move the funds out with the current signer before its account takes code that does not vouch.
   a signer.
 evidence_level: bytecode
@@ -205,7 +204,7 @@ related: []
 
 ## What happens
 
-This contract sends ETH and tokens to approved recipients when its owner calls with the required signatures. The signer key is fixed, and neither the funded balance's owner nor the approved recipients can make the signer's account vouch once it takes code that does not.
+This contract sends ETH and tokens to approved recipients when its owner calls with the required signatures. The signer key is fixed, but the owner submits every payout, so the signer's account vouches in that transaction once called first.
 
 ## Evidence
 
@@ -234,4 +233,4 @@ Unverified code, read from the bytecode. Storage: slot 0 is requiredSigners (1 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: reworked for the second reader's unanswered question: the payout-gas check and the funding tx (2 ETH from a third account, neither the owner nor the signer) show the losers — the funder and the approved recipients — are not the ones who act, so the card is now `unfixed: third-party`, not moved.
+- 2026-12-19: reworked for the second reader's unanswered question (the payout-gas and funding-tx checks added); moved under the owner's ruling 3: only the owner sends a payout, so the signer's account vouches in that transaction (the reader's owner-only probe reverts 'Deswap->onlyOwner').

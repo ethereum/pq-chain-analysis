@@ -153,17 +153,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode compares the recovered signer with the slot-8 owner; no SSTORE writes the owner bytes; whiteListMint reverts on the public flag, which owner-only setBatch can clear"
   claims: "b1551cf5a2e0452847ba72ef181ec165253ab7b4c34b8e85933cfc35664650fe"
-- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: 'fixed: withdraw sends the whole balance to the owner — the holder sends the push itself, and a holder''s own withdrawal runs the holder''s code first, so the push arrives warm (the owners'' option-B ruling, #3455); the card names no receive code that cannot take the stipend even warm, and the mint lock is covered by the owner''s account vouching'
-- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds against the re-runs and my own disassembly, and the option-B ground holds: withdraw() is owner-only (CALLER compared with the slot-8 owner before a 'Must be owner.' revert) and pays the whole balance to that owner with the 2,300-gas stipend (0x08fc), so the holder sends the push itself and the card names no receive code that cannot take the stipend even warm (the owner has no code at the block); the key is truly fixed \u2014 neither transferOwnership/renounceOwnership selector nor either ERC-1271 selector is in the 18,644-byte code, and all eight slot-8 SSTORE sites write only bytes 0x14/0x15/0x1a/0x1c, never the owner bytes \u2014 so the mint stop is the PQ-17 covered case (the owner's account vouches, the signer is the loser), and the whitelist sale being off is stated with its reopen path (setBatch, live owner, nonce 64)."
-  claims: "b1551cf5a2e0452847ba72ef181ec165253ab7b4c34b8e85933cfc35664650fe"
 related: []
 ---
 
@@ -196,4 +185,3 @@ Unverified ERC721A sale, read from the runtime code and a decompilation. Storage
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: moved under the owners' option-B ruling (#3455): the owner's own withdrawal sends the push to itself and runs its code first, so the exit does not lock absent named receive code that cannot take the stipend even warm.

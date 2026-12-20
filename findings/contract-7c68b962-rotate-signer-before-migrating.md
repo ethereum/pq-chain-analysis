@@ -161,17 +161,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check: vouchers need an ECDSA signature from an approved signer, the operator's own account; setSigner adds another key; and the operator's balance leaves only by a 2,300-gas transfer, so funds-locked is right. A PQ-17 notice at INFORMATIONAL, candidate on bytecode evidence."
   claims: "5ab82663a6fec0e6c6b1e6809bfbd910d8c59f4658687cc166b12c09db2b7b37"
-- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: 'fixed: withdrawBalance pays the caller — the operator withdrawing its own balance sends the push itself, and a holder''s own withdrawal runs the holder''s code first, so the push arrives warm (the owners'' option-B ruling, #3455); the card names no receive code that cannot take the stipend even warm, and the voucher lock is covered by the operator''s account vouching'
-- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing re-run check, and the option-B ground holds: withdrawBalance (0x5fd8c710) sweeps the caller's own slot-6/7 balance and pushes it to msg.sender, so the operator sends the push itself; the card names no receive code that cannot take the stipend even warm, and the voucher key is rotatable by setSigner behind a plain operator check, so PQ-17 is covered."
-  claims: "5ab82663a6fec0e6c6b1e6809bfbd910d8c59f4658687cc166b12c09db2b7b37"
 related: []
 ---
 
@@ -205,4 +194,3 @@ Unverified code, read from the disassembly. The two payable redeem functions (0x
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: moved under the owners' option-B ruling (#3455): the operator's own withdrawal sends the push to itself and runs its code first, so the exit does not lock absent named receive code that cannot take the stipend even warm.

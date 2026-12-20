@@ -154,7 +154,7 @@ checks:
   storage: '0x0b51c022a24cf798a85d4327462ca7a161c77f64'
   slot: '0xfd54ff1ed53f34a900b24c5ba64f85761163b5d82d98a47b9bd80e45466993c6'
   is: '0x000000000000000000000000803fae7d7e60ba0268823d9709ac00ae44f853e6'
-  says: 'bag 1''s signing key is 0x803f…53e6; the holder''s 13 bags use four keys, none shared outside this holder'
+  says: 'bag 1''s signing key is 0x803f…53e6; the holder''s 27 bags use four keys, none shared outside this holder'
   for:
   - what
 - id: mint-key
@@ -226,7 +226,7 @@ This contract keeps ETH, tokens and NFTs in bags, each an NFT with its own ECDSA
 
 ### Mechanism
 
-Unverified bytecode. Every outgoing path (ETH 0xd679d884 action 1, ERC-20 0x49aaaab0 action 2, NFT 0x0d84d420 action 3, 0x3a8b035a action 4) and the key change 0xde037a13 (action 0) jump to one routine (0x2b43). It builds keccak(stored key, this, tokenId, nonce, action, data), applies the eth_sign prefix, requires it to equal the supplied hash, recovers the signature with OpenZeppelin ECDSA (precompile 1 called with all gas), and requires the result to equal the bag's stored key (mapping slot 13, struct offset 1), else reverts 0x8baa579f. It then increments the bag nonce; for action 0 with a non-zero new address it stores that address as the bag's key. The key-change entry also requires msg.sender == ownerOf(tokenId). The ETH withdrawal pays the recipient the caller names by the 2,300-gas transfer pattern. The 13 bags of the one holder use four signing keys (bags 1 to 10 share 0x803f…53e6, bags 11 to 13 hold their own), all codeless accounts that have sent no transactions; each bag's mint transaction was sent by the holder with the key in its calldata (bag 1's tx is a check), so the keys are the holder's own. getActiveBvgsPublicKeyForToken returns the stored key to the bag's owner.
+Unverified bytecode. Every outgoing path (ETH 0xd679d884 action 1, ERC-20 0x49aaaab0 action 2, NFT 0x0d84d420 action 3, 0x3a8b035a action 4) and the key change 0xde037a13 (action 0) jump to one routine (0x2b43). It builds keccak(stored key, this, tokenId, nonce, action, data), applies the eth_sign prefix, requires it to equal the supplied hash, recovers the signature with OpenZeppelin ECDSA (precompile 1 called with all gas), and requires the result to equal the bag's stored key (mapping slot 13, struct offset 1), else reverts 0x8baa579f. It then increments the bag nonce; for action 0 with a non-zero new address it stores that address as the bag's key. The key-change entry also requires msg.sender == ownerOf(tokenId). The ETH withdrawal pays the recipient the caller names by the 2,300-gas transfer pattern. The holder's 27 bags use four signing keys (bags 0 to 10 share 0x803f…53e6, the rest hold their own), all codeless accounts that have sent no transactions; each bag's mint transaction was sent by the holder with the key in its calldata (bag 1's tx is a check), so the keys are the holder's own. getActiveBvgsPublicKeyForToken returns the stored key to the bag's owner.
 
 ### Checks
 
@@ -238,7 +238,7 @@ Unverified bytecode. Every outgoing path (ETH 0xd679d884 action 1, ERC-20 0x49aa
 
 ### Questions
 
-- Who holds the bag keys: the 27 bags belong to one account (0xa7a45b3a..., an EIP-7702 delegated account), and the keys (for example 0x803fae7d...) have never sent a transaction.
+- Who holds the bag keys: settled — the mint transactions were sent by the holder with each key in the calldata (mint-key check).
 
 ### History
 

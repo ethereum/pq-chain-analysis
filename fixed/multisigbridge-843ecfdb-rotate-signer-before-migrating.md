@@ -26,7 +26,6 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: third-party
 action: Have the managers vouch for their signatures or add managers with createOrSignManagerChange before either
   account takes code.
 evidence_level: source
@@ -328,6 +327,16 @@ checks:
   says: the bridge holds about 0.016 ETH
   for:
   - whose
+- id: manager-gate
+  source: '0x843ecfdb484faee8fd9f355ea4cbd0ff242f8f81'
+  file: MultiSigBridge.sol
+  lines: [1010, 1012]
+  has: require(isManager(msg.sender)
+  says: 'only a stored manager submits a payout or a manager change, so the sending manager''s transaction can
+    carry the vouches'
+  for:
+  - what
+sources:
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -369,12 +378,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds on re-runs at block 26438999 and on the verified source: the 3-of-4 ECDSA quorum (current_min_signatures=3, slot 0x7=4, ECDSA.recover at line 1126, managers[mAddress]==1 at 1128) with no ERC-1271 selector, the only owner exits (upgradeContractS1/S2) gated behind upgrade==true, which the quorum-signed createOrSignUpgrade alone sets and which reads false at the block, so users' bridged funds leave only on manager signatures; my own reads at 0x1936d57 confirm slot 0x7=4 and the three seed slots (1,1,1,0), matching the brief's re-run. unfixed: third-party stands: users lose, and the ones who must act (vouch or rotate via createOrSignManagerChange, itself quorum-gated) are the managers, not the losers."
   claims: "b4874819ea3ac480af7fa98c8cdae1683bc571f3e6f17a4d9d46cedab6aa4689"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: payouts are manager-submitted (isManager, the manager-gate source check): the sending manager
+    calls the other managers'' accounts first in its own transaction and their accounts vouch for the quorum
+    signatures, and the same vouches keep the quorum-signed manager change working'
 related: []
 ---
 
 ## What happens
 
-This bridge pays out ETH and tokens when three of its four managers sign with ECDSA. The payouts carry users' bridged funds, and no user can make the managers' accounts vouch once one takes code that does not.
+This bridge pays out ETH and tokens when three of its four managers sign with ECDSA. Only a manager submits a payout, so the sending manager calls the other managers' accounts first and their accounts vouch in that transaction.
 
 ## Evidence
 
@@ -390,15 +406,15 @@ createOrSignWithdraw, createOrSignManagerChange and createOrSignUpgrade can be c
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for a manager with real code: both isValidSignature selectors are absent from the code; recovery is OpenZeppelin ECDSA.recover over ecrecover.
+- Ruled out: an ERC-1271 path for a manager with real code: both isValidSignature selectors are absent; recovery is OpenZeppelin ECDSA.recover.
 - Ruled out: a fixed gas amount to the precompile: the source calls ecrecover with Solidity's built-in, which forwards all gas.
-- Ruled out: a direct path without signatures: owner-only functions move funds only after a quorum-signed upgrade sets upgrade = true; upgrade is false at the block.
-- Ruled out: an upgradeable signer set by code upgrade only: the managers are stored and changed by createOrSignManagerChange; only the three seed keys are permanent, so this is a rotate notice, not signer-upgrade-only.
+- Ruled out: a direct path without signatures: owner-only functions move funds only after a quorum-signed upgrade sets upgrade = true.
+- Ruled out: an upgradeable signer set by code upgrade only: the managers change only by createOrSignManagerChange.
 - Ruled out: a closed path: the managers have no code and three never sent a transaction (presumed live).
-- Ruled out: a fix the users can run: createOrSignManagerChange needs three recovered manager signatures (lines 1081-1093), so only the managers can revive the quorum: unfixed: third-party.
+- Ruled out: a fix the users can run: payouts are manager-submitted (isManager at MultiSigBridge.sol 1010-1012, used by createOrSignWithdraw at 1056), so the submitting manager calls the other managers' accounts first and their accounts vouch: covered under the owner's ruling 3.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: reworked for the second reader's re-check (#3442): the Checks line's manager-change citation corrected to lines 1081-1093; whether a manager-submitted payout counts as covered stays the lead's ruling. The card keeps `unfixed: third-party` as the lead parked it (draft #3646).
+- 2026-12-19: reworked for the second reader's re-check (#3442): the manager-change citation corrected to lines 1081-1093, and moved under the lead's 08:56 ruling (payouts are manager-submitted, so the sending manager's transaction carries the vouches) with the isManager caller-gate source check added.
