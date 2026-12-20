@@ -1,0 +1,141 @@
+---
+id: sotokenbridge-1af9d26f-rotate-signer-before-migrating
+format: 2
+title: SO token bridge minting stops if Wormhole guardians take real code
+status: candidate
+severity: INFORMATIONAL
+justification: Relayers submit guardian signatures; guardians with code cannot vouch, and this bridge's Wormhole address is immutable.
+category: migration-notice
+pattern: PQ-17
+study: null
+as_of: 2026-12-18
+block: 26660000
+contract:
+  address: '0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d'
+  name: SOTokenBridge
+  project: null
+  label: null
+  code: verified
+  code_url: https://etherscan.io/address/0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d#code
+  proxy_of: null
+  copies: 1
+  family: null
+  upgradeable: 'no'
+  admin: '0x8d7efffc797aa721c52e783485dc04e2d08246f7'
+value:
+  usd: 0
+  whose: null
+  basis: held
+activity:
+  txs_90d: null
+  last: null
+impact: funds-locked
+action: Deploy a successor bridge before guardians migrate; this contract's Wormhole address is immutable and has no upgrade path.
+evidence_level: source
+sources:
+- who: skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+unfixed: third-party
+checks:
+- id: immutable
+  source: '0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d'
+  file: contracts/SOTokenBridge.sol
+  line: 33
+  has: IWormhole public immutable wormhole;
+  says: the Wormhole verifier is immutable
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: verify
+  source: '0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d'
+  file: contracts/SOTokenBridge.sol
+  line: 164
+  has: (IWormhole.VM memory vm, bool valid, string memory reason) = wormhole.parseAndVerifyVM(encodedVAA);
+  says: bridgeIn requires a valid Wormhole message
+  for:
+  - what
+  - evidence-1
+- id: mint
+  source: '0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d'
+  file: contracts/SOTokenBridge.sol
+  line: 187
+  has: ISOToken(token).bridgeMint(to, uint256(amount));
+  says: bridgeIn mints the token to the recipient
+  for:
+  - what
+  - evidence-2
+- id: owner
+  call: '0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d'
+  fn: owner()(address)
+  is: '0x8d7efffc797aa721c52e783485dc04e2d08246f7'
+  says: the bridge owner
+  for:
+  - action
+  - admin
+- id: no-upgrade
+  selector: '0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d'
+  fn: upgradeTo(address)
+  absent: true
+  says: there is no upgrade function
+  for:
+  - justification
+- id: no-upgrade2
+  selector: '0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: there is no upgrade-and-call function
+  for:
+  - justification
+- id: ecdsa
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Messages.sol
+  line: 93
+  has: if(ecrecover(hash, sig.v, sig.r, sig.s) != guardianSet.keys[sig.guardianIndex]){
+  says: the Wormhole core recovers each guardian signature with ecrecover
+  for:
+  - what
+  - justification
+  - evidence-1
+- id: quorum
+  call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  fn: quorum(uint256)(uint256)
+  args:
+  - '19'
+  is: '13'
+  says: 19 guardians need 13 signatures
+  for:
+  - what
+  - justification
+  - evidence-1
+---
+
+## What happens
+
+This bridge mints SO tokens on Ethereum only after the Wormhole core verifies a message from Solana. Relayers submit guardian signatures, so a guardian with real code cannot vouch and minting stops. The Wormhole address is immutable and the contract has no upgrade path.
+
+## Evidence
+
+- [bridgeIn](https://etherscan.io/address/0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d#code) mints only after the immutable Wormhole core verifies a message.
+- The [contract](https://etherscan.io/address/0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d#code) has no upgrade function or Wormhole setter.
+- [Wormhole core](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ecrecover; 13 of 19 guardians form a quorum.
+
+## Reviewer notes
+
+### Mechanism
+
+bridgeIn calls wormhole.parseAndVerifyVM, checks the Solana emitter, token id and target chain, then bridgeMint to the recipient. wormhole is immutable and set in the constructor; the contract has no upgrade selector. The owner can set token routes, pause and change the Solana emitter, but cannot replace the verifier. Under EIP-8151 a guardian with real code stops counting, so bridgeIn reverts.
+
+### Checks
+
+- bridgeIn: parseAndVerifyVM at contracts/SOTokenBridge.sol line 164; bridgeMint at line 187.
+- wormhole is immutable at line 33; setToken is onlyOwner at line 105.
+- No upgradeTo or upgradeToAndCall selector; owner() at block 26,660,000: 0x8d7efffc797aa721c52e783485dc04e2d08246f7.
+
+### History
+
+- 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
