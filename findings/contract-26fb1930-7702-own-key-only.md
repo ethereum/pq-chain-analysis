@@ -39,7 +39,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own/self/ecrecover bytes pass; disassembly: isValidSignature compares recovered with ADDRESS, actions gate CALLER==ADDRESS, callbacks need known caller plus a transient commit"
+  claims: "ecd93a1a1173e2d6452549d91650de2528c045963fcfb3d25c0f5f09b96e04fd"
 related:
 - contract-255fbd77-7702-own-key-only
 checks:

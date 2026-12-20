@@ -38,7 +38,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: self-compare bytes sit in isValidSignature (0x1c70): ecrecover via 0x23e2, AND ADDRESS EQ, returns 0x1626ba7e else 0xffffffff; deleg, nonce 4, 0.00000852 ETH ok"
+  claims: "a1768c44d876ee8459b4ec181000cd39f951fd28e87dc2bd42155ded45e78a9e"
 related:
 - contract-4063d5c9-7702-own-key-only
 checks:
