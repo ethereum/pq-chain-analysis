@@ -2,7 +2,7 @@
 id: contract-13a3a370-rotate-signer-before-migrating
 format: 2
 title: "Account accepts only its stored owner's signature"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A stored owner key validates operations; if that account takes real code, signatures stop and the account locks."
 category: migration-notice
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 unfixed: no-vouch
-action: "Move any funds out before the owner's account takes real code; the code has no owner rotation."
+action: "Move any funds out before the owner's account takes real code; the code has no transferOwnership."
 evidence_level: bytecode
 checks:
 - id: validate
@@ -61,13 +61,26 @@ checks:
   fn: "transferOwnership(address)"
   absent: true
   says: "the code has no transferOwnership function"
-  for: [action, justification]
+  for: [action, evidence-2]
+- id: owner-direct
+  call: "0x13a3a37075f166b8b07cf1ebac79b73916fe7aca"
+  from: "0xd2eb4a563c3c9eccefd4177f3404bc2bf45814ea"
+  data: "0x163810900000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "not owner"
+  says: "the owner calling the batch function 0x16381090 directly, with empty lists, is refused with not owner at the block"
+  for: [what, evidence-2, justification]
 sources:
 - who: "skylenet:T-01a28f8c-b9f0-770a-97b5-b2c41a33ecb8"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp compares ecrecover with the stored owner (slot and getter pass), the owner has no code, and the owner's direct batch call is refused with not owner, so only the EntryPoint path moves funds: no-vouch holds"
+  claims: "8398ce2690e728cbde25736481d2cb0443f76a5590a65363b18e26af4f08850d"
 related: []
 ---
 
@@ -78,22 +91,23 @@ An ERC-4337 account: validateUserOp recovers the signature with ECDSA and accept
 ## Evidence
 
 - [validateUserOp](code/2bd988c9c8d8fa6c0fdbd6497d8c8ab736ff36a34ccbf594d2502ecf4443124f.sol) recovers the signature with ecrecover and compares it with the owner stored at slot 0.
-- owner() returns [0xd2eb…14ea](https://etherscan.io/address/0xd2eb4a563c3c9eccefd4177f3404bc2bf45814ea) at the block, and the code has no function that replaces it.
+- owner() returns [0xd2eb…14ea](https://etherscan.io/address/0xd2eb4a563c3c9eccefd4177f3404bc2bf45814ea) at the block, and the code has no transferOwnership function; called directly by the owner, the batch function 0x16381090 is refused.
 - [The owner account](https://etherscan.io/address/0xd2eb4a563c3c9eccefd4177f3404bc2bf45814ea) has no code at the block, so an ECDSA key still controls it.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0xd2eb4a563c3c9eccefd4177f3404bc2bf45814ea. The code has no function that replaces the owner key (it offers no transferOwnership). Under EIP-8151 the recovery returns no address once the owner's account has real code, so validation fails and the account cannot move what it holds. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0xd2eb4a563c3c9eccefd4177f3404bc2bf45814ea. The code has no transferOwnership function, and the owner's own direct call to the batch function at selector 0x16381090 is refused with "not owner". Under EIP-8151 the recovery returns no address once the owner's account has real code, so validation fails and the account cannot move what it holds. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000; not a proxy, no EIP-1967 slots; value 0.
-- The function selector, key value or storage slot, and key account code were checked at the block.
+- The function selector, key value or storage slot, and key account code were checked at the block; the owner's direct call to the batch function was simulated at the block.
 - The runtime code was decompiled from bytecode at the block; the owner slot and getter were read at the block.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
+- 2026-12-20: #3805: confirmed.
