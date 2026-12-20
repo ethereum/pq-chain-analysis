@@ -182,6 +182,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MultisigAuth.sol 33-43 tryRecovers trustee and verifier with no ERC-1271; setTrustee is onlyAuthorized (owner, entry point, self); trustee and owner read at the block"
   claims: "93455411e60eaba993876dbb06344d1c1dc12a5766989c35fe945e0bc0396ef2"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner 0x609f...3039 (owner) calls setTrustee directly; onlyAuthorized admits it by the plain check msg.sender == owner() (settrustee, auth, fromowner), and the trustee is replaced without any signature being recovered. No check shows that the owner is live; this rests on the presumption that an admin is unable to act only when that is shown."
 related: []
 ---
 
@@ -216,3 +221,4 @@ The proxy runs KresusVault, an ERC-4337 account. transferOwnershipTrustee (Kresu
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3781: kept in fixed/: setTrustee replaces the key by a direct caller-checked call.
