@@ -185,6 +185,7 @@ registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Valid
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: #3983: checked by a second reader; kept a candidate with the copies question.
 
 ### Questions
 
