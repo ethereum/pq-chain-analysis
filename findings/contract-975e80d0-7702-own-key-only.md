@@ -2,7 +2,7 @@
 id: contract-975e80d0-7702-own-key-only
 format: 2
 title: Leverage-helper account can no longer act if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -39,7 +39,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: its code hash equals the confirmed twin's at the block (checks hash, twinhash), so the twin's reading holds: the recovery is compared with ADDRESS, actions need CALLER == ADDRESS, callbacks need a fixed protocol caller and the account's own transient value; delegation, nonce and holdings re-read at 26664000"
+  claims: "0502f271ee13978d6e77b9870342fa2ec8c5467599f7e305051f2a0d422724d8"
 related:
 - contract-255fbd77-7702-own-key-only
 checks:
@@ -95,6 +101,45 @@ checks:
   - justification
   - action
   - evidence-3
+- id: dcode
+  code: '0xf761d2ff244b6f00e1df4350c3a71bb33f9b23e8'
+  is: contract
+  bytes: 12829
+  says: the delegate holds 12,829 bytes of runtime code
+  for:
+  - notes
+- id: hash
+  call: '0x000000000000000000000000000000000000c0de'
+  fn: codehash(address)(bytes32)
+  args:
+  - '0xf761d2ff244b6f00e1df4350c3a71bb33f9b23e8'
+  override:
+    '0x000000000000000000000000000000000000c0de':
+      code: '0x6004353f5f5260205ff3'
+  is: '0x122bb3436228f43a82413a7b8c60b4a2c968b76ee2a6b078181606e993a1ffb5'
+  says: keccak256 of the delegate's runtime code, read by EXTCODEHASH in a probe that the call places at an unused address
+  for:
+  - notes
+  - what
+- id: twinhash
+  call: '0x000000000000000000000000000000000000c0de'
+  fn: codehash(address)(bytes32)
+  args:
+  - '0xe632ebbe86e3b46876e85de0547bdf08e460ec9d'
+  override:
+    '0x000000000000000000000000000000000000c0de':
+      code: '0x6004353f5f5260205ff3'
+  is: '0x122bb3436228f43a82413a7b8c60b4a2c968b76ee2a6b078181606e993a1ffb5'
+  says: the same probe gives the same hash for the delegate of the related card, so both run the same code
+  for:
+  - notes
+  - what
+- id: flash
+  selector: '0xf761d2ff244b6f00e1df4350c3a71bb33f9b23e8'
+  fn: onMorphoFlashLoan(uint256,bytes)
+  says: the code has Morpho's flash-loan callback, the entry a leverage helper uses
+  for:
+  - what
 - id: nonce
   nonce: '0x975e80d0902a5678e9af9c8a18abcd7cdf882530'
   is: 4
@@ -127,14 +172,14 @@ This account runs an unverified leverage helper through an EIP-7702 delegation, 
 
 ### Mechanism
 
-The account's code is an EIP-7702 delegation to unverified logic. Its isValidSignature function calls ecrecover through the 0x01 precompile and compares the result with ADDRESS, and its actions require msg.sender == ADDRESS. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code it can no longer act.
+The account's code is an EIP-7702 delegation to unverified logic. Its isValidSignature function calls ecrecover through the 0x01 precompile and compares the result with ADDRESS, and its actions require msg.sender == ADDRESS. The code is the twin delegate's byte for byte, so the twin's reading holds at the same pcs: the recovery at 0x301a is compared with ADDRESS at 0x1cdf, the action entries compare CALLER with ADDRESS at 0x7f1, 0x9e2, 0x160e and 0x17c5, and the flash-loan and swap callbacks need a fixed protocol caller and a transient value the account wrote in its own action. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code it can no longer act.
 
 ### Checks
 
-- At block 26,664,000: the account's code is an EIP-7702 delegation to 0xf761d2ff244b6f00e1df4350c3a71bb33f9b23e8; the delegate's runtime code is 12,829 bytes and its hash equals the carded twin delegate 0xe632ebbe86e3b46876e85de0547bdf08e460ec9d's code. The account holds 0.00000397 ETH and has nonce 4.
-- Accounts on this delegate: 1. This is the only account on the delegate.
+- At block 26,664,000: the account's code is an EIP-7702 delegation to 0xf761d2ff244b6f00e1df4350c3a71bb33f9b23e8; the delegate's runtime code is 12,829 bytes and its hash equals that of the carded twin delegate 0xe632ebbe86e3b46876e85de0547bdf08e460ec9d (checks dcode, hash, twinhash). The account holds 0.00000397 ETH and has nonce 4.
 - The code reading is the carded twin's (contract-255fbd77-7702-own-key-only); its checks on the delegate's code are asked at this delegate, and the account's delegation and holdings are read here.
 
 ### History
 
 - 2026-12-19: found by the own-key-only class of delegate code on #3659; scaffolded by tools/new_finding.py at block 26664000; the code reading is the carded twin's (contract-255fbd77-7702-own-key-only).
+- 2026-12-19: confirmed on #3786 by a reader who is not the finder: the delegate's code hash equals the twin delegate's at the block, so the twin card's reading applies; the account's delegation, nonce and holdings were re-read.
