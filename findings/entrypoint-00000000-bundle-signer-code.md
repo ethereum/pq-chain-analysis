@@ -76,6 +76,11 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-23
+- who: "parithosh:01a25f3a-cd7a (Zhipu GLM), issue #4005, paymasterAndData recovered per op over the same blocks, signer sets read at block 26,660,000. SingletonPaymasterV7 0xe6f6b1a4c77de44116f9e0e84b388cccf90bdc5b (ops relayed through verified TKGasStation 0x5af5194b4b0909eb978e3cf1e25333852277f07d): 203 ops (7 a day), 2 senders, all 200 sampled ops signed by 0x69dced15e333abebc7915c5e021e6b7bcb7e661a, its only registered signer since deployment (constructor array; no SignerAdded or SignerRemoved events ever), EOA, no code, nonce 0. Circle SponsorPaymaster 0x03df76c8c30a88f424cf3cbbc36a1ca02763103b: 3,387 ops (113 a day), 2,066 senders, all 240 sampled ops signed by registered 0xf194bde4a6961ebeae5e4baa0a69fb84bddd54c5. Pimlico SingletonPaymasterV7 0xfc7035c3013c1759ed0faeacc1bb6f094b2fc23d: 1,579 ops (53 a day), 415 senders, sampled split 172/173 registered 0x1e2dd8cde384812a2911d4b8a291d5a72f2c59a2, 1/173 0x579d38c85b82979df6daf3d1067f5b6d0cd728c7; two further unverified paymasters on this EntryPoint are reported to the study lead separately"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+  pattern: PQ-23
 reviews:
 - who: EntryPointRefuter, refuter (a fresh agent that tried to break the card)
   date: 2026-11-25
