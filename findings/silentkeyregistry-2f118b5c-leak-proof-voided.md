@@ -1,8 +1,8 @@
 ---
-id: silentkeyregistry-b67c702d-leak-proof-voided
+id: silentkeyregistry-2f118b5c-leak-proof-voided
 format: 2
 title: A keeper can void the leak proof against it by giving its share key code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A keeper whose share key takes code voids leak proofs and keeps its bond; no update path. Nothing is staked
   today.
@@ -12,12 +12,12 @@ study:
 as_of: 2026-12-20
 block: 26670000
 contract:
-  address: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  address: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   name: SilentKeyRegistry
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2#code
+  code_url: https://etherscan.io/address/0x2f118b5cb1920b0366d96e5754dc94367580329a#code
   proxy_of:
   copies: 1
   family:
@@ -40,12 +40,18 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "skylenet:T-01a292c5-2b19-7612-b6b4-cb34822ef654, Amazon Ergo"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: reportLeak recovers the share key with ecrecover and slashes the keeper's bond; giving that key address real code voids the proof, with no admin or upgrade path. PQ-35 is a different issue."
+  claims: "a6a0ddec2e8107c5ffa0d763384788c9cd8bb2ac1445ea19ea59bfe7dd30488a"
 related:
-- silentkeyregistry-b67c702d-revealed-secret-blocked
+- silentkeyregistry-2f118b5c-revealed-secret-blocked
 checks:
 - id: keeper-key
-  source: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   file: contracts/SilentKeyRegistry.sol
   lines:
   - 30
@@ -56,34 +62,34 @@ checks:
   - what
   - evidence-2
 - id: key-address
-  source: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   file: contracts/SilentKeyRegistry.sol
-  line: 396
+  line: 394
   has: address keyAddress = address(uint160(uint256(keccak256(publicKey))));
   says: accept stores the address of the public key the keeper posts as the share's key address
   for:
   - what
   - evidence-2
 - id: leak-recover
-  source: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   file: contracts/SilentKeyRegistry.sol
-  line: 444
+  line: 442
   has: ECDSA.tryRecover(digest, signature);
   says: reportLeak recovers the signer of the leak report
   for:
   - what
   - evidence-1
 - id: leak-compare
-  source: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   file: contracts/SilentKeyRegistry.sol
-  line: 445
+  line: 443
   has: signer != sh.keyAddress) revert BadSignature();
   says: a leak report counts only if it recovers to the share's key address, with no ERC-1271 path
   for:
   - what
   - evidence-1
 - id: ecrecover
-  source: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   file: '@openzeppelin/contracts/utils/cryptography/ECDSA.sol'
   line: 190
   has: address signer = ecrecover(hash, v, r, s);
@@ -92,9 +98,9 @@ checks:
   - what
   - evidence-1
 - id: leak-slash
-  source: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   file: contracts/SilentKeyRegistry.sol
-  line: 449
+  line: 447
   has: _slash(owner, epoch, slot, sh.keeper, ShareStatus.Leaked, LEAK_REPORTER_BPS);
   says: a proven leak slashes the keeper's bond for that share
   for:
@@ -102,40 +108,40 @@ checks:
   - evidence-1
   - justification
 - id: leak-split
-  source: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   file: contracts/SilentKeyRegistry.sol
-  line: 59
+  line: 57
   has: uint256 public constant LEAK_REPORTER_BPS = 5_000; // 50% reporter / 50% burned
   says: a leak report pays the reporter half the bond and burns the rest
   for:
   - notes
 - id: bond
-  source: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   file: contracts/SilentKeyRegistry.sol
-  line: 53
+  line: 51
   has: uint256 public constant BOND_PER_SHARE = 10_000 ether;
   says: each share a keeper holds locks a bond of 10,000 of the registry's token
   for:
   - justification
   - notes
 - id: leak-window
-  source: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   file: contracts/SilentKeyRegistry.sol
-  line: 438
+  line: 436
   has: if (s.status != Status.Pending && s.status != Status.Armed) revert WrongStatus();
   says: a leak can be reported only before release
   for:
   - notes
 - id: locked
-  source: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   file: contracts/SilentKeyRegistry.sol
-  line: 350
+  line: 348
   has: if (amount > k.stake - k.locked) revert InsufficientFreeStake();
   says: a keeper cannot unbond the bond locked behind a share
   for:
   - notes
 - id: no-admin
-  source: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   file: contracts/SilentKeyRegistry.sol
   line: 44
   has: There is no admin, no upgrade path and no parameter that can be changed.
@@ -145,7 +151,7 @@ checks:
   - justification
   - action
 - id: no-proxy
-  storage: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  storage: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
   is: 0
   says: the EIP-1967 implementation slot is empty, so the address is not a proxy
@@ -153,7 +159,7 @@ checks:
   - upgradeable
   - justification
 - id: no-upgrade
-  selector: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  selector: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   fn: upgradeTo(address)
   absent: true
   says: the code has no upgradeTo function
@@ -162,7 +168,7 @@ checks:
   - justification
   - action
 - id: no-stake
-  call: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  call: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   fn: totalStake()(uint256)
   is: 0
   says: no keeper has stake in the registry at the block
@@ -170,20 +176,36 @@ checks:
   - justification
   - notes
 - id: no-staked
-  logs: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  logs: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   topic: '0x9e71bc8eea02a63969f509818f2dafb9254532904319f9dbda79b67bd34a5f3d'
-  from: 26580397
+  from: 26543823
   count: 0
   says: no keeper has staked since the registry was created
   for:
   - justification
   - notes
 - id: no-proposed
-  logs: '0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2'
+  logs: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
   topic: '0x6808e8ae3b3837a5abedccb69a8e68f581f188a58794ccea2dbd8c4f5e11d6d5'
-  from: 26580397
+  from: 26543823
   count: 0
   says: no owner has proposed a switch since the registry was created
+  for:
+  - notes
+- id: disarm
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
+  file: contracts/SilentKeyRegistry.sol
+  line: 300
+  has: if (sh.status == ShareStatus.Accepted) keepers[sh.keeper].locked -= BOND_PER_SHARE;
+  says: before release, the owner's disarm is the only path that unlocks a bond the keeper cannot unbond
+  for:
+  - notes
+- id: late-slash
+  source: '0x2f118b5cb1920b0366d96e5754dc94367580329a'
+  file: contracts/SilentKeyRegistry.sol
+  line: 462
+  has: _slash(owner, epoch, slot, sh.keeper, ShareStatus.Late, LATE_REPORTER_BPS);
+  says: reportLate slashes only a share left undelivered after the post-release window
   for:
   - notes
 - id: amended
@@ -200,11 +222,11 @@ Keepers lock a bond per share and must keep each share's key secret until releas
 
 ## Evidence
 
-- [reportLeak](https://etherscan.io/address/0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2#code) recovers the leak report's signer with ecrecover, with no ERC-1271 path, and slashes the
+- [reportLeak](https://etherscan.io/address/0x2f118b5cb1920b0366d96e5754dc94367580329a#code) recovers the leak report's signer with ecrecover, with no ERC-1271 path, and slashes the
   keeper's bond only if it is the share's key address.
-- [accept](https://etherscan.io/address/0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2#code) takes the share's key address from the public key the keeper posts: the keeper generates and holds
+- [accept](https://etherscan.io/address/0x2f118b5cb1920b0366d96e5754dc94367580329a#code) takes the share's key address from the public key the keeper posts: the keeper generates and holds
   that key.
-- [The verified source](https://etherscan.io/address/0xb67c702da5e9091ee6edcbfc2e244a68a56cdda2#code) says there is no admin, no upgrade path and no parameter that can be changed.
+- [The verified source](https://etherscan.io/address/0x2f118b5cb1920b0366d96e5754dc94367580329a#code) says there is no admin, no upgrade path and no parameter that can be changed.
 
 ## Reviewer notes
 
@@ -216,27 +238,24 @@ that key proves a leak by signing LeakReport(owner, epoch, slot, reporter = msg.
 the signer with OpenZeppelin ECDSA (ecrecover, no ERC-1271 path), and on a match slashes the bond: half to the
 reporter, half burned. The keeper holds the key too. Under EIP-8151, once the key's address has real code (an
 ECDSA-disabled delegation under EIP-7851, or code under EIP-8298), ecrecover returns nothing for it, so every leak
-proof reverts BadSignature and the keeper keeps its bond. An EIP-7702 delegation still recovers. The amended text does
-not help: only the key's own code can vouch, and the keeper gains when the proof fails. The owner, who sealed its file
-to that key relying on the bond, and the reporter, who holds the proof, lose. The keeper's own code can still vouch for
-its key check in deliver at release, so migrating costs it nothing there. No other function slashes a leak:
-reportLate punishes only a missed delivery after release.
+proof reverts BadSignature and the keeper keeps its bond. An EIP-7702 delegation still recovers. The owner, who sealed
+its file to that key relying on the bond, and the reporter, who holds the proof, lose. No other function slashes a
+leak: reportLate punishes only a missed delivery after release.
 
 ### Checks
 
-- Block 26,670,000: not a proxy, no upgrade function; the source says no admin and no changeable parameter.
-- Stake: totalStake is 0, and no Staked or Proposed log since creation at 26,580,397 (10,000-block windows, emitter
-  and topic set): no keeper has staked and no switch was proposed, so no bond is at stake today.
-- Ruled out: taken back without migrating: the keeper cannot unbond a locked bond; only the owner's disarm unlocks it.
-- Same deployer: its three creations are the registry's token, this registry and a wallet delegate (nonces read at
-  the block); the delegate has no leak proof. The other deployment, 0x2f118b5c, is its own entry.
+- Header facts: this address alone, at block 26,670,000.
+- Not a proxy, no upgrade function; the source says no admin and no changeable parameter (no-proxy, no-upgrade,
+  no-admin).
+- Stake: totalStake is 0, and no Staked or Proposed log since creation at 26,543,823 (10,000-block windows, emitter
+  and topic set): no keeper has staked and no switch was proposed, so the leak path is dormant and no bond is at stake
+  today (no-stake, no-staked, no-proposed).
+- Ruled out: taken back without migrating: the keeper cannot unbond a locked bond; before release only the owner's
+  disarm unlocks it (locked, disarm).
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670000 and judged (task #3933, lead from #3906). The
   blocked-delivery issue of this contract is a separate card (PQ-35).
-
-### Questions
-
-- Copies at other addresses are not established: no bytecode scan was run; only the deployers' own creations were
-  read.
+- 2026-12-20: confirmed in #3963; every check re-run at the block, the severity checked against the
+  voided-by-migration rubric, and no duplicate of the PQ-35 card.
