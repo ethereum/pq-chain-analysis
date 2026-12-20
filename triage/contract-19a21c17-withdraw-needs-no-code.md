@@ -1,0 +1,189 @@
+---
+id: contract-19a21c17-withdraw-needs-no-code
+format: 2
+title: "Players who move their account to code cannot withdraw their balance"
+status: candidate
+severity: INFORMATIONAL
+justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
+category: migration-notice
+pattern: PQ-26
+study:
+as_of: 2026-12-19
+block: 26664000
+contract:
+  address: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  name: "Fomo4d"
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x19a21c1715494413a5052924234c58d24b09b15c#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 847
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-locked
+action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+evidence_level: onchain
+sources:
+- who: "skylenet:T-01a28eae-aa2a-7700-b5ab-4cb597101628, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+checks:
+- id: "name"
+  call: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  fn: "name()(string)"
+  is: "Fomo4d"
+  says: "the contract answers the name Fomo4d"
+  for:
+  - "name"
+  - "notes"
+- id: "gate-reason"
+  bytecode: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  has: "736f7272792068756d616e73206f6e6c79"
+  says: "the runtime code carries the revert reason sorry humans only"
+  for:
+  - "what"
+  - "evidence-1"
+- id: "withdraw-selector"
+  bytecode: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  has: "633ccfd60b"
+  says: "the dispatcher carries the selector of withdraw"
+  for:
+  - "what"
+  - "evidence-1"
+- id: "player-vaults"
+  call: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  fn: "getPlayerVaults(uint256)(uint256,uint256,uint256,uint256,uint256,uint256)"
+  args:
+  - 1
+  is:
+  - 0
+  - 0
+  - 54878243114224407
+  - 61738023503502459
+  - 0
+  - 0
+  says: "player 1 has 0.1166 ETH in its vaults"
+  for:
+  - "evidence-2"
+  - "notes"
+- id: "caller-without-code"
+  call: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  data: "0x3ccfd60b"
+  from: "0xfcaec29e70d57d769e35f62c3b1563470d1766b0"
+  is: "0x"
+  says: "withdraw called from player 1, which has no code, succeeds"
+  for:
+  - "what"
+  - "evidence-2"
+  - "justification"
+- id: "player-code"
+  code: "0xfcaec29e70d57d769e35f62c3b1563470d1766b0"
+  is: "empty"
+  says: "player 1 has no code today"
+  for:
+  - "evidence-2"
+- id: "player-nonce"
+  nonce: "0xfcaec29e70d57d769e35f62c3b1563470d1766b0"
+  is: 2
+  says: "player 1's key has sent transactions"
+  for:
+  - "notes"
+- id: "caller-with-code"
+  call: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  data: "0x3ccfd60b"
+  from: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  reverts_with: "sorry humans only"
+  says: "withdraw called from an address with code reverts at the code-size check"
+  for:
+  - "what"
+  - "evidence-2"
+  - "justification"
+- id: "weth-code"
+  code: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  is: "contract"
+  says: "the calling address of the previous check has code"
+  for:
+  - "evidence-2"
+- id: "caller-code-override"
+  call: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  data: "0x3ccfd60b"
+  from: "0xfcaec29e70d57d769e35f62c3b1563470d1766b0"
+  override:
+    "0xfcaec29e70d57d769e35f62c3b1563470d1766b0":
+      code: "0x00"
+  reverts_with: "sorry humans only"
+  says: "the same call reverts at the code-size check once the player's account has code"
+  for:
+  - "what"
+  - "evidence-2"
+  - "justification"
+  - "action"
+- id: "delegated-vaults"
+  call: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  fn: "getPlayerVaults(uint256)(uint256,uint256,uint256,uint256,uint256,uint256)"
+  args:
+  - 10
+  is:
+  - 0
+  - 0
+  - 0
+  - 0
+  - 80235585642120
+  - 0
+  says: "player 10 has 0.0000802 ETH in its vaults"
+  for:
+  - "evidence-3"
+  - "notes"
+- id: "delegated-code"
+  code: "0xb327d112a560f832765a12c72451de40af3c2be2"
+  is: "delegation"
+  says: "player 10's account holds an EIP-7702 delegation"
+  for:
+  - "evidence-3"
+- id: "delegated-refused"
+  call: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  data: "0x3ccfd60b"
+  from: "0xb327d112a560f832765a12c72451de40af3c2be2"
+  reverts_with: "sorry humans only"
+  says: "withdraw called by player 10, which holds an EIP-7702 delegation, reverts today"
+  for:
+  - "evidence-3"
+  - "notes"
+---
+
+
+## What happens
+
+Fomo4d is a FOMO3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw, and the game's code cannot change.
+
+## Evidence
+
+- The [runtime code](https://etherscan.io/address/0x19a21c1715494413a5052924234c58d24b09b15c#code) gates withdraw on a code-size check and carries the revert reason "sorry humans only".
+- Called from a contract, withdraw reverts with "sorry humans only"; [player 1](https://etherscan.io/address/0xfcaec29e70d57d769e35f62c3b1563470d1766b0) succeeds with 0.1166 ETH in its vault; the same call reverts once that account has code.
+- [Player 10](https://etherscan.io/address/0xb327d112a560f832765a12c72451de40af3c2be2), whose account already holds an EIP-7702 delegation, is refused today with 0.0000802 ETH in its vaults.
+
+## Reviewer notes
+
+### Mechanism
+
+The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the function requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only" unless it is zero. It then pays the caller's stored player vaults and zeroes them. The other ETH sends pay the game's helper contracts, not a player's vaults. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+
+### Checks
+
+At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from player 1 (no code, 2 transactions) it succeeds; with a state override that gives player 1 one byte of code it reverts with the same reason. getPlayerVaults(1) gives 0.1166 ETH; player 10 holds an EIP-7702 delegation, has 0.0000802 ETH in its vaults, and withdraw reverts today. A scan of plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance, found 12 players with a balance.
+
+### History
+
+- 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
