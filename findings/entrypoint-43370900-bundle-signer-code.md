@@ -71,6 +71,11 @@ sources:
   date: 2026-11-25
   by: ai-assisted
   verdict: reported
+- who: "parithosh:01a25a43-beea (Claude), issue #3978, UserOperationEvent over blocks 26,445,000-26,660,000 (2026-11-18 to 2026-12-18, 29.96 days), signer code and nonce read at block 26,660,000: 2,882 ops (96 a day), 455 accounts, 14 paymasters; none through the Pimlico or Alchemy singleton paymasters; every shared ECDSA signer found is an EOA with no code"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+  pattern: PQ-23
 reviews:
 - who: EntryPointRefuter, refuter (a fresh agent that tried to break the card)
   date: 2026-11-25

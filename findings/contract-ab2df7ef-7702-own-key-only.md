@@ -293,9 +293,10 @@ reviews:
     back to the immutable default; unwrapAndValidateSignature accepts a 64/65-byte signature only when ECDSA.recoverCalldata
     == address(this), with no stored keys (keyCount 0) and no other path; ecrecover forwards all gas. PQ-20 migration
     notice, INFORMATIONAL, liveness: the account holds no ETH at the block and value is $0 (unpriced tokens not
-    read). Keep the delegation or move to logic with another key. Refuter agreed; corrected source-check line numbers
-    for the live verified source (704, 679, 694) and re-checked; confirmed.'
-- who: "T-01a29008-ad5c-743a-96d4-5ab48eff00af, DeepSeek"
+    read). Keep the delegation or move to logic with another key. Refuter agreed. Fixed the source-check line ranges
+    to [679,712], [679,687] and [694,702] so they match both the Sourcify and Routescan line numbering (the gate
+    read the Routescan source where the call is at line 712); re-checked and the verifier accepted; confirmed.'
+- who: "reader-168"
   date: 2026-12-20
   by: ai-assisted
   verdict: confirmed

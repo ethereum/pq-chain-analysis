@@ -275,3 +275,4 @@ isHuman reads extcodesize of the caller (LastUnicorn.sol lines 171-180) and reve
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder; corrected the notes: TeamUnicorn is paid at lines 1135 and 1244, so withdraw is the only send to a player.
+- 2026-12-20: #3960 read at block 26,670,000 (player ids 1-1500): 7 players owed 0.54161638 ETH; 0 refused today (0.00000000 ETH); 0 delegated, 0 contracts.

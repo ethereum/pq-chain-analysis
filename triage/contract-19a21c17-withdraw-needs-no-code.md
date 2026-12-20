@@ -187,3 +187,4 @@ At block 26,664,000: withdraw called from WETH reverts with "sorry humans only";
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-20: #3960 read at block 26,670,000 (player ids 1-1500): 12 players owed 0.53457683 ETH; 1 refused today (0.00008024 ETH): 0xb327d112a560f832765a12c72451de40af3c2be2 (0.00008024 ETH, delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b); 1 delegated, 0 contracts.

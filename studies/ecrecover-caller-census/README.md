@@ -7,7 +7,7 @@ started: 2026-12-19
 published: 2026-12-19
 topic: eip-8151
 code:
-  - https://gist.github.com/CPerezz/0329d1be3d6932ff9b9d356e764fc44d/c642e5170237d37117fb4092362531ab706a984f
+  - https://gist.github.com/CPerezz/0329d1be3d6932ff9b9d356e764fc44d/438768d5596ddf9660b16b516a6edcb7c0334707
 spec:
   repo: ethereum/EIPs
   path: EIPS/eip-8151.md
@@ -34,13 +34,15 @@ EIP-8151, and under which issue. The rows it files go to the review queue, where
 - **The registry** at `08ddac0e8` for the placement, and at `d8b2813b` (2026-12-19, 19:02 UTC) before filing: cards
   in `findings/`, `triage/` and `fixed/` (their address, their implementation, the code their explorer link names, an
   EIP-7702 delegation target in a check), queue rows, lists of copies, the not-reviewed list: about 186,000 addresses,
-  and 5,700 more for the code cards run.
+  and 5,700 more for the code cards run. The tail (step 7) was placed against the registry at `2b117e786` and checked
+  again at `54abc9a81` (2026-12-20) before filing.
 - **The EIP-8151 study's tables** at block 26,438,999: the codes its static scan flagged as calling `0x01`, their
   families (one per code skeleton and call signature), the addresses running each (own code, proxy slot, EIP-7702
   delegate, constant delegate), and the study's own placement of each family.
 - **An archive node** (reth) for code, balances and call traces of sample transactions, at the latest block
   (2026-12-19).
-- **Readers:** Claude Sonnet 5.5 agents, a few items each, with the brief in the code link.
+- **Readers:** Claude Sonnet 5.5 agents, a few items each, with the brief in the code link. For the tail (step 7), one
+  Claude Sonnet 5.5 call per item, and agents for what that call left open.
 
 ## Procedure
 
@@ -65,6 +67,33 @@ EIP-8151, and under which issue. The rows it files go to the review queue, where
 6. **Filing** (`rows_from_reviews.py`, `covered_rows.py`): one queue row per family under its root issue, written as
    `review.rows add` writes it, with `study` and the first source set to this study; its note gives the reason. An
    address the registry already names gets no row. A pattern with no root issue would go to `triage/` (none did).
+7. **The tail** (`tail_prep.py`, `tail_trace.py`, `resolve_impl.py`, `extract.py`, `oneshot.py`, `SYSTEM.md`,
+   `BRIEF_TAIL.md`, `tail_file.py`): every family and unflagged group below the thresholds that step 5 did not read,
+   with one traced sample transaction each. Where the verified source (Sourcify) of the code that ran the traced
+   recovery, of the address in use or of its implementation shows a recovery, one model call reads a cut of it (the
+   recovering functions, what they read, the functions that write it, any ERC-1271 branch) with the trace, and decides
+   as in step 5. Agents (`BRIEF_TAIL.md`) read again what that call filed under an issue the amended text never covers,
+   what it could not decide even with most of the verified files, what it took for a possible live fault, EIP-7702
+   delegates without source whose traced recovery returned the account itself, and proxies whose implementation
+   changed since their traced recovery (`handler_now.py`). Before the run, the call was compared with step 5 on 210
+   items step 5 had read: 145 of the 155 it filed were filed there too, and it left 23 more open; where both filed, it
+   chose the same root issue for 110 of 145 and the same coverage for 120. Filing is as in step 6.
+8. **Second readings** (`hidden_q.py`, `hidden_h.py`, `fam_removed.py`, `fam_refs.py`, `fam_pick_members.py`,
+   `member_states.py`, `HIDDEN.md`, `reconcile_hidden.py`, `second_file.py`): agents (`BRIEF_TAIL.md`) read again each
+   decision that kept an item out of the queue and that no second reader had seen: the tail's one-call answers "not
+   affected" whose cut shows no ERC-1271 branch (57), its "unsure" answers (7) and set-asides (6); named addresses whose
+   reading found a pattern their entries lack (21); items without verified source whose traced recovery ran in ERC-4337
+   validation for a signer other than the sender (75); a recovery given a fixed 3,000 gas (1); the first pass's
+   set-asides and open questions (18); and families the EIP-8151 study read as not affected that hold 0.5 ETH or more
+   (17). They also read the code families that only removed queue rows name: a reader who removes a row at an
+   implementation, or at one clone in an end state, leaves every other address that runs the code without a row. Of the
+   286 such families (70,036 callers), the removal rests on the code for 101 (judged on each removal's full text), on
+   that one address's state for 107, and on the address not being in use for 78. Agents read the 185 families of the
+   last two kinds at their richest and most recent members; where a family is large, the state its removal names was
+   read at every member (`member_states.py`). Here an item counts as named only when the registry names its own address
+   under the same pattern, or names the code that ran its recovery through a card or a list of copies under that
+   pattern: a row at an implementation or a library names no address in use, and a row readers removed or moved names
+   nothing.
 
 ## Reproduce
 
@@ -111,10 +140,55 @@ channels, a node registry's conviction, a certificate notary). Most others are s
 submits users' signed withdrawals; users keep a delayed direct withdrawal. A reading is a first reading: the queue's
 readers check every claim before a card is written.
 
+**The tail** (`results/tail.csv`, without the items set aside privately): 6,030 items below the thresholds (4,968
+families and 1,062 unflagged groups). 2,395 were read: 2,325 through verified source that shows a recovery, and 70
+EIP-7702 delegates through their bytecode; the other 3,635 have no verified source that shows one, and are counted,
+not read. 2,096 were to be filed, 232 are not affected, 28 are left with their question and 15 were set aside (11
+scam kits); agents read 359 of them. Of the 2,096, 136 run code the registry already names or are named themselves
+(41 are HeyMint collections whose presale check runs in an extension that has a row) and 4 named the address of
+another item: 1,956 rows (`results/filed.csv`, `how` one-shot or second reading):
+
+| Rows | Count | ETH held (block 26,670,971) |
+|---|---|---|
+| One call, covered as read | 1,026 | 1.5 |
+| One call, not covered as read | 744 | 1.6 |
+| Agents, covered as read | 98 | 2.0 |
+| Agents, not covered as read | 88 | 0.1 |
+
+Of the 832 not covered, 35 are `signature-rechecked` and 16 `7702-own-key-only`, all read by agents. 750 say
+`unfixed: third-party` as read: mostly services whose users submit an operator's voucher with a key nothing replaces
+(417 `fixed-signer`), and signed orders or registrations that someone else submits (231
+`entry-by-own-signature-only`). The most frequent reason for "not affected" in the tail is signer code asked through
+ERC-1271 when the recovery fails (130 of 232); then a path closed for good or gating nothing of value, and code that no
+longer recovers (a proxy upgraded since, or an EIP-7702 account whose recoveries ran under an earlier delegate).
+
 **Cards whose recovery runs in validation.** 132 cards of covered patterns without `unfixed` recovered, at their own
 address, inside `validateUserOp` or `validatePaymasterUserOp` in the window (traced; `epcheck.py`, `epverify.py`):
 61 in `fixed/` (47 PQ-17, 14 PQ-19) and 71 in `findings/`. Under "Severity" such a check is `no-vouch` unless the key
 has a direct setter; they were handed to the lead to read again.
+
+**Second readings** (`results/second.csv`, which supersedes `results/tail.csv` for the items it lists; without the
+items set aside: scam and drainer kits, and those set aside privately): 387 items read again. 232 were to be filed,
+138 are not affected, 5 are left with their question and 12 were set aside. Of the 232, 226 became rows; 2 are
+PQ-35 (a secret revealed on chain checked through `ecrecover`), which has no root issue in the queue, and went to the
+lead; 4 were named or filed already. 121 of the rows are addresses in use of families that only removed rows named:
+proxies and clones whose implementation or sibling was removed, among them a stablecoin's permit at its proxy,
+multisig ISMs of a cross-chain messaging protocol whose validator sets are fixed in their clone's code, Safe
+multisigs, and mint, claim and escrow clones whose removed sibling had ended. The stricter rule for "named" also files
+86 items of the tail that the first filing had taken as named through a row at the code they run. In all, 312 rows
+(`results/filed.csv`, `how` second reading, or the item's earlier reading):
+
+| Rows | Count | ETH held (block 26,673,143) |
+|---|---|---|
+| Second reading, not covered as read | 120 | 26.5 |
+| Second reading, covered as read | 106 | 15,138.2 |
+| Earlier reading, now filed (2 not covered) | 86 | 0.25 |
+
+EtherDelta's exchange holds 15,127 ETH of the covered rows: its makers' signed orders are a shortcut they keep by
+placing orders on chain. Where a family is large, the state read at every member settled it: of 4,305 Keep ECDSA keeps
+none but an uninitialized master is active; of 4,306 tBTC v1 deposits none awaits a signature; every launchpad clone
+(103) has ended or has no signer and every yield token (52) has expired; of the Robonomics liabilities 1,210 are not
+finalized (one per family is filed); of 21 key-registration contracts 8 are still open but gate nothing of value.
 
 ## Limits
 
@@ -123,8 +197,13 @@ has a direct setter; they were handed to the lead to read again.
 - Callers are placed by the study's family of the code they ran at block 26,438,999, or for later callers by the code
   read on 2026-12-19. An account that changed its EIP-7702 delegate since its recoveries is read by its current code.
 - A family is read through one or two sample transactions and one representative address; other members may differ
-  in state (who holds a key, what is at stake).
+  in state (who holds a key, what is at stake). Families that only removed rows name (step 8) are read at their
+  richest and most recent members, and at every member only for the one state value their removal names.
 - The reading is minimal by design: it chooses a root issue and says whether the amended text covers it; the queue's
   readers check every claim before a card is written.
-- Below the routing thresholds, 2,069 families with verified source and 2,918 without are counted, not read.
+- Below the routing thresholds, items are read by one model call, and by agents only where that call leaves a doubt
+  (step 7); of those items, 3,559 with no verified source that shows a recovery are counted, not read (75 were read in
+  step 8). In their traced call, 2,837 recover a key other than the sender's, 722 the sender's, and 93 show no
+  recovery or no trace.
+- Five items of step 8 are left with their question (`results/second.csv`).
 - Value is ETH at block 26,438,999 for families, and ETH on 2026-12-19 for the addresses read; tokens are not counted.
