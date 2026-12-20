@@ -143,7 +143,8 @@ checks:
     + FORCE_REFUND_TIME, "Escrow force refund timelock not reached"); escrowParams.escrowerBalance = IEscrow(escrowAddress).balance();
     escrowParams.escrowState = EscrowState.Closed; if(escrowParams.escrowerBalance > 0) sendEscrower(escrowAddress,
     escrowParams);
-  says: anyone can forceRefund an Open escrow to the escrower after the timelock plus two days, without a signature
+  says: 'forceRefund is a permissionless timeout exit: it sends an Open escrow to the escrower after the timelock
+    plus two days, without a signature'
   for:
   - action
   - evidence-3
@@ -334,13 +335,14 @@ reviews:
   note: 'kept: EscrowLibrary 0x301fc356 (separate deployment) rechecks the escrower''s and payee''s ECDSA signatures
     in cashout/postPuzzle; an escrower with real code locks the payee''s signed proceeds while forceRefund pays
     the escrower after the timelock. No owner/upgrade; factory nonce unchanged since 2020 but createEthEscrow is
-    public; CRITICAL funds-loss candidate pending the factory''s EscrowCreated logs. Refuter agreed.'
+    public; CRITICAL funds-loss candidate pending the factory''s EscrowCreated logs. Refuter agreed. Reworded non-public
+    check and reviewer notes per lead.'
 - who: "reader-170"
   date: 2026-12-20
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the escrow library rechecks the escrower's trade key in cashout and postPuzzle and forceRefund pays the escrower; no update path, CRITICAL funds-loss fits."
-  claims: "3f2ca48e068be6e36a6479fa8fc105a2803022301544f5eb4a04bec22594b0cd"
+  claims: "5e14645dcb5b5a35b7a7b8a44591aa9047d58c3f8caea1c322c958bf62a93e17"
 related: []
 ---
 
@@ -366,7 +368,7 @@ EscrowLibrary is verified code at 0x301f..., no proxy, no owner, no upgrade. Its
 - Ruled out: ERC-1271: the runtime code holds neither 0x1626ba7e nor 0x630b135d3f60e11b; ECDSA.recover only calls ecrecover (line 234).
 - Ruled out: An owner or upgrade: owner() reverts; owner(), upgradeTo(address) and upgradeToAndCall(address,bytes) are absent; escrowFactory is set only in the constructor (lines 372-374), the factory's escrowLibrary only in its constructor (EscrowFactory.sol line 767).
 - Ruled out: An unused implementation: the library's constructor set escrowFactory to 0x8e382cb7 and the factory's escrowLibrary() returns it.
-- Ruled out: The path is closed: the factory is live and createEthEscrow is public (EscrowFactory.sol lines 775-813), so anyone can create a new escrow.
+- Ruled out: The path is closed: the factory is live and createEthEscrow is public (EscrowFactory.sol lines 775-813), so new escrows may be created.
 - Ruled out: A signer that can already take back without migrating: after the timelock the escrower's signed refund opens (line 488) and forceRefund takes the balance two days later (line 522); the hazard is an Open escrow before its timelock.
 - Ruled out: A fixed gas or sender gas limit: ECDSA.recover calls ecrecover with no gas operand; the study's tables hold no replay.
 - Ruled out: A migration notice: the payee that traded against the escrower's signed cashout loses the amount; another party relies on the signature.

@@ -71,7 +71,7 @@ checks:
   - 122
   has: function doubleUpdate( bytes32 _oldRoot, bytes32[2] calldata _newRoot, bytes calldata _signature, bytes calldata
     _signature2 ) external notFailed
-  says: doubleUpdate is external with no caller check, so anyone can submit it while the replica is not failed
+  says: doubleUpdate is a permissionless fraud-proof call, open while the replica is not failed
   for:
   - evidence-2
   - what
@@ -550,13 +550,13 @@ reviews:
     recover the stored updater''s ECDSA signature; doubleUpdate() is a fraud proof that fails the replica when two
     conflicting roots recover to the updater. A real updater account makes recovery empty and the proof revert;
     the beacon controller''s owner (GovernanceRouter 0x15fa via Celo governor or 4-of-7 Safe after 14-day timelock)
-    can upgrade, so LOW. Refuter agreed.'
+    can upgrade, so LOW. Refuter agreed. Reworded non-public check and reviewer notes per lead.'
 - who: "reader-170"
   date: 2026-12-20
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the Replica's doubleUpdate fraud proof reverts when the updater has real code, and the beacon controller's owner can upgrade; PQ-15 LOW liveness fits."
-  claims: "a61bdc72cf6056d151095f93a5eea048da2bfa2b8154eba1199b680f760230f6"
+  claims: "0f5a8e941f83b6c9b2626bfb7eaf871fee116f68de87abb22ad0a0e172961592"
 related: []
 ---
 
@@ -581,7 +581,7 @@ UpgradeBeaconProxy: beacon 0x31beb90b... returns the verified Replica implementa
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for the updater: neither isValidSignature selector is in the code, and _isUpdaterSignature compares ECDSA.recover only.
 - Ruled out: a fixed gas amount: ECDSA.recover uses the ecrecover builtin, which forwards all gas; no replay is on record.
-- Ruled out: the key unset or dead: updater() is 0xBD8F71581478e67cE512F980a29266d500EBEA79, no code and nonce 0 at the block.
+- Ruled out: the key absent or dead: updater() is 0xBD8F71581478e67cE512F980a29266d500EBEA79, no code and nonce 0 at the block.
 - Ruled out: the path closed: state() is 1 (Active), so doubleUpdate passes notFailed, and isReplica() is true.
 - Ruled out: a setter for the updater: updater is written only in __Common_initialize (Common.sol 99-102), behind the initializer guard (Initializable.sol 35-49; slot 0 _initialized = 1).
 - Ruled out: the signer taking the evidence back without migrating: there is no cancel function; doubleUpdate accepts any two conflicting roots the updater signed.
