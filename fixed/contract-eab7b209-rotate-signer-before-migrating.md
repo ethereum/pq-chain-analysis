@@ -156,6 +156,24 @@ checks:
   says: the last traced bundle succeeded; the dossier's trace has it calling this contract
   for:
   - evidence-2
+- id: setter-dispatch
+  bytecode: '0xeab7b209fb33eb37070e176e8e7e596ac1e9656e'
+  has: '63b7737ac11461049857'
+  says: the dispatcher routes selector 0xb7737ac1 to the setter body at 0x498
+  for:
+  - notes
+- id: setter-guard-call
+  bytecode: '0xeab7b209fb33eb37070e176e8e7e596ac1e9656e'
+  has: '6104b2610ef6565b6104ba611078565b'
+  says: the setter body decodes its address argument and then calls the guard at 0x1078
+  for:
+  - notes
+- id: owner-gate
+  bytecode: '0xeab7b209fb33eb37070e176e8e7e596ac1e9656e'
+  has: '5b5f546001600160a01b0316330361108b57'
+  says: the guard at 0x1078 compares the caller with the owner in slot 0 and reverts otherwise; it recovers no signature
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -191,6 +209,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Disassembly and 4 node reads at 0x1936D57 settle every claim: registry-gated EIP-712 action compared to the stored slot-2 key, owner-only setter, no ERC-1271 fallback, live key; no duplicate filed."
   claims: "d2ef53376dfbf0e0e0f045ba01c68f01ecae0a24dbf26e9476531e671f5212f9"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner 0x7f5e...04f2, a live account (owner, owner-nonce), calls 0xb7737ac1 directly; the function passes a plain caller check against the owner in slot 0 and replaces the signing key in slot 2 without any signature being recovered (setter-dispatch, setter-guard-call, owner-gate, rotate-ok, rotate-denied)."
 related: []
 ---
 

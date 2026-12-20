@@ -1,11 +1,11 @@
 ---
 id: localcryptosethescrows-ede26ccc-own-signature-only-exit
 format: 2
-title: LocalCryptos escrow parties lose disputes if their accounts take real code
+title: Escrow parties who take real code cannot authorise the arbitrator's ruling
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if a buyer or seller moves its account to real code; release and cancel stay open by
-  direct call.
+justification: Only the arbitrator sends resolveDispute, which needs a party's ECDSA signature, so that party cannot vouch
+  first.
 category: migration-notice
 pattern: PQ-16
 study: eip-8151-impact
@@ -27,8 +27,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Tell buyers and sellers to finish open trades (release, cancel, or a dispute resolved on chain) before moving
-  their accounts to real code.
+unfixed: no-vouch
+action: Tell buyers and sellers to finish open trades, by release or cancel, before moving their accounts to real code.
 evidence_level: source
 checks:
 - id: resolve
@@ -41,6 +41,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - notes
 - id: resolve-arb
   source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   file: LocalCryptosETHEscrows.sol
@@ -49,7 +50,9 @@ checks:
   line: 179
   for:
   - evidence-1
+  - justification
   - what
+  - notes
 - id: recover
   source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   file: LocalCryptosETHEscrows.sol
@@ -57,9 +60,10 @@ checks:
   says: signatures are recovered with ecrecover alone, with no ERC-1271 path
   line: 744
   for:
-  - action
   - evidence-1
+  - justification
   - what
+  - notes
 - id: paid
   source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   file: LocalCryptosETHEscrows.sol
@@ -67,8 +71,7 @@ checks:
   says: marking a trade paid sets sellerCanCancelAfter to 0
   line: 560
   for:
-  - evidence-2
-  - what
+  - notes
 - id: no-cancel
   source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   file: LocalCryptosETHEscrows.sol
@@ -76,8 +79,7 @@ checks:
   says: the seller cannot cancel a trade whose sellerCanCancelAfter is 0
   line: 625
   for:
-  - evidence-2
-  - what
+  - notes
 - id: release-direct
   source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   file: LocalCryptosETHEscrows.sol
@@ -86,7 +88,8 @@ checks:
   line: 218
   for:
   - action
-  - justification
+  - what
+  - notes
 - id: buyer-cancel-direct
   source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   file: LocalCryptosETHEscrows.sol
@@ -95,7 +98,8 @@ checks:
   line: 254
   for:
   - action
-  - justification
+  - what
+  - notes
 - id: owner-fees
   source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   file: LocalCryptosETHEscrows.sol
@@ -103,8 +107,7 @@ checks:
   says: the owner can withdraw ETH only up to the recorded fees
   line: 344
   for:
-  - evidence-2
-  - what
+  - notes
 - id: payable
   source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   file: LocalCryptosETHEscrows.sol
@@ -119,8 +122,8 @@ checks:
   is: '0'
   says: no ETH held is recorded as collected fees
   for:
-  - evidence-2
   - whose
+  - notes
 - id: arbitrator
   call: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   fn: arbitrator()(address)
@@ -143,7 +146,7 @@ checks:
   has: INSTRUCTION_RESOLVE
   says: the dispute signature is recovered inside resolveDispute, when the arbitrator submits it
   for:
-  - action
+  - notes
 - id: no-reset
   source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   file: LocalCryptosETHEscrows.sol
@@ -151,7 +154,7 @@ checks:
   has: if(_escrow.sellerCanCancelAfter != 1) {
   says: a seller's cancel request cannot reopen cancelling once a trade is marked paid
   for:
-  - what
+  - notes
 - id: release-to-buyer
   source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   file: LocalCryptosETHEscrows.sol
@@ -159,7 +162,7 @@ checks:
   has: transferMinusFees(_buyer, _value, _gasFees, _fee);
   says: a release pays the escrowed ETH to the buyer
   for:
-  - what
+  - notes
 - id: cancel-to-seller
   source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
   file: LocalCryptosETHEscrows.sol
@@ -167,7 +170,44 @@ checks:
   has: transferMinusFees(_seller, _value, _gasFees, 0);
   says: a buyer's cancel pays the escrowed ETH back to the seller
   for:
+  - notes
+- id: arb-gate
+  source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
+  file: LocalCryptosETHEscrows.sol
+  line: 98
+  has: require(msg.sender == arbitrator, "Must be arbitrator");
+  says: onlyArbitrator admits only the stored arbitrator as the sender
+  for:
+  - evidence-1
+  - justification
   - what
+  - notes
+- id: dispute-pay
+  source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
+  file: LocalCryptosETHEscrows.sol
+  lines:
+  - 198
+  - 201
+  has: payable(_buyer).transfer((_value - _totalFees) * _buyerPercent / 100);
+  says: a ruling pays the parties with 2,300-gas transfers the arbitrator sends
+  for:
+  - notes
+- id: author
+  source: '0xede26ccc85ae521d06b5ef2604952a421c9124b6'
+  file: LocalCryptosETHEscrows.sol
+  line: 27
+  has: /// @author LocalCryptos
+  says: the verified source names LocalCryptos as its author
+  for:
+  - project
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus
+    3,100 cold or 200 warm
+  for:
+  - justification
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -189,33 +229,36 @@ reviews:
   note: 'kept: Sent back once (the action suggested pre-signing, which cannot help; the lock condition named the
     wrong party); the new card fixes both. A fresh refuter agrees on every part; sheet read by Claude. INFORMATIONAL
     (was HIGH). Stays a candidate (open escrows not read).'
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolveDispute is onlyArbitrator (lines 98, 179), the arbitrator has no code, and it needs a buyer or seller ecrecover (184, 744); release and buyerCancel stay direct"
+  claims: "99a4332a26a68527eba0dce56656684e6e786d0e8da73d7fe8e223604553aeb6"
 related: []
 ---
 
 ## What happens
 
-LocalCryptos' ETH escrow settles a dispute only with the buyer's or seller's signature. A party whose account takes real code cannot sign; an EIP-7702 delegation still can. If the counterparty refuses (a seller who won't release, or a buyer who marked paid and won't cancel), the ETH stays locked.
+The arbitrator settles a disputed trade only with the buyer's or seller's ECDSA signature, and only the arbitrator sends that call. A party with real code could vouch only if that transaction called its wallet first, which nothing makes happen. Release and cancel stay open by direct call.
 
 ## Evidence
 
-- [resolveDispute](https://etherscan.io/address/0xede26ccc85ae521d06b5ef2604952a421c9124b6#code) is arbitrator-only and requires the recovered signer to be the trade's buyer or seller.
-- After [mark-paid](https://etherscan.io/address/0xede26ccc85ae521d06b5ef2604952a421c9124b6#code) the seller cannot cancel, and the owner can withdraw only recorded fees, which are zero.
+- [resolveDispute](https://etherscan.io/address/0xede26ccc85ae521d06b5ef2604952a421c9124b6#code) runs only for the arbitrator and goes on only if the recovered signer is the trade's buyer or seller.
 
 ## Reviewer notes
 
 ### Mechanism
 
-resolveDispute (lines 169-202) is callable only by the arbitrator (0xa38f…3e18, an account with no code at the block). It recovers a signature over (tradeID, INSTRUCTION_RESOLVE) with recoverAddress (lines 736-745: personal-sign prefix, plain ecrecover, no ERC-1271) at the moment the arbitrator submits it, and requires it to equal _buyer or _seller (line 184); the arbitrator picks the split (_buyerPercent). A signature given in advance therefore fails if the signer has real code by then. Every other party action has a direct-call form checked on msg.sender: release (seller, 218), disableSellerCancel (buyer, 236), buyerCancel (buyer, 254), sellerCancel (seller, 272), sellerRequestCancel (seller, 290). Release pays the buyer (534); buyerCancel pays the seller (598). Once the buyer marks paid (line 560), doSellerCancel returns false (625) and doSellerRequestCancel cannot reopen it (666). Either party's signature suffices for a dispute, so the lock needs the party with real code to face a counterparty that will not act: a buyer with real code whose seller will not release can only cancel (ETH to seller); a seller with real code whose buyer marked paid and will not cancel can only release (ETH to buyer). The owner has no ETH rescue: withdrawFees is capped by feesAvailableForWithdraw (line 344, 0 at the block), and the token functions handle ERC-20 only. The contract is not upgradeable.
+resolveDispute (lines 169-202) is onlyArbitrator (lines 98, 179). It recovers a signature over (tradeID, INSTRUCTION_RESOLVE) with a plain ecrecover (line 744) when the arbitrator submits it, requires it to be the buyer or the seller (line 184), and pays the parties by 2,300-gas transfers (lines 198-201). Under the amended text a party whose account has real code recovers only if its own code vouched earlier in the same transaction, so a signature given in advance fails too. The sender is always the arbitrator, an account without code at the block, never the party, so the party's code runs first only if the arbitrator's transaction calls it, which nothing in the contract makes happen. Warming does not help: the recovery fails on the missing vouch, not on its cost. The seller's release (line 218, paying the buyer, 534) and the buyer's cancel (254, paying the seller, 598) stay direct calls. Once the buyer marks paid (560), the seller cannot cancel (the no-cancel check) and a cancel request cannot reopen it (666). The owner can withdraw ETH only up to recorded fees, 0 at the block.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: ERC-1271 or a code-size branch: recoverAddress is plain ecrecover (lines 736-745).
-- Ruled out: direct path for disputes: none; resolveDispute is the only function that pays out by arbitrator decision, and it requires a party signature (line 184).
-- Ruled out: admin rescue of escrowed ETH: withdrawFees is capped by recorded fees (line 344; feesAvailableForWithdraw() = 0 at the block); the token functions move ERC-20s only.
-- Ruled out: breaks by itself: Solidity's ecrecover forwards all gas, and the dossier's scan has no fixed gas constant; nothing here fails with nobody migrating.
-- Ruled out: proxy/unused implementation: not a proxy, initialized in its constructor; the arbitrator is set (0xa38f…3e18, no code, nonce 3577).
-- Ruled out: separate notices not folded in: createEscrow needs a signature from inviterAddress (line 145; 0xf008…6420, replaceable by the owner through setInviterAddress), and batchRelay accepts party instructions by signature with direct-call alternatives. Those are a rotate-signer and a signed-shortcut issue, not this one.
+- Ruled out: the party sending the ruling itself: resolveDispute admits only the arbitrator (lines 98, 179).
+- Ruled out: an ERC-1271 path: recoverAddress is a plain ecrecover (line 744).
+- Ruled out: an owner rescue of escrowed ETH: withdrawFees is capped by recorded fees, 0 at the block.
+- The 2,300-gas payouts of a ruling (lines 198-201) are a second lock for a receiver whose code cannot take the stipend; it is not rated here.
 
 ### Questions
 
@@ -225,3 +268,4 @@ resolveDispute (lines 169-202) is callable only by the arbitrator (0xa38f…3e18
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: #3673: kept in findings/ with unfixed: no-vouch under the lead's ruling: only the arbitrator sends resolveDispute, so the signing party cannot vouch.
