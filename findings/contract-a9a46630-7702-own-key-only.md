@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code recovers a signer and compares it with its own address; its bytecode is unverified. All 5 checks re-ran ok on the node at block 26,438,999."
   claims: "164cadf674caa0341ea8db4a9c4d785e6f68d4a1a9317f516b755a4fe26eb933"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: dispatch-five, signer-cmp-1..3 and e13-entry pass; disassembly at the block: 9e625f6c/bf104f48 compare signer with ADDRESS before any CALL, 11e7c58e/874988d8 only forward"
+  claims: "e7e8670f061d377a385cd3ec777b61b98885c1555b0642cd04d288519930e117"
 related: []
 ---
 

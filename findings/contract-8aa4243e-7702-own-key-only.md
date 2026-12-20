@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own1271/other1271 accept only the account's key; executeMoveERC20 refuses strangers and the service refuses a forged signature (execgate, badsig); deleg, nonce 979, 0 ETH hold"
   claims: "b9d51a790e2b53981f6d10b60dfbabd469364c2c914bc1d78790469841e298b0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own1271/other1271 show the ERC-1271 check takes only the account's key; deleg, nonce 979, 0 ETH and 225 sat WBTC re-read ok; execgate, badsig, pause-on-account rule out other exits"
+  claims: "46f706d9d197896c55e0e0e6fd7596e64822ba67e4a282ee3ff0e7fa1ce440a9"
 related: []
 ---
 
