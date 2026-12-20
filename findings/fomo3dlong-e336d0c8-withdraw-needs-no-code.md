@@ -2,7 +2,7 @@
 id: fomo3dlong-e336d0c8-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -116,6 +116,19 @@ checks:
   for:
   - evidence-2
   - justification
+- id: player-with-code
+  call: "0xe336d0c8b24d8e20b6f714522f590abadb601493"
+  data: "0x3ccfd60b"
+  from: "0x9f72b3ad028d6cf3da3be99627b861ab7770ff03"
+  override:
+    "0x9f72b3ad028d6cf3da3be99627b861ab7770ff03":
+      code: "0x00"
+  reverts_with: "sorry humans only"
+  says: "withdraw called from the same player, given one byte of code by a state override, reverts at the code-size check"
+  for:
+  - what
+  - evidence-2
+  - justification
 - id: player-code
   code: "0x9f72b3ad028d6cf3da3be99627b861ab7770ff03"
   is: "empty"
@@ -192,7 +205,9 @@ withdraw (lines 1028-1030) carries isHuman, which reads extcodesize of the calle
 ### Checks
 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 108 (0x9f72b3ad028d6cf3da3be99627b861ab7770ff03), which has no code and has sent 6 transactions, it succeeds. The player's vaults: 1.3870 ETH. Value read: $30,058.
+- Second reading, same block: isHuman reads extcodesize of msg.sender; its tx.origin require (line 722) is commented out and does not run. withdraw is the only function that sends a player's vaults; the other ETH sends pay the team's fees (lines 1784, 1898). The PlayerBook's verified source gives a new address a new id and never moves an id. Player 108 given one byte of code (a state override) is refused with "sorry humans only".
 
 ### History
 
 - 2026-12-18: filed from a scan of verified sources for caller code-size gates (#3427).
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude; #3653): the gate reads the caller's code, and the tx.origin line is a comment; listed the other ETH sends; added the player-with-code check.

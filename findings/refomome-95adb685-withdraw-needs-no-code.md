@@ -2,7 +2,7 @@
 id: refomome-95adb685-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -151,6 +151,19 @@ checks:
   for:
   - evidence-2
   - justification
+- id: player-with-code
+  call: "0x95adb68504fd5d51139b7e30aa4e96d8badedeb6"
+  data: "0x3ccfd60b"
+  from: "0x28f02edeb041802e4f93226276fcdb3b71d3a862"
+  override:
+    "0x28f02edeb041802e4f93226276fcdb3b71d3a862":
+      code: "0x00"
+  reverts_with: "sorry humans only"
+  says: "withdraw called from the same player, given one byte of code by a state override, reverts at the code-size check"
+  for:
+  - what
+  - evidence-2
+  - justification
 - id: player-code
   code: "0x28f02edeb041802e4f93226276fcdb3b71d3a862"
   is: "empty"
@@ -251,8 +264,10 @@ withdraw (lines 489-491) carries isHuman, which reads extcodesize of the caller 
 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 10 (0x28f02edeb041802e4f93226276fcdb3b71d3a862), which has no code and has sent 166 transactions, it succeeds. Its vaults: 0.6330 ETH. Player 71 (0x5cb87df0834cd82297c63ef075421401995914ae) already holds an EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b and is refused today with 0.0054 ETH in its vaults; 1 delegated players with a balance in all.
 - Upgradeability: the scaffold left it open because a 0xf4 byte appears outside push data; that byte sits in the compiler metadata at the end of the code. The source has no delegatecall, the code no upgrade selector, and the EIP-1967 implementation slot is empty.
+- Second reading, same block: isHuman reads extcodesize of msg.sender, and no line reads tx.origin. withdraw is the only function that sends a player's vaults; the other ETH sends pay the admin's fees (lines 1255, 1358). The PlayerBook has no verified source; its runtime code has a subset of the function selectors of the verified PlayerBook at 0x8727455a941d4f95e20a4c76ec3aef019fe73811. Player 10 given one byte of code (a state override) is refused with "sorry humans only".
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 96 players, 52 with a balance.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude; #3741): the gate reads the caller's code, not tx.origin; listed the other ETH sends; added the player-with-code check.

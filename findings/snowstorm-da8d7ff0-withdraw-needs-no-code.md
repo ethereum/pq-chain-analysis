@@ -2,7 +2,7 @@
 id: snowstorm-da8d7ff0-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xda8d7ff0d043848a689125e2c7ab87b16a0cbe81#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: "0x9c650e075ce6059c015fe1d66c10c628d63eeb48dc10fb80b0d53ad62bd1688e"
   upgradeable: "no"
   admin:
 value:
@@ -116,6 +116,19 @@ checks:
   for:
   - evidence-2
   - justification
+- id: player-with-code
+  call: "0xda8d7ff0d043848a689125e2c7ab87b16a0cbe81"
+  data: "0x3ccfd60b"
+  from: "0x84d89075a779fc6a5e79d083fae91c400e813ef7"
+  override:
+    "0x84d89075a779fc6a5e79d083fae91c400e813ef7":
+      code: "0x00"
+  reverts_with: "sorry humans only"
+  says: "withdraw called from the same player, given one byte of code by a state override, reverts at the code-size check"
+  for:
+  - what
+  - evidence-2
+  - justification
 - id: player-code
   code: "0x84d89075a779fc6a5e79d083fae91c400e813ef7"
   is: "empty"
@@ -171,7 +184,8 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews: []
-related: []
+related:
+- snowstorm-b2b30d39-withdraw-needs-no-code
 ---
 
 ## What happens
@@ -192,7 +206,9 @@ withdraw (lines 505-507) carries isHuman, which reads extcodesize of the caller 
 ### Checks
 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 281 (0x84d89075a779fc6a5e79d083fae91c400e813ef7), which has no code and has sent 804 transactions, it succeeds. The player's vaults: 29.1845 ETH. Value read: $50,271.
+- Second reading, same block: isHuman reads extcodesize of msg.sender, and no line reads tx.origin. withdraw is the only function that sends a player's vaults; the other ETH sends pay the Snow token's holders (lines 1270, 1403) and the admin's fees (line 1374). The PlayerBook's verified source gives a new address a new id and never moves an id. Player 262 given one byte of code (a state override) is refused with "sorry humans only". The same code (keccak 0x9c650e07…) runs at 0xb2b30d39074c52a60283a26f238abff31fcb4217, its own card.
 
 ### History
 
 - 2026-12-18: filed from a scan of verified sources for caller code-size gates (#3427).
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude; #3653): the gate reads the caller's code, not tx.origin; listed the other ETH sends; copies 1 to 2 (0xb2b30d39 runs the same code); added the player-with-code check.

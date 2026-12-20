@@ -2,7 +2,7 @@
 id: fomo3dunlimited-39ffccec-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -116,6 +116,19 @@ checks:
   for:
   - evidence-2
   - justification
+- id: player-with-code
+  call: "0x39ffccecc551f35f8dfcb52c8c01060919aed1ea"
+  data: "0x3ccfd60b"
+  from: "0xca392061b7d86b23e235526a6e86d6bfac77d9b9"
+  override:
+    "0xca392061b7d86b23e235526a6e86d6bfac77d9b9":
+      code: "0x00"
+  reverts_with: "sorry humans only"
+  says: "withdraw called from the same player, given one byte of code by a state override, reverts at the code-size check"
+  for:
+  - what
+  - evidence-2
+  - justification
 - id: player-code
   code: "0xca392061b7d86b23e235526a6e86d6bfac77d9b9"
   is: "empty"
@@ -177,8 +190,10 @@ withdraw (lines 502-504) carries isHuman, which reads extcodesize of the caller 
 ### Checks
 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 151 (0xca392061b7d86b23e235526a6e86d6bfac77d9b9), which has no code and has sent 246 transactions, it succeeds. Its vaults: 0.6087 ETH. The same code runs at 2 addresses at the block: 0x39ffccecc551f35f8dfcb52c8c01060919aed1ea, 0x2b6dde72b505341df0aa98b98bb765c6daa0f031.
+- Second reading, same block: isHuman reads extcodesize of msg.sender, and no line reads tx.origin. withdraw is the only function that sends a player's vaults; the other ETH sends pay the admin's fees (lines 1268, 1371). The PlayerBook has no verified source; its runtime code has the same function selectors as the verified PlayerBook at 0x8727455a941d4f95e20a4c76ec3aef019fe73811. Player 151 given one byte of code (a state override) is refused with "sorry humans only".
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 166 players, 62 with a balance.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude; #3741): the gate reads the caller's code, not tx.origin; listed the other ETH sends; added the player-with-code check.
