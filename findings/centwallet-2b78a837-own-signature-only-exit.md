@@ -1,10 +1,10 @@
 ---
 id: centwallet-2b78a837-own-signature-only-exit
 format: 2
-title: Cent wallets lock if all linked keys take real code first
+title: Cent wallets lock if all linked keys take real code and no admin calls them
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a wallet's linked keys move to real code; withdrawals need a linked key's signature.
+justification: Only an admin sends withdraw and link, each checked against a linked key's signature; the holder cannot force a vouch.
 category: migration-notice
 pattern: PQ-16
 study: eip-8151-impact
@@ -24,8 +24,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Tell wallet holders to withdraw, or link a key without real code, before moving their linked keys' accounts
-  to real code.
+unfixed: no-vouch
+action: Tell wallet holders to withdraw, or link a key without real code, before moving their linked keys to real code.
 evidence_level: source
 checks:
 - id: deposit
@@ -112,6 +112,31 @@ checks:
   says: the contract holds 38.82 ETH
   for:
   - what
+- id: link-admin
+  source: '0x2b78a837c37549539c62ab54a235a8e19fea812f'
+  file: CentWallet.sol
+  line: 87
+  has: uint8[] v, bytes32[] r, bytes32[] s) onlyAdmin public
+  says: link is sent by an admin, so a holder cannot link a new key itself
+  for:
+  - what
+  - justification
+  - notes
+- id: admin-gate
+  source: '0x2b78a837c37549539c62ab54a235a8e19fea812f'
+  file: CentWallet.sol
+  line: 21
+  has: require(isAdmin[msg.sender]);
+  says: onlyAdmin admits only addresses marked as admins as the sender
+  for:
+  - what
+  - justification
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -134,31 +159,37 @@ reviews:
     wallet, so a key holder that moves its account to real code locks its own balance. Re-rated HIGH to INFORMATIONAL,
     PQ-16. No calls in the 90 days. Refuter agreed with no objection; it noted the admin submits users'' signed
     debit vouchers later, a possible separate PQ-15 issue, added by the reader as its own row.'
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and link are onlyAdmin (lines 21, 87, 170); withdraw needs a linked signer (196), link a linked or root signer (107), by ecrecover (246); node reads pass"
+  claims: "38214779d7808614fb08c4d8046aed1853087e43a7aca27fe0b4f248cf2e7b0c"
 related: []
 ---
 
 ## What happens
 
-It holds 38.82 ETH credited to user wallets. An admin pays a wallet out only on the ECDSA signature of a key linked to it. Once all of a wallet's linked keys take real code, its balance stays here; an EIP-7702 delegation keeps working. No calls in the last 90 days.
+It holds 38.82 ETH in user wallets. An admin pays out, or links a new key, only on the ECDSA signature of a linked key or the root key. If all of a wallet's keys have real code, they can vouch only if the admin's transaction calls them first, and nothing forces that. Warming does not help.
 
 ## Evidence
 
-- [withdraw and link](https://etherscan.io/address/0x2b78a837c37549539c62ab54a235a8e19fea812f#code) accept only an ecrecover signature from a key already linked to the wallet.
+- [withdraw and link](https://etherscan.io/address/0x2b78a837c37549539c62ab54a235a8e19fea812f#code) accept only an ecrecover signature from a key linked to the wallet or the wallet's root key.
 
 ## Reviewer notes
 
 ### Mechanism
 
-deposit (lines 71-77) credits msg.value to a wallet ID. withdraw (lines 165-205) is onlyAdmin; for each item it recovers the signer with ecrecover (getMessageSigner, line 246) over the withdraw digest and pays only if wallet.linked[signer] (line 196). debit (139-148) moves a balance to the admins' escrow under the same linked-key check. link (101-108) adds a key only on a signature from a key already linked, or from the root key the wallet ID is derived from. No function moves a wallet balance without a linked key's signature; admins cannot. Escrow balance is 0 at the block. Not upgradeable. Last recovery at block 21,089,621; no calls in the 90 days to the block.
+deposit credits msg.value to a wallet (line 74). withdraw is onlyAdmin (line 170): it recovers the signer with ecrecover over the withdraw digest (lines 187-189, 246) and pays only if wallet.linked[signer] (line 196). link is onlyAdmin (line 87) and adds a key only on a signature from a key already linked or from the root key (line 107). The admins' escrow is 0 at the block. Under the amended text the sender of withdraw and link is always an admin (onlyAdmin, line 21; lines 170 and 87), never the holder: a linked key's wallet can vouch only if the admin's transaction calls it before the recovery (line 246), which nothing in the contract makes it do. Warming does not help: the recovery fails on the missing vouch, not on its cost.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path: the runtime code has no isValidSignature selector.
-- Ruled out: Same act by direct call: every wallet function is onlyAdmin; a user cannot withdraw by calling.
-- Ruled out: An admin path to the balances: settle only moves escrow (0) into wallets.
+- Ruled out: Same act by direct call: withdraw and link are onlyAdmin (lines 21, 87, 170), so a holder cannot send them.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: #3673: kept with unfixed: no-vouch under the lead's ruling: only an admin sends withdraw and link, so the holder's linked keys cannot be made to vouch.
