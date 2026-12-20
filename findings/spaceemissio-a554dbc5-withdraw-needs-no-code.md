@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: notFromContract (SpaceEmissio.sol:458-461) gates getMyDividends (552) and doInvest (571); the override call reverts once the investor has code; owner functions are private"
+  claims: "3e993e2f70e0d32d481a46da28719ba8a69f0c5d3091eae1e4ca41d0df09acba"
 related: []
 checks:
 - id: "name"
