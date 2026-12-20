@@ -2,7 +2,7 @@
 id: contract-746b2c86-rotate-signer-before-migrating
 format: 2
 title: "Account's signed path stops when its owner's account takes code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "The owner can still act by a direct call; only the signed ERC-4337 path stops if the owner's account takes real code."
 category: migration-notice
@@ -24,13 +24,12 @@ contract:
   admin: "0x7fcae927b571c134be7c673b825a85514cd49705"
 value:
   usd: 39
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
 action: "Use the direct execute call, or move to an account whose owner can be rotated, before the owner's account takes real code."
 evidence_level: bytecode
 checks:
@@ -62,7 +61,7 @@ checks:
   from: "0x7fcae927b571c134be7c673b825a85514cd49705"
   is: "0x"
   says: "the owner's direct execute call succeeds at the block"
-  for: [what, evidence-2, justification, action]
+  for: [what, evidence-2, justification, action, whose]
 - id: direct-stranger
   call: "0x746b2c8655630f4689f13de66e09cc567f2c013e"
   data: "0xb61d27f60000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
@@ -75,7 +74,12 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner loses only the signed ERC-4337 path if it migrates, and keeps acting itself: execute(address,uint256,bytes) admits a direct call from the owner (check direct-owner succeeds at the block, direct-stranger is refused), so a migrated owner's code moves what the account holds, like the PQ-19 cards with an owner's direct execute (#3781; #3851 ruling)."
 related: []
 ---
 
@@ -93,7 +97,7 @@ An ERC-4337 account: validateUserOp recovers the signature with ECDSA and accept
 
 ### Mechanism
 
-The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0x7fcae927b571c134be7c673b825a85514cd49705. The owner can call execute(address,uint256,bytes) at selector 0xb61d27f6 directly; a call from the owner succeeds and the same call from a stranger reverts with 0x50e2c2e8. Under EIP-8151 the recovery returns no address once the owner's account has real code, so the signed ERC-4337 path stops; the direct execute path stays open, so nothing locks. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0x7fcae927b571c134be7c673b825a85514cd49705. The owner can call execute(address,uint256,bytes) at selector 0xb61d27f6 directly; a call from the owner succeeds and the same call from a stranger reverts with 0x50e2c2e8. Under EIP-8151 the recovery returns no address once the owner's account has real code, so the signed ERC-4337 path stops; the direct execute path stays open, so nothing locks. The owner, migrated or not, makes that direct call itself.
 
 ### Checks
 
@@ -107,3 +111,4 @@ The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover preco
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
 - 2026-12-20: #3777: re-read under "Choosing between patterns" step 3; the owner can act by a direct call, so the card is PQ-19.
+- 2026-12-20: #3851: covered by the amended EIP-8151, moved to fixed/.
