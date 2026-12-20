@@ -2,7 +2,7 @@
 id: mayancircle-f18f9234-rotate-signer-before-migrating
 format: 2
 title: MayanCircle fills stop if Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner cannot replace the verifier.
 category: migration-notice
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: liveness
 action: Deploy a successor before any Wormhole guardian account takes real code; the owner cannot change the verifier.
 evidence_level: source
 sources:
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem, unlock and refund verify through the fixed Wormhole core, whose 13-of-19 guardian quorum relayers submit (third-party); the guardian's rescueToken and rescueEth move holdings directly, so impact is liveness; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
+  claims: "e6135b997486fc42ae02ff821b980b77b8f0bfa56c6e4826ca3e4086f6346df7"
 related: []
 unfixed: third-party
 checks:
@@ -66,7 +72,8 @@ checks:
   says: 'the Wormhole verifier is fixed at construction'
   for:
   - justification
-  - evidence-2
+  - evidence-3
+  - action
 - id: no-setter
   selector: '0xf18f923480dc144326e6c65d4f3d47aa459bb41c'
   fn: setWormhole(address)
@@ -74,7 +81,8 @@ checks:
   says: 'there is no external Wormhole setter'
   for:
   - justification
-  - evidence-2
+  - evidence-3
+  - action
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol
@@ -85,6 +93,7 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-2
 - id: quorum
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: quorum(uint256)(uint256)
@@ -96,6 +105,7 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-2
 - id: idx
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: getCurrentGuardianSetIndex()(uint32)
@@ -112,13 +122,23 @@ checks:
   is: '327'
   says: 'the contract holds this USDC balance'
   for:
-  - evidence-2
+  - notes
   - whose
+- id: rescue-token
+  source: '0xf18f923480dc144326e6c65d4f3d47aa459bb41c'
+  file: src/MayanCircle.sol
+  lines:
+  - 887
+  - 888
+  has: 'function rescueToken(address token, uint256 amount, address to) public { if (msg.sender != guardian) {'
+  says: 'the contract guardian moves any token out by a direct call'
+  for:
+  - notes
 ---
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit guardian signatures, so a guardian account with real code cannot vouch and the message path stops. The owner cannot replace the Wormhole verifier.
+This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The owner cannot replace the Wormhole verifier.
 
 ## Evidence
 
@@ -130,10 +150,12 @@ This contract verifies Wormhole messages before it acts. Relayers submit guardia
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian account with real code cannot vouch for a signature, so the path stops for users. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
 ### Checks
 
+- Not locked: rescueToken and rescueEth (lines 887-900) let the contract's guardian move what it holds without a
+  message, so the stopped path costs users time (impact liveness).
 - The verifier and verification path are read on chain.
 - The Wormhole core's ecrecover path and 13-of-19 quorum are read from the core implementation.
 - The verifier setting is checked for a replacement path: The owner cannot replace the Wormhole verifier.
@@ -141,3 +163,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
+- 2026-12-20: #4017 (second reader): confirmed; quorum wording corrected, and impact liveness, since the guardian rescues tokens directly.
