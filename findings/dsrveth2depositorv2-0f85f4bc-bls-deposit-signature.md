@@ -2,7 +2,7 @@
 id: dsrveth2depositorv2-0f85f4bc-bls-deposit-signature
 format: 2
 title: DSRV's depositor takes new validators only with a BLS deposit signature
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'No update path: new deposits need a BLS signature, which deposits stop carrying at the fork. Nothing is locked.'
 category: breaks-at-activation
@@ -67,14 +67,14 @@ checks:
   line: 227
   has: 'try depositContract.deposit{value: amountWei}('
   says: a passing deposit goes straight to the beacon deposit contract, so the depositor keeps no ETH
-  for: [whose, justification, notes]
+  for: [whose, justification, notes, evidence-2]
 - id: not-upgradeable
   source: "0x0f85f4bc736e1551dfab63d7b854643afdef1dcc"
   file: DSRVEth2DepositorV2.sol
   line: 179
   has: precompile repricing cannot outgrow a limit frozen into this non-upgradeable contract
   says: the source calls itself non-upgradeable
-  for: [justification, action]
+  for: [justification, action, evidence-2]
 - id: no-eth
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: "getEthBalance(address)(uint256)"
@@ -82,13 +82,19 @@ checks:
   - "0x0f85f4bc736e1551dfab63d7b854643afdef1dcc"
   is: "0"
   says: the depositor holds no ETH at the block
-  for: [whose, notes]
+  for: [whose, notes, evidence-2]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "T-01a290a0-31fd-73bc-9be8-127936ba87ff, Amazon Ergo"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: initialDeposit verifies each deposit's BLS12-381 signature via EIP-2537 (lines 185, 302) and forwards ETH at once (227); no upgrade path exists, so the fork stops new deposits with nothing locked."
+  claims: "2e7bc042f31f994c769d5f51df1022177aafb4475018bc27fd24f15702eed6f2"
 related: []
 ---
 
@@ -118,3 +124,4 @@ DSRV's depositor sends stakers' deposits to the beacon chain and registers each 
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judged for discover task #3762.
+- 2026-12-19: confirmed for task #3822: every check re-run at block 26,660,000; MEDIUM re-judged: no proxy, an immutable deposit domain and an owner limited to pause and top-up attestations leave no update path, and the deposit path dies with nothing locked because deposits forward at once.
