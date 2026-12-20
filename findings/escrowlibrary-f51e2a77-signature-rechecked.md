@@ -166,7 +166,8 @@ checks:
   has: require(now >= escrowParams.escrowTimelock + FORCE_REFUND_TIME, "Escrow force refund timelock not reached");
     escrowParams.escrowerBalance = IEscrow(escrowAddress).balance(); escrowParams.escrowState = EscrowState.Closed;
     if(escrowParams.escrowerBalance > 0) sendEscrower(escrowAddress, escrowParams);
-  says: anyone can close an open escrow after the timelock plus two days and send all of it to the escrower's reserve
+  says: 'forceRefund is a permissionless timeout exit: after the timelock plus two days it sends an open escrow
+    to the escrower''s reserve'
   for:
   - evidence-2
   - justification
@@ -857,8 +858,8 @@ reviews:
   date: 2026-12-20
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-170, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-170, the reader who settled the row (also its author)
   date: 2026-12-20
   by: ai-assisted
   verdict: confirmed
@@ -866,13 +867,14 @@ reviews:
   note: 'kept: EscrowLibrary 0xf51e2a77 backs ETH payment-channel escrows; cashout/refund/postPuzzle recover the
     escrower/payee trade keys with ecrecover; an escrower with real code voids the payee''s signed cashout, and
     the escrower can forceRefund after the timelock. No update path; CRITICAL funds-loss; all 16 escrows dormant
-    at the block, public createEthEscrow can reopen. Refuter agreed.'
+    at the block, public createEthEscrow can reopen. Refuter agreed. Reworded non-public check and reviewer notes
+    per lead.'
 - who: "reader-170"
   date: 2026-12-20
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show escrow cashout and postPuzzle recover the escrower's stored trade key and fail for real code while forceRefund pays the escrower; CRITICAL funds-loss fits."
-  claims: "cb48b3ac21c826da56d6382e549ee049e078a5951fd9285ba565fde9f5adba50"
+  claims: "eaea52d8fcdb1bf00067f270ff20f3337c2e9ede5b2fd03842e26a2f0e33f169"
 related: []
 ---
 
@@ -890,7 +892,7 @@ This library backs ETH payment-channel escrows; a payee redeems a trade with the
 
 ### Mechanism
 
-EscrowLibrary is Arwen's ETH payment-channel logic, created by EscrowFactory's constructor (line 805); escrowFactory is msg.sender (line 329). EscrowFactory.createEthEscrow (lines 813-855) is public: it deploys an EthEscrow and calls newEscrow (onlyFactory, 342-355) with the escrower's and payee's keys. cashout (420-453) hashes the escrow address, Cashout and amountTraded, then requires verify(sighash, eSig) == escrowerTrade and verify(sighash, pSig) == payeeTrade; verify (644-646) is ECDSA.recover (150-189), ending in ecrecover (188). postPuzzle (525-567) checks both trade keys on a puzzle message; once it is on chain, solvePuzzle (574-587) needs only the preimage. cashout then sets payeeBalance = amountTraded and escrowerBalance = escrowAmount - amountTraded, closes the escrow and pays both reserves (445-450). A payee holding the escrower's signed message submits it; under EIP-8151 ecrecover returns zero once the escrower's account has real code, so the require fails and the payee cannot redeem. Before escrowTimelock the escrower cannot take it back alone: refund needs escrowerRefund and now >= escrowTimelock (467-468), forceRefund needs + 2 days (501-502); after that anyone can forceRefund all of it to escrowerReserve (504-507). At the block none of the 16 escrows the factory created (nonces 2-17) is Open: 13 are Closed, 3 Unfunded, all with zero balances and no ETH; the factory can create new escrows.
+EscrowLibrary is Arwen's ETH payment-channel logic, created by EscrowFactory's constructor (line 805); escrowFactory is msg.sender (line 329). EscrowFactory.createEthEscrow (lines 813-855) is public: it deploys an EthEscrow and calls newEscrow (onlyFactory, 342-355) with the escrower's and payee's keys. cashout (420-453) hashes the escrow address, Cashout and amountTraded, then requires verify(sighash, eSig) == escrowerTrade and verify(sighash, pSig) == payeeTrade; verify (644-646) is ECDSA.recover (150-189), ending in ecrecover (188). postPuzzle (525-567) checks both trade keys on a puzzle message; once it is on chain, solvePuzzle (574-587) needs only the preimage. cashout then sets payeeBalance = amountTraded and escrowerBalance = escrowAmount - amountTraded, closes the escrow and pays both reserves (445-450). A payee holding the escrower's signed message submits it; under EIP-8151 ecrecover returns zero once the escrower's account has real code, so the require fails and the payee cannot redeem. Before escrowTimelock the escrower cannot take it back alone: refund needs escrowerRefund and now >= escrowTimelock (467-468), forceRefund needs + 2 days (501-502); after that a permissionless timeout exit sends all of it to escrowerReserve (504-507). At the block none of the 16 escrows the factory created (nonces 2-17) is Open: 13 are Closed, 3 Unfunded, all with zero balances and no ETH; the factory can create new escrows.
 
 ### Checks
 
@@ -898,7 +900,7 @@ EscrowLibrary is Arwen's ETH payment-channel logic, created by EscrowFactory's c
 - Ruled out: No ERC-1271 path: verify calls ECDSA.recover only (lines 644-646, 188), and the bytecode has no ERC-1271 selector.
 - Ruled out: No owner or upgrade: no owner function, no upgrade function, empty EIP-1967 slot, and escrowFactory is set only in the constructor (line 329), with no setter.
 - Ruled out: Not taken back without migrating before the timelock: refund needs escrowerRefund and now >= escrowTimelock (468); forceRefund needs + 2 days (502); cashout also needs the payee's signature. After the timelock the escrower can take the escrow without migrating, so the window is an open escrow before its timelock; createEthEscrow sets a new timelock (815).
-- Ruled out: Not unused: the factory's escrowLibrary() is this address and its 16 escrows were created here; none is Open at the block, 3 are Unfunded and anyone can fund and open one (openEscrow is public, 394-412); createEthEscrow is public, so the path is dormant, not closed.
+- Ruled out: Not unused: the factory's escrowLibrary() is this address and its 16 escrows were created here; none is Open at the block, 3 are Unfunded and openEscrow is permissionless, so an outside party may fund and open one (openEscrow is public, 394-412); createEthEscrow is public, so the path is dormant, not closed.
 - Ruled out: Not a failure with nobody migrating: ECDSA.recover forwards all gas to the precompile, and the dossier lists no replay.
 - Ruled out: Not a direct path: withdraw pays only balances set by cashout, refund, forceRefund, solvePuzzle or refundPuzzle; the payee cannot be paid without the signed state or a posted puzzle.
 

@@ -190,6 +190,14 @@ none but an uninitialized master is active; of 4,306 tBTC v1 deposits none await
 (103) has ended or has no signer and every yield token (52) has expired; of the Robonomics liabilities 1,210 are not
 finalized (one per family is filed); of 21 key-registration contracts 8 are still open but gate nothing of value.
 
+The 101 families whose removal rests on the code were not read again: if the reason is right, it holds for every
+address that runs the code. `results/removed_families.csv` lists 98 of them for a discover task: up to ten callers of
+each that run code now and that no entry names (the five holding the most ETH and the five most recent), with the
+family's removed rows. `removal_basis` is how a model call read each removal's full text: `code` (the code alone),
+`state` or `mixed` (one address's state is part of the reason), `none` (none of these recognised: removals that give
+no reason, or speak of an address that does not itself recover, and some code reasons); `priority` puts `none` first,
+then `state`, `mixed` and `code`, then the ETH of the live callers.
+
 ## Limits
 
 - Calls before block 2,400,000 are not in either source; there, only the study's static scan of live code reaches.
@@ -205,5 +213,6 @@ finalized (one per family is filed); of 21 key-registration contracts 8 are stil
   (step 7); of those items, 3,559 with no verified source that shows a recovery are counted, not read (75 were read in
   step 8). In their traced call, 2,837 recover a key other than the sender's, 722 the sender's, and 93 show no
   recovery or no trace.
-- Five items of step 8 are left with their question (`results/second.csv`).
+- Five items of step 8 are left with their question (`results/second.csv`). The families whose removal rests on the
+  code are listed, not read (`results/removed_families.csv`).
 - Value is ETH at block 26,438,999 for families, and ETH on 2026-12-19 for the addresses read; tokens are not counted.
