@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xae7b191a31f627b4eb1d4dac64eab9976995b433#code
   proxy_of: "0x6828b023e737f96b168acd0b5c6351971a4f81ae"
-  copies: 1
-  family: 
+  copies: 2
+  family: "0x125bca109785e7910597ce9cd368ae9ba26d62b245adaecce6a84a6934df9e4b"
   upgradeable: "yes"
   admin: 
 value:
@@ -46,6 +46,18 @@ checks:
   says: "the proxy delegates to this NodeOperatorsRegistry implementation"
   for: [proxy_of, what]
   is: "0x6828b023e737f96b168acd0b5c6351971a4f81ae"
+- id: copy-55032650
+  call: "0x55032650b14df07b85bf18a3a3ec8e0af2e028d5"
+  fn: "implementation()(address)"
+  says: "the other proxy delegates to the same NodeOperatorsRegistry implementation at the block"
+  for: [notes]
+  is: "0x6828b023e737f96b168acd0b5c6351971a4f81ae"
+- id: copy-55032650-code
+  code: "0x55032650b14df07b85bf18a3a3ec8e0af2e028d5"
+  is: contract
+  bytes: 1035
+  says: "the other proxy runs the same 1,035-byte AppProxyUpgradeable code at the block"
+  for: [notes]
 - id: proxy-kernel
   call: "0xae7b191a31f627b4eb1d4dac64eab9976995b433"
   fn: "kernel()(address)"
@@ -163,12 +175,14 @@ obtainDepositData (NodeOperatorsRegistry.sol 697) allocates deposits across node
 - value at block 26,670,009: 0.00 ETH + 1 priced token = $0
 - implementation() at block 26,670,009: 0x6828b023e737f96b168acd0b5c6351971a4f81ae; kernel() 0xb8ffc3cd6e7cf5a098a1c92f48009765b24088dc
 - getStakingModuleSummary() at block 26,670,009: 7,079 exited, 12,079 deposited, 0 depositable validators
+- copies: 2 proxies, 0xae7b191a31f627b4eb1d4dac64eab9976995b433 and 0x55032650b14df07b85bf18a3a3ec8e0af2e028d5, both run the 1,035-byte AppProxyUpgradeable code and read implementation 0x6828b023e737f96b168acd0b5c6351971a4f81ae from Lido's kernel at block 26,670,009
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
 - 2026-12-20: #3950: second reader; facts hold, a question added on what stops with no vetted key left.
+- 2026-12-20: copies settled to 2: the other proxy 0x55032650b14df07b85bf18a3a3ec8e0af2e028d5 reads implementation 0x6828b023e737f96b168acd0b5c6351971a4f81ae and runs the same 1,035-byte proxy code at the block, backed by its checks.
 
 ### Questions
 
