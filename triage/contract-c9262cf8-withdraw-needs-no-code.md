@@ -190,3 +190,4 @@ At block 26,664,000: getPlayerInfoByAddress(player 8) gives 0.00005 ETH of earni
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-20: #3960 read at block 26,670,000 (player ids 1-1500): 5 players owed 0.20404863 ETH; 1 refused today (0.00005000 ETH): 0xddde5617a903338d15bcc29758e629c5dff7e925 (0.00005000 ETH, delegation to 0x0727ca41efc85f75cef26ee48f825893b4836786); 1 delegated, 0 contracts.
