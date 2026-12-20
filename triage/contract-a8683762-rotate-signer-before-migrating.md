@@ -1,12 +1,12 @@
 ---
-id: contract-a8683762-signature-rechecked
+id: contract-a8683762-rotate-signer-before-migrating
 format: 2
-title: Signed transfer fails if a signer takes real code
+title: Fixed-signer multisig stops counting signers whose accounts take real code
 status: candidate
-severity: CRITICAL
-justification: No update path; a recipient holding a signed transfer loses it if a signing signer takes real code.
-category: voided-by-migration
-pattern: PQ-15
+severity: INFORMATIONAL
+justification: Nothing is relied on before it runs; owners whose accounts take real code stop counting, and no function replaces them.
+category: migration-notice
+pattern: PQ-17
 study: null
 as_of: 2026-12-18
 block: 26660000
@@ -29,8 +29,9 @@ value:
 activity:
   txs_90d: 0
   last: 2019-06-27
-impact: funds-loss
-action: Deploy a replacement multisig that checks ERC-1271 or post-quantum signatures, and move funds before signers migrate.
+impact: funds-locked
+action: Before an owner moves its account to real code, give it wallet code that vouches, or move the funds to a wallet with
+  replaceable owners.
 evidence_level: bytecode
 sources:
 - who: skylenet:T-01a28df1-c13b-70e9-b7a9-54bd3e59753f, DeepSeek
@@ -131,7 +132,7 @@ checks:
 
 ## What happens
 
-This multisig sends ETH or a token to a recipient named in a request signed by two signers: the caller and a second signer. A recipient relies on the signed request; if the signing signer moves its account to real code first, recovery returns no address and the transfer reverts.
+This unverified multisig sends ETH or a token when one signer calls it with a second signer's ECDSA signature. A signer whose account takes real code stops counting, and no function replaces signers. A signed request is the signers' own until it runs: the caller decides whether to submit it.
 
 ## Evidence
 
@@ -143,7 +144,7 @@ This multisig sends ETH or a token to a recipient named in a request signed by t
 
 ### Mechanism
 
-The runtime code is 4,222 bytes and not a proxy. Functions 0x0e537b8a (ETH) and 0xed266490 (ERC-20) require msg.sender to be in the signer mapping in slot 0, record the caller's confirmation under the request nonce, recover a second signer with ecrecover over the request fields, require the recovered address to be a signer, and execute the transfer after the confirmation check; the threshold getter 0xdc8452cd is 2. No function adds or removes a signer, changes the threshold, or upgrades the code. A recipient holding a signed transfer loses it if the signing signer takes real code before execution: recovery returns no address and the call reverts.
+The runtime code is 4,222 bytes and not a proxy. Functions 0x0e537b8a (ETH) and 0xed266490 (ERC-20) require msg.sender to be in the signer mapping in slot 0, record the caller's confirmation under the request nonce, recover a second signer with ecrecover over the request fields, require the recovered address to be a signer, and execute the transfer after the confirmation check; the threshold getter 0xdc8452cd is 2. No function adds or removes a signer, changes the threshold, or upgrades the code. No counterparty acts on a signed request before it runs: it is the owners' own spend, which they can replace or leave unsubmitted, so this is a wallet's owner set (PQ-17), not a signature others relied on (PQ-15). An owner whose account takes real code recovers to nothing and stops counting; under the amended EIP-8151 its wallet vouches when the sender calls it first.
 
 ### Checks
 
@@ -160,3 +161,5 @@ The runtime code is 4,222 bytes and not a proxy. Functions 0x0e537b8a (ETH) and 
 ### Questions
 
 - Blockscout returned HTTP 500 during verification, so its source could not be checked; is verified source available elsewhere? Whose funds does the multisig hold?
+- 2026-12-20: #3946 (another family than the finder's): re-read the decompiled paths; a wallet's own owner set,
+  not a signature others relied on, so re-patterned from PQ-15 (CRITICAL) to the PQ-17 notice.

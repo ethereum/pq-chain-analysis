@@ -1,12 +1,12 @@
 ---
-id: contract-2b598b67-signature-rechecked
+id: contract-2b598b67-rotate-signer-before-migrating
 format: 2
-title: Executor payout fails if the signing owner takes real code
+title: Fixed-owner wallet stops counting owners whose accounts take real code
 status: candidate
-severity: CRITICAL
-justification: No update path; a recipient holding a signed payout loses it if the signing owner takes real code.
-category: voided-by-migration
-pattern: PQ-15
+severity: INFORMATIONAL
+justification: Nothing is relied on before it runs; owners whose accounts take real code stop counting, and no function replaces them.
+category: migration-notice
+pattern: PQ-17
 study: null
 as_of: 2026-12-18
 block: 26660000
@@ -29,8 +29,9 @@ value:
 activity:
   txs_90d: 0
   last: 2020-09-04
-impact: funds-loss
-action: Deploy a replacement executor that checks ERC-1271 or post-quantum signatures, and move funds before owners migrate.
+impact: funds-locked
+action: Before an owner moves its account to real code, give it wallet code that vouches, or move the funds to a wallet with
+  replaceable owners.
 evidence_level: bytecode
 sources:
 - who: skylenet:T-01a28df1-c13b-70e9-b7a9-54bd3e59753f, DeepSeek
@@ -182,7 +183,7 @@ checks:
 
 ## What happens
 
-This executor sends ETH to a recipient named in a request signed by one of two owners. A recipient relies on that signed request; if the signing owner moves its account to real code first, recovery returns no address and the payout reverts.
+This unverified wallet sends ETH when one of its two fixed owners signs with ECDSA and a fixed executor submits. An owner whose account takes real code stops counting, and no function replaces owners. A signed request is the owners' own until it runs: they can void it by using its nonce for another.
 
 ## Evidence
 
@@ -194,7 +195,7 @@ This executor sends ETH to a recipient named in a request signed by one of two o
 
 ### Mechanism
 
-The runtime code is 1,479 bytes and not a proxy. Function execute(uint8[],bytes32[],bytes32[],address,uint256,bytes) (0xf12d394f) requires msg.sender to equal the executor stored in slot 4, checks the signature array against the threshold (getter 0x42cde4e8, 1), recovers one signer with ecrecover over the request digest, requires the recovered address to be an owner (owner count slot 3 is 2), advances the nonce (getter 0xaffed0e0, 0), then sends ETH to the recipient. No function adds or removes an owner, changes the threshold, or upgrades the code. A recipient holding a signed payout loses it if the signing owner takes real code before execution: recovery returns no address and the call reverts.
+The runtime code is 1,479 bytes and not a proxy. Function execute(uint8[],bytes32[],bytes32[],address,uint256,bytes) (0xf12d394f) requires msg.sender to equal the executor stored in slot 4, checks the signature array against the threshold (getter 0x42cde4e8, 1), recovers one signer with ecrecover over the request digest, requires the recovered address to be an owner (owner count slot 3 is 2), advances the nonce (getter 0xaffed0e0, 0), then sends ETH to the recipient. No function adds or removes an owner, changes the threshold, or upgrades the code. No counterparty acts on a signed request before it runs: it is the owners' own spend, which they can replace or leave unsubmitted, so this is a wallet's owner set (PQ-17), not a signature others relied on (PQ-15). An owner whose account takes real code recovers to nothing and stops counting; under the amended EIP-8151 its wallet vouches when the sender calls it first.
 
 ### Checks
 
@@ -211,3 +212,5 @@ The runtime code is 1,479 bytes and not a proxy. Function execute(uint8[],bytes3
 ### Questions
 
 - Blockscout returned HTTP 500 during verification, so its source could not be checked; is verified source available elsewhere? Whose funds does the executor hold?
+- 2026-12-20: #3946 (another family than the finder's): re-read the decompiled paths; a wallet's own owner set,
+  not a signature others relied on, so re-patterned from PQ-15 (CRITICAL) to the PQ-17 notice.

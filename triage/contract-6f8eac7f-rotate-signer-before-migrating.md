@@ -1,12 +1,12 @@
 ---
-id: contract-6f8eac7f-signature-rechecked
+id: contract-6f8eac7f-rotate-signer-before-migrating
 format: 2
-title: Signed multisig transfer fails if an owner takes real code
+title: Fixed-owner multisig stops counting owners whose accounts take real code
 status: candidate
-severity: CRITICAL
-justification: No update path; a recipient holding a signed payout loses it if one signing owner takes real code.
-category: voided-by-migration
-pattern: PQ-15
+severity: INFORMATIONAL
+justification: Nothing is relied on before it runs; owners whose accounts take real code stop counting, and no function replaces them.
+category: migration-notice
+pattern: PQ-17
 study: null
 as_of: 2026-12-18
 block: 26660000
@@ -29,8 +29,9 @@ value:
 activity:
   txs_90d: 0
   last: 2021-02-24
-impact: funds-loss
-action: Deploy a replacement vault that checks ERC-1271 or post-quantum signatures, and move funds before owners migrate.
+impact: funds-locked
+action: Before an owner moves its account to real code, give it wallet code that vouches, or move the funds to a wallet with
+  replaceable owners.
 evidence_level: bytecode
 sources:
 - who: skylenet:T-01a28df1-c13b-70e9-b7a9-54bd3e59753f, DeepSeek
@@ -190,7 +191,7 @@ checks:
 
 ## What happens
 
-This vault sends ETH or a token to a recipient named in a request signed by two of three owners and submitted by a fixed executor. A recipient relies on the signed request; if one signing owner moves its account to real code first, recovery returns no address and the payout reverts.
+This unverified vault sends ETH or a token when two of its three fixed owners sign with ECDSA and its fixed executor submits. An owner whose account takes real code stops counting, and no function replaces owners. A signed spend is the owners' own until it runs: they can void it with another.
 
 ## Evidence
 
@@ -202,7 +203,7 @@ This vault sends ETH or a token to a recipient named in a request signed by two 
 
 ### Mechanism
 
-The runtime code is 2,418 bytes and not a proxy. Function 0x98ad68a7 requires msg.sender to equal the executor stored in slot 3, hashes the vault, token, recipient, amount and spendNonce (getter 0x843b1a09, 1992), recovers signers with ecrecover, requires each recovered address to be an owner in mapping slot 4 (threshold getter 0xdc8452cd is 2; owner count slot 1 is 3), advances the nonce, then calls token.transfer(recipient, amount) when the token address has code or sends ETH to the recipient otherwise. No function adds or removes an owner, changes the threshold, or upgrades the code. A recipient holding a signed spend loses it if one of the two signing owners takes real code before execution: recovery returns no address and the call reverts.
+The runtime code is 2,418 bytes and not a proxy. Function 0x98ad68a7 requires msg.sender to equal the executor stored in slot 3, hashes the vault, token, recipient, amount and spendNonce (getter 0x843b1a09, 1992), recovers signers with ecrecover, requires each recovered address to be an owner in mapping slot 4 (threshold getter 0xdc8452cd is 2; owner count slot 1 is 3), advances the nonce, then calls token.transfer(recipient, amount) when the token address has code or sends ETH to the recipient otherwise. No function adds or removes an owner, changes the threshold, or upgrades the code. No counterparty acts on a signed request before it runs: it is the owners' own spend, which they can replace or leave unsubmitted, so this is a wallet's owner set (PQ-17), not a signature others relied on (PQ-15). An owner whose account takes real code recovers to nothing and stops counting; under the amended EIP-8151 its wallet vouches when the sender calls it first.
 
 ### Checks
 
@@ -219,3 +220,5 @@ The runtime code is 2,418 bytes and not a proxy. Function 0x98ad68a7 requires ms
 ### Questions
 
 - Blockscout returned HTTP 500 during verification, so its source could not be checked; is verified source available elsewhere? Whose funds does the vault hold?
+- 2026-12-20: #3946 (another family than the finder's): re-read the decompiled paths; a wallet's own owner set,
+  not a signature others relied on, so re-patterned from PQ-15 (CRITICAL) to the PQ-17 notice.
