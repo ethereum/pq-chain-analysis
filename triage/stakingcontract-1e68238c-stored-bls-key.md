@@ -1,0 +1,226 @@
+---
+id: stakingcontract-1e68238c-stored-bls-key
+format: 2
+title: Kiln staking proxy deposits stored BLS keys that exit after the fork
+status: candidate
+severity: LOW
+justification: "Deposits use the stored 48-byte keys; operators can add new keys and the proxy admin can upgrade the code."
+category: breaks-at-activation
+pattern: PQ-25
+study:
+as_of: 2026-12-20
+block: 26670009
+contract:
+  address: "0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270"
+  name: "StakingContract"
+  project: kiln
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270#code
+  proxy_of: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  copies: 2
+  family: "0xce199762f35b0abac79b903315669bfe07aeab73372612f830c3aee1ceb91c67"
+  upgradeable: "yes"
+  admin: "0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8"
+value:
+  usd: 0
+  whose: 
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+action: "Before the fork, have operators add each validator's new key and signature; the proxy admin can upgrade the deposit and exit logic."
+evidence_level: source
+checks:
+- id: impl-name
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  line: 13
+  has: "contract StakingContract {"
+  says: "the implementation is the StakingContract contract"
+  for: [name]
+- id: proxy-impl
+  call: "0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270"
+  fn: "implementation()(address)"
+  from: "0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8"
+  says: "the proxy points at the StakingContract implementation"
+  for: [proxy_of]
+  is: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+- id: proxy-admin
+  call: "0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270"
+  fn: "admin()(address)"
+  from: "0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8"
+  says: "the proxy's admin"
+  for: [admin, justification, action]
+  is: "0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8"
+- id: proxy-upgrade
+  source: "0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270"
+  file: TUPProxy.sol
+  line: 10
+  has: "contract TUPProxy is TransparentUpgradeableProxy {"
+  says: "the proxy is a transparent upgradeable proxy"
+  for: [upgradeable, justification, action]
+- id: upgrade-fn
+  source: "0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270"
+  file: TransparentUpgradeableProxy.sol
+  line: 96
+  has: "function upgradeTo(address newImplementation) external ifAdmin {"
+  says: "the proxy admin can replace the implementation"
+  for: [upgradeable, action, justification]
+- id: add-validators
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  line: 530
+  has: "function addValidators("
+  says: "an operator adds validator keys and signatures"
+  for: [what, action]
+- id: store-keys
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  lines: [556, 557]
+  has: "operators.value[_operatorIndex].publicKeys.push(publicKey); operators.value[_operatorIndex].signatures.push(signature);"
+  says: "the contract stores each validator's key and signature"
+  for: [what, evidence-1]
+- id: key-48
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  line: 19
+  has: "uint256 public constant PUBLIC_KEY_LENGTH = 48;"
+  says: "stored validator keys are 48 bytes, the BLS key field"
+  for: [what]
+- id: pubkey-root
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  lines: [775, 776]
+  has: "function _getPubKeyRoot(bytes memory _publicKey) internal pure returns (bytes32) { return sha256(abi.encodePacked(_publicKey, bytes16(0)));"
+  says: "keys and withdrawers are indexed by the hash of the 48-byte key padded to 64 bytes"
+  for: [what]
+- id: deposit-path
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  line: 827
+  has: "function _depositValidatorsOfOperator(uint256 _operatorIndex, uint256 _validatorCount) internal {"
+  says: "deposits take each operator's stored keys"
+  for: [what, evidence-1]
+- id: read-stored
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  lines: [835, 836]
+  has: "bytes memory publicKey = operator.publicKeys[i]; bytes memory signature = operator.signatures[i];"
+  says: "the deposit reads the stored key and signature"
+  for: [what, evidence-1]
+- id: deposit-send
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  line: 881
+  has: "IDepositContract(StakingContractStorageLib.getDepositContract()).deposit{value: DEPOSIT_SIZE}("
+  says: "the contract deposits the stored key to the beacon chain deposit contract"
+  for: [what, evidence-1]
+- id: record-withdrawer
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  line: 841
+  has: "StakingContractStorageLib.getWithdrawers().value[pubkeyRoot] = msg.sender;"
+  says: "the deposit records the caller as the key's withdrawer"
+  for: [what, evidence-1]
+- id: exit-path
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  line: 721
+  has: "function requestValidatorsExit(bytes calldata _publicKeys) external {"
+  says: "exit requests take 48-byte validator keys"
+  for: [what, evidence-2]
+- id: exit-check
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  lines: [727, 730]
+  has: "bytes32 pubKeyRoot = _getPubKeyRoot(publicKey); address withdrawer = _getWithdrawer(pubKeyRoot); if (msg.sender != withdrawer) { revert Unauthorized();"
+  says: "an exit request requires the caller to be the withdrawer recorded for the supplied key's hash"
+  for: [what, evidence-2]
+- id: exit-event
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  lines: [732, 733]
+  has: "_setExitRequest(pubKeyRoot, true); emit ExitRequest(withdrawer, publicKey);"
+  says: "an exit request only records the request and emits an event naming the key"
+  for: [evidence-2, notes]
+- id: operator0
+  call: "0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270"
+  fn: "getOperator(uint256)(address,address,uint256,uint256,uint256,uint256,bool)"
+  args:
+  - 0
+  says: "operator 0 has added 25,909 keys and all are funded"
+  for: [notes]
+  is: ["0xfafcba8f8f4282c4c629a6bb4b98226a7c3e989f", "0xfafcba8f8f4282c4c629a6bb4b98226a7c3e989f", 25909, 25909, 25909, 0, false]
+- id: second-proxy
+  call: "0x746d8a8fcab7f829fa500504f60d89c5cc1ea973"
+  fn: "getOperator(uint256)(address,address,uint256,uint256,uint256,uint256,bool)"
+  args:
+  - 0
+  says: "a second proxy sharing the implementation has 335 keys under operator 0"
+  for: [notes]
+  is: ["0xfafcba8f8f4282c4c629a6bb4b98226a7c3e989f", "0xfafcba8f8f4282c4c629a6bb4b98226a7c3e989f", 335, 335, 335, 0, false]
+- id: spec-fork
+  ref: "https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/fork.md"
+  says: "at the fork each validator takes its registered XMSS key (16 zero bytes and the 32-byte key in the 48-byte field) or exits"
+  for: [what, evidence-3]
+- id: spec-deposit
+  ref: "https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md#modified-apply_pending_deposit"
+  says: "a deposit naming a BLS key is credited to the key derived from it, and a new validator exits at once"
+  for: [what, evidence-3]
+- id: project
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  line: 11
+  has: "@author Kiln"
+  says: "the verified source names Kiln as its author"
+  for: [project]
+sources:
+- who: "skylenet:T-01a2923c-ffd4-75ad-bc8a-f30acc5776d8"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This Kiln staking proxy deposits each operator's stored 48-byte keys and records withdrawers under each key's hash. At EIP-8530's fork validators take a new XMSS key or exit, so a deposit of a key stored before the fork creates a validator that exits at once.
+
+## Evidence
+
+- The [staking proxy](https://etherscan.io/address/0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270#code) deposits each operator's stored 48-byte key and signature and records the withdrawer under the key's hash.
+- An [exit request](https://etherscan.io/address/0x0a7272e8573aea8359fec143ac02aed90f822bd0#code) names the stored key, whose withdrawer check still passes, and only emits an event for the operator.
+- Under the pq [fork](https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/fork.md) each validator takes its registered XMSS key or exits, and a [deposit](https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md#modified-apply_pending_deposit) naming a BLS key creates a validator that exits at once.
+
+## Reviewer notes
+
+### Mechanism
+
+StakingContract (impl 0x0a7272e8) stores each operator's validator keys and signatures: addValidators (StakingContract.sol 530) pushes each 48-byte key and 96-byte signature (556-557), keyed in operatorIndexPerValidator by _getPubKeyRoot(publicKey) = sha256(publicKey padded with 16 zero bytes) (775-776). _depositValidatorsOfOperator (827) reads the stored key and signature (835-836), deposits them through IDepositContract.deposit (881) and records the caller as the key's withdrawer under that root (841). requestValidatorsExit (721) looks up the withdrawer of each supplied 48-byte key by the same root (727-730) and reverts Unauthorized when the caller is not that withdrawer. Under the pq fork a deposit naming a BLS key resolves to compute_legacy_xmss_pubkey(key), an unregistered validator exited at the fork or a new validator exited at once. An exit request naming the new XMSS key reverts, but one naming the stored key passes, and it is only a flag and an event (732-733): exits do not stop. Operators add keys with addValidators (530); the TUPProxy admin 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8 can upgrade the implementation (TransparentUpgradeableProxy.sol 96). At the block operator 0 has added 25,909 keys and all are funded (getOperator(0)). A second proxy 0x746d8A8F has 335 keys under operator 0 and shares the implementation.
+
+### Checks
+
+- eth_getCode at block 26,670,009: 2,561 bytes
+- EIP-1967 implementation slot at block 26,670,009: 0x0a7272e8573aea8359fec143ac02aed90f822bd0
+- EIP-1967 admin slot at block 26,670,009: 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8
+- Sourcify/Blockscout/Routescan for 0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270: verified, name TUPProxy
+- Sourcify/Blockscout/Routescan for 0x0a7272e8573aea8359fec143ac02aed90f822bd0: verified, name StakingContract
+- value at block 26,670,009: 0.00 ETH + 0 priced tokens = $0
+- getOperator(0) at block 26,670,009: 25,909 keys, 25,909 funded, 0 available
+- admin() from 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8: 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8; implementation() 0x0a7272e8573aea8359fec143ac02aed90f822bd0
+- second proxy 0x746d8a8fcab7f829fa500504f60d89c5cc1ea973: getOperator(0) has 335 keys, all funded
+
+### History
+
+- 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
+- 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: #3950: second reader; the exit path does not stop (the stored key still passes and only an event is emitted), so that
+  claim is dropped; a question on whether any stored key is left to deposit.
+
+### Questions
+
+- Operator 0's stored keys are all funded at the block, and keys added after the fork can take the new format: does anything stop with nobody acting?
+- copies is 2: this proxy and 0x746d8A8FCAB7f829Fa500504f60D89C5CC1EA973 were found on implementation 0x0a7272e8573aea8359fec143ac02aed90f822bd0 at the block; whether other proxies use it is not established.
