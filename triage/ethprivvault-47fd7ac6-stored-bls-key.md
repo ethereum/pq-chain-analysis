@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x47fd7ac6c6bc73f2d419a18d0692f37df3f48034#code
   proxy_of: "0xd2037ca73ed58b3f97f471ade4384ac52ee7becc"
-  copies: 2
+  copies: 14
   family: "0x34d5189d3785222b4a1e81e176afb98669d6f0bc51456c2a7b03d84f67ca16db"
   upgradeable: "yes"
   admin: "0x830b0c3f0b06cb0d72f3c26c449f3317dbc230e2"
@@ -143,6 +143,90 @@ checks:
   has: "@author StakeWise"
   says: "the verified source names StakeWise as its author"
   for: [project]
+- id: copy-05e03f96
+  storage: "0x05e03f967ed56514d817f77238bf9f719ae11f36"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
+- id: copy-07f5caab
+  storage: "0x07f5caab6d2bb1589ae326e6e99081173ec1d32e"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
+- id: copy-0af0a267
+  storage: "0x0af0a2671bb19d4be5d6c6899ec712341e472d4b"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
+- id: copy-1f3101e2
+  storage: "0x1f3101e2fe47cd042381f3865c9ceab0d733c8d3"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
+- id: copy-233ae399
+  storage: "0x233ae3999c696da44f3bb16431c2d878336a7bf5"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
+- id: copy-47fd7ac6
+  storage: "0x47fd7ac6c6bc73f2d419a18d0692f37df3f48034"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [proxy_of, notes]
+- id: copy-4e8af3b0
+  storage: "0x4e8af3b04370f3756857409f6a576f00a7613453"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
+- id: copy-663a8c9e
+  storage: "0x663a8c9e88c5cdc565cc4bf0b2bec8d862d744a6"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
+- id: copy-729970a3
+  storage: "0x729970a33b1680b763f941aa2da9fa46c5dbdf5a"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
+- id: copy-a071d03d
+  storage: "0xa071d03d96554e185a86ab178ea3d76c9caaaad8"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
+- id: copy-b1e3ca42
+  storage: "0xb1e3ca426d3a3810edb58017a4d6a71fc6221f44"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
+- id: copy-b7cb3468
+  storage: "0xb7cb3468c32242137a5d3cbf51d7db1d4f24932d"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
+- id: copy-dcdfcb6c
+  storage: "0xdcdfcb6c4e2655ace3cf24173d92a639e961dfa2"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
+- id: copy-f44c9316
+  storage: "0xf44c9316bcf41bac57292f13c7635b6a22491fc9"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000d2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  says: "this copy runs the EthPrivVault implementation at the block"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2923c-ffd4-75ad-bc8a-f30acc5776d8"
   date: 2026-12-20
@@ -166,7 +250,7 @@ This StakeWise private vault records each validator's 48-byte key and tops it up
 
 ### Mechanism
 
-registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Validators (VaultValidators.sol 61; the key is validator[:48], ValidatorUtils.sol 75, and registration sets the map at 165). fundValidators (VaultValidators.sol 121) calls getValidatorDeposits with isTopUp, which reverts unless v2Validators holds keccak256 of the deposit's key (ValidatorUtils.sol 139). Under the pq fork every registered validator takes its XMSS key and every unregistered one is exited; a deposit naming a BLS key is credited to compute_legacy_xmss_pubkey(key), an exited validator or a new legacy validator exited at once. So the stored key no longer reaches a live validator and the new key (16 zero bytes and the XMSS key in the 48-byte field) fails the check. consolidateValidators (VaultValidators.sol 153-173) refuses an unrecorded destination key unless the oracles approve (ConsolidationsChecker), and then records it (ValidatorUtils.sol 274-275): with the oracles' signatures the validators manager can record each new key without an upgrade. The vault's admin (admin() 0x830b0c3f0b06cb0d72f3c26c449f3317dbc230e2) can upgrade it (VaultVersion.sol 28-35). The vault accounts for 5,138.71 ETH of staked and held assets (totalAssets); deposits are the users', and the operator's fee is minted as shares of the same assets. A second proxy 0x663a8C9e88c5cdc565Cc4bF0b2BEC8d862D744a6 points at the same implementation and accounts for 8,686.40 ETH (totalAssets).
+registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Validators (VaultValidators.sol 61; key validator[:48], ValidatorUtils.sol 75, 165). fundValidators (VaultValidators.sol 121) calls getValidatorDeposits with isTopUp, reverting unless v2Validators holds keccak256 of the deposit's key (ValidatorUtils.sol 139). Under the pq fork every registered validator takes its XMSS key, every unregistered one is exited; a deposit naming a BLS key is credited to compute_legacy_xmss_pubkey(key), an exited validator or one exited at once. So the stored key reaches no live validator and the new key (16 zero bytes and the XMSS key in the 48-byte field) fails the check. consolidateValidators (VaultValidators.sol 153-173) refuses an unrecorded destination key unless the oracles approve (ConsolidationsChecker), then records it (ValidatorUtils.sol 274-275): with their signatures the manager records each new key with no upgrade. The vault's admin (admin() 0x830b0c3f0b06cb0d72f3c26c449f3317dbc230e2) can upgrade it (VaultVersion.sol 28-35). The vault accounts for 5,138.71 ETH of staked and held assets (totalAssets); deposits are the users', the operator's fee minted as shares of the same assets. Another proxy 0x663a8c9e88c5cdc565cc4bf0b2bec8d862d744a6 accounts for 8,686.40 ETH (totalAssets); 14 proxies point at it at the block.
 
 ### Checks
 
@@ -180,13 +264,11 @@ registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Valid
 - admin() at block 26,670,009: 0x830b0c3f0b06cb0d72f3c26c449f3317dbc230e2
 - totalAssets() at block 26,670,009: 5,138.706496 ETH; validatorsManager() 0x314dc8be0272b821b9055d24c9c46914f933aefa
 - the second proxy 0x663a8c9e88c5cdc565cc4bf0b2bec8d862d744a6: implementation slot 0xd2037ca73ed58b3f97f471ade4384ac52ee7becc, totalAssets 8,686.399557 ETH
+- copies: 14 proxies emitted Upgraded(0xd2037ca73ed58b3f97f471ade4384ac52ee7becc) by block 26,670,009 in the public Xatu execution logs; all 14 EIP-1967 implementation slots read 0xd2037ca73ed58b3f97f471ade4384ac52ee7becc at the block
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
 - 2026-12-20: #3983: checked by a second reader; kept a candidate with the copies question.
-
-### Questions
-
-- copies is 2: this vault and 0x663a8C9e88c5cdc565Cc4bF0b2BEC8d862D744a6, two active proxies on implementation 0xd2037ca73ed58b3f97f471ade4384ac52ee7becc found at the block; whether other proxies share it is not established.
+- 2026-12-20: copies settled to 14; each of the 14 proxies that emitted Upgraded to 0xd2037ca7 still points at it, backed by a slot check.
