@@ -456,6 +456,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its two owner keys (one ECDSA, one P-256), the ECDSA key check, the direct execute path and its 0 ETH and 26 raw USDT balance hold on the re-run checks."
   claims: "6a01e607e05ce465efc98fdc62974588ff2b47f375059beda17155e6128cc3c9"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
 related: []
 ---
 
@@ -486,11 +491,11 @@ Proxy 0xac95… is 93 bytes: reads the EIP-1967 slot and delegatecalls 0x36d3…
 - Ruled out: exits: transferFromNative reverts NativeAllowanceExceeded; transferFromToken 0xc95c2f23; batchApproveToken NotFromSelf; initialize InvalidInitialization.
 - Ruled out: P-256 owner: validator 2 uses precompile 0x100; ECDSA recovery forwards all gas; no replay.
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself; proxiableUUID returns the slot on the implementation, reverts on the proxy.
-- Ruled out: value: 0 ETH, 26 raw USDT (rounds to $0); unpriced tokens not scanned; 114,469 copies are own rows.
-- Ruled out: vouch: the EntryPoint, relayer or ERC-1271 caller sends the transaction; the owner's code does not run before the recovery; warming changes only gas.
-- Ruled out: not the implementation: the 93-byte proxy has two owner keys stored (ownerCount 2); 114,469 other addresses run this code as their own rows.
+- Ruled out: value: 0 ETH, 26 raw USDT (rounds to $0); unpriced tokens not scanned.
+- Ruled out: not the implementation: the 93-byte proxy has two owner keys stored (ownerCount 2).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-19: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: #3869: second reading; unbacked sentences dropped; moved to fixed/.

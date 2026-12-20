@@ -423,6 +423,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The proxy and its four owner keys, the ECDSA owner check and the direct execute path, and the wallet's 0 ETH and 45 raw USDT balance all hold on the re-run checks."
   claims: "cc448aaca4621a092216f32aaedb447bb2ee65796169432504cdd21307543b92"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
 related: []
 ---
 
@@ -440,7 +445,7 @@ This proxy wallet has four owner keys: three checked with ECDSA and one with P-2
 
 ### Mechanism
 
-Proxy 0x7932…8c20f is 93 bytes: it reads the EIP-1967 implementation slot and delegatecalls 0x36d3…8c0d (23,615 bytes). getVerifiedValidator returns 1 for keccak256 of the packed own address, else an owner key hash's stored validator. Validator 1 takes the ECDSA branch (pc 0x2e50): it recovers the signer with a STATICCALL to precompile 1 with all gas and accepts when keccak256 of the packed recovery equals the key hash (pc 0x2ee8). Validator 2 takes the P-256 branch at pc 0x2f2f (precompile 0x100); others are external validators. At the block ownerCount is 4: 0xeeb5…, 0xd770… and 0x1e12… resolve to validator 1, 0x2c4a… to validator 2; 0xd770… has a hook (0x4d8770…) checking its execute calls. isValidSignature (0x1626ba7e), validateUserOp (0x19822f7c, EntryPoint only) and executeWithRelayer (0xa85a325c) check signatures through this validator. execute(Call[]) (0x3f707e6b) at pc 0x0d91 hashes CALLER, looks its validator up and runs the calls from the wallet when nonzero; any owner can act by calling it directly; a random address reverts InvalidCaller. addOwner, updateOwner, removeOwner and upgradeToAndCall (0x4f1ef286) need msg.sender == address(this), so an owner rotates keys or upgrades via execute. The own-key hash resolves to validator 1, but the address is a contract, so no key signs for it. Under EIP-8151 ecrecover returns nothing for an ECDSA owner whose account takes real code: its signed paths stop, the direct execute call stays, and a 7702 delegation keeps working.
+Proxy 0x7932…8c20f is 93 bytes: it reads the EIP-1967 implementation slot and delegatecalls 0x36d3…8c0d (23,615 bytes). getVerifiedValidator returns 1 for keccak256 of the packed own address, else an owner key hash's stored validator. Validator 1 takes the ECDSA branch (pc 0x2e50): it recovers the signer with a STATICCALL to precompile 1 with all gas and accepts when keccak256 of the packed recovery equals the key hash (pc 0x2ee8). Validator 2 takes the P-256 branch at pc 0x2f2f (precompile 0x100); others are external validators. At the block ownerCount is 4: 0xeeb5…, 0xd770… and 0x1e12… resolve to validator 1, 0x2c4a… to validator 2; 0xd770… has a hook (0x4d8770…). isValidSignature (0x1626ba7e), validateUserOp (0x19822f7c, EntryPoint only) and executeWithRelayer (0xa85a325c) check signatures through this validator. execute(Call[]) (0x3f707e6b) at pc 0x0d91 hashes CALLER, looks its validator up and runs the calls from the wallet when nonzero; any owner can act by calling it directly; a random address reverts InvalidCaller. addOwner, updateOwner, removeOwner and upgradeToAndCall (0x4f1ef286) need msg.sender == address(this), so an owner rotates keys or upgrades via execute. The own-key hash resolves to validator 1, but the address is a contract, so no key signs for it. Under EIP-8151 ecrecover returns nothing for an ECDSA owner whose account takes real code: its signed paths stop, the direct execute call stays, and a 7702 delegation keeps working.
 
 ### Checks
 
@@ -450,11 +455,11 @@ Proxy 0x7932…8c20f is 93 bytes: it reads the EIP-1967 implementation slot and 
 - Ruled out: other keys: plain and owner-key-prefixed signatures by another key return 0xffffffff; a user operation fails; a relayed batch reverts InvalidSignature; an unadded key hash has no validator.
 - Ruled out: non-owner exits: execute from a random address reverts InvalidCaller; transferFromNative reverts NativeAllowanceExceeded.
 - Ruled out: P-256 owner: validator 2 checks P-256 without ecrecover, so EIP-8151 does not touch it.
-- Ruled out: upgrade path: upgradeToAndCall needs the wallet itself as caller (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy; admin slot empty.
-- Ruled out: hook: key 0xd770… has hook 0x4d8770…; the other three owners have none.
-- Ruled out: copies: 114,469 other addresses run this code; this card covers this address alone.
+- Ruled out: upgrade path: upgradeToAndCall needs the wallet itself as caller (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy.
+- Ruled out: hook: key 0xd770… has hook 0x4d8770….
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-19: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: #3869: second reading; unbacked sentences dropped; moved to fixed/.

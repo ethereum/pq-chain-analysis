@@ -524,6 +524,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its four owner keys (three ECDSA, one P-256), the ECDSA key check, the direct execute path and its 0 ETH and 3 raw USDT balance hold on the re-run checks."
   claims: "f479e05be29b36e4ddc3106a34cc354d4e768d48098b9e4060387cb4cead38a2"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
 related: []
 ---
 
@@ -554,11 +559,11 @@ Proxy 0xfb0f… is 93 bytes: reads the EIP-1967 slot, delegatecalls 0x36d3…8c0
 - Ruled out: exits: transferFromNative reverts NativeAllowanceExceeded; transferFromToken 0xc95c2f23; batchApproveToken NotFromSelf; initialize InvalidInitialization.
 - Ruled out: P-256 owner: validator 2 uses precompile 0x100; ECDSA recovery forwards all gas, so the price change fails nothing; no replay; hook 0x4d8770… only on 0x6e6c….
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy.
-- Ruled out: value: 0 ETH, 3 raw USDT (about $0.000003, rounds to $0); unpriced tokens not scanned; 114,469 copies are own rows.
+- Ruled out: value: 0 ETH, 3 raw USDT (about $0.000003, rounds to $0); unpriced tokens not scanned.
 - Ruled out: in use: four owner keys and 3 raw USDT; the implementation's own storage has ownerCount 0.
-- Ruled out: amended vouch: the EntryPoint, relayer or ERC-1271 verifier sends the transaction; the owner's code does not run first to vouch; warming only changes gas.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-19: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: #3869: second reading; unbacked sentences dropped; moved to fixed/.
