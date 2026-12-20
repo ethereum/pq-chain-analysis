@@ -2,7 +2,7 @@
 id: contract-ed2a9b73-rotate-signer-before-migrating
 format: 2
 title: "Paymaster accepts only a signer key fixed in its code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A signer key fixed in code validates sponsorship; if that account takes real code, sponsorship stops."
 category: migration-notice
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: "Deploy a new paymaster with a new signer key before the signer's account takes real code."
 evidence_level: bytecode
 checks:
@@ -43,7 +43,7 @@ checks:
   bytecode: "0xed2a9b7345ed6ff99f5b1087ffcf281b4a015069"
   has: "918792ed78e1b18a6a27f2159b8eb6e60ebc00e9"
   says: "the runtime code carries the signer address 918792ed78e1b18a6a27f2159b8eb6e60ebc00e9"
-  for: [what, evidence-2, justification]
+  for: [what, evidence-2, justification, action]
 - id: key-getter
   call: "0xed2a9b7345ed6ff99f5b1087ffcf281b4a015069"
   data: "0xf413bdb3"
@@ -60,7 +60,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the runtime code embeds the quote signer quoteSigner() returns and the signer has no code; sponsored users submit its quotes and cannot make it vouch: third-party holds"
+  claims: "12b3b9019f024c1c038a2bed9dba05d6cbabbd28e08ca8053eeb1f36453a4fc7"
 related: []
 ---
 
@@ -78,7 +84,7 @@ An ERC-4337 paymaster: validatePaymasterUserOp recovers the signature with ECDSA
 
 ### Mechanism
 
-The decompiled validatePaymasterUserOp at selector 0x52b7512c reaches the ecrecover precompile and compares the recovered address with the signer key 0x918792ed78e1b18a6a27f2159b8eb6e60ebc00e9 embedded in the runtime code; quoteSigner() returns the same address. No function replaces the key; the owner only manages the paymaster's deposit and stake. Under EIP-8151 the recovery returns no address once the signer's account has real code, so every operation is refused. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+The decompiled validatePaymasterUserOp at selector 0x52b7512c reaches the ecrecover precompile and compares the recovered address with the signer key 0x918792ed78e1b18a6a27f2159b8eb6e60ebc00e9 embedded in the runtime code; quoteSigner() returns the same address. The key is written into the runtime code, so only a new deployment replaces it. Under EIP-8151 the recovery returns no address once the signer's account has real code, so every operation is refused. The users whose operations it sponsors lose: they submit the signer's quote signature and cannot make the signer's account vouch.
 
 ### Checks
 
@@ -90,3 +96,4 @@ The decompiled validatePaymasterUserOp at selector 0x52b7512c reaches the ecreco
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
+- 2026-12-20: #3851: confirmed.
