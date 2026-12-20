@@ -2,9 +2,9 @@
 id: philgenesisaccountv1-96d1104c-rotate-signer-before-migrating
 format: 2
 title: "Account accepts only its stored owner's signature"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: "A stored owner key validates operations; if that account takes real code, signatures stop until the key is rotated."
+justification: "A stored owner key validates operations; the owner replaces it by calling rotateOwner directly."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,8 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
-action: "Rotate the owner with rotateOwner before the owner's account takes real code."
+action: "Rotate the owner with rotateOwner, a direct call from the owner, before or after its account takes real code."
 evidence_level: source
 checks:
 - id: owner-decl
@@ -59,8 +58,8 @@ checks:
   source: "0x96d1104cda0c4fa6fe094577aa189a75e8eb8fd9"
   file: "genesis/contracts/PhilGenesisAccountV1.sol"
   line: 124
-  has: "function rotateOwner(address next) external"
-  says: "the current owner can rotate the owner key"
+  has: "function rotateOwner(address next) external {if(msg.sender!=owner"
+  says: "rotateOwner replaces the owner key on a direct call from the current owner"
   for: [action, justification, what]
 - id: owner-getter
   call: "0x96d1104cda0c4fa6fe094577aa189a75e8eb8fd9"
@@ -78,25 +77,30 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner loses if it migrates first, and it sends the fix itself: rotateOwner (PhilGenesisAccountV1.sol line 124) admits a direct call from msg.sender == owner, so a migrated owner's code calls it and names a new key. #3728 counts a direct setter behind a plain caller check as coverage (#3805 ruling)."
 related: []
 ---
 
 ## What happens
 
-An ERC-4337 account: validateUserOp recovers the signature with ECDSA and accepts it only when it equals the owner key it stores. If that owner's account takes real code, its signatures stop counting until the owner replaces the key.
+An ERC-4337 account: validateUserOp recovers the signature with ECDSA and accepts it only when it equals the owner key it stores. If that owner's account takes real code, its signatures stop counting; the owner replaces the key with a direct call.
 
 ## Evidence
 
 - [PhilGenesisAccountV1.sol](https://etherscan.io/address/0x96d1104cda0c4fa6fe094577aa189a75e8eb8fd9#code) recovers the signature with ECDSA and compares it with the owner key.
-- owner() returns [0xbd4d…e33a](https://etherscan.io/address/0xbd4d88481c10df18266036d7f64ac6947c85e33a) at the block; the owner can replace it with rotateOwner.
+- owner() returns [0xbd4d…e33a](https://etherscan.io/address/0xbd4d88481c10df18266036d7f64ac6947c85e33a) at the block; the owner replaces it by calling rotateOwner directly.
 - [The owner account](https://etherscan.io/address/0xbd4d88481c10df18266036d7f64ac6947c85e33a) has no code at the block, so an ECDSA key still controls it.
 
 ## Reviewer notes
 
 ### Mechanism
 
-PhilGenesisAccountV1 stores owner (line 31); _signerValidation (lines 73-75) recovers the signer with ECDSA.tryRecover and accepts only signer == owner. rotateOwner (line 124) lets the current owner replace that key. Under EIP-8151 the recovery returns no address once the owner's account has real code, so validation fails until the owner rotates the key. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+PhilGenesisAccountV1 stores owner (line 31); _signerValidation (lines 73-75) recovers the signer with ECDSA.tryRecover and accepts only signer == owner. rotateOwner (line 124) replaces that key on a direct call checked only against msg.sender == owner. Under EIP-8151 the recovery returns no address once the owner's account has real code, so user operations fail; the owner, migrated or not, calls rotateOwner itself and names a new key.
 
 ### Checks
 
@@ -108,3 +112,4 @@ PhilGenesisAccountV1 stores owner (line 31); _signerValidation (lines 73-75) rec
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
+- 2026-12-19: #3805: covered by the amended EIP-8151, moved to fixed/.

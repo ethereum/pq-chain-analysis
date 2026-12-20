@@ -2,7 +2,7 @@
 id: biconomytokenpaymaster-00000f73-rotate-signer-before-migrating
 format: 2
 title: "Paymaster accepts only its stored signer's signature"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A stored signer key validates sponsorship; if it takes real code, sponsorship stops until the owner replaces it."
 category: migration-notice
@@ -30,7 +30,6 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
 action: "Replace the verifying signer with setVerifyingSigner before the signer's account takes real code."
 evidence_level: source
 checks:
@@ -70,7 +69,12 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the users it sponsors lose while the signer is unusable, and the owner restores it alone: setVerifyingSigner (BiconomyTokenPaymaster.sol lines 156-158) is onlyOwner, a direct call behind a plain caller check, which #3728 counts as coverage (#3805 ruling)."
 related: []
 ---
 
@@ -88,7 +92,7 @@ An ERC-4337 token paymaster: _validatePaymasterUserOp recovers the signature wit
 
 ### Mechanism
 
-BiconomyTokenPaymaster._validatePaymasterUserOp (contracts/token/BiconomyTokenPaymaster.sol, line 486) recovers the paymaster signature with ECDSA and refuses it unless it equals verifyingSigner. setVerifyingSigner (lines 156-158) is onlyOwner and lets the owner replace that key. Under EIP-8151 the recovery returns no address once the signer's account has real code, so sponsorship stops until the owner replaces the signer. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+BiconomyTokenPaymaster._validatePaymasterUserOp (contracts/token/BiconomyTokenPaymaster.sol, line 486) recovers the paymaster signature with ECDSA and refuses it unless it equals verifyingSigner. setVerifyingSigner (lines 156-158) is onlyOwner and lets the owner replace that key. Under EIP-8151 the recovery returns no address once the signer's account has real code, so sponsorship stops until the owner replaces the signer. The owner sends that replacement itself, by a direct call, before or after the signer migrates.
 
 ### Checks
 
@@ -100,3 +104,4 @@ BiconomyTokenPaymaster._validatePaymasterUserOp (contracts/token/BiconomyTokenPa
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
+- 2026-12-19: #3805: covered by the amended EIP-8151, moved to fixed/.
