@@ -1,8 +1,8 @@
 ---
-id: contract-91861bc6-withdraw-needs-no-code
+id: contract-8897c357-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then function 0x84b64ccb, a payout to the caller, refuses it."
 category: migration-notice
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-18
 block: 26653800
 contract:
-  address: "0x91861bc685d3aee6fc67860cb8ef50e6ea2ab668"
+  address: "0x8897c357b479ad32d831a302b085306056b541cb"
   name:
   project:
   label:
   code: bytecode
-  code_url: https://etherscan.io/address/0x91861bc685d3aee6fc67860cb8ef50e6ea2ab668#code
+  code_url: https://etherscan.io/address/0x8897c357b479ad32d831a302b085306056b541cb#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
   admin:
 value:
-  usd: 1761
+  usd: 2330
   whose:
   basis: held
 activity:
@@ -34,29 +34,29 @@ action: "Tell users to call function 0x84b64ccb before they move their accounts 
 evidence_level: onchain
 checks:
 - id: gate
-  bytecode: "0x91861bc685d3aee6fc67860cb8ef50e6ea2ab668"
+  bytecode: "0x8897c357b479ad32d831a302b085306056b541cb"
   has: "33803b"
   says: "the runtime code reads the code size of the caller (CALLER, then EXTCODESIZE)"
   for:
   - what
   - evidence-1
 - id: gate-reason
-  bytecode: "0x91861bc685d3aee6fc67860cb8ef50e6ea2ab668"
+  bytecode: "0x8897c357b479ad32d831a302b085306056b541cb"
   has: "736f7272792068756d616e73206f6e6c79"
   says: "the runtime code carries the revert reason sorry humans only"
   for:
   - evidence-1
 - id: payout-bytes
-  bytecode: "0x91861bc685d3aee6fc67860cb8ef50e6ea2ab668"
+  bytecode: "0x8897c357b479ad32d831a302b085306056b541cb"
   has: "6384b64ccb"
   says: "the dispatcher pushes the selector 0x84b64ccb"
   for:
   - what
   - evidence-1
 - id: caller-without-code
-  call: "0x91861bc685d3aee6fc67860cb8ef50e6ea2ab668"
+  call: "0x8897c357b479ad32d831a302b085306056b541cb"
   data: "0x84b64ccb"
-  from: "0xb37cd34c5451a145a7f9a321cffca1e8ed322904"
+  from: "0xdedb6e68f554a6ef0bc3915fac756bcfa2beb701"
   is: "0x"
   says: "function 0x84b64ccb called by the user, which has no code, succeeds"
   for:
@@ -64,11 +64,11 @@ checks:
   - evidence-2
   - justification
 - id: caller-given-code
-  call: "0x91861bc685d3aee6fc67860cb8ef50e6ea2ab668"
+  call: "0x8897c357b479ad32d831a302b085306056b541cb"
   data: "0x84b64ccb"
-  from: "0xb37cd34c5451a145a7f9a321cffca1e8ed322904"
+  from: "0xdedb6e68f554a6ef0bc3915fac756bcfa2beb701"
   override:
-    "0xb37cd34c5451a145a7f9a321cffca1e8ed322904":
+    "0xdedb6e68f554a6ef0bc3915fac756bcfa2beb701":
       code: "0x00"
   reverts_with: "sorry humans only"
   says: "the same call reverts at the code-size check once the same account has code (state override)"
@@ -78,14 +78,14 @@ checks:
   - justification
   - action
 - id: user-code
-  code: "0xb37cd34c5451a145a7f9a321cffca1e8ed322904"
+  code: "0xdedb6e68f554a6ef0bc3915fac756bcfa2beb701"
   is: "empty"
   says: "the user's account has no code today"
   for:
   - evidence-2
 - id: user-nonce
-  nonce: "0xb37cd34c5451a145a7f9a321cffca1e8ed322904"
-  is: 80
+  nonce: "0xdedb6e68f554a6ef0bc3915fac756bcfa2beb701"
+  is: 323
   says: "the user's key has sent transactions"
   for:
   - notes
@@ -104,8 +104,8 @@ This unverified game pays the caller in function 0x84b64ccb, which its players c
 
 ## Evidence
 
-- The [bytecode](https://etherscan.io/address/0x91861bc685d3aee6fc67860cb8ef50e6ea2ab668#code) reads the caller's code size and carries the revert reason "sorry humans only".
-- [This user](https://etherscan.io/address/0xb37cd34c5451a145a7f9a321cffca1e8ed322904) calls function 0x84b64ccb successfully today; with code on the same account the call reverts with "sorry humans only".
+- The [bytecode](https://etherscan.io/address/0x8897c357b479ad32d831a302b085306056b541cb#code) reads the caller's code size and carries the revert reason "sorry humans only".
+- [This user](https://etherscan.io/address/0xdedb6e68f554a6ef0bc3915fac756bcfa2beb701) calls function 0x84b64ccb successfully today; with code on the same account the call reverts with "sorry humans only".
 
 ## Reviewer notes
 
@@ -115,12 +115,9 @@ The code is unverified; it was read from its decompilation. function 0x84b64ccb 
 
 ### Checks
 
-- At block 26,653,800: function 0x84b64ccb from 0xb37cd34c5451a145a7f9a321cffca1e8ed322904 (no code, 80 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only".
-
-### Questions
-
-- The code is unverified: which users hold a balance here, and does any other path, such as an owner function, pay it out?
+- At block 26,653,800: function 0x84b64ccb from 0xdedb6e68f554a6ef0bc3915fac756bcfa2beb701 (no code, 323 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only".
 
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude, Anthropic). Read from its decompilation: one fixed address (0xe5f876cc…63fe, not callable by "anyone") can route an internally tracked dev-fee counter to a fixed treasury address (0xa29b72b0…6cc17); it never reads or reduces a player's own vault, so it is not a second payout path. The only function that pays a player is 0x84b64ccb, gated by the caller's code size.

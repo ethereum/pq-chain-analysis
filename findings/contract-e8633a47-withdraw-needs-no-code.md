@@ -2,7 +2,7 @@
 id: contract-e8633a47-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -72,6 +72,7 @@ checks:
   - what
   - evidence-2
   - justification
+  - action
 - id: weth-code
   code: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
   is: "contract"
@@ -150,10 +151,7 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 1 (0xd1c607563120fa05068abdebbb2d03bf7ef32320), which has no code and has sent 5 transactions, it succeeds. Its vaults: 1.1654 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 27 players, 20 with a balance.
 
-### Questions
-
-- The code is unverified: does any other function pay a player's vaults, or let an owner move the balance? Until that is read, the card does not say withdraw is the only payout.
-
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514).
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude, Anthropic). Read from its decompilation: this contract is the standard FoMo3D Long template (buyXaddr, buyXid, buyXname, reLoadXaddr/Xid/Xname, potSwap, activate, withdraw), with no owner sweep and no second payout function; the only ether leaving the contract is the deposit forwarded at face value to an affiliate game in the buy/reload flow, and withdraw's own transfer to the caller. activate is admin-gated but only flips a round flag, no value movement.

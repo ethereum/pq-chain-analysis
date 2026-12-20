@@ -2,7 +2,7 @@
 id: contract-83386657-withdraw-needs-no-code
 format: 2
 title: "Users who move their account to code can never call gameReward here"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then gameReward, a payout to the caller, refuses it."
 category: migration-notice
@@ -117,10 +117,7 @@ The code is unverified; it was read from its decompilation. gameReward (0xbf3308
 
 - At block 26,653,800: gameReward from 0x64debec2af708d2f8453b2e24162e631141748ca (no code, 126 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only".
 
-### Questions
-
-- The code is unverified: which users hold a balance here, and does any other path, such as an owner function, pay it out?
-
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude, Anthropic). Read from its decompilation: gameReward is the only function that transfers ether, and it carries the same code-size gate ("sorry humans only") as its own first check; transferDevship and setContractAddress are owner-gated address setters with no value movement. No other function sends ether.
