@@ -2,7 +2,7 @@
 id: rollupproxy-96e471b5-signature-rechecked
 format: 2
 title: Habitat rollup challenges replay signatures a migrated signer voids
-status: candidate
+status: confirmed
 severity: LOW
 justification: A signer with real code voids the challenge replaying its transaction; the manager can upgrade the implementation.
 category: voided-by-migration
@@ -125,6 +125,7 @@ checks:
   says: the manager can replace the implementation the proxy runs
   for:
   - upgradeable
+  - action
   - justification
   - notes
 - id: impl
@@ -222,6 +223,26 @@ checks:
   says: deposits pull the caller's tokens into the rollup, so the balance is users' money
   for:
   - whose
+- id: last-tx
+  tx: '0x8620a13517da1f2c96b2f94dae27a0c3feb87c520cc9b9f90b1b179acea0621e'
+  to: '0x722122df12d4e14e13ac3b6895a86e84145b6967'
+  ok: true
+  says: the manager's caller's last outgoing transaction is from 2021-12-01
+  for:
+  - notes
+- id: nonce-2021
+  nonce: '0x26a76f4fe7a21160274d060acb209f515f35429c'
+  is: 28
+  at: 13721804
+  says: the manager's caller had made 28 transactions by the end of 2021-12-01
+  for:
+  - notes
+- id: nonce-block
+  nonce: '0x26a76f4fe7a21160274d060acb209f515f35429c'
+  is: 28
+  says: the manager's caller has sent nothing between 2021-12-01 and the block
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a293a0-21cc-72b7-bd91-fee64605f0dd, Amazon Ergo"
   date: 2026-12-20
@@ -254,11 +275,9 @@ This rollup holds users' L1 tokens. A challenge replays a block's user-signed tr
 - Manager path: ROLLUP_MANAGER is 0xc97f…, a 170-byte proxy whose slot 0 holds 0x09afae…; that contract's allowed caller 0x26a76f4f… can run a helper through it, and the helper's upgradeRollup call returns success (the manager-path check).
 - Ruled out: a challenge succeeding without the signer's recovery: the handler requires the recovered address's nonce and moves that address's tokens.
 - Value at block 26,672,000: 0.3676 WETH and 0.01 CRV, $577.
-
-### Questions
-
-- Whether 0x26a76f4fe7a21160274d060acb209f515f35429c still holds its key. The upgrade path shown here runs through that account; if it is lost, this path is gone and the rating would be CRITICAL.
+- The upgrade key's last outgoing transaction is 0x8620a13517da1f2c96b2f94dae27a0c3feb87c520cc9b9f90b1b179acea0621e at block 13721804 (2021-12-01); its nonce was 28 by the end of that block and is 28 at this block and at the chain tip, so it has sent nothing since. An admin is unable to act only when that is shown (zero or dead address, renounced, no way to call); nothing shows this key lost, so the upgrade path stands and the rating is LOW. The earlier question is resolved this way.
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26672000; mechanism read from the verified implementation and the manager path executed with a state override.
+- 2026-12-20: confirmed by parithosh:01a25f3a-cd7a (Zhipu GLM), a reader of another model family: every check re-read at block 26672000 on the archive node and reproduced; the open question about the upgrade key resolved from the nonce and last-transaction reads (2021-12-01, presumed live).
