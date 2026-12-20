@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x55032650b14df07b85bf18a3a3ec8e0af2e028d5#code
   proxy_of: "0x6828b023e737f96b168acd0b5c6351971a4f81ae"
-  copies: 1
-  family:
+  copies: 2
+  family: "0x125bca109785e7910597ce9cd368ae9ba26d62b245adaecce6a84a6934df9e4b"
   upgradeable: "yes"
   admin:
 value:
@@ -49,6 +49,20 @@ checks:
   for:
   - proxy_of
   - what
+- id: copy-ae7b191a
+  call: '0xae7b191a31f627b4eb1d4dac64eab9976995b433'
+  fn: implementation()(address)
+  is: '0x6828b023e737f96b168acd0b5c6351971a4f81ae'
+  says: the second proxy delegates to the same NodeOperatorsRegistry implementation at the block
+  for:
+  - notes
+- id: copy-ae7b191a-code
+  code: '0xae7b191a31f627b4eb1d4dac64eab9976995b433'
+  is: contract
+  bytes: 1035
+  says: the second proxy runs the same 1,035-byte AppProxyUpgradeable code at the block
+  for:
+  - notes
 - id: proxy-kernel
   call: '0x55032650b14df07b85bf18a3a3ec8e0af2e028d5'
   fn: kernel()(address)
@@ -209,6 +223,7 @@ obtainDepositData (NodeOperatorsRegistry.sol 697) allocates deposits across node
 - Sourcify/Blockscout/Routescan for 0x6828b023e737f96b168acd0b5c6351971a4f81ae: verified, name NodeOperatorsRegistry
 - value at block 26,670,009: 0.00 ETH + 1 priced token = $0
 - getStakingModuleSummary() at block 26,670,009: 345,888 exited, 459,720 deposited, 15,917 depositable validators
+- copies: 2 proxies, 0x55032650b14df07b85bf18a3a3ec8e0af2e028d5 and 0xae7b191a31f627b4eb1d4dac64eab9976995b433, both run the 1,035-byte AppProxyUpgradeable code and read implementation 0x6828b023e737f96b168acd0b5c6351971a4f81ae from Lido's kernel at block 26,670,009
 - Read the verified source on Etherscan and the pq specs at consensus-specs 901d0903.
 
 ### History
@@ -216,3 +231,4 @@ obtainDepositData (NodeOperatorsRegistry.sol 697) allocates deposits across node
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
 - 2026-12-20: confirmed by a second reader (#3950): every fact and check re-read on a node; LOW holds (an upgrade or a key replacement fixes it).
+- 2026-12-20: copies settled to 2: the second proxy 0xae7b191a31f627b4eb1d4dac64eab9976995b433 reads implementation 0x6828b023e737f96b168acd0b5c6351971a4f81ae and runs the same 1,035-byte proxy code at the block, backed by its checks.
