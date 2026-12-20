@@ -2,7 +2,7 @@
 id: contract-4fb7d68e-withdraw-needs-no-code
 format: 2
 title: "Users who move their account to code can never call withdraw here"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then withdraw, a payout to the caller, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 122222
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -89,6 +89,35 @@ checks:
   says: "the user's key has sent transactions"
   for:
   - notes
+- id: user-pid
+  call: "0x4fb7d68e0116f35ade131b6535b2db1027bf7650"
+  data: "0xbc5b89b30000000000000000000000003c2eef3071895125fda093933bd09f337ac2afe5"
+  is: "0x000000000000000000000000000000000000000000000000000000000000003f"
+  says: "the user is player 63 (the game's own address-to-player-id lookup)"
+  for:
+  - evidence-2
+  - notes
+- id: user-struct
+  call: "0x4fb7d68e0116f35ade131b6535b2db1027bf7650"
+  data: "0xb81d3c0a000000000000000000000000000000000000000000000000000000000000003f"
+  is: "0x0000000000000000000000003c2eef3071895125fda093933bd09f337ac2afe56139300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000033c38ea6c76a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000003a"
+  says: "player 63's own stored record (player_(63)) is the holder's own address, confirming the id, and carries a nonzero credited field (0x33c38ea6c76a) this account alone can draw on through withdraw, which requires that same record's field to be positive"
+  for:
+  - evidence-2
+  - whose
+  - notes
+- id: caller-7702-code
+  call: "0x4fb7d68e0116f35ade131b6535b2db1027bf7650"
+  data: "0x3ccfd60b"
+  from: "0x3c2eef3071895125fda093933bd09f337ac2afe5"
+  override:
+    "0x3c2eef3071895125fda093933bd09f337ac2afe5":
+      code: "0xef0100aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  reverts_with: "addr error"
+  says: "the same call reverts at the code-size check when the account carries an EIP-7702 designator"
+  for:
+  - evidence-2
+  - justification
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
@@ -117,10 +146,7 @@ The code is unverified; it was read from its decompilation. withdraw (0x3ccfd60b
 
 - At block 26,653,800: withdraw from 0x3c2eef3071895125fda093933bd09f337ac2afe5 (no code, 65 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "addr error".
 
-### Questions
-
-- The code is unverified: which users hold a balance here, and does any other path, such as an owner function, pay it out?
-
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-20: confirmed by a second reader. Read every selector of the decompiled code (33 total): the resolved ones match the standard permissionless FoMo3D-fork public ABI (buyStone, team/game getters); the unresolved non-view ones were each read in full and are a manager-gated single-word setter (`0x7092dd3b`, no recipient, no external call), two player name-registration functions (`0x80943ba3`, `0xa84c310f`, which only assign a new player id and name, no value), and a round/team bookkeeping update (`0x62b0b151`, storage only). None sends ETH to anyone but withdraw's own caller. Read the holder's own player record (`player_(63)`, via the game's own address-to-id lookup) to back `whose: users`. Added a state override giving the caller's account an EIP-7702 designator: the call reverts like the one-byte override already in the card.
