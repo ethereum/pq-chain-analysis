@@ -2,7 +2,7 @@
 id: f5d-d58ac53a-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -150,6 +150,22 @@ checks:
   for:
   - evidence-2
   - notes
+- id: book-const
+  source: "0xd58ac53abd1e9a67b8096f5bd3653ebc49bf9f84"
+  file: "F5D.sol"
+  line: 128
+  has: "0x4e369A53c989CE99475814aa0ad81Ad8eBE346E8"
+  says: "PlayerBook is a constant of the code"
+  for:
+  - notes
+- id: book-only
+  source: "0xd58ac53abd1e9a67b8096f5bd3653ebc49bf9f84"
+  file: "F5D.sol"
+  line: 1130
+  has: "msg.sender == address(PlayerBook)"
+  says: "only PlayerBook may set a player's address otherwise"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
@@ -182,3 +198,4 @@ withdraw (lines 503-505) carries isHuman, which reads extcodesize of the caller 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-20: confirmed by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic) on #3741: PlayerBook is a constant of the code with no setter and the game has no owner, so no function can move a player's vault to a new address.

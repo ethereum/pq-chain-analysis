@@ -2,7 +2,7 @@
 id: lollong-94197f2d-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -187,6 +187,30 @@ checks:
   for:
   - evidence-3
   - notes
+- id: book-const
+  source: "0x94197f2d7384ff6c71a73fdc95d9e5629c1e6e7e"
+  file: "LOLlong.sol"
+  line: 166
+  has: "0x3bede1c8601baF37220a5E2dA41409481132EC51"
+  says: "PlayerBook is a constant of the code"
+  for:
+  - notes
+- id: book-only
+  source: "0x94197f2d7384ff6c71a73fdc95d9e5629c1e6e7e"
+  file: "LOLlong.sol"
+  line: 1158
+  has: "msg.sender == address(PlayerBook)"
+  says: "only PlayerBook may set a player's address otherwise"
+  for:
+  - notes
+- id: owner-no-book
+  source: "0x94197f2d7384ff6c71a73fdc95d9e5629c1e6e7e"
+  file: "LOLlong.sol"
+  line: 25
+  has: "function transferOwnership(address _newOwner) public onlyOwner {"
+  says: "the only onlyOwner function transfers ownership; none can replace the constant PlayerBook"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
@@ -220,3 +244,4 @@ withdraw (lines 539-541) carries isHuman, which reads extcodesize of the caller 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-20: confirmed by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic) on #3741: PlayerBook is a constant of the code; the game's owner has only transferOwnership, so no function can move a player's vault to a new address.

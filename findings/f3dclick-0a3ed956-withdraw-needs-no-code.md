@@ -2,7 +2,7 @@
 id: f3dclick-0a3ed956-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -150,6 +150,20 @@ checks:
   for:
   - evidence-2
   - notes
+- id: determine-pid
+  source: "0x0a3ed956f14d3c725f2a04117e2f25b12dd3dec3"
+  file: "F3DClick.sol"
+  line: 1169
+  has: "_pID = PlayerBook.getPlayerID(msg.sender);"
+  says: "the game asks the PlayerBook for a player's id only by calling getPlayerID with its own caller's address"
+  for:
+  - notes
+- id: book-getplayerid
+  selector: "0xf3681dfcc199123fafcd4e6e186f66c621ece3b1"
+  fn: "getPlayerID(address)(uint256)"
+  says: "the PlayerBook dispatches getPlayerID"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
@@ -178,18 +192,15 @@ F3DClick is a FoMo3D-style game that keeps players' winnings, dividends and refe
 
 ### Mechanism
 
-withdraw (lines 503-505) carries isHuman, which reads extcodesize of the caller (lines 216-217) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 535 and 564). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (lines 503-505) carries isHuman, which reads extcodesize of the caller (lines 216-217) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 535 and 564). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too. The address a vault pays comes only from determinePID, which asks the PlayerBook for an id with the caller's own address (F3DClick.sol line 1169), and from the PlayerBook's getPlayerID itself (decompiled, code/f9c4f1e6c89ab5c15c22621c314b8942797848c58ef7da836779cbc8c028143a.sol lines 202-210), which binds the address it is given only to a fresh id, never an existing one.
 
 ### Checks
 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 1 (0x700d7ccd114d988f0ceddfcc60dd8c3a2f7b49fb), which has no code and has sent 63 transactions, it succeeds. Its vaults: 0.0082 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 7 players, 3 with a balance.
 
-### Questions
-
-- The PlayerBook at 0xf3681dfcc199123fafcd4e6e186f66c621ece3b1, a constant of the code, has no verified source on Sourcify, Blockscout or Routescan: whether it writes an address only to the id it creates for it is not established here.
-
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
 - 2026-12-19: #3558: read; the game's verified source shows the writes above, and the PlayerBook's code is unverified everywhere, so the entry keeps its question.
+- 2026-12-20: confirmed by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic) on #3653: the game only ever asks the PlayerBook for a player's own id with its own caller's address (F3DClick.sol line 1169), never an arbitrary one; heimdall 0.9.2 decompiled the PlayerBook (code/f9c4f1e6c89ab5c15c22621c314b8942797848c58ef7da836779cbc8c028143a.sol): getPlayerID writes the caller's address only when it holds no id yet (lines 202-210), and returns an existing id unchanged otherwise. The question closes.

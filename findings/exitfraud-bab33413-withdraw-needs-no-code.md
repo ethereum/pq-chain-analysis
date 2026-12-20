@@ -1,8 +1,8 @@
 ---
-id: exitfraud-12169a9b-withdraw-needs-no-code
+id: exitfraud-bab33413-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-18
 block: 26653800
 contract:
-  address: "0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f"
+  address: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
   name: "ExitFraud"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f#code
+  code_url: https://etherscan.io/address/0xbab334138f28d87e1a4d70f474ea539e25b9992f#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
   admin:
 value:
-  usd: 242
+  usd: 3
   whose: users
   basis: held
 activity:
@@ -34,7 +34,7 @@ action: "Tell players to withdraw their vaults before they move their accounts t
 evidence_level: onchain
 checks:
 - id: gate
-  source: "0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f"
+  source: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
   file: "ExitFraud.sol"
   line: 209
   has: "extcodesize("
@@ -43,7 +43,7 @@ checks:
   - what
   - evidence-1
 - id: gate-require
-  source: "0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f"
+  source: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
   file: "ExitFraud.sol"
   line: 210
   has: "sorry humans only"
@@ -53,7 +53,7 @@ checks:
   - evidence-1
   - justification
 - id: withdraw-gated
-  source: "0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f"
+  source: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
   file: "ExitFraud.sol"
   lines:
   - 496
@@ -66,7 +66,7 @@ checks:
   - justification
   - action
 - id: payout-1
-  source: "0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f"
+  source: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
   file: "ExitFraud.sol"
   line: 528
   has: "plyr_[_pID].addr.transfer(_eth);"
@@ -75,7 +75,7 @@ checks:
   - evidence-1
   - notes
 - id: payout-2
-  source: "0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f"
+  source: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
   file: "ExitFraud.sol"
   line: 557
   has: "plyr_[_pID].addr.transfer(_eth);"
@@ -84,7 +84,7 @@ checks:
   - evidence-1
   - notes
 - id: activated
-  call: "0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f"
+  call: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
   fn: "activated_()(bool)"
   is: true
   says: "the game is active, so withdraw passes its first check"
@@ -92,7 +92,7 @@ checks:
   - what
   - notes
 - id: caller-with-code
-  call: "0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f"
+  call: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
   data: "0x3ccfd60b"
   from: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
   reverts_with: "sorry humans only"
@@ -108,47 +108,61 @@ checks:
   for:
   - evidence-2
 - id: caller-without-code
-  call: "0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f"
+  call: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
   data: "0x3ccfd60b"
-  from: "0xd6bdf795a714140a9739615b2e05d76d075b606d"
+  from: "0x2fcae703e9d754feed01e53b9c6772844acdaec0"
   is: "0x"
   says: "withdraw called from the player's address, which has no code, succeeds"
   for:
   - evidence-2
   - justification
 - id: player-code
-  code: "0xd6bdf795a714140a9739615b2e05d76d075b606d"
+  code: "0x2fcae703e9d754feed01e53b9c6772844acdaec0"
   is: "empty"
   says: "the player's account has no code today"
   for:
   - evidence-2
 - id: player-nonce
-  nonce: "0xd6bdf795a714140a9739615b2e05d76d075b606d"
-  is: 13
+  nonce: "0x2fcae703e9d754feed01e53b9c6772844acdaec0"
+  is: 12
   says: "the player's key has sent transactions"
   for:
   - notes
 - id: player-id
-  call: "0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f"
+  call: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
   fn: "pIDxAddr_(address)(uint256)"
   args:
-  - "0xd6bdf795a714140a9739615b2e05d76d075b606d"
+  - "0x2fcae703e9d754feed01e53b9c6772844acdaec0"
   is: 3
   says: "the address is player 3 of this game"
   for:
   - evidence-2
 - id: player-vaults
-  call: "0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f"
+  call: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
   fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"
   args:
   - 3
   is:
+  - 97200911250013
+  - 1075000000000100
   - 0
-  - 75991966873029402
-  - 0
-  says: "player 3 has 0.0760 ETH of winnings, dividends and referral rewards to withdraw"
+  says: "player 3 has 0.0012 ETH of winnings, dividends and referral rewards to withdraw"
   for:
   - evidence-2
+  - notes
+- id: determine-pid
+  source: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
+  file: "ExitFraud.sol"
+  line: 1162
+  has: "_pID = PlayerBook.getPlayerID(msg.sender);"
+  says: "the game asks the PlayerBook for a player's id only by calling getPlayerID with its own caller's address"
+  for:
+  - notes
+- id: book-getplayerid
+  selector: "0x99904be052f97ef56d13a1140f32d99213c88238"
+  fn: "getPlayerID(address)(uint256)"
+  says: "the PlayerBook dispatches getPlayerID"
+  for:
   - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -161,7 +175,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The candidate states what its checks show, and they hold at the block: isHuman (ExitFraud.sol lines 209-210) gates withdraw (496-498), the only player payout (lines 528 and 557); every other send pays the operator's addresses only; the node calls agree. It stays a candidate on its open question: the PlayerBook's code is unverified everywhere, so the book's write discipline is not established here."
-  claims: "882ef4724982c180e734fa72c6901b475a2852c3a26387ef9215e39d2b972364"
+  claims: "ff5079282b62813b6d11ce460aab2db229a520cda596685986c8beb39c60245c"
 related: []
 ---
 
@@ -171,25 +185,22 @@ ExitFraud is a FoMo3D-style game that keeps players' winnings, dividends and ref
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0x12169a9b82f2eb2fb1f2ae2f840eadc6b5e1644f#code) pays players only in withdraw, whose isHuman check reverts unless the caller has no code.
-- Called from a contract, withdraw reverts with "sorry humans only"; [player 3](https://etherscan.io/address/0xd6bdf795a714140a9739615b2e05d76d075b606d), holding 0.0760 ETH, succeeds.
+- The [verified source](https://etherscan.io/address/0xbab334138f28d87e1a4d70f474ea539e25b9992f#code) pays players only in withdraw, whose isHuman check reverts unless the caller has no code.
+- Called from a contract, withdraw reverts with "sorry humans only"; [player 3](https://etherscan.io/address/0x2fcae703e9d754feed01e53b9c6772844acdaec0), holding 0.0012 ETH, succeeds.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw (lines 496-498) carries isHuman, which reads extcodesize of the caller (lines 209-210) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 528 and 557). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (lines 496-498) carries isHuman, which reads extcodesize of the caller (lines 209-210) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 528 and 557). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too. The address a vault pays comes only from determinePID, which asks the PlayerBook for an id with the caller's own address (ExitFraud.sol line 1162), and from the PlayerBook's getPlayerID itself (decompiled, code/1ceec766fdb7da58a5538079741a754210adf5b8608a3028f521188ebabcd2e0.sol lines 130-137), which binds the address it is given only to a fresh id, never an existing one.
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 3 (0xd6bdf795a714140a9739615b2e05d76d075b606d), which has no code and has sent 13 transactions, it succeeds. Its vaults: 0.0760 ETH.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 10 players, 5 with a balance.
-
-### Questions
-
-- The PlayerBook at 0x5f62d3685b9f420c6e87549c92cf6f91af018297, a constant of the code, has no verified source on Sourcify, Blockscout or Routescan: whether it writes an address only to the id it creates for it is not established here.
+- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 3 (0x2fcae703e9d754feed01e53b9c6772844acdaec0), which has no code and has sent 12 transactions, it succeeds. Its vaults: 0.0012 ETH.
+- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 4 players, 2 with a balance.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
 - 2026-12-19: #3558: read; the game's verified source shows the writes above, and the PlayerBook's code is unverified everywhere, so the entry keeps its question.
+- 2026-12-20: confirmed by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic) on #3653: the game only ever asks the PlayerBook for a player's own id with its own caller's address (ExitFraud.sol line 1162), never an arbitrary one; heimdall 0.9.2 decompiled the PlayerBook (code/1ceec766fdb7da58a5538079741a754210adf5b8608a3028f521188ebabcd2e0.sol): getPlayerID writes the caller's address only when it holds no id yet (lines 130-137), and returns an existing id unchanged otherwise. The question closes.
