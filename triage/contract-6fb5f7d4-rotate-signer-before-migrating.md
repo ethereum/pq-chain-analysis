@@ -74,7 +74,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validation compares with the embedded owner key, the owner's direct emergencyWithdraw succeeds and a stranger's is refused; the NFT question is stated and the card stays a candidate"
+  claims: "37d3de0590e249a7fd2e68c8a1dd4a0ef0b2ec554e6aaa79c583bc9a9f02d2f4"
 related: []
 ---
 
@@ -101,8 +107,13 @@ The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover preco
 - The runtime code was decompiled from bytecode at the block; the key and getter were read at the block.
 - The owner's direct call and a stranger's refusal were checked at the block.
 
+### Questions
+
+- emergencyWithdraw (0x6382d9ad) sends the account's ETH and one ERC-20 token's balance per call. The code also accepts ERC-721 and ERC-1155 tokens (0x150b7a02, 0xbc197c81, 0xf23a6e61), and in the decompiled code execute (0xb61d27f6) is open only to the EntryPoint, while executeCall (0x9e5d4c49) needs an allow-list entry for the caller. Whether the account holds any such token, which would leave only through the signed path, is not established here, so "nothing locks" is not shown.
+
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
 - 2026-12-20: #3777: re-read under "Choosing between patterns" step 3; the owner can act by a direct call, so the card is PQ-19.
+- 2026-12-20: #3851: checked by a second reader; kept a candidate with the question above.
