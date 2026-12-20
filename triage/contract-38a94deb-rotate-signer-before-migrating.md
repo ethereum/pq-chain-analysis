@@ -91,13 +91,13 @@ The decompiled validatePaymasterUserOp at selector 0xf465c77e reaches the ecreco
 - Header facts: this address alone, at block 26,660,000; no EIP-1967 slots; value 0.
 - The function selector, key value or storage slot, and key account code were checked at the block.
 - The runtime code was decompiled from bytecode at the block; the key address appears in the code and the getter returns it on chain.
-
-### Questions
-
-- The code has upgradeTo (selector 0x3659cfe6), restricted to 0x329ecaa413fe3a21f4f40499f457647b6ac9ef06 in the decompiled code, which writes one storage slot; no delegatecall appears in the decompiled code. Whether upgradeTo changes the code that runs at this address, and so whether the action should name it as the upgrade path, is not established here.
+- The runtime's disassembly at the block has no DELEGATECALL, CALLCODE or SELFDESTRUCT, so upgradeTo (restricted to
+  0x329ecaa4) only writes a storage slot and cannot change the code that runs here: no upgrade path; the action stands.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
 - 2026-12-20: #3805: checked by a second reader; kept a candidate with the question above.
+- 2026-12-20: #3916: answered the question (no delegatecall in the runtime, so upgradeTo changes nothing that runs); left for a stamp, which Blockscout
+  blocks for this unverified code.
