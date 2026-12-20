@@ -875,3 +875,17 @@ at	key	who	step	outcome	detail
 2026-12-20T05:06:30Z	7702-own-key-only|0xdf40d2d257a2f962011f19dffefc3a932a1f1e05	reader-166	file	trusted	findings/contract-df40d2d2-signed-shortcut-lost.md
 2026-12-20T05:06:30Z	7702-own-key-only|0xefc2b86b7da1bac38abf4df7085614b2ebc0393c	reader-166	file	trusted	findings/contract-efc2b86b-signed-shortcut-lost.md
 2026-12-20T05:06:30Z	7702-own-key-only|0xf7f892f68783f68fa9d52b783ec95964c0db589a	reader-166	file	trusted	findings/contract-f7f892f6-signed-shortcut-lost.md
+2026-12-20T08:13:09Z	7702-own-key-only|0x2d3376cb5970ce9cf76c4f53faa459681ca9b73d	reader-166	take		
+2026-12-20T08:13:09Z	7702-own-key-only|0x313b57f7d8a3e8761571748aadb1d95881807a49	reader-166	take		
+2026-12-20T08:13:09Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	take		
+2026-12-20T08:15:00Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	release		
+2026-12-20T08:32:50Z	7702-own-key-only|0x2d3376cb5970ce9cf76c4f53faa459681ca9b73d	reader-166	author	not-affected	not-affected
+2026-12-20T08:33:01Z	7702-own-key-only|0x313b57f7d8a3e8761571748aadb1d95881807a49	reader-166	author	not-affected	not-affected
+2026-12-20T08:39:45Z	7702-own-key-only|0x313b57f7d8a3e8761571748aadb1d95881807a49	reader-166	refuter	agree	
+2026-12-20T08:43:08Z	7702-own-key-only|0x2d3376cb5970ce9cf76c4f53faa459681ca9b73d	reader-166	refuter	agree	
+2026-12-20T08:49:10Z	7702-own-key-only|0x2d3376cb5970ce9cf76c4f53faa459681ca9b73d	reader-166	refuter	agree	
+2026-12-20T08:50:00Z	7702-own-key-only|0x313b57f7d8a3e8761571748aadb1d95881807a49	reader-166	refuter	agree	
+2026-12-20T08:50:28Z	7702-own-key-only|0x2d3376cb5970ce9cf76c4f53faa459681ca9b73d	reader-166	reader	removed	Not affected: this address is the TrustlessProposer account-logic contract itself (4,850 bytes of real code, nonce 1, 0 ETH), not an account: no proxy, no upgrade path, no ERC-1271 and no owner; onCall's caller gate admits only the fixed multicall or the contract itself and accepts only a signature recovering to address(this), which no key gives for a deployed contract; nestedNonce is 0. EIP-8151 changes nothing at this address; accounts that delegate to it or take it as real code are separate addresses. Two refuters agreed with no objections.
+2026-12-20T08:50:29Z	7702-own-key-only|0x313b57f7d8a3e8761571748aadb1d95881807a49	reader-166	reader	removed	Not affected: this address is the EIP-7702 delegate logic contract itself (4,250 bytes of real code, nonce 1, 0 ETH), not an account: no proxy, no upgrade path, no ERC-1271 and no owner; unsigned execute needs a self-call and signed execute accepts only a signature recovering to address(this), which no key gives for a deployed contract; nonce is 0. EIP-8151 changes nothing at this address; accounts that delegate to it or take it as real code are separate addresses. Two refuters agreed with no objections.
+2026-12-20T08:50:32Z	7702-own-key-only|0x2d3376cb5970ce9cf76c4f53faa459681ca9b73d	reader-166	file	removed	findings/2d3376cb-7702-own-key-only.md
+2026-12-20T08:50:32Z	7702-own-key-only|0x313b57f7d8a3e8761571748aadb1d95881807a49	reader-166	file	removed	findings/313b57f7-7702-own-key-only.md
