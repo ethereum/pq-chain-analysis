@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x3fc2c71579d80790aaa3fc7be8b66ac39dc57374#code
   proxy_of: "0xb08dbc68c521cd7a4318dc4c807a42beb20f1106"
-  copies: 4
+  copies: 2
   family: '0x2b9cce4868b60e874f60387f61ebbaceaf20f074dc78bec5564c8477319aa6e4'
   upgradeable: "yes"
   admin: "0x3e40d73eb977dc6a537af587d48316fee66e9c8c"
@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The proof-path claims hold at the block (CLValidatorVerifier source, the staking-router read and the proxy admin re-read); no other finding covers this address."
   claims: "6d4434215c33675f9329f99423ee23f8e1fbed9dc46d5a45b904249064700f15"
+- who: "skylenet:T-01a291f8-0423-71c9-ada6-7ab690428239, Z.ai GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proof-path claims hold at the block (CLValidatorVerifier source, the staking-router read and the proxy admin re-read); no other finding covers this address."
+  claims: "59867832224ae323ce401b4af3c9135666d36d6dbcdfd682db3d11d936e84a2b"
 related: []
 ---
 
