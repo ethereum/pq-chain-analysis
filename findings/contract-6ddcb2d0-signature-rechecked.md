@@ -2,9 +2,9 @@
 id: contract-6ddcb2d0-signature-rechecked
 format: 2
 title: Channel users lose funds if the provider's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
-justification: "No update path: a provider can close with an old co-signed state, and the user's answer needs the provider's signature."
+justification: "No update path: a provider can close on an old user-signed state; the user's answer needs the provider's signature."
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -69,6 +69,7 @@ checks:
   says: the provider address
   for:
   - notes
+  - evidence-2
 - id: regulator
   call: '0x6ddcb2d0e3a2d8a41a1517802f4bbcdd0dc48754'
   fn: regulator()(address)
@@ -76,6 +77,7 @@ checks:
   says: the regulator address
   for:
   - notes
+  - evidence-2
 - id: provider-code
   code: '0xe5973ade3a3900e5e279c082bd1eb748969b90fe'
   is: empty
@@ -118,30 +120,37 @@ checks:
   for:
   - what
   - justification
+  - action
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompile backs it: provider close 0x644a72f8 (l.373) starts the window on a user-signed state; answer 0x1f933b3d (l.182) matches its ecrecover to provider() (l.216); no setter or upgrade."
+  claims: "20c788988ce36f353f7804f2b61c02f4b543c2466073630320f9453aba9747ed"
 related: []
 ---
 
 ## What happens
 
-A provider can close a channel with an old co-signed state in its own call. The user's answer is a newer state, and it must carry the provider's signature too. If the provider takes real code, that answer fails and the old balances settle.
+A provider can close a channel with an old state the user signed, in its own call. The user's answer is a newer state, and it must carry the provider's signature too. If the provider takes real code, that answer fails and the old balances settle.
 
 ## Evidence
 
-- [The provider close and user close](code/aef3b2b6204d901c755ab4b058b008a49c5caa1e674062aa9f878af7510f7531.sol) recover co-signed states with ecrecover; the user's answer needs the provider's signature.
+- [The provider close (0x644a72f8) and the user's answer (0x1f933b3d)](code/aef3b2b6204d901c755ab4b058b008a49c5caa1e674062aa9f878af7510f7531.sol) recover signed states with ecrecover; the user's answer needs the provider's signature.
 - [The contract](https://etherscan.io/address/0x6ddcb2d0e3a2d8a41a1517802f4bbcdd0dc48754) holds 100000000000000 wei; its provider is 0xe5973ADe3a3900E5e279c082bD1eB748969b90Fe and its regulator is 0x9d987397cC6741b99FF1399cc7634CE83eB716e6.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The provider close (0x644a72f8) is callable by the provider and records a state signed by the provider, starting the settle window. The user close (0xe131e94c) requires a state signed by the provider. The settlement path (0x1f933b3d) checks the co-signatures again before storing balances. A provider whose account has real code can vouch for its own close, but the user's newer state carries the provider's signature, which the provider's code gains by refusing; the user loses the balance it was owed.
+The provider close (0x644a72f8) is callable by the provider and records a state the user signed, starting the settle window. On an open channel, the user close (0xe131e94c) requires a state signed by the provider. The user's answer (0x1f933b3d), within the settle window, checks the provider's signature on a newer state. The user's newer state carries the provider's signature, which the provider's code gains by refusing; the user loses the balance it was owed.
 
 ### Checks
 

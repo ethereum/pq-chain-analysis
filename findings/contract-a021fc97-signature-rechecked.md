@@ -1,8 +1,8 @@
 ---
 id: contract-a021fc97-signature-rechecked
 format: 2
-title: Celer channel peers moving to real code can void co-signed channel states
-status: candidate
+title: Payment channel peers moving to real code can void co-signed channel states
+status: confirmed
 severity: CRITICAL
 justification: "No update path: a peer that disputes with an old state and takes real code voids the newer co-signed state."
 category: voided-by-migration
@@ -76,6 +76,7 @@ checks:
   says: the owner address
   for:
   - admin
+  - evidence-2
 - id: owner-code
   code: '0x4d5f5ff50cc7fdbdc995d837ed467f6e99ca5d03'
   is: empty
@@ -89,6 +90,7 @@ checks:
   for:
   - admin
   - upgradeable
+  - evidence-2
 - id: no-upgrade
   selector: '0xa021fc97622f4259745c8604fb7f6e007a78d4f4'
   fn: upgradeTo(address)
@@ -96,25 +98,44 @@ checks:
   says: there is no upgrade function
   for:
   - upgradeable
+  - evidence-2
 - id: eip-amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
   for:
   - what
   - justification
+- id: id-from-address
+  bytecode: '0xa021fc97622f4259745c8604fb7f6e007a78d4f4'
+  has: 306040516020018083805190602001908083835b602083106129c85780518252
+  says: openChannel packs the contract's own address (ADDRESS) into the bytes it hashes for the channel id
+  for:
+  - notes
+- id: id-unique
+  bytecode: '0xa021fc97622f4259745c8604fb7f6e007a78d4f4'
+  has: 4f63637570696564206368616e6e656c4964
+  says: openChannel refuses a channel id already in use ("Occupied channelId")
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompile backs it: intendSettle 0x130d33fe (l.318) takes a higher seqNum only before the window ends (l.351, l.398) and matches each recovered signature to a stored peer (l.407)."
+  claims: "0e717759e3745327c9cfd2c6e8c01f561c213f0ce13e0d27a81136525965a0d7"
 related: []
 ---
 
 ## What happens
 
-A Celer channel settles a dispute on the last simplex states both peers signed. A peer can put an old co-signed state on chain in its own call; the answer is a newer state, which needs that peer's signature too. If it takes real code, the answer fails and the old balances are paid.
+A payment channel settles a dispute on the last simplex states both peers signed. A peer can put an old co-signed state on chain in its own call; the answer is a newer state, which needs that peer's signature too. If it takes real code, the answer fails and the old balances are paid.
 
 ## Evidence
 
@@ -125,15 +146,14 @@ A Celer channel settles a dispute on the last simplex states both peers signed. 
 
 ### Mechanism
 
-intendSettle (0x130d33fe) checks _checkCoSignatures for each non-null simplex state: both peers' signatures must recover, in ascending address order, to the stored peer addresses. A null state can be started with one peer's signature. confirmSettle (0x1fe2bcf3) pays the stored balances after the challenge window, and snapshotStates (0x4102b9a8) records co-signed states. A peer whose account has real code can vouch for its own old state in its own call, but the counterparty's newer state carries that peer's signature, which its code gains by refusing; the old balances are paid.
+intendSettle (0x130d33fe) checks _checkCoSignatures for each non-null simplex state: both peers' signatures must recover to the stored peer addresses. A null state can be started with one peer's signature. confirmSettle (0x1fe2bcf3) pays the stored balances after the challenge window, and snapshotStates (0x4102b9a8) records co-signed states. A peer whose account has real code can vouch for its own old state in its own call, but the counterparty's newer state carries that peer's signature, which its code gains by refusing; the old balances are paid.
+The signed simplex state carries the channel id, which openChannel derives in this code as a 64-bit keccak over bytes that include the contract's own address (id-from-address) and refuses when already in use (id-unique), so a signature binds this contract through its channel id.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - Scan: not a row of review/ and no card or triage entry names it (tools/find.py).
-- Copies: six addresses run this code at the block; 51c905a9 is a review row and out of scope.
 - Ruled out: a fix by the owner: it can only set deposit limits and transfer ownership; there is no upgrade function.
-- The contract holds no ETH or priced token at the block; the issue applies to channels opened through it.
 
 ### History
 
