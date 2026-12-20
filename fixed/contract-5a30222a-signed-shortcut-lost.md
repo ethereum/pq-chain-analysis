@@ -539,6 +539,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its five owner keys (three ECDSA, two P-256), the ECDSA key check, the direct execute path and its 0 ETH and 36 raw USDT balance hold on the re-run checks."
   claims: "8461abb6044d0adbb166eabe157648bc4ef45bfe851aa9f5aeff52961972c0bb"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
 related: []
 ---
 
@@ -569,10 +574,10 @@ Proxy 0x5a30… is 93 bytes: it reads the EIP-1967 slot and delegatecalls 0x36d3
 - Ruled out: exits: transferFromNative reverts NativeAllowanceExceeded; transferFromToken reverts TokenAllowanceExceeded; batchApproveToken reverts NotFromSelf; initialize reverts InvalidInitialization.
 - Ruled out: P-256 owners: validator 2 uses precompile 0x100; ECDSA recovery forwards all gas, so the price change fails nothing; no replay; hook 0x4d8770… only on 0xebc4….
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself (others revert NotFromSelf); an owner reaches it through execute; proxiableUUID returns the slot on the implementation, reverts on the proxy.
-- Ruled out: value: 0 ETH, 36 raw USDT (about $0.000036, rounds to $0); unpriced tokens not scanned; 114,469 copies are own rows.
-- Ruled out: amended text: covered by the signer's vouch; the direct call stays open.
+- Ruled out: value: 0 ETH, 36 raw USDT (rounds to $0); unpriced tokens not scanned.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-19: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: #3869: second reading; unbacked sentences dropped; moved to fixed/.

@@ -503,6 +503,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its four owner keys (three ECDSA, one P-256), the ECDSA key check, the direct execute path and its 0 ETH and 27 raw USDT balance hold on the re-run checks."
   claims: "e7c5906e23ce7541091fd243dd22f160ef9abbe910062aab42b9c516a1cccb5b"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
 related: []
 ---
 
@@ -534,9 +539,10 @@ Proxy 0x2ca1… is 93 bytes: it reads the EIP-1967 slot and delegatecalls 0x36d3
 - Ruled out: P-256 owner: validator 2 checks P-256 via precompile 0x100 without ecrecover; fixed gas: the ECDSA recovery forwards all gas.
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy; admin slot 0.
 - Ruled out: hook: owner key 0xce40… has hook 0x4d8770…; the other three have none.
-- Ruled out: value: 0 ETH and 27 raw USDT (priced $0); unpriced tokens not scanned; 114,469 copies are their own rows.
+- Ruled out: value: 0 ETH and 27 raw USDT (priced $0); unpriced tokens not scanned.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-19: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: #3869: second reading; unbacked sentences dropped; moved to fixed/.
