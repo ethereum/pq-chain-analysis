@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: delegation to Multicall37702Signed that reverts unless ecrecover equals address(this), signed sweep tx succeeded, replay-self failed as claimed, no other finding filed."
   claims: "e811c6f5cd20eb7f468c7f200fdebccc0e9cd7536dcbfe08c1e8f866694cce3e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cmp and err show the signed entries revert unless the recovered signer equals ADDRESS; tx 0xe70a0b89 (selector 0x44302e68, sent by another address) succeeded; replay-self fails with real code"
+  claims: "f310c38e52865b897e7fd8c5b6fe2251d486a520e0c3db5a00a4730d1d69a95e"
 related: []
 ---
 

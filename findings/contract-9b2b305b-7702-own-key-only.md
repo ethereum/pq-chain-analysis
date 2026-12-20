@@ -91,6 +91,20 @@ checks:
   - action
   - evidence-2
   - what
+- id: eip8151-ref
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
+  for:
+  - what
+  - justification
+  - notes
+- id: eip3607-ref
+  ref: https://github.com/ethereum/EIPs/blob/3e56771ce1ee7ebfcbe1dac119a6b71da89c46b6/EIPS/eip-3607.md
+  says: an account with real code cannot send transactions
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)

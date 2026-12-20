@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic runs a signed batch only if the signer is the account; its two ERC-1271 checks accept only the account's key. All 18 checks re-ran ok on the node at block 26,438,999."
   claims: "97befe03640338d4afdaad76bc1731edf80efc390e461b2a101744ce7e9676ac"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own and badsig require the signer to be ADDRESS, erc1271, erc1271old and erc1271-no accept only the account's key, hashonly sends nothing; relayed, used, owntx and bal back evidence"
+  claims: "312259326ae68e43b0dea02c0bcc2e409e54ea1e25a20232718f9daf597595cc"
 related: []
 ---
 

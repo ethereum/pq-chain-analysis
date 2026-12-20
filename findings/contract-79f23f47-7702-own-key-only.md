@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: DfnsSmartAccount.sol:47 requires recover == address(this), delegation confirmed, no 1271, only a nonce stored; all checks ok"
   claims: "159608a986bf58ec9b051bf0df0cc3fd4f18ad6c0ecd6be35b6c511dfe7f3252"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DfnsSmartAccount.sol:47 requires recover == address(this); delegation, no 1271 selector, nonce-only storage, balance and the signed batch all re-read ok"
+  claims: "910e540ac59c3426dbf5e55a9030558530d137a5312b677645328f76489ab4b7"
 related: []
 ---
 

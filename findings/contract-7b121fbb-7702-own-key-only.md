@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated code accepts an operation only when ECDSA recovers the account's own address from its signature. All 19 checks re-ran ok on the node at block 26,438,999."
   claims: "80c4e26e2a9a713895cbfe1b4e406d6fed9228a43451015eba63dfa70527bab7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode checks ownsig/ownraw compare the recovery with ADDRESS, execno reverts 0xe6fce6a5 for a non-EntryPoint caller, delegation and 0.0378 ETH re-read ok"
+  claims: "c9f3fa0c4b20e15bf03f28f69541491369b9d07ecb2fac7193051fafb02d6fd6"
 related: []
 ---
 

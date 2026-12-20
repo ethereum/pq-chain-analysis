@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account's logic runs a signed batch only when the signature recovers the account itself, and has no ERC-1271 answer. All 10 checks re-ran ok on the node at block 26,438,999."
   claims: "cf17ef6b21c22d2dd4bf6376a6152abfeb67e66527ee89fc65f7d2e2954c0e7b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own and own-call show a signed batch needs the account's own key, self and self-call show the unsigned batch takes only the account itself; no1271 absent, bal reads 0.333 ETH"
+  claims: "9d7f11b0439d345a10553f55c8db4f8f980589d50071d9fede7bd58eeeffaef7"
 related: []
 ---
 

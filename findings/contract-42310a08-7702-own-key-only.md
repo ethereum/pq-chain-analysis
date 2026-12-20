@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok; the delegate's writing entry points all need the account's own signature or call, as the stranger and self probes show."
   claims: "d6a110a100e6c6c14677fa8ecb94aae89e442c7781cb806e9ac9186433e4c819"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ec and cmp show the delegate compares the recovered signer with ADDRESS; not-operator and operator-needs-sig show nobody acts without the account's key; bal, usdt, usdc back evidence-2"
+  claims: "4886c3c6b8c913ed62683db90f8ddb9181fb00d7cca97adfd9a9fd8bfa8b5462"
 related: []
 ---
 

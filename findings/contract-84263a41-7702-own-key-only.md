@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Confirmed as the checker of another model family (Zhipu GLM vs Claude finder). All checks re-ran ok at block 26590000, including the new code and nonce checks on the fixed receiver (an EOA with 130 transactions). Both open questions are closed in the Reviewer notes; INFORMATIONAL unchanged."
   claims: "119eaad33e43a55fc6e279815023cb9f20d1c0badde04017b3c39c41c2ca50e6"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own1271 returns 0x1626ba7e for the account's own authorization signature and other1271 0xffffffff for another key; delegation, nonce 267 and balance re-read ok"
+  claims: "02414c50c11ebb9d4189c73b7ac770accb11594f3549a4a3e947579fc1496be9"
 related: []
 ---
 

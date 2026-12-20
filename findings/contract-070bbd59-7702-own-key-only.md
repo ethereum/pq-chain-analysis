@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic's code accepts a user operation only when the recovered signer is the account itself. All 13 checks re-ran ok on the node at block 26,438,999."
   claims: "d42035154bb3b5d2155602f5f693fe89aadc8cf8c85233bdb2e0e9174c4ad287"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: selfcmp compares the recovered signer with ADDRESS, gate limits execute and batch to the EntryPoint or the account, no1271 absent; deleg and bal back the 0.05 ETH"
+  claims: "8b80026031876adb295ae4e3ead0208e30efdb9f96a97241f1d5d5a2d3322b37"
 related: []
 ---
 

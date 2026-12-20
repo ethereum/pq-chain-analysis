@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code recovers the signer with ecrecover and reverts unless it is the account's own address. All 9 checks re-ran ok on the node at block 26,438,999."
   claims: "93027b8cadc1ffa5526863e91917865af30dc30ea44ebf349e548f9445ec102b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: self-only bytes require ecrecover's result to equal ADDRESS; self-call from the account reverts 0x8baa579f; dispatch knows only 3 selectors; tx and tx-logs show the relayed RLS batch."
+  claims: "7f9d33084e1173ffd38f4ce7db9df4bde98dbbb7e643f93bae3cf7add6654b9e"
 related: []
 ---
 

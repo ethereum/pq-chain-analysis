@@ -69,6 +69,14 @@ checks:
   says: the delegate code holds no legacy isValidSignature selector
   for:
   - what
+- id: eip8151-ref
+  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
+  for:
+  - what
+  - justification
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -113,7 +121,7 @@ This account runs EIP-7702 delegate code whose signed paths recover an ECDSA sig
 
 ### Mechanism
 
-The account holds only an EIP-7702 delegation to 0xeb96...ce54 (unverified, 8,706 bytes). Read from its disassembly: three sites encode (hash, v, r, s) and call precompile 1, then compare the recovered address with ADDRESS (the account itself); the first site reverts on mismatch. Under EIP-8151 ecrecover returns nothing for an account with real code, so those paths would revert; a delegation still recovers. The one recovery in the study's trace for this address (tx 0xca81...c28a) is the protocol's EIP-7702 authorisation signature, not this code.
+The account holds only an EIP-7702 delegation to 0xeb96...ce54 (unverified, 8,706 bytes). Read from its disassembly: three sites encode (hash, v, r, s) and call precompile 1, then compare the recovered address with ADDRESS (the account itself). Under EIP-8151 ecrecover returns nothing for an account with real code, so those paths would revert; a delegation still recovers. The one recovery in the study's trace for this address (tx 0xca81...c28a) is the protocol's EIP-7702 authorisation signature, not this code.
 
 ### Checks
 

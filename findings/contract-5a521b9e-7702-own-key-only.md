@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all checks ok: BatchCallAndSponsor signed execute requires signer==address(this) (l.60-61); unsigned execute requires msg.sender==address(this) (l.73); no 1271"
   claims: "c3dc440706888ec37a1f88bd4b79ae8f443c00938c196fff940a4a735252e859"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BatchCallAndSponsor.sol:60-61 requires signer == address(this), line 73 requires msg.sender == address(this), 103-104 only accept ETH; bal 0.21 ETH, tx and bnonce back the signed batch"
+  claims: "5dd01bab134d9f3e5a4b2329ce4634d7dcfcd787f56354f0ed9e86e46fc84041"
 related: []
 ---
 

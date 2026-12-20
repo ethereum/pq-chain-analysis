@@ -111,6 +111,12 @@ reviews:
     lock. Keep the EIP-7702 delegation, or send the funds out with the account''s own key, before this account takes
     INFORMATIONAL PQ-20 (confirmed), kept from the old entry. Refuter agree. Reader (overnight rule): whose set
     to null (no check shows whose money it is).'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DelegateCollect.sol:39 and :65 require ecrecover == address(this) before sending the balance; the logic has no other mover; delegation and 0.00044 ETH re-read ok"
+  claims: "664dbe36bb312bc8d8b91d17a12531afae9cde6c57e7a880a65c57ffe6c5e5cd"
 related: []
 ---
 

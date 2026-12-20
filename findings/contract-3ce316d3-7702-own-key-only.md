@@ -143,6 +143,14 @@ checks:
   for:
   - action
   - what
+- id: owner-cannot-set
+  call: '0x3ce316d3b3d9a20f3e48e9da4d95892773e29f8e'
+  data: '0xecd8dc3a000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001'
+  from: '0xc248edad808faa531e7fd0b64ea5f97d122f0ab5'
+  reverts_with: '0x72674b42'
+  says: the logic's owner, setting a relayer through the account, is refused
+  for:
+  - evidence-2
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)

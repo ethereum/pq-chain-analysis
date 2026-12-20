@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: signed call recovers to ADDRESS only (bad sig), zero-value CALL, no 1271, three selectors, nonce and ETH balance match; no duplicate."
   claims: "eb4204f0a081c0bac8978ff161aa276343c72ceba053a0144859f97109174736"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own and badsig show the signed call reverts 'bad sig' unless ECDSA recovers ADDRESS; sel1271 absent, valzero shows its CALL sends no ETH; deleg, store and bal back evidence-3"
+  claims: "5ad8dbbb6104f3bd9764c5b909a5f93a79d69e40e83c8a9336f127682a8de582"
 related: []
 ---
 
