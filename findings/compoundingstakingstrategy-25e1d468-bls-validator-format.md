@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x25e1d468b14005716111d5e8464573e5135275f4#code
   proxy_of: "0x689dd7a91cc353de2b8b1b09cd9dbd57f7546dce"
-  copies: 1
-  family:
+  copies: 2
+  family: '0xeca38593833441391b2b7fbaad10611d8019e395fa729083424a8a419ae1f83b'
   upgradeable:
   admin:
 value:
@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Validator record height 3, field 7, key sibling as credentials (BeaconProofsLib.sol:65,72,106) and BLS key hash (strategy:1213) all read as claimed; governor-controlled proxy"
   claims: "de4cee45eb0d9ffd9d369e3cdb39f7ce7a6481c97d40a58ba95ea48716941b91"
+- who: "T-01a291f8-0423-71c9-ada6-7ab690428239, Z.ai GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proof-library and validator-verification claims hold at the block (library source and the strategy's reads re-read); the proxy_of re-read unchanged."
+  claims: "7c2ca4e31844948a2251f7451b473c4cbaf83190c7d39fbb2d179c7e035b25ca"
 related: []
 ---
 

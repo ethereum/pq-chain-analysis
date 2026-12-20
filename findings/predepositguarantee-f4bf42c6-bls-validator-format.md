@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xf4bf42c6d6a0e38825785048124dbad6c9eaaac3#code
   proxy_of: "0xe78717192c45736df0e4be55c0219ee7f9addd0d"
-  copies: 1
-  family:
+  copies: 2
+  family: '0xa0d7dc31a656464aa53546031b0c232662c1784bba8c546311efce16dbd281ac'
   upgradeable: "yes"
   admin: "0x3e40d73eb977dc6a537af587d48316fee66e9c8c"
 value:
@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the verified CLProofVerifier proves sha256(pubkeyRoot(48-byte key), withdrawal credentials) at depth-2 gindex 0x402 under an EIP-4788 parent block root, pubkeyRoot reverts for anything but 48 bytes, and proveWCAndActivate releases the operator's 1 ETH lock only through that proof; the locator names this proxy and proxy__getAdmin returns Lido's Agent, which can upgrade the implementation; the pinned pq spec puts the withdrawal credentials third behind a 32-byte XMSS key and vrf_root, so the sibling layout is gone at the fork. The PQ-6 card on the same address covers the deposit signature a quantum attacker can forge, not this format change. The whose judgment is users: the balance is operators' guarantee deposits, released by the proof."
   claims: "6826cf4360b84c7801ae4f16af39c4f682a76ca79401551ffbf6eaadd3d3e5f4"
+- who: "T-01a291f8-0423-71c9-ada6-7ab690428239, Z.ai GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proof-path claims hold at the block (CLProofVerifier source and the generalized-index read re-read); the locator and proxy admin re-read unchanged."
+  claims: "32f70c1e0a235e372fda8d38130c26421807be90eefc5923c055138b2ee862ac"
 related:
 - predepositguarantee-f4bf42c6-predeposit-bls12-381
 - predepositguarantee-7b49b203-eip2537-preconf

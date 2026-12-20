@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xffee087852cb4898e6c3532e776e68bc68b1143b#code
   proxy_of: "0xbf5e08b0af0dabe1c7c1c66fa9e43429182e9ddb"
-  copies: 1
-  family:
+  copies: 2
+  family: '0xde56853c234282396a970ff2899f072df1a6085f300144c7debb0a77d477d351'
   upgradeable: "yes"
   admin:
 value:
@@ -102,6 +102,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Share updates need 8 validator fields (BeaconStateProofs.sol:46) and a stored sha256 BLS key hash (StakefishTransactionFeePoolV4.sol:659-661); EIP-8530 changes both"
   claims: "705fc32d76b37bbadec07bd2bca9ea45fdd6e6e8d34bd14e58583a356d25b52c"
+- who: "T-01a291f8-0423-71c9-ada6-7ab690428239, Z.ai GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The share-update claims hold at the block (pool source re-read: the eight-field proof and the stored BLS hash); the proxy_of and upgradeable re-read unchanged."
+  claims: "ed1bc7789687dff11b333c9a5463486f6dd9d77ccda2d915db52854a52791d29"
 related: []
 ---
 

@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x8b71140ad2e5d1e7018d2a7f8a288bd3cd38916f#code
   proxy_of: "0x020016fa077515451975712595eb3e984907ad3b"
-  copies: 1
-  family:
+  copies: 2
+  family: '0xfe30521487dc888ff8a614bd729f4c5c5d5da2b29190a44276dfe0d786a9c295'
   upgradeable: "yes"
   admin:
 value:
@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: requests find their node by sha256 of a stored 48-byte key (247, 307, 633) and revert for an unlinked key (664); the pq spec drops legacy keys; the multisig can link new ones (393)"
   claims: "6978fe934a2888f148167823a406831f788662b5cf7545579108389a425ff4d2"
+- who: "T-01a291f8-0423-71c9-ada6-7ab690428239, Z.ai GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The key-lookup and request-path claims hold at the block (manager source, role reads and the upgrade-timelock re-read); the proxy_of re-read unchanged."
+  claims: "6fead670dc0df2226df473bf1205e079c4de90a3022a6320fd3e886f93f95fe4"
 related:
 - eigenpod-da3a73f0-bls-validator-format
 ---

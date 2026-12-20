@@ -15336,6 +15336,8 @@ family	address	why
 0x19be69a404ce76cab56594d8be840b1c6eac031175e388c0b8df29d1d484ece5	0x79ad924cffbf2df9e8434a97600c81a183d28eff	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x1eb5ddd26de2faaa43d41b177e701e95032fbc34569ed00df3ab0a21d2506cc4	0x2021144e6d0ead0f33d311aa86cb6bd93bee4a44	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x1eb5ddd26de2faaa43d41b177e701e95032fbc34569ed00df3ab0a21d2506cc4	0xe29b387b1342beb44a14f3f25f1429734d596467	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0x2b9cce4868b60e874f60387f61ebbaceaf20f074dc78bec5564c8477319aa6e4	0xb08dbc68c521cd7a4318dc4c807a42beb20f1106	upgradeable 'no', the card 'yes'; admin None, the card '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
+0x2b9cce4868b60e874f60387f61ebbaceaf20f074dc78bec5564c8477319aa6e4	0xe7db98e60b907be785171447620c42f7d151f4d5	upgradeable 'no', the card 'yes'; admin None, the card '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0x00000af45759a6b1af97a5d34ca7c5a74f8a3656	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0x000b7933ebd4dac16f39b852c40e7008b94ad368	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0x000ff994a8b235c24be2cbff7dc068db1351b3ad	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -25077,6 +25079,9 @@ family	address	why
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfff0729542b1442b6e46676c6dfcd13eabee406f	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfffb44affcf43aa34521803b150999a0d639ab21	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfffc4e9191f3e5beceb6c8583c282f34b858058c	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0x5f27e62102bd194d1852e8947792701833cede30fcbf1055d5ed7d520253f9d8	0x85cbc70d06cfd02d176c7e8474636cf9fca414ea	upgradeable 'no', the card 'yes'; admin None, the card '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
+0x5f27e62102bd194d1852e8947792701833cede30fcbf1055d5ed7d520253f9d8	0xcc08c36bd5bb78fdcb10f35b404ada6ffc71a023	upgradeable 'no', the card 'yes'; admin None, the card '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
+0x5f27e62102bd194d1852e8947792701833cede30fcbf1055d5ed7d520253f9d8	0xda24b1fa8a453f5b720c15891dbfbd3b1402592c	upgradeable 'no', the card 'yes'; admin None, the card '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0x00039b056b443012aa8985f024a6ee6c3277bcc7	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0x0005f526a28a7590c6c8b622a1a266b370874443	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0x000d0bf32e96bef0623326b47a39a8a3410f2d9b	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -41163,6 +41168,7 @@ family	address	why
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffbb187211eb4c0b00827adcd10223ae4fb4da46	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffda855a9d3c3bfea57f94f5e53de468fbbdb814	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffde9c8ee4d8393918d86d2eab527b853afa3711	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0xa0d7dc31a656464aa53546031b0c232662c1784bba8c546311efce16dbd281ac	0xe78717192c45736df0e4be55c0219ee7f9addd0d	check locator gives FAIL: 0xf4bf42c6d6a0e38825785048124dbad6c9eaaac3 here, and the card's what rest on it
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x00000a821407fe92f83d2dc70f6e4bde00046e0b	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x0003762101aaf2050fe72e50eb3930930ace6d84	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x000389ac330155208683e36d7824ad79656c0394	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -81361,6 +81367,9 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xffb52b1a055ccf86f0aef80a03416097be3be8e0	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xffdd7f9ba65ec71fa0c7285808c23737af49c1b6	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xffe8ecb4d07ab4ea3a227435302abbaa4b22c8cf	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0xde56853c234282396a970ff2899f072df1a6085f300144c7debb0a77d477d351	0xbf5e08b0af0dabe1c7c1c66fa9e43429182e9ddb	upgradeable None, the card 'yes'
+0xe81ac43837851d72d63034b8af036f7b154a61d532268d4d8d655af754eb6951	0x3a38c8a8ee3209c8b2cdf82c625fac2b18fde3e0	check vault-gateway gives FAIL: 0x17be979344f2c2cc806229a532d92f8742c10462 here, and the card's justification rest on it
+0xeca38593833441391b2b7fbaad10611d8019e395fa729083424a8a419ae1f83b	0x689dd7a91cc353de2b8b1b09cd9dbd57f7546dce	check impl gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's justification rest on it
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0x000182adcd6a46c9f546385b104e161a542333fe	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0x0005079ba61435d4fb5b1291506844b2d8d3e9e7	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0x00059576c5d5fc8944c10455e0ef0cce4545d391	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -114749,3 +114758,4 @@ family	address	why
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0xfffc114f380b59e54b4b0b8588ff691cd22472cc	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0xfffe505b50d00b1b6c04114988c143bd949bc41d	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0xfffeea4b219c04e6b59f68d53e1c0450dbce1df2	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0xfe30521487dc888ff8a614bd729f4c5c5d5da2b29190a44276dfe0d786a9c295	0x020016fa077515451975712595eb3e984907ad3b	upgradeable None, the card 'yes'
