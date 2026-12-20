@@ -2,7 +2,7 @@
 id: diamond-0ec977d1-accuse-proof-voided
 format: 2
 title: An archaeologist can void an accusation of a leaked key by giving it code
-status: candidate
+status: confirmed
 severity: LOW
 justification: A leaked key's address with code voids the accusation; the owner can replace the facet.
 category: voided-by-migration
@@ -46,7 +46,7 @@ checks:
   file: contracts/facets/ThirdPartyFacet.sol
   lines: [186, 235]
   has: "LibUtils.verifyAccusalSignature("
-  says: the only gate on accuse is the verification of the signatures; anyone may call it, and it reverts InvalidAccusalSignature when one fails
+  says: accuse verifies a signature from each leaked key and reverts InvalidAccusalSignature when one fails
   for: [what, evidence-1]
 - id: key-holder-looks-up
   source: "0x0bbd247cfd96379295d612932284e29f9e85ae6b"
@@ -97,6 +97,27 @@ checks:
   has: "!cursedArchaeologist.isAccused && cursedArchaeologist.privateKey == 0"
   says: clean punishes only archaeologists that were never accused and never published, so it does not reach a holder that publishes on time
   for: [notes]
+- id: rewrap-returns
+  source: "0xcfcdeb381a5e66bcd0c9c7b6dc516495c6a1da9f"
+  file: contracts/facets/EmbalmerFacet.sol
+  lines: [413, 426]
+  has: ".freeBond += cursedBondDecrease;"
+  says: a rewrap only moves a non-accused archaeologist's bond back to free, never to another holder
+  for: [notes]
+- id: bury-frees
+  source: "0xcfcdeb381a5e66bcd0c9c7b6dc516495c6a1da9f"
+  file: contracts/facets/EmbalmerFacet.sol
+  lines: [511, 513]
+  has: "LibBonds.freeArchaeologist(sarcoId, archaeologistAddresses[i]);"
+  says: burying returns the locked bond of every archaeologist that was not accused
+  for: [notes]
+- id: publish-frees
+  source: "0x91d01c8c8dc6c95625369f062e5fdb1856ad5e5a"
+  file: contracts/facets/ArchaeologistFacet.sol
+  lines: [290, 294]
+  has: "LibBonds.freeArchaeologist(sarcoId, msg.sender);"
+  says: publishing on time frees the holder's own bond
+  for: [notes]
 - id: cut-facet
   call: "0x0ec977d1863eb919a2ecd65d17cc3f2cfdace3ab"
   fn: facetAddress(bytes4)(address)
@@ -105,10 +126,21 @@ checks:
   is: "0x429dbde7913c0ed51e4b21163760b92ee66ff5f5"
   says: the diamond routes diamondCut to a facet, so its owner can replace the accusation facet
   for: [upgradeable, action, justification]
+- id: owner
+  call: "0x0ec977d1863eb919a2ecd65d17cc3f2cfdace3ab"
+  fn: owner()(address)
+  is: "0xae9b102741a1b60c221e39cd9526ab38c9865ab3"
+  says: the diamond's owner is the account that can cut facets
+  for: [admin, action, justification]
+- id: owner-eoa
+  code: "0xae9b102741a1b60c221e39cd9526ab38c9865ab3"
+  is: empty
+  says: the owner has no code, so it can send the upgrade itself
+  for: [action, justification]
 - id: owner-live
   nonce: "0xae9b102741a1b60c221e39cd9526ab38c9865ab3"
-  min: 1
-  says: the owner is an account that has sent transactions
+  is: 81
+  says: the owner has sent 81 transactions
   for: [action, justification]
 - id: sarco-held
   call: "0x7697b462a7c4ff5f8b55bdbc2f4076c2af9cf51a"
@@ -118,6 +150,21 @@ checks:
   is: "34804969512580037311752"
   says: the diamond holds about 34,805 SARCO, archaeologists' bonds and embalmers' fees
   for: [whose, notes]
+- id: bond-locked
+  call: "0x0ec977d1863eb919a2ecd65d17cc3f2cfdace3ab"
+  fn: getCursedBond(address)(uint256)
+  args:
+  - "0xd8b14ace20b07e3320b780d8a90681e49aa36614"
+  is: "308284061716219723167"
+  says: one archaeologist still has about 308 SARCO locked in sarcophagi at the block
+  for: [whose, notes]
+- id: bond-withdraw
+  source: "0x91d01c8c8dc6c95625369f062e5fdb1856ad5e5a"
+  file: contracts/facets/ArchaeologistFacet.sol
+  lines: [202, 210]
+  has: "s.archaeologistProfiles[msg.sender].freeBond -= amount;"
+  says: an archaeologist withdraws its own free bond, so the SARCO held is users' money
+  for: [whose]
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
@@ -127,18 +174,24 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2935b-d001-7094-9f38-a9088458f67e, Amazon Ergo"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: accuse recovers the leaked key with ecrecover and slashes its bond; an ECDSA-disabled delegation makes recovery return empty, and the live owner can replace the facet, so PQ-15 LOW holds. PQ-35 and PQ-36 are different issues."
+  claims: "a9b4caeb2908e01f196182dceabd7f23d0f3b5a58729b1d9615b0fec16adcd55"
 related: [diamond-0ec977d1-revealed-secret-blocked, diamond-0ec977d1-key-reward]
 ---
 
 ## What happens
 
-Anyone can accuse an archaeologist of a leaked key only with a signature that key made, and take half its bond. Once the key's address has code, ecrecover returns nothing for it, every accusation reverts, and the bond stays with the holder. The owner can still replace the facet.
+Whoever holds a leaked key can accuse its archaeologist and take half the bond with its signature. Once the key's address has real code, ecrecover returns nothing for it, so the accusation reverts and the bond stays. The owner can replace the facet.
 
 ## Evidence
 
-- [The verified source](https://etherscan.io/address/0x0bbd247cfd96379295d612932284e29f9e85ae6b#code) gates `accuse` on
-  nothing but the signatures: one fails, `InvalidAccusalSignature`, and the accusation is over.
+- [The verified source](https://etherscan.io/address/0x0bbd247cfd96379295d612932284e29f9e85ae6b#code) makes `accuse`
+  verify a signature from each leaked key and revert `InvalidAccusalSignature` when one fails.
 - [LibUtils](https://etherscan.io/address/0x91d01c8c8dc6c95625369f062e5fdb1856ad5e5a#code) verifies each signature with
   `ecrecover` and accepts it only when the address it recovers is the address of the leaked key.
 
@@ -151,19 +204,21 @@ looks the archaeologist up by the public key itself (`s.publicKeyToArchaeologist
 reverts `InvalidAccusalSignature` unless `LibUtils.verifyAccusalSignature` holds: `ecrecover` over the signed message
 must return the address of the leaked key (LibUtils 91-100). A successful accusation marks the archaeologist accused
 (262), slashes its cursed bond (277), and pays half to the embalmer and half to the payment address the caller
-supplies (343-349). Under EIP-7851 whoever holds the leaked key gives its address `0xef0101||delegate` (one EIP-7702
-authorization signed with the key, one call that runs `SETSELFDELEGATE`); from then on EIP-8151's `ecrecover` returns
-nothing for that address and every accusation against it reverts for good. Nothing else takes the bond for a leak:
-`clean`, which needs no signature, punishes only archaeologists that were never accused and never published (line 140),
-so a holder that publishes on time keeps the bond once accuse is voided; a holder that does not publish loses it to
-`clean` after the grace period anyway.
+supplies (343-349). Under EIP-7851 whoever holds the leaked key can give its address real code (an ECDSA-disabled
+delegation); from then on EIP-8151's `ecrecover` returns nothing for that address, so the accusation reverts and the
+bond stays with the archaeologist.
+Nothing else takes the bond of a holder that publishes on time: `clean`, which needs no signature, punishes only
+archaeologists that were never accused and never published (line 140); `rewrapSarcophagus` and `burySarcophagus` only
+move a non-accused holder's bond back to free (EmbalmerFacet 413-426, 511-513); and publishing frees the holder's own
+bond (ArchaeologistFacet 291).
 
 ### Checks
 
 - Block 26,670,874: `facetAddress` gives the ThirdPartyFacet for `accuse` and a cut facet for `diamondCut`; `owner()`
-  is an account with 81 transactions; the diamond holds about 34,805 SARCO.
-- Activity: the PQ-35 card of this diamond read no transaction to it in the 90 days before 2026-12-08, the last on
-  2024-09-15 (Blockscout). SARCO is not one of the priced tokens, so `value.usd` is 0.
+  is an account with 81 transactions and no code, so it can upgrade (owner, owner-eoa, owner-live); the diamond holds
+  about 34,805 SARCO (sarco-held), of which one archaeologist has about 308 SARCO locked (bond-locked).
+- The other bond-reducing paths return the bond to its holder: rewrap and bury move it to free, and publishing frees
+  it (rewrap-returns, bury-frees, publish-frees); `clean` skips a holder that published (clean-late-path).
 - Not replayed: the study's engine runs the fork of its own block, and the sarcophagi were active in 2023-2024.
 - The accuse question was left for its own entry by the PQ-35 card of this diamond (revealed-secret-blocked, History).
 
@@ -171,3 +226,6 @@ so a holder that publishes on time keeps the bond once accuse is voided; a holde
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670874.
 - 2026-12-20: judged and checked (task #3961).
+- 2026-12-20: confirmed in #3996: every fact and check re-run at the block, the severity checked against the
+  voided-by-migration rubric (a live owner can replace the facet: LOW), and no duplicate of the diamond's PQ-35 and
+  PQ-36 cards.
