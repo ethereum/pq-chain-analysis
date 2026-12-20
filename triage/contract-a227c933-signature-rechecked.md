@@ -1,12 +1,12 @@
 ---
 id: contract-a227c933-signature-rechecked
 format: 2
-title: "Issuer can void a beneficiary's signed cheque by taking code"
+title: "Chequebook stops paying cheques once its issuer's account takes real code"
 status: candidate
-severity: CRITICAL
-justification: "No update path: a beneficiary who relied on a signed cheque loses it once the issuer's account has code."
-category: voided-by-migration
-pattern: PQ-15
+severity: INFORMATIONAL
+justification: "The issuer can already withdraw all it holds without migrating; a migration only ends the cheque path for good."
+category: migration-notice
+pattern: PQ-17
 study:
 as_of: 2026-12-18
 block: 26660000
@@ -30,7 +30,8 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Announce no new cheques before the issuer migrates; move to a chequebook with ERC-1271 or post-quantum signatures."
+unfixed: third-party
+action: "Before the issuer's account takes real code, let beneficiaries cash their cheques, or move to a chequebook that takes ERC-1271."
 evidence_level: bytecode
 primitive: ecrecover
 checks:
@@ -159,6 +160,13 @@ checks:
   reverts_with: "SimpleSwap: liquidBalance not sufficient"
   says: with the whole 2 wei balance marked as hard deposit, withdraw(1) reverts
   for: [what, notes]
+- id: issuer-withdraws
+  call: '0xa227c933a3775356d527f3946a1a82e4fd6f33e8'
+  data: '0x2e1a7d4d0000000000000000000000000000000000000000000000000000000000000002'
+  from: '0x616a997fc1442931dc4dc698d606b2f6b725f722'
+  is: '0x'
+  says: the issuer withdraws the whole 2 wei balance by a direct call at the block
+  for: [what, justification, notes]
 - id: eip8151
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: the amended EIP-8151 returns no address from ecrecover for an account with code
@@ -174,7 +182,7 @@ related: []
 
 ## What happens
 
-An issuer pays a beneficiary with a cumulative cheque it signs. The beneficiary relies on it, then cashes it, where the contract recovers the issuer's signature. If the issuer has real code by then, recovery fails and the cheque is not paid. Hard deposits protect the beneficiary; no upgrade exists.
+This chequebook pays a beneficiary only on a cheque its stored issuer signed. The issuer can already withdraw everything not under a hard deposit, and none exists, so a cheque is no more than that. If the issuer's account takes real code, no cheque is paid again; no upgrade exists.
 
 ## Evidence
 
@@ -185,7 +193,7 @@ An issuer pays a beneficiary with a cumulative cheque it signs. The beneficiary 
 
 ### Mechanism
 
-The runtime code implements a chequebook. cashChequeBeneficiary (0x0d5f2659) and cashCheque (0x1633fb1d) reach the internal payment path, which recovers the issuer's signature over the cheque and requires the recovered address to equal the stored issuer before paying the beneficiary. The runtime holds the texts "SimpleSwap: invalid issuerSig" and "SimpleSwap: not issuer", and its code contains the ecrecover staticcall sequence. The issuer can add a per-beneficiary hard deposit with increaseHardDeposit; withdraw cannot touch totalHardDeposit, and prepareDecreaseHardDeposit and decreaseHardDeposit release a hard deposit only after the decrease timeout. At the block the default decrease timeout is 86,400,000,000,000 seconds. A beneficiary who relied on a signed cheque loses payment if the issuer's account has code when the cheque is cashed.
+The runtime code implements a chequebook. cashChequeBeneficiary (0x0d5f2659) and cashCheque (0x1633fb1d) reach the internal payment path, which recovers the issuer's signature over the cheque and requires the recovered address to equal the stored issuer before paying the beneficiary. The issuer can add a per-beneficiary hard deposit with increaseHardDeposit; withdraw cannot touch totalHardDeposit, and prepareDecreaseHardDeposit and decreaseHardDeposit release a hard deposit only after the decrease timeout. Not PQ-15 at the block: with totalHardDeposit 0 the issuer withdraws the whole balance by a direct call (withdraw, issuer only), so it can take back what a cheque relies on without migrating ("Choosing between patterns", step 2). The check compares with the stored issuer: PQ-17, unfixed third-party, since the beneficiary submits the issuer's signature.
 
 ### Checks
 
@@ -194,15 +202,18 @@ The runtime code implements a chequebook. cashChequeBeneficiary (0x0d5f2659) and
 - A call to cashChequeBeneficiary with a signature from another key reverts with "SimpleSwap: invalid issuerSig"; a call to increaseHardDeposit from another account reverts with "SimpleSwap: not issuer".
 - At the block the contract holds 2 wei, totalHardDeposit is 0, liquidBalance is 2 wei, issuer is 0x616a997fc1442931dc4dc698d606b2f6b725f722, and slot 0 holds the default hard-deposit decrease timeout.
 - Ruled out: a proxy or upgrade; owner() and admin() give no answer; the code has no DELEGATECALL and no upgrade selector. The signed cheque path is the only path that pays a beneficiary from the issuer's funds.
-- The decompiler misrenders some branches; the checks rely on selectors, error strings, storage and calls.
+- The decompiler misrenders some branches; the checks rest on selectors, strings, storage and calls.
 - Sourcify and Routescan report no verified source; Blockscout returned HTTP 403.
+- XATU: one transaction to this address ever, a withdraw (0x2e1a7d4d) in block 11,786,626; no cheque was cashed by a direct call.
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: judged for discover task #3952.
+- 2026-12-20: #3999 (reader of another family): re-patterned from PQ-15 CRITICAL to the PQ-17 notice, since the issuer can
+  withdraw the whole balance without migrating (check issuer-withdraws).
 
 ### Questions
 
-- At the block the contract holds 2 wei and totalHardDeposit is 0; no beneficiary has a hard deposit. Does this path count while no hard deposit exists?
+- A hard deposit the issuer adds later cannot be withdrawn before its decrease timeout, and a cheque against it would be PQ-15 again. None exists at the block, and the contract has seen one transaction; is a PQ-15 card wanted for that case?
 - Sourcify and Routescan report no verified source, and Blockscout returned HTTP 403; is verified source available on another explorer?
