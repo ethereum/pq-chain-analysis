@@ -2,7 +2,7 @@
 id: contract-3df85055-7702-own-key-only
 format: 2
 title: Account's own-key-only delegate logic locks its funds as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account takes this logic as real code.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Delegate 0xd2b71fcf equals 0x490aac77 except its validator 0x7d74fcde, which equals 0x696ada22 except the domain separator and still checks the second signature against CALLER, the account."
+  claims: "0295b8ca9b20cc98df407475438d241b0d80728257de254cf9c2ad70c042d06e"
 related: []
 checks:
 - id: deleg
@@ -118,15 +124,15 @@ checks:
   for:
   - notes
 - id: valself
-  bytecode: '0x696ada227454bd0bf38e8605ab7bacc02a293605'
-  has: 6001600160a01b0390811691160361144d57565b638baa579f
-  says: the validator reverts unless a recovered address is the expected one
+  bytecode: '0x7d74fcdeaa84dfaf1388019be0604b05c379fa04'
+  has: 6001600160a01b0390811691160361144a57565b638baa579f
+  says: the validator reverts InvalidSignature unless the second recovered address equals CALLER
   for:
   - evidence-1
   - what
 - id: valcaller
-  bytecode: '0x696ada227454bd0bf38e8605ab7bacc02a293605'
-  has: 3361141c
+  bytecode: '0x7d74fcdeaa84dfaf1388019be0604b05c379fa04'
+  has: '33611419'
   says: the validator checks the second signature against CALLER, the account itself
   for:
   - action
@@ -141,6 +147,18 @@ checks:
   says: the account holds 0 stETH
   for:
   - evidence-2
+- id: valaddr
+  bytecode: '0xd2b71fcf23e5e99e0a7a4f52f276ef9b9adadc28'
+  has: 7f0000000000000000000000007d74fcdeaa84dfaf1388019be0604b05c379fa04
+  says: the delegate calls a constant validator 0x7d74fcde, not one from storage
+  for:
+  - notes
+- id: nosigbatch
+  bytecode: '0xd2b71fcf23e5e99e0a7a4f52f276ef9b9adadc28'
+  has: 336100ef57
+  says: the unsigned batch functions revert for any non-zero caller
+  for:
+  - notes
 ---
 
 
@@ -157,15 +175,16 @@ This account delegates through EIP-7702 to logic that accepts only the account's
 
 ### Mechanism
 
-The decompiled validateUserOp (selector 0x19822f7c) recovers a signer and compares it with address(this); the unsigned batch functions revert unless the account or the EntryPoint calls, and no execute or executeUserOp entry exists. Relayed batches go through the validator fixed in the logic, which needs one signature from a listed co-signer and a second from the account itself (CALLER). No stored key or other signer replaces the account's own key. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the account can no longer authorise anything.
+The decompiled validateUserOp (selector 0x19822f7c) recovers a signer and compares it with address(this); the unsigned batch functions 0xf0513f6e and 0x3b135650 revert for every caller other than address zero (their only guard is CALLER at 0x00cd and 0x0318, error 0xddb5de5e), so they never run on chain, and no execute or executeUserOp entry exists. Relayed batches go through the validator 0x7d74fcdeaa84dfaf1388019be0604b05c379fa04 fixed in the logic, which needs one signature from a co-signer listed in its storage (changeable by its owner) and a second that recovers to the account itself (CALLER); its owner cannot change that second requirement. No stored key or other signer replaces the account's own key: the co-signer is required in addition, and isValidSignature (0x1626ba7e) also accepts only a 64-byte signature that recovers to the account. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the account can no longer authorise anything.
 
 ### Checks
 
 - At block 26,668,129: the account's code is an EIP-7702 delegation to 0xd2b71fcf23e5e99e0a7a4f52f276ef9b9adadc28; the delegate's runtime code is 2,725 bytes. The account has nonce 3 and holds 0 ETH and 1 priced token.
 - Accounts on this delegate: 3 from public Xatu type-4 authorizations since 2026-10-20 (latest authorization per authority). 1 of the accounts read already have a card, an entry or a row and are left as they are.
-- The logic is read as own-key-only: the account card contract-b122017e-7702-own-key-only reads the same code: one recovery compares with ADDRESS, and the relayed validator needs the account's own signature.
+- The logic is read as own-key-only: the delegate's code equals 0x490aac77 (read by card contract-b122017e-7702-own-key-only) except the validator constant and the metadata hash. Its validator 0x7d74fcde equals 0x490aac77's validator 0x696ada22 except the EIP-712 domain separator constant, the metadata hash, and instruction order in the signer-only sweep of its own ETH balance; the second signature is still checked against CALLER. At block 26,668,129 the validator's owner() is 0x892afe25be91699b45c8bd618504aca4cb815ac0, it lists 4 co-signers and is not paused.
 - Public Xatu's authorization columns start on 2026-10-20; accounts that delegated earlier and still hold the delegation are not in this count.
 
 ### History
 
 - 2026-12-20: found by task #3824 from public Xatu type-4 authorizations since 2026-10-20; scaffolded by tools/new_finding.py at block 26,668,129; the logic is read from #3733's decompiled code and the earlier account cards of the same code.
+- 2026-12-20: #3864: second reading from the runtime bytecode of the delegate and of its fixed validator 0x7d74fcde at block 26,668,129: every value-moving path needs a recovery equal to the account, the account's own call, or the fixed EntryPoint running this logic's own-key check; corrections: the validator is 0x7d74fcde, not 0x696ada22, the unsigned batch functions run only for caller zero, the validator's owner can change only the co-signer list; `copies` is the finder's count and stays unconfirmed until its list is published.

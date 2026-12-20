@@ -2,7 +2,7 @@
 id: contract-d1625678-7702-own-key-only
 format: 2
 title: Account's own-key-only delegate logic locks its funds as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account takes this logic as real code.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The delegate's bytecode, read at 26,668,129, gates every value-moving path on the account's own call, the EntryPoint running its own-key check, or a recovery equal to the account."
+  claims: "17747a5f7052b5aa27fcf6e35795e4b5ba277fe8c3994fba20e6a0b9e65e3e72"
 related: []
 checks:
 - id: deleg
@@ -112,7 +118,7 @@ checks:
 - id: cmpvu
   bytecode: '0x4caeaa1509795fe3fad3300bf2ac791e7985bc85'
   has: '3091160361045757'
-  says: the operation check compares the recovery with the running address
+  says: validateUserOp reverts unless the user operation's sender is the running address
   for:
   - evidence-1
   - what
@@ -141,6 +147,24 @@ checks:
   says: the account holds 0.03 USDC
   for:
   - evidence-2
+- id: epcaller
+  bytecode: '0x4caeaa1509795fe3fad3300bf2ac791e7985bc85'
+  has: 7f0000000000000000000000000000000071727de22e5e9d8baf0edac6f37da0328116330361048857
+  says: validateUserOp reverts unless the caller is the EntryPoint v0.7
+  for:
+  - notes
+- id: execguard
+  bytecode: '0x4caeaa1509795fe3fad3300bf2ac791e7985bc85'
+  has: 337f0000000000000000000000000000000071727de22e5e9d8baf0edac6f37da0326001600160a01b03161415
+  says: execute and executeBatch run only when the caller is the EntryPoint or the account itself
+  for:
+  - notes
+- id: notdelegate
+  bytecode: '0x4caeaa1509795fe3fad3300bf2ac791e7985bc85'
+  has: 307f0000000000000000000000004caeaa1509795fe3fad3300bf2ac791e7985bc856001600160a01b031614610e0e57
+  says: the code reverts when it runs at the delegate's own address
+  for:
+  - notes
 ---
 
 
@@ -160,7 +184,7 @@ This account delegates through EIP-7702 to logic that accepts only the account's
 
 ### Mechanism
 
-The decompiled validateUserOp recovers a signer and compares it with address(this); execute and executeBatch run only when the caller is the EntryPoint or the account itself. No stored key or other signer path stands beside the account's own key. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the account can no longer authorise anything.
+In the bytecode, validateUserOp runs only when the caller is the EntryPoint v0.7 (0x0000000071727De22E5E9d8BAf0edAc6f37da032) and the operation's sender is the account. It accepts only execute or executeBatch call data. It takes a 71-byte signature (a 6-byte nonzero validUntil, then 65 bytes of ECDSA), recovers a signer over an EIP-712 digest and compares it with address(this). isValidSignature also compares its recovery with address(this). execute and executeBatch run only when the caller is the EntryPoint or the account itself. No stored key or other signer path stands beside the account's own key: the code has no SLOAD, SSTORE or DELEGATECALL, and it reverts when called at the delegate's own address, so it works only through a delegation. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the account can no longer authorise anything.
 
 ### Checks
 
@@ -172,4 +196,5 @@ The decompiled validateUserOp recovers a signer and compares it with address(thi
 
 ### History
 
-- 2026-12-20: found by task #3824 from public Xatu type-4 authorizations since 2026-10-20; scaffolded by tools/new_finding.py at block 26,668,129; the logic is read from #3733's decompiled code and the earlier account cards of the same code.
+- 2026-12-20: found by task #3824 from public Xatu type-4 authorizations since 2026-10-20; scaffolded by tools/new_finding.py at block 26,668,129; the logic was first read from #3733's decompiled code and the earlier account cards of the same code, and was then confirmed from the bytecode, where the decompile inverts the delegate-address guard and the EntryPoint caller check.
+- 2026-12-20: #3864: second reading from the runtime bytecode of the delegate at block 26,668,129: every value-moving path needs a recovery equal to the account, the account's own call, or the fixed EntryPoint running this logic's own-key check; corrections: the decompile inverts the delegate-address and EntryPoint guards; three bytecode checks back the bytecode's direction; `copies` is the finder's count and stays unconfirmed until its list is published.
