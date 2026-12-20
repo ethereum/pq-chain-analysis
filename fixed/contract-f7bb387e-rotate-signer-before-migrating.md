@@ -30,7 +30,6 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
 action: "Replace the verifying signer with the owner's setter before the signer's account takes real code."
 evidence_level: bytecode
 checks:
@@ -56,12 +55,31 @@ checks:
   is: empty
   says: "the signer account has no code at the block, so an ECDSA key controls it"
   for: [evidence-3, justification]
+- id: setter-owner
+  call: "0xf7bb387ecdea4b8ffff53e6b1a8cd9f93bfbdcc4"
+  data: "0x05b1737e0000000000000000000000001111111111111111111111111111111111111111"
+  from: "0xbe4c70a00dcc0c0757257740e4e6f3f57d9a7c85"
+  is: "0x"
+  says: "the owner's direct call to setter 0x05b1737e succeeds"
+  for: [what, evidence-2, justification, notes]
+- id: setter-stranger
+  call: "0xf7bb387ecdea4b8ffff53e6b1a8cd9f93bfbdcc4"
+  data: "0x05b1737e0000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "Ownable: caller is not the owner"
+  says: "the setter refuses a caller other than the owner"
+  for: [what, justification, notes]
 sources:
 - who: "skylenet:T-01a28e8b-9749-741e-a307-dfc71993ec3a"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a290bd-68f2-707a-8053-21221faa0d4a, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner calls setter 0x05b1737e directly (owner-only) and replaces the verifying signer; no vouch is needed."
 related: []
 ---
 
@@ -79,15 +97,17 @@ An ERC-4337 paymaster: validatePaymasterUserOp recovers the signature with ECDSA
 
 ### Mechanism
 
-The decompiled validatePaymasterUserOp at selector 0xf465c77e reaches the ecrecover precompile and compares the recovered address with the stored verifyingSigner at slot 1; verifyingSigner() returns 0x7e416860b6bbb0db05563116ce3750798c01e825. The owner-only setter at selector 0x05b1737e lets the owner replace that key. Under EIP-8151 the recovery returns no address once the signer's account has real code, so sponsorship stops until the owner replaces the signer. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+The decompiled validatePaymasterUserOp at selector 0xf465c77e reaches the ecrecover precompile and compares the recovered address with the stored verifyingSigner at slot 1; verifyingSigner() returns 0x7e416860b6bbb0db05563116ce3750798c01e825. The owner-only setter at selector 0x05b1737e lets the owner replace that key. Under EIP-8151 the recovery returns no address once the signer's account has real code, so sponsorship stops until the owner replaces the signer. The owner can call the owner-only setter 0x05b1737e directly to replace the signer, so the key is not lost for good; a vouch is not needed.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000; not a proxy, no EIP-1967 slots; value 0.
 - The function selector, key value or storage slot, and key account code were checked at the block.
 - The runtime code was decompiled from bytecode at the block; the signer slot or getter and the setter were read at the block.
+- The owner's direct setter call and a stranger's refusal were checked at the block.
 
 ### History
 
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
+- 2026-12-20: #3777: moved to fixed/; the owner replaces the signer with setter 0x05b1737e directly.
