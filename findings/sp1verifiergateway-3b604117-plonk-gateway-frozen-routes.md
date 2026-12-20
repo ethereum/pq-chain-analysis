@@ -1,10 +1,10 @@
 ---
 id: sp1verifiergateway-3b604117-plonk-gateway-frozen-routes
 format: 2
-title: SP1 PLONK gateway's owner can add a BN254 route forged proofs fool
-status: candidate
+title: SP1 PLONK gateway reopens to forged BN254 proofs if its owner adds a route
+status: confirmed
 severity: LOW
-justification: All four BN254 routes are frozen; one owner call adds a new one and forged proofs pass for every consumer
+justification: "All four routes are frozen; one known owner (a 2-of-n Safe) decides whether a new BN254 route opens."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -53,7 +53,21 @@ checks:
   args: ["0x8c5bc5e4"]
   is: ["0x331b350dda287d0a65ce43103984cd44cb4da9f0", true]
   says: the second route also points to a BN254 verifier and is frozen
-  for: [notes]
+  for: [what, notes]
+- id: route-first
+  call: "0x3b6041173b80e77f038f3f2c0f9744f04837185e"
+  fn: routes(bytes4)(address,bool)
+  args: ["0x801c66ac"]
+  is: ["0xfe2bb0ad7f2c44bd1289234af08ad6fdec0d54a2", true]
+  says: the first route is frozen
+  for: [what, notes]
+- id: route-third
+  call: "0x3b6041173b80e77f038f3f2c0f9744f04837185e"
+  fn: routes(bytes4)(address,bool)
+  args: ["0xfedc1fcc"]
+  is: ["0x36b353776af6ef3a2bd707049e783f52c4209017", true]
+  says: the third route is frozen
+  for: [what, notes]
 - id: route-bn254
   source: "0xc350f063c13a3ca21331610fe159e697a5c9c2fb"
   file: PlonkVerifier.sol
@@ -66,14 +80,14 @@ checks:
   file: SP1VerifierGateway.sol
   line: 37
   has: "function addRoute(address verifier) external onlyOwner {"
-  says: only the owner adds a route; a new route reopens a BN254 path
+  says: only the owner adds a route, for a verifier whose selector has no route yet
   for: [action, justification, notes]
 - id: freeze-route
   source: "0x3b6041173b80e77f038f3f2c0f9744f04837185e"
   file: SP1VerifierGateway.sol
   line: 54
   has: "function freezeRoute(bytes4 selector) external onlyOwner {"
-  says: only the owner freezes a route; nothing unfreezes or repoints one
+  says: only the owner freezes a route; the gateway has no function that unfreezes or repoints one
   for: [action, justification, notes]
 - id: owner-threshold
   call: "0xcafef00d348adbd57c37d1b77e0619c6244c6878"
@@ -90,13 +104,19 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all four routes read frozen at the block (route-*); addRoute and freezeRoute are onlyOwner (lines 37, 54) and no function unfreezes; the routed verifier ends in precompile 8"
+  claims: "977a0bc866a963ee1b0d5dd45c2048c41513ded12917365bf815d697c68e1aa0"
 related: []
 ---
 
 ## What happens
 
-Succinct's SP1 PLONK gateway routes every SP1 proof to the verifier named by the proof's first four bytes. Its four routes all point to BN254 verifiers and all are frozen, so no proof verifies today. One owner call adds a route, and a forged BN254 proof then passes for every contract behind it.
+Succinct's SP1 PLONK gateway routes every SP1 proof to the verifier named by the proof's first four bytes. Its four routes are all frozen, so no proof verifies today. Only its owner can add a route; one to a BN254 verifier like those it froze would accept forged proofs for every contract behind it.
 
 ## Evidence
 
@@ -107,7 +127,7 @@ Succinct's SP1 PLONK gateway routes every SP1 proof to the verifier named by the
 
 ### Mechanism
 
-A caller passes an SP1 proof to `verifyProof`; the gateway reads the proof's first four bytes, looks up `routes[selector]`, reverts if the route is missing or frozen, and forwards to the routed verifier. A routed verifier ends in the BN254 pairing precompile (PlonkVerifier.sol line 878), so a classical BN254 break forges proofs for any consumer behind an open route. The owner (a 2-of-n Safe, 0xcafef00d…) is the only account that can add or freeze a route; a frozen route never unfreezes. Four routes were added between July and August 2024; three freezes are direct owner transactions, the fourth selector (0xc430ff7f) reads frozen at the block with no direct freeze transaction in the gateway's list, so it was frozen from an internal call. Taiko's Shasta mainnet deployment script pins this gateway as `sp1PlonkVerifier` alongside its SGX and Groth16 verifier configs.
+A caller passes an SP1 proof to `verifyProof`; the gateway reads the proof's first four bytes, looks up `routes[selector]`, reverts if the route is missing or frozen, and forwards to the routed verifier. A routed verifier ends in the BN254 pairing precompile (PlonkVerifier.sol line 878), so a classical BN254 break forges proofs for any consumer behind an open route. The owner (a 2-of-n Safe, 0xcafef00d…) is the only account that can add or freeze a route; a frozen route never unfreezes, and addRoute refuses a selector that already has a route, so reopening means a new verifier. The gateway is generic: any SP1 PLONK program's proofs can be checked through it. Taiko's Shasta mainnet deployment script pins this gateway as `sp1PlonkVerifier` alongside its SGX and Groth16 verifier configs.
 
 ### Checks
 
@@ -118,15 +138,11 @@ A caller passes an SP1 proof to `verifyProof`; the gateway reads the proof's fir
 - Sourcify/Blockscout/Routescan for 0x3b6041173b80e77f038f3f2c0f9744f04837185e: verified, name SP1VerifierGateway
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - `routes()` read for all four selectors (0x801c66ac, 0x8c5bc5e4, 0xfedc1fcc, 0xc430ff7f) at block 26,660,000 and at head: all frozen.
-- Creation at block 20,233,410; nine lifetime direct transactions (four `addRoute`, three visible `freezeRoute`, two `transferOwnership`), the last in August 2024 per Etherscan txlist, so the gateway has had no direct activity since.
 - The three other routed verifiers (0x331b350d, 0xfe2bb0ad, 0x36b35377) are uncarded per tools/find.py.
 - Ruled out elsewhere in the #3763 scan: the Telepathy router (checks no signature; its three light clients are carded), Polyhedra's V1 zkBridge oracle (every blockUpdaters entry is zero at the block, so its verification path cannot run), SP1 Helios (no Ethereum mainnet deployment found), Brevis light clients (deployed on L2s only).
 
 ### History
 
 - 2026-12-19 filed from the #3763 scan of beacon light clients and ZK verifiers on Ethereum mainnet.
+- 2026-12-20: #3829: second reading from the verified source: all four routes are checked frozen; the reopening condition is the owner's addRoute for a new verifier; the title and What happens no longer say a new route must be BN254. Not established: whether Taiko's deployed Shasta contracts store this gateway (the ref is the deployment config).
 
-### Questions
-
-- Do Taiko's deployed Shasta layer-1 contracts store this gateway, and can Taiko's multisig repoint them? The ref names the deployment config only.
-- Which SP1 programs' proofs would route here once the owner adds a route? The gateway is generic, so any SP1 PLONK program can use it.
