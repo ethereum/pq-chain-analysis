@@ -26,7 +26,8 @@ value:
   basis: held
 activity:
   txs_90d: 23
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Add a new key with addAuthor, then remove the old one with removeAuthor, before an author's account takes
   real code.
 evidence_level: source
@@ -237,6 +238,28 @@ checks:
   says: the implementation disables its own initializers
   for:
   - notes
+- id: setter
+  source: '0x3aaaebb6a7d1725289827a475af7c2ee6d8d26a9'
+  file: 'contracts/VOWBridge.sol'
+  lines: [167, 179]
+  has: '_verifyConfirmations(false, keccak256(abi.encode(t1PubKey, t2PubKey, expiry, t2TxId)), confirmations);'
+  says: 'addAuthor changes the authors only with the authors'' own quorum'
+  for:
+  - notes
+- id: open-submit
+  source: '0x3aaaebb6a7d1725289827a475af7c2ee6d8d26a9'
+  file: 'contracts/VOWBridge.sol'
+  lines: [286, 286]
+  has: 'function claimLower(bytes calldata proof) external onlyWhenLoweringEnabled lock {'
+  says: 'claimLower has no caller check, only a lowering switch and a lock'
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -269,12 +292,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _recoverAuthorId maps ecrecover to t1AddressToId (VOWBridge.sol:552), no 1271 path; addAuthor/removeAuthor (179, 217, 208) rotate keys; both paths on at the block"
   claims: "ccffae3be22e112553298059ef8fbed0b9492a7267e0c46bde6282351a89c75d"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover at line 552, claimLower (286) open and always needs a recovered confirmation (490), authors change only under their own quorum (179, 217), upgrade by owner (408) named; liftfrom backs whose"
+  claims: "3e6e66e48131b7e4ec30cdb898644d0b84d7617b0e57f8ef51ddadac5c05b285"
 related: []
 ---
 
 ## What happens
 
-The bridge pays out lowered funds and accepts state roots when at least a third of its active authors confirm by ECDSA signature. An author whose account takes real code stops counting, except as sender of a root or author change; an EIP-7702 delegation keeps working. Both paths are on at the block.
+It pays lowered funds when at least a third of its active authors sign with ECDSA; anyone submits the claim. An author with real code cannot vouch: its code does not run there; only a quorum or an upgrade replaces it, so users' payouts can stop once fewer than a third of the active authors can sign.
 
 ## Evidence
 
@@ -286,7 +315,7 @@ The bridge pays out lowered funds and accepts state roots when at least a third 
 
 ### Mechanism
 
-claimLower (lines 286-309) runs only while loweringEnabled, then calls _verifyConfirmations(true, ...) (305) and _releaseFunds (306). publishRoot (226-237), addAuthor (167-190) and removeAuthor (195-221) run only while authorsEnabled, then call _verifyConfirmations(false, ...), where the sender's own author id counts without a signature (494). _verifyConfirmations recovers each 65-byte confirmation in _recoverAuthorId, maps the address through t1AddressToId (552) and counts active authors until the active count minus two thirds of it, rounded down (469). addAuthor and removeAuthor change the authors under that quorum; removeAuthor reverts with four or fewer active authors (208). The owner, an account without code at the block, can switch lowering off and on (157) and authorise upgrades (408).
+claimLower (lines 286-309) runs only while loweringEnabled, then calls _verifyConfirmations(true, ...) (305) and _releaseFunds (306). publishRoot (226-237), addAuthor (167-190) and removeAuthor (195-221) run only while authorsEnabled, then call _verifyConfirmations(false, ...), where the sender's own author id counts without a signature (494). _verifyConfirmations recovers each 65-byte confirmation in _recoverAuthorId, maps the address through t1AddressToId (552) and counts active authors until the active count minus two thirds of it, rounded down (469). addAuthor and removeAuthor change the authors under that quorum; removeAuthor reverts with four or fewer active authors (208). The owner, an account without code at the block, can switch lowering off and on (157) and authorise upgrades (408). Amended text: claimLower takes any caller (open-submit); the author's code never runs there to vouch, and only addAuthor and removeAuthor under the authors' quorum (setter), or an upgrade, replace the set.
 
 ### Checks
 
@@ -301,3 +330,4 @@ claimLower (lines 286-309) runs only while loweringEnabled, then calls _verifyCo
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
