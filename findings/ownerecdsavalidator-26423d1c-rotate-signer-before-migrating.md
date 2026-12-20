@@ -2,7 +2,7 @@
 id: ownerecdsavalidator-26423d1c-rotate-signer-before-migrating
 format: 2
 title: An acceptance-harness validator's owner stops validating once it takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only when the stored owner's account takes real code; the account can install a
   new owner first.
@@ -38,10 +38,23 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
+  claims: "97f9e3e55f23552d84c9b286792659de8ff1fcda5d8bc8e9456b9276449de36f"
 related: []
 unfixed: no-vouch
 checks:
+- id: installed
+  call: "0x709ff2b61975efdc7e9da1d81634088c02606fba"
+  fn: isModuleInstalled(uint256,address,bytes)(bool)
+  args: [1, "0x26423d1c7eff7f21a56dd3065081eb700cd02f50", "0x"]
+  is: true
+  says: account 0x709f…6fba has this module installed as a validator at the block
+  for: [notes]
 - id: recover
   source: '0x26423d1c7eff7f21a56dd3065081eb700cd02f50'
   file: OwnerECDSAValidator.sol
@@ -109,3 +122,4 @@ replaces the owner by uninstalling and installing the module again (its own call
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 1 account by the block,
   XATU logs).
+- 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0x709ff2b61975efdc7e9da1d81634088c02606fba (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.

@@ -2,7 +2,7 @@
 id: ecdsavalidator-8475a584-rotate-signer-before-migrating
 format: 2
 title: A Kernel-style owner key stops validating once its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only when the stored owner's account takes real code; the account can install a
   new owner first.
@@ -35,6 +35,13 @@ unfixed: no-vouch
 action: Install this validator again with a new owner key before the old owner's account takes real code.
 evidence_level: source
 checks:
+- id: installed
+  call: "0xca01e3e249150d5b44f9b61d86073cc2de8732fa"
+  fn: isModuleInstalled(uint256,address,bytes)(bool)
+  args: [1, "0x8475a58436667e02ea01ee0a2cbffe6d0d05cdb9", "0x"]
+  is: true
+  says: account 0xca01…32fa has this module installed as a validator at the block
+  for: [notes]
 - id: recover
   source: '0x8475a58436667e02ea01ee0a2cbffe6d0d05cdb9'
   file: ECDSAValidator.sol
@@ -83,7 +90,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
+  claims: "ad4b9f56f9a2f97e7bbbc8ce0947a96bf96316850212af3bf3a6b65c7c90a066"
 related: []
 ---
 ## What happens
@@ -123,3 +136,4 @@ again (its own call through its module manager), so rotation exists but is all-o
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 5 accounts by the block in
   the XATU log scan; the list on #3855 said 7 — the difference is not in the logs this scan reads).
+- 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0xca01e3e249150d5b44f9b61d86073cc2de8732fa (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.
