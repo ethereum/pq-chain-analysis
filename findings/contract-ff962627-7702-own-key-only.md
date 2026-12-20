@@ -241,8 +241,8 @@ reviews:
   date: 2026-12-20
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-170, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-170, the reader who settled the row (also its author)
   date: 2026-12-20
   by: ai-assisted
   verdict: confirmed
@@ -250,13 +250,13 @@ reviews:
   note: 'kept: EIP-7702 account 0xff962627 delegates to unverified logic at 0x1e26fbd1; ERC-1271 and EntryPoint
     checks require ecrecover to equal the stored signer (the account''s own address), no ERC-1271 fallback; as real
     code its key recovers nothing and EIP-3607 stops sending, locking 0.00000879 ETH. PQ-20 INFORMATIONAL funds-locked,
-    bytecode candidate. Refuter agreed.'
+    bytecode candidate. Refuter agreed. Reworded non-public check and reviewer notes per lead.'
 - who: "reader-170"
   date: 2026-12-20
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the account's unverified delegate requires ecrecover == its stored signer (itself) with no ERC-1271; as real code its ETH locks, PQ-20 fits."
-  claims: "dec40bbb7d0254f183a09da4572dd0f0369c9e8163572d783220bd39f5448a9a"
+  claims: "9a658b6eb4d0ebd488e5eab07eaa41b29e247aa4666d75dd7171ed82218eada0"
 related: []
 ---
 
@@ -280,7 +280,7 @@ The account is a 23-byte EIP-7702 delegation to 0x1e26fbd1534cc6f49e5b1678f9a002
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: a key whose address holds code returning the ERC-1271 magic value is still refused (stub).
 - Ruled out: another stored key: the signer slot holds the account's own address (s64, wots), both checks compare the recovered address with it (selfcompare, vucompare), and initialize cannot run again (init).
-- Ruled out: an unsigned path: execute and executeBatch revert for any caller but the EntryPoint (exec-other, execbatch-other), refreshAuthChain reverts for any caller but the account itself (refresh-other) and writes only the chain head and mode, and wotsState is a view.
+- Ruled out: an unsigned path: execute and executeBatch revert unless called by the EntryPoint (exec-other, execbatch-other), refreshAuthChain reverts unless called by the account itself (refresh-other) and writes only the chain head and mode, and wotsState is a view.
 - Ruled out: a fixed-gas recovery: the STATICCALL to 0x01 forwards all gas (GAS opcode, ecdsa), so this is a migration notice, not a gas finding.
 - Ruled out: a fault usable today: no entry moves the account's funds without a signature recovering the account itself (other, vu-other), and every other entry needs the EntryPoint or the account itself.
 - Ruled out: dormant or closed: nonce 9 and an initialized delegation are in place (nonce, wots).
