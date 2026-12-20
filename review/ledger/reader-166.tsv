@@ -1066,3 +1066,41 @@ at	key	who	step	outcome	detail
 2026-12-20T20:44:22Z	7702-own-key-only|0xc36578ed6328ad8892d078b1d3487336d1c4db3b	reader-166	file	removed	findings/safelite-c36578ed-7702-own-key-only.md
 2026-12-20T20:44:22Z	7702-own-key-only|0xc8a75c9f96e37f27104b09b05e52b955ffd24fbd	reader-166	file	removed	findings/c8a75c9f-7702-own-key-only.md
 2026-12-20T20:44:22Z	7702-own-key-only|0xcb0624959d872a1736fcb1a5bcb0e0f93e242abe	reader-166	file	removed	findings/cb062495-7702-own-key-only.md
+2026-12-20T20:57:25Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	take		
+2026-12-20T20:57:25Z	7702-own-key-only|0xd2bc5c2823856ae0fa5c79744cf09c3e9a9ff35b	reader-166	take		
+2026-12-20T20:57:25Z	7702-own-key-only|0xd72ebcf229c1946a21d2528c6654149cd9826322	reader-166	take		
+2026-12-20T20:57:25Z	7702-own-key-only|0xde1304e4a968521e48a9ce00b4a9042f9c4ffbaa	reader-166	take		
+2026-12-20T20:57:25Z	7702-own-key-only|0xe4d0c0333a06fb97ef490f1622d5b1f2da9bd98e	reader-166	take		
+2026-12-20T20:57:25Z	7702-own-key-only|0xebcf39e378da31e33ecbbee0c3d5b04e984b17f2	reader-166	take		
+2026-12-20T20:57:25Z	7702-own-key-only|0xf272ac641085dfc9c6ec3143119a826c431c24a1	reader-166	take		
+2026-12-20T20:57:35Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	release		
+2026-12-20T21:20:00Z	7702-own-key-only|0xd2bc5c2823856ae0fa5c79744cf09c3e9a9ff35b	reader-166	author	not-affected	not-affected
+2026-12-20T21:21:37Z	7702-own-key-only|0xd72ebcf229c1946a21d2528c6654149cd9826322	reader-166	author	not-affected	not-affected
+2026-12-20T21:30:47Z	7702-own-key-only|0xe4d0c0333a06fb97ef490f1622d5b1f2da9bd98e	reader-166	author	not-affected	not-affected
+2026-12-20T21:52:39Z	7702-own-key-only|0xde1304e4a968521e48a9ce00b4a9042f9c4ffbaa	reader-166	author	not-affected	not-affected
+2026-12-20T22:08:45Z	7702-own-key-only|0xf272ac641085dfc9c6ec3143119a826c431c24a1	reader-166	author	not-affected	not-affected
+2026-12-20T22:09:12Z	7702-own-key-only|0xebcf39e378da31e33ecbbee0c3d5b04e984b17f2	reader-166	author	not-affected	not-affected
+2026-12-20T22:19:12Z	7702-own-key-only|0xd2bc5c2823856ae0fa5c79744cf09c3e9a9ff35b	reader-166	refuter	agree	
+2026-12-20T22:21:02Z	7702-own-key-only|0xd72ebcf229c1946a21d2528c6654149cd9826322	reader-166	refuter	agree	
+2026-12-20T22:29:39Z	7702-own-key-only|0xd2bc5c2823856ae0fa5c79744cf09c3e9a9ff35b	reader-166	refuter	agree	
+2026-12-20T22:39:14Z	7702-own-key-only|0xd72ebcf229c1946a21d2528c6654149cd9826322	reader-166	refuter	agree	
+2026-12-20T22:45:15Z	7702-own-key-only|0xe4d0c0333a06fb97ef490f1622d5b1f2da9bd98e	reader-166	refuter	agree	
+2026-12-20T22:52:29Z	7702-own-key-only|0xde1304e4a968521e48a9ce00b4a9042f9c4ffbaa	reader-166	refuter	agree	
+2026-12-20T22:59:08Z	7702-own-key-only|0xe4d0c0333a06fb97ef490f1622d5b1f2da9bd98e	reader-166	refuter	agree	
+2026-12-20T23:00:33Z	7702-own-key-only|0xde1304e4a968521e48a9ce00b4a9042f9c4ffbaa	reader-166	refuter	agree	
+2026-12-20T23:07:59Z	7702-own-key-only|0xebcf39e378da31e33ecbbee0c3d5b04e984b17f2	reader-166	refuter	agree	
+2026-12-20T23:09:02Z	7702-own-key-only|0xf272ac641085dfc9c6ec3143119a826c431c24a1	reader-166	refuter	agree	
+2026-12-20T23:16:01Z	7702-own-key-only|0xebcf39e378da31e33ecbbee0c3d5b04e984b17f2	reader-166	refuter	agree	
+2026-12-20T23:18:37Z	7702-own-key-only|0xf272ac641085dfc9c6ec3143119a826c431c24a1	reader-166	refuter	agree	
+2026-12-20T23:19:20Z	7702-own-key-only|0xd2bc5c2823856ae0fa5c79744cf09c3e9a9ff35b	reader-166	reader	removed	Not affected: this address is the ClaimSweeper account-logic contract itself (3,082 bytes of real code, nonce 1, 0 ETH), not an account: no proxy, no upgrade path and no ERC-1271; its only state-changing entry accepts only a signature recovering to address(this), which no key gives for a deployed contract; sweepNonce is 0. EIP-8151 changes nothing at this address; accounts that delegate to it or take it as real code are separate addresses. Two refuters agreed with no objections.
+2026-12-20T23:19:21Z	7702-own-key-only|0xd72ebcf229c1946a21d2528c6654149cd9826322	reader-166	reader	removed	Not affected: this address is the RouteSimulatorDirect account-logic contract itself (11,425 bytes of real code, nonce 1, 0 ETH), not an account: no proxy, no upgrade path and no ERC-1271; its only signed initializer reverts InvalidInitialization (Initializable slot at type(uint64).max) and with that slot cleared reverts NotDelegated because the code is not a 23-byte delegation. EIP-8151 changes nothing at this address; accounts that delegate to it or take it as real code are separate addresses. Two refuters agreed with no objections.
+2026-12-20T23:19:22Z	7702-own-key-only|0xde1304e4a968521e48a9ce00b4a9042f9c4ffbaa	reader-166	reader	removed	Not affected: this address is the BatchExecutor account-logic contract itself (6,033 bytes of real code, nonce 1, 0 ETH), not an account: no proxy, no upgrade path and no ERC-1271; its signed paths accept only a signature recovering to address(this), which no key gives for a deployed contract, and the unsigned paths are self-only; nonce is 0. EIP-8151 changes nothing at this address; accounts that delegate to it or take it as real code are separate addresses. Two refuters agreed with no objections.
+2026-12-20T23:19:23Z	7702-own-key-only|0xe4d0c0333a06fb97ef490f1622d5b1f2da9bd98e	reader-166	reader	removed	Not affected: this address is the verified EIP7702Batch account-logic contract itself (3,701 bytes of real code, nonce 1, 0 ETH), not an account: no proxy, no upgrade path and no ERC-1271; execute needs a self-call and accepts only a signature recovering to address(this), which no key gives for a deployed contract; nonce is 0. EIP-8151 changes nothing at this address; accounts that delegate to it or take it as real code are separate addresses. Two refuters agreed with no objections.
+2026-12-20T23:19:24Z	7702-own-key-only|0xebcf39e378da31e33ecbbee0c3d5b04e984b17f2	reader-166	reader	removed	Not affected: this address is the account-logic contract itself (2,369 bytes of real code, nonce 1, 0 ETH), not an account: no proxy, no upgrade path and no ERC-1271; the signed batch entry accepts only a signature recovering to address(this), which no key gives for a deployed contract, and the unsigned batch entry is self-only. EIP-8151 changes nothing at this address; accounts that delegate to it or take it as real code are separate addresses. Two refuters agreed with no objections.
+2026-12-20T23:19:25Z	7702-own-key-only|0xf272ac641085dfc9c6ec3143119a826c431c24a1	reader-166	reader	removed	Not affected: this address is the account-logic contract itself (5,501 bytes of real code, nonce 1, 0 ETH), not an account: no proxy, no upgrade path and no ERC-1271; the only signed entry accepts only a signature recovering to address(this), which no key gives for a deployed contract, and the other state-changing entries are self-only or paymaster-gated. EIP-8151 changes nothing at this address; accounts that delegate to it or take it as real code are separate addresses. Two refuters agreed with no objections.
+2026-12-20T23:19:28Z	7702-own-key-only|0xd2bc5c2823856ae0fa5c79744cf09c3e9a9ff35b	reader-166	file	removed	findings/d2bc5c28-7702-own-key-only.md
+2026-12-20T23:19:28Z	7702-own-key-only|0xd72ebcf229c1946a21d2528c6654149cd9826322	reader-166	file	removed	findings/d72ebcf2-7702-own-key-only.md
+2026-12-20T23:19:28Z	7702-own-key-only|0xde1304e4a968521e48a9ce00b4a9042f9c4ffbaa	reader-166	file	removed	findings/de1304e4-7702-own-key-only.md
+2026-12-20T23:19:28Z	7702-own-key-only|0xe4d0c0333a06fb97ef490f1622d5b1f2da9bd98e	reader-166	file	removed	findings/eip7702batch-e4d0c033-7702-own-key-only.md
+2026-12-20T23:19:28Z	7702-own-key-only|0xebcf39e378da31e33ecbbee0c3d5b04e984b17f2	reader-166	file	removed	findings/ebcf39e3-7702-own-key-only.md
+2026-12-20T23:19:28Z	7702-own-key-only|0xf272ac641085dfc9c6ec3143119a826c431c24a1	reader-166	file	removed	findings/f272ac64-7702-own-key-only.md
