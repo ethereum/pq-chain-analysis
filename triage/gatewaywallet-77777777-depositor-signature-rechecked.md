@@ -94,6 +94,13 @@ checks:
   has: "function withdraw(address token) external whenNotPaused tokenSupported(token) {"
   says: the USDC held is depositors' balances, which each depositor withdraws
   for: [notes]
+- id: team
+  source: "0xf7a6d9d7df917c072ac8987a820c58aa27a0e798"
+  file: src/GatewayWallet.sol
+  line: 2
+  has: "Copyright 2025 Circle Internet Group, Inc."
+  says: the source's copyright line names Circle
+  for: [project]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-20
@@ -105,7 +112,7 @@ related: []
 
 ## What happens
 
-Circle's Gateway lets a depositor sign a burn intent, mint USDC on another chain, and have Circle burn the deposit here later, in batches. The burn recovers each depositor's ECDSA signature again. If a depositor gives its account real code in between, the recovery fails and the batch reverts, unless Circle's vouch signer signs that intent instead.
+Circle's Gateway burns a depositor's balance here after the depositor minted USDC elsewhere, in batches, rechecking each depositor's ECDSA signature. If one depositor's account takes real code in between, its recovery fails and the batch reverts, unless a Circle vouch signer signs that intent.
 
 ## Evidence
 
