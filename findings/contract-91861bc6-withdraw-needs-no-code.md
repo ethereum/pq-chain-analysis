@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1761
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -63,6 +63,7 @@ checks:
   - what
   - evidence-2
   - justification
+  - whose
 - id: caller-given-code
   call: "0x91861bc685d3aee6fc67860cb8ef50e6ea2ab668"
   data: "0x84b64ccb"
