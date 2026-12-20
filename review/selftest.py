@@ -21,7 +21,7 @@ from . import submit as S
 ADDRESS = "0x" + "5e1f7e57" * 5
 WHO = "reader-selftest"
 CHECKS = [{"id": "src", "ref": "https://github.com/example/selftest/tree/" + "0" * 40, "says": "a scratch check"}]
-REMOVAL = {"verdict": "not-affected", "disproof": {"text": "A scratch disproof, long enough for the draft's shape rules.", "checks": ["src"]},
+REMOVAL = {"verdict": "not-affected", "disproof": {"text": "A scratch disproof, long enough for the draft's shape rules.", "checks": ["src"], "rests_on": "code"},
            "questions": [], "checks": CHECKS}
 
 
@@ -301,6 +301,45 @@ def file_keeps_a_card_it_just_wrote():
         assert (reg / "findings" / f"{shared}.md").exists(), f"{runs}: the covered row deleted the card that covers it"
         if runs != "alone":
             assert not (reg / "findings" / "scratch-moved-from.md").exists(), f"{runs} run(s): the moved row's old card stayed"
+
+
+def removal_names_live_copies():
+    """A removal that rests on this address not being in use, or on its own state, names the live addresses that run its
+    code (copies_in_use, [] when none is live) and settles only once one of them has a row or a card (#4067); one that
+    rests on the code settles as before, and a draft that says neither is refused."""
+    key = row("selftest-live-unnamed")
+    try:
+        submit(key, dict(REMOVAL, disproof=dict(REMOVAL["disproof"], rests_on="not-in-use")))
+    except SystemExit:
+        pass
+    assert state(key) == ("taken", None), f"a not-in-use removal that names no live copies was authored: {state(key)}"
+    for rests_on, live in (("not-in-use", "0x" + "c0" * 20), ("state", "0x" + "c1" * 20)):
+        key = row(f"selftest-live-{rests_on}")
+        submit(key, dict(REMOVAL, disproof=dict(REMOVAL["disproof"], rests_on=rests_on), copies_in_use=[live]))
+        answer(key, "agree")
+        try:
+            settle(key, "removed")
+        except SystemExit:
+            pass
+        assert state(key)[0] == "refuted", f"rests on {rests_on}: removed while its live copy has no row ({state(key)})"
+        R.db().execute("INSERT INTO rows (key, src, issue, address, wave, ord, state) VALUES (?, 'review', ?, ?, 1, ?, 'todo')",
+                       (f"{key.split('|')[0]}|{live}", key.split("|")[0], live, 10 ** 9 + 500 + len(rests_on)))
+        settle(key, "removed")
+        assert state(key) == ("settled", "removed"), f"rests on {rests_on}: not removed once its live copy has a row ({state(key)})"
+    key = row("selftest-live-none")
+    submit(key, dict(REMOVAL, disproof=dict(REMOVAL["disproof"], rests_on="not-in-use"), copies_in_use=[]))
+    answer(key, "agree")
+    settle(key, "removed")
+    assert state(key) == ("settled", "removed"), f"a removal that says no copy is live did not settle: {state(key)}"
+    key = row("selftest-live-unsaid")
+    submit(key, REMOVAL)
+    answer(key, "agree")
+    (S.out_dir(key) / "draft.json").write_text(json.dumps(dict(REMOVAL, disproof={k: v for k, v in REMOVAL["disproof"].items() if k != "rests_on"})))
+    try:
+        settle(key, "removed")
+    except SystemExit:
+        pass
+    assert state(key)[0] == "refuted", f"a removal whose draft says nothing of what it rests on settled: {state(key)}"
 
 
 def removal_by_recipe():
@@ -711,7 +750,7 @@ def main():
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, refuter_cannot_overwrite_the_draft, confirmed_value_needs_whose, submit_keeps_related, submit_reads_verification_live,
                  clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
-                 file_keeps_a_card_it_just_wrote, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
+                 file_keeps_a_card_it_just_wrote, removal_names_live_copies, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
                  sources_keep_their_names, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, link_reaches_a_fixed_card,
                  file_keeps_a_fixed_card_it_never_filed, sheet_finds_a_fixed_card):

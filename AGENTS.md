@@ -352,7 +352,10 @@ holder's own withdrawal runs the holder's code first, or warms it with an access
 forwards to its implementation then takes the stipend (the owner, 2026-12-19, #3455).
 
 One finding describes one address in use. A row whose address is not in use (an implementation never used alone, a
-retired copy) is not affected there; each copy in use is its own finding. What an address holds and whether anything
+retired copy) is not affected there; each copy in use is its own finding. A removal that rests on the address not being
+in use, or on its own state (a key unset, a sale ended), says nothing of the other addresses that run the same code: it
+names the live ones (the study's family members, or `tools/copies.py`'s list) and adds rows for them, or says that none
+is live (`review/README.md`, step 5 of the loop; #4064). What an address holds and whether anything
 calls it decide neither whether it has a finding nor its rating: an address that holds nothing and that nothing
 called is filed like any other (the owner, 2026-12-07: "file everything we find").
 One exception (the owner, 2026-12-10): a row of the two notice issues (PQ-17, PQ-19) whose code has no verified

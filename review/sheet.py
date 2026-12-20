@@ -8,7 +8,9 @@
                                                              folder as it was: correct draft.json, submit, settle, file
 
 Outcomes: kept (a finding of the row's issue), re-rated, moved (another root issue), removed (not affected: needs the
-author's disproof, and the refuter's agreement or a note saying how the reader resolved each objection), question
+author's disproof, and the refuter's agreement or a note saying how the reader resolved each objection; one that rests on
+the address not being in use or on its own state names the live addresses that run its code, and waits until one of them
+has a row or a card: #4067), question
 (stays open for the owner, never filed), redo (back to the author with the note), covered (--by: another row of the
 same address carries the card; this row is filed with it, like a removal), trusted
 (a first-study row whose finding the owner takes as valid, a copy of a filed card (review.rows copies), or a card
@@ -49,6 +51,24 @@ def recipe_of(out) -> str | None:
 def removed_by_recipe(out) -> bool:
     """The row's draft was written by a removal recipe (its stamped.json names one of REMOVERS)."""
     return recipe_of(out) in REMOVERS
+
+
+def live_copies_left(key: str, draft: dict) -> str | None:
+    """Why a removal cannot settle yet: it rests on this address not being in use or on its own state, and leaves the
+    live addresses that run its code without a row or a card (review/README.md, loop step 5; #4067). None when it may."""
+    dp, address = draft.get("disproof") or {}, key.split("|")[1]
+    if dp.get("rests_on") == "code":
+        return None
+    live = draft.get("copies_in_use")
+    if dp.get("rests_on") not in ("not-in-use", "state") or not isinstance(live, list) or address in live:
+        return ("the disproof must say what it rests on (rests_on) and, unless that is code, name the other live addresses that run this"
+                " code (copies_in_use, [] when none is live): correct draft.json and run review.submit --correct")
+    carried = lambda a: R.db().execute("SELECT 1 FROM rows WHERE address = ?", (a,)).fetchone() or any(
+        f"'{a}'" in p.read_text().replace('"', "'") for d in build.CARD_DIRS for p in (REGISTRY / d).glob(f"*-{a[2:10]}-*.md"))
+    if live and not any(carried(a) for a in live):
+        return (f"none of the live addresses that run this code ({', '.join(live[:3])}{', …' if len(live) > 3 else ''}) has a row or a card:"
+                " add a row for the one that holds the most (review.rows add 'ISSUE|0xADDRESS' --from KEY), then settle")
+    return None
 
 
 def reopen(key: str, who: str, note: str) -> str:
@@ -113,6 +133,7 @@ def sheet(key: str) -> str:
         L += [f"mechanism: {draft['mechanism']}", "ruled out: " + " | ".join(draft.get("ruled_out") or [])]
     elif draft.get("disproof"):
         L.append(f"disproof: {draft['disproof']['text']}  {draft['disproof'].get('checks')}")
+        L.append(f"rests on: {draft['disproof'].get('rests_on') or '-'} · live copies named: {draft.get('copies_in_use')}")
     if draft.get("questions"):
         L += ["questions:"] + [f"  ? {q}" for q in draft["questions"]]
     L.append("checks:")
@@ -215,6 +236,8 @@ def main():
                 sys.exit("trusted needs an accepted finding (review.submit printed ACCEPTED) and --note")
             R.advance(args.key, "settled", args.who, "reader", "trusted", args.note)
             return print("settled as trusted")
+        if args.outcome == "removed" and (out / "draft.json").exists() and (why := live_copies_left(args.key, json.loads((out / "draft.json").read_text()))):
+            sys.exit(f"not removed: {why}")
         if args.outcome == "removed" and (copy or removed_by_recipe(out)):
             if not (json.loads((out / "draft.json").read_text()).get("verdict") == "not-affected" and args.note):
                 sys.exit("a copy, or a row a removal recipe read, is removed on its disproof (verdict not-affected) and --note")
