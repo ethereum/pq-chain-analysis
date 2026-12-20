@@ -176,6 +176,26 @@ checks:
   has: "@author Kiln"
   says: "the verified source names Kiln as its author"
   for: [project]
+- id: available
+  call: "0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270"
+  fn: "getAvailableValidatorCount()(uint256)"
+  is: 0
+  says: "no stored key is available to deposit at the block"
+  for: [notes]
+- id: deposit-gate
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  lines: [905, 908]
+  has: "uint256 totalAvailableValidators = StakingContractStorageLib.getTotalAvailableValidators(); uint256 depositCount = msg.value / DEPOSIT_SIZE; if (depositCount > totalAvailableValidators) { revert NotEnoughValidators();"
+  says: "a deposit reverts when no stored key is available"
+  for: [notes]
+- id: recipient-root
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  lines: [928, 929]
+  has: "bytes32 publicKeyRoot = _getPubKeyRoot(_publicKey); bytes32 salt = sha256(abi.encodePacked(_prefix, publicKeyRoot));"
+  says: "each validator's fee and withdrawal recipient derives from the hash of its stored key, computed by the contract"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2923c-ffd4-75ad-bc8a-f30acc5776d8"
   date: 2026-12-20
@@ -199,7 +219,9 @@ This Kiln staking proxy deposits each operator's stored 48-byte keys and records
 
 ### Mechanism
 
-StakingContract (impl 0x0a7272e8) stores each operator's validator keys and signatures: addValidators (StakingContract.sol 530) pushes each 48-byte key and 96-byte signature (556-557), keyed in operatorIndexPerValidator by _getPubKeyRoot(publicKey) = sha256(publicKey padded with 16 zero bytes) (775-776). _depositValidatorsOfOperator (827) reads the stored key and signature (835-836), deposits them through IDepositContract.deposit (881) and records the caller as the key's withdrawer under that root (841). requestValidatorsExit (721) looks up the withdrawer of each supplied 48-byte key by the same root (727-730) and reverts Unauthorized when the caller is not that withdrawer. Under the pq fork a deposit naming a BLS key resolves to compute_legacy_xmss_pubkey(key), an unregistered validator exited at the fork or a new validator exited at once. An exit request naming the new XMSS key reverts, but one naming the stored key passes, and it is only a flag and an event (732-733): exits do not stop. Operators add keys with addValidators (530); the TUPProxy admin 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8 can upgrade the implementation (TransparentUpgradeableProxy.sol 96). At the block operator 0 has added 25,909 keys and all are funded (getOperator(0)). A second proxy 0x746d8A8F has 335 keys under operator 0 and shares the implementation.
+StakingContract (impl 0x0a7272e8) stores each operator's validator keys and signatures: addValidators (StakingContract.sol 530) pushes each 48-byte key and 96-byte signature (556-557), keyed in operatorIndexPerValidator by _getPubKeyRoot(publicKey) = sha256(publicKey padded with 16 zero bytes) (775-776). _depositValidatorsOfOperator (827) reads the stored key and signature (835-836), deposits them through IDepositContract.deposit (881) and records the caller as the key's withdrawer under that root (841). requestValidatorsExit (721) looks up the withdrawer of each supplied 48-byte key by the same root (727-730) and reverts Unauthorized when the caller is not that withdrawer. Under the pq fork a deposit naming a BLS key goes to a validator that exits at once. An exit request naming the stored key passes and is only a flag and an event (732-733): exits do not stop. Operators add keys with addValidators (530); the TUPProxy admin 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8 can upgrade the implementation (TransparentUpgradeableProxy.sol 96). At the block operator 0 has added 25,909 keys and all are funded (getOperator(0)). A second proxy 0x746d8A8F shares the implementation.
+
+Dormant at the block: getAvailableValidatorCount() is 0, so deposits revert (905-908) until operators add keys, as they do routinely; keys added before the fork and funded after it exit at once. Recipients and withdrawers use the stored key's hash, computed by the contract (928-929), so existing validators are unaffected.
 
 ### Checks
 
@@ -210,7 +232,7 @@ StakingContract (impl 0x0a7272e8) stores each operator's validator keys and sign
 - Sourcify/Blockscout/Routescan for 0x0a7272e8573aea8359fec143ac02aed90f822bd0: verified, name StakingContract
 - value at block 26,670,009: 0.00 ETH + 0 priced tokens = $0
 - getOperator(0) at block 26,670,009: 25,909 keys, 25,909 funded, 0 available
-- admin() from 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8: 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8; implementation() 0x0a7272e8573aea8359fec143ac02aed90f822bd0
+- admin() and implementation() read from the admin at the block
 - second proxy 0x746d8a8fcab7f829fa500504f60d89c5cc1ea973: getOperator(0) has 335 keys, all funded
 
 ### History
@@ -219,8 +241,8 @@ StakingContract (impl 0x0a7272e8) stores each operator's validator keys and sign
 - 2026-12-20: judgment written for issue #3917.
 - 2026-12-20: #3950: second reader; the exit path does not stop (the stored key still passes and only an event is emitted), so that
   claim is dropped; a question on whether any stored key is left to deposit.
+- 2026-12-20: #3983: the nobody-acting question answered (dormant at the block); the copies question stays.
 
 ### Questions
 
-- Operator 0's stored keys are all funded at the block, and keys added after the fork can take the new format: does anything stop with nobody acting?
 - copies is 2: this proxy and 0x746d8A8FCAB7f829Fa500504f60D89C5CC1EA973 were found on implementation 0x0a7272e8573aea8359fec143ac02aed90f822bd0 at the block; whether other proxies use it is not established.
