@@ -277,19 +277,25 @@ def save(who: str) -> str:
     if unread:
         sys.exit(f"{steps_file.relative_to(REGISTRY)} holds {len(unread)} steps this clone never read (first: {unread[0][1]}, "
                  f"{unread[0][3]} at {unread[0][0]}): run review.rows sync --who {who} before saving")
-    neutral = {k for (k,) in c.execute("""SELECT DISTINCT key FROM ledger WHERE step = 'reader' AND
+    # A later reader verdict replaces the neutral settlement. Its time and rowid also bound the scrub, so a
+    # reopened round keeps its own notes even before its next reader verdict (including steps in the same second).
+    neutral = {k: (at, rid) for k, at, rid in c.execute("""
+        WITH latest AS (SELECT key, at, rowid AS rid, outcome, detail,
+            row_number() OVER (PARTITION BY key ORDER BY at DESC, rowid DESC) AS n FROM ledger WHERE step = 'reader')
+        SELECT key, at, rid FROM latest WHERE n = 1 AND
         (trim(detail) = ? OR (outcome = 'question' AND lower(trim(detail, '. ')) = 'a check cannot settle it'))""", (NEUTRAL,))}
-    put(q, QUEUE_HEAD, ["\t".join(flat(x) for x in r[:7] + (clean(r[7], r[0] in neutral),)) for r in c.execute(
+    put(q, QUEUE_HEAD, ["\t".join(flat(x) for x in r[:7] +
+        (clean(r[7], r[0] in neutral and r[3] == 'settled' and r[5] == 'question'),)) for r in c.execute(
         "SELECT key, wave, ord, state, who, outcome, settled_at, reason FROM rows WHERE state != 'todo' ORDER BY ord, key") if own(r[4])], lane)
     taken, holder = [], {}
     for r in c.execute("SELECT at, key, who, step, outcome, detail, rowid FROM ledger ORDER BY key, at, rowid"):
         if r[3] not in SUB:
             holder[r[1]] = r[2]
         if own(holder.get(r[1], r[2]) if r[3] in SUB else r[2]):
-            taken.append(r)
-    put(steps_file, LEDGER_HEAD, ["\t".join(flat(x) for x in r[:4] +
-                                  ("question" if r[1] in neutral and r[3] in SUB else r[4],
-                                   clean(REWORDED.get(r[:4], r[5]), r[1] in neutral)))
+            scrub = r[1] in neutral and (r[0], r[6]) <= neutral[r[1]]
+            taken.append(r[:4] + ("question" if scrub and r[3] in SUB else r[4],
+                                 clean(REWORDED.get(r[:4], r[5]), scrub), r[6]))
+    put(steps_file, LEDGER_HEAD, ["\t".join(flat(x) for x in r[:6])
                                   for r in sorted(taken, key=lambda r: (r[0], r[1], r[6]))], lane)
     added = ADDS / f"{who}.jsonl" if lane else ADDED
     if added.exists():

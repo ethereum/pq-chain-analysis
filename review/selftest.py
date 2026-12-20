@@ -289,6 +289,44 @@ def save_keeps_neutral_notes():
                 assert other.read_text() == R.LEDGER_HEAD + "0\tother\tother-reader\ttake\t\tInvented other lane.\n"
 
 
+def save_keeps_later_round():
+    """Reopening a neutral question preserves later steps and reason, both before and after settling it kept."""
+    for settled in (False, True):
+        with queue_files():
+            key = f"scratch-reopened|{ADDRESS}"
+            c = R.db()
+            c.execute("INSERT INTO rows (key, wave, ord, state, who, outcome, reason) VALUES (?, 1, 1, ?, ?, ?, ?)",
+                      (key, "settled" if settled else "taken", WHO, "kept" if settled else None, "Invented later reason."))
+            R.ADDS.mkdir()
+            added = R.ADDS / f"{WHO}.jsonl"
+            added.write_text(json.dumps({"key": key, "src": "review", "issue": "scratch-reopened", "address": ADDRESS,
+                                         "wave": 1, "ord": 1, "who": WHO, "old_note": "Invented addition note."}) + "\n")
+            early = [(WHO, "take", "", ""), ("a-scratch", "author", "kept", "Invented early note."),
+                     (WHO, "reader", "question", R.NEUTRAL)]
+            later = [(WHO, "reopen", "", "Invented reopen note."),
+                     ("a-scratch", "author", "kept", "Invented later author note."),
+                     ("r-scratch", "refuter", "agree", "Invented later refuter note.")]
+            if settled:
+                later += [(WHO, "reader", "kept", "Invented later reason."), (WHO, "file", "kept", "Invented file note.")]
+            # Equal times make the insertion-order boundary observable, rather than relying on distinct seconds.
+            for actor, step, outcome, detail in early + later:
+                c.execute("INSERT INTO ledger VALUES (?, '1', ?, ?, ?, ?)", (key, actor, step, outcome, detail))
+            for fresh in (False, False, True):
+                if fresh:
+                    c.close()
+                    (R.WORK / "state.db").unlink()
+                R.save(WHO)
+                got = R.steps({"": (R.STEPS / f"{WHO}.tsv").read_text()})
+                assert [x[2:] for x in got[len(early):]] == [list(x) for x in later], "later round was rewritten"
+                if not settled:
+                    assert all(x[5] == R.NEUTRAL for x in got[:len(early)]), "neutral settlement was not scrubbed"
+                else:
+                    assert [x[2:] for x in got[:len(early)]] == [list(x) for x in early]
+                    assert json.loads(added.read_text())["old_note"] == "Invented addition note."
+                queue = R.state({"": (R.STATE / f"{WHO}.tsv").read_text()})
+                assert queue[key][7] == "Invented later reason.", "later reason was rewritten"
+
+
 def sync_keeps_main_steps():
     """Matching steps take main's corrected cells, even empty ones; local-only steps and the session guard survive."""
     with queue_files() as git:
@@ -814,7 +852,7 @@ def main():
     scratch()
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, refuter_cannot_overwrite_the_draft, confirmed_value_needs_whose, submit_keeps_related, submit_reads_verification_live,
-                 clean_leaves_no_pointer, save_keeps_neutral_notes, sync_keeps_main_steps, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
+                 clean_leaves_no_pointer, save_keeps_neutral_notes, save_keeps_later_round, sync_keeps_main_steps, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
                  file_keeps_a_card_it_just_wrote, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
                  sources_keep_their_names, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, link_reaches_a_fixed_card,
