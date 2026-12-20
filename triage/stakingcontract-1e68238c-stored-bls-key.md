@@ -138,6 +138,13 @@ checks:
   has: "bytes32 pubKeyRoot = _getPubKeyRoot(publicKey); address withdrawer = _getWithdrawer(pubKeyRoot); if (msg.sender != withdrawer) { revert Unauthorized();"
   says: "an exit request requires the caller to be the withdrawer recorded for the supplied key's hash"
   for: [what, evidence-2]
+- id: exit-event
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  lines: [732, 733]
+  has: "_setExitRequest(pubKeyRoot, true); emit ExitRequest(withdrawer, publicKey);"
+  says: "an exit request only records the request and emits an event naming the key"
+  for: [evidence-2, notes]
 - id: operator0
   call: "0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270"
   fn: "getOperator(uint256)(address,address,uint256,uint256,uint256,uint256,bool)"
@@ -180,19 +187,19 @@ related: []
 
 ## What happens
 
-This Kiln staking proxy deposits each operator's stored keys and records withdrawers under each key's hash. At EIP-8530's fork validators take a new XMSS key or exit, so a deposit of a stored key creates a validator that exits at once, and exit requests naming the new key fail the withdrawer check.
+This Kiln staking proxy deposits each operator's stored 48-byte keys and records withdrawers under each key's hash. At EIP-8530's fork validators take a new XMSS key or exit, so a deposit of a key stored before the fork creates a validator that exits at once.
 
 ## Evidence
 
 - The [staking proxy](https://etherscan.io/address/0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270#code) deposits each operator's stored 48-byte key and signature and records the withdrawer under the key's hash.
-- The [staking proxy](https://etherscan.io/address/0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270#code) checks an exit request against the withdrawer recorded for the supplied key's hash.
+- An [exit request](https://etherscan.io/address/0x0a7272e8573aea8359fec143ac02aed90f822bd0#code) names the stored key, whose withdrawer check still passes, and only emits an event for the operator.
 - Under the pq [fork](https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/fork.md) each validator takes its registered XMSS key or exits, and a [deposit](https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md#modified-apply_pending_deposit) naming a BLS key creates a validator that exits at once.
 
 ## Reviewer notes
 
 ### Mechanism
 
-StakingContract (impl 0x0a7272e8) stores each operator's validator keys and signatures: addValidators (StakingContract.sol 530) pushes each 48-byte key and 96-byte signature (556-557), keyed in operatorIndexPerValidator by _getPubKeyRoot(publicKey) = sha256(publicKey padded with 16 zero bytes) (775-776). _depositValidatorsOfOperator (827) reads the stored key and signature (835-836), deposits them through IDepositContract.deposit (881) and records the caller as the key's withdrawer under that root (841). requestValidatorsExit (721) looks up the withdrawer of each supplied 48-byte key by the same root (727-730) and reverts Unauthorized when the caller is not that withdrawer. Under the pq fork a deposit naming a BLS key resolves to compute_legacy_xmss_pubkey(key), an unregistered validator exited at the fork or a new validator exited at once. A validator's new XMSS key hashes to a different root, so the withdrawer lookup for it finds none and an exit request naming it reverts. Operators add keys with addValidators (530); the TUPProxy admin 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8 can upgrade the implementation (TransparentUpgradeableProxy.sol 96). At the block operator 0 has added 25,909 keys and all are funded (getOperator(0)). A second proxy 0x746d8A8F has 335 keys under operator 0 and shares the implementation.
+StakingContract (impl 0x0a7272e8) stores each operator's validator keys and signatures: addValidators (StakingContract.sol 530) pushes each 48-byte key and 96-byte signature (556-557), keyed in operatorIndexPerValidator by _getPubKeyRoot(publicKey) = sha256(publicKey padded with 16 zero bytes) (775-776). _depositValidatorsOfOperator (827) reads the stored key and signature (835-836), deposits them through IDepositContract.deposit (881) and records the caller as the key's withdrawer under that root (841). requestValidatorsExit (721) looks up the withdrawer of each supplied 48-byte key by the same root (727-730) and reverts Unauthorized when the caller is not that withdrawer. Under the pq fork a deposit naming a BLS key resolves to compute_legacy_xmss_pubkey(key), an unregistered validator exited at the fork or a new validator exited at once. An exit request naming the new XMSS key reverts, but one naming the stored key passes, and it is only a flag and an event (732-733): exits do not stop. Operators add keys with addValidators (530); the TUPProxy admin 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8 can upgrade the implementation (TransparentUpgradeableProxy.sol 96). At the block operator 0 has added 25,909 keys and all are funded (getOperator(0)). A second proxy 0x746d8A8F has 335 keys under operator 0 and shares the implementation.
 
 ### Checks
 
@@ -210,7 +217,10 @@ StakingContract (impl 0x0a7272e8) stores each operator's validator keys and sign
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: #3950: second reader; the exit path does not stop (the stored key still passes and only an event is emitted), so that
+  claim is dropped; a question on whether any stored key is left to deposit.
 
 ### Questions
 
+- Operator 0's stored keys are all funded at the block, and keys added after the fork can take the new format: does anything stop with nobody acting?
 - copies is 2: this proxy and 0x746d8A8FCAB7f829Fa500504f60D89C5CC1EA973 were found on implementation 0x0a7272e8573aea8359fec143ac02aed90f822bd0 at the block; whether other proxies use it is not established.

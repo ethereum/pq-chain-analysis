@@ -2,7 +2,7 @@
 id: csmodule-da7de2ec-stored-bls-key
 format: 2
 title: Lido Community Staking Module cannot deposit validators after the fork
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Deposits of stored keys stop at the fork; operators can add keys and Lido's Agent can upgrade the module."
 category: breaks-at-activation
@@ -134,7 +134,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the contract gates a deposit or top-up on a stored 48-byte BLS key, which EIP-8530 replaces at its fork; every fact and check re-ran ok on the node; LOW per the protocol-change rubric, since an upgrade or an operator key replacement fixes it; no duplicate card for this address and pattern"
+  claims: "e777ef9d44c13a8fa0f3b00e1b8fbe73b1657aa9576808ba1f3a49db2980bbd3"
 related: []
 ---
 
@@ -170,3 +176,4 @@ obtainDepositData (CSModule.sol 100) calls DepositQueueOps.obtainDepositData (De
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: confirmed by a second reader (#3950): every fact and check re-read on a node; LOW holds (an upgrade or a key replacement fixes it).

@@ -168,3 +168,9 @@ obtainDepositData (NodeOperatorsRegistry.sol 697) allocates deposits across node
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: #3950: second reader; facts hold, a question added on what stops with no vetted key left.
+
+### Questions
+
+- The module has no vetted key waiting to be deposited at the block, and vetting more is an act of Lido's DAO; with nobody
+  acting, does any deposit of a stored BLS key happen after the fork?
