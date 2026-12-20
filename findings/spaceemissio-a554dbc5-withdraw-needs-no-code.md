@@ -2,7 +2,7 @@
 id: spaceemissio-a554dbc5-withdraw-needs-no-code
 format: 2
 title: "Investors who move their account to code cannot withdraw their dividends"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless an investor moves its account to code; then getMyDividends, the only payout, refuses it."
 category: migration-notice
@@ -178,6 +178,41 @@ checks:
   says: "the contract reports 0.3138 ETH held"
   for:
   - "notes"
+- id: "fallback-routes"
+  source: "0xa554dbc57d7c20250104611ba9121e904a0358c8"
+  file: "SpaceEmissio.sol"
+  lines: [471, 472]
+  has: "getMyDividends();"
+  says: "the fallback with no value calls getMyDividends"
+  for:
+  - "notes"
+- id: "invest-gated"
+  source: "0xa554dbc57d7c20250104611ba9121e904a0358c8"
+  file: "SpaceEmissio.sol"
+  line: 571
+  has: "function doInvest(address referrerAddr) public payable notFromContract balanceChanged {"
+  says: "doInvest, which reinvests dividends and returns excess ETH, carries the same modifier"
+  for:
+  - "what"
+  - "notes"
+- id: "owner-private"
+  source: "0xa554dbc57d7c20250104611ba9121e904a0358c8"
+  file: "SpaceEmissio.sol"
+  line: 485
+  has: "function init(address rev1StorageAddr, uint timestamp) private onlyOwner {"
+  says: "the owner functions are private, so no owner path pays out"
+  for:
+  - "what"
+  - "justification"
+- id: "fallback-with-code"
+  call: "0xa554dbc57d7c20250104611ba9121e904a0358c8"
+  data: "0xdeadbeef"
+  from: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  reverts_with: "only externally accounts"
+  says: "the fallback, called with data that matches no function from an address with code, reverts at the same check"
+  for:
+  - "what"
+  - "justification"
 ---
 
 
@@ -203,3 +238,4 @@ At block 26,664,000: getMyDividends called from WETH reverts with "only external
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-20: checked by parithosh:01a25a43-beea (#3947): source checks of the fallback, doInvest and the private owner functions and a fallback call added.

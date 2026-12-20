@@ -2,7 +2,7 @@
 id: contract-19a21c17-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code cannot withdraw their balance"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -161,6 +161,41 @@ checks:
   for:
   - "evidence-3"
   - "notes"
+- id: "code-size"
+  bytecode: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  has: "5b50803b80156117cc57"
+  says: "the withdraw path reads the caller's code size and jumps on whether it is zero"
+  for:
+  - "what"
+  - "evidence-1"
+- id: "player-id"
+  call: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  fn: "pIDxAddr_(address)(uint256)"
+  args:
+  - "0xfcaec29e70d57d769e35f62c3b1563470d1766b0"
+  is: 1
+  says: "the address is player 1 of this game"
+  for:
+  - "evidence-2"
+  - "notes"
+- id: "player10-id"
+  call: "0x19a21c1715494413a5052924234c58d24b09b15c"
+  fn: "pIDxAddr_(address)(uint256)"
+  args:
+  - "0xb327d112a560f832765a12c72451de40af3c2be2"
+  is: 10
+  says: "the address is player 10 of this game"
+  for:
+  - "evidence-3"
+- id: "contract-balance"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args:
+  - "0x19a21c1715494413a5052924234c58d24b09b15c"
+  is: 541674120151494315
+  says: "the contract holds 0.5417 ETH"
+  for:
+  - "notes"
 ---
 
 
@@ -178,12 +213,13 @@ Fomo4d is a FOMO3D-style game that keeps players' winnings, dividends and referr
 
 ### Mechanism
 
-The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the function requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only" unless it is zero. It then pays the caller's stored player vaults and zeroes them. The other ETH sends pay the game's helper contracts, not a player's vaults. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the function requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only" unless it is zero. It then pays the caller's stored player vaults and zeroes them. The other ETH sends pay the PlayerBook and the game's fee addresses, not a player's vaults. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
-At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from player 1 (no code, 2 transactions) it succeeds; with a state override that gives player 1 one byte of code it reverts with the same reason. getPlayerVaults(1) gives 0.1166 ETH; player 10 holds an EIP-7702 delegation, has 0.0000802 ETH in its vaults, and withdraw reverts today. A scan of plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance, found 12 players with a balance.
+At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from player 1 (no code, 2 transactions) it succeeds; with a state override that gives player 1 one byte of code it reverts with the same reason. getPlayerVaults(1) gives 0.1166 ETH; player 10 holds an EIP-7702 delegation, has 0.0000802 ETH in its vaults, and withdraw reverts today. The contract holds 0.5417 ETH.
 
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-20: checked by parithosh:01a25a43-beea (#3947): code-size, player-id and balance checks added; unchecked scan count dropped and helper-contract wording replaced.

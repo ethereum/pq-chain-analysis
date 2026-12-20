@@ -2,9 +2,9 @@
 id: contract-fd675979-withdraw-needs-no-code
 format: 2
 title: "Depositors who move their account to code cannot withdraw their ETH"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: "Nothing breaks unless a depositor moves its account to code; then withdraw, the only payout, refuses it."
+justification: "Nothing breaks unless a depositor moves its account to code; then both payouts, withdraw and the fallback, refuse it."
 category: migration-notice
 pattern: PQ-26
 study:
@@ -124,12 +124,37 @@ checks:
   - "evidence-2"
   - "justification"
   - "action"
+- id: "code-size"
+  bytecode: "0xfd6759790d94ca60dc3cbf635e06eac681f1807d"
+  has: "5b50803b801561013e57"
+  says: "the withdraw path reads the caller's code size and jumps on whether it is zero"
+  for:
+  - "what"
+  - "evidence-1"
+- id: "contract-balance"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args:
+  - "0xfd6759790d94ca60dc3cbf635e06eac681f1807d"
+  is: 300000000000000000
+  says: "the contract holds 0.3 ETH"
+  for:
+  - "notes"
+- id: "fallback-gated"
+  call: "0xfd6759790d94ca60dc3cbf635e06eac681f1807d"
+  data: "0xdeadbeef"
+  from: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  reverts_with: "sorry humans only"
+  says: "the fallback, called with data that matches no function from an address with code, reverts at the same check"
+  for:
+  - "what"
+  - "justification"
 ---
 
 
 ## What happens
 
-This unverified vault keeps each depositor's ETH and pays it only in withdraw, which refuses a caller that has code. A depositor whose account moves to code can no longer withdraw, and the contract's code cannot change.
+This unverified vault keeps each depositor's ETH and pays it only through withdraw and its fallback, both of which refuse a caller that has code. A depositor whose account moves to code can no longer withdraw, and the contract's code cannot change.
 
 ## Evidence
 
@@ -140,12 +165,13 @@ This unverified vault keeps each depositor's ETH and pays it only in withdraw, w
 
 ### Mechanism
 
-The unverified runtime code keeps balances in a mapping read by balances_(address) (selector 0x6ca34ea2); its payable fallback stores msg.value as the caller's balance. withdraw (selector 0x3ccfd60b) requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only" unless it is zero; it then pays the caller's stored balance and clears it. It is the only payout path. An account that adopts code under EIP-8298 keeps it for good; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
+The unverified runtime code keeps balances in a mapping read by balances_(address) (selector 0x6ca34ea2); its payable fallback first pays out the caller's stored balance through the same gated routine, then stores msg.value as the caller's balance. withdraw (selector 0x3ccfd60b) requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only" unless it is zero; it then pays the caller's stored balance and clears it. No other entry reaches the payout routine. An account that adopts code under EIP-8298 keeps it for good; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
-At block 26,664,000: balances_(0x0695...) gives 0.3 ETH, equal to the contract balance; withdraw from 0x0695... (no code, 56 transactions) succeeds; from WETH it reverts with "sorry humans only"; with a state override that gives 0x0695... one byte of code it reverts with the same reason.
+At block 26,664,000: balances_(0x0695...) gives 0.3 ETH, equal to the contract balance; withdraw from 0x0695... (no code, 56 transactions) succeeds; from WETH it reverts with "sorry humans only"; with a state override that gives 0x0695... one byte of code it reverts with the same reason; the fallback called from WETH reverts with the same reason. The contract holds 0.3 ETH.
 
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-20: checked by parithosh:01a25a43-beea (#3947): the fallback found to reach the same gated payout; What, justification and Mechanism corrected; code-size, balance and fallback checks added.

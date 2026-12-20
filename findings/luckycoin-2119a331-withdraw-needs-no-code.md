@@ -2,7 +2,7 @@
 id: luckycoin-2119a331-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code cannot withdraw their balance"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -158,6 +158,49 @@ checks:
   - "evidence-2"
   - "justification"
   - "action"
+- id: "gate-origin"
+  source: "0x2119a3314c1d40704d816392a9e44da463688992"
+  file: "LuckyCoin.sol"
+  line: 147
+  has: "require(tx.origin == msg.sender, \"sorry humans only origin\");"
+  says: "isHuman also requires the caller to be the transaction origin"
+  for:
+  - "notes"
+- id: "withdraw-earnings-private"
+  source: "0x2119a3314c1d40704d816392a9e44da463688992"
+  file: "LuckyCoin.sol"
+  lines: [391, 392]
+  has: "private"
+  says: "withdrawEarnings is private, so only withdraw reaches a player's vaults"
+  for:
+  - "what"
+  - "evidence-1"
+  - "justification"
+- id: "other-send-community"
+  source: "0x2119a3314c1d40704d816392a9e44da463688992"
+  file: "LuckyCoin.sol"
+  lines: [538, 541]
+  has: "community_addr.transfer(_com);"
+  says: "the fee sends pay community_addr"
+  for:
+  - "notes"
+- id: "other-send-prize"
+  source: "0x2119a3314c1d40704d816392a9e44da463688992"
+  file: "LuckyCoin.sol"
+  lines: [572, 581]
+  has: "prize_addr.transfer(prize_callback);"
+  says: "the round-end sends pay prize_addr"
+  for:
+  - "notes"
+- id: "contract-balance"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args:
+  - "0x2119a3314c1d40704d816392a9e44da463688992"
+  is: 196816897228372017
+  says: "the contract holds 0.1968 ETH"
+  for:
+  - "notes"
 ---
 
 
@@ -178,8 +221,9 @@ isHuman (LuckyCoin.sol lines 144-151) requires tx.origin == msg.sender and reads
 
 ### Checks
 
-At block 26,664,000: withdraw called from WETH reverts with "sorry humans only================="; from player 14 (no code, 200 transactions) it succeeds; with a state override that gives player 14 one byte of code it reverts with the same reason. getPlayerInfoByAddress(player 14) gives 0.0472 ETH of earnings. A scan of plyr_(id) and getPlayerInfoByAddress for every id at the block, then the code of every player with a balance, found 10 players with earnings; no player with code has earnings.
+At block 26,664,000: withdraw called from WETH reverts with "sorry humans only================="; from player 14 (no code, 200 transactions) it succeeds; with a state override that gives player 14 one byte of code it reverts with the same reason. getPlayerInfoByAddress(player 14) gives 0.0472 ETH of earnings. The contract holds 0.1968 ETH.
 
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-20: checked by parithosh:01a25a43-beea (#3947): source checks of the origin test, private withdrawEarnings and fee sends added; unchecked scan count dropped.
