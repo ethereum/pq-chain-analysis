@@ -84,6 +84,11 @@ sources:
   date: 2026-11-25
   by: ai-assisted
   verdict: reported
+- who: "parithosh:01a25a43-beea (Claude), issue #3978, UserOperationEvent over blocks 26,445,000-26,660,000 (2026-11-18 to 2026-12-18, 29.96 days), signer code and nonce read at block 26,660,000: Pimlico singleton paymaster signer 0x4337dd7891df2580890e4f6eab503465efeb6afe (paymaster 0x888888888888ec68a58ab8094cc1ad20ba3d2402) 19,550 accounts, 57,973 ops (1,935 a day); Alchemy Gas Manager verifyingSigner 0x13dc4c4458941ef33e02c9b5a34c4d55b6f5dbc2 (paymaster 0x000000000804ff442be7d200445362c46a008add) 3,275 accounts, 7,361 ops (246 a day); both EOAs, no code, nonce 0"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+  pattern: PQ-23
 reviews:
 - who: EntryPointRefuter, refuter (a fresh agent that tried to break the card)
   date: 2026-11-25

@@ -129,7 +129,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "d34b19271729d6cd67f9f0158216a734bc661c959249df1c60262c880c6e4aba"
-related: []
+related: [entrypoint-4337084d-bundle-signer-code]
 ---
 
 ## What happens
