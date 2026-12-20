@@ -2,7 +2,7 @@
 id: rootchain-2564e6f9-signature-rechecked
 format: 2
 title: Plasma Cash exits of spent coins go unchallenged once the exiter has real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'An exiter that moves to real code voids the challenge of its spent coin, with no update path; nothing deposited.'
 category: voided-by-migration
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x2564e6f956b7f6d809d6d71c8dafbcfba776f804#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 3
+  family: '0x79a682b7e4b2aa9cf72f4427aac72939709f158a419f60c52137f1dabd9398ff'
   upgradeable: "no"
   admin:
 value:
@@ -45,6 +45,7 @@ checks:
   - what
   - evidence-1
   - justification
+  - action
 - id: between
   source: '0x2564e6f956b7f6d809d6d71c8dafbcfba776f804'
   file: RootChain.sol
@@ -98,12 +99,69 @@ checks:
   for:
   - what
   - justification
+- id: no-owner
+  source: '0x2564e6f956b7f6d809d6d71c8dafbcfba776f804'
+  file: RootChain.sol
+  line: 511
+  has: 'contract RootChain is ERC721Receiver, ERC20Receiver {'
+  says: RootChain has no owner or upgrade role; only the separate validator manager is ownable
+  for:
+  - justification
+  - notes
+- id: vmc-fixed
+  source: '0x2564e6f956b7f6d809d6d71c8dafbcfba776f804'
+  file: RootChain.sol
+  lines:
+  - 715
+  - 717
+  has: vmc = _vmc;
+  says: the validator manager is fixed at construction
+  for:
+  - justification
+  - notes
+- id: vmc-powers
+  source: '0x2564e6f956b7f6d809d6d71c8dafbcfba776f804'
+  file: RootChain.sol
+  lines:
+  - 1458
+  - 1464
+  has: 'function toggleToken(address _token) public {'
+  says: the validator manager's owner can only toggle validators and tokens, not the challenge logic
+  for:
+  - justification
+  - notes
+- id: code-self
+  code: '0x2564e6f956b7f6d809d6d71c8dafbcfba776f804'
+  is: contract
+  bytes: 16627
+  says: the address runs the RootChain code itself, not an implementation behind a proxy
+  for:
+  - what
+  - notes
+- id: deploy
+  tx: '0x90fd034566485da323599a05475e292118c9299b4052587b8bfb92b2de025377'
+  ok: true
+  says: the root chain was deployed in October 2018
+  for:
+  - notes
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29386-1b34-73f0-96b8-db0a57414007, Amazon Ergo"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The challenge checks recover the exiter's or previous owner's signature; RootChain has no owner or upgrade path and the validator manager only toggles validators and tokens, so a migrated signer voids the challenge with nobody able to fix it. The address runs the code itself and has no coins or blocks."
+  claims: "c2b298e4dceced99a4cb64704615421abd4cb4dd3f143ace42e10a96610c1152"
+- who: "skylenet:T-01a29386-1b34-73f0-96b8-db0a57414007, Amazon Ergo"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The challenge checks recover the exiter's or previous owner's signature; RootChain has no owner or upgrade path and the validator manager only toggles validators and tokens, so a migrated signer voids the challenge with nobody able to fix it. The address runs the code itself and has no coins or blocks."
+  claims: "0ced09e11fe6beafa5f99eabe5d3ab419229548ca66f0ed08770f3576965fd7a"
 related:
 - rootchain-18c3a22f-signature-rechecked
 - rootchain-79cef9d4-signature-rechecked
@@ -127,8 +185,9 @@ startExit (line 792) lets the owner of a coin's latest transaction exit it with 
 ### Checks
 
 - Ruled out: taking the exit back without migrating: while the exiter's key signs as today, challengeAfter recovers it and slashes the bond.
-- Ruled out: update path: no proxy, no upgrade or admin function in RootChain; the validator manager's owner only toggles validators and tokens.
-- Copies: three addresses run this code (0x18c3a22f, 0x2564e6f9, 0x79cef9d4), all deployed by one account in October 2018 and never used; each has a card.
+- Ruled out: update path: RootChain has no owner or upgrade role; its validator manager is fixed at construction, and the manager's owner can only toggle validators and tokens (RootChain.sol 511, 715-717, 1458-1464).
+- In use: the address runs the RootChain code itself (16,627 bytes), not an implementation behind a proxy; its deployment transaction is from October 2018, and no coin and no block has ever been recorded.
+- Header facts: this address alone, at block 26,670,000; 3 addresses run this code.
 - eth_getCode at block 26,670,000: 16,627 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -138,4 +197,5 @@ startExit (line 792) lets the owner of a coin's latest transaction exit it with 
 
 ### History
 
+- 2026-12-20: confirmed by skylenet; tools/copies.py reads the same code at all three addresses at the block, so each card carries the family and copies 3.
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670000; judgment written from the verified source and checks re-read at the block.
