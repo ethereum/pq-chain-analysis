@@ -111,8 +111,10 @@ Same ABI as the verified BeaconState library 0x29719e8e (its related card): the 
 ### Questions
 
 - Who calls this prover, and what do they gate on its answers? The scan sees deployed code, not traces.
+- In use? It would be shown by no runtime code pushing this address for a DELEGATECALL (a code-store search) and no trace calling it; neither is read here.
 
 ### History
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judgment written for issue #3713.
+- 2026-12-19: #3771: kept a candidate.

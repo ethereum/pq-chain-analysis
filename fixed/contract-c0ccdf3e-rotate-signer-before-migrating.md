@@ -88,6 +88,62 @@ checks:
   says: the wallet has two owner keys at the block
   for:
   - what
+- id: key-flag
+  storage: '0xc0ccdf3e22c9418b04392208215d288737a3e86c'
+  slot: '0x8aff5c9ab347929602962a17c4cfe018d73e9b86af008058b2052e46d0b41506'
+  is: '0x0000000000000100000000000000000000000000000000000000000000000000'
+  says: "the owner key's word: self-call flag at bit 200 set, expiry 0, no hook"
+  for:
+  - notes
+- id: key-type
+  storage: '0xc0ccdf3e22c9418b04392208215d288737a3e86c'
+  slot: '0x26c9565caf7380edf40bdfad5b6dcd9f87946f013037ba9f63f3f6a361e79a96'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: the owner key exists and is type 1, secp256k1
+  for:
+  - notes
+- id: exec-direct
+  bytecode: '0xcef0aac642f0f9b9cd575cc08faa511afdf54743'
+  has: 5b6040513360601b6001600160601b03191660208201908152610afc91610af48160348101610467565b5190206123d956
+  says: execute takes the key id as keccak256(msg.sender), with no EntryPoint gate
+  for:
+  - notes
+- id: exec-gate
+  bytecode: '0xcef0aac642f0f9b9cd575cc08faa511afdf54743'
+  has: 5b91906001600160a01b0316158015610b64575b610b5157
+  says: the direct call reverts only if the key is missing or expired
+  for:
+  - notes
+- id: expiry
+  bytecode: '0xcef0aac642f0f9b9cd575cc08faa511afdf54743'
+  has: 5b60a01c64ffffffffff1680151590816123d2575090565b905042119056
+  says: an expiry of 0 never expires
+  for:
+  - notes
+- id: self-flag
+  bytecode: '0xcef0aac642f0f9b9cd575cc08faa511afdf54743'
+  has: 5b6001600160a01b03821692909160c81c60ff1660011490
+  says: the self-call permission is the key word's byte at bit 200 equal to 1
+  for:
+  - notes
+- id: self-revert
+  bytecode: '0xcef0aac642f0f9b9cd575cc08faa511afdf54743'
+  has: 5b636d9677b160e01b5f5260045ffd5b5083156131f356
+  says: a call to the wallet itself reverts unless that flag is set
+  for:
+  - notes
+- id: add-self
+  bytecode: '0xcef0aac642f0f9b9cd575cc08faa511afdf54743'
+  has: 5b3461033a57610e3e36610e0d565b9130330361074e57
+  says: addOwner accepts only the wallet itself as caller
+  for:
+  - notes
+- id: remove-self
+  bytecode: '0xcef0aac642f0f9b9cd575cc08faa511afdf54743'
+  has: 5b3461033a57602036600319011261033a5760043530330361074e57
+  says: removeOwner accepts only the wallet itself as caller
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -116,6 +172,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: secp256k1 owner keys are checked by ECDSA recovery against the stored key (ownerkey, keytypes); addOwner and removeOwner exist (addowner, removeowner); two owners (owners)"
   claims: "680e3373a76fda6439969af098cc74adfa523971ae710b46a0a36f10ec283d9c"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the secp256k1 owner key's own address calls the wallet's execute directly (exec-direct, exec-gate; the key never expires: key-flag, expiry), and its self-call flag (key-flag, self-flag, self-revert) lets that batch call the wallet's addOwner and removeOwner (add-self, remove-self), adding a replacement key without recovering the old one."
 related: []
 ---
 
@@ -148,3 +209,4 @@ The address is a 93-byte EIP-1967 proxy whose implementation is unverified code 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3781: kept in fixed/: the owner key calls execute directly and adds a replacement owner.

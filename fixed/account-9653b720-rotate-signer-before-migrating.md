@@ -136,6 +136,14 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: setter-open
+  source: '0x05de8ecffcdf28304bfe8f1bb418fbfe6da3fe67'
+  file: contracts/extension/upgradeable/AccountPermissions.sol
+  line: 57
+  has: function setPermissionsForSigner(SignerPermissionRequest calldata _req, bytes calldata _signature) external {
+  says: setPermissionsForSigner has no caller check, so the admin may send it itself
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -153,6 +161,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: user operations and admin changes recover with ECDSA only; setPermissionsForSigner can add another admin; the admin has no code."
   claims: "7d12e15cf9298a1bf9639954e5fbb5a2ef5428fd74b1bc037b35bd95bb8b80aa"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the admin sends setPermissionsForSigner (AccountPermissions.sol l.57-77; no caller check: setter-open) itself, outside ERC-4337 validation, after its own wallet vouches for its signature, and names a new admin; the lead's #3781 ruling that a setter the holder signs and sends itself counts."
 related: [account-a2a4bcc3-rotate-signer-before-migrating]
 ---
 
@@ -196,3 +209,4 @@ admin changes.
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #529, family 8 of the post-snapshot rows).
+- 2026-12-19: #3781: kept in fixed/: the admin sends its own signed setPermissionsForSigner and vouches.
