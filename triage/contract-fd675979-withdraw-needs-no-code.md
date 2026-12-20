@@ -149,3 +149,4 @@ At block 26,664,000: balances_(0x0695...) gives 0.3 ETH, equal to the contract b
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-20: #3960 read at block 26,670,000 (all transaction senders): 1 depositor owed 0.30000000 ETH; 0 refused today (0.00000000 ETH); 0 delegated, 0 contracts.
