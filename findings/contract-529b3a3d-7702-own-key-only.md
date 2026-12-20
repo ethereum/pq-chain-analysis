@@ -38,7 +38,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: account is 0xef0100+delegate; delegate code byte-identical to twin contract-4063d5c9-7702-own-key-only (confirmed); all checks re-run ok; one card per delegate"
+  claims: "7af868e1884ecdcb4c0b5b7b1a8d0b57268d98d99ccfa9e6f7ba5e25faefaee1"
 related:
 - contract-4063d5c9-7702-own-key-only
 checks:
