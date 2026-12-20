@@ -83,13 +83,34 @@ checks:
   - evidence-3
   - justification
   - what
+- id: addsigner
+  source: '0xc34e78005ff0b14893d94ca91d6758d15c04f8f7'
+  file: src/base/MultiSigner.sol
+  line: 48
+  has: function addSigner(address _signer) public onlyAdminOrManager {
+  says: addSigner is called directly behind onlyAdminOrManager and recovers no signature
+  for:
+  - notes
+- id: guard
+  source: '0xc34e78005ff0b14893d94ca91d6758d15c04f8f7'
+  file: src/base/ManagerAccessControl.sol
+  line: 21
+  has: if (!hasRole(DEFAULT_ADMIN_ROLE, msg.sender) && !hasRole(ManagerAccessControl.MANAGER_ROLE, msg.sender)) {
+  says: onlyAdminOrManager checks only that msg.sender holds the admin or manager role
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the paymaster's admin or manager calls addSigner and removeSigner directly behind onlyAdminOrManager, a plain msg.sender role check (addsigner, setter, guard), and installs a new signer without any signature being recovered. No check shows a live admin or manager; this rests on the presumption that an admin is unable to act only when that is shown."
 related: []
 ---
 
@@ -121,3 +142,4 @@ _validateVerifyingMode (src/SingletonPaymasterV7.sol, line 159) recovers a signe
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3781: kept in fixed/: addSigner and removeSigner replace the key by a direct caller-checked call.

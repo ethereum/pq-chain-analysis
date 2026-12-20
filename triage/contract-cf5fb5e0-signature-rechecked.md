@@ -1,0 +1,138 @@
+---
+id: contract-cf5fb5e0-signature-rechecked
+format: 2
+title: Payment receivers lose unclaimed ETH if a channel sender moves to real code
+status: candidate
+severity: CRITICAL
+justification: "No update path: a sender that moves to real code voids the payments it signed, and receivers cannot claim them."
+category: voided-by-migration
+pattern: PQ-15
+study:
+as_of: 2026-12-18
+block: 26660000
+contract:
+  address: "0xcf5fb5e0d2f61a60e3bc02c23ccdeed87dcf2158"
+  name:
+  project:
+  label:
+  code: decompiled
+  code_url: code/c2774ff82bb7b9ff24a32ca30e2c4d766ad1f42806114bb7ef02c1d801917f4e.sol
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: none
+value:
+  usd: 1
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Receivers should claim open channels now; new channels belong on a version that also accepts ERC-1271 signatures."
+evidence_level: bytecode
+checks:
+- id: ecrecover
+  bytecode: '0xcf5fb5e0d2f61a60e3bc02c23ccdeed87dcf2158'
+  has: 90911790526040519201829003909120979650505050505050565b60008060008084516041141515610c4c5760009350610cfe565b50505060208201516040830151606084015160001a601b60ff82161015610c7157601b015b8060ff16601b14158015610c8957508060ff16601c14155b15610c975760009350610cfe565b60408051600080825260208083018085528a905260ff8516838501526060830187905260808301869052925160019360a0808501949193601f19840193928390039091019190865af1
+  says: the runtime recovers the payment signer with ecrecover
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: claim
+  selector: '0xcf5fb5e0d2f61a60e3bc02c23ccdeed87dcf2158'
+  fn: claim(bytes32,uint256,bytes)
+  says: the receiver claims with a payment signed by the sender
+  for:
+  - what
+  - evidence-1
+- id: can-claim
+  selector: '0xcf5fb5e0d2f61a60e3bc02c23ccdeed87dcf2158'
+  fn: canClaim(bytes32,uint256,address,bytes)
+  says: the claim check compares the recovered signer with the channel sender
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: start
+  selector: '0xcf5fb5e0d2f61a60e3bc02c23ccdeed87dcf2158'
+  fn: startSettling(bytes32)
+  says: the sender starts the settling period
+  for:
+  - what
+  - notes
+- id: settle
+  selector: '0xcf5fb5e0d2f61a60e3bc02c23ccdeed87dcf2158'
+  fn: settle(bytes32)
+  says: after the period the sender takes the deposit
+  for:
+  - what
+  - notes
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xcf5fb5e0d2f61a60e3bc02c23ccdeed87dcf2158'
+  is: '500000000000000'
+  says: the contract holds 0.0005 ETH
+  for:
+  - evidence-2
+  - whose
+- id: no-upgrade
+  selector: '0xcf5fb5e0d2f61a60e3bc02c23ccdeed87dcf2158'
+  fn: upgradeTo(address)
+  absent: true
+  says: there is no upgrade function
+  for:
+  - upgradeable
+- id: no-owner
+  selector: '0xcf5fb5e0d2f61a60e3bc02c23ccdeed87dcf2158'
+  fn: owner()
+  absent: true
+  says: there is no owner function
+  for:
+  - admin
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
+  - justification
+sources:
+- who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: reported
+  rating: CRITICAL
+reviews: []
+related: []
+---
+
+## What happens
+
+A payment channel sender signs payments to a receiver, who serves against them and claims with the latest one. If the sender then takes real code, the claim fails; after its settling period the sender takes the deposit. Only the sender's own code could vouch, which the receiver cannot make it do.
+
+## Evidence
+
+- [claim and canClaim](code/c2774ff82bb7b9ff24a32ca30e2c4d766ad1f42806114bb7ef02c1d801917f4e.sol) pay the receiver only when ecrecover returns the channel's sender.
+- [The contract](https://etherscan.io/address/0xcf5fb5e0d2f61a60e3bc02c23ccdeed87dcf2158) holds 0.0005 ETH and has no owner or upgrade.
+
+## Reviewer notes
+
+### Mechanism
+
+claim (0x7964ea87) is callable by the receiver and requires canClaim (0xec8be5b9): the recovered signer of the payment must equal the channel sender. The sender starts settling (0xe62eea47) and, after the settling period, settle (0x987757dd) returns the deposit. A sender whose account has real code recovers to nothing, so payments the receiver served against stop paying; the sender gains by refusing to vouch, and the receiver cannot.
+
+### Checks
+
+- Header facts: this address alone, at block 26,660,000.
+- Scan: not a row of review/ and no card or triage entry names it (tools/find.py).
+- Ruled out: an ERC-1271 path: the code dispatches neither ERC-1271 selector.
+- Ruled out: a fix by an owner or upgrade: neither exists.
+
+### History
+
+- 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-19: judged for discover task #3788.
