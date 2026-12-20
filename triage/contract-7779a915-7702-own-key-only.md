@@ -214,7 +214,7 @@ This account delegates through EIP-7702 to logic that accepts only the account's
 ## Evidence
 
 - [The logic](https://etherscan.io/address/0x3e46b3b413c31dda037ca8a780883495aceac226#code) approves a user operation only when ECDSA returns the account's own address; another key's signature fails.
-- [execute and executeBatch](https://etherscan.io/address/0x3e46b3b413c31dda037ca8a780883495aceac226#code) refuse every caller but the EntryPoint, even the account itself; owner() returns the account.
+- [execute and executeBatch](https://etherscan.io/address/0x3e46b3b413c31dda037ca8a780883495aceac226#code) accept calls only from the EntryPoint, not even from the account itself; owner() returns the account.
 - [The account](https://etherscan.io/address/0x7779a9151f5f02b92ff89103f5e0c91bc0b0b1b3) delegates to this logic, has nonce 3, and holds no ETH, no priced tokens and no EntryPoint deposit.
 
 ## Reviewer notes
