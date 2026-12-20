@@ -2,7 +2,7 @@
 id: contract-cf5fb5e0-signature-rechecked
 format: 2
 title: Payment receivers lose unclaimed ETH if a channel sender moves to real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "No update path: a sender that moves to real code voids the payments it signed, and receivers cannot claim them."
 category: voided-by-migration
@@ -100,13 +100,20 @@ checks:
   for:
   - what
   - justification
+  - action
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim 0x7964ea87 and canClaim 0xec8be5b9 recover the sender's signature (decompile lines 88, 289) after the sender's startSettling 0xe62eea47; no owner or upgrade; CRITICAL fits."
+  claims: "461ce3af943f692b5e8c65ec35ab91d3e093592284f814c50f2810244b5189b4"
 related: []
 ---
 

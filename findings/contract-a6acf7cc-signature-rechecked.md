@@ -2,7 +2,7 @@
 id: contract-a6acf7cc-signature-rechecked
 format: 2
 title: Channel receivers lose paid tokens if the sender's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "No update path: a sender that takes real code closes on a low balance, and the receiver's newer proof fails."
 category: voided-by-migration
@@ -51,11 +51,9 @@ checks:
 - id: coop-close
   selector: '0xa6acf7cc5e51e6e339eff656c092ba13339e4262'
   fn: cooperativeClose(address,uint32,uint192,bytes,bytes)
-  says: the answer needs the sender's signature on a newer balance
+  says: the sender's cooperative close needs the receiver's closing signature
   for:
-  - what
-  - evidence-1
-  - justification
+  - notes
 - id: settle
   selector: '0xa6acf7cc5e51e6e339eff656c092ba13339e4262'
   fn: settle(address,uint32)
@@ -107,13 +105,20 @@ checks:
   for:
   - what
   - justification
+  - action
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The sender branch of uncooperativeClose 0x8df48935 is answered only by its receiver branch, which recovers the sender's signature; no owner or upgrade; CRITICAL per the lead's rule."
+  claims: "c4b1fc9672dc388a1b4d48ac6b0dc6da280fcd2e54bd8bc223250eec669f0de6"
 related: []
 ---
 
@@ -130,7 +135,7 @@ A sender signs rising balances for a receiver, who serves against them. The send
 
 ### Mechanism
 
-uncooperativeClose (0x8df48935) recovers the balance-proof signer and requires it to be msg.sender, so the sender can open a challenge on a balance it signed. cooperativeClose (0x1c6f609b) recovers the sender's balance proof and the receiver's closing signature. settle (0x5a8e9d66) pays after the challenge period. A sender whose account has real code can vouch for its own close, but the receiver's newer proof carries the sender's signature, which the sender's code gains by refusing; the receiver loses.
+uncooperativeClose (0x8df48935) recovers the balance-proof signer and requires it to be msg.sender, so the sender can open a challenge on a balance it signed. The receiver's answer is the receiver branch of uncooperativeClose (0x8df48935), which settles at once on the sender's recovered balance proof. cooperativeClose (0x1c6f609b) is the sender's own call; it recovers the sender's balance proof and the receiver's closing signature. settle (0x5a8e9d66) pays after the challenge period. A sender whose account has real code can vouch for its own close, but the receiver's newer proof carries the sender's signature, which the sender's code gains by refusing; the receiver loses.
 
 ### Checks
 

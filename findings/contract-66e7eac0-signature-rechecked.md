@@ -1,8 +1,8 @@
 ---
-id: contract-2f5bfce9-signature-rechecked
+id: contract-66e7eac0-signature-rechecked
 format: 2
 title: Channel counterparties lose settled balances if the closer takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "No update path: a closer that takes real code voids the newer transfer its counterparty must submit."
 category: voided-by-migration
@@ -11,7 +11,7 @@ study:
 as_of: 2026-12-18
 block: 26660000
 contract:
-  address: "0x2f5bfce93049252b91c72e25ed76f5aadd58dd83"
+  address: "0x66e7eac0bb9bb55356a8594ea8a1a1e97ce20267"
   name:
   project:
   label:
@@ -34,7 +34,7 @@ action: "Counterparties should settle open channels with the latest signed trans
 evidence_level: bytecode
 checks:
 - id: library
-  bytecode: '0x2f5bfce93049252b91c72e25ed76f5aadd58dd83'
+  bytecode: '0x66e7eac0bb9bb55356a8594ea8a1a1e97ce20267'
   has: 737ce1cef50c3c72952e851af7e6787d7d19a740e9
   says: the shell delegatecalls a fixed NettingChannel library
   for:
@@ -66,6 +66,7 @@ checks:
   - what
   - evidence-1
   - justification
+  - evidence-2
 - id: recover
   source: '0x7ce1cef50c3c72952e851af7e6787d7d19a740e9'
   file: NettingChannelLibrary.sol
@@ -77,32 +78,41 @@ checks:
   - evidence-1
   - justification
 - id: no-upgrade
-  selector: '0x2f5bfce93049252b91c72e25ed76f5aadd58dd83'
+  selector: '0x66e7eac0bb9bb55356a8594ea8a1a1e97ce20267'
   fn: upgradeTo(address)
   absent: true
   says: there is no upgrade function
   for:
   - upgradeable
+  - evidence-2
 - id: no-owner
-  selector: '0x2f5bfce93049252b91c72e25ed76f5aadd58dd83'
+  selector: '0x66e7eac0bb9bb55356a8594ea8a1a1e97ce20267'
   fn: owner()
   absent: true
   says: there is no owner function
   for:
   - admin
+  - evidence-2
 - id: eip-amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
   for:
   - what
   - justification
+  - action
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: close (library L134) sets the counterparty's transfer; updateTransfer (L184), the only answer, needs ecrecover == closing_address (L210-217); shell hardcodes the library, no owner"
+  claims: "3a21a329d0086f827e48a55d1c1b494d328eeac47209a4e48d24bee267286ff6"
 related: []
 ---
 
@@ -119,15 +129,13 @@ A NettingChannel participant can close with an old transfer signed by its counte
 
 ### Mechanism
 
-close (library line 134) lets a participant set the counterparty's transferred amount from a signature and starts the settle timeout. updateTransfer (line 184) is the counterparty's one answer: it recovers the closer's signature on a newer transfer (line 217) and updates the closer's state. settle pays after the timeout. A closer whose account has real code can vouch for its own close, but the counterparty submits the newer transfer, so the closer's code gains by refusing; the counterparty loses.
+close (library line 134) lets a participant set the counterparty's transferred amount from a signature and starts the settle timeout. updateTransfer (line 184) is the counterparty's one answer: it recovers the closer's signature on a newer transfer (line 217) and updates the closer's state. settle pays after the timeout. A closer whose account has real code gains by not vouching for its transfer in updateTransfer; the counterparty loses.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000; the shell runs the verified library at 0x7ce1cef50c3c72952e851af7e6787d7d19a740e9.
 - Scan: not a row of review/ and no card or triage entry names it (tools/find.py).
-- Copies: three addresses run this code at the block; the other addresses with the code are empty at the block.
 - Ruled out: a fix by an owner or upgrade: the shell has neither, and the library address is fixed in its code.
-- The shell holds no ETH or priced token at the block; the issue applies to channels opened through it.
 
 ### History
 
