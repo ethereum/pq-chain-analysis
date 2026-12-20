@@ -2,7 +2,7 @@
 id: predepositguarantee-d38500c1-bls-deposit-signature
 format: 2
 title: A second Lido PredepositGuarantee gates predeposits on BLS deposit signatures
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'The predeposit path checks a BLS deposit signature; at the post-quantum fork deposits stop being signed. Lido upgrades.'
 category: breaks-at-activation
@@ -94,8 +94,16 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
-related: []
+reviews:
+- who: "T-01a290a0-31fd-73bc-9be8-127936ba87ff, Amazon Ergo"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: predeposit checks the BLS12-381 deposit signature via EIP-2537 (lines 274, 437) before the vault's 1-ETH deposit; the proxy's admin 0x3e40d73e is Lido's upgradeable app proxy, so an upgrade can replace the check."
+  claims: "2986037299bc869f2e32529d34bc035a1bea0abbd7cec36141a9d4ae5c67e6e1"
+related:
+- predepositguarantee-7b49b203-eip2537-preconf
+- predepositguarantee-f4bf42c6-bls-validator-format
 ---
 
 ## What happens
@@ -123,3 +131,4 @@ This Lido stVaults PredepositGuarantee sends a validator's 1-ETH predeposit to t
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judged for discover task #3762.
+- 2026-12-19: confirmed for task #3822: every check re-run at block 26,660,000; LOW re-judged: the proxy's admin is Lido's upgradeable app proxy, so an upgrade can replace the BLS deposit check; the predeposit path is live at the block.
