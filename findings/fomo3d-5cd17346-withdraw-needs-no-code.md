@@ -1,10 +1,10 @@
 ---
 id: fomo3d-5cd17346-withdraw-needs-no-code
 format: 2
-title: "Players who move their account to code can no longer withdraw here"
+title: "Players who move their account to code can never withdraw from this game"
 status: confirmed
 severity: INFORMATIONAL
-justification: "Nothing breaks unless a player moves its account to code; then only the owner can move its vault to a new address."
+justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
 pattern: PQ-26
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: "Tell players to withdraw before they move their accounts to code; after that only the owner can move their vaults."
+impact: funds-locked
+action: "Tell players to withdraw before they move their accounts to code; only the owner could pay one out after, via the registry."
 evidence_level: onchain
 checks:
 - id: gate
@@ -273,19 +273,19 @@ related: []
 
 ## What happens
 
-FoMo3D is a FoMo3D-style game that keeps players' winnings and dividends and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can no longer withdraw; only the owner, who can replace the player registry, could move its vault.
+FoMo3D is a FoMo3D-style game that keeps players' winnings and dividends and pays them only in withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again; only the owner, by replacing the player registry, could still pay out its vault.
 
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0x5cd17346bc2b8b3b04251dfea7763dbc70cceaf7#code) pays players only in withdraw, whose isHuman check reverts unless the caller has no code.
 - Called from a contract, withdraw reverts with "sorry humans only"; [player 107](https://etherscan.io/address/0xc1363a1c903ad29927fe034a4f55b96093f633f1), holding 0.2497 ETH, succeeds.
-- The [owner](https://etherscan.io/address/0x655b6970f139d1da8747493525f9f6712a0b5a33) can replace the player registry, the only contract that may change the address a player's vault pays.
+- The owner's only way out for a migrated player: [it](https://etherscan.io/address/0x655b6970f139d1da8747493525f9f6712a0b5a33) can replace the player registry, the only contract that may change the address a vault pays.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw (line 338) carries isHuman, which reads extcodesize of the caller (lines 180-183) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 352 and 373). An account that adopts code under EIP-8298 keeps it for good, so withdraw refuses it for good. An EIP-7702 delegation reads as 23 bytes of code and is refused too. The address a vault pays is set only by receivePlayerInfo, which admits only the player registry (lines 671 and 678-679). The registry at the block (storage slot 3) writes an address only to a new id (PlayerBook.sol lines 249 and 252), so it moves no vault by itself; but the owner can install another registry with setPlayerBookInterface (lines 222-223, onlyOwner at line 120), which could give a migrated player's id a new address without code. So a migrated player depends on the owner: impact liveness, not locked funds. upgradeable stays as the scaffold read it: the code itself cannot change.
+withdraw (line 338) carries isHuman, which reads extcodesize of the caller (lines 180-183) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 352 and 373). An account that adopts code under EIP-8298 keeps it for good, so withdraw refuses it for good. An EIP-7702 delegation reads as 23 bytes of code and is refused too. The address a vault pays is set only by receivePlayerInfo, which admits only the player registry (lines 671 and 678-679). The registry at the block (storage slot 3) writes an address only to a new id (PlayerBook.sol lines 249 and 252), so it moves no vault by itself; the owner's only way out for a migrated player is to install another registry with setPlayerBookInterface (lines 222-223, onlyOwner at line 120), which could give its id a new address without code. Without that, the vault stays out of reach: impact stays funds-locked, since the contract keeps the value for the account. upgradeable stays as the scaffold read it: the code itself cannot change.
 
 ### Checks
 
@@ -296,4 +296,5 @@ withdraw (line 338) carries isHuman, which reads extcodesize of the caller (line
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
-- 2026-12-20: confirmed by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic) on #3741: the owner can replace the player registry and so move a vault, so impact funds-locked became liveness, with the title, justification, action and a third Evidence bullet to match.
+- 2026-12-20: confirmed by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic) on #3741: the owner can replace the player registry and pay a migrated player's vault out, so impact funds-locked became liveness, with the title, justification, action and a third Evidence bullet to match.
+- 2026-12-20: corrected by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic): patterns.md PQ-26 keeps impact funds-locked for an account whose value the contract keeps, "out of reach unless an administrator can pay it out" — the owner's registry swap is that administrator's way out, not a reason to drop the lock. impact reverted to funds-locked; title, justification, action, evidence-3 and the Mechanism note reworded to match, the owner/registry checks unchanged.
