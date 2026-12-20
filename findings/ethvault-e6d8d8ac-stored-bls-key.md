@@ -2,7 +2,7 @@
 id: ethvault-e6d8d8ac-stored-bls-key
 format: 2
 title: StakeWise vault cannot top up its validators once their keys turn post-quantum
-status: candidate
+status: confirmed
 severity: LOW
 justification: Top-ups need a recorded key, and none is live after the fork; an approved consolidation or an upgrade records new ones.
 category: breaks-at-activation
@@ -18,10 +18,10 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xe6d8d8ac54461b1c5ed15740eee322043f696c08#code
   proxy_of: "0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc"
-  copies: 30
+  copies: 44
   family: '0xe6381554eb02cdb8fa2814920f1af952ed1580d43877f357045910fbad0ea20f'
   upgradeable: "yes"
-  admin:
+  admin: "0xa54fbd150518b6131e15b1514466d89d08bdd54c"
 value:
   usd: 3911348
   whose: mixed
@@ -80,7 +80,16 @@ checks:
   file: contracts/vaults/modules/VaultVersion.sol
   line: 34
   has: '_checkAdmin();'
-  says: the vault's admin can upgrade it to a registered implementation
+  says: the vault's admin authorizes an upgrade
+  for:
+  - justification
+  - action
+- id: upgrade-registered
+  source: '0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc'
+  file: contracts/vaults/modules/VaultVersion.sol
+  line: 39
+  has: 'IVaultsRegistry(_vaultsRegistry).vaultImpls(newImplementation)'
+  says: an upgrade must name an implementation registered in the VaultsRegistry
   for:
   - justification
   - action
@@ -108,13 +117,13 @@ checks:
   - notes
 - id: spec-fork
   ref: https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/fork.md
-  says: at the fork each validator takes its registered XMSS key, and each validator without a registration is exited
+  says: at the fork each validator takes its registered XMSS key (16 zero bytes and the 32-byte key in the 48-byte field) or exits
   for:
   - evidence-2
   - what
 - id: spec-deposit
   ref: https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md#modified-apply_pending_deposit
-  says: a deposit naming a BLS key goes to the validator keyed by its hash, and a new validator from a BLS key is exited at once
+  says: a deposit naming a BLS key is credited to the key derived from it, and a new validator exits at once
   for:
   - evidence-3
 - id: team
@@ -185,24 +194,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: top-ups need a recorded key (ValidatorUtils 139); the pq spec sends legacy-key deposits to exited validators; approved consolidations (274-275) or an upgrade record new keys"
   claims: "2a0154d3ea988c1e8f61ddfcbe9849a3fdeefe490eacc914510aaa79822ac72e"
+- who: "skylenet:T-01a2923c-ffd4-75ad-bc8a-f30acc5776d8, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ValidatorUtils records v2 validator keys by keccak256 of the 48-byte key and rejects a top-up unless the deposit's key is recorded; the fork changes every validator's key."
+  claims: "acffb1395068b60d01440826e7b1a466012ec888538290a50dceb42a295d2e1a"
 related: []
 ---
 
 ## What happens
 
-This StakeWise vault records each validator's 48-byte BLS key and tops a validator up only if the deposit names a recorded key. At EIP-8530's fork every validator that stays active takes a new XMSS key, so a top-up with the stored key funds no live validator, and one with the new key is refused.
+This StakeWise vault records each validator's 48-byte key and tops it up only if the deposit names a recorded key. At EIP-8530's fork every validator takes a new XMSS key or exits, so a top-up with the stored key funds no live validator and one with the new key is refused.
 
 ## Evidence
 
 - The [vault](https://etherscan.io/address/0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc#code) records registered keys and refuses a top-up whose key it did not record.
-- Under the pq [fork](https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/fork.md) each validator takes its registered XMSS key, and one without a registration is exited.
-- A [deposit](https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md#modified-apply_pending_deposit) that names a BLS key goes to the exited validator keyed by its hash, or makes a new one that exits at once.
+- Under the pq [fork](https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/fork.md) each validator takes its registered XMSS key, or exits without one.
+- A [deposit](https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md#modified-apply_pending_deposit) that names a BLS key goes to the exited validator keyed by its hash, or creates one that exits at once.
 
 ## Reviewer notes
 
 ### Mechanism
 
-registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Validators (ValidatorUtils.sol 165; key taken from validator[:48], line 75). fundValidators (VaultValidators.sol 121) calls getValidatorDeposits with isTopUp, which reverts unless v2Validators holds keccak256 of the deposit's key (line 139). Under the pq fork every registered validator takes its XMSS key and every unregistered one is exited; a deposit naming a BLS key is credited to compute_legacy_xmss_pubkey(key), which after the fork is an exited validator or a new legacy validator exited at once. So the stored key no longer reaches a live validator, and the new key (16 zero bytes and the XMSS key in the 48-byte field) fails the check. The ETH of such a top-up returns to the vault's withdrawal credentials after the exit delay; nothing is lost, but top-ups stop. consolidateValidators (VaultValidators.sol 153-173) refuses an unrecorded destination key unless the oracles approve, and then records it (ValidatorUtils.sol 274-276): with the oracles' signatures the validators manager can record each validator's new key without an upgrade, and top-ups resume. The assets are the depositors', who take them back through the exit queue (VaultEnterExit.sol 43, shares minted at 140), and partly the operator's, whose fee is minted as shares of the same assets (VaultState.sol 198). The vault's admin can upgrade it (VaultVersion.sol 33-42) to a new implementation.
+registerValidators records keccak256 of each V2 validator's 48-byte key in v2Validators (ValidatorUtils.sol 165; key is validator[:48], line 75). fundValidators (VaultValidators.sol 121) calls getValidatorDeposits with isTopUp, which reverts unless v2Validators holds keccak256 of the deposit's key (line 139). Under the pq fork every validator takes its XMSS key or exits; a deposit naming a BLS key is credited to compute_legacy_xmss_pubkey(key), an exited validator or a new one exited at once. So the stored key reaches no live validator, and the new key (16 zero bytes and the XMSS key in the 48-byte field) fails the check. The ETH returns to the vault's withdrawal credentials after the exit delay; nothing is lost, but top-ups stop. consolidateValidators (VaultValidators.sol 153-173) refuses an unrecorded destination key unless the oracles approve, and then records it (ValidatorUtils.sol 274-276): with their signatures the validators manager records each new key without an upgrade, and top-ups resume. The assets are the depositors', who exit through the queue (VaultEnterExit.sol 43, shares minted at 140), and partly the operator's, whose fee is minted as shares of the same assets (VaultState.sol 198). The vault's admin (admin() 0xa54fbd150518b6131e15b1514466d89d08bdd54c) can upgrade it (VaultVersion.sol 33-42) to a new registered implementation.
 
 ### Checks
 
@@ -213,14 +228,12 @@ registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Valid
 - Sourcify/Blockscout/Routescan for 0xe6d8d8ac54461b1c5ed15740eee322043f696c08: verified, name ERC1967Proxy
 - Sourcify/Blockscout/Routescan for 0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc: verified, name EthVault
 - value at block 26,660,000: 2,608.61 ETH + 2 priced tokens = $3,911,348
-- Read the verified source on Etherscan. Texts: EIP-8530 at ethereum/EIPs 94433ac718cc93de3a0cc1ce674c019ccd4d1d5f; consensus-specs specs/_features/pq at 901d0903e7f59fba1243f9ad3bd8e2d490560360 (pq branch).
-
-### Questions
-
-- copies is 30, the finder's count of vault proxies active in the million blocks to the block. Etherscan's Upgraded logs show 44 proxies whose last upgrade points at implementation 0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc by block 26,660,000, none upgraded away. Which count is right, and which addresses are the copies, is not established here.
+- Read the verified source on Etherscan; EIP-8530 at ethereum/EIPs 94433ac7 and consensus-specs 901d0903.
+- copies: 44 proxies emitted Upgraded(0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc) by block 26,660,000 in the public Xatu execution logs; all 44 EIP-1967 implementation slots read 0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc at the block.
 
 ### History
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: judgment written for issue #3679.
-- 2026-12-19: #3734: checked by a second reader; kept a candidate with the question above.
+- 2026-12-19: #3734: checked by a second reader; kept a candidate with the copies question.
+- 2026-12-20: #3943: confirmed; copies settled to 44 from the EIP-1967 implementation slots of the 44 proxies that emitted Upgraded to 0x927a83c6 at the block, all 44 still pointing at it; admin set to admin() 0xa54fbd150518b6131e15b1514466d89d08bdd54c; re-checked with tools/verify_card.py.
