@@ -1,8 +1,8 @@
 ---
 id: contract-f0c33780-7702-own-key-only
 format: 2
-title: "Account's funds lock if it takes this entry-point logic as real code"
-status: candidate
+title: "Account's own-key-only logic stops working if it takes real code"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead."
 category: migration-notice
@@ -24,12 +24,12 @@ contract:
   admin: 
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: liveness
 action: "Keep the EIP-7702 delegation, or move to logic with another key, before this account takes real code."
 evidence_level: bytecode
 checks:
@@ -50,14 +50,14 @@ checks:
   - what
 - id: "own"
   bytecode: "0x1aa0a3b487a5420141210c7e77a081df62a1a4e2"
-  has: "0390fd5b3073ffffffffffffffffffffffffffffffffffffffff1661030961030287875f54886104f256"
-  says: "the signed path passes the account's own address to the signature check"
+  has: "5b73ffffffffffffffffffffffffffffffffffffffff161461035657"
+  says: "the signed batch 0x25b73b86 goes on only when the recovered address equals the account's own address"
   for:
   - what
   - evidence-1
 - id: "self"
   bytecode: "0x1aa0a3b487a5420141210c7e77a081df62a1a4e2"
-  has: "5050565b33301480159061039a57"
+  has: "5b33301480159061039a5750336f71727de22e5e9d8baf0edac6f37da03214155b156103d157"
   says: "the call path goes on only when the caller is the account itself or the EntryPoint"
   for:
   - what
@@ -65,7 +65,7 @@ checks:
 - id: "ep"
   bytecode: "0x1aa0a3b487a5420141210c7e77a081df62a1a4e2"
   has: "81565b5f336f71727de22e5e9d8baf0edac6f37da032146101a857"
-  says: "the validation path checks the caller against the stored EntryPoint"
+  says: "the validation path checks the caller against the EntryPoint fixed in the code"
   for:
   - notes
 - id: "prec"
@@ -79,6 +79,13 @@ checks:
   selector: "0x1aa0a3b487a5420141210c7e77a081df62a1a4e2"
   fn: "execute((address,uint256,bytes)[])"
   says: "the delegate has a batch entry point"
+  for:
+  - what
+  - notes
+- id: "sel-signed"
+  bytecode: "0x1aa0a3b487a5420141210c7e77a081df62a1a4e2"
+  has: "806325b73b86146100a357"
+  says: "the delegate dispatches a signed batch entry point (0x25b73b86) any caller can submit"
   for:
   - what
   - notes
@@ -121,24 +128,30 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute takes only ADDRESS or the fixed EntryPoint as caller (self, ep); both signed paths, 0x25b73b86 and validateUserOp, go on only when the recovery equals ADDRESS (own, prec)"
+  claims: "0ab4f31bb7246deca715bc4cbc2c0fa5352c5d1bd50478a8b1caa3e34982d400"
 related: []
 ---
 
 ## What happens
 
-This account delegates through EIP-7702 to account logic that runs calls only when the account calls itself or the EntryPoint does, and validates signatures by recovering the account itself. As real code its own key recovers nothing and it cannot send transactions, so its funds lock.
+This account delegates through EIP-7702 to logic that runs calls only when the account or the EntryPoint calls it, or on a batch signed by the account's own key; every signature must recover the account. A delegation keeps working; as real code its key would recover nothing; it holds 0.0002 ETH.
 
 ## Evidence
 
-- The [delegate's code](https://etherscan.io/address/0x1aa0a3b487a5420141210c7e77a081df62a1a4e2#code) accepts only the account itself or the stored EntryPoint as caller, and checks signatures against the account's own address.
+- The [delegate's code](https://etherscan.io/address/0x1aa0a3b487a5420141210c7e77a081df62a1a4e2#code) accepts only the account itself or the fixed EntryPoint as caller, or a batch signed by the account's own key, and checks every signature against the account's own address.
 - This [account](https://etherscan.io/address/0xf0c33780f7e35e6920807a2232bd11dc479d1e02) delegates to that code, has sent 3 transactions and holds 0.0002 ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The delegate (3,330 bytes, no verified source) has two value-moving entry points. execute((address,uint256,bytes)[]) goes on only when the caller is ADDRESS or the stored EntryPoint (0x71727de2...a032). validateUserOp checks the caller against the EntryPoint and recovers the operation's signer through the 0x01 precompile, comparing it with ADDRESS. A digest helper and nonce() are views. No stored key and no ERC-1271 call stand beside the recovery. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code no entry point can run for this account.
+The delegate (3,330 bytes, no verified source) has three value-moving entry points. execute((address,uint256,bytes)[]) goes on only when the caller is ADDRESS or the EntryPoint 0x71727de2...a032, a constant in the code. 0x25b73b86 lets any caller relay a batch the account's own key signed over the chain id, ADDRESS, the stored nonce, a deadline and the calls; it goes on only when the recovered signer equals ADDRESS, then bumps the nonce. validateUserOp checks the caller against the EntryPoint and recovers the operation's signer through the 0x01 precompile, comparing it with ADDRESS. A digest helper (0x97ea1b16), nonce() and ENTRY_POINT() are views. No stored key and no ERC-1271 call stand beside the recovery. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code no entry point can run for this account.
 
 ### Checks
 
@@ -148,3 +161,4 @@ The delegate (3,330 bytes, no verified source) has two value-moving entry points
 ### History
 
 - 2026-12-19: read for #3693 (the own-key-only delegates #3659 left as leads); scaffolded at block 26664900.
+- 2026-12-19: #3776: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call; corrections: three value-moving entry points, not two (the signed batch 0x25b73b86); the EntryPoint is a constant, not stored; the `own` and `self` windows now cover the comparisons; impact `liveness` at value $0; `copies` is the finder's scan count and stays unconfirmed until its list is published.

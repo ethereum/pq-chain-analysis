@@ -1,8 +1,8 @@
 ---
 id: contract-f9e41460-7702-own-key-only
 format: 2
-title: "Account's funds lock if it takes this batch-call logic as real code"
-status: candidate
+title: "Account's own-key-only logic stops working if it takes real code"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead."
 category: migration-notice
@@ -24,12 +24,12 @@ contract:
   admin: 
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: liveness
 action: "Keep the EIP-7702 delegation, or move to logic with another key, before this account takes real code."
 evidence_level: bytecode
 checks:
@@ -50,8 +50,8 @@ checks:
   - what
 - id: "own"
   bytecode: "0x3be59da4ab2c8b8488e0e98dff528fa19d669cea"
-  has: "565b9050306103b98286866105dc56"
-  says: "the batch passes the account's own address to the signature check"
+  has: "306103b98286866105dc565b6001600160a01b0316146103e057"
+  says: "the batch goes on only when the recovered address equals the account's own address"
   for:
   - what
   - evidence-1
@@ -81,7 +81,7 @@ checks:
 - id: "nonce"
   nonce: "0xf9e41460c7d5716820ae13cf35712525a598a12f"
   is: 1
-  says: "the account has sent 1 transactions"
+  says: "the account has sent 1 transaction"
   for:
   - evidence-2
 - id: "eip"
@@ -101,24 +101,30 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute recovers the batch signer and goes on only when it equals ADDRESS (own, prec); no caller gate, stored key or ERC-1271 path in the 2,423-byte delegate"
+  claims: "8bbf65f64e8ab5a94f3da91869e8919c4fa2ae5a10e357d8b1c49da3d1bad2f5"
 related: []
 ---
 
 ## What happens
 
-This account delegates through EIP-7702 to batch-call logic that runs a batch only when the signature recovers the account itself. As real code its own key recovers nothing and it cannot send transactions, so its funds lock.
+This account delegates through EIP-7702 to batch-call logic that runs a batch only when the signature recovers the account itself. A delegation keeps working; as real code its key would recover nothing; it holds no ETH.
 
 ## Evidence
 
 - The [delegate's code](https://etherscan.io/address/0x3be59da4ab2c8b8488e0e98dff528fa19d669cea#code) checks the batch's signature against the account's own address and goes on only when it matches.
-- This [account](https://etherscan.io/address/0xf9e41460c7d5716820ae13cf35712525a598a12f) delegates to that code, has sent 1 transactions and holds no ETH.
+- This [account](https://etherscan.io/address/0xf9e41460c7d5716820ae13cf35712525a598a12f) delegates to that code, has sent 1 transaction and holds no ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The delegate (2,423 bytes, no verified source) has one value-moving function, execute((address,uint256,bytes)[],uint256,uint256,bytes): it hashes the batch with the nonce and chain, recovers the signer through the 0x01 precompile and passes the account's own address (ADDRESS) as the expected signer to the check. executeDigest(...), nonce() and domainSeparator() are views. No stored key and no ERC-1271 call stand beside the comparison. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the batch cannot run for this account.
+The delegate (2,423 bytes, no verified source) has one value-moving function, execute((address,uint256,bytes)[],uint256,uint256,bytes): it requires the block time to be at most the deadline and the nonce to equal the stored one, hashes the batch with the nonce and deadline under an EIP-712 domain, recovers the signer through the 0x01 precompile and goes on only when it equals the account's own address (ADDRESS), then bumps the nonce. executeDigest(...), nonce() and domainSeparator() are views. No stored key and no ERC-1271 call stand beside the comparison. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the batch cannot run for this account.
 
 ### Checks
 
@@ -128,3 +134,4 @@ The delegate (2,423 bytes, no verified source) has one value-moving function, ex
 ### History
 
 - 2026-12-19: read for #3693 (the own-key-only delegates #3659 left as leads); scaffolded at block 26664900.
+- 2026-12-19: #3776: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call; corrections: the recovered signer is compared with ADDRESS after the recovery, not passed to it, and the `own` window now covers that comparison; impact `liveness` at value $0; `copies` is the finder's scan count and stays unconfirmed until its list is published.

@@ -1,8 +1,8 @@
 ---
 id: contract-04b806c7-7702-own-key-only
 format: 2
-title: "Fee collector's funds lock if it takes this logic as real code"
-status: candidate
+title: "Fee-collector account logic stops working if it takes real code"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead."
 category: migration-notice
@@ -24,12 +24,12 @@ contract:
   admin: 
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: liveness
 action: "Keep the EIP-7702 delegation, or move to logic with another key, before this account takes real code."
 evidence_level: source
 checks:
@@ -64,10 +64,31 @@ checks:
   file: "contracts/GlobalFeeCollectorEIP7702.sol"
   line: 118
   has: "_grantRole(DEFAULT_ADMIN_ROLE, address(this));"
-  says: "the admin role is granted to the account itself only"
+  says: "the initializer grants the admin role to the account itself"
   for:
   - what
   - evidence-1
+- id: "admins"
+  call: "0x04b806c729dbb6e7124b4e7c2f2f1e2b7fbfc2f2"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args:
+  - "0x0000000000000000000000000000000000000000000000000000000000000000"
+  is: "1"
+  says: "one address holds the admin role"
+  for:
+  - what
+  - notes
+- id: "admin-self"
+  call: "0x04b806c729dbb6e7124b4e7c2f2f1e2b7fbfc2f2"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args:
+  - "0x0000000000000000000000000000000000000000000000000000000000000000"
+  - "0"
+  is: "0x04b806c729dbb6e7124b4e7c2f2f1e2b7fbfc2f2"
+  says: "the admin is the account itself"
+  for:
+  - what
+  - notes
 - id: "transfer"
   source: "0x44ed0d64068e5c8bb22b866251b50716fb02dde4"
   file: "contracts/GlobalFeeCollectorEIP7702.sol"
@@ -112,7 +133,7 @@ checks:
 - id: "nonce"
   nonce: "0x04b806c729dbb6e7124b4e7c2f2f1e2b7fbfc2f2"
   is: 1
-  says: "the account has sent 1 transactions"
+  says: "the account has sent 1 transaction"
   for:
   - evidence-2
 - id: "eip"
@@ -132,30 +153,37 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: initialize requires the recovered signer to be address(this) and grants it DEFAULT_ADMIN_ROLE; the role's only member is the account (admins, admin-self); payouts are onlyRole"
+  claims: "4ba374b3d27e6e38879cdc692f3431058bf2af098433f8c1721922ae1fa1301e"
 related: []
 ---
 
 ## What happens
 
-This account delegates through EIP-7702 to fee-collector logic whose initializer recovers the account itself and grants the admin role to the account only. As real code its own key recovers nothing and it cannot send transactions, so the funds it holds lock.
+This account delegates through EIP-7702 to fee-collector logic whose initializer recovers the account itself and grants the admin role to the account, the role's only member. A delegation keeps working; as real code its key would recover nothing and it could not call itself; it holds no ETH.
 
 ## Evidence
 
 - The verified [delegate's code](https://etherscan.io/address/0x44ed0d64068e5c8bb22b866251b50716fb02dde4#code) compares the recovered initializer with the account itself and gives the admin role only to the account.
-- This [account](https://etherscan.io/address/0x04b806c729dbb6e7124b4e7c2f2f1e2b7fbfc2f2) delegates to that code, has sent 1 transactions and holds no ETH.
+- This [account](https://etherscan.io/address/0x04b806c729dbb6e7124b4e7c2f2f1e2b7fbfc2f2) delegates to that code, has sent 1 transaction and holds no ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The verified delegate (GlobalFeeCollectorEIP7702, 8,261 bytes) initializes once: it recovers the signer of the initialization data through ECDSA and requires address(this) == recovered, then grants DEFAULT_ADMIN_ROLE to address(this) only. transfer(IERC20) and transferEther() are onlyRole(DEFAULT_ADMIN_ROLE), and every role change is itself onlyRole(DEFAULT_ADMIN_ROLE); no other address holds a role. No stored key and no ERC-1271 path stand beside the account's own recovery. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the account cannot run its initializer or move the funds.
+The verified delegate (GlobalFeeCollectorEIP7702, 8,261 bytes) initializes once: it recovers the signer of the initialization data through ECDSA and requires address(this) == recovered, then grants DEFAULT_ADMIN_ROLE to address(this) only. transfer(IERC20) and transferEther() are onlyRole(DEFAULT_ADMIN_ROLE), and every role change is itself onlyRole(DEFAULT_ADMIN_ROLE); the admin role's only member at the block is the account itself. No stored key and no ERC-1271 path stand beside the account's own recovery. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the account cannot run its initializer or move the funds.
 
 ### Checks
 
-- Read from a disassembly of the delegate's runtime code at block 26664900; the guard windows in the checks are the bytes of the comparisons and the recovery call.
+- Read from the verified source; a disassembly of the runtime code at block 26664900 confirms the one ecrecover call and its comparison with ADDRESS.
 - The account's balance and nonce are checks at the block; copies (1) are the designator's count at block 26,663,900, and the family is the hash of 0xef0100 plus the delegate's code.
 
 ### History
 
 - 2026-12-19: read for #3693 (the own-key-only delegates #3659 left as leads); scaffolded at block 26664900.
+- 2026-12-19: #3776: second reading from the delegate's verified source: every value-moving path accepts only a recovery equal to the account or the account's own call; the admin role's members read at the block (one, the account itself), now two checks; impact `liveness` at value $0; `copies` is the finder's scan count and stays unconfirmed until its list is published.
