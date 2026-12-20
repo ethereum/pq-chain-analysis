@@ -2,7 +2,7 @@
 id: ambireaccount7702-37166d3d-7702-own-key-only
 format: 2
 title: Ambire account's funds lock if it takes its wallet logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the delegation or
   add a key first.
@@ -39,7 +39,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: AmbireAccount7702.sol:17 gives the account itself privilege 2; other keys need setAddrPrivilege, callable only by the account (AmbireAccount.sol:97-101); code hash equals the twin's"
+  claims: "0687a65e525ef9f6b72b1ad94a94422993d2f983582fb7e7d999a51b6661f449"
 related:
 - ambireaccount7702-d7974ab5-7702-own-key-only
 checks:
@@ -65,7 +71,6 @@ checks:
   - evidence-1
   - justification
   - what
-  - whose
 - id: epmark
   source: '0xb2fe786ec2584bac0217251cabc485e0b1116a9e'
   file: contracts/AmbireAccount7702.sol
@@ -188,11 +193,45 @@ checks:
   - action
   - evidence-3
   - whose
+- id: dcode
+  code: '0xb2fe786ec2584bac0217251cabc485e0b1116a9e'
+  is: contract
+  bytes: 8586
+  says: the delegate holds 8,586 bytes of runtime code
+  for:
+  - notes
+- id: hash
+  call: '0x000000000000000000000000000000000000c0de'
+  fn: codehash(address)(bytes32)
+  args:
+  - '0xb2fe786ec2584bac0217251cabc485e0b1116a9e'
+  override:
+    '0x000000000000000000000000000000000000c0de':
+      code: '0x6004353f5f5260205ff3'
+  is: '0xa4d966b4d650be15f9772a5017e759c84d4738bf9263b1d002cde5340ce36271'
+  says: keccak256 of the delegate's runtime code, read by EXTCODEHASH in a probe that the call places at an unused address
+  for:
+  - notes
+  - what
+- id: twinhash
+  call: '0x000000000000000000000000000000000000c0de'
+  fn: codehash(address)(bytes32)
+  args:
+  - '0x8d6220c9961e8dd1844108c854f514e120226e20'
+  override:
+    '0x000000000000000000000000000000000000c0de':
+      code: '0x6004353f5f5260205ff3'
+  is: '0xa4d966b4d650be15f9772a5017e759c84d4738bf9263b1d002cde5340ce36271'
+  says: the same probe gives the same hash for the delegate of the related card, so both run the same code
+  for:
+  - notes
+  - what
 - id: nonce
   nonce: '0x37166d3dcf4489388c76bb0224725557d1935761'
   is: 327
-  says: the account's transaction nonce is 327
+  says: "the account's transaction nonce is 327: its own key sends its transactions, so what it holds is its holder's"
   for:
+  - whose
   - evidence-3
   - notes
 - id: bal
@@ -244,10 +283,10 @@ The account's code is an EIP-7702 delegation to Ambire's verified wallet logic. 
 
 ### Checks
 
-- At block 26,664,000: the account's code is an EIP-7702 delegation to 0xb2fe786ec2584bac0217251cabc485e0b1116a9e; the delegate's runtime code is 8,586 bytes and its hash equals the carded twin delegate 0x8d6220c9961e8dd1844108c854f514e120226e20's code. The account holds 2.9 ETH, 171,676 USDC and 0.0000001 WETH and has nonce 327.
-- Accounts on this delegate: 275. This account holds the most on the delegate (by USD value, then ETH); the other 274 accounts are its copies.
+- At block 26,664,000: the account's code is an EIP-7702 delegation to 0xb2fe786ec2584bac0217251cabc485e0b1116a9e; the delegate's runtime code is 8,586 bytes and its hash equals that of the carded twin delegate 0x8d6220c9961e8dd1844108c854f514e120226e20 (checks dcode, hash, twinhash). The account holds 2.9 ETH, 171,676 USDC and 0.0000001 WETH and has nonce 327.
 - The code reading is the carded twin's (ambireaccount7702-d7974ab5-7702-own-key-only); its checks on the delegate's code are asked at this delegate, and the account's delegation and holdings are read here.
 
 ### History
 
 - 2026-12-19: found by the own-key-only class of delegate code on #3659; scaffolded by tools/new_finding.py at block 26664000; the code reading is the carded twin's (ambireaccount7702-d7974ab5-7702-own-key-only).
+- 2026-12-20: confirmed on #3735 by a reader who is not the finder: the delegate's code hash equals the twin delegate's at the block, so the twin card's reading applies; the account's delegation, nonce and holdings were re-read.
