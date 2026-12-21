@@ -2,7 +2,7 @@
 id: spicypot-7b204713-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -116,6 +116,19 @@ checks:
   for:
   - evidence-2
   - justification
+- id: player-with-code
+  call: "0x7b20471396cedf00cd1f65eca27fdb3ca1643b6c"
+  data: "0x3ccfd60b"
+  from: "0xc30e72be8b8b6ec4b931a644fd0e51ab104ae943"
+  override:
+    "0xc30e72be8b8b6ec4b931a644fd0e51ab104ae943":
+      code: "0x00"
+  reverts_with: "sorry humans only"
+  says: "withdraw called from the same player, given one byte of code by a state override, reverts at the code-size check"
+  for:
+  - what
+  - evidence-2
+  - justification
 - id: player-code
   code: "0xc30e72be8b8b6ec4b931a644fd0e51ab104ae943"
   is: "empty"
@@ -192,7 +205,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at 26,653,800: isHuman gates on extcodesize(msg.sender), not tx.origin. withdraw is the only vault payout. WETH reverts, player 13 succeeds; delegated player 7 (23-byte code) is refused with its vault intact."
+  claims: "667ff350d9453ab70a98258f5195b9f9711cf58dddebb8f0987b6ac7d694cc3a"
 related: []
 ---
 
@@ -215,8 +234,10 @@ withdraw (lines 499-501) carries isHuman, which reads extcodesize of the caller 
 ### Checks
 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 13 (0xc30e72be8b8b6ec4b931a644fd0e51ab104ae943), which has no code and has sent 1 transactions, it succeeds. Its vaults: 1.2668 ETH. Player 7 (0x77234cc4d6cd3f12a0cb861f524e51426e2f7045) already holds an EIP-7702 delegation to 0x0727ca41efc85f75cef26ee48f825893b4836786 and is refused today with 0.00000975 ETH in its vaults; 1 delegated players with a balance in all.
+- Second reading, same block: isHuman reads extcodesize of msg.sender, and no line reads tx.origin. withdraw is the only function that sends a player's vaults; the other ETH sends pay the team's fees (One_Island_Inc: lines 1264, 1395). The PlayerBook has no verified source; its runtime code has the same function selectors as the verified PlayerBook at 0x8727455a941d4f95e20a4c76ec3aef019fe73811. Player 13 given one byte of code (a state override) is refused with "sorry humans only".
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 49 players, 34 with a balance.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude; #3741): the gate reads the caller's code, not tx.origin; listed the other ETH sends; added the player-with-code check.
