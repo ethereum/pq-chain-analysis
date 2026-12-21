@@ -30,7 +30,7 @@ checks:
 - id: cmp
   source: '0x162ba594bffd6f6d6b8e0bfc5d465497d161a194'
   file: src/RelayContract.sol
-  line: 54
+  line: 55
   has: require(signer == controller);
   says: the named signer must be the stored controller
   for:
@@ -40,7 +40,7 @@ checks:
 - id: rec
   source: '0x162ba594bffd6f6d6b8e0bfc5d465497d161a194'
   file: src/RelayContract.sol
-  line: 59
+  line: 60
   has: return recoveredSigner == signer;
   says: the ECDSA-recovered address must equal the signer
   for:
@@ -51,7 +51,7 @@ checks:
 - id: exec
   source: '0x162ba594bffd6f6d6b8e0bfc5d465497d161a194'
   file: src/RelayContract.sol
-  line: 103
+  line: 104
   has: if (to.call.value(value)(data)) {
   says: a verified transaction sends value and data to any address
   for:
@@ -60,7 +60,7 @@ checks:
 - id: once
   source: '0x162ba594bffd6f6d6b8e0bfc5d465497d161a194'
   file: src/RelayContract.sol
-  line: 116
+  line: 117
   has: if (msg.sender == initializer && controller == address(0)) {
   says: the controller can be set only while it is unset
   for:
@@ -70,7 +70,7 @@ checks:
 - id: assign
   source: '0x162ba594bffd6f6d6b8e0bfc5d465497d161a194'
   file: src/RelayContract.sol
-  line: 117
+  line: 118
   has: controller = candidate;
   says: this is the only assignment of the controller
   for:
@@ -127,7 +127,7 @@ reviews:
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: "fixed: executeTransaction is public (RelayContract.sol 87-89), and the controller whose ECDSA signature it recovers in the same call is the wallet's one owner, who loses if it fails: the controller sends executeTransaction itself and its wallet vouches first; the call forwards all gas to a target the controller signs (line 103). Read by #3437."
+  note: "fixed: executeTransaction is public (RelayContract.sol 88-90), and the controller whose ECDSA signature it recovers in the same call is the wallet's one owner, who loses if it fails: the controller sends executeTransaction itself and its wallet vouches first; the call forwards all gas to a target the controller signs (line 104). Read by #3437."
 related: []
 ---
 

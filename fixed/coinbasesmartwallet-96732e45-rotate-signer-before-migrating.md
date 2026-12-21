@@ -70,6 +70,7 @@ checks:
   says: the logic names itself Coinbase Smart Wallet
   for:
   - what
+  - project
 - id: proxyauthor
   source: '0x7702cb554e6bfb442cb743a7df23154544a7176c'
   file: src/EIP7702Proxy.sol

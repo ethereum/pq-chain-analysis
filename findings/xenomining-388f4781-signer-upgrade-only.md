@@ -2,7 +2,7 @@
 id: xenomining-388f4781-signer-upgrade-only
 format: 2
 title: XenoMining claims stop if its distributor's account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Claimants send the distributor's vouchers and cannot make it vouch; only an upgrade by a live owner replaces it.
 category: migration-notice
@@ -207,7 +207,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim (XenoMining.sol 102-118) pays only on a voucher whose ecrecover equals the stored distributor (142-144), and requires the claimant named in it to send the call (109), so the distributor's wallet would have to vouch in a transaction it does not send: unfixed third-party holds. The distributor is written only in initialize (59); replacing it takes an upgrade through the proxy admin, whose owner is an account without code, which the lead and owner ruled is not a setter (#3437). Every check re-read ok at the block; INFORMATIONAL migration notice; the card's text matches the amended EIP-8151."
-  claims: "ad6f17f6b363eb655cb531834ae722a75f6f6f219189a05b590a0e2131f28b0a"
+  claims: "e7c765ef3de555b2cd55e976b72ce499fbd6da7dc4eb8880422d87b2acf646ab"
 related: []
 ---
 
@@ -237,8 +237,14 @@ claim (XenoMining.sol line 102) and startCycle (line 68) both call _isVerified, 
 - Ruled out: this address is the proxy in use; the implementation 0xf0143e8d187ddda30295d13f28069f10d29854d2 is its code. The study lists one other address with the same code; it is not part of this card.
 - Ruled out: a replay under EIP-8151 alone: the study has none for this address, and nothing here fails without a migration.
 
+### Questions
+
+- Whose is the WBTC it holds? It pays claimants who hold a voucher for a past cycle, but no check shows whether the
+  balance is owed to them or is the operator's unallocated pool, so value.whose stays empty.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
-- 2026-12-21: #3437: kept in findings/ with unfixed: third-party; claimants send, and only an upgrade replaces the key.
+- 2026-12-21: #3437: kept in findings/ with unfixed: third-party; claimants send, and only an upgrade replaces the key; a
+  candidate until whose is shown.
