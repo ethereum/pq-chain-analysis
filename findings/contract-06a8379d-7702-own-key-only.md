@@ -22,6 +22,7 @@ value:
   usd: 0
   basis: held
 activity: {}
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: bytecode
@@ -205,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The delegation, EntryPoint gates, own-key and other-key validation results, and runtime comparison to ADDRESS support the migration notice."
   claims: "9e492116be2d84806ac92a557508b9d89418c624d56885e3731f30c376b718d8"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (17 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. The open question (an unpriced token held) stays open: a check showing one would make it funds-locked."
+  claims: "1737776b6596244c494aab6bffcc0ac2df0b677fb4999591838363e714247bdb"
 related: []
 ---
 
@@ -242,3 +249,4 @@ The account holds an EIP-7702 delegation to 0x3e46b3b413c31dda037ca8a780883495ac
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was not set): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
