@@ -2,7 +2,7 @@
 id: contract-446d1696-stipend-locked-payout
 format: 2
 title: 'GreedPit pays queued players only by sends a later player triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A later jump pays the queue by unchecked send; a coded player is passed over, and only an owner sweep moves the rest.'
 category: migration-notice
@@ -33,6 +33,11 @@ impact: funds-locked
 action: 'Keep a queued player''s account free of code that can''t take 2,300 gas until it is paid; the owner''s sweep does not repay it.'
 evidence_level: bytecode
 checks:
+- id: send-seq
+  bytecode: '0x446d1696a5527018453cda3d67aa4c2cd189b9f6'
+  has: '82818181858883f1'
+  says: 'the code pays with the send CALL sequence (DUP3 DUP2 DUP2 DUP2 DUP6 DUP9 DUP4 CALL)'
+  for: [what, evidence-1, justification, action]
 - id: owner
   storage: '0x446d1696a5527018453cda3d67aa4c2cd189b9f6'
   slot: '0x0'
@@ -92,7 +97,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: jumpIn pays queued players by send in a later player's transaction; no player exit; owner sweep does not repay; head 0x53337dbe no code; 22.86 ETH held."
+  claims: "45e55c94efd96ff45e944f753d3ebf48484e5e789cdae92da8ab78afb303e521"
 related: []
 ---
 
