@@ -3,9 +3,9 @@ id: shortorder-2268003d-signature-rechecked
 format: 2
 title: A maker's move to real code blocks longs from exiting this order book
 status: confirmed
-severity: CRITICAL
-justification: A long who placed ETH cannot exit once the maker's account takes real code; the contract has no update
-  path.
+severity: HIGH
+justification: A long cannot exit and the admin cannot claim once the maker's account takes real code; the contract
+  has no update path.
 category: voided-by-migration
 pattern: PQ-15
 study: ecrecover-caller-census
@@ -24,7 +24,7 @@ value:
   whose: mixed
   basis: held
 activity: {}
-impact: funds-loss
+impact: funds-locked
 action: Claim the 0.01326 ETH with the makers' signatures before any maker moves to real code; a new order book
   should accept ERC-1271.
 evidence_level: source
@@ -61,6 +61,7 @@ checks:
   says: exerciseLong requires the same maker signature again before paying the long
   for:
   - evidence-1
+  - evidence-3
   - justification
   - what
 - id: exercise-pay
@@ -83,6 +84,7 @@ checks:
   says: nonActivationWithdrawal requires the same maker signature again and the block window
   for:
   - evidence-1
+  - evidence-3
   - justification
   - what
 - id: withdraw-pay
@@ -115,6 +117,7 @@ checks:
   says: claimDonations is admin only, requires the maker's signature and pays the admin the coupon and balance
   for:
   - evidence-1
+  - evidence-3
   - what
   - whose
 - id: short-withdraw
@@ -146,7 +149,9 @@ checks:
   has: function changeAdmin(address _admin) external onlyAdmin
   says: the admin can only replace the admin address, not the code
   for:
+  - evidence-3
   - justification
+  - what
 - id: open-order
   source: '0x2268003d92ff03be6ca6da029f8d8127fd2f617e'
   file: ShortOrder.sol
@@ -188,14 +193,18 @@ checks:
   absent: true
   says: the code has no upgradeTo function
   for:
+  - evidence-3
   - justification
+  - what
 - id: no-upgrade2
   selector: '0x2268003d92ff03be6ca6da029f8d8127fd2f617e'
   fn: upgradeToAndCall(address,bytes)
   absent: true
   says: the code has no upgradeToAndCall function
   for:
+  - evidence-3
   - justification
+  - what
 - id: no-1271
   bytecode: '0x2268003d92ff03be6ca6da029f8d8127fd2f617e'
   has: 1626ba7e
@@ -803,53 +812,60 @@ reviews:
   date: 2026-12-20
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-170, the reader who settled the row
-  date: 2026-12-20
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-170, the reader who settled the row (also its author)
+  date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  rating: CRITICAL
-  note: 'kept: ShortOrder 0x2268003d: a maker''s signature is recovered at placement and again on exit or claim;
-    real code makes both fail. The 0.01326 ETH is in orders past their exit windows; claimDonations also needs the
-    maker''s signature; no update path; CRITICAL funds-loss. Refuter agreed.'
+  rating: HIGH
+  note: 're-rated: ShortOrder 0x2268003d: a maker''s signature is recovered at placement and again on exit or claim;
+    real code makes exerciseLong, nonActivationWithdrawal and claimDonations fail alike, so the long''s exits and
+    the admin''s claim revert and the 0.01326 ETH locks. No update path; HIGH funds-locked, corrected from CRITICAL
+    funds-loss on the second reading (#4098). Refuter agreed.'
 - who: "reader-170"
-  date: 2026-12-20
+  date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks show ShortOrder's exits recheck the maker's signature; real code makes exits and claimDonations fail with no update path, CRITICAL funds-loss fits."
-  claims: "ff7cd9d878b613e8170782866ed30f548dbc2de7f389cc97e09fa984072b42e5"
+  note: "tools/verify_card.py, another model, from --prepare: ShortOrder's exits and admin claim recheck the maker's signature, so real code locks the 0.01326 ETH; no update path, HIGH funds-locked fits."
+  claims: "585e67d67b0df7923ded1ad0806be011cc763f114f987820d21a629f0bf8c121"
+- who: "T-01a29008-ad5c-743a-96d4-5ab48eff00af, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ShortOrder's exits and admin claim recheck the maker's signature, so real code locks the 0.01326 ETH; no update path, HIGH funds-locked fits."
+  claims: "585e67d67b0df7923ded1ad0806be011cc763f114f987820d21a629f0bf8c121"
 related: []
 ---
 
 ## What happens
 
-Order book: a maker signs an order, a long places ETH against it, and the contract recovers the signature at placement and on exit or claim. If the maker's account takes real code, both fail. Its 0.01326 ETH is in orders past their exit windows; the admin can claim it, and new orders stay open.
+A maker signs an order; a long places ETH; the contract recovers the maker's signature on exit or claim. If the maker's account takes real code, the long's exits and the admin's claim revert, so the ETH locks. Its 0.01326 ETH is in orders past their exit windows; the admin can claim it today.
 
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0x2268003d92ff03be6ca6da029f8d8127fd2f617e#code) recovers the maker's ECDSA signature in placeLong, exerciseLong, nonActivationWithdrawal and claimDonations, with no ERC-1271 path; an EIP-7702 delegation still recovers.
 - A [placeLong transaction](https://etherscan.io/tx/0x9843c356d716b61d976ffa458432d39d5e59bcde49b8261c26a3e1d9105ee60a) succeeded at block 4,809,028, and its order still holds 0.0039 ETH with a 0.00039 ETH coupon.
-- The [contract](https://etherscan.io/address/0x2268003d92ff03be6ca6da029f8d8127fd2f617e#code) holds 0.01326 ETH; the admin can claim it with the makers' signatures, and the long's withdrawal reverts. Only the maker's code could vouch for the signature.
+- The [contract](https://etherscan.io/address/0x2268003d92ff03be6ca6da029f8d8127fd2f617e#code) holds 0.01326 ETH; the long's withdrawal and the admin's claim both need the maker's signature, so real code leaves it locked. Only the maker's code could vouch.
 
 ## Reviewer notes
 
 ### Mechanism
 
-ShortOrder stores admin in slot 0 and orders in orderRecord[tokenUser[1]][keccak256(tokenUser[0],tokenUser[1],minMaxDMWCPNonce[0..7])]. depositCoupon (132-152) requires ecrecover(ethSigned(orderHash)) == msg.sender and records msg.value as the maker's coupon. placeLong (154-176) requires the same signature == tokenUser[1] and adds msg.value to longBalance[msg.sender] and the order's balance. exerciseLong (197-237) requires that signature again, the block window and balance >= min, then pays the long its coupon share and longBalance (or tokens). nonActivationWithdrawal (287-310) requires the signature again and pays longBalance when balance < min within the window. claimDonations (239-262, onlyAdmin) requires the maker's signature and block.number > the window, then sends coupon + balance to admin. nonActivationShortWithdrawal (264-285) pays the maker's coupon on the maker's own signature. Every recovery is ecrecover with no ERC-1271; the bytecode forwards gas minus 0x646e. At the block: 0.01326 ETH = three orders with 0.0039 longBalance + 0.00039 coupon (A, B, E) and one order with a 0.00039 coupon (C); all exit windows ended by block 4,813,500; the makers' 0.00156 ETH coupons are still withdrawable and the admin can claim all four orders with the makers' signatures.
+ShortOrder stores admin in slot 0 and orders in orderRecord[tokenUser[1]][keccak256(tokenUser[0],tokenUser[1],minMaxDMWCPNonce[0..7])]. depositCoupon (132-152) requires ecrecover(ethSigned(orderHash)) == msg.sender and records msg.value as the maker's coupon. placeLong (154-176) requires the same signature == tokenUser[1] and adds msg.value to longBalance[msg.sender] and the order's balance. exerciseLong (197-237) requires that signature again, the block window and balance >= min, then pays the long its coupon share and longBalance (or tokens). nonActivationWithdrawal (287-310) requires the signature again and pays longBalance when balance < min. claimDonations (239-262, onlyAdmin) requires the maker's signature and block.number > the window, then sends coupon + balance to admin. nonActivationShortWithdrawal (264-285) pays the maker's coupon on the maker's own signature. Every recovery is ecrecover with no ERC-1271; the bytecode forwards gas minus 0x646e. At the block: 0.01326 ETH = three orders with 0.0039 longBalance + 0.00039 coupon (A, B, E) and one order with a 0.00039 coupon (C); all exit windows ended by block 4,813,500; the makers' 0.00156 ETH coupons are still withdrawable and the admin can claim all four orders with the makers' signatures. A maker's migration also reverts exerciseLong, nonActivationWithdrawal and claimDonations, so the 0.01326 ETH stays.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: ERC-1271 or another path for a signer with real code: no ERC-1271 selector literal or shifted form (1626ba7e, 630b135d3f60e11b absent).
+- Ruled out: ERC-1271 or another path for real code: no ERC-1271 selector (1626ba7e, 630b135d3f60e11b absent).
 - Ruled out: A fixed-gas recovery: the ecrecover calls forward gas minus 0x646e (bytecode 61646e5a03f1), so the amended price is not the fault; the return value is.
 - Ruled out: The signer taking the long's funds back without migrating: no function lets the maker withdraw a long's balance; claimDonations pays the admin and needs the maker's signature.
-- Ruled out: An unused implementation or proxy: the address runs the 10,515-byte code itself, not a proxy; EIP-1967 slot empty, no upgradeTo or upgradeToAndCall selector; it holds 0.01326 ETH and stored order records are non-zero.
-- Ruled out: The existing orders' exit windows: passed. Order A's returnBalance returns 0.0039 ETH with the same signature, nonActivationWithdrawal and exerciseLong revert at the block (window ended at 4,809,150); B, E and C likewise.
-- Ruled out: A path closed for good: depositCoupon and placeLong are external and unguarded (132-152, 154-176); anyone with a maker's signature can open a new order.
-- Ruled out: Amended EIP-8151: only the signer's own code can vouch; the maker decides, the long cannot make it vouch, and warming only lowers the price.
-- Ruled out: The admin's claim at the block: claimDonations from admin succeeds for all four orders, and their balances and coupons sum to the 0.01326 ETH held; the admin (slot 0) has no code.
+- Ruled out: Not a proxy: it runs its own 10,515-byte code, the EIP-1967 slot is empty, no upgradeTo or upgradeToAndCall selector; it holds 0.01326 ETH and stored order records are non-zero.
+- Ruled out: Existing orders' exit windows passed: order A's returnBalance returns 0.0039 ETH with the same signature; nonActivationWithdrawal and exerciseLong revert at the block (window ended 4,809,150); B, E, C likewise.
+- Ruled out: A path closed for good: depositCoupon and placeLong are external and unguarded (132-152, 154-176); a holder of a maker's signature can open a new order.
+- Ruled out: Amended EIP-8151: only the signer's own code can vouch; the maker decides, the long cannot, and warming only lowers the price.
+- Ruled out: The admin's claim at the block: claimDonations from admin succeeds for all four orders; their balances and coupons sum to 0.01326 ETH; admin (slot 0) has no code.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: reviewed again and rewritten from checks that were re-run.
