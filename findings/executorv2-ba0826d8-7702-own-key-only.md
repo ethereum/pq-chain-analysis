@@ -246,6 +246,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ExecutorV2.sol 74, 87-107, 270 and SanityChecks 17-27 gate batches on onlySelf or a signer equal to address(this); no 1271 (no1271); replays rself fail and r8151 succeed"
   claims: "0c17988ea35846aa1c4f1ca7fb73f1ef680a00d07f75cc423ea4bc753526db4b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ExecutorV2.sol 74, 87-107, 270 and SanityChecks 17-27 gate batches on onlySelf or a signer equal to address(this); no 1271 (no1271); replays rself fail and r8151 succeed"
+  claims: "74a996bf3667e9024507eccd69c29a7713254989267348fc89ffb3b664957898"
 related: []
 ---
 
@@ -267,7 +273,7 @@ The address is an EOA (nonce 13) whose code is the EIP-7702 indicator to Executo
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 137 addresses in use run this code (its copies list).
+- Header facts: this address alone, at block 26,438,999; 137 addresses in use run this code.
 - Ruled out: an ERC-1271 or stored-key path: the code has neither isValidSignature selector, and _requireValidSigner compares the recovered address only with address(this) (SanityChecks lines 17-21).
 - Ruled out: a direct path after migrating: batchExecute and the fallback need the account itself as caller, which an account with real code cannot send (EIP-3607).
 - Ruled out: breaks-by-itself: ECDSA.recover forwards all gas to the precompile, and the family replay 0x67e3e578e44660f4a715eb59c41b9d7a89966f23cadcc959ca667cad7635cd77 succeeds under EIP-8151 with the delegation.
