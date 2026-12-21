@@ -231,6 +231,15 @@ checks:
   for:
   - evidence-2
   - notes
+- id: own-call-first
+  tx: '0x680ee6daf3e2d52b088a836f6fac8239903d059f0a59f34ef71bb0d85a434fe8'
+  to: '0x19a3d6e1034625aadf99a4b1a482e62fc876f82c'
+  ok: true
+  says: the officer sent the first createRound itself in block 26,087,806
+  for:
+  - what
+  - evidence-3
+  - notes
 - id: own-call
   tx: '0x3256195c88c5df3ed86c45b82dd590ce2e4c5e7149f68ac216f0773aad13b8b9'
   to: '0x19a3d6e1034625aadf99a4b1a482e62fc876f82c'

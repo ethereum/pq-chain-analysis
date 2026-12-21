@@ -162,6 +162,14 @@ checks:
   - what
   - evidence-3
   - notes
+- id: company
+  storage: '0xb97480f846a7cafa356ae4d967474f5a172a51db'
+  slot: '0xfd22fa7b1ddc4a3e53f4cb43fdc8ec8d214e5c8819e06125aecd5bc36cd665f1'
+  is: '0x000000000000000000000000425cc1be0df8298ceae19c61ee7921ffd4826be8'
+  says: the company contract of this RoundManager is 0x425cc1be0df8298ceae19c61ee7921ffd4826be8
+  for:
+  - evidence-3
+  - notes
 - id: company-officers
   storage: '0x425cc1be0df8298ceae19c61ee7921ffd4826be8'
   slot: '0x000000000000000000000000000000000000000000000000000000000000000b'
@@ -223,6 +231,15 @@ checks:
   for:
   - evidence-2
   - notes
+- id: own-call-first
+  tx: '0xf4f5e22574d162e4a3cb7de8e75a0c9288fc15c31b50f102227e21d4e55f59a6'
+  to: '0xb97480f846a7cafa356ae4d967474f5a172a51db'
+  ok: true
+  says: the officer sent the first createRound itself in block 26,233,938
+  for:
+  - what
+  - evidence-3
+  - notes
 - id: own-call
   tx: '0xdadb73def9e03f9852cf4223ad77d5d82b1808e73ecfa9fab7b1eeecbebdb4e1'
   to: '0xb97480f846a7cafa356ae4d967474f5a172a51db'
@@ -271,6 +288,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: \"The one officer here holds the owner role and sends the call itself\": both rounds and the company contract's one-entry officer list name 0x2102202e, which has role 200 and sent both calls"
   claims: "5c6b79b269bfdbdeb7c67132d71c6fa800899500469191a72f7b1183cf21cb5c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the authority officer holds the owner role and sends createRound itself, so its own wallet runs first and can vouch for its signature."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: \"sent both createRound calls\": both cited transactions succeeded, sent to this proxy by 0x2102202e, the officer both rounds name and the only one its company contract registers; it has role 200"
+  claims: "ab16132281587790b94a07114451c9aaa8d458c2e9334a167f3c6b859519babb"
 related:
 - roundmanager-19a3d6e1-entry-by-own-signature-only
 - roundmanager-8e2e02e7-entry-by-own-signature-only
