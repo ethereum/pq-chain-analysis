@@ -183,7 +183,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at 26,653,800: isHuman gates on extcodesize(msg.sender), not tx.origin. withdraw is the only vault payout; PlayerBook only assigns ids to new addresses. WETH reverts, player succeeds, same player given 1 byte of code reverts."
+  claims: "5ce371c7e3ff7333fb815a5f391da0c98076a63b74f4b2c856a386360370174c"
 related:
 - snowstorm-da8d7ff0-withdraw-needs-no-code
 ---

@@ -205,7 +205,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at 26,653,800: isHuman gates on extcodesize(msg.sender), not tx.origin. withdraw is the only vault payout. WETH reverts, player 13 succeeds; delegated player 7 (23-byte code) is refused with its vault intact."
+  claims: "667ff350d9453ab70a98258f5195b9f9711cf58dddebb8f0987b6ac7d694cc3a"
 related: []
 ---
 
