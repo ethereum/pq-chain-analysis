@@ -362,6 +362,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The dispenser pays 0.1 ETH of the owner's own payout pool on an ECDSA recovery compared with the fixed owner; the owner can call setCaller(owner) and vouch for its signature in its own transaction under the amended text, so the card is covered."
   claims: "9a1a11c981390c255e424f0ec306fc94c1cb2c7b2db5e81adf95ab0ad95cc4ed"
+- who: reader-174, the reader who settled the row
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner sends the transaction: it calls setCaller(owner) and then the claim call with itself as recipient, and its own account's code vouches for its ECDSA signature; the 0.1 ETH pool is the operator's own."
 related: []
 ---
 
