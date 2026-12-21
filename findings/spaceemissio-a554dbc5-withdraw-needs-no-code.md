@@ -245,3 +245,4 @@ At block 26,664,000: getMyDividends called from WETH reverts with "only external
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-20: checked by parithosh:01a25a43-beea (#3947): source checks of the fallback, doInvest and the private owner functions and a fallback call added.
+- 2026-12-20: #3960 read at block 26,670,000 (all 5 investors): 5 investors owed 0.16359742 ETH in dividends; 1 refused today (0.00151458 ETH): 0x9ec7043efb31e7ac8d2982204042ec4904780771 (0.00151458 ETH, delegation to 0x8332a5c2f00ab7e20c53210be2192aea7bdc77f0); 1 delegated, 0 contracts.

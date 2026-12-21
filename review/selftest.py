@@ -389,6 +389,29 @@ def sources_keep_their_names():
             assert status == DS.verify.OK, f"a source check on {name} does not resolve: {found}"
 
 
+def second_only_source_asked_again():
+    """A dossier does not record the empty source of a negative from a second source alone (Blockscout gave no answer):
+    the next run asks again (#4056). A negative every site gave is recorded."""
+    from . import dossier as DS
+    work, old_work = Path(tempfile.mkdtemp(prefix="review-selftest-dossier-")), DS.WORK
+    try:
+        DS.WORK = work
+        for second_only, recorded in ((True, False), (False, True)):
+            key = f"selftest-second-only-{second_only}|{ADDRESS}"
+            folder = work / "dossier" / DS.key_dir(key)
+            folder.mkdir(parents=True)
+            (folder / "dossier.json").write_text(json.dumps({"row": {"address": ADDRESS}, "facts": {}, "implementation": None, "sources": {}}))
+            (DS.verify.SECOND_ONLY_SOURCES.add if second_only else DS.verify.SECOND_ONLY_SOURCES.discard)(ADDRESS)
+            DS.verify._SOURCES[ADDRESS] = {}
+            DS.ensure(key)
+            got = json.loads((folder / "dossier.json").read_text())["sources"]
+            assert (ADDRESS in got) == recorded, f"second-only {second_only}: the empty source is {'' if ADDRESS in got else 'not '}recorded"
+    finally:
+        DS.WORK = old_work
+        DS.verify._SOURCES.pop(ADDRESS, None)
+        DS.verify.SECOND_ONLY_SOURCES.discard(ADDRESS)
+
+
 def set_aside_unreviewed():
     """The unreviewed recipe sets aside only an idle row whose code both source sites say has no verified source (an
     outage is not read as no source) and that no card, triage entry or list of copies names, in any file or case, by its
@@ -713,7 +736,7 @@ def main():
                  clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
                  file_keeps_a_card_it_just_wrote, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
-                 sources_keep_their_names, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, link_reaches_a_fixed_card,
+                 sources_keep_their_names, second_only_source_asked_again, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, link_reaches_a_fixed_card,
                  file_keeps_a_fixed_card_it_never_filed, sheet_finds_a_fixed_card):
         try:
             test()
