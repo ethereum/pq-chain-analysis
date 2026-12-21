@@ -2,7 +2,7 @@
 id: rubixi-e8271920-stipend-locked-payout
 format: 2
 title: 'Rubixi pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -95,7 +95,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: addPayout pays the queue by unchecked send in a later entrant's transaction; no withdraw, collectedFees 0; head 0xb3e34298 no code; 4.0222 ETH held."
+  claims: "a7daa05aa1e36cef633adb741d85670d87a6936df40429f4b8b8817463f685c8"
 related: []
 ---
 

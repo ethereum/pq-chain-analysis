@@ -97,7 +97,7 @@ quadrupler is a 2016 queue: each entry lines its sender up for more than it paid
 
 ### Mechanism
 
-Etherscan's verified source: enter() (also the fallback) stores msg.sender as the next entrant (line 46), adds the entry to the pool counter less a fee, and while the counter covers the head's payout sends it (line 63) without checking the result, then reduces the counter and advances payoutIdx. A send to an account whose code needs more than 2,300 gas fails, the entrant's transaction succeeds, and the head is passed over for good with its ETH left in the contract. At the block: 12 entrants, payoutIdx 7, entrant 7 (0x88169e3f, 49 bytes of code) entered 25 ETH, pool counter 1.5 ETH, balance 1.5 ETH.
+Etherscan's verified source: enter() (also the fallback) stores msg.sender as the next entrant (line 46), adds the entry to the pool counter less a fee, and while the counter covers the head's payout sends it (line 63) without checking the result, then reduces the counter and advances payoutIdx. A send to an account whose code needs more than 2,300 gas fails, the entrant's transaction succeeds, and the head is passed over for good with its ETH left in the contract. At the block: 12 entrants, payoutIdx 7, entrant 7 (0x88169e3f, 49 bytes of code) entered 25 ETH, pool counter 1.5 ETH, balance 1.5 ETH. A 2,300-gas send to 0x88169e3f fails at the block (executed with eth_call): its forwarder CALLCODEs its library with value, which costs more than the stipend; entrants 8 to 11 (0x06046ea7, no code) wait behind it and are paid the same way.
 
 ### Checks
 
@@ -108,7 +108,7 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 
 ### Questions
 
-- Can entrant 7's account take a 2,300-gas send? It holds 49 bytes of contract code, so its payout may already fail today (not executed).
+- A 2,300-gas send to entrant 7 (0x88169e3f) fails at the block (executed with eth_call): its 49-byte forwarder CALLCODEs its library with value, which costs more than the stipend. Its payout already fails today with nobody migrating; entrants 8 to 11 wait behind it and are paid the same way. Does the card stand for them, or is it not affected because the next recipient's code already refuses the stipend?
 
 ### History
 

@@ -2,7 +2,7 @@
 id: fastrealisticpyramid-fe3672ef-stipend-locked-payout
 format: 2
 title: 'FastRealisticPyramid pays queued participants only by later entrants'' sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -89,7 +89,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() queues the sender and pays the head by unchecked send in a later entrant's transaction; no withdraw; head 0xebb8cd1c no code; 4.502 ETH held."
+  claims: "8541c27acc8397bb5689c200792a95828d9a9f6567861a7e90ee50f9eed86278"
 related: []
 ---
 

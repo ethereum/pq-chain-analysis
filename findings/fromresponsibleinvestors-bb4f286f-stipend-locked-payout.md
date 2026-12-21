@@ -2,7 +2,7 @@
 id: fromresponsibleinvestors-bb4f286f-stipend-locked-payout
 format: 2
 title: 'FromResponsibleInvestors pays queued depositors only by sends anyone triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone runs distribute and loses nothing if a send fails; a coded depositor is skipped for good, with no owner left.'
 category: migration-notice
@@ -132,7 +132,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: distribute pays queued depositors by unchecked send; ownership renounced, no withdraw; 695 depositors wait; 14.71 ETH held, distribute reopens at 24 ETH."
+  claims: "0c36f5b6401a4b9b353d2b6fea4327cf7311975ccb3f3c62555707d309b161ca"
 related: []
 ---
 
