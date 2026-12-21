@@ -30,7 +30,7 @@ checks:
 - id: cmp
   source: '0xd9f9bfe4298ad0c4b8df3a39d92856684fadfcde'
   file: src/RelayContract.sol
-  line: 54
+  line: 55
   has: require(signer == controller);
   says: the named signer must be the stored controller
   for:
@@ -40,7 +40,7 @@ checks:
 - id: rec
   source: '0xd9f9bfe4298ad0c4b8df3a39d92856684fadfcde'
   file: src/RelayContract.sol
-  line: 59
+  line: 60
   has: return recoveredSigner == signer;
   says: the ECDSA-recovered address must equal the signer
   for:
@@ -50,7 +50,7 @@ checks:
 - id: exec
   source: '0xd9f9bfe4298ad0c4b8df3a39d92856684fadfcde'
   file: src/RelayContract.sol
-  line: 103
+  line: 104
   has: if (to.call.value(value)(data)) {
   says: the verified transaction sends value and data
   for:
@@ -59,7 +59,7 @@ checks:
 - id: once
   source: '0xd9f9bfe4298ad0c4b8df3a39d92856684fadfcde'
   file: src/RelayContract.sol
-  line: 116
+  line: 117
   has: if (msg.sender == initializer && controller == address(0)) {
   says: the controller can be set only while it is unset
   for:
@@ -104,6 +104,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: RelayContract.sol:54,59,116 show a one-time stored controller whose ECDSA signature gates executeTransaction; no other path moves funds; WETH and EOA controller checks ok."
   claims: "c02a00adee1ae0346abcb84650328850883fa51aa1c9e536060ad97d2e347408"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: executeTransaction is public (RelayContract.sol 88-90), and the controller whose ECDSA signature it recovers in the same call is the wallet's one owner, who loses if it fails: the controller sends executeTransaction itself and its wallet vouches first; the call forwards all gas to a target the controller signs (line 104). Read by #3437."
 related: []
 ---
 

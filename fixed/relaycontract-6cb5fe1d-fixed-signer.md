@@ -114,6 +114,11 @@ reviews:
     no ERC-1271. INFORMATIONAL PQ-17, moved to fixed-signer (nothing replaces the key), funds-locked if the controller
     migrates unprepared. The refuter''s one objection (setController takes no signature) is fixed in evidence-1;
     its other reads held.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: executeTransaction is public (RelayContract.sol 87-89), and the controller whose ECDSA signature it recovers in the same call is the wallet's one owner, who loses if it fails: the controller sends executeTransaction itself and its wallet vouches first; the call forwards all gas to a target the controller signs (line 103). Read by #3437."
 related: []
 ---
 
