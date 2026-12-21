@@ -123,7 +123,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS2, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block: the gate reads EXTCODESIZE of CALLER and reverts \"addr error\" (not tx.origin); withdraw succeeds from the user's own address, reverts with a byte of code and with an EIP-7702 designator; the holder's own player record (found through the game's own address-to-id lookup) carries a nonzero credited field that withdraw requires positive, backing whose: users. No other finding is filed for this contract."
+  claims: "ec8ba63d9b4d8e9d8c778bb4459182ab927f02edbef4314c4f86762983d50c55"
 related: []
 ---
 

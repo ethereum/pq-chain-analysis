@@ -130,7 +130,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS2, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block: the gate reads EXTCODESIZE of CALLER and reverts \"addr error\" (not tx.origin, so PQ-26 fits); withdraw pays the caller without code, reverts with a byte of code and with an EIP-7702 designator; the holder's own vault balance backs whose: users. No other finding is filed for this contract."
+  claims: "53e8e06043e47dc4bcd63538d431b1fac9d8e26dc65f3fefe88f00890f9ae9c8"
 related: []
 ---
 

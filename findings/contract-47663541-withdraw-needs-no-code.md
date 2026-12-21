@@ -139,7 +139,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS2, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block: the gate reads EXTCODESIZE of CALLER and reverts \"sorry humans only\" (not tx.origin), withdraw is the only path to getPlayerVaults(793)'s 6.9668 ETH, it succeeds from the player's own address and reverts with a contract's code and with an EIP-7702 designator. No other finding is filed for this contract."
+  claims: "db9ea3859319d10774b7dc255633b2f6e800da8d339e2d8c6754601ca215f6a8"
 related: []
 ---
 
