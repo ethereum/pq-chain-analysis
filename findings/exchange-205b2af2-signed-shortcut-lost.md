@@ -2,7 +2,7 @@
 id: exchange-205b2af2-signed-shortcut-lost
 format: 2
 title: Exchange depositors with real code lose operator-relayed withdrawals and trades
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only for a depositor who moves its account to real code; a delayed direct withdrawal stays open.
 category: migration-notice
@@ -29,9 +29,9 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: liveness
 unfixed: no-vouch
-action: Ask depositors to withdraw with withdrawRequest and withdrawUser before moving to real code that refuses a 2,300-gas transfer.
+action: Tell depositors that after moving to real code they must leave with withdrawRequest and withdrawUser, sent from their own accounts.
 evidence_level: source
 checks:
 - id: sig-withdraw
@@ -210,18 +210,59 @@ checks:
   says: no ERC-1271 selector in the code
   for:
   - what
+- id: gate-transfer
+  source: '0x205b2af20a899ed61788300c5b268c512d6b1cce'
+  file: Exchange.sol
+  line: 606
+  has: external onlyRole(ROLE_TRANSFER_TOKENS) {
+  says: only a holder of the transfer role may send transferTokens
+  for:
+  - what
+- id: user-pays-self
+  source: '0x205b2af20a899ed61788300c5b268c512d6b1cce'
+  file: Exchange.sol
+  line: 592
+  has: withdrawInternal(withdrawals[index].token, withdrawals[index].user, withdrawals[index].amount, 0);
+  says: withdrawUser pays the requesting depositor, who must be the caller, so the depositor sends its own ETH push
+  for:
+  - action
+  - notes
+- id: forced
+  source: '0x205b2af20a899ed61788300c5b268c512d6b1cce'
+  file: Exchange.sol
+  line: 567
+  has: function withdrawForced(ERC20 token, address user, uint256 amount) external onlyRole(ROLE_FORCED) {
+  says: a holder of the forced role can also push a depositor's balance back to it without a signature
+  for:
+  - notes
+- id: forced-role
+  call: '0x205b2af20a899ed61788300c5b268c512d6b1cce'
+  fn: hasRole(address,string)(bool)
+  args:
+  - '0x055b5d812daa02b54779f546298327c94fa79a4b'
+  - forced
+  is: true
+  says: the deployer holds the forced role
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawAdmin (554), transferTokens (606) and trade (644) are role-only and recover the user; withdrawUser pays its caller (586-592), so the depositor sends its own push: liveness, no-vouch"
+  claims: "d84944a8bc8b87b84bdef390c191a6d093a72f30b47a7df2e5b9168133388ae4"
 related: []
 ---
 
 ## What happens
 
-This exchange holds depositors' ETH and tokens. Operator-role accounts send withdrawals, transfers and trades, each needing the user's ECDSA signature. A depositor with real code loses them and cannot vouch. Its own exit is a request, then a withdrawal a day later; ETH comes by 2,300-gas transfer.
+This exchange holds depositors' ETH and tokens. Operator accounts send withdrawals, transfers and trades, each needing the user's ECDSA signature. A depositor with real code loses them and cannot vouch. Its own exit, a request and a withdrawal a day later, needs no signature, so nothing is locked.
 
 ## Evidence
 
@@ -233,7 +274,7 @@ This exchange holds depositors' ETH and tokens. Operator-role accounts send with
 
 ### Mechanism
 
-withdrawAdmin (lines 554-561) is onlyRole(ROLE_WITHDRAW) and requires a personal-sign ECDSA signature that recovers to the user (line 557); transferTokens (line 606, ROLE_TRANSFER_TOKENS) and trade (lines 643-689, ROLE_TRADE) do the same for the sender and both makers. No ERC-1271 path exists. The user's own exit is withdrawRequest (line 578), then withdrawUser (lines 586-593) after `delay` (86,400 s at the block; a role holder may set it below two weeks, line 519). Every withdrawal pays ETH with transfer (line 817). Under the lead's interim rule (15:00 UTC on #209) the signer loses and an operator role sends the checking call, so `unfixed: no-vouch`. It runs the same code as the exchange at 0x01330204, whose card is in `fixed/` under the earlier reading.
+withdrawAdmin (lines 554-561) is onlyRole(ROLE_WITHDRAW) and requires a personal-sign ECDSA signature that recovers to the user (line 557); transferTokens (line 606, ROLE_TRANSFER_TOKENS) and trade (lines 643-689, ROLE_TRADE) do the same for the sender and both makers. No ERC-1271 path exists. The user's own exit is withdrawRequest (line 578), then withdrawUser (lines 586-593) after `delay` (86,400 s at the block; a role holder may set it below two weeks, line 519). Every withdrawal pays ETH with transfer (line 817). Under the lead's interim rule (15:00 UTC on #209) the signer loses and an operator role sends the checking call, so `unfixed: no-vouch`. Nothing is locked: withdrawUser pays the depositor who calls it (line 592), so the depositor sends its own 2,300-gas push, and its code runs first or an access list warms it (AGENTS.md, Severity; #3455). A forced-role holder can also push balances back with withdrawForced (line 567). So impact is liveness: relayed withdrawals, internal transfers and trades stop for that depositor. It runs the same code as the exchange at 0x01330204, whose card is in `fixed/` under the earlier reading.
 
 ### Checks
 
@@ -247,3 +288,4 @@ withdrawAdmin (lines 554-561) is onlyRole(ROLE_WITHDRAW) and requires a personal
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-21: found by #4279's scan (same code as a carded relayed-withdrawal exchange, no entry for this address).
+- 2026-12-21: #4313 (second reader): confirmed; impact funds-locked -> liveness, since the depositor sends its own withdrawUser and its 2,300-gas push (#3455); `no-vouch` kept under the 15:00 interim.
