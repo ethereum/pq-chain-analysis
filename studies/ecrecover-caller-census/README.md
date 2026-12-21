@@ -210,9 +210,10 @@ then `state`, `mixed` and `code`, then the ETH of the live callers.
 - The reading is minimal by design: it chooses a root issue and says whether the amended text covers it; the queue's
   readers check every claim before a card is written.
 - Below the routing thresholds, items are read by one model call, and by agents only where that call leaves a doubt
-  (step 7); of those items, 3,559 with no verified source that shows a recovery are counted, not read (75 were read in
-  step 8). In their traced call, 2,837 recover a key other than the sender's, 722 the sender's, and 93 show no
-  recovery or no trace.
+  (step 7); of those items, 3,559 with no verified source that shows a recovery are counted, not read (76 were read in
+  step 8). In their traced call, 2,604 recover a key other than the sender's (20 of them in ERC-4337 validation), 687
+  the sender's, one the contract's own address, and 267 show no recovery or have no trace. Together they hold 5.4 ETH;
+  904 hold ETH or recovered in the 90 days to block 26,438,999.
 - Five items of step 8 are left with their question (`results/second.csv`). The families whose removal rests on the
   code are listed, not read (`results/removed_families.csv`).
 - Value is ETH at block 26,438,999 for families, and ETH on 2026-12-19 for the addresses read; tokens are not counted.
