@@ -4,7 +4,7 @@ format: 2
 title: CCIP proposer multisig stops counting migrated signers
 status: confirmed
 severity: INFORMATIONAL
-justification: Relayers submit signer ECDSA signatures; the timelock can replace them only through this signer set's own quorum.
+justification: Relayers submit signer ECDSA signatures; replacing them takes a timelock batch that needs signers of this set.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e#code
   proxy_of: null
-  copies: 1
-  family: null
+  copies: 30
+  family: '0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e'
   upgradeable: 'no'
   admin: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
 value:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setRoot is open to anyone (ManyChainMultiSig.sol:193-200) and setConfig is onlyOwner, the timelock, whose admin is itself and whose proposers and bypasser need these signers"
   claims: "cd7320ff62a0faab6a237862d68048264d4a52950a8e68cfe6b62a9e24982c91"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: \"all need signers of this set\": by getConfig neither the sibling nor the bypasser reaches quorum without these 39 signers, and they and this multisig are the timelock's only proposers and bypasser"
+  claims: "fad57acbfbf0bdda2e4a88e0d5de8761e725a72c8415ce472efb1294a3e2e640"
 related: []
 unfixed: third-party
 checks:
@@ -525,7 +531,7 @@ checks:
     - 0
     - 0
     - 0
-  says: the sibling proposer's signer set is drawn from the same signers
+  says: the sibling proposer's set holds this multisig's 39 signers and 3 more, one in each of groups 1, 2 and 3, whose quorums are 2
   for:
   - what
   - evidence-3
@@ -833,19 +839,19 @@ checks:
 
 ## What happens
 
-This multisig is a proposer for CCIP's timelock. Relayers submit signer ECDSA signatures, so a signer with real code cannot vouch and the quorum can fail. The timelock can replace signers only through a batch its proposers schedule.
+This multisig is a proposer for CCIP's timelock. Relayers submit signer ECDSA signatures, so a signer with real code cannot vouch and the quorum can fail. The timelock replaces signers only on a batch from its proposers or its bypasser, which all need signers of this set.
 
 ## Evidence
 
 - [setRoot](https://etherscan.io/address/0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e#code) recovers signer ECDSA signatures, and relayers submit them.
 - [setConfig](https://etherscan.io/address/0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e#code) is onlyOwner; the owner is CCIP's RBACTimelock, whose proposers are this multisig and a sibling.
-- The [sibling](https://etherscan.io/address/0xe53289f32c8e690b7173aa33affe9b6b0cb0012f#code) signer set is a subset of this one; the bypasser's quorum groups include this proposer's signers.
+- The [sibling](https://etherscan.io/address/0xe53289f32c8e690b7173aa33affe9b6b0cb0012f#code) signer set holds all 39 of this one and 3 more, one in each of three groups, so it needs these signers too; so do the bypasser's quorum groups.
 
 ## Reviewer notes
 
 ### Mechanism
 
-setRoot recovers each signature with ECDSA.recover and requires the root group quorum; execute runs operations proven against that root. setConfig replaces the signer set and is onlyOwner. The owner is RBACTimelock 0x44835bbb, which can call setConfig only in a batch scheduled by a proposer (or executed by its bypasser). The proposers are this multisig and 0xe53289f32c8e690b7173aa33affe9b6b0cb0012f; the sibling's 42 signers are all in this multisig's 39-signer set. The bypasser 0x117ec8ad107976e1dbcc21717ff78407bc36aadc has 66 signers, but its root quorum needs groups 18, 20 and 21, whose members are all in this proposer's set, so it cannot act without this set's signers. A signer can therefore be replaced only with this signer set's own quorum, not by an independent manager.
+setRoot recovers each signature with ECDSA.recover and requires the root group quorum; execute runs operations proven against that root. setConfig replaces the signer set and is onlyOwner. The owner is RBACTimelock 0x44835bbb, which can call setConfig only in a batch scheduled by a proposer (or executed by its bypasser). The proposers are this multisig and 0xe53289f32c8e690b7173aa33affe9b6b0cb0012f; this multisig's 39 signers are all in the sibling's 42-signer set. The sibling's 3 other signers sit one in each of its groups 1, 2 and 3, and each group needs 2, so the sibling cannot act without this set's signers either. The bypasser 0x117ec8ad107976e1dbcc21717ff78407bc36aadc has 66 signers, but its root quorum needs groups 18, 20 and 21, whose members are all in this proposer's set, so it cannot act without this set's signers. A signer can therefore be replaced only with signatures from some of this set's signers, not by an independent manager.
 
 ### Checks
 
@@ -858,3 +864,4 @@ setRoot recovers each signature with ECDSA.recover and requires the root group q
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-21: #4277: copies 30: the addresses that run this code and hold ETH or were called between blocks 26,032,000 and 26,680,000 (Xatu); 29 other addresses on this code are in use; none passes both of this card's proposer checks, so none gets a copy card and all go to a hand reading. The same change corrects which of the two proposers' signer sets contains the other.
