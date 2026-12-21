@@ -139,13 +139,7 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a29392-e610-7462-b8ab-21905d1c5bd5, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: channelClaim (MultiPartyEscrow.sol:924-925) recovers the channel signer's or sender's signature before paying the recipient, whose only path to channel value it is; a signer or sender with code voids it"
-  claims: "ce2d9fcaa2d049e6eddfaec0d3194d543b863cd59eabc3739ca8b39447df3bfd"
+reviews: []
 related: []
 ---
 
