@@ -298,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isHuman gates withdraw, the only payout of the vaults; other ETH sends go to fee addresses set once at deployment; node checks all pass"
   claims: "0da8c71c2dd0d5e4f43c9113eb02724ffc6bced885f70fba482bd5d014b4aebe"
+- who: "skylenet:T-01a2958f-2a2f-73ef-91bf-8dc76d73d29b, Z.ai GLM"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim settled by the re-run checks: withdraw is the only payout (gate, payout-1/2, fee-1..4) and the book is a fixed constant (book-constant, pb-only, pb-new)"
+  claims: "2104ce277b1ede08fc2ae6a232c516f03e0bf31f04892edcb3c79d2e22bdde51"
 related: []
 ---
 
