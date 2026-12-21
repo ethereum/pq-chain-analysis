@@ -2,7 +2,7 @@
 id: potatoplinko-6258f799-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code cannot withdraw their winnings"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0xaf885f20f1cdd30d2d31478510b06e5dfccac379"
 value:
   usd: 26
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -163,24 +163,52 @@ checks:
   says: "the calling account's key has sent transactions"
   for:
   - notes
+- id: deposit-pool
+  source: "0x6258f79931f9d88292bd90a9641db797d65f9c0a"
+  file: PotatoPlinko.sol
+  lines:
+  - 560
+  - 563
+  has: "nativeToken.safeTransferFrom(_msgSender(), address(this), _amount);"
+  says: "deposit pulls the player's USDT into the contract and records no per-player balance"
+  for:
+  - what
+  - whose
+  - evidence-3
+- id: payout-any
+  source: "0x6258f79931f9d88292bd90a9641db797d65f9c0a"
+  file: PotatoPlinko.sol
+  line: 571
+  has: "require(_amount <= nativeToken.balanceOf(address(this)), \"Insufficient Contract Balance\");"
+  says: "withdraw pays any amount the operator signs, up to the whole pool"
+  for:
+  - what
+  - whose
+  - evidence-3
 sources:
 - who: "skylenet:T-01a2992d-10f9-748f-a181-b290ce5f0c01, DeepSeek"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-runs at block 26,679,000 and the header facts match the tool. withdraw and the owner's emergencyWithdraw both carry NotContract(_user), so no path pays a player with code; the gate is on every payout. Corrected in this reading: deposits go into one pool with no per-player record (lines 560-563) and withdraw pays any operator-signed amount up to the pool (line 571), so whose is mixed and the card says the USDT is pooled, not held for players."
+  claims: "836a919e309c5fa11b44f28bb7a41ee035b1426801bdaf83fce34cbc52164abf"
 related: []
 ---
 
 ## What happens
 
-This game keeps players' USDT deposits and pays them out in withdraw, which requires the operator's signature and refuses a caller that has code. A player whose account moves to code cannot withdraw again, and the owner's emergencyWithdraw refuses it too. The code cannot change.
+This game pools players' USDT deposits and pays out amounts the operator signs in withdraw, which refuses a caller that has code. A player whose account moves to code cannot withdraw again, and the owner's emergencyWithdraw refuses it too. The code cannot change.
 
 ## Evidence
 
 - The verified [source](https://etherscan.io/address/0x6258f79931f9d88292bd90a9641db797d65f9c0a#code) gates withdraw, deposit and emergencyWithdraw on the caller's code size and pays players with safeTransfer.
 - Called from a contract, [withdraw](https://etherscan.io/address/0x6258f79931f9d88292bd90a9641db797d65f9c0a#code) reverts with "Address not be Contract Address"; from a codeless player it passes that check and stops at the signature.
-- The [contract](https://etherscan.io/address/0x6258f79931f9d88292bd90a9641db797d65f9c0a#code) holds 26.32 USDT for its players.
+- The [contract](https://etherscan.io/address/0x6258f79931f9d88292bd90a9641db797d65f9c0a#code) holds 26.32 USDT in one pool; it records no per-player balance, and withdraw pays any amount the operator signs.
 
 ## Reviewer notes
 
@@ -198,3 +226,4 @@ The verified source is PotatoPlinko.sol. NotContract (lines 526-527) requires !_
 ### History
 
 - 2026-12-21: filed from #4208's ranking of #3514's inactive matches (PQ-26), read at block 26,679,000.
+- 2026-12-21: second reading (#4295): whose users to mixed, and What happens and evidence-3 reworded: deposits go into one pool with no per-player record (lines 560-563), and withdraw pays any amount the operator signs up to the pool (line 571).

@@ -2,7 +2,7 @@
 id: presale-a01a5bfa-claim-needs-no-code
 format: 2
 title: "Buyers who move their account to code cannot claim their presale tokens"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a buyer moves its account to code; then claimToken refuses it."
 category: migration-notice
@@ -187,7 +187,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-runs at block 26,679,000 and the header facts match the tool. claimToken requires msg.sender.code.length == 0 and no other function transfers HABE (withdrawFunds moves only USDT, USDC and ETH), so a buyer with code cannot be paid; the claim is dormant, not closed. PQ-26, funds-locked, INFORMATIONAL; no correction."
+  claims: "46d8b72c18f37a28b83c235479db7c582830f1569400fb68d9f3242379622e1c"
 related: []
 ---
 

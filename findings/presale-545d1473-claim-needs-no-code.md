@@ -2,7 +2,7 @@
 id: presale-545d1473-claim-needs-no-code
 format: 2
 title: "Buyers who move their account to code cannot claim their presale tokens"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a buyer moves its account to code; then claimToken refuses it, and only the owner can pay it."
 category: migration-notice
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 action: "Tell buyers to claim their HABE tokens before they move their accounts to code; the owner can pay the rest."
 evidence_level: onchain
 checks:
@@ -205,7 +205,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-runs at block 26,679,000 and the header facts match the tool. claimToken requires msg.sender.code.length == 0 and is the only function that pays a buyer's recorded HABE; withdrawToken lets the owner pay one after funding, which under the lead's 12-20 ruling keeps impact funds-locked. The claim is dormant (not open, no HABE held), not closed. Corrected in this reading: impact liveness to funds-locked."
+  claims: "19fe5acb3875459c44e5cab4603b267a6fab66e646e9bded034fd748111a6b27"
 related: []
 ---
 
@@ -235,3 +241,4 @@ The verified source is updatedPresale.sol. claimToken (line 345) requires msg.se
 ### History
 
 - 2026-12-21: filed from #4208's ranking of #3514's inactive matches (PQ-26), read at block 26,679,000.
+- 2026-12-21: second reading (#4295): impact liveness to funds-locked (the contract keeps the buyers' recorded claims; PQ-26 stays funds-locked even when the owner can pay out, the lead's ruling of 12-20).
