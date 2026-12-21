@@ -2,7 +2,7 @@
 id: channelmastercopy-7433279d-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -23,6 +23,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1000
+  whose: users
   basis: held
 activity: {}
 impact: funds-loss
@@ -285,6 +286,7 @@ checks:
   for:
   - evidence-3
   - what
+  - whose
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -336,6 +338,7 @@ checks:
   says: the channel has transferred out 1,935.99 DAI
   for:
   - notes
+  - whose
 - id: deposits-alice
   call: '0x7433279de9ef26899816d8dbea36b6d307d31b22'
   fn: getTotalDepositsAlice(address)(uint256)
@@ -345,6 +348,7 @@ checks:
   says: alice deposited 1,935.99 DAI through depositAlice
   for:
   - notes
+  - whose
 - id: deposits-bob
   call: '0x7433279de9ef26899816d8dbea36b6d307d31b22'
   fn: getTotalDepositsBob(address)(uint256)
@@ -354,6 +358,7 @@ checks:
   says: the code counts 1,000 DAI as bob's deposits
   for:
   - notes
+  - whose
 - id: last-wd
   tx: '0xd3db59e48a490e22d4b42598d0d7850bea1e9e05bbe65a09c02acd37f161d982'
   to: '0x7433279de9ef26899816d8dbea36b6d307d31b22'
@@ -501,6 +506,11 @@ checks:
   says: 'the mastercopy the clone runs has no withdraw(): no owner or sweep moves funds out'
   for:
   - what
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -515,24 +525,36 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358), no ERC-1271; clone fixed; no dispute open, 1,000 DAI held: path live"
   claims: "fdde11968b7e729ff046ee377d5dd39c4ec6b4a901dec59d978aefa9e32ead34"
+- who: "skylenet:T-01a2880a-6cd6-7002-ae2d-5d9f6d66c435, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Withdraw and disputeChannel require both participants' ECDSA signatures, no ERC-1271, the clone cannot upgrade, no dispute is open, and the 1,000 DAI held is bob's deposit (users)."
+  claims: "f33a65fff0aeca917e1ac13e402b9205591a9b199a5d2d4124bccc5b052e9dc2"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both signatures gate withdraw and disputeChannel; the other party loses, cannot make the signer vouch; gas-all: no fixed gas; amounts, path state and whose all checked"
+  claims: "0dd87e0c05697b9c499d38e63d80ba7a1d25b1f0e9520b98c516297be92ff783"
 related: []
 ---
 
 ## What happens
 
-This two-party channel pays out only when both participants sign with ECDSA, and it cannot be upgraded. Once one account takes real code, no withdrawal or dispute passes, and the other loses its balance. Its signed path is live: no dispute is open, and it holds 1,000 DAI.
+This two-party channel pays out only when both participants sign with ECDSA, and it cannot be upgraded. Once one account takes real code, the other loses its balance. Neither amended rule helps: only that account's code can vouch, not the other's; warming it only lowers the price.
 
 ## Evidence
 
 - [withdraw and disputeChannel](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) need ECDSA signatures of both participants; an account with real code is never asked itself.
-- The latest [withdrawal](https://etherscan.io/tx/0xd3db59e48a490e22d4b42598d0d7850bea1e9e05bbe65a09c02acd37f161d982), in March 2021, carries signatures that recover to both stored participants.
+- A [withdrawal](https://etherscan.io/tx/0xd3db59e48a490e22d4b42598d0d7850bea1e9e05bbe65a09c02acd37f161d982) carries signatures that recover to both stored participants.
 - The [channel](https://etherscan.io/address/0x7433279de9ef26899816d8dbea36b6d307d31b22) holds 1,000 DAI; no dispute is open, nothing is registered for exit, and both participants are accounts without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A 45-byte clone delegating to ChannelMastercopy 0xd105b6b4...0476. alice (0xe688...a910) and bob (0xd190...43b2) are set once in setup (CMCCore.sol line 44) and stored in slots 1 and 2; nothing replaces them. withdraw (CMCWithdraw.sol lines 52-83) and disputeChannel (CMCAdjudicator.sol lines 85-122) each require checkSignature for alice and for bob: ECDSA only, no ERC-1271 branch. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing, so withdraw and disputeChannel revert for every state it signed. At the block: getChannelDispute is all zero (no dispute was ever stored, so none lapsed), no DAI is exitable, 1,935.99 DAI has gone out and 1,000 DAI is held. The latest withdrawal (block 12,148,979, nonce 10, 1,935.99 DAI to 0x6394...a98f) carries signatures that recover, through the precompile, to the stored alice and bob.
+A 45-byte clone of ChannelMastercopy 0xd105b6b4...0476. alice (0xe688...a910) and bob (0xd190...43b2) are set once in setup (CMCCore.sol line 44) in slots 1 and 2; nothing replaces them. withdraw (CMCWithdraw.sol lines 52-83) and disputeChannel (CMCAdjudicator.sol lines 85-122) each require checkSignature for alice and for bob: ECDSA only. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing, so withdraw and disputeChannel revert for every state it signed. At the block: getChannelDispute is all zero (no dispute was ever stored, so none lapsed), no DAI is exitable, 1,935.99 DAI has gone out and 1,000 DAI is held. The withdrawal in block 12,148,979 carries signatures that recover to the stored alice and bob.
 
 ### Checks
 
@@ -540,17 +562,15 @@ A 45-byte clone delegating to ChannelMastercopy 0xd105b6b4...0476. alice (0xe688
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call, no code-size branch.
 - Ruled out: a way out without both signatures: exit pays only registered amounts, none is registered for either participant, no dispute is stored, and the mastercopy has no owner, transferOwnership, transferAnyERC20Token or withdraw() selector.
 - Ruled out: unseen assets: balanceOf checks cover every ERC-20 and ERC-1155 the explorer lists as received; besides 1,000 DAI it holds only two unpriced tokens sent by third parties.
-- Ruled out: the signer taking back what the other relies on: neither participant can withdraw alone, and a dispute on an older state can be answered by a newer co-signed state within the dispute window; no dispute is open.
+- Ruled out: the signer taking back what the other relies on: neither participant can withdraw alone, and a dispute on an older state can be answered by a newer co-signed state within the dispute window.
 - Ruled out: an unused implementation: this is a clone with its own state; the mastercopy refuses direct calls (ONLY_VIA_PROXY).
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (GAS, STATICCALL); the dossier lists no replay for this code.
 - Ruled out: value: the 1,000 DAI is this address's own; the other clones were not read. alice has sent nothing since block 16,000,000; bob never sent a transaction.
-
-### Questions
-
-- A CRITICAL card waits for a reader of another model family before it is confirmed (SWARM.md): its facts are checked, its confirmation is open.
-- Who is owed the 1,000 DAI is set by the latest state both signed off chain, which the chain does not show; whether either participant still holds a newer co-signed state or withdrawal that pays it is open, and so is whose money it is.
+- Whose: the 1,000 DAI held equals bob's recorded deposits (deposits-bob), and alice's deposits equal what has been transferred out (deposits-alice, out), so the held DAI is a participant's deposit: users. The card does not depend on whether a newer co-signed state exists (off chain): the balance held and the path are read at the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed (#3520).
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

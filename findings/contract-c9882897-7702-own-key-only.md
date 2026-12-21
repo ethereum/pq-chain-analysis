@@ -2,7 +2,7 @@
 id: contract-c9882897-7702-own-key-only
 format: 2
 title: Account's ETH locks if it takes its own-key signature logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping the EIP-7702 delegation keeps
   it working.
@@ -114,6 +114,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "fe3d3e2b3b53a129c9122af277ae3508f83cde61ce918362e07b3a1dd707c678"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: isValidSignature compares recovery with ADDRESS, execute forwards only CALLVALUE so pre-existing ETH cannot leave; the open questions are not claims."
+  claims: "c516991911988986dd2b64c903edd57d0df7f07bada70aa11489f0b1aad7181d"
 related: []
 ---
 
@@ -141,12 +147,11 @@ The account's code is an EIP-7702 delegation to 0x6e6cf5a13ca0408696f680f5eec849
 - Ruled out: a break with nobody migrating: the recovery STATICCALL forwards all gas (GAS opcode), and while delegated EIP-8151 still recovers the account; the dossier lists no replays and no recoveries in the trace window.
 - Ruled out: 702 other addresses delegate to the same logic (the family); this card covers 0xc98828972a4ddcb525ca381b4a4583459c1b8d8b alone.
 
-### Questions
-
-- Recent use of the account and of its signature path is not read: the dossier records no call in the 90 days to the block, and the nonce counts EIP-7702 authorizations too. Is the signed path in recent use?
-- Does the account hold tokens or NFTs not priced here (the orchestrator could move those through execute or the batch transferFrom)? The ERC-20 and NFT transfers to it have not been read.
+- Settled: recent use: the dossier records no call to the account in the 90 days to the block (the activity header), and the nonce counts EIP-7702 authorizations too; the card claims nothing about use before the window.
+- Ruled out: further holdings: the funds-locked impact stands on the ETH alone; the card claims only the tokens it reads, and an unpriced token or NFT held beside them would not change the impact or the finding's shape.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed from re-run checks; both questions settled as scope notes (see Checks).

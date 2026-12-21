@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Have the admin add a new signer with addSigner and remove the old one before that signer's account takes
   real code.
 evidence_level: source
@@ -235,6 +236,11 @@ checks:
   says: the EntryPoint refuses a paymaster whose deposit does not cover the operation
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -267,12 +273,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, codex: Verified source and pinned reads establish ECDSA-only sponsorship, a live admin able to rotate signers, and dormant status from zero deposits; no duplicate is filed."
   claims: "04c9f0432b593fb791fbc67e82f791c1c5e34ca6cdea4f2ee7b665f55989c385"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "37ef00280e30f36b7f8a4eaad1d3381023eb31b916becc621080917ab4ac7130"
 related: []
 ---
 
 ## What happens
 
-This paymaster pays for user operations only when a stored signer signs them with ECDSA. If a signer's account takes real code, its signatures stop counting until an admin or manager adds another; an EIP-7702 delegation keeps working. It is dormant: it holds no ETH and has no EntryPoint deposit.
+This paymaster pays for user operations only when a stored signer signs them with ECDSA; it is dormant, holding no ETH and no deposit. If a signer's account takes real code once it is funded, sponsoring stops until an admin or manager adds another: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -297,3 +309,4 @@ validatePaymasterUserOp accepts only verifying mode or ERC-20 mode (SingletonPay
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

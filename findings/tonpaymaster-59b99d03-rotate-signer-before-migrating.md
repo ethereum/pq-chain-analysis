@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
+unfixed: no-vouch
 action: Trust a replacement guarantor with setTrustedGuarantor before the guarantor's account moves to real code.
 evidence_level: source
 checks:
@@ -105,6 +106,11 @@ checks:
   says: the paymaster holds about 413 TON
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -128,12 +134,18 @@ reviews:
     the paymaster holds about 413 TON. Trust a replacement guarantor with setTrustedGuarantor before the guarantor''s
     account moves to real code. INFORMATIONAL PQ-17 (confirmed), kept from the old entry. Refuter agree. Reader
     (overnight rule): whose set to null (no check shows whose money it is).'
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "150388584ecc319e14a582ec26553a0e25245926b544e83d32b17061b434c38f"
 related: []
 ---
 
 ## What happens
 
-TON Paymaster sponsors gas when a trusted guarantor signs an approval with ECDSA. A guarantor whose account takes real code stops counting, so its approvals fail; an EIP-7702 delegation keeps working. The guarantor in the last call holds a delegation; the paymaster holds about 413 TON.
+TON Paymaster sponsors gas when a trusted guarantor signs an approval with ECDSA. A guarantor whose account takes real code stops counting, so its approvals fail: the recovery runs before any code of the signer. setTrustedGuarantor can add another.
 
 ## Evidence
 
@@ -158,3 +170,4 @@ In mode 0x01, validatePaymasterUserOp reads the guarantor from paymasterAndData,
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

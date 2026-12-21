@@ -22,6 +22,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Add a new admin with setPermissionsForSigner, then remove the old one, before moving the admin account to
   real code.
 evidence_level: source
@@ -169,6 +170,11 @@ checks:
   says: executeBatch is declared with that guard on line 123
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -192,12 +198,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: recover/admin back validateUserOp+isValidSigner, modif/exec back execute's admin-or-entrypoint guard, execb's cited lines (119-123) read in full confirm executeBatch carries the same guard, setsig's whole-function read backs the admin-only replacement."
   claims: "5f470d3658dc864e930cf6c37e2684716ee14ffa0cbcc7c892156c071ce1cbfb"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "f6a79fd7d952c8d82b924e6725ef41481cd37fe37d6094c5186166f0567a306f"
 related: []
 ---
 
 ## What happens
 
-validateUserOp recovers the signer with ECDSA, and isValidSigner accepts an admin. An admin can also call execute and executeBatch directly. The admin read has no code and has sent 538 transactions.
+validateUserOp recovers the signer with ECDSA, and isValidSigner accepts an admin; an admin can also call execute and executeBatch directly. If that admin's account takes real code, signed operations stop: the recovery runs before any code of the the admin.
 
 ## Evidence
 
@@ -218,3 +230,4 @@ recover, admin: the signer recovered from the user operation is accepted when it
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

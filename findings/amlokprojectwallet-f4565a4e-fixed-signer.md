@@ -1,11 +1,11 @@
 ---
 id: amlokprojectwallet-f4565a4e-fixed-signer
 format: 2
-title: Amlok project wallet locks its USDC if the platform signer moves to real code
+title: Project owner's USDC locks if the platform signer's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the platform signer's account takes real code; the wallet has no way to replace that
-  signer.
+justification: The owner submits a platform signature and loses; the key is fixed and only the platform's account
+  can vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -28,8 +28,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Have the project owner withdraw with a platform signature before the platform signer key moves its account
-  to real code.
+unfixed: third-party
+action: Withdraw the USDC with a platform signature before the platform signer's account takes real code.
 evidence_level: source
 checks:
 - id: recover
@@ -51,6 +51,33 @@ checks:
   line: 46
   has: _signer = signer;
   says: _signer is set in initialize
+  for:
+  - justification
+  - what
+- id: init-once
+  source: '0x152e97bd9c8d5091db049aea84ec0d8bf416ce6c'
+  file: contracts/Amlok2/AmlokProjectWallet.sol
+  line: 36
+  has: address signer) initializer public {
+  says: initialize, the only writer of _signer, runs once
+  for:
+  - justification
+  - what
+- id: owner-sends
+  source: '0x152e97bd9c8d5091db049aea84ec0d8bf416ce6c'
+  file: contracts/Amlok2/AmlokProjectWallet.sol
+  line: 49
+  has: function withdrawal(uint256 fixedFeeAmount, uint256 nonce, bytes memory signature) external onlyOwner nonReentrant {
+  says: only the wallet's owner sends a withdrawal, carrying the platform signer's signature
+  for:
+  - justification
+  - what
+- id: owner-paid
+  source: '0x152e97bd9c8d5091db049aea84ec0d8bf416ce6c'
+  file: contracts/Amlok2/AmlokProjectWallet.sol
+  line: 63
+  has: _token.transfer(msg.sender, amount);
+  says: the withdrawn USDC, less fees, goes to the owner who sent it
   for:
   - justification
   - what
@@ -115,12 +142,18 @@ reviews:
   note: 're-rated: AmlokProjectWallet (535 USDC, the project''s raised funds): withdrawals need the platform signer''s
     signature, set once at setup with no setter; it locks if that signer''s account takes real code. Re-rated HIGH
     to INFORMATIONAL, PQ-17. Refuter agreed (whose = users holds: the owner is a separate project creator).'
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawal (AmlokProjectWallet.sol:49-57) is the only exit, owner-sent, requires _signer set only in initialize; wallet unlocked with 535 USDC; owner cannot make the signer vouch"
+  claims: "1ad6286b1f574f0f900e4367d6ea144850e108dfa19b3e265dc1183a3a52464c"
 related: []
 ---
 
 ## What happens
 
-This Amlok project wallet holds 535 USDC that leave only through withdrawal, called by its owner with a signature from the platform signer. The signer is set once at setup; if its account takes real code the wallet's USDC is locked. An EIP-7702 delegation keeps working.
+This project wallet pays its USDC only when its owner sends a withdrawal with a platform signer's signature. That key is set once at setup; nothing replaces it. If its account takes real code, the owner loses the funds: a warm signer does not help, and only the platform's own account can vouch.
 
 ## Evidence
 
@@ -143,3 +176,4 @@ withdrawal (lines 49-67) is onlyOwner, needs the wallet unlocked, recovers an EC
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3439: kept with unfixed: third-party: the owner submits the fixed platform signer's signature and cannot make that account vouch.

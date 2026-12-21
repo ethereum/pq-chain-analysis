@@ -2,7 +2,7 @@
 id: contract-780d5819-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes this delegate logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the holder gives this account real code; the EIP-7702 delegation it runs keeps working.
 category: migration-notice
@@ -203,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 23-byte code is a 7702 delegation; the delegate recovers the account's signature and the execute path's second one for the caller; live (nonce 1); no 1271 or owner path; 0.00278 ETH"
   claims: "de3bbd64ee7b091a5caf65b3a49bb51ce7c0d8cb7c3c877a1eeb4b2dde03707e"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code recovers each signature with ECDSA and keeps it only when it returns the account's own address. All 18 checks re-ran ok on the node at block 26,438,999."
+  claims: "2b4a98a488421793a012b9e53eff151f9e229fdeb619777a1407dd476212ec9a"
 related: []
 ---
 

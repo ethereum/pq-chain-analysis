@@ -2,7 +2,7 @@
 id: contract-e2fa6b9f-signer-upgrade-only
 format: 2
 title: Smart account locks its funds if its owner key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code; only an upgrade the owner signs replaces
   the key.
@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: no-vouch
 action: Upgrade the account to a post-quantum signer, or move its funds out, before the owner key's account takes
   real code.
 evidence_level: bytecode
@@ -158,12 +159,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 account (unverified, bytecode): only the owner's ECDSA signature (slot 1) passes validateUserOp, no ERC-1271; direct calls from the owner to execute, executeBatch, withdrawDepositTo, upgra..."
   claims: "a2517e1dd68662d792f0bc50192d0f26094501c50ff76253552441eb834eeccc"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "c2007ba3cc9558501e119d5863a7c2833cfb5654922b1715e74f781b62eb4ee6"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. validateUserOp (EntryPoint-only) recovers the owner's ECDSA signature and compares it with the stored owner at slot 1; no ERC-1271 or code-size branch, execute takes only the EntryPoint and upgradeTo only the account itself (owner direct calls revert at the block), and no setter writes the owner, so the key is never recovered where the owner's code could have run first and no vouch can be set: unfixed no-vouch holds."
+  claims: "b806d05acdd237114f8f95d7fc17907a017b299fa2964ea19a88dbed411300f4"
 related: []
 ---
 
 ## What happens
 
-This smart account runs operations only through the EntryPoint, after checking an ECDSA signature against one stored owner key. If the owner's account takes real code, the signature stops counting and its ETH and EntryPoint deposit stay locked; an EIP-7702 delegation keeps working.
+This smart account runs operations only through the EntryPoint after checking ECDSA against one stored owner key. If the owner's account takes real code, its ETH and EntryPoint deposit lock; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

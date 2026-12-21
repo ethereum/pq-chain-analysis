@@ -1,11 +1,10 @@
 ---
 id: auction-33314ca3-fixed-signer
 format: 2
-title: Auction bids lock if its fixed hot-wallet key moves to real code
+title: 'Auction bidders'' ETH locks if its fixed hot-wallet key takes code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the hot-wallet key holder moves its account to real code; the key is fixed in the
-  code.
+justification: 'Bidders submit the hot wallet''s signature; it cannot vouch in their transactions, and the key is a constant.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Settle every open bid by cancel or claim before moving the hot wallet's account to real code; the key cannot
   be replaced.
 evidence_level: source
@@ -153,12 +153,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isSigned accepts only the constant hotwallet (Auction.sol:18,45-46) and makeBid/upBid/cancelBid/claimBid require it (59,78,94,112); no other path moves ETH or replaces the key"
   claims: "027aeb017eaa7860522e70c293ac9d5c0f6df8e3f9e4fb8421cf81bf923aedf2"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The signing key is fixed, or replaced only by the same keys' signatures, and the affected users send the transaction themselves (the payout pays the caller, or the entry takes any caller, backed by the card's checks). Under the amended text that is the third-party case: the users who lose send, and the key's account runs no code there to vouch. It stays a migration notice at INFORMATIONAL."
+  claims: "31c82e79263e8b50c477e3da635389f4009250733a71786ebf9ae7add6ca2195"
 related: []
 ---
 
 ## What happens
 
-This auction holds bidders' ETH. Placing, raising, cancelling and claiming a bid each need an ECDSA signature of one hot-wallet key fixed in the code. If that account takes real code, no signature matches: new bids stop and open bids' ETH stays locked. It holds no ETH at the block.
+This auction holds bidders' ETH. Each bidder sends its own bid, raise, cancel or claim with an ECDSA signature of one hot-wallet key fixed in the code. If that account takes real code, it recovers nothing in their transactions: new bids stop and open bids' ETH stays locked.
 
 ## Evidence
 
@@ -168,7 +174,7 @@ This auction holds bidders' ETH. Placing, raising, cancelling and claiming a bid
 
 ### Mechanism
 
-isSigned (Auction.sol, lines 36-47) hashes the prefix, bid ID, amount and msg.sender, recovers the signer with ecrecover and returns true only when it equals the constant hotwallet 0xbF89E87B4BF528b484887E0fEb259F1Efe565b65 (line 18). makeBid (line 59), upBid (line 78), cancelBid (line 94) and claimBid (line 112) all require isSigned. makeBid stores msg.value as the bid amount (line 62); cancelBid refunds it to the caller (line 99); claimBid pays the caller the amount less the fee (line 119) and sends the fee to the hotwallet (line 122). Under EIP-8151 a hotwallet account with real code recovers nothing, so all four functions revert. The only other functions are setFee and the Ownable owner functions; none moves ETH or changes the key. The owner at the block is the hotwallet address itself, an account without code that has sent 23 transactions.
+isSigned (Auction.sol, lines 36-47) hashes the prefix, bid ID, amount and msg.sender, recovers the signer with ecrecover and returns true only when it equals the constant hotwallet 0xbF89E87B4BF528b484887E0fEb259F1Efe565b65 (line 18). makeBid (line 59), upBid (line 78), cancelBid (line 94) and claimBid (line 112) all require isSigned. makeBid stores msg.value as the bid amount (line 62); cancelBid refunds it to the caller (line 99); claimBid pays the caller the amount less the fee (line 119) and sends the fee to the hotwallet (line 122). Under EIP-8151 a hotwallet account with real code recovers nothing, so all four functions revert. The only other functions are setFee and the Ownable owner functions; none moves ETH or changes the key. The owner at the block is the hotwallet address itself, an account without code that has sent 23 transactions. Amended text: the cancel refunds the caller (refund), so the bidder sends; the hot wallet's code never runs there to vouch.
 
 ### Checks
 
@@ -183,3 +189,4 @@ isSigned (Auction.sol, lines 36-47) hashes the prefix, bid ID, amount and msg.se
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

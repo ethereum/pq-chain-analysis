@@ -2,7 +2,7 @@
 id: utila7702delegate-78f4564b-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes Utila's delegate logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -212,6 +212,12 @@ reviews:
     Utila cards. Refuter disagreed only on ''has sent 222 transactions with its key'' (a nonce also counts applied
     EIP-7702 authorisations): the reader changed it to ''has nonce 222'', in the sentence and the nonce check, as
     on the Utila 0x75f9 card, and resubmitted ACCEPTED.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account's logic compares the address ECDSA recovers with the account itself and refuses a batch signed by another key. All 17 checks re-ran ok on the node at block 26,438,999."
+  claims: "bce646f8b1ebb8d21949f69f72750c0e2713df75678838471ac3a5c68cb4db1a"
 related: []
 ---
 
@@ -246,3 +252,4 @@ EOA (nonce 222) whose code is the EIP-7702 indicator to 0x242e...8713, unverifie
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

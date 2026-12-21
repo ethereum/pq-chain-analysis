@@ -105,6 +105,11 @@ checks:
   says: no EIP-1967 implementation is set
   for:
   - justification
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -138,12 +143,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submitClaim (line 143) pays a pool for an order it already mined only if ecrecover matches the producer; no ERC-1271 or upgrade path; all checks ok"
   claims: "75d1f2d9dc7f99dc040fc4334d5b289adac8103787304630269e544999c9ecad"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitClaim pays the pool only if plain ecrecover equals mevProducerAddress (line 143); the pool loses and cannot make the producer vouch; no upgrade (noupgrade, eip1967)"
+  claims: "9db0546daca872e862c4c6e3bab1b5e3e6745eaa1c28a150dee24059ae1cced5"
 related: []
 ---
 
 ## What happens
 
-Pools claim payment from an MEV producer's deposit with a work order it signed before they mined. If the producer's account takes real code meanwhile, the claim pays nothing and the producer withdraws after its lock. It holds no ETH now, so no deposit backs a claim.
+Pools claim payment from a producer's deposit with a work order it signed before they mined. If the producer takes real code meanwhile, the claim pays nothing. Neither amended rule helps: only the producer's own code could vouch, which the pool cannot force, and warming it changes only the price.
 
 ## Evidence
 
@@ -167,3 +178,4 @@ A producer deposits ETH with depositAndLock (lock of 1 to 365 days from the call
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

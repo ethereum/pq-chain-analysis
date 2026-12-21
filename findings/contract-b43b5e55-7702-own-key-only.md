@@ -2,7 +2,7 @@
 id: contract-b43b5e55-7702-own-key-only
 format: 2
 title: Delegated account signs only with its own key; real code would block it
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: An EIP-7702 delegation keeps working; with real code the account's own signature stops counting.
 category: migration-notice
@@ -122,6 +122,12 @@ reviews:
     or a call from the account. Once the account has real code, its own signature stops recovering; a delegation
     keeps working. Keep the account on its EIP-7702 delegation; move its funds out before it takes real code. INFORMATIONAL
     PQ-20 (candidate), kept from the old entry. Refuter agree.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's code compares the recovered signer with its own address and reverts \"Invalid signature\" otherwise. All 9 checks re-ran ok on the node at block 26,438,999."
+  claims: "de2b79832592df0ce790d3da696fb86a98db77ca3a2e0cb5bc76eea9915c3749"
 related: []
 ---
 
@@ -153,3 +159,4 @@ The account's code is an EIP-7702 delegation to 0xc53c78...4091 (2,557 bytes, un
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

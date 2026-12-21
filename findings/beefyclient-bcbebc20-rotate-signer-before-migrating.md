@@ -1,11 +1,10 @@
 ---
 id: beefyclient-bcbebc20-rotate-signer-before-migrating
 format: 2
-title: Snowbridge's light client drops validators whose accounts take real code
+title: 'Snowbridge light client stalls for users if validators'' accounts take code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until a validator takes real code; a new set can replace it, but a third taking code locks
-  the gateway's funds.
+justification: 'Anyone submits validators'' signatures; a validator with code cannot vouch there, and only signed sets rotate.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,6 +25,7 @@ value:
 activity:
   txs_90d: 327
 impact: funds-locked
+unfixed: third-party
 action: Ask Polkadot's validators to keep their BEEFY keys on plain accounts, and plan a new light client before
   a third of them takes real code.
 evidence_level: source
@@ -242,6 +242,15 @@ checks:
   says: the gateway's Asset Hub agent holds 1,054.99 ETH at the block
   for:
   - what
+- id: open-final
+  source: '0xbcbebc20a0fdf9efd53b5852a71869b0cf25283f'
+  file: 'src/BeefyClient.sol'
+  line: 393
+  has: ') external {'
+  says: submitFinal is external with no sender check
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -281,12 +290,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Validator proofs recover with ECDSA and must equal the proof's account (no ERC-1271); the quorum is 334 of 500 and sampled proofs come from the bitfield, and the gateway's only upgrade path is a proven message through this client, so the agent's 1,054.99 ETH locks."
   claims: "15b08832dee07ef8a8fd2df8b90900b2ef8ada080e5bc8b12c10923040730a07"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The signing key is fixed, or replaced only by the same keys' signatures, and the affected users send the transaction themselves (the payout pays the caller, or the entry takes any caller, backed by the card's checks). Under the amended text that is the third-party case: the users who lose send, and the key's account runs no code there to vouch. It stays a migration notice at INFORMATIONAL."
+  claims: "0fb80196fa30b403bbb11abb8f55a135ee0bd1c61486f5a9cea8d8b0999a4fcf"
 related: []
 ---
 
 ## What happens
 
-Validator signatures are recovered with ECDSA and must match the stored set. A validator whose account takes real code stops counting; a new set needs the old set's signatures. Once a third take code the quorum fails, nothing can be proven, and the gateway cannot upgrade: its agent's ETH locks.
+Validator signatures are recovered with ECDSA and must match the stored set; anyone submits them. A validator whose account takes real code recovers nothing there, and a new set needs the old set's signatures. Once a third do, nothing can be proven: the gateway's agent ETH locks.
 
 ## Evidence
 
@@ -298,12 +313,12 @@ Validator signatures are recovered with ECDSA and must match the stored set. A v
 
 ### Mechanism
 
-submitInitial (src/BeefyClient.sol:279) proves the proof's account into the set's Merkle root (304, isValidatorInSet 844-851) and recovers the commitment hash with ECDSA.recover, reverting unless the recovered address is proof.account (313). verifyCommitment (658-700) and verifyFiatShamirCommitment (702-738) repeat the check for every sampled proof (680/690, 726/731); the bitfield must claim computeQuorum(length) = length - (length-1)/3 (643-644, used at 321, 520 and 562). The sets change only inside submitFinal (411 verifyCommitment, then 427-430 currentValidatorSet = nextValidatorSet and nextValidatorSet.root = leaf.nextAuthoritySetRoot) and submitFiatShamir (573, 587-590), from the MMR leaf of a commitment the stored current or next set signed; the contract has no owner, admin or upgrade function. At the block both sets hold 500 validators with the same root 0xad75d2a3... and latestBeefyBlock is 33,923,005. Under EIP-8151 a recovery of an account with real code returns nothing, so a validator whose account takes real code can never equal proof.account: its signatures are refused, and a relayer must leave it out of the bitfield.
+submitInitial (src/BeefyClient.sol:279) proves the proof's account into the set's Merkle root (304, isValidatorInSet 844-851) and recovers the commitment hash with ECDSA.recover, reverting unless the recovered address is proof.account (313). verifyCommitment (658-700) and verifyFiatShamirCommitment (702-738) repeat the check for every sampled proof (680/690, 726/731); the bitfield must claim computeQuorum(length) = length - (length-1)/3 (643-644, used at 321, 520 and 562). The sets change only inside submitFinal (411 verifyCommitment, then 427-430 currentValidatorSet = nextValidatorSet and nextValidatorSet.root = leaf.nextAuthoritySetRoot) and submitFiatShamir (573, 587-590), from the MMR leaf of a commitment the stored current or next set signed; the contract has no owner, admin or upgrade function. At the block both sets hold 500 validators with the same root 0xad75d2a3... and latestBeefyBlock is 33,923,005. Under EIP-8151 a recovery of an account with real code returns nothing, so a validator whose account takes real code can never equal proof.account: its signatures are refused, and a relayer must leave it out of the bitfield. Amended text: submitFinal takes any caller (open-final); a validator's code never runs there to vouch.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: A fixed gas amount: the code calls precompile 1 with GAS (82805260015afa15), so it fixes no gas; not a fixed-gas fault.
+- Ruled out: A fixed gas amount: the code calls precompile 1 with GAS (82805260015afa15), so it fixes no gas.
 - Ruled out: An ERC-1271 path: selector 0x1626ba7e is absent from the code, and every proof is compared with a recovered address only.
 - Ruled out: A proxy or an upgrade: the tool reads no proxy, no delegation and no admin, and the source has no owner or upgrade function.
 - Ruled out: The address not in use: 327 transactions called it in the 90 days to the block, latestBeefyBlock() is 33,923,005, and a real Fiat-Shamir submission (0xaa34c7fc) succeeded.
@@ -311,9 +326,9 @@ submitInitial (src/BeefyClient.sol:279) proves the proof's account into the set'
 - Ruled out: A separate issue on this address: transaction 0xaa34c7fc uses 2,057,477 of its 2,077,412 gas limit and fails under EIP-8151, which is its own card, not this notice.
 - Ruled out: The replay 0x7727ec89 with real code at the validator account fails, but the same transaction also fails under EIP-8151 without code at the signer (139,433 gas), so the card rests on the source.
 - Ruled out: A party relying on a signature it cannot undo (a rated issue): proofs and the bitfield are call arguments (submitInitial 279-292, submitFinal 386-393) and nothing stores a signature, so a commitment is resubmitted with other proofs and the relayer loses gas.
-- Ruled out: An EIP-7702 delegation at a validator account: EIP-8151 still recovers it, so only real code stops a validator.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

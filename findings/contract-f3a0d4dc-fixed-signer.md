@@ -1,10 +1,10 @@
 ---
 id: contract-f3a0d4dc-fixed-signer
 format: 2
-title: VES deposit stays locked if its fixed signer key moves to real code
+title: VES owner's deposit locks if the fixed signer key moves to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the signer key's account takes real code; the key is a constant nothing can replace.
+justification: The owner sends the fixed signer's signature; only the signer's own account can vouch, and nothing replaces the key.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,8 +23,9 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-action: Before moving the signer key to code, sign each owner's withdrawal so its VES can leave, or use an EIP-7702
-  delegation for the key.
+unfixed: third-party
+action: Sign each owner's withdrawal before the signer key's account takes real code; the owner cannot make that
+  account vouch.
 evidence_level: source
 checks:
 - id: clone
@@ -93,6 +94,7 @@ checks:
   for:
   - action
   - what
+  - justification
 - id: transfer
   source: '0xe1f7e5116b900ab45b3379e2bf67d67f85ce3362'
   file: contracts/VES.sol
@@ -213,12 +215,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (VES.sol:128-151) needs ecrecover to return the constant signer (lines 27-28, library line 12); sigreq reverts on a wrong signature; 1,000 VES held (bal)"
   claims: "9dec952eb5a34e7323885e3eb4f4bae91f19ff8f612418f362af13d1b91e2cc2"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the owner-only withdraw (VES.sol:128-151) needs the constant signer's signature (lines 27-28); notowner shows signer is not owner, so the owner loses and cannot make it vouch"
+  claims: "578573abcd5d22192878dd5829c676b9fe0f3bbc92252662321a971abcc530eb"
 related: []
 ---
 
 ## What happens
 
-This VES contract holds 1,000 VES that its owner paid in, and pays them back to the owner only with a signature from one key fixed in its code. If that key's account takes real code, the signature fails and the tokens stay locked; an EIP-7702 delegation keeps working.
+This VES contract holds 1,000 VES its owner paid in and pays them back only in the owner's own withdraw, with a signature from a key fixed in the code. If that key's account takes real code, it fails: a warm signer does not help, and only the signer's own account can vouch.
 
 ## Evidence
 
@@ -245,3 +253,4 @@ The address is an EIP-1167 clone that delegates every call to VES 0xe1f7e511. wi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: the owner sends the fixed signer's signature, and only the signer's own account could vouch.

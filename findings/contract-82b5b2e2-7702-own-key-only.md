@@ -2,7 +2,7 @@
 id: contract-82b5b2e2-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its EIP-7702 wallet logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every node check passes and backs its claim: the account's EIP-7702 logic accepts only signatures that recover to the account, the verifier co-signature is an added condition rather than another path, and execute is limited to the entry point. PQ-20 as a migration notice rated INFORMATIONAL with impact funds-locked follows the rules for an account that holds value."
   claims: "81efbfab1d6d5d7ae6087f6f39a6d2e435cbbfb0621f5405e21f84882175300d"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic compares each recovered signer with the account's own address; only the entry point may run its calls. All 16 checks re-ran ok on the node at block 26,438,999."
+  claims: "db9a74812fe3412439b45904cfe210faf14bdba3a2cc92edd0bc73139ef10c37"
 related: []
 ---
 
@@ -213,3 +219,4 @@ The address is an EOA (nonce 49) whose code is the EIP-7702 indicator to unverif
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -1,10 +1,11 @@
 ---
 id: mobius2dv2-b4a44838-fixed-gas-recovery
 format: 2
-title: Mobius2Dv2's fixed 3,000-gas proof check stops every daily jackpot draw
+title: 'Mobius2Dv2: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas is fixed in code; the contract is not a proxy, and every callback checks the proof.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -26,6 +27,7 @@ value:
 activity:
   txs_90d: 6
 impact: funds-loss
+unfixed: third-party
 action: From the owner, raise setSecondaryPrice so new rounds never request a draw or pay for failing proofs; pots
   join the next round's jackpot.
 evidence_level: source
@@ -37,6 +39,15 @@ checks:
   has: MOBIUS 2D
   says: the contract's own header names MOBIUS 2D and links its m2d.win website
   for: [notes, project]
+- id: cb-sender
+  source: '0xb4a448387403554616eb5b50aa4c48f75243a015'
+  file: Mobius2Dv2.sol
+  line: 916
+  has: require(msg.sender == oraclize_cbAddress(), "You can't do that!");
+  says: only Provable's callback address may deliver the draw
+  for:
+  - justification
+  - what
 - id: gas
   source: '0xb4a448387403554616eb5b50aa4c48f75243a015'
   file: Mobius2Dv2.sol
@@ -44,6 +55,7 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: the precompile gets a fixed 3,000 gas
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -404,12 +416,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mobius2d: Mobius2Dv2.sol:4 reads \"MOBIUS 2D\"; all 40 checks and the header facts hold on the node"
   claims: "c766d30df3662533c17ec08774d686bfb73d2628fed6416f9fe9663088bc771c"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by cb-sender (line 916), gas (line 843), cb, failed, retry, pay, devsub and price (0.0060 ETH per query at 300,000 gas): re-paid fees are lost; only Provable could warm."
+  claims: "a090f6a32c915d8d88f2b78eb2a0f33e06334e0cbafa69c5ba27ce1acfad6713"
 related: []
 ---
 
 ## What happens
 
-The daily draw's proof gives ecrecover 3,000 gas; under EIP-8151 it fails, and later buys pay 0.006 ETH per retry: dev share, then users' money. Provable answered from 0x0000…324b (2018); its two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+Mobius2Dv2's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and later buys pay 0.006 ETH per retry. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -421,7 +439,7 @@ The daily draw's proof gives ecrecover 3,000 gas; under EIP-8151 it fails, and l
 
 ### Mechanism
 
-A purchase calls _dailyJackpot (lines 1533-1556): once a day has passed since the last draw and the round's daily pot reaches four times its secondary price, it sends a Provable random query, paid from the contract's ETH (line 952; 0.0060 ETH at today's 300,000 callback gas); the owner can also send one with _triggerOraclize. __callback (913-925) clears oraclizePending and always runs oraclize_randomDS_proofVerify__returnCode; the Ledger proof's signatures go through verifySig (line 682) and safer_ecrecover: call(3000, 1, ...) at line 843. Under EIP-8151 the call fails, the address read back is the input hash, the proof fails and the callback only emits FailedRNGVerification. lastDailyJackpot moves only on a draw (1591), so the draw stays due and the next purchase requests and pays again, for as long as the round runs. The fees are charged against the dev share (1298); past it they are paid with players' money. The undrawn pot joins the jackpot seed at finalization (1408) and the next round's jackpot (1256). There is no proxy and no setting that skips the proof check. At the block round 18 has ended (soft deadline 2026-11-04) unfinalized, with a daily pot of about 0.000068 ETH. Mobius resolves Provable through 0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed (slot 2); the network name is eth_mainnet (slot 4); 0x000042425e06...324b answered it in 2018; the known senders are not registered at the connector.
+A purchase calls _dailyJackpot (lines 1533-1556): once a day has passed since the last draw and the round's daily pot reaches four times its secondary price, it sends a Provable random query, paid from the contract's ETH (line 952; 0.0060 ETH at today's 300,000 callback gas); the owner can also send one with _triggerOraclize. __callback (913-925) clears oraclizePending and always runs oraclize_randomDS_proofVerify__returnCode; the Ledger proof's signatures go through verifySig (line 682) and safer_ecrecover: call(3000, 1, ...) at line 843. Left cold under the amended EIP-8151, the call fails, the address read back is the input hash, the proof fails and the callback only emits FailedRNGVerification. lastDailyJackpot moves only on a draw (1591), so the draw stays due and the next purchase requests and pays again, for as long as the round runs. The fees are charged against the dev share (1298); past it they are paid with players' money. The undrawn pot joins the jackpot seed at finalization (1408) and the next round's jackpot (1256). There is no proxy and no setting that skips the proof check. At the block round 18 has ended (soft deadline 2026-11-04) unfinalized, with a daily pot of about 0.000068 ETH. Mobius resolves Provable through 0x1d3b2638a7cc9f2cb3d298a3da7a90b67e5506ed (slot 2); 0x000042425e06...324b answered it in 2018; the known senders are unregistered.
 
 ### Checks
 
@@ -432,8 +450,10 @@ A purchase calls _dailyJackpot (lines 1533-1556): once a day has passed since th
 - Ruled out: locked funds: the undrawn pot joins the next round's jackpot, players' returns leave by withdrawReturns, and the dev share by withdrawDevShare; the loss is the re-paid oracle fees.
 - Ruled out: the callback sender that answered this contract: Provable's 0x000042425e06b0b1e8e20a811c91d6864608324b sent __callback here in tx 0x1c5534ce40d439d11c0dfefce14005639c0dc5a41eea76d18118d688f66524be (block 6,584,196; that transaction failed); the study's table lists 32 recoveries here up to block 6,812,266 and none later.
 - Ruled out: copies: the dossier lists none, and no proxy points here.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

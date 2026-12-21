@@ -1,10 +1,11 @@
 ---
 id: contract-e445fc44-rotate-signer-before-migrating
 format: 2
-title: Swap validators must rotate their keys before moving to real code
+title: Swap users' refunds lock if every validator key moves to real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until a validator moves to real code; one validator's signature can replace that key first.
+justification: Users submit validator signatures; a validator is replaced only with validators' signatures, and only
+  they vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +24,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Replace any validator key with setValidator before moving that validator's account to real code.
+unfixed: third-party
+action: Replace a validator key with setValidator, signed by the current threshold, before that validator's account
+  takes real code.
 evidence_level: bytecode
 checks:
 - id: sel-check
@@ -124,6 +127,8 @@ checks:
   says: the same setValidator signed by a key that is not a validator reverts ERR_NOT_VALIDATOR
   for:
   - evidence-2
+  - justification
+  - what
 - id: count-ok
   call: '0xe445fc44a267dfb02ea116ad43f6788e91df44c8'
   data: '0x935d91dd000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000041639876431e0c9c29c2f0e5cb5050e26dc50b5c37aa360dd8ff9a59f55d2dd1eb42f3100dc6d03d34e2aebbff0c08174be87111ae83a44cb9b62cb53e3c860f0e1c00000000000000000000000000000000000000000000000000000000000000'
@@ -222,6 +227,15 @@ checks:
   says: a refund pays the deposit back to the user who made it
   for:
   - whose
+- id: refund-open
+  source: '0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04'
+  file: XSwapper.sol
+  line: 336
+  has: function refund(uint256 _swapId, address gasFeeReceiver, bytes[] memory signatures) external whenNotPaused {
+  says: the swapper's refund has no caller check beyond the pause, so the user or anyone submits the validators' signatures
+  for:
+  - justification
+  - what
 - id: req3
   call: '0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04'
   fn: swapRequests(uint256)(uint32,uint256,address,address,uint256,uint256,uint256,address,uint8)
@@ -422,12 +436,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, codex: brief.md confirms live validator checks, zero-recovery rejection and signed key rotation; the funded swapper uses this supervisor and can unpause; no duplicate exists."
   claims: "afe2fd1c7c331d6a4b99779352d6f3e3775150739f0af8106f48ada6df476c3e"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: zero-recover, rotate-ok/rotate-refused and refund-sig/refund-open settle it: users submit validator signatures and only validators' signatures replace one; XSwapper has no other refund exit"
+  claims: "aa2f5a7cf085892e0d307dfa50593644e7c49e13e26d3a0156bf5bdd39590eb1"
 related: []
 ---
 
 ## What happens
 
-This contract keeps five validators and accepts a request that one of them signs with ECDSA. A swapper, paused at this block and holding two users' deposits, relies on it for refunds and claims. A validator whose account takes real code stops counting; an EIP-7702 delegation keeps working.
+This contract keeps five validators and accepts a request one of them signs. A paused swapper holding two users' deposits uses it for refunds anyone submits. A validator with real code stops counting, and replacing one needs validator signatures. Warming does not help; only validators can vouch.
 
 ## Evidence
 
@@ -455,3 +475,4 @@ The code is unverified. The swapper 0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04 n
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: users submit validator signatures, and only validators' signatures replace a validator.

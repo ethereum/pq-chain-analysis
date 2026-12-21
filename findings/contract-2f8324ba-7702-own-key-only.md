@@ -2,7 +2,7 @@
 id: contract-2f8324ba-7702-own-key-only
 format: 2
 title: Smart account's own signatures stop counting if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the holder gives this account real code; until then its EIP-7702 delegation keeps
   working.
@@ -103,6 +103,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation, self-compare, InvalidSignature revert and USDT balance re-read; node shows the cited tx sent by relayer 0xc557 with a 65-byte signature and two USDT Transfers out of the account."
   claims: "d5c9180aa6126f1d9ef06eb8df07d378e1df0d9ea1e642c1b8c360a5fcb177ba"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated code compares the recovered signer with its own address and reverts when they differ. All 6 checks re-ran ok on the node at block 26,438,999."
+  claims: "e168417f095e8cd6f2dbe0418568d6a80c81f7e53bee56f63ef5e7e4564b8c04"
 related: []
 ---
 
@@ -132,3 +138,4 @@ The address holds an EIP-7702 delegation to 0xd1c4...82f1 (unverified; it names 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

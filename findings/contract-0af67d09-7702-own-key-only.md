@@ -2,7 +2,7 @@
 id: contract-0af67d09-7702-own-key-only
 format: 2
 title: HideMeBurnerExecutor account runs signed batches only for its own key
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Refuses a batch signed by another key, even one whose address holds code answering ERC-1271.
 category: migration-notice
@@ -113,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg, name, own-ok, other-refused and other-1271-refused all returned as stated: own-key signature accepted, another key's reverts (0x82b42900) with and without ERC-1271 code."
   claims: "cd17278c9645535caa2e6bc497dabe0b8bed8cc877fcbeddc074a02fd521dd9e"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed on a throwaway account given the delegation: execute takes only the account own-key signature, refuses another key even with ERC-1271 code there; no duplicate."
+  claims: "41a8a306f4310e0897152ce1a70a298f9f358cdd87bf6140a49ce583384b9328"
 related: []
 ---
 

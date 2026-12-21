@@ -4,8 +4,7 @@ format: 2
 title: Honest DKG submitters can be slashed when a signer's account takes real code
 status: confirmed
 severity: LOW
-justification: A signer moving to real code gets an honest submitter slashed; a timelocked 6-of-N Safe can upgrade
-  the wallet registry.
+justification: "A timelocked 6-of-N Safe can upgrade the registry; only the signer's own code could vouch, which the submitter cannot."
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -324,6 +323,11 @@ checks:
   says: 400e18 units is 400 WBGL
   for:
   - what
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -347,6 +351,12 @@ reviews:
     are a 6-of-9 Safe) to check signatures at submission. Claude''s measured gas bound rules out a fake out-of-gas
     failure. Second refuter agreed on the substance and its wording points were applied; a fresh refuter agrees
     on the final card. Claude read the sheet.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Challenge calls validate() in try with full gas (EcdsaDkg 411-439) and seizes the submitter's 400 WBGL; the challenger sends, so the submitter cannot make the signer vouch"
+  claims: "95515c8c2a7b0816b2ddf7c384c200b53680931e944179b68a9f63f52dacb37d"
 related: []
 ---
 
@@ -363,19 +373,19 @@ This validator re-checks operators' signatures on a key-generation result when i
 
 ### Mechanism
 
-Wallet registry 0x82711884 (proxy, implementation 0xd156db40) stores this address as its DKG validator (storage slot 152). Operators sign the DKG result off-chain; one submits it, and during the challenge period (115 blocks at the block) anyone can call challengeDkgResult. EcdsaDkg.challengeResult calls validate() in a try: a valid result reverts the challenge, a false return or a revert marks the result malicious; challengeDkgResult then seizes the submitter's stake (400e18 at the block) and pays the challenger. validateSignatures recovers each 65-byte signature with OpenZeppelin ECDSA.recover and compares it with the operator address from the sortition pool. Under EIP-8151 ecrecover returns nothing for an operator whose account has real code: ECDSA.recover reverts ('invalid signature'), validate reverts, and the catch branch slashes the submitter. A signer can trigger this on purpose by moving to real code after signing. An EIP-7702 delegation still recovers. The registry sets the validator once (EcdsaDkg.init) and has no setter; the fix is an upgrade of the registry proxy, whose ProxyAdmin 0x7affa05f is owned by a timelock (1-day delay). Registry governance (an EOA with nonce 140) can also lower the slashing amount with updateSlashingParameters.
+Wallet registry 0x82711884 (proxy, implementation 0xd156db40) stores this address as its DKG validator (slot 152). Operators sign the DKG result off-chain; one submits it, and during the challenge period (115 blocks) anyone can call challengeDkgResult. EcdsaDkg.challengeResult calls validate() in a try: a valid result reverts the challenge, a false return or a revert marks the result malicious; challengeDkgResult then seizes the submitter's stake (400e18 at the block) and pays the challenger. validateSignatures recovers each 65-byte signature with OpenZeppelin ECDSA.recover and compares it with the operator address from the sortition pool. Under EIP-8151 ecrecover returns nothing for an operator whose account has real code: ECDSA.recover reverts ('invalid signature'), validate reverts, and the catch branch slashes the submitter. A signer can trigger this on purpose by moving to real code after signing. An EIP-7702 delegation still recovers. The registry sets the validator once (EcdsaDkg.init) and has no setter; the fix is an upgrade of the registry proxy, whose ProxyAdmin 0x7affa05f is owned by a timelock (1-day delay). Registry governance (an EOA with nonce 140) can also lower the slashing amount with updateSlashingParameters.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for operators with code: validateSignatures has none (lines 245-255).
-- Ruled out: this address being unused: registry 0x82711884 holds it as its DKG validator (slot 152), its sortition pool 0xde8f101e is owned by that registry, has three operators, and the registry locked a DKG at block 24,698,334.
-- Ruled out: operators already with code: the three pool operators have no code at the block, so nothing breaks today; it starts when one takes real code.
-- Ruled out: a gas break by itself: challengeDkgResult requires 50,000 gas left at its end (WalletRegistry.sol line 853, EcdsaDkg.sol lines 461-466; 50,000 at the block). A call keeps back 1/64, so a validator that ran out of gas would have had about 63 x 50,000 = 3.15M. Claude's fork replay of tBTC's last DKG approval (tx 0xdad12778…, block 26,409,794: 3,263,068 gas today, 3,347,668 under EIP-8151, 104 recoveries) bounds validate() at about 2.9M today and 2.97M under EIP-8151, about 6% below 3.15M, so nobody can fake an out-of-gas failure. Validator results hold at most 100 signatures (EcdsaDkgValidator.sol lines 164-166). The replay is not in this dossier.
+- Ruled out: this address being unused: its registry (above) owns sortition pool 0xde8f101e, which has three operators, none with code at the block, and locked a DKG at block 24,698,334.
+- Ruled out: a gas break by itself: challengeDkgResult requires 50,000 gas left at its end (lines 853 and 461-466). A call keeps back 1/64, so a validator that ran out of gas would have had about 63 x 50,000 = 3.15M. Claude's fork replay of tBTC's last DKG approval (tx 0xdad12778…, block 26,409,794: 3,263,068 gas today, 3,347,668 under the pinned EIP-8151, 104 recoveries) bounds validate() at about 2.9M today and 2.97M under it, so nobody can fake an out-of-gas failure; the amended price is lower. Results hold at most 100 signatures (lines 164-166). The replay is not in this dossier.
 - Ruled out: copies 0x0125c897 (pool 0xc2731fb2) and 0x66efd639 (pool 0x5d83c4fa) validate other pools; each is its own row and was not judged here.
-- Ruled out: the registry's own signature checks (inactivity claims, wallet signatures) belong to the registry's row, not this one.
+- Ruled out: the registry's own signature checks (inactivity claims, wallet signatures) belong to the registry's row.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

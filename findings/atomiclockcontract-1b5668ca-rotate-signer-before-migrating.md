@@ -26,7 +26,8 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Replace the executor key with updateExecutors before moving that executor's account to real code.
 evidence_level: source
 checks:
@@ -148,6 +149,32 @@ checks:
   says: the admin account has sent transactions
   for:
   - notes
+- id: setter
+  source: '0x75ab2abb77c70d6a3592795e7240c3a6ae9ce10e'
+  file: contracts/Permissions.sol
+  lines:
+  - 176
+  - 192
+  has: _checkMultiSignatures(digest, r, yParityAndS, executors, exeIndex);
+  says: updateExecutors installs a new executor set only when the current executors' signatures pass
+  for:
+  - notes
+- id: open-submit
+  source: '0x75ab2abb77c70d6a3592795e7240c3a6ae9ce10e'
+  file: contracts/lock/AtomicLockContract.sol
+  lines:
+  - 135
+  - 135
+  has: function executeUnlock(bytes32 reqId, bytes32[] memory r, bytes32[] memory yParityAndS, address[] memory executors, uint256 exeIndex) external {
+  says: executeUnlock has no caller check
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -175,12 +202,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeUnlock pays only after _checkMultiSignatures (AtomicLockContract.sol:135-157, Permissions.sol:296); one executor with threshold 1; admin can upgrade (line 26)"
   claims: "6d055e25c101c8ac160c16bb27d6f012a30ef782e64e7275353e87845580fe2d"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeUnlock is open to any caller (AtomicLockContract.sol:135) and only executor-signed updateExecutors (Permissions.sol:176-192) or an upgrade replaces the set; users' tokens stay held (line 64)"
+  claims: "839604940d2c58afbca81af6ebe9e3e648aea7f2c4eac78e41053d342c59093b"
 related: []
 ---
 
 ## What happens
 
-This bridge lock releases users' locked tokens only when an executor signs with ECDSA; one executor is set, with a threshold of one. If that executor's account takes real code, unlocks stop until the executor set is replaced or the admin upgrades; an EIP-7702 delegation keeps working.
+This bridge lock pays users' locked tokens when its one executor signs; anyone sends executeUnlock. An executor account with real code cannot vouch there, as its code does not run in that call. Only executor signatures or an admin upgrade replace the set, so unlocks stop. EIP-7702 still works.
 
 ## Evidence
 
@@ -191,13 +224,12 @@ This bridge lock releases users' locked tokens only when an executor signs with 
 
 ### Mechanism
 
-The proxy runs implementation 0x75ab2abb (UUPS). executeUnlock (AtomicLockContract.sol, lines 135-162) builds an eth-signed digest of the request and calls _checkMultiSignatures; __checkExecutorsForIndex (Permissions.sol, lines 259-288) requires at least the threshold of distinct listed executors of the chosen index, and __checkSignature (line 296) requires each listed executor to equal ecrecover of its signature. executeLock and updateExecutors use the same check. At the block index 0 is the only executor set: one executor, 0x0014eb4a, an account with no code, threshold 1; index 1 does not exist, so no rotation is pending. updateExecutors (lines 176-208) installs a new set, effective 1.5 to 5 days later, when the current executors sign it. _authorizeUpgrade is onlyAdmin; the admin 0x000039dd is an account with no code. Users' tokens locked without the vault flag stay in this contract (line 64) and leave it through executeUnlock or, for the proposer, cancelLock after expiry, which needs no signature.
+The proxy runs implementation 0x75ab2abb (UUPS). executeUnlock (AtomicLockContract.sol, lines 135-162) builds an eth-signed digest of the request and calls _checkMultiSignatures; __checkExecutorsForIndex (Permissions.sol, lines 259-288) requires at least the threshold of distinct listed executors of the chosen index, and __checkSignature (line 296) requires each listed executor to equal ecrecover of its signature. executeLock and updateExecutors use the same check. At the block index 0 is the only executor set: one executor, 0x0014eb4a, an account with no code, threshold 1; index 1 does not exist, so no rotation is pending. updateExecutors (lines 176-208) installs a new set, effective 1.5 to 5 days later, when the current executors sign it. _authorizeUpgrade is onlyAdmin; the admin is 0x000039dd. Users' tokens locked without the vault flag stay in this contract (line 64) and leave it through executeUnlock or, for the proposer, cancelLock after expiry, which needs no signature. Amended text: executeUnlock takes any caller (open-submit); the executor's code never runs there to vouch, and only executor-signed updateExecutors (setter) or an admin upgrade replaces the set.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for an executor with code: __checkSignature only compares the executor with ecrecover (Permissions.sol, line 296).
-- Ruled out: an unset key: the executor 0x0014eb4a has no code and a nonce of 882 at the block.
 - Ruled out: a fixed gas amount: the recovery is Solidity's built-in ecrecover, which forwards all remaining gas, so nothing breaks under EIP-8151 with nobody migrating.
 - Ruled out: the proxy address's own verified source bundle holds a different AtomicLockContract (channel pumpBTC Bridge); the card follows the implementation the EIP-1967 slot names, whose source sets channel BEVM Bridge.
 
@@ -205,3 +237,4 @@ The proxy runs implementation 0x75ab2abb (UUPS). executeUnlock (AtomicLockContra
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

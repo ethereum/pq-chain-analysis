@@ -2,7 +2,7 @@
 id: contract-89b12f36-7702-own-key-only
 format: 2
 title: Account's signed sweeps stop if it takes this unverified logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping its EIP-7702 delegation avoids
   it.
@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: cmp and otherkey show the delegate accepts only the account's own recovered key; tx1 (relayer 0x40b3d4ac calling 0x001dd2d3) shows the signed path live; balances match"
   claims: "eedbfeb8ebd8b2e254391b5f59d14f2d272c5d4b34b4e6a2bd0bc6d9ab69d9c3"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: sweeps signed by another key revert BadSig, unsigned ones refuse other callers, the relayed sweep succeeded and held-token balances were read; no other finding filed."
+  claims: "9f1ff532437195c056665cb1c8efe9781a9f4a8752db96628a6292cbb492653d"
 related: []
 ---
 

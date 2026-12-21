@@ -60,12 +60,22 @@ checks:
   ref: "https://github.com/CPerezz/pq-chain-analysis/blob/813db3ac5a6528abb0e1a8f26f92b2cd66390bd5/studies/eip-8151-impact/results/area-s/aa-bundle-replays.jsonl"
   says: "the study's fork engine replayed the bundle today, with code at the signer and with a delegation"
   for: [what, evidence-2, justification, notes]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: "Claude (area S of the study: ERC-4337 validation frames from the traced window; real bundles replayed with code at a shared signer)"
   date: 2026-11-25
   by: ai-assisted
   verdict: reported
+- who: "parithosh:01a25a43-beea (Claude), issue #3978, UserOperationEvent over blocks 26,445,000-26,660,000 (2026-11-18 to 2026-12-18, 29.96 days), signer code and nonce read at block 26,660,000: Pimlico singleton paymaster signer 0x4337dd7891df2580890e4f6eab503465efeb6afe (paymaster 0x6666666666667849c56f2850848ce1c4da65c68b) 3,920 accounts, 9,224 ops (308 a day); Alchemy Gas Manager verifyingSigner 0x13dc4c4458941ef33e02c9b5a34c4d55b6f5dbc2 (paymaster 0x4fd9098af9ddcb41da48a1d78f91f1398965addc) 12,107 accounts, 30,989 ops (1,034 a day); both EOAs, no code, nonce 0"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+  pattern: PQ-23
 reviews:
 - who: EntryPointRefuter, refuter (a fresh agent that tried to break the card)
   date: 2026-11-25
@@ -85,12 +95,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: handleOps reverts the whole bundle on a failed signature check (source line); the pinned public replay record holds this bundle's runs today, with code at the signer and delegated."
   claims: "0f007e7c03d40669019da3fdd3ade977b89eff91c0acc136b731e7592a1fe083"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The whole bundle reverts on one failed validation (whole-bundle) and the bundler pays; only the shared signer's own code could vouch, and warming it changes nothing because the empty answer comes from code. The rating is unchanged."
+  claims: "8c620d298b1524d847394e9d42a518b35ca246c0437c88dd38bb271547d8df70"
 related: []
 ---
 
 ## What happens
 
-Bundlers simulate each operation before bundling it, trusting that `ecrecover` reads no state. Under EIP-8151 it reads the signer's code, so one transaction giving a shared signer real code voids every pending operation it signed, and this entry point reverts the whole bundle.
+Bundlers simulate operations first, trusting ecrecover reads no state. Under EIP-8151 it reads the signer's code: giving a shared signer code voids its pending operations, and this entry point reverts the whole bundle. The bundler pays; only the signer's code can vouch, and warming it does not help.
 
 ## Evidence
 
@@ -115,3 +131,4 @@ Bundlers simulate each operation before bundling it, trusting that `ecrecover` r
 - 2026-11-25: reported and executed (study eip-8151-impact, area S: ERC-4337 validation frames, real bundles replayed).
 - 2026-11-25: reviewed by a refuter agent; operation counts tied to the replay record, the ERC-7562 premise given a check; settled.
 - 2026-12-13: #2367: the replay checks of this bundle are gone; the pinned record the card already cites (`executed`) holds all its runs, now also for notes (#2320).
+- 2026-12-18: rewritten for the amended EIP-8151.

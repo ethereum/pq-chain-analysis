@@ -2,7 +2,7 @@
 id: contract-69f1bca3-7702-own-key-only
 format: 2
 title: EIP-7702 account accepts only its own key; do not give it real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Its signed operations work while the account stays a delegation; with real code they would stop.
 category: migration-notice
@@ -18,6 +18,7 @@ contract:
   family: a00915a8526a022554953c9bf31d3bdc
 value:
   usd: 1
+  whose: users
   basis: held
 activity:
   txs_90d: 2
@@ -35,6 +36,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 - id: ec
   bytecode: '0xa036a5347270055a88f3bb5060a96f794855634c'
   has: 5b5f6001888888886040515f8152
@@ -110,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node: 7702 delegation to 0xa036...634c; its code at 0x174b-0x17b9 reverts 0x8baa579f unless recovered == ADDRESS, no 1626ba7e; relayer tx 0xcb98... calls 0x4b58590f"
   claims: "c7f2668a261d05816a45d7fb6055f99a8f429f684981cff94b4c5320f28bde88"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's bytecode reverts unless the recovered address is the account's own address. All 7 checks re-ran ok on the node at block 26,438,999."
+  claims: "1094db42c5c86db13ec9f948b2c5a0e5bbcdd1a95cb789251a08a06271f7f458"
 related: []
 ---
 
@@ -141,3 +149,4 @@ The account's code is a 23-byte EIP-7702 delegation to 0xa036...634c, unverified
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

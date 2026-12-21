@@ -100,6 +100,11 @@ checks:
   reverts: true
   says: the router answers no owner
   for: [justification, action]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -113,14 +118,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims settled: scalarToAddress uses ecrecover (410-421), claim and refund check secrets against commitments (312, 397) within the stated windows, and the router is ownerless and immutable"
   claims: "453ad0e79ebc8f0e287c130dadd23d4473099bb284b6c09770dfeca234319bde"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
+  claims: "5bf0f18c5004924745991ce4b8d19de2e6d760f0fb5ccc57edeaf3e52a6de4df"
 related: []
 ---
 
 ## What happens
 
-Swaps here pay the claimer, or refund the owner from the first deadline, when each reveals a secret key checked
-with ecrecover. Under EIP-8151 with EIP-7851, whoever sees a secret first can give its address real code: that
-claim or refund then fails for good.
+Swaps here pay the claimer, or refund the owner from the first deadline, when each reveals a secret key checked with ecrecover. Whoever sees a secret first can give its address code, and the reveal then fails. No amendment helps: who gave it code gains, and code, not gas, empties the answer.
 
 ## Evidence
 
@@ -159,6 +168,7 @@ claims from `timeout2`. Its source names it the Kelex router before V5, which sa
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282); filed as its own entry on the owner's request (one per version).
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)). Which
+- 2026-12-18: rewritten for the amended EIP-8151.
   router Kelex sends users to decides neither filing nor rating (the owner's rule of 2026-12-07: "file everything
   we find"; the entry stands as its own card on the owner's one-per-version request), and the other-chain loss is
   off this contract.

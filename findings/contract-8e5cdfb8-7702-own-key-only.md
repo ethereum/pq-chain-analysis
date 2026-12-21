@@ -2,7 +2,7 @@
 id: contract-8e5cdfb8-7702-own-key-only
 format: 2
 title: Account would lock its funds if it takes its signed-call logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account moves to real code; its own signature then stops counting.
 category: migration-notice
@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegated account (unverified logic 0x20f16ec6): signed calls run only if they recover to the account itself; live; with real code its funds lock. Bytecode and replay checks; stays candidate. PQ-20 INFORMATIONAL."
   claims: "bf21ea215272ce7eb5fdc5517b0ccfcb522317314f2c773e7a3ef75f50885a46"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated code recovers the signer and reverts with InvalidSignature unless it is the account itself. All 13 checks re-ran ok on the node at block 26,438,999."
+  claims: "6735413708dd26aa2334e751f7e7848858b3492b9960195f8644de9e62955466"
 related: []
 ---
 
@@ -181,3 +187,4 @@ The account (nonce 13, an EOA) holds an EIP-7702 delegation to unverified logic 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Before moving the owner's account to real code, switch to direct calls from the owner, or upgrade this account.
 evidence_level: source
 checks:
@@ -173,6 +174,11 @@ checks:
   says: the account has no EntryPoint deposit
   for:
   - evidence-3
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -203,12 +209,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the owner-only ECDSA recovery in _validateSignature, the owner direct execute and upgrade paths, the stored owner, the EntryPoint nonce and the balance. PQ-19 at INFORMATIONAL fits: only the signed path is lost if the owner account takes real code."
   claims: "02127ae5d397662aaffbf9977e023dfd6c1d3f2605cd97e62939bf6c8239a795"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "fdb84172dda308bb28af76609d95fc630946d114a09f155a5dd28fbf73ca9faa"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account runs user operations only when an ECDSA signature recovers to its stored owner. If the owner's account takes real code, those operations fail; an EIP-7702 delegation keeps working. The owner can still call the account directly to act or upgrade it.
+This ERC-4337 account runs user operations only when an ECDSA signature recovers to its stored owner. If the owner's account takes real code, they fail: the recovery runs before any code of the owner. The owner can still call the account directly.
 
 ## Evidence
 
@@ -236,3 +248,4 @@ EIP-1967 proxy (ParkERC1967Proxy, OpenZeppelin ERC1967Proxy) delegating to the v
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

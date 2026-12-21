@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: no-vouch
 action: Have each account owner move ownership to a fresh EOA with transferOwnership before giving the owner's address
   real code.
 evidence_level: source
@@ -189,12 +190,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _verifySignature recovers and matches the stored owner, no 1271 (lines 160-180); transferOwnership by the account only, refuses code (line 57); in use"
   claims: "7daa6218f67d4e30ed414e71a51e16583610489743c57430c348575d2ed97650"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "dcc3d5d868cf3a27a1be7d94c6873e31183d0b517407288e657a48af5809152d"
 related: []
 ---
 
 ## What happens
 
-This module lets a Biconomy smart account act when the owner key stored for it signs with ECDSA. If the owner's address takes real code first, its signatures stop counting, and an account that relies on this module alone cannot change owner. An EIP-7702 delegation keeps working.
+This module lets a Biconomy account act when its stored owner signs with ECDSA; if that owner's address takes real code first, its signatures stop counting. The check runs in validateUserOp, where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: no-vouch
 action: Move the funds out, or upgrade the wallet to logic with another key, before the owner account takes real
   code.
 evidence_level: source
@@ -178,12 +179,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp requires ECDSA recovery to equal the fixed owner (SignatureManager.sol:183-190); updateImplement is self-only (SelfAuthorized.sol:9); owner, slot 0, no modules on node"
   claims: "3a7b4d8ce96f557475937f10e0b8f24cd61fc7bac4a2c1ed2cb71a906d229242"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "bc6710e87647fb47a1c5becfad437b60b90fea30c11fca4306bf24cff045eee9"
 related: []
 ---
 
 ## What happens
 
-This smart wallet runs an operation only when its owner's ECDSA signature recovers to the owner set at creation. If the owner account takes real code, no operation passes and its funds stay locked, unless an owner-signed upgrade first sets logic with a new key. An EIP-7702 delegation keeps working.
+This smart wallet runs an operation only when its owner's ECDSA signature recovers to the owner set at creation; execute answers only the EntryPoint. If the owner takes real code, no operation passes and funds lock; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

@@ -4,7 +4,7 @@ format: 2
 title: Lithium channel parties moving to real code can void co-signed states
 status: confirmed
 severity: CRITICAL
-justification: A party that relied on a co-signed state loses its balance, and nobody can change the contract.
+justification: "The counterparty loses its balance, only the cheater's own code could vouch, and nobody can change the contract."
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -92,6 +92,11 @@ checks:
   - action
   - evidence-2
   - justification
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -117,6 +122,12 @@ reviews:
     honest party loses. Fix: a new deployment that asks parties with real code through ERC-1271, channels moved
     before activation. Refuter agreed with no objection; no correction by the reader. The two replays that fail
     under EIP-8151 alone belong to the address''s queued sender-gas-limits row, not to this card.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Newer co-signed state and revocation need the cheater's OZ ECDSA recovery (LithiumVerification 95-100, 206-209) with no gas cap; the counterparty cannot make it vouch; no upgrade"
+  claims: "f7be5e3e1bcbbf6dc7934125f5309904239b8fe7e92964e47162c029e20ce9eb"
 related: []
 ---
 
@@ -146,3 +157,4 @@ unilateralSettleChannel verifies each asset state with verifyAssetChannelStateSi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-27: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

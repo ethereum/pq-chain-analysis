@@ -2,7 +2,7 @@
 id: contract-b122017e-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its delegated wallet logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -257,6 +257,12 @@ reviews:
     unverified code (bytecode evidence). Action: keep the delegation or move to logic with another key before taking
     real code. Refuter agreed with no objection (it adds that the account''s USDT would lock too); reader read the
     sheet, no correction.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account logic recovers one signature and accepts it only when it equals the account's own address. All 26 checks re-ran ok on the node at block 26,438,999."
+  claims: "fc3768fed7ca87ada654259f98b39c740085fcb858b0ef89e89de57f1c9e395c"
 related: []
 ---
 
@@ -289,3 +295,4 @@ EOA delegated (EIP-7702) to 0x490a...ca1d: unverified, no SLOAD/SSTORE/DELEGATEC
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -2,7 +2,7 @@
 id: contract-43417516-7702-own-key-only
 format: 2
 title: Account's signed batches stop if it takes its delegate logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping the EIP-7702 delegation avoids
   it.
@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "0b1e342815514f444a56d4b1b095f002dd5f374be3c71d4bfeab0e7561ecf033"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: batch needs self-key signature (no 1271, no unsigned path), counter 4 and last batch tx match, delegation and balance read; no duplicate."
+  claims: "82f90c4409490baf27a6e10b3f21b20ba3af41dc2f21d3d1865218cd958f2488"
 related: []
 ---
 
