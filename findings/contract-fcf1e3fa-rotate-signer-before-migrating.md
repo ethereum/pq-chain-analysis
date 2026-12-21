@@ -1,10 +1,11 @@
 ---
 id: contract-fcf1e3fa-rotate-signer-before-migrating
 format: 2
-title: A LOOM vault with one validator key needs it rotated before real code
+title: LOOM vault withdrawals stop if its one validator's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Fine until the lone validator moves to real code; adding a second key first avoids it.
+justification: Users send their own validator-signed withdrawals and cannot make it vouch; only validator signatures
+  change the set.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,10 +24,27 @@ value:
 activity:
   txs_90d: 2
 impact: funds-locked
+unfixed: third-party
 action: Add a second validator key with the add-validator function before the current validator's account takes
   real code.
 evidence_level: bytecode
 checks:
+- id: caller-sends
+  call: '0xfcf1e3fa575a313fd81fea2caa06269b49f1a528'
+  data: '0x2cd2e930000000000000000000000000000000000000000000000371d55c3338dc11996f000000000000000000000000000000000000000000000000000000000000006000000000000000000000000042476f744292107e34519f9c357927074ea3f75d00000000000000000000000000000000000000000000000000000000000000420124e8a5a182a8c6338022cf6cf8f7a43be1ea2f5ea9074756d82769e9540e87df2a21bf16427d2cf38376f811aeefcb665412c40063e2b4ac72286377034ee4221c000000000000000000000000000000000000000000000000000000000000'
+  from: '0x77290b72244bdb5065e9691a1694650dc9ac6f0a'
+  at: 26041474
+  is: '0x'
+  says: the payout of block 26,041,475 passes when its caller 0x7729...6f0a sends it, at the block before it ran
+  for: [what, justification]
+- id: bound-to-sender
+  call: '0xfcf1e3fa575a313fd81fea2caa06269b49f1a528'
+  data: '0x2cd2e930000000000000000000000000000000000000000000000371d55c3338dc11996f000000000000000000000000000000000000000000000000000000000000006000000000000000000000000042476f744292107e34519f9c357927074ea3f75d00000000000000000000000000000000000000000000000000000000000000420124e8a5a182a8c6338022cf6cf8f7a43be1ea2f5ea9074756d82769e9540e87df2a21bf16427d2cf38376f811aeefcb665412c40063e2b4ac72286377034ee4221c000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  at: 26041474
+  reverts_with: Message not signed by a validator
+  says: the same payout sent by any other address is refused, so the validator signs for the user who sends it
+  for: [what, justification]
 - id: balance
   call: '0x42476f744292107e34519f9c357927074ea3f75d'
   fn: balanceOf(address)(uint256)
@@ -147,12 +165,18 @@ reviews:
     (rated) applies and this INFORMATIONAL notice is wrong; not checkable on Ethereum; whose: the card never says
     whose the 33.6M LOOM is (depositors'', released by the validator) and shows $0 because LOOM is unpriced; action:
     with one validator the lone key must sign the add call itself, so the card could say it needs that key''s signature.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the payout recovers a validator signature bound to its sender: it passes for its caller and reverts 'Message not signed by a validator' for any other (caller-sends, bound-to-sender); the one stored validator also approves set changes, so users cannot make it vouch and no direct setter replaces it: unfixed third-party. Every check re-ran ok."
+  claims: "c342cde5ec1fb6d7ee18d35f3fdbfdd0938a9d202fd8f004ca62108c0234a2b1"
 related: []
 ---
 
 ## What happens
 
-It holds 33.6 million LOOM and pays it out against a validator's ECDSA signature. One validator is stored; changing the set also takes validator signatures. If its account takes real code, its signature stops counting; an EIP-7702 delegation keeps working.
+It holds 33.6 million LOOM and pays it to a user who sends a withdrawal signed with ECDSA by a stored validator. One validator is stored, and only validator signatures change the set. Users cannot make it vouch: if its account takes real code, no withdrawal or set change passes.
 
 ## Evidence
 
@@ -168,6 +192,10 @@ Unverified code, read from heimdall's decompile (a lead) and checked against the
 
 ### Checks
 
+- Amended EIP-8151: a payout replayed from another address reverts 'Message not signed by a validator', so the signed
+  message binds the sending user; users who withdraw send the transaction and cannot make the validator vouch, and the
+  set changes only by validator signatures, which the lead's ruling on #3442 does not count as a setter (unfixed:
+  third-party).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: no isValidSignature selector in the code (checks no-1271, no-1271-legacy); the recovered address is looked up in a mapping.
 - Ruled out: Fixed gas: the recovery staticcalls are preceded by GAS (offsets 0x10cd, 0x1400), so no amount is fixed.
@@ -184,3 +212,4 @@ Unverified code, read from heimdall's decompile (a lead) and checked against the
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: #3445: kept with unfixed: third-party; users send their own validator-signed withdrawals.
