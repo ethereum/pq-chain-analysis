@@ -352,6 +352,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All claims match the checks: claimReward recovers the signer with ecrecover and requires equality with the stored owner, transferOwnership lets the owner rotate that key, and the contract holds 14,752.5667 TGX; the PQ-17 migration notice and INFORMATIONAL severity follow."
   claims: "f5a45f2d48dd26fa94f233504bc43ed10d9660d30046a472e5b19b75ac772320"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the claim signer is the stored owner, which the owner replaces by a direct transferOwnership behind a plain caller check that recovers no key (RewardChannel.sol 97-105; checks src-transfer-owner, src-onlyowner), and the owner is a live account (owner-code, owner-nonce), so rotating the key is the fix and keeps working after the owner's account has code; the owner can also sweep the pool with moveToNewChannel (src-move). Read by #3445."
 related: []
 ---
 

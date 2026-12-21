@@ -12,6 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28'
+  name: MayhemInferencePool
   code: decompiled
   code_url: code/0xde4d718457a07daf0ad9cf9bc9b0079bf633aa874340e225e5dd92b28de987e3.sol
   copies: 1
@@ -133,6 +134,11 @@ reviews:
     cover 62.4 TAP. Re-rated HIGH to INFORMATIONAL, PQ-17. The refuter showed a rescue takes only the surplus (0
     at the block; a 1-wei rescue reverts), so the reader rewrote the action: post roots that release the deposits
     before the signer migrates. Candidate: who deposited needs the Deposit logs.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: every function that recovers the governance signer (proposeMaxEpochDelta, proposeRoot, proposeRescue: MayhemInferencePool.sol 195, 253, 395, all onlyOwner; check owngate) is sent only by the operator's owner key, which calls the governance signer's wallet first so it vouches in that transaction; claims against posted roots and burn need no signature. The name is filled from the now-verified source. Read by #3445."
 related: []
 ---
 

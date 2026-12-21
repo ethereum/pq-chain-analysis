@@ -184,6 +184,11 @@ reviews:
     keeps working. Call setOperator with a new key before the owner and operator account moves to real code. INFORMATIONAL
     PQ-17 (candidate), kept from the old entry. Refuter agree. Reader (overnight rule): whose set to null (no check
     shows whose money it is).'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the tokens held are the operator's own (deposit-1 and deposit-2 come from the operator, which is also the owner), so the one who would lose is the one who signs and acts; and setOperator is a direct call behind the owner check (setop-guard refuses another caller, setop-owner passes), so the owner replaces the operator key with no recovery. Read by #3445."
 related: []
 ---
 

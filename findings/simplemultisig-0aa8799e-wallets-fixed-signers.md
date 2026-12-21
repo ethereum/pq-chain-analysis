@@ -1,11 +1,11 @@
 ---
 id: simplemultisig-0aa8799e-wallets-fixed-signers
 format: 2
-title: Two-of-three fixed-owner wallet locks once two owners move to real code
+title: Wallet sent only by a fixed executor locks once two owners take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if owners move their accounts to real code; before that, two owners can sign the funds
-  out.
+justification: Only a fixed executor that is not an owner sends execute, so the owners cannot vouch in it; nothing
+  replaces them.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Before a second owner moves to real code, have two owners sign and the executor send funds to a wallet whose
   owners can change.
 evidence_level: source
@@ -68,6 +69,7 @@ checks:
   has: require(msg.sender == executor);
   says: only the executor may send execute
   for:
+  - justification
   - action
   - what
 - id: ctor
@@ -79,6 +81,7 @@ checks:
   has: executor = msg.sender;
   says: the constructor sets owners, threshold and executor
   for:
+  - justification
   - what
 - id: thr
   call: '0x0aa8799e517c6f95771ae455f8bfed41b0146567'
@@ -153,6 +156,7 @@ checks:
   is: false
   says: the executor is not an owner
   for:
+  - justification
   - what
 - id: ce
   code: '0x9a26f4d07d4d86fd9f6a86255ce5f0941d87767e'
@@ -217,7 +221,7 @@ related: []
 
 ## What happens
 
-This wallet runs a call only when two of its three fixed owners sign with ECDSA and its executor sends it; the sender never counts as an owner. An owner whose account takes real code can no longer sign; an EIP-7702 delegation still works. Once two owners take real code, nothing can leave the wallet.
+This wallet runs a call only when two of its three fixed owners sign with ECDSA and its fixed executor, which is not an owner, sends it. The owners cannot send it to vouch first, and nothing replaces owners or executor: once two owners' accounts take real code, nothing can leave the wallet.
 
 ## Evidence
 
@@ -232,6 +236,10 @@ execute (SimpleMultisig.sol lines 38-59) is onlyExecutor (line 17: msg.sender mu
 
 ### Checks
 
+- Amended EIP-8151: execute is onlyExecutor (lines 16-18), the executor 0x9a26...767e is not an owner (isOwner false),
+  and only the constructor writes it (lines 22-35), so the owners never send the transaction that recovers their keys
+  and cannot vouch in it. Under the lead's ruling on #3445 (2026-12-19), a fixed executor that is not the owners' key
+  and that the owners cannot replace is unfixed: third-party.
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: a direct path for an owner: the only sender check is onlyExecutor (line 17), which never replaces a signature; the executor is not an owner.
 - Ruled out: an ERC-1271 path for an owner with code: execute uses ecrecover only (lines 49-53).
@@ -243,3 +251,4 @@ execute (SimpleMultisig.sol lines 38-59) is onlyExecutor (line 17: msg.sender mu
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: #3445: kept with unfixed: third-party; only the fixed executor, not an owner, sends execute.
