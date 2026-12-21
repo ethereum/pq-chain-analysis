@@ -268,6 +268,7 @@ def verification(address: str) -> tuple[bool, str]:
     negative, including when Blockscout answers not verified. Unsettled reads retry, then raise: an outage or malformed
     source is never evidence of unverified code. ANSWERED records which sites settled it."""
     why, key = "", address.lower()
+    was = key in SECOND_ONLY  # an outage settles nothing: it leaves the mark as it was (#4056)
     SECOND_ONLY.discard(key)
     for pause in (0, *VERIFICATION_PAUSES):
         time.sleep(pause)
@@ -309,6 +310,8 @@ def verification(address: str) -> tuple[bool, str]:
         if second_why:
             failed.append(second_why)
         why = "; ".join(failed)
+    if was:
+        SECOND_ONLY.add(key)
     raise VerificationOutage(f"verification unsettled for {address} after {1 + len(VERIFICATION_PAUSES)} tries: {why}")
 
 
@@ -333,6 +336,7 @@ def fetch_sources(address: str) -> tuple[dict[str, str] | None, str, str]:
     or Routescan while Blockscout gave no answer settles the read as empty, but marks the address SECOND_ONLY: it
     cannot refute a source check, since source may exist only on the unavailable Blockscout (#2071)."""
     failed, key = [], address.lower()
+    was = key in SECOND_ONLY  # an outage settles nothing: it leaves the mark as it was (#4056)
     SECOND_ONLY.discard(key)
     try:
         status, body = http_get(f"https://sourcify.dev/server/v2/contract/1/{address}?fields=sources")
@@ -360,6 +364,8 @@ def fetch_sources(address: str) -> tuple[dict[str, str] | None, str, str]:
     if files == {} and all(s.startswith("Blockscout") for s in failed):
         SECOND_ONLY.add(key)
         return files, "", f"Sourcify and {site}"
+    if was:
+        SECOND_ONLY.add(key)
     return None, "; ".join([*failed, why] if why else failed), ""
 
 

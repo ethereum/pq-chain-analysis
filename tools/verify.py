@@ -147,6 +147,7 @@ def split_fn(fn: str) -> tuple[str, str, str | None]:
 SOURCE_PAUSES = (5, 15)  # seconds before the second and third try of a source fetch that failed
 _SOURCES: dict[str, dict[str, str]] = {}  # address -> its source, as fetched once in this run
 _SITES: dict[str, str] = {}  # address -> the sites whose answer gave that source
+SECOND_ONLY_SOURCES: set[str] = set()  # addresses whose cached empty source rests on a second source alone (#4056)
 
 
 class SourceOutage(RuntimeError):
@@ -174,6 +175,7 @@ def sources_of(address: str, cache: Path | None) -> dict[str, str]:
     else:
         raise SourceOutage(f"source unsettled after {1 + len(SOURCE_PAUSES)} tries: {why}")
     _SOURCES[key], _SITES[key] = out, site
+    (SECOND_ONLY_SOURCES.add if key in nf.SECOND_ONLY else SECOND_ONLY_SOURCES.discard)(key)  # kept with the cache, not the shared mark
     if hit and out:
         hit.parent.mkdir(parents=True, exist_ok=True)
         hit.write_text(json.dumps(out))
@@ -267,7 +269,7 @@ def run_check(c: dict, block: int, ctx: dict) -> tuple[str, str]:
     if kind == "source":
         files = sources_of(target, ctx.get("sources"))
         site = _SITES.get(target.lower(), "Sourcify, Blockscout, Etherscan or Routescan")
-        if not files and target.lower() in nf.SECOND_ONLY:  # a source check claims source; only Blockscout may have it
+        if not files and target.lower() in SECOND_ONLY_SOURCES:  # a source check claims source; only Blockscout may have it
             raise SourceOutage(f"Blockscout gave no answer and only {site} say there is no verified source, which cannot refute a source check")
         if not files:
             return FAIL, f"no verified source on {site}"
@@ -951,6 +953,16 @@ def selftest_routescan() -> list[str]:
         try:
             run_check({"source": address, "file": "Coin.sol", "line": 1, "has": "contract"}, 1, {})
             wrong.append("selftest: Routescan negative must not refute source while Blockscout is down")
+        except SourceOutage:
+            pass
+        nf.http_get = lambda url: (500, None)  # a later outage on the same address in the run keeps the mark (#4056)
+        try:
+            nf.verification(address)
+        except nf.VerificationOutage:
+            pass
+        try:
+            run_check({"source": address, "file": "Coin.sol", "line": 1, "has": "contract"}, 1, {})
+            wrong.append("selftest: after an outage, a cached second-only negative must still not refute a source check")
         except SourceOutage:
             pass
         for response in (
