@@ -2,7 +2,7 @@
 id: contract-a3d4d7df-rotate-signer-before-migrating
 format: 2
 title: Option chains cannot expire if their stored signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The option chain's stored signer must rotate before its account takes real code; no function replaces it.
 category: migration-notice
@@ -37,7 +37,19 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, glm"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: expire compares ecrecover with the stored chain signer; both stored signers are live EOAs; no upgrade path or setter."
+  claims: "c203971e8f4788277b2ba194c7d7dbc5add27302eb3135c4b6199d66325114cf"
+- who: "parithosh:01a25f3a-cd7a, glm"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: expire compares ecrecover with the stored chain signer; both stored signers are live EOAs; no upgrade path or setter."
+  claims: "e8381037d26612f41e528b1b482dd15ba14c36d23718d4acc52d8cb347750f17"
 related: []
 checks:
 - id: expire-sel
@@ -156,6 +168,7 @@ checks:
   for:
   - what
   - notes
+  - action
 - id: no-upgrade2
   selector: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
   fn: upgradeToAndCall(address,bytes)
@@ -164,6 +177,7 @@ checks:
   for:
   - what
   - notes
+  - action
 - id: impl-slot
   storage: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -202,3 +216,4 @@ This contract is an options market (2018, 9,015 bytes, unverified; read from byt
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26438999.
+- 2026-12-21: action named in no-upgrade and no-upgrade2: with no upgrade path, replacing the chain is the only way to change the stored address.

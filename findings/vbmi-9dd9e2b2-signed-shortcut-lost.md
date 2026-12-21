@@ -2,7 +2,7 @@
 id: vbmi-9dd9e2b2-signed-shortcut-lost
 format: 2
 title: vBMIV2 holders whose accounts take real code lose permit
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A holder loses only the signed way, and only by moving its account to real code; the direct approve call still works.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, glm"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers the holder with the ecrecover precompile (ERC20PermitUpgradeable.sol:79,112) and requires the recovered address to equal the holder (line 80); the implementation code holds neither isValidSignature selector, so a holder whose account takes real code loses the signed permit path. approve sets the caller's allowance directly (ERC20Upgradeable.sol:140) with no signature, so the same act stays open by a direct call: PQ-19, a migration notice with nothing locked (impact liveness), judged as written against the study's text. The proxy runs this implementation (EIP-1967 slot) and a permit call through the proxy succeeded (tx 0x6a874da5), so the path is live at this address; no other finding covers the same issue."
+  claims: "85a7020fef8bda7b5b1e0909cbb5722d21682b4c3fd5da11117173b537a8af64"
 related: []
 checks:
 - id: permit-fn
