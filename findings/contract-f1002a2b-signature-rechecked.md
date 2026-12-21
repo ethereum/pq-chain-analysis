@@ -2,7 +2,7 @@
 id: contract-f1002a2b-signature-rechecked
 format: 2
 title: Plasma ETH deposits leave on spent outputs once an exiter moves to real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: An exiter with real code voids the only challenge to its spent exit; the game and its condition cannot be replaced.
 category: voided-by-migration
@@ -226,7 +226,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The only challenge to a spent output's exit recovers the exiter's own signature (recover, recover-src, challenge, controller-string); an exiter with real code voids it and exits others' ETH (vault, withdraw). Neither the game nor the condition can be replaced (no-replace, cond-fixed, regowner): no update path and people who did nothing lose, CRITICAL. Every check re-ran ok."
+  claims: "fa8b2b932ebb3ff32c675ad96365fc682e0fa7e15a4b7277fc8eb24df8d53d61"
 related: []
 ---
 
@@ -253,7 +259,9 @@ This vault holds a plasma chain's ETH deposits. A spent output's exit is stopped
 - registerExitGame(1, condition, 0) from the maintainer reverts "The tx type is already registered"; registerSpendingCondition(1,1,condition) from a non-owner reverts "Ownable: caller is not the owner".
 - Path state: nextChildBlock 61000; plasma block 60000 was recorded 2020-02-13; the authority 0x649ceae12b3c4e477bde5299812da6ee24ae6207 can still submit blocks, so the path is dormant, not closed.
 - Value at block 26,672,000: 0.4361 ETH = $684.
+- Compared runtimes with OMG's verified deployment: this vault's runtime is byte-identical to the verified EthVault 0x3eed23ea148d356a72ca695dbce2fceb40a32ce0's except the 32-byte compiler-metadata hash at the tail, so the verified vault's source also describes this vault. Its condition and exit game are different builds (the condition is 8,612 bytes against the verified condition's 8,850; the game has a different selector set), and they carry the same "Tx is not signed correctly" guard string and ecrecover call pattern. Its challenge controller exposes the same two dispatcher selectors (0x159cde2d, 0x976949be) as the verified deployment's controller 0xef6133d149460c9b79e132517934f77f1e62b23e.
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26672000; mechanism read from the unverified deployment and its registry, condition and controller.
+- 2026-12-20: confirmed by parithosh:01a25f3a-cd7a (Zhipu GLM), a reader of another model family: every check re-read at block 26672000 on the archive node and reproduced; runtimes compared against OMG's verified deployment as recorded above.

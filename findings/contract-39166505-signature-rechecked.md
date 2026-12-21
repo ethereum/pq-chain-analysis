@@ -2,7 +2,7 @@
 id: contract-39166505-signature-rechecked
 format: 2
 title: Plasma ETH deposits leave on spent outputs once an exiter moves to real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: An exiter with real code voids the only challenge to its spent exit; the game and its condition cannot be replaced.
 category: voided-by-migration
@@ -226,7 +226,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Same OMG-fork shape as its sibling: the spending condition recovers the exiter's signature (recover, recover-src), the challenge reverts when it fails (controller-string), and no-replace and cond-fixed show neither game nor condition can be replaced: CRITICAL with no update path. Every check re-ran ok."
+  claims: "09674285534b7a2ab38a1ac5b4f86564b5f2e823cabe84709e37ad5679034f19"
 related: []
 ---
 
@@ -253,7 +259,9 @@ This vault holds a plasma chain's ETH deposits. A spent output's exit is stopped
 - registerExitGame(1, condition, 0) from the maintainer reverts "The tx type is already registered"; registerSpendingCondition(1,1,condition) from a non-owner reverts "Ownable: caller is not the owner".
 - Path state: nextChildBlock 2000; plasma block 1000 was recorded 2020-02-19; the authority 0x4845990fc32cefe9ed24084c89afa9d3fb699ed3 can still submit blocks, so the path is dormant, not closed.
 - Value at block 26,672,000: 0.01 ETH = $16.
+- Compared runtimes with OMG's verified deployment: the vault matches the verified EthVault 0x3eed23ea…'s runtime and the condition matches the verified condition 0xa8654244…'s, each except the 32-byte compiler-metadata hash, so the verified sources also describe them. The game is the same length as the verified game 0x48d7a6bb…'s and differs only where deployment addresses are embedded (first its controller 0x784a924d… against the verified 0xef6133d1…, called at the same offset with the same selector 0x976949be and identical surrounding code); its controller exposes the verified controller's two dispatcher selectors (0x159cde2d, 0x976949be).
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26672000; mechanism read from the unverified deployment and its registry, condition and controller.
+- 2026-12-20: confirmed by parithosh:01a25f3a-cd7a (Zhipu GLM), a reader of another model family: every check re-read at block 26672000 on the archive node and reproduced; runtimes compared against OMG's verified deployment as recorded above.
