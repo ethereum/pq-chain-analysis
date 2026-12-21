@@ -67,6 +67,10 @@ DEFECT = re.compile(r"\*\*(?:verdict:? )?defect\*\*", re.I)  # a reader's verdic
 ACCEPT = re.compile(r"\*\*(?:verdict:? )?accept\*\*", re.I)
 OUTCOME = re.compile(r"\b(accept(?:ed|s)?|agree[ds]?|refuse[ds]?|disagree[ds]?|defect|reject(?:ed|s)?)\b", re.I)  # whole words only:
 # "acceptance" is none (#3628)
+REFUSAL = re.compile(r"\b(?:disagree\w*|refus\w*|reject\w*)\b", re.I)  # a verdict line's refusal, wherever it sits in the line
+VERDICT = re.compile(r"\bverdicts?\b", re.I)
+OFFERED = r"[\s*`_]*(?:,|/|\bor\b)[\s*`_]*(?:or\b)?[\s*`_]*" + OUTCOME.pattern  # a request's second outcome
+TABLE_RULE = re.compile(r"^\s*\|?[\s:|-]*-[\s:|-]*\|?\s*$")  # a markdown table's |---|---| line
 AGREED_HOURS = 2  # a verdicted pull request open this long after its reader agreed is due (#3624: seven waited 12 to 26 h)
 REPEATS, PEOPLE = 3, 2  # the same refusal this many times, by this many authors: the rule is unclear, not the authors
 MIN_SETTLED, KEPT_SHARE, QUESTION_SHARE = 20, 0.6, 0.3  # a lane worth a look: far from the review's base rates (LESSONS.md: 24 % kept)
@@ -340,20 +344,68 @@ def untasked(waiting: list[int], issues: list[dict]) -> list[str]:
             "(LEAD.md, \"The round\", 4)" for n in waiting if n not in titled]
 
 
-def verdict_of(body: str | None) -> bool | None:
-    """A comment's verdict: the first whole outcome word after each mention of a verdict ("**Verdict: accept**", "verdict
-    on #3053 posted (agree, …)", "Verdict: refuse. … is accepted only …"). True when all agree, False when all are
-    others (refuse, disagree, defect, reject), None when there is none ("Verdict: acceptance is still pending.") or both,
-    as in a request that offers two outcomes: "Please post Verdict: accept or refuse." (#952, #3628)."""
-    kinds = set()
-    for m in re.finditer(r"\bverdict\b[^\n]{0,60}", body or "", re.I):
-        first = OUTCOME.search(m.group(0))  # the outcome the verdict gives: its first whole outcome word
-        if not first:
+def table_cells(line: str) -> list[str]:
+    """The trimmed cells of one markdown table line."""
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def verdict_tables(body: str | None) -> list[list[str]]:
+    """The verdict cell of every data row of each markdown table with a verdict column (casparschwa's #4088)."""
+    lines = (body or "").splitlines()
+    tables, i = [], 0
+    while i + 1 < len(lines):
+        head = table_cells(lines[i]) if lines[i].lstrip().startswith("|") else []
+        cols = [k for k, c in enumerate(head) if re.fullmatch(r"verdicts?", c, re.I)]
+        if not cols or not TABLE_RULE.match(lines[i + 1]):
+            i += 1
             continue
-        kinds.add(first.group(1).lower().startswith(("accept", "agree")))
-        offered = re.match(r"[\s*`_]*(?:,|/|\bor\b)[\s*`_]*(?:or\b)?[\s*`_]*" + OUTCOME.pattern, m.group(0)[first.end():], re.I)
-        if offered:  # "accept or refuse", "**accept**, or **defect**": both outcomes offered, a request
-            kinds.add(offered.group(1).lower().startswith(("accept", "agree")))
+        rows, j = [], i + 2
+        while j < len(lines) and lines[j].lstrip().startswith("|"):
+            row = table_cells(lines[j])
+            rows.append(row[cols[0]] if cols[0] < len(row) else "")
+            j += 1
+        if rows:
+            tables.append(rows)
+        i = j
+    return tables
+
+
+def row_agrees(cell: str) -> bool:
+    """A verdict-table row agrees: its first outcome accepts or agrees, with no refusal or defect in the cell."""
+    first = OUTCOME.search(cell)
+    return bool(first) and first.group(1).lower().startswith(("accept", "agree")) and not REFUSAL.search(cell) \
+        and not re.search(r"\bdefect\w*\b", cell, re.I)
+
+
+def verdict_of(body: str | None) -> bool | None:
+    """A comment's verdict: True when every verdict line agrees ("**Verdict: accept**", "verdict on #3053 posted
+    (agree, …)") and no `disagree`, `refuse` or `reject` word appears in one, or when every row of a verdict table
+    agrees (casparschwa's #4088: "I agree on two cards and disagree on two", a table with two `disagree` rows). False
+    when a verdict refuses, None when there is none ("Verdict: acceptance is still pending.") or it offers both
+    outcomes: "Please post Verdict: accept or refuse." (#952, #3628, #4160)."""
+    kinds, refusal = set(), False
+    for line in (body or "").splitlines():
+        if not VERDICT.search(line):
+            continue
+        masked = line
+        for m in VERDICT.finditer(line):
+            rest = line[m.end():]
+            first = OUTCOME.search(rest)  # the outcome the verdict gives: its first whole outcome word
+            if not first:
+                continue
+            kinds.add(first.group(1).lower().startswith(("accept", "agree")))
+            offered = re.match(OFFERED, rest[first.end():], re.I)
+            if offered:  # a request, not a verdict: its two outcomes must not read as a refusal
+                kinds.add(offered.group(1).lower().startswith(("accept", "agree")))
+                start = m.end() + first.start()
+                end = m.end() + first.end() + offered.end()
+                masked = masked[:start] + " " * (end - start) + masked[end:]
+        refusal = refusal or bool(REFUSAL.search(masked))
+    tables = verdict_tables(body)
+    if tables:  # the verdict per card: every row of every table agrees
+        return all(row_agrees(cell) for table in tables for cell in table) and not refusal
+    if refusal:
+        return False
     return kinds.pop() if len(kinds) == 1 else None
 
 
@@ -1258,6 +1310,25 @@ def selftest() -> int:
     assert verdict_of("Verdict: refuse.") is False and verdict_of("verdict on #3053 posted (agree, Zhipu)") is True and \
         verdict_of("We agree.") is None and verdict_of("A second look: **accept**, or **defect** with the line. Verdict: **accept**, or **defect**") is None and \
         verdict_of("Verdict: refuse. The sync fix is accepted.") is False, "a verdict line gives one outcome; a line without the word verdict gives none"
+    caspar = """**I agree on two cards and disagree on two.** contract-4b8e492b fails only on its stamp. skywalker-02066a87 should stay in findings/ with `unfixed: third-party`.
+
+## Verdicts
+
+| Card | Verdict |
+|---|---|
+| contract-7c68b962-rotate-signer-before-migrating | agree (one wording fix in the `fixed:` note) |
+| contract-952b2bf9-rotate-signer-before-migrating | agree |
+| contract-4b8e492b-wallets-fixed-signers | disagree as it stands: the reasoning holds, the stamp does not cover the card |
+| skywalker-02066a87-fixed-signer | disagree: stays in findings/ with `unfixed: third-party` |"""
+    mixed = ("Verdict on #4088 posted (head 9c7bd16fc): agree on 7c68b962 (one wording fix in its `fixed:` note) and "
+             "952b2bf9; disagree on 4b8e492b as it stands (its stamp no longer covers the reworded \"Ruled out\" line: "
+             "restore it or re-stamp) and on skywalker-02066a87 (its whitelist mint is buyer-submitted against a fixed "
+             "owner key, so `unfixed: third-party`; it stays in `findings/`).")
+    assert verdict_of(caspar) is False and verdict_of(mixed) is False, \
+        "casparschwa's #4088 verdict agrees on two cards and disagrees on two, in prose and in a table: no agreement (#4160)"
+    assert verdict_of("Verdict on #4088 (head 9c7bd16fc): agree on all four cards.") is True and \
+        verdict_of("| Card | Verdict |\n|---|---|\n| a-1-x | agree |\n| b-2-x | accept (one wording fix) |") is True, \
+        "a plain full agreement, in prose or in a verdict table, still reads as agreed (#4160)"
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "findings").mkdir()
         card = lambda name, extra="": (Path(tmp) / "findings" / name).write_text(f"---\nid: {name[:-3]}\n{extra}status: confirmed\n---\n\n## What happens\n\nunfixed: no\n")
