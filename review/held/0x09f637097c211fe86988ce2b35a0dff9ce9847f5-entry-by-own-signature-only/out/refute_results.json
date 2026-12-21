@@ -1,0 +1,134 @@
+[
+ {
+  "id": "buyhero",
+  "says": "buyHero is the external sale entry point taking _seller and _rsv",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 288-294 (the run's source cache): function buyHero(uint256 _tokenId, address _paymentToken, uint256 _price, uint256 _fee,address _seller, uint256 _listing"
+ },
+ {
+  "id": "buyhero-call",
+  "says": "buyHero calls buy with the seller and signature",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 291-291 (the run's source cache): bytes32 hash = buy(heroAddress, _tokenId, _paymentToken, _price, _fee, _seller, _listingTime, _expirationTime, _rsv);"
+ },
+ {
+  "id": "buy",
+  "says": "buy checks the seller's signature with checkSigner",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 256-256 (the run's source cache): checkSigner(hash, _rsv, _seller);"
+ },
+ {
+  "id": "buy-internal",
+  "says": "buy is internal, reached through buyHero and buyWeapon",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 248-249 (the run's source cache): function buy(address _nftToken, uint256 _tokenId, address _paymentToken, uint256 _price,uint256 _fee, address _seller, u"
+ },
+ {
+  "id": "check",
+  "says": "checkSigner recovers the signer with ECDSA.recover",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 102-106 (the run's source cache): function checkSigner(bytes32 _hash, bytes memory _rsv, address _signer) internal { require(!hashHistory[_hash], \"hash ex"
+ },
+ {
+  "id": "rec",
+  "says": "ECDSA.tryRecover calls the ecrecover precompile",
+  "status": "ok",
+  "found": "ECDSA.sol lines 171-171 (the run's source cache): address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "zero",
+  "says": "an empty ecrecover result is treated as an invalid signature",
+  "status": "ok",
+  "found": "ECDSA.sol lines 172-173 (the run's source cache): if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature);"
+ },
+ {
+  "id": "throw",
+  "says": "ECDSA.recover reverts on an invalid signature, so the sale reverts",
+  "status": "ok",
+  "found": "ECDSA.sol lines 27-27 (the run's source cache): revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "cmp",
+  "says": "the recovered address must equal the named seller",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 106-106 (the run's source cache): require(signerTemp == _signer, \"signer not match\");"
+ },
+ {
+  "id": "neq",
+  "says": "the named seller must differ from the caller (the buyer)",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 253-253 (the run's source cache): require(_seller != msg.sender, \"buy self\" );"
+ },
+ {
+  "id": "nft",
+  "says": "buy transfers the NFT from the seller to the buyer",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 271-271 (the run's source cache): NFT(_nftToken).transferFrom(_seller, msg.sender, _tokenId);"
+ },
+ {
+  "id": "cancel",
+  "says": "cancelSellOrder checks the caller's own signature",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 281-281 (the run's source cache): checkSigner(hash, _rsv, msg.sender);"
+ },
+ {
+  "id": "setter-src",
+  "says": "setSigner only writes the contract's stored signer, not the _seller comparison in buy",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 81-82 (the run's source cache): function setSigner(address _signer) external onlyOwner { signer = _signer;"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner is a live account that can pause or unpause",
+  "status": "ok",
+  "found": "137"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "signer-eoa",
+  "says": "the stored signer has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "code",
+  "says": "the address runs 10,387 bytes of contract code directly",
+  "status": "ok",
+  "found": "contract, 10,387 bytes"
+ },
+ {
+  "id": "impl-slot",
+  "says": "the EIP-1967 implementation slot is empty, so this is not a proxy",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ {
+  "id": "no-1271",
+  "says": "the runtime code has no ERC-1271 isValidSignature selector",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271-legacy",
+  "says": "the runtime code has no legacy isValidSignature selector",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "no-1271-magic",
+  "says": "the ERC-1271 magic value does not appear in the code",
+  "status": "ok",
+  "found": "absent in 10,387 bytes"
+ }
+]
