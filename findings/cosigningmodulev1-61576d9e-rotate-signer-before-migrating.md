@@ -4,8 +4,8 @@ format: 2
 title: Wallet owners are locked out if their keys' accounts move to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a wallet owner's account takes real code; the owner can first withdraw or, with a
-  cosigner, rotate.
+justification: The owner key is recovered in the wallet's user-operation validation, where its own code cannot run
+  first to vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,10 +26,20 @@ value:
 activity:
   txs_90d: 27
 impact: funds-locked
+unfixed: no-vouch
 action: Tell wallet owners to withdraw or replace their key before their accounts take real code; a key change needs
   a cosigner set first.
 evidence_level: source
 checks:
+- id: validation
+  source: '0x61576d9ef23514bfe6f080e22ccfff473cf11a1a'
+  file: contracts/bleap/CosigningModuleV1.sol
+  line: 78
+  has: function checkUserOpSignature(bytes32 id, PackedUserOperation calldata userOp, bytes32 userOpHash) external payable override returns (uint256)
+  says: both signature paths run in checkUserOpSignature, the wallet's ERC-4337 validation of a user operation
+  for:
+  - what
+  - justification
 - id: checksig
   source: '0x61576d9ef23514bfe6f080e22ccfff473cf11a1a'
   file: contracts/bleap/CosigningModuleV1.sol
@@ -227,12 +237,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _checkSignature (225-233) uses ECDSA.recover only; cosigner and prevCosigner zero so only the timelocked slow path, which needs the owner key signature and refuses self-calls (168)."
   claims: "cb68290b3fb55dce7149972bcae7309505772b764d60cd580b4912bbe4560271"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both signature paths run in checkUserOpSignature (validation, line 78), the wallet's ERC-4337 validation, recovering the wallet's stored owner key, a separate account (checksig, signer), so that key's code cannot run first to vouch: unfixed no-vouch, as ruled for 4337 validation of a signer that is not the sender. Every check re-ran ok."
+  claims: "21e7dc5345b402a55fac3c2430d328310ce5997c3566f7bb65ab67c6f47a3419"
 related: []
 ---
 
 ## What happens
 
-This module signs for smart wallets: each wallet stores its owner's key, checked by ECDSA only. No cosigner is set, so only the slow withdrawal works: after 24 hours the owner key signs calls out. An owner whose account takes real code can no longer sign; an EIP-7702 delegation keeps working.
+This module signs for smart wallets: each stores its owner's key, checked by ECDSA in user-operation validation, where that key's own code cannot run first. No cosigner is set, so only the slow withdrawal works. An owner whose account takes real code can no longer sign; a 7702 delegation still can.
 
 ## Evidence
 
@@ -247,6 +263,10 @@ checkUserOpSignature (lines 78-88) takes a 130-byte co-signature or a 65-byte sl
 
 ### Checks
 
+- Amended EIP-8151: the owner key is recovered only in checkUserOpSignature (line 78), during the wallet's ERC-4337
+  validation, with the wallet as the sender and the key a separate account, so the key's own code cannot run first and
+  vouch: unfixed: no-vouch, as the lead ruled on #3445 (2026-12-19) for recoveries in ERC-4337 validation of a signer
+  that is not the sender.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: _checkSignature (lines 225-233) only recovers with ECDSA; the code holds 0x1626ba7e only as the module's own return value (Constants line 69), and 0x0b135d3f is absent.
 - Ruled out: a break with nobody migrating: the slow-withdrawal transaction replays successfully under EIP-8151, and ECDSA.recover forwards all gas.
@@ -256,3 +276,4 @@ checkUserOpSignature (lines 78-88) takes a 130-byte co-signature or a 65-byte sl
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: #3445: kept with unfixed: no-vouch; the key is recovered in user-operation validation.

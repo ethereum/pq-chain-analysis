@@ -4,8 +4,8 @@ format: 2
 title: SmartCredit loan contract registers no new loans once its borrower has real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the borrower's account takes real code; the initializer that set the borrower cannot
-  run again.
+justification: Only a SmartCredit creator sends the borrower's signed loan, so the borrower cannot vouch in its own
+  transaction.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,9 +25,10 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
-action: Tell the borrower to withdraw unlocked ETH and take any loans before its account takes real code, or keep
-  code accepting ETH in 2,400 gas.
+impact: liveness
+unfixed: third-party
+action: Tell the borrower to take any loans before its account takes real code; it withdraws unlocked ETH by its own
+  call.
 evidence_level: bytecode
 checks:
 - id: caller-gate
@@ -35,6 +36,7 @@ checks:
   has: 60007331ba589072278d82207212702de9a1c2b9d42c2833146107d4
   says: loan registration (0x6e764a3c) first requires the caller to be the SmartCredit contract 0x31ba...2c28
   for:
+  - justification
   - evidence-1
   - what
 - id: reg-other
@@ -44,6 +46,7 @@ checks:
   reverts_with: 'Loan Contract: Caller must be SmartCredit Contract'
   says: the borrower itself cannot register a loan here
   for:
+  - justification
   - what
 - id: borrower-load
   bytecode: '0xc46507ce7b32e4243ae39644f4b2fe42e6d9c46f'
@@ -173,6 +176,7 @@ checks:
   reverts_with: 'SmartCredit: Caller is not a creator'
   says: the SmartCredit batch that registers loans is open only to creators
   for:
+  - justification
   - notes
 - id: main-paused
   call: '0x31ba589072278d82207212702de9a1c2b9d42c28'
@@ -189,6 +193,7 @@ checks:
   is: '2'
   says: two accounts hold CREATOR_ROLE
   for:
+  - justification
   - notes
 - id: creator-code
   code: '0x77d1d1638d6770de23125f6298d2814a6ecebccc'
@@ -241,12 +246,24 @@ reviews:
     not upgradeable. Impact funds-locked: withdrawAsset pays the borrower with a 2,400-gas call (0x0960), its only
     ETH exit, so a borrower whose code needs more gas could not withdraw 69.57 ETH (56.67 locked for loans). First
     refuter objected to the liveness impact, what-3 and action; the author redid; the same refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Loan registration (0x6e764a3c) accepts only the SmartCredit contract (caller-gate), whose batch only the two CREATOR_ROLE accounts send (main-creator, creators), and refuses the borrower (reg-other); it recovers a signature that must equal the stored borrower (cmp, rec), whom nothing replaces (init-once). The borrower signs and cannot send, so it cannot vouch: unfixed third-party. The borrower withdraws unlocked ETH by its own call (withdraw-borrower), which under the #3455 ruling is not a lock: impact liveness. Every check re-ran ok."
+  claims: "c5596224e9c924ab31c27f4fd48652b8c3b831c5157583d2ac3fbcc2831ef901"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Loan registration (0x6e764a3c) accepts only the SmartCredit contract (caller-gate), whose batch only the two CREATOR_ROLE accounts send (main-creator, creators), and refuses the borrower (reg-other); it recovers a signature that must equal the stored borrower (cmp, rec), whom nothing replaces (init-once). The borrower signs and cannot send, so it cannot vouch: unfixed third-party. The borrower withdraws unlocked ETH by its own call (withdraw-borrower), which under the #3455 ruling is not a lock: impact liveness. Every check re-ran ok."
+  claims: "2486b76c9dbf8f38975b6e03489c556bf28c3f880f708d2094a64eb45a93d7de"
 related: []
 ---
 
 ## What happens
 
-It holds 69.565849 ETH, 56.670807 of it locked for loans. Only the SmartCredit contract registers loans, each needing a signature that recovers to the stored borrower. With real code at the borrower, new loans fail, and withdrawAsset pays ETH by a call given 2,400 gas, which that code must accept.
+It holds 69.565849 ETH, 56.670807 of it locked for loans. Only a SmartCredit creator registers loans, each needing a signature that recovers to the stored borrower, who cannot send it to vouch. With real code at the borrower, new loans fail; it still withdraws unlocked ETH itself.
 
 ## Evidence
 
@@ -257,20 +274,25 @@ It holds 69.565849 ETH, 56.670807 of it locked for loans. Only the SmartCredit c
 
 ### Mechanism
 
-Unverified EIP-1167 clone of 0xc46507ce...c46f (no Sourcify match for either). One recovery site: 0x6e764a3c (body 0x79f) requires caller == constant SmartCredit contract 0x31ba...2c28, hashes an EIP-712 LoanRequest (loanId, rate, term, amount, fee, initial collateral, lender, collateral, underlying, insurer), recovers it with OpenZeppelin ECDSA (STATICCALL to 1 with all gas, zero result reverts) and requires it to equal the borrower in slot 0 (bits 16-175), else 'Loan Contract: Invalid signature'. It then writes the loan in mapping 2, requires enough unlocked collateral, adds the initial collateral to the locked map 1 and logs 0xaf0a96c5. The borrower is written only by initializer 0x2391b6a6, which is spent; the clone is not upgradeable. In the SmartCredit implementation 0x90de6b95...f7e4 the only call to 0x6e764a3c is in batch 0xcd2e2ddb, gated by not paused and CREATOR_ROLE. withdrawAsset 0x38e4f064 (borrower as caller, unlocked only) pays msg.sender via 0xe97; ETH goes to 0x1412, CALL{gas: 0x0960, value}. Other functions:, repayment 0x01ad194f, 0x8459e45a, collateral top-up 0x4d34425e, liquidation 0x4d3c7fb8 (SmartCredit only); none recovers a signature.
+Unverified EIP-1167 clone of 0xc46507ce...c46f (no Sourcify match for either). One recovery site: 0x6e764a3c (body 0x79f) requires caller == constant SmartCredit contract 0x31ba...2c28, hashes an EIP-712 LoanRequest (loanId, rate, term, amount, fee, initial collateral, lender, collateral, underlying, insurer), recovers it with OpenZeppelin ECDSA (STATICCALL to 1 with all gas, zero result reverts) and requires it to equal the borrower in slot 0 (bits 16-175), else 'Loan Contract: Invalid signature'. It then writes the loan in mapping 2, requires enough unlocked collateral, adds the initial collateral to the locked map 1 and logs 0xaf0a96c5. The borrower is written only by initializer 0x2391b6a6, which is spent; the clone is not upgradeable. In the SmartCredit implementation 0x90de6b95...f7e4 the only call to 0x6e764a3c is in batch 0xcd2e2ddb, gated by not paused and CREATOR_ROLE. withdrawAsset 0x38e4f064 (borrower as caller, unlocked only) pays msg.sender via 0xe97; ETH goes to 0x1412, CALL{gas: 0x0960, value}. No other function recovers a signature.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 31 addresses run this code.
 - Ruled out: The old signed-shortcut reading: withdrawAsset is another act; the borrower cannot register a loan itself (0x6e764a3c from it reverts) and the SmartCredit batch needs CREATOR_ROLE, so the signature gates the creator's act and the recovered address is compared with the stored borrower, which no function replaces: fixed-signer, not signed-shortcut-lost.
-- Ruled out: Impact liveness: the borrower's ETH leaves by withdrawAsset, a call given 2,400 gas (plus the 2,300 stipend); new code at the borrower that needs more to accept ETH cannot withdraw it, so impact is funds-locked. Liquidation 0x4d3c7fb8 can be called only by the SmartCredit contract.
+- Amended EIP-8151: registration is sent only by a SmartCredit creator (caller-gate, main-creator, creators); the
+  borrower signs and cannot send it (reg-other), so the creator would need the borrower's wallet to vouch in the
+  creator's transaction: unfixed: third-party (skylenet's reading on #4132, 2026-12-21).
+- Impact liveness: the borrower's ETH leaves by withdrawAsset, its own call given 2,400 gas (withdraw-borrower, eth-gas);
+  under the owner's #3455 ruling a holder's own withdrawal runs its code first and is not a lock. Liquidation
+  0x4d3c7fb8 can be called only by the SmartCredit contract.
 - Ruled out: An ERC-1271 route: neither 0x1626ba7e nor 0x20c13b0b is in the implementation.
 - Ruled out: A fixed gas amount: the recovery STATICCALL is given all remaining gas.
 - Ruled out: A closed path: the SmartCredit contract is not paused, two accounts hold CREATOR_ROLE, and a loan was registered here at block 24,564,070.
-- Ruled out: The SmartCredit contract's own signature checks are card 31ba5890-rotate-signer-before-migrating; this card is only the loan contract's borrower check.
-- Ruled out: Copies: 31 loan contracts run this code, each with its own borrower; this address is the richest of them in the dossier.
+- Ruled out: Copies: 31 loan contracts run this code, each with its own borrower.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: #3437: kept with unfixed: third-party (a creator sends the borrower's signature); impact funds-locked → liveness under #3455.

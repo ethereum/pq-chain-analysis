@@ -1,0 +1,146 @@
+---
+id: versaillesheroesctrl-09f63709-entry-by-own-signature-only
+format: 2
+title: Hero sellers lose sales if their account takes real code
+status: confirmed
+severity: INFORMATIONAL
+justification: The buyer sends buyHero, so a seller whose account takes real code cannot vouch; the NFT stays in
+  its wallet.
+category: migration-notice
+pattern: PQ-21
+study: ecrecover-caller-census
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x09f637097c211fe86988ce2b35a0dff9ce9847f5'
+  name: VersaillesHeroesCtrl
+  code: verified
+  code_url: https://etherscan.io/address/0x09f637097c211fe86988ce2b35a0dff9ce9847f5#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x4931018ca898f2c990323c56c543cb661a08a238'
+value:
+  usd: 0
+  basis: held
+activity: {}
+impact: liveness
+unfixed: no-vouch
+action: Tell sellers to finish their sales before their account takes real code; the buyer sends buyHero.
+evidence_level: source
+checks:
+- id: buyhero
+  source: '0x09f637097c211fe86988ce2b35a0dff9ce9847f5'
+  file: VersaillesHeroesCtrl.sol
+  lines:
+  - 288
+  - 294
+  has: function buyHero(uint256 _tokenId, address _paymentToken, uint256 _price, uint256 _fee,address _seller,
+  says: buyHero is the external sale entry point
+  for:
+  - evidence-1
+  - what
+- id: buy
+  source: '0x09f637097c211fe86988ce2b35a0dff9ce9847f5'
+  file: VersaillesHeroesCtrl.sol
+  line: 256
+  has: checkSigner(hash, _rsv, _seller);
+  says: buy checks the seller's signature with checkSigner
+  for:
+  - evidence-1
+  - what
+- id: check
+  source: '0x09f637097c211fe86988ce2b35a0dff9ce9847f5'
+  file: VersaillesHeroesCtrl.sol
+  lines:
+  - 102
+  - 106
+  has: address signerTemp = _hash.toEthSignedMessageHash().recover(_rsv);
+  says: checkSigner recovers the signer with ECDSA
+  for:
+  - evidence-2
+- id: rec
+  source: '0x09f637097c211fe86988ce2b35a0dff9ce9847f5'
+  file: ECDSA.sol
+  line: 171
+  has: address signer = ecrecover(hash, v, r, s);
+  says: ECDSA.recover calls ecrecover directly
+  for:
+  - what
+- id: cmp
+  source: '0x09f637097c211fe86988ce2b35a0dff9ce9847f5'
+  file: VersaillesHeroesCtrl.sol
+  line: 106
+  has: require(signerTemp == _signer, "signer not match");
+  says: the recovered signer must equal the named seller
+  for:
+  - action
+  - evidence-1
+  - evidence-2
+  - justification
+  - what
+- id: neq
+  source: '0x09f637097c211fe86988ce2b35a0dff9ce9847f5'
+  file: VersaillesHeroesCtrl.sol
+  line: 253
+  has: require(_seller != msg.sender, "buy self" );
+  says: the seller must differ from the buyer who calls
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: nft
+  source: '0x09f637097c211fe86988ce2b35a0dff9ce9847f5'
+  file: VersaillesHeroesCtrl.sol
+  line: 271
+  has: NFT(_nftToken).transferFrom(_seller, msg.sender, _tokenId);
+  says: buy transfers the NFT from the seller to the buyer
+  for:
+  - evidence-3
+  - what
+- id: paused
+  call: '0x09f637097c211fe86988ce2b35a0dff9ce9847f5'
+  fn: paused()(bool)
+  args: []
+  is: false
+  says: the contract is not paused at the block
+  for:
+  - evidence-3
+sources:
+- study: ecrecover-caller-census
+  who: census-01a28342
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+Sellers sign listings that a buyer fills through buyHero. buy recovers the seller with ECDSA, requires the recovered address to equal the seller and differ from the buyer. The buyer sends, so a seller whose account takes real code cannot vouch and the sale fails; the NFT stays in its wallet.
+
+## Evidence
+
+- [buyHero](https://etherscan.io/address/0x09f637097c211fe86988ce2b35a0dff9ce9847f5#code) calls buy, which checks the seller's signature through checkSigner and rejects a seller who is the caller.
+- [checkSigner](https://etherscan.io/address/0x09f637097c211fe86988ce2b35a0dff9ce9847f5#code) recovers the signer with ECDSA and requires it to equal the named seller.
+- [buy](https://etherscan.io/address/0x09f637097c211fe86988ce2b35a0dff9ce9847f5#code) transfers the NFT from the seller to the buyer; the contract is not paused at the block.
+
+## Reviewer notes
+
+### Mechanism
+
+buyHero is external nonReentrant whenNotPaused and calls buy. buy requires the expiration to be at or after the block timestamp, a fee between zero and the price, and _seller != msg.sender; it hashes the order, calls checkSigner(hash, rsv, _seller) which records hashHistory[hash] and requires _hash.toEthSignedMessageHash().recover(rsv) == _seller (ECDSA.recover calls ecrecover), pays fundAddress and _seller, and transfers the NFT from _seller to msg.sender. The buyer sends; a seller whose account has real code cannot vouch and the sale reverts while the NFT stays in the seller's wallet. At the block the contract is not paused and signer is 0xE3a0a514114B2955b747Cc521E406E2c0414aF22.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: ERC-1271 path: checkSigner calls ECDSA.recover, which calls ecrecover directly.
+- Ruled out: A direct sale by the seller: none; buyHero requires the seller's signature and rejects _seller == msg.sender.
+- Ruled out: The NFT stays in the seller's wallet and moves only when buy passes.
+- Ruled out: State at the block: paused is false and signer is set; an unexpired listing is open to a buyer.
+
+### History
+
+- 2026-12-20: reported by study ecrecover-caller-census.
+- 2026-12-21: reviewed again and rewritten from checks that were re-run.
