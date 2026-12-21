@@ -2,7 +2,7 @@
 id: littlecactus-1213c29b-stipend-locked-payout
 format: 2
 title: 'LittleCactus pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -89,7 +89,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() queues the sender and pays the head by unchecked send in a later entrant's transaction; no withdraw, collectedFees 0; head 0x5c3f567f no code; 3.4384 ETH held."
+  claims: "0341ca620b579f6fb6546c141ca40d1729378091e537c21b049b692d15e32ded"
 related: []
 ---
 

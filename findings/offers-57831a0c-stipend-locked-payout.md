@@ -2,7 +2,7 @@
 id: offers-57831a0c-stipend-locked-payout
 format: 2
 title: 'CryptoKitties offers refund outbid bidders by a send another party triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A new bid or anyone''s cleanup pushes the refund; a coded bidder''s refund goes to the operator''s lost-and-found.'
 category: migration-notice
@@ -125,7 +125,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: createOffer and batchRemoveExpired push an outbid bidder's refund by send and book a failure to lost-and-found; not frozen; 19.88 ETH held, whose mixed."
+  claims: "10d7ad0f241c4a21e455b2a16a2d589c2f5c508bcb9329d5b71b6e48d7fd015a"
 related: []
 ---
 

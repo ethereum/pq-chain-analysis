@@ -2,7 +2,7 @@
 id: proofofhumanity-c5e9ddeb-stipend-locked-payout
 format: 2
 title: 'Proof of Humanity pays deposits and rewards back by a send anyone triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone may run the payout and loses nothing if it fails; a coded beneficiary''s claim is zeroed and the ETH stays.'
 category: migration-notice
@@ -107,7 +107,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeRequest and withdrawFeesAndRewards pay the beneficiary by unchecked send, zeroing the claim first; the governor has no ETH path; 41.703 ETH held."
+  claims: "127721ca69c5c0c60028acf42c6479e7476655387cdfa175574c1510bc9e6e6c"
 related:
 - proofofhumanity-c5e9ddeb-signed-shortcut-lost
 ---
@@ -125,7 +131,7 @@ Proof of Humanity keeps registration deposits and crowdfunded fees, and pays the
 
 ### Mechanism
 
-executeRequest (lines 961-988) is external with no caller check: after the challenge period it resolves the request, takes the requester as the submission's own address for a registration (line 974) or the stored requester for a removal (line 977), and calls withdrawFeesAndRewards for it (line 987). withdrawFeesAndRewards (lines 1032-1066) is public for any beneficiary: it computes the reward from round.contributions, sets both contributions to 0 (lines 1063-1064) and pays with _beneficiary.send(reward) (line 1065), ignoring the result. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction still succeeds, and the reward stays in the contract with the claim already zeroed; nothing records it again. Anyone may execute requests and withdraw for others, so the beneficiary's account is cold in a transaction it did not send. The governor's functions change parameters only; no function sends ETH elsewhere. At the block the contract holds 41.703 ETH of deposits, fees and rewards; submissionCounter is 20,740 and 0.111 ETH left it in block 26,577,755, so payouts still run.
+executeRequest (lines 961-988) is external: after the challenge period it resolves the request, takes the requester as the submission's own address for a registration (line 974) or the stored requester for a removal (line 977), and calls withdrawFeesAndRewards for it (line 987). withdrawFeesAndRewards (lines 1032-1066) is public for any beneficiary: it computes the reward from round.contributions, sets both contributions to 0 (lines 1063-1064) and pays with _beneficiary.send(reward) (line 1065), ignoring the result. A send to an account whose code needs more than 2,300 gas fails, the caller's transaction still succeeds, and the reward stays in the contract with the claim already zeroed; nothing records it again. Anyone may execute requests and withdraw for others, so the beneficiary's account is cold in a transaction it did not send. The governor's functions change parameters only; no function sends ETH elsewhere. At the block the contract holds 41.703 ETH of deposits, fees and rewards; submissionCounter is 20,740 and 0.111 ETH left it in block 26,577,755, so payouts still run.
 
 ### Checks
 
