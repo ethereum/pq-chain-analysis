@@ -237,7 +237,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mints need three stored signers' signatures recovered by ecrecover (signers, required, ecrecover-call, invalid-sig); a migrated signer stops pending mints. The owner Safe can call setSigners and upgradeTo while an outsider cannot (set-signers-owner, upgrade-owner, safe-threshold): a simple update, LOW. Every check re-ran ok."
+  claims: "7cd7037b8f570cfddd2c43836a5aaa3d3f17bcb9b474075a4fa250af21b8c0e7"
 related: []
 ---
 

@@ -262,7 +262,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mints need EIP-712 signatures of the stored approver and notary recovered by ecrecover only (check-approver, check-notary, ecrecover); a migrated signer stops pending mints. The WIN token's live 2-of-2 Safe owner can set a new issuer (token-owner, owner-safe, set-issuer-owner, set-issuer-denied): a simple update, LOW. Every check re-ran ok."
+  claims: "de8df396865784f1f2ebe9acbc78392001cb1fa2bce28899bccfdc62a0dbfa3f"
 related: []
 ---
 
