@@ -198,6 +198,34 @@ checks:
   for:
   - evidence-2
   - what
+- id: sess-enable
+  bytecode: '0x4f412153555552962841a5f48342ba0a02bb8e70'
+  has: 6385be3f7f
+  says: the delegate dispatches enableSessionWithSig, selector 0x85be3f7f
+  for:
+  - evidence-2
+  - what
+- id: sess-type
+  bytecode: '0x4f412153555552962841a5f48342ba0a02bb8e70'
+  has: 9f9ae80380695220efa539d67d3749449c188054f65c7cdffa12240e611b1fd3
+  says: executeWithSessionSig's digest uses this struct typehash
+  for:
+  - notes
+- id: sess-account
+  call: '0xe8fe2cd99c6b5e1aff8cae1c43238cb4527f46c0'
+  fn: sessions(address)(address,bytes4,uint96,uint48,uint48,bool)
+  args:
+  - '0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
+  is:
+  - '0x0000000000000000000000000000000000000000'
+  - '0x00000000'
+  - 0
+  - 0
+  - 0
+  - false
+  says: the account's sessions entry for the test session key is empty at the block
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -215,53 +243,65 @@ reviews:
     works after real code (sess); say whether this account has one.; evidence-1: another key''s call reverts only
     on executeWithUserSig (0x2f00c31c), not on the session path (sess). (the card was edited after this answer)'
 - who: reader-170, the reader who settled the row (also its author)
-  date: 2026-12-20
+  date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
   note: 'kept: EIP-7702 account 0xe8fe2cd9 delegates to unverified logic; the user-signed path requires the account''s
-    own ECDSA key and has no ERC-1271; as real code its key recovers nothing and EIP-3607 stops sending. A second
-    path (executeWithSessionSig) accepts a session key the account enabled with its own signature; a session key
-    is an EOA without real code and can still run calls. PQ-20 INFORMATIONAL liveness, bytecode candidate. Refuter
-    objected to overstatement of what-2/3 and evidence-1; corrected to the user-signed path, added the session checks
-    and narrowed the claims; settled with note.'
+    own ECDSA key and has no ERC-1271; as real code its key recovers nothing and EIP-3607 stops sending. The delegate
+    also has a session-key path (executeWithSessionSig 0x23775288, enabled by enableSessionWithSig 0x85be3f7f);
+    a session key is an EOA without real code and would keep working after migration. Whether this account has an
+    enabled session at block 26,438,999 is open: the test key''s sessions entry is empty (sess-account), but no
+    check reads whether another key is enabled. PQ-20 INFORMATIONAL liveness, bytecode candidate with that question.
+    Second reading (#4098) read the session path and moved the claim to Questions; refuter''s earlier objections
+    resolved by narrowing the claims.'
 - who: "reader-170"
-  date: 2026-12-20
+  date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks show the user-signed path requires the account's own key with no ERC-1271; as real code it stops, while an enabled session key still runs; PQ-20 fits."
-  claims: "5ae111474cd2eb5a30a03622e7f418addf9d3104a61d846e85a5e850628560f5"
+  note: "tools/verify_card.py, another model, from --prepare: The user-signed path needs the account's own key; the session-key path is present and whether this account has an enabled session stays a Question in this candidate."
+  claims: "55338f13d527f5b04c2e4229abcd3bfd7b13b9a4dcda6575f9a35852ea2b945c"
+- who: "T-01a29008-ad5c-743a-96d4-5ab48eff00af, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The user-signed path needs the account's own key; the session-key path is present and whether this account has an enabled session stays a Question in this candidate."
+  claims: "55338f13d527f5b04c2e4229abcd3bfd7b13b9a4dcda6575f9a35852ea2b945c"
 related: []
 ---
 
 ## What happens
 
-This account runs unverified account logic through an EIP-7702 delegation that keeps working. Its user-signed path requires the account's own ECDSA key; it has no ERC-1271 path. As real code its key recovers nothing and EIP-3607 stops sending; a session key enabled earlier can still run calls.
+This account runs unverified account logic through an EIP-7702 delegation that keeps working. Its user-signed path requires the account's own ECDSA key; it has no ERC-1271 path. As real code its key recovers nothing and EIP-3607 stops sending; the delegate also has a session-key path.
 
 ## Evidence
 
 - The [delegate](https://etherscan.io/address/0x4f412153555552962841a5f48342ba0a02bb8e70#code) requires the running address as signer on its user-signed path; another key reverts 0x0c619f1c.
-- The [delegate](https://etherscan.io/address/0x4f412153555552962841a5f48342ba0a02bb8e70#code) also runs calls signed by a session key the account enabled.
+- The [delegate](https://etherscan.io/address/0x4f412153555552962841a5f48342ba0a02bb8e70#code) has executeWithSessionSig (0x23775288) for a session key the account enabled; a test account with one runs such a call.
 - The [account](https://etherscan.io/address/0xe8fe2cd99c6b5e1aff8cae1c43238cb4527f46c0#code) delegates to this logic, has nonce 1 and holds no ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The account's code is the 23-byte EIP-7702 delegation 0xef0100 || 0x4f412153555552962841a5f48342ba0a02bb8e70, unverified. Disassembly of the delegate: executeWithUserSig (0x2f00c31c) checks msg.sender in the isSponsor mapping (slot 0) and a deadline, then verifies a 65-byte r||s||v signature over an EIP-712 digest (struct typehash 0x5a660c6f..., domain typehash 0x8b73c3c6..., chainId and address(this)): it calls the ecrecover precompile 0x01 with GAS (PUSH1 1 GAS STATICCALL at 0x16c0) and reverts with 0x0c619f1c (PUSH4 0x031867c7 PUSH1 0xe2 SHL at 0x6c4) unless the recovered address equals ADDRESS (mask and SUB at 0x14fd-0x150d). No ERC-1271 selector 0x1626ba7e is in the code. setSponsorWithSig, enableSessionWithSig and disableSessionWithSig also recover and compare with ADDRESS. The account's owner slot 4 is 0 at the block, so owner-only setExecutor and setFeeCollector cannot be called; the account's nonce is 1. As a delegation ecrecover still returns the account; as real code it returns nothing for the account and EIP-3607 stops it sending, so its signed path stops. The amended vouch does not help: the logic as deployed never writes the transient vouch slot.
+The account's code is the 23-byte EIP-7702 delegation 0xef0100 || 0x4f412153555552962841a5f48342ba0a02bb8e70, unverified. Disassembly: executeWithUserSig (0x2f00c31c) checks isSponsor[msg.sender] (slot 0) and a deadline, then a 65-byte signature over an EIP-712 digest (typehash 0x5a660c6f..., domain 0x8b73c3c6..., chainId, address(this)); it calls ecrecover with GAS (60015afa) and reverts 0x0c619f1c unless the recovered address equals ADDRESS (cmp 306001600160a01b0390911603). No ERC-1271 selector 0x1626ba7e is present. setSponsorWithSig, enableSessionWithSig and disableSessionWithSig also compare with ADDRESS. executeWithSessionSig (0x23775288) reads sessions[sessionKey] (mapping slot 2), checks enabled flag, window, target, selector and limit, and requires the call digest signer (typehash 0x9f9ae803...) to be the session key; enableSessionWithSig (0x85be3f7f) writes it after recovering the account's own signature. Owner slot 4 is 0, so owner-only setExecutor and setFeeCollector cannot be called; nonce is 1. As a delegation ecrecover still returns the account; as real code it returns nothing and EIP-3607 stops sending. The amended vouch does not help: the logic as deployed never writes the vouch slot.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Fixed gas: the precompile is called with GAS, all remaining gas (bytecode 60015afa), so this is not a fixed-gas finding.
-- Ruled out: Stored key or ERC-1271 on the user-signed path: the recovered address is compared with ADDRESS (bytecode 306001600160a01b0390911603), no ERC-1271 selector 0x1626ba7e is present, and a call signed by another key reverts 0x0c619f1c even when that key answers ERC-1271 (other, stub); executeWithSessionSig separately accepts a session key (sess, sesssel).
-- Ruled out: Direct path: executeWithUserSig requires isSponsor[msg.sender] (a non-sponsor reverts 0x9aadde31); setSponsorWithSig, enableSessionWithSig and disableSessionWithSig recover and compare with ADDRESS; owner slot 4 is 0, so owner-only setExecutor and setFeeCollector cannot be called. executeWithSessionSig (0x23775288) also runs calls for a session key the account enabled; a session key is an EOA without real code, so it can still run calls after the account takes real code (sess, sesssel).
-- Ruled out: Holdings: 0 ETH (bal) and 0 of the 54 priced tokens at the block; tokens only event logs would show are not ruled out, so impact is liveness.
-- Ruled out: Amended text: the vouch is written only by the account's own code and this logic never writes it (no TSTORE in the disassembly); PQ-20 has no Fixed-by line.
-- Ruled out: Replay: the dossier lists no replay for this code, so none is cited; own/other/stub are calls on the block's state with the delegate code at a test address.
+- Ruled out: Fixed gas: the precompile gets GAS (60015afa), not a fixed amount.
+- Ruled out: Stored key or ERC-1271 on the user-signed path: recovery is compared with ADDRESS (306001600160a01b0390911603), no 0x1626ba7e selector, and another key reverts 0x0c619f1c even with ERC-1271 (other, stub); executeWithSessionSig is separate (sess, sesssel).
+- Ruled out: Direct path: executeWithUserSig requires isSponsor[msg.sender] (a non-sponsor reverts 0x9aadde31); setSponsorWithSig, enableSessionWithSig and disableSessionWithSig compare with ADDRESS; owner slot 4 is 0, so setExecutor and setFeeCollector cannot be called; executeWithSessionSig (0x23775288) runs a session key's calls (sess, sesssel).
+- Ruled out: Holdings: 0 ETH (bal) and 0 of the 54 priced tokens; other tokens only logs would show, so liveness.
+- Ruled out: Amended text: only the account's own code can vouch; this logic never writes the vouch slot (no TSTORE); PQ-20 has no Fixed-by line.
+- Ruled out: Replay: no replay on record; own/other/stub are calls at the block with the delegate code at a test address.
 - Ruled out: Copies: the dossier lists no copies.
+
+### Questions
+
+- Does this account have an enabled session key at block 26,438,999? executeWithSessionSig (0x23775288) accepts a session key enabled through enableSessionWithSig (0x85be3f7f), an EOA without real code, so it would keep working after migration. The test key's sessions entry is empty (sess-account); no check reads whether another key is enabled, so whether PQ-20 holds is open.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: reviewed again and rewritten from checks that were re-run.
