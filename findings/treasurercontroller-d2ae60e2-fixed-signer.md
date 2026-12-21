@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
+unfixed: third-party
 action: Point the TreasurerWallet at a new controller or migrate its NFTs before the signer's account takes real
   code.
 evidence_level: source
@@ -181,6 +182,13 @@ checks:
   - evidence-2
   - justification
   - what
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm recovery still returns no address for
+    an account with real code
+  for:
+  - justification
+  - what
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -213,12 +221,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source checks show the signer set once, ECDSA-only recovery in the withdrawal modifier, and the wallet paying only the controller's beneficiary; PQ-17 fits and no duplicate."
   claims: "1f8f9f5ae9d6c2ee2e773131847a3e633aab751993aa7daaf7ad3281ef6a7551"
+- who: "skylenet:T-01a299cb-f191-743d-8b13-4cd9476be8cc, Amazon Ergo"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Users submit the fixed operator signer's voucher and cannot make its account vouch; the constructor is the only writer of signer, and setController changes the wallet's controller, not the signer."
+  claims: "d44aba21322d2463fd34276888334525548bf777185140efcc3f13e9db459b5e"
 related: []
 ---
 
 ## What happens
 
-This controller runs NFT wallet 0xa9ee71c5; withdrawals need fixed signer 0x30841Ef8's signature. Users submit the operator's voucher; recovery is ECDSA only and never asks that account. If the signer takes real code, users cannot withdraw; the wallet owner can still migrate the NFTs.
+Users withdraw NFTs from wallet 0xa9ee71c5 with fixed signer 0x30841Ef8's voucher. A warm signer still recovers no address; only the signer's own code can vouch, and users cannot make it run first. If the signer takes real code, users cannot withdraw; the wallet owner can migrate the NFTs.
 
 ## Evidence
 
@@ -229,13 +243,16 @@ This controller runs NFT wallet 0xa9ee71c5; withdrawals need fixed signer 0x3084
 
 ### Mechanism
 
-TreasurerController's SignatureBouncer constructor sets the public `signer` once (TreasurerController.sol 381-383) and has no setter. Each withdrawal entry point (withdrawERC721 at 1533, withdrawERC1155 at 1546, withdrawERC1155Batch at 1560, withdrawMixedBatch at 1579) carries onlyValidSignatureAndTimestamp (843-849): it requires the signature unused and valid for the caller and calldata through _isValidSignatureAndData (399-410) and _isValidDataHash (416-419), which recovers with ECDSA.recover (ecrecover) and requires isSigner(recovered) (426-427, signer == account). Passing calls the wallet at slot 3 (0xa9ee71c5), whose withdrawERC721/1155 functions are onlyController and transfer the NFTs to the beneficiary the caller names (1420-1449). The controller is not upgradeable; owner is 0x01699b85 (live EOA, nonce 31), paused() is false, signer 0x30841ef8 has no code and nonce 0. The wallet owner is the same 0x01699b85 and can startMigration (1380) and migrateERC721/1155 (1391, 1404) to a new wallet.
+TreasurerController's SignatureBouncer constructor sets the public `signer` once (TreasurerController.sol 381-383) and has no setter. Each withdrawal entry point (withdrawERC721 at 1533, withdrawERC1155 at 1546, withdrawERC1155Batch at 1560, withdrawMixedBatch at 1579) carries onlyValidSignatureAndTimestamp (843-849): it requires the signature unused and valid for the caller and calldata through _isValidSignatureAndData (399-410) and _isValidDataHash (416-419), which recovers with ECDSA.recover (ecrecover) and requires isSigner(recovered) (426-427, signer == account). Passing calls the wallet at slot 3 (0xa9ee71c5), whose withdrawERC721/1155 functions are onlyController and transfer the NFTs to the beneficiary the caller names (1420-1449). The controller is not upgradeable; owner is 0x01699b85 (live EOA, nonce 31), paused() is false, signer 0x30841ef8 has no code and nonce 0. The wallet owner is the same 0x01699b85 and can startMigration (1380) and migrateERC721/1155 (1391, 1404) to a new wallet. Users send the withdrawal with the operator's voucher, so the checking transaction is theirs. The signer is a third party: only its own account code can vouch under the amended EIP-8151, and a user cannot make that code run first. A warm signer does not help either: ECDSA.recover forwards all gas, and the failure is the empty recovery, not the gas price. So `unfixed: third-party`.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the verified source has no isValidSignature path; ECDSA.recover is the only check.
 - Ruled out: A signer setter: the constructor is the only writer of signer; the source marks it immutable and no function assigns it.
+- Ruled out: setController as a key setter: it changes the wallet's controller (917-922), not the controller's signer; the signer stays fixed.
+- Ruled out: A vouch for users: the signer is a third party; only its own code can vouch, and the user who submits the voucher cannot make it run first.
+- Ruled out: Warmth as a fix: ECDSA.recover calls ecrecover with no gas cap (line 239); the failure is the empty recovery, not the gas price.
 - Ruled out: Another user exit: the wallet's only user withdrawal path is the controller's signed functions; the owner's migrate functions are onlyOwner.
 - Ruled out: Not locked for good if the team acts: the wallet owner can startMigration and migrate the NFTs to a new wallet; impact is what happens if nobody acts.
 
