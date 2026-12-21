@@ -1,5 +1,5 @@
 ---
-id: contract-c2bc2bb5-signer-upgrade-only
+id: emn-c2bc2bb5-signer-upgrade-only
 format: 2
 title: Token rewards claims stop if the one rewards key moves to real code
 status: candidate
@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xc2bc2bb5e29bca493a21d63e9cf66cd400961e8f'
+  name: EMN
   code: bytecode
   code_url: https://etherscan.io/address/0xc2bc2bb5e29bca493a21d63e9cf66cd400961e8f#code
   proxy_of: '0xbf34b99aa2e64594edc8ba6a44449c41a8514ca9'
@@ -186,6 +187,13 @@ checks:
   says: the beacon's owner is a live account that has sent transactions
   for:
   - action
+- id: token-name
+  call: '0xc2bc2bb5e29bca493a21d63e9cf66cd400961e8f'
+  fn: name()(string)
+  is: EMN
+  says: the token calls itself EMN
+  for:
+  - name
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -197,23 +205,24 @@ reviews:
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-199, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-199, the reader who settled the row (also its author)
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: Clone of a beacon proxy (unverified): claimRewards checks every voucher against one rewards key
-    written into the code (0xd23430aa); only the beacon owner''s upgrade replaces it (initialize cannot run again),
-    so the author moved the row from fixed-signer to signer-upgrade-only: PQ-17 INFORMATIONAL, liveness, unfixed:
-    third-party under the owner''s PQ-17 ruling of 2026-12-19 (claimants send and cannot make the key vouch). Kept
-    a candidate: bytecode evidence only. Refuter agrees; no corrections.'
+  note: 'moved: EMN token, a clone of a beacon proxy (unverified): claimRewards checks every voucher against one
+    rewards key written into the code (0xd23430aa); only the beacon owner''s upgrade replaces it, so the row moved
+    from fixed-signer to signer-upgrade-only: PQ-17 INFORMATIONAL, liveness, unfixed third-party under the owner''s
+    2026-12-19 ruling (claimants send and cannot make the key vouch). Kept a candidate: bytecode evidence only.
+    Refuter agreed. Correction by the reader after the gate: contract.name was empty; it is now the token''s own
+    name() on chain, with a check.'
 - who: "reader-199"
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Clone of a beacon proxy (unverified): claimRewards checks every voucher against one rewards key written into the code (0xd23430aa); only the beacon own"
-  claims: "9dfc3827fdfbeea9d08b6a3222abc0652dcc9be4e2d02ca13d3e3328c4d31ffd"
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok; name EMN is the token own name(); the voucher signer is a constant in the code and only the beacon owner can upgrade it, so third-party holds"
+  claims: "603c5b0c3bf9f2fa2648480b9df132433783ca4affbc0ef11e38da510c47da7e"
 related: []
 ---
 
