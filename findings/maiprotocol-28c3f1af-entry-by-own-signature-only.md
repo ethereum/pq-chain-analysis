@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Tell traders that an account moved to real code can no longer sign orders here; an EIP-7702 delegation still
   works.
 evidence_level: source
@@ -144,24 +145,24 @@ reviews:
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-182, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-182, the reader who settled the row (also its author)
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
   note: 'kept: Mai Protocol exchange fills an order only when its trader''s own ECDSA signature recovers (plain
-    ecrecover, lines 46-69 and 963-966; no ERC-1271 selector), and no direct call places an order; the token proxy
-    still whitelists it and no market registry is set. PQ-21 INFORMATIONAL migration notice. The census note said
-    unfixed (third-party); the trader may name itself as relayer (line 998) and send the fill itself, so its own
-    code vouches first, and the trader is the one who loses: covered, no unfixed, goes to fixed/ (as the filed StableDEX
-    card). Refuter agrees; no corrections.'
+    ecrecover, lines 46-69 and 963-966; no ERC-1271 selector), and only the orders'' relayer or a delegate it approved
+    sends the fill (line 606); the token proxy still whitelists it and no market registry is set. PQ-21 INFORMATIONAL
+    migration notice. Reopened and corrected by the reader from covered to unfixed: no-vouch under the lead''s interim
+    rule (15:00 UTC on #209): a trader that names itself relayer only fills its own trade as a party, as the reader-188
+    Mai card (0xc73c11be) whose refuter agreed. No other change.'
 - who: "reader-182"
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. Mai Protocol exchange fills an order only when its trader's own ECDSA signature recovers (plain ecrecover, lines 46-69 and 963-966; no ERC-1271 selector), and no direct call places an order; the token proxy still whitelists it and no market registry is set. PQ-21 INFORMATIONAL migration notice. The census note said unfixed (third-party); the trader may name itself as relayer (line 998) and send the fill itself, so its own code vouches first, and the trader is the one who loses: covered, no unfixed, goes to fixed/ (as the filed StableDEX card). Refuter agrees; no corrections."
-  claims: "a1501e115f0b00155585694eb3a6e68a18ace36d73fdcd35f38a371fbb1cc2d9"
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. Mai Protocol exchange fills an order only when its trader's own ECDSA signature recovers (plain ecrecover, lines 46-69 and 963-966; no ERC-1271 selector), and only the orders' relayer or a delegate it approved sends the fill (line 606); the token proxy still whitelists it and no market registry is set. PQ-21 INFORMATIONAL migration notice. Reopened and corrected by the reader from covered to unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): a trader that names itself relayer only fills its own trade as a party, as the reader-188 Mai card (0xc73c11be) whose refuter agreed. No other change."
+  claims: "618f04b4dbfaaf19aed6a2fb1c5a348d956a951076efac6740555d878918aedc"
 related: []
 ---
 
@@ -189,7 +190,7 @@ matchMarketContractOrders (line 606) requires the sender to be orderAddressSet.r
 - Ruled out: a signature checked later on chain: each order's signature is checked in the same call that fills it.
 - Ruled out: a closed path: the proxy whitelists this exchange (whitelist(address) is true) and the market registry is unset (zero), so matching is open at the block.
 - Ruled out: funds locked: traders' tokens stay in their own wallets and are pulled through the proxy only during a fill; nothing a trader holds depends on this contract.
-- Ruled out: unfixed third-party (the earlier note): the one who loses is the trader, whose own wallet would vouch; the relayer that submits (or its delegate, which may be a contract) can call the trader's wallet first in the same transaction, so the amended text covers it, as for other relayer-submitted exchanges.
+- Ruled out: covered by the amended EIP-8151 (the earlier reading): the relayer or its delegate sends the fill (line 606); a trader acting as its own relayer could send the call and vouch for itself, but each counterparty's order must name the same relayer and its signature is checked in that call, so the trader only fills as a party: no-vouch under the lead's interim rule (15:00 UTC on #209).
 - Ruled out: copies: the dossier lists none.
 - Ruled out: activity: not established; the dossier has no use leads and no log scan was run.
 
