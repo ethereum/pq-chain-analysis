@@ -87,7 +87,7 @@ checks:
   is: '0x0000000000000000000000000000000000000000000000000000000000000001'
   says: the default validator accepts the node's stored signature for NODE, an account without code
   for:
-  - evidence-2
+  - notes
   - justification
   - what
 - id: node-eoa
@@ -96,7 +96,7 @@ checks:
   says: NODE has no code at the block
   for:
   - action
-  - evidence-2
+  - notes
 - id: node-set
   call: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
   fn: NODE()(address)
@@ -125,20 +125,95 @@ checks:
   has: _validateSignature(channelId, state, nodeSigData, NODE, nodeValidator);
   says: the hub asks any validator to check the node's signature against NODE
   for:
-  - evidence-2
+  - notes
+- id: status-0175e17e
+  storage: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
+  slot: '0x3a8dd1bdb8ed6eb454b7fb6f0e6140b9ef5a1eb70f03a2bcd56793f23ca85467'
+  is: '0x01'
+  says: channel 0175e17e's record (mapping slot 0) has status 1, operating
+  for:
+  - notes
+- id: approved-0175e17e
+  storage: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
+  slot: '0x3a8dd1bdb8ed6eb454b7fb6f0e6140b9ef5a1eb70f03a2bcd56793f23ca8546a'
+  is: '0x03'
+  says: channel 0175e17e approves the default validator and validator 1 (bitmask 0x3)
+  for:
+  - what
+  - notes
+- id: status-01fd5d25
+  storage: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
+  slot: '0xe90e2b9e504c6de8ae1ca958ff3a85e70060c598935e8797e8810e2b1d2a4155'
+  is: '0x01'
+  says: channel 01fd5d25's record (mapping slot 0) has status 1, operating
+  for:
+  - notes
+- id: approved-01fd5d25
+  storage: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
+  slot: '0xe90e2b9e504c6de8ae1ca958ff3a85e70060c598935e8797e8810e2b1d2a4158'
+  is: '0x03'
+  says: channel 01fd5d25 approves the default validator and validator 1 (bitmask 0x3)
+  for:
+  - what
+  - notes
+- id: status-018f4ee4
+  storage: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
+  slot: '0x240f71c4f723b917a4adb0ed1ee0efc9ea17470ed4e004740f54faf01a0d7c0b'
+  is: '0x01'
+  says: channel 018f4ee4's record (mapping slot 0) has status 1, operating
+  for:
+  - notes
+- id: approved-018f4ee4
+  storage: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
+  slot: '0x240f71c4f723b917a4adb0ed1ee0efc9ea17470ed4e004740f54faf01a0d7c0e'
+  is: '0x03'
+  says: channel 018f4ee4 approves the default validator and validator 1 (bitmask 0x3)
+  for:
+  - what
+  - notes
+- id: validator-1
+  call: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
+  fn: getNodeValidator(uint8)(address,uint64)
+  args:
+  - 1
+  is:
+  - '0x8c00e739b9d22103774cb32b21a203f6de31a2cc'
+  - '1779455987'
+  says: validator 1 is 0x8c00e739, registered at time 1779455987
+  for:
+  - what
+  - notes
 - id: v1-ecrecover
   bytecode: '0x8c00e739b9d22103774cb32b21a203f6de31a2cc'
   has: 60015afa
-  says: validator 1 calls the ecrecover precompile (PUSH1 0x01 GAS STATICCALL)
+  says: validator 1 calls the ecrecover precompile with all remaining gas (PUSH1 0x01 GAS STATICCALL)
   for:
-  - evidence-2
+  - what
+  - notes
 - id: v1-no-1271
   bytecode: '0x8c00e739b9d22103774cb32b21a203f6de31a2cc'
   has: 1626ba7e
   absent: true
   says: validator 1 has no ERC-1271 selector
   for:
-  - evidence-2
+  - what
+  - notes
+- id: default-is
+  call: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
+  fn: DEFAULT_SIG_VALIDATOR()(address)
+  is: '0x98de11a97fdc08d057fc9ab310864655c49bbf8e'
+  says: the hub's default validator is 0x98de11a9
+  for:
+  - what
+  - notes
+- id: default-no-1271
+  bytecode: '0x98de11a97fdc08d057fc9ab310864655c49bbf8e'
+  has: 1626ba7e
+  absent: true
+  says: the default validator has no ERC-1271 selector
+  for:
+  - what
+  - notes
 - id: team
   source: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
   file: src/ChannelHub.sol
@@ -148,6 +223,19 @@ checks:
   for:
   - notes
   - project
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
+- id: node-validator
+  source: '0x1a2f750170474d4c54f8d318d9d4343588b4c4d1'
+  file: src/ChannelHub.sol
+  line: 539
+  has: require(EcdsaSignatureUtils.validateEcdsaSigner(message, signature, NODE), IncorrectSignature());
+  says: registering a node validator needs NODE's ECDSA signature
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -181,35 +269,40 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: nitrolite: ChannelHub.sol:31 reads \"Main contract implementing the Nitrolite state channel protocol\"; all 13 checks and the header facts hold on the node"
   claims: "f14a1f03d875613c5e3a28c290f3e73d0053fb8602fdef4377f4377a6689796a"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: node-sig, node-fixed, default-ecdsa and v1-ecrecover (all gas) show users rely on NODE's ECDSA signature; only NODE's code could vouch (eip-amended), which users cannot cause"
+  claims: "d550fa5aa4126597da23fb4d3c561aa0c4748eb5444c49b3fde8d23eb0f180ca"
 related: []
 ---
 
 ## What happens
 
-Users of this hub hold channel states co-signed by its node and submit them on chain to deposit, withdraw, checkpoint or close. If the node account takes real code, those states stop verifying; a user can only challenge with the stored state and close on it. Three channels are open at the block.
+Users hold channel states co-signed by this hub's node. If the node takes real code, they stop verifying and a user can close only on the stored state. One user has three channels open. Only the node's own code could vouch, which the party who relied on it cannot make it do.
 
 ## Evidence
 
 - [_validateSignatures](https://etherscan.io/address/0x1a2f750170474d4c54f8d318d9d4343588b4c4d1#code) checks the node's signature on every submitted state against the immutable NODE.
-- Both [validators](https://etherscan.io/address/0x8c00e739b9d22103774cb32b21a203f6de31a2cc#code) the open channels approve accept a node signature only by ECDSA recovery: no state, no ERC-1271.
 
 ## Reviewer notes
 
 ### Mechanism
 
-_validateSignatures (ChannelHub.sol 1008-1020) checks the user's and then the node's signature on each submitted state through the validator named by the signature's first byte; the node's is matched against NODE, an immutable set in the constructor (lines 191, 238-243). The default validator (0x98de11a9, unverified) returns success for the node's stored signature on channel 0x01fd5d25 with participant NODE, which has no code, so it recovers the node's address by ECDSA; once NODE has real code it no longer can. createChannel, depositToChannel, withdrawFromChannel, checkpointChannel, closeChannel's cooperative path and challengeChannel with a newer version all call _validateSignatures. A user is left with challengeChannel at the stored version (only the challenger's signature, line 680) and closeChannel after the timeout (lines 698-703), which pays the stored allocation; newer node-signed states are lost. At the block user 0x318cf14c has three open channels (USDT, USDC and a third token) whose stored states give the user the whole locked amount.
+_validateSignatures (ChannelHub.sol 1008-1020) checks the user's and then the node's signature on each submitted state through the validator named by the signature's first byte; the node's is matched against NODE, an immutable set in the constructor (lines 191, 238-243). The default validator (0x98de11a9, default-is) returns success for the node's stored signature on channel 0x01fd5d25 with participant NODE, which has no code, so it recovers the node's address by ECDSA; once NODE has real code it no longer can. createChannel, depositToChannel, withdrawFromChannel, checkpointChannel, closeChannel's cooperative path and challengeChannel with a newer version all call _validateSignatures. A user is left with challengeChannel at the stored version (only the challenger's signature, line 680) and closeChannel after the timeout (lines 698-703), which pays the stored allocation; newer node-signed states are lost. At the block user 0x318cf14c has three open channels.
 
 ### Checks
 
 - Team: line 31 of src/ChannelHub.sol in the verified source reads "Main contract implementing the Nitrolite state channel protocol".
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path: the final ERC-1271 selector 0x1626ba7e is absent from the default validator's bytecode, and the hub never asks NODE itself.
-- Ruled out: a new validator for the node: registerNodeValidator needs NODE's ECDSA signature, and each channel's approved validators are fixed in its definition.
+- Ruled out: an ERC-1271 path in the hub: it passes the node's signature to a validator and never asks NODE itself (lines 1017-1019).
+- Ruled out: a new validator for the node: registerNodeValidator needs NODE's ECDSA signature (line 539).
 - Ruled out: the node taking back without migrating: a node challenge with an older state is answered by the user with the newer co-signed one before the timeout.
 - Ruled out: the reverse direction: a user moving to real code voids user signatures the node holds; that puts the node's own money at stake.
-- Ruled out: Validator 1 (0x8c00e739, approved by all three open channels, unverified): its 2,438-byte runtime has one STATICCALL, to the ecrecover precompile, no SLOAD, no other CALL and no ERC-1271 selector. Stateless and asked by the hub to check the node's signature against NODE, it can accept one only by recovering NODE's address (reader's disassembly).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3537: added the amended-text sentence.

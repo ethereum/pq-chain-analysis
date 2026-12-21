@@ -1,11 +1,10 @@
 ---
 id: contract-67c408ec-fixed-signer
 format: 2
-title: Bid escrow stops if its fixed signing key moves to real code
+title: 'Bid escrow bidders'' ETH locks if its fixed signing key takes code'
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the signing key's holder moves its account to real code; the key is fixed and has
-  no setter.
+justification: 'Bidders submit the key''s signature; it cannot vouch in their transactions, and the key is fixed in the code.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Settle every open bid before moving the signing account to real code; the key is fixed in the code and cannot
   be replaced.
 evidence_level: bytecode
@@ -133,12 +133,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check and header fact holds on the node. The signer is fixed (set in the constructor, or a constant in the code) with no setter and no ERC-1271 path, and the signers have no code, so nothing breaks until a key holder moves its account to code: a migration notice (INFORMATIONAL, PQ-17). Holdings and the bid and payout functions are described as the checks show."
   claims: "423e4c66745ad615e3083c2bcfdbd980cc2b1e94fcc0a1ec7c0721c0634ca883"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The signing key is fixed, or replaced only by the same keys' signatures, and the affected users send the transaction themselves (the payout pays the caller, or the entry takes any caller, backed by the card's checks). Under the amended text that is the third-party case: the users who lose send, and the key's account runs no code there to vouch. It stays a migration notice at INFORMATIONAL."
+  claims: "1b6e78c61a8a18f9f74f85bd7ef6077a1c13ec916277d4c38c7103a01de94a00"
 related: []
 ---
 
 ## What happens
 
-This escrow takes ETH bids; making, raising, cancelling or claiming a bid needs an ECDSA signature from one key written into its code. If that key's account takes real code, every bid function reverts and nothing can replace the key. It holds no ETH at the block.
+This escrow takes ETH bids; each bidder sends its own make, raise, cancel or claim with an ECDSA signature from one key written into its code. If that key's account takes real code, it recovers nothing in the bidder's transaction, so every bid function reverts and nothing can replace the key.
 
 ## Evidence
 
@@ -149,7 +155,7 @@ This escrow takes ETH bids; making, raising, cancelling or claiming a bid needs 
 
 ### Mechanism
 
-Unverified code (solc 0.8.7). Selectors: makeBid 0x912f6e36, upBid 0x4835df99, cancelBid 0x51ae257c, claimBid 0xf1706a92, plus owner, transferOwnership, renounceOwnership; calls with fewer than 4 bytes or other selectors revert. Each bid function checks the bid state (mapping at slot 1), then the helper at 0x0cbb hashes (type, bid id, amount, msg.sender), calls ecrecover (precompile 0x01, all gas) and returns recovered == PUSH20 0xf3f78a32b36299364aca311adf3b9eb91fddabe6. makeBid (type 0) stores msg.value as the bid; upBid (type 3) adds msg.value; cancelBid (type 2) sends the whole bid to msg.sender; claimBid (type 1) sends 85% to msg.sender and 15% (amount/100*15) to the same constant address. The owner (storage slot 0, the same address as the signer) can only transfer or renounce ownership; no function writes a signer, withdraws ETH or delegatecalls (the DELEGATECALL byte the tool saw lies in the metadata after INVALID at 0x1870). The signer account has no code and nonce 1,145 at the block.
+Unverified code (solc 0.8.7). Selectors: makeBid 0x912f6e36, upBid 0x4835df99, cancelBid 0x51ae257c, claimBid 0xf1706a92, plus owner, transferOwnership, renounceOwnership; calls with fewer than 4 bytes or other selectors revert. Each bid function checks the bid state (mapping at slot 1), then the helper at 0x0cbb hashes (type, bid id, amount, msg.sender), calls ecrecover (precompile 0x01, all gas) and returns recovered == PUSH20 0xf3f78a32b36299364aca311adf3b9eb91fddabe6. makeBid (type 0) stores msg.value as the bid; upBid (type 3) adds msg.value; cancelBid (type 2) sends the whole bid to msg.sender; claimBid (type 1) sends 85% to msg.sender and 15% (amount/100*15) to the same constant address. The owner (storage slot 0, the same address as the signer) can only transfer or renounce ownership; no function writes a signer, withdraws ETH or delegatecalls (the DELEGATECALL byte the tool saw lies in the metadata after INVALID at 0x1870). The signer account has no code and nonce 1,145 at the block. Amended text: the cancel pays the caller (cancel), so the bidder sends; the key's code never runs there to vouch.
 
 ### Checks
 
@@ -164,3 +170,4 @@ Unverified code (solc 0.8.7). Selectors: makeBid 0x912f6e36, upBid 0x4835df99, c
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

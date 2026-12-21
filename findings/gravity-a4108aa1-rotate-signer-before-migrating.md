@@ -20,10 +20,12 @@ contract:
   upgradeable: 'no'
 value:
   usd: 10838
+  whose: users
   basis: held
 activity:
   txs_90d: 578
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Have validators whose Ethereum keys will take real code sign updateValset with a set that replaces those
   keys first.
 evidence_level: source
@@ -71,6 +73,40 @@ checks:
   - evidence-2
   - justification
   - what
+- id: setter
+  source: '0xa4108aa1ec4967f8b52220a4f7e94a8201f2d906'
+  file: 'contracts/Gravity.sol'
+  lines:
+  - 309
+  - 317
+  has: 'checkValidatorSignatures(_currentValset, _sigs, newCheckpoint, constant_powerThreshold);'
+  says: 'updateValset stores a new checkpoint only after the current set''s signatures pass the threshold'
+  for:
+  - notes
+- id: open-submit
+  source: '0xa4108aa1ec4967f8b52220a4f7e94a8201f2d906'
+  file: 'contracts/Gravity.sol'
+  lines:
+  - 344
+  - 359
+  has: ') external nonReentrant {'
+  says: 'submitBatch has no caller check, only a reentrancy guard'
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
+- id: deposit-held
+  source: '0xa4108aa1ec4967f8b52220a4f7e94a8201f2d906'
+  file: 'contracts/Gravity.sol'
+  lines: [555, 564]
+  has: 'IERC20(_tokenContract).safeTransferFrom(msg.sender, address(this), _amount);'
+  says: "sendToCosmos pulls the user's tokens into the bridge: users' deposits are held here"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -98,12 +134,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gravity.sol:161 ECDSA.recover vs stored validator, 220 skip v=0, 311-317 updateValset replaces set; PQ-18 card is a different issue"
   claims: "1baad43859c5adb2430f668cf29e889acc767d4c6e16613039e183ef8b61173c"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gravity.sol:161 ECDSA vs stored validator, 311-317 updateValset only on the current set's signatures, 344-359 submitBatch open; deposit-held backs whose for users' locked deposits"
+  claims: "a55f17b36a53993bf52d4cbba94b436b18d8ee42a41ace3c83186097954b6876"
 related: [gravity-a4108aa1-sender-gas-limits]
 ---
 
 ## What happens
 
-The Gravity bridge approves batches and validator set changes when validators holding enough power sign with ECDSA. A validator whose account takes real code stops counting; the others can still install a new set.
+The Gravity bridge runs batches anyone submits when validators holding enough power sign with ECDSA. A validator whose account takes real code cannot vouch there: its code does not run in that transaction. Only the current validators' signatures replace the set, so users' batches can stop.
 
 ## Evidence
 
@@ -114,7 +156,7 @@ The Gravity bridge approves batches and validator set changes when validators ho
 
 ### Mechanism
 
-checkValidatorSignatures (Gravity.sol 206-240) loops over the supplied validator set; for each signature with v != 0 it calls verifySig, which recovers with OpenZeppelin ECDSA.recover (line 161) and compares to the stored validator address; a mismatch or a failed recovery reverts. There is no ERC-1271 path. Under EIP-8151 a validator whose account has real code recovers nothing, so its signature cannot be submitted; the caller passes v = 0 for it (line 220) and the others must reach the power threshold, a constant. updateValset (248-320) installs a new set (checkpoint) when the current set signs it, so a set without the migrating key can replace the old one. The contract is not upgradeable; the set is the only thing that changes. The three validators recovered in recent transactions are plain accounts at the block.
+checkValidatorSignatures (Gravity.sol 206-240) loops over the supplied validator set; for each signature with v != 0 it calls verifySig, which recovers with OpenZeppelin ECDSA.recover (line 161) and compares to the stored validator address; a mismatch or a failed recovery reverts. There is no ERC-1271 path. Under EIP-8151 a validator whose account has real code recovers nothing, so its signature cannot be submitted; the caller passes v = 0 for it (line 220) and the others must reach the power threshold, a constant. updateValset (248-320) installs a new set (checkpoint) when the current set signs it, so a set without the migrating key can replace the old one. The contract is not upgradeable; the set is the only thing that changes. Amended text: submitBatch takes any caller (open-submit); the validator's code never runs there to vouch, and only updateValset signed by the current set (setter) replaces the set.
 
 ### Checks
 
@@ -127,3 +169,4 @@ checkValidatorSignatures (Gravity.sol 206-240) loops over the supplied validator
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

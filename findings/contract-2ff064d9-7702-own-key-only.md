@@ -2,7 +2,7 @@
 id: contract-2ff064d9-7702-own-key-only
 format: 2
 title: This account loses its signatures and its ETH if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegate isValidSignature accepts only a signature recovering ADDRESS (cmp; another key gets 0xffffffff at the account); no stored key or other ERC-1271 path; delegation and balances confirmed."
   claims: "af8962d152c30200c4eba26491f97ac1dc8a7854e6653fb4b1d63f0366626a7d"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated code answers a signature as valid only when it recovers the account's own address. All 13 checks re-ran ok on the node at block 26,438,999."
+  claims: "adcd80bc513569d297dffd61879bcad76ad271e88cc4ca3f3c21fcd2d0de99a8"
 related: []
 ---
 
@@ -192,3 +198,4 @@ The account is an EOA (nonce 378) whose code is the EIP-7702 indicator to 0x2a0f
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

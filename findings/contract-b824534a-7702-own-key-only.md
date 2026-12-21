@@ -2,7 +2,7 @@
 id: contract-b824534a-7702-own-key-only
 format: 2
 title: EIP-7702 account accepts only its own key; real code would lock it
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Signatures keep counting while the account is a delegation; they stop once it takes real code.
 category: migration-notice
@@ -17,6 +17,7 @@ contract:
   copies: 1
 value:
   usd: 2
+  whose: users
   basis: held
 activity: {}
 impact: funds-locked
@@ -34,12 +35,14 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: nonce
   nonce: '0xb824534a00af0d9fa1d2defbb2dd44b0435ba4bb'
   is: 1815
   says: the account has a transaction count of 1,815 at the block
   for:
   - evidence-1
+  - whose
 - id: impl
   code: '0x0e9c145436b2da963461ad3047f65d4b93e8805e'
   is: contract
@@ -87,6 +90,12 @@ reviews:
     whose set to null (the card said the operator''s own money, backed only by the delegation and the nonce, which
     do not show whose it is). Impact funds-locked rests on EIP-3607 (an account with real code cannot send transactions),
     as in the filed 7702-own-key-only notices.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account holds an EIP-7702 delegation to the logic below and has a transaction count of 1,815. All 5 checks re-ran ok on the node at block 26,438,999."
+  claims: "6da6d215f4ca28d9954c26c0856460c83312c64970282feb061a92e120a3e8f8"
 related: []
 ---
 
@@ -117,3 +126,4 @@ The account (23 bytes) is an EIP-7702 delegation to 0x0e9c14…8805e (17,339 byt
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

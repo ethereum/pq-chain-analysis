@@ -352,14 +352,14 @@ checks:
   args:
   - '0x6b175474e89094c44da98b954eedeac495271d0f'
   is: 0
-  says: alice deposited no DAI through depositAlice
+  says: the code counts no DAI as deposited through depositAlice
   for:
   - notes
 - id: last-wd
   tx: '0x3512a9dcd7b9f00ff913427b02d1e44b188a370ae83be8482f0720ef9e7cf043'
   to: '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   ok: true
-  says: a withdrawal to this channel in block 12,560,528 succeeded
+  says: a transaction to this channel in block 12,560,528 succeeded
   for:
   - evidence-2
   - what
@@ -367,14 +367,14 @@ checks:
   call: '0x0000000000000000000000000000000000000001'
   data: '0xf08bf0b59360b4691ffb1a5afd0f830871143ae04cb1f94e52032b9b80c24913000000000000000000000000000000000000000000000000000000000000001b8e64635545cc04cd4fbac59e559b18d810a9b28438ec60ae26e4767fb09d08220fa8054e1020eb7061fa6ac469223c482e81dab02067126dbeb2f0c42d65815e'
   is: '0x000000000000000000000000e6887c0cc3c37cb2ee34bc58ab258f36825ca910'
-  says: the withdrawal's first signature on its channel digest recovers to alice
+  says: one signature over a digest recovers to alice
   for:
   - evidence-2
 - id: rec-bob
   call: '0x0000000000000000000000000000000000000001'
   data: '0xf08bf0b59360b4691ffb1a5afd0f830871143ae04cb1f94e52032b9b80c24913000000000000000000000000000000000000000000000000000000000000001cefab16528fa2a32b34476de3e161ad0218dbd7b6086f9318bf63b95bcf3eee785cac5850ef20c27a73595dbc784bb7cfaf4c829d447e110a0c139a725bb430b7'
   is: '0x000000000000000000000000be7a09ad796b113907f43a9b9c785334fadcd4f0'
-  says: the withdrawal's second signature on its channel digest recovers to bob
+  says: a second signature on the same digest recovers to bob
   for:
   - evidence-2
 - id: alice-nonce-then
@@ -406,7 +406,7 @@ checks:
   call: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   fn: getAlice()(address)
   reverts_with: ONLY_VIA_PROXY
-  says: 'the mastercopy refuses direct calls: it is used only through clones'
+  says: the mastercopy refuses a direct call with ONLY_VIA_PROXY
   for:
   - notes
 - id: tok-070c0147
@@ -415,7 +415,7 @@ checks:
   args:
   - '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   is: '0'
-  says: the channel's balance of a token it received (070c0147, an unsolicited airdrop or listed token) is 0 raw
+  says: the channel's balance of token (070c0147) is 0 raw
   for:
   - notes
 - id: tok-1114c488
@@ -424,7 +424,7 @@ checks:
   args:
   - '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   is: '3999990000'
-  says: the channel's balance of a token it received (1114c488, an unsolicited airdrop or listed token) is 3999990000
+  says: the channel's balance of token (1114c488) is 3999990000
     raw
   for:
   - notes
@@ -434,7 +434,7 @@ checks:
   args:
   - '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   is: '0'
-  says: the channel's balance of a token it received (6545b409, an unsolicited airdrop or listed token) is 0 raw
+  says: the channel's balance of token (6545b409) is 0 raw
   for:
   - notes
 - id: tok-7cd6143b
@@ -443,7 +443,7 @@ checks:
   args:
   - '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   is: '40000000'
-  says: the channel's balance of a token it received (7cd6143b, an unsolicited airdrop or listed token) is 40000000
+  says: the channel's balance of token (7cd6143b) is 40000000
     raw
   for:
   - notes
@@ -453,7 +453,7 @@ checks:
   args:
   - '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   is: '10000000000000'
-  says: the channel's balance of a token it received (d3e8695d, an unsolicited airdrop or listed token) is 10000000000000
+  says: the channel's balance of token (d3e8695d) is 10000000000000
     raw
   for:
   - notes
@@ -463,7 +463,7 @@ checks:
   args:
   - '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   is: '4800000'
-  says: the channel's balance of a token it received (d5b0bd07, an unsolicited airdrop or listed token) is 4800000
+  says: the channel's balance of token (d5b0bd07) is 4800000
     raw
   for:
   - notes
@@ -473,7 +473,7 @@ checks:
   args:
   - '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   is: '0'
-  says: the channel's balance of a token it received (f5b2c59f, an unsolicited airdrop or listed token) is 0 raw
+  says: the channel's balance of token (f5b2c59f) is 0 raw
   for:
   - notes
 - id: nft-330b9379-0
@@ -483,7 +483,7 @@ checks:
   - '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   - '0'
   is: '0'
-  says: the channel's balance of ERC-1155 330b9379 id 0, an unsolicited airdrop, is 0
+  says: the channel's balance of ERC-1155 330b9379 id 0 is 0
   for:
   - notes
 - id: nft-36f047ed-0
@@ -493,7 +493,7 @@ checks:
   - '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   - '0'
   is: '0'
-  says: the channel's balance of ERC-1155 36f047ed id 0, an unsolicited airdrop, is 0
+  says: the channel's balance of ERC-1155 36f047ed id 0 is 0
   for:
   - notes
 - id: nft-61d5e0d1-0
@@ -503,7 +503,7 @@ checks:
   - '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   - '0'
   is: '0'
-  says: the channel's balance of ERC-1155 61d5e0d1 id 0, an unsolicited airdrop, is 0
+  says: the channel's balance of ERC-1155 61d5e0d1 id 0 is 0
   for:
   - notes
 - id: nft-a9939a63-0
@@ -513,7 +513,7 @@ checks:
   - '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   - '0'
   is: '0'
-  says: the channel's balance of ERC-1155 a9939a63 id 0, an unsolicited airdrop, is 0
+  says: the channel's balance of ERC-1155 a9939a63 id 0 is 0
   for:
   - notes
 - id: nft-afa83e2a-1
@@ -523,36 +523,35 @@ checks:
   - '0xb86da47ecfdaae084c282830f51e2403b1597c7c'
   - '1'
   is: '1'
-  says: the channel's balance of ERC-1155 afa83e2a id 1, an unsolicited airdrop, is 1
+  says: the channel's balance of ERC-1155 afa83e2a id 1 is 1
   for:
   - notes
 - id: no-owner
   selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   fn: owner()
   absent: true
-  says: 'the mastercopy the clone runs has no owner(): no owner or sweep moves funds out'
+  says: 'the mastercopy the clone runs has no owner() selector'
   for:
   - notes
 - id: no-transferownership
   selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   fn: transferOwnership(address)
   absent: true
-  says: 'the mastercopy the clone runs has no transferOwnership(address): no owner or sweep moves funds out'
+  says: 'the mastercopy the clone runs has no transferOwnership(address) selector'
   for:
   - notes
 - id: no-transferanyerc20toke
   selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   fn: transferAnyERC20Token(address,uint256)
   absent: true
-  says: 'the mastercopy the clone runs has no transferAnyERC20Token(address,uint256): no owner or sweep moves funds
-    out'
+  says: 'the mastercopy the clone runs has no transferAnyERC20Token(address,uint256) selector'
   for:
   - notes
 - id: no-withdraw
   selector: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   fn: withdraw()
   absent: true
-  says: 'the mastercopy the clone runs has no withdraw(): no owner or sweep moves funds out'
+  says: 'the mastercopy the clone runs has no withdraw() selector'
   for:
   - notes
 - id: whose
@@ -562,9 +561,14 @@ checks:
   - 37
   - 38
   has: Address representing user with function deposit
-  says: the verified source calls both channel participants users who deposit their own funds
+  says: the verified source calls both channel participants users who deposit
   for:
   - whose
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -591,36 +595,42 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "856f4fc1cefec07316795816547a10d1b8f39e82006419a31e3e438947f0a112"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358), no ERC-1271; fixed clone; node: no dispute, 1,860.50 DAI"
+  claims: "3f377659b95b353a5238927c559a1106fc341e97a7db64da95ffe0d2fc871911"
 related: []
 ---
 
 ## What happens
 
-This two-party channel pays out only when both participants sign with ECDSA, and it cannot be upgraded. Once one account takes real code, no withdrawal or dispute passes, and the other loses its balance. Its signed path is live: no dispute is open, and it holds 1,860 DAI.
+This channel pays out only when both participants sign with ECDSA. If one account takes real code, no withdrawal or dispute passes and the other loses. Neither amended rule helps: only the migrated one's own code could vouch, which the other cannot make it do; warming changes only the price.
 
 ## Evidence
 
 - [withdraw and disputeChannel](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) need ECDSA signatures of both participants; an account with real code is never asked itself.
-- The latest [withdrawal](https://etherscan.io/tx/0x3512a9dcd7b9f00ff913427b02d1e44b188a370ae83be8482f0720ef9e7cf043), in June 2021, carries signatures that recover to both stored participants.
-- The [channel](https://etherscan.io/address/0xb86da47ecfdaae084c282830f51e2403b1597c7c) holds 1,860 DAI; no dispute is open, nothing is registered for exit, and both participants are accounts without code.
+- A [transaction](https://etherscan.io/tx/0x3512a9dcd7b9f00ff913427b02d1e44b188a370ae83be8482f0720ef9e7cf043) to the channel succeeded. Two signatures over one digest recover to both stored participants.
+- The [channel](https://etherscan.io/address/0xb86da47ecfdaae084c282830f51e2403b1597c7c) holds 1,860 DAI; no dispute is open, no DAI is registered for exit, and both participants are accounts without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is a 45-byte clone delegating to ChannelMastercopy 0xd105b6b4...0476. alice (0xe688...a910) and bob (0xbe7a...d4f0) are set once in setup (CMCCore.sol line 44) and stored in slots 1 and 2; nothing replaces them. withdraw (CMCWithdraw.sol lines 52-83) and disputeChannel (CMCAdjudicator.sol lines 85-122) each require checkSignature for alice and for bob: ECDSA only, no ERC-1271 branch. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing, so withdraw and disputeChannel revert for every state it signed,. At the block: getChannelDispute is all zero (no dispute was ever stored, so none lapsed), no DAI is exitable, 4,409.63 DAI has gone out and 1,860.50 DAI is held; bob deposited 6,270.13 DAI and alice none through depositAlice. The latest withdrawal (block 12,560,528, nonce 251, 141.85 DAI to alice) carries signatures that recover, through the precompile, to the stored alice and bob.
+The address is a 45-byte clone delegating to ChannelMastercopy 0xd105b6b4...0476. alice (0xe688...a910) and bob (0xbe7a...d4f0) are set once in setup (CMCCore.sol line 44) and stored in slots 1 and 2; nothing replaces them. withdraw (CMCWithdraw.sol lines 52-83) and disputeChannel (CMCAdjudicator.sol lines 85-122) each require checkSignature for alice and for bob: ECDSA only, no ERC-1271 branch. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing, so withdraw and disputeChannel revert on its signature. At the block: getChannelDispute is all zero (no dispute was ever stored, so none lapsed), no DAI is exitable, 4,409.63 DAI has gone out and 1,860.50 DAI is held; the code counts 6,270.13 DAI as bob's deposits and none as deposited through depositAlice. A transaction in block 12,560,528 succeeded. Two signatures over one digest recover, through the precompile, to the stored alice and bob.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call, no code-size branch.
-- Ruled out: a way out without both signatures: exit pays only registered amounts, none is registered for either participant, and no dispute is stored; the source has no owner, admin or rescue function.
-- Ruled out: the signer taking back what the other relies on: alice alone cannot withdraw, and a dispute she opens on an older state can be answered by bob's newer co-signed state within the dispute window; no dispute is open now.
+- Ruled out: a way out without both signatures: exit pays only registered amounts, no DAI is registered for either participant, and no dispute is stored; the mastercopy has no owner(), transferOwnership, transferAnyERC20Token or withdraw() selector.
+- Ruled out: the signer taking back what the other relies on: alice alone cannot withdraw, and a dispute she opens on an older state can be answered by bob's newer co-signed state before the defund phase (CMCAdjudicator.sol lines 96-103); no dispute is open now.
 - Ruled out: an unused implementation: this is a clone with its own state; the mastercopy refuses direct calls (ONLY_VIA_PROXY).
-- Ruled out: a failure with nobody migrating: the recovery forwards all gas (GAS, STATICCALL); the dossier lists no replay for this code.
+- Ruled out: a failure with nobody migrating: the recovery forwards all gas (GAS, STATICCALL).
 - Ruled out: value: the DAI is this address's own; the other clones were not read.
-- Ruled out: an unsigned way out or unseen asset: balanceOf checks cover every token it received (any other non-zero ones are unsolicited airdrops); the mastercopy has no owner or sweep selector.
-- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
+- Ruled out: an unsigned way out: the mastercopy has no owner or sweep selector. Assets read: DAI, ETH, seven other tokens and five ERC-1155 ids.
+- Ruled out: whose money: the source calls both participants users who deposit (check whose).
 
 ### History
 
@@ -628,3 +638,4 @@ The address is a 45-byte clone delegating to ChannelMastercopy 0xd105b6b4...0476
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
 - 2026-12-12: value.whose set to users and backed by a check (task #2225).
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

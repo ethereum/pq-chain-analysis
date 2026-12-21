@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Install a new signer with setVerifyingSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -146,6 +147,11 @@ checks:
   says: the paymaster holds no ETH
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -174,12 +180,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, claude-sonnet-5-5: VaultrPaymaster.sol:64-65 requires ECDSA.recover == verifyingSigner (no isValidSignature); setVerifyingSigner (107) is onlyOwner; signer=owner, no code; deposit 0 and dormant state stated."
   claims: "dde4d5b50c5ef02f517884d8e92b902fd2048f2800db3eadce5785dc6bca2701"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "c66cdae8566d738f9fcdf8a1e951837f260016f22c1a13e51d156b4506e479a0"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors an operation only if its stored signer signs it with ECDSA. If that signer's account moves to real code, no signature matches and it sponsors nothing; an EIP-7702 delegation keeps working. Its EntryPoint deposit is empty at the block.
+This paymaster sponsors an operation only if its stored signer signs it with ECDSA; its deposit is empty at the block. If that signer's account moves to real code, it sponsors nothing: the recovery runs before any code of the signer. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -205,3 +217,4 @@ validatePaymasterUserOp (BasePaymaster, lines 26-30) requires the EntryPoint 0x5
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

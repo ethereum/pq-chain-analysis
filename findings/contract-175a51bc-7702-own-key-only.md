@@ -2,7 +2,7 @@
 id: contract-175a51bc-7702-own-key-only
 format: 2
 title: Account's own-key signed calls stop if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegate disassembly: both signed paths (0xa9a, 0xc7e) check the counter, use an EIP-712 domain naming ADDRESS, require recovered == ADDRESS; sweep needs nonzero AUTHORIZED_CALLER."
   claims: "3f5b7ec3eb27ec0d18c734c8e1b8eb11284097624f2ca354b8107a49a3cd73f8"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate is unverified bytecode; its two signed paths revert unless the recovered signer is the account itself. All 15 checks re-ran ok on the node at block 26,438,999."
+  claims: "c78455f8a13a91d784e7c242a1d967d8f46a1d3817405fcaa7208e45139489ce"
 related: []
 ---
 
@@ -199,3 +205,4 @@ The address is an EOA whose code is an EIP-7702 delegation to unverified 0x2852a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

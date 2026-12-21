@@ -2,7 +2,7 @@
 id: contract-014b842d-7702-own-key-only
 format: 2
 title: Account's batch calls stop if it takes its batch logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg, own, self, badsig, selfno, selfok, bal and no1271 pass at the block: the 7702 logic accepts only the account's own signature or self-call, as PQ-20 describes"
   claims: "4f480c3381e20603c3d203f55c085f262d99aee9a70e5955759d086968555178"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed: a foreign-key signed batch reverts, the unsigned batch reverts for strangers and passes for the account itself; no ERC-1271; nonce, ETH, USDT and USDC are read."
+  claims: "d1fd85e8fb7f392ce0f82037d22c997242a026bf81fe804fb81e674901424744"
 related: []
 ---
 

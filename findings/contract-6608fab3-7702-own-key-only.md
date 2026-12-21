@@ -2,7 +2,7 @@
 id: contract-6608fab3-7702-own-key-only
 format: 2
 title: This account's own signatures stop counting if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works while the account keeps its EIP-7702 delegation; breaks only if its holder gives it real code.
 category: migration-notice
@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check: the delegated logic accepts only signatures recovering to the account and runs batches only on self-calls, so the account breaks only if it takes this logic as real code: PQ-20 at INFORMATIONAL, candidate on bytecode evidence."
   claims: "4c26144591d2d1eeccb8679d9e86555f4f293006d0bc9729f5c12a289ccc7ffe"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code answers isValidSignature only when the recovered address is the account itself. All 10 checks re-ran ok on the node at block 26,438,999."
+  claims: "e842d8db7c592426d7c35a441deee5aed9e9bae7f8974d14407e0e0b4409904d"
 related: []
 ---
 
@@ -163,3 +169,4 @@ The account's code is the EIP-7702 indicator for 0x8caef748...0de3 (unverified, 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

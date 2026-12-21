@@ -2,7 +2,7 @@
 id: contract-0ba18d78-7702-own-key-only
 format: 2
 title: Account's batch logic accepts only its own key, lost if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works while the account keeps its EIP-7702 delegation; it breaks only if the holder gives it real
   code.
@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegate 0x89d1278c pushes ADDRESS, recovers via precompile with all gas, EQ else BadSignature; no 1626ba7e in its code; account delegates to it and holds 588,838,509,000 wei"
   claims: "aa79b5fc28c1589d1a82e2d8f1db7a053bc9936c86f8b4539143b49e7f7724b8"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Dispatcher has only nonce() and a self-key batch entry (BadSignature); three batches ran, ETH balance matches; no 1271 path; no duplicate."
+  claims: "e9830769dfe8eb6b3dc165d9b6f13e598a2a135ce2061ecd039f094293c90a6f"
 related: []
 ---
 

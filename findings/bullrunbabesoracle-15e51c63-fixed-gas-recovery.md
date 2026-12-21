@@ -1,11 +1,10 @@
 ---
 id: bullrunbabesoracle-15e51c63-fixed-gas-recovery
 format: 2
-title: BullrunBabesOracle checks its random proof with a fixed 3,000-gas ecrecover
+title: 'BullrunBabesOracle: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: LOW
-justification: The gas is fixed in code, but the coordinator's owner holds its oracle role and can deliver results
-  without it.
+justification: Its coordinator's owner settles draws without it; only Provable's sender could warm this oracle's own check.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -26,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: From 0x8908...6f50, settle open draws through the coordinator's handleRandom; this oracle's own ETH leaves
   only on a successful callback.
 evidence_level: source
@@ -37,7 +37,17 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: every recovery calls the precompile with a fixed 3,000 gas
   for:
+  - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0x15e51c63518ab39281e80f9cd6d70930ad7ea8a5'
+  file: contracts/BullrunBabesOracle.sol
+  line: 120
+  has: require(msg.sender == provable_cbAddress());
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: gasbc
@@ -299,12 +309,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bullrunbabes: BullrunBabesToken.sol:45 reads \"_setBaseURI(\"https://www.bullrunbabes.com/api/metadata/\");\"; all 28 checks and the header facts hold on the node"
   claims: "c3381d16e5e5e87211e7397929f8aa0a481f67ccd3280d13a19e5f795ddf2924"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cb-sender (BullrunBabesOracle.sol:120) lets only Provable's sender deliver, while the locked 0.0599 ETH is the operator's; all checks pass and failure is stated only for a cold signer"
+  claims: "6f2abeda5c6f1313fbe6ee038cb498f1edc54c39076e338e259ce87013cef320"
 related: []
 ---
 
 ## What happens
 
-Bullrun Babes draws wait for a Provable random number; this oracle checks its Ledger proof with a fixed 3,000-gas ecrecover. Under EIP-8151 every callback reverts. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+BullrunBabesOracle's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and its own callbacks revert. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -315,7 +331,7 @@ Bullrun Babes draws wait for a Provable random number; this oracle checks its Le
 
 ### Mechanism
 
-The coordinator 0xd0af...0404 (oracle storage slot 6) calls _init_random on each draw or trade-up; the oracle sends a RandomDS query to Provable. __callback requires the registered Provable sender, then provable_randomDS_proofVerify__returnCode runs the Ledger proof, whose signature checks call safer_ecrecover with call(3000, 1, ...) (provableAPI_0.6.sol line 1268). Under EIP-8151 the recovery costs more than 3,000 gas, the proof fails and the callback reverts (line 128); nothing reaches the coordinator. No oracle function changes that gas (setGasPriceAndGas sets only the callback gas). The coordinator's handleRandom accepts any holder of its oracle role; account 0x8908...6f50, an account with no code, holds that role and is its role admin, so it can deliver results or grant the role to a replacement. The oracle's 0.0599 ETH leaves only with a passing callback, to the coordinator. The path is dormant, not closed for good: the connector's admin can register a callback sender.
+The coordinator 0xd0af...0404 (oracle storage slot 6) calls _init_random on each draw or trade-up; the oracle sends a RandomDS query to Provable. __callback requires the registered Provable sender, then provable_randomDS_proofVerify__returnCode runs the Ledger proof, whose signature checks call safer_ecrecover with call(3000, 1, ...) (provableAPI_0.6.sol line 1268). Under the amended EIP-8151, unless the callback's sender warms the signer, the proof fails and the callback reverts (line 128); nothing reaches the coordinator. No oracle function changes that gas (setGasPriceAndGas sets only the callback gas). The coordinator's handleRandom accepts any holder of its oracle role; account 0x8908...6f50, an account with no code, holds that role and is its role admin, so it can deliver results or grant the role to a replacement. The oracle's 0.0599 ETH leaves only with a passing callback, to the coordinator. The path is dormant, not closed for good: the connector's admin can register a callback sender.
 
 ### Checks
 
@@ -324,8 +340,10 @@ The coordinator 0xd0af...0404 (oracle storage slot 6) calls _init_random on each
 - Ruled out: CRITICAL (no update path): the coordinator's owner holds its oracle role and administers it, so results can reach the coordinator without this oracle's recovery.
 - Ruled out: not-affected (closed for good): draws are still open and the Provable connector's admin can register a callback sender again.
 - Ruled out: A wrong verdict: a failed proof reverts, so no draw is settled with a bad number.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

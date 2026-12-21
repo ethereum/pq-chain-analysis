@@ -2,7 +2,7 @@
 id: contract-5683472d-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this contract's claim
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: A blocked claim refunds the depositor after the deadline; when the operator deposits, the user who
   claims loses.
@@ -149,6 +149,11 @@ checks:
   for:
   - action
   - justification
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -180,12 +185,36 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: secret-key call maps the claim's secret to its committed address, generator x is in code, claim/refund txs and USDT transfers check out; replay-code (not re-run here) states the revert"
   claims: "1b3e0d4748210ab574202cfae82c6fb5977833fdda676c6295e5cd3a23f1719c"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
+  claims: "b7eb23a1efaa74932f9ddd656000dad43c5963b35abcf2fa67e54304451d6d35"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the claim checks the revealed secret's address by ecrecover, replays pass without code and revert with it, and refund and user-claim txs confirm the operator-deposit loss path."
+  claims: "1191fb17bccd2dff1dabe64584741d3dd1abc44871db430744285634a2466cec"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by the brief's node results and calldata I decoded: both cited swaps name depositor 0x693baed4 and recipient 0x857077c2, and the replays show the claim pass with no code and revert with code."
+  claims: "d0ce3b44ea1c0cd24dc596c56ba9c4a1b1dca5522d814eb66ecde07cb2874c45"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim settles from the brief's node results: secret-key maps the reveal to its committed address, replay-code reverts only with code there, refunds return deposits to the operator-depositor."
+  claims: "08b0799303fbb45586429e19176f9d55855ce4c3c5905e794cbcd17a7c0aa47e"
 related: []
 ---
 
 ## What happens
 
-Swaps here pay the claimer when it reveals a secret key, checked with ecrecover against a committed address. Under EIP-8151 with EIP-7851, whoever sees that secret first can give its address real code: the claim then fails for good, and after the deadline the deposit goes back to the depositor.
+Swaps pay the claimer when it reveals a secret key, checked with ecrecover. Whoever sees that secret first can give its address code: the claim fails, and after the deadline the deposit returns to the depositor. No amendment helps: who gave it code gains, and code, not gas, empties the answer.
 
 ## Evidence
 
@@ -208,12 +237,11 @@ Unverified code. The claim (0x5d868bc8) takes a swap of ten words (token, amount
 - Ruled out: A front-runner taking the payout today: a claim from any sender pays the recipient named in the swap.
 - Ruled out: An update path: no EIP-1967 implementation slot and no upgrade function.
 
-### Questions
-
-- What the claimer delivers in return is off this contract; deposits in both directions suggest a swap with another chain, not established.
-- Who runs this contract (project): the code is unverified and the tool read no name.
+- Not established: what the claimer delivers in return (off this contract); the deposits in both directions suggest a swap with another chain.
+- Not established: who runs this contract (project): the code is unverified and no clean check names a team.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

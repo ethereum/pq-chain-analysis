@@ -1,10 +1,11 @@
 ---
 id: contract-a35b2aa0-wallets-fixed-signers
 format: 2
-title: Wallet with a fixed owner key opens to anyone if its owner moves to real code
+title: 'Fixed owner key: if it takes code, anyone could pass with a junk signature'
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the owner moves its own account to real code; no function replaces the owner key.
+justification: Breaks only if the owner key takes code; it cannot vouch in a stranger's transaction, so a junk signature
+  would pass.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
+unfixed: third-party
 action: Move what the wallet holds out with the owner's signature before the owner's account takes real code.
 evidence_level: bytecode
 checks:
@@ -243,12 +245,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner() recovers a stored fixed signature and both signed paths compare with it; owner is a codeless EOA, and the zero-owner override lets an all-zero signature pay out"
   claims: "ff1a5a66aadfdacb0caef841602b442389e9c00d5f7e644ac8e426c1980e9e63"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
+  claims: "a2ec6f6da43b91e10c6eaeb995c8b85af6d891e85a29e6a365db9ee11191aa84"
 related: []
 ---
 
 ## What happens
 
-This wallet runs calls and pays out its ETH only on its owner's ECDSA signature, a key fixed at deployment; both paths are open. If the owner's account takes real code, the check reads zero and passes a signature that recovers nothing, which anyone can send; an EIP-7702 delegation is safe.
+This wallet runs calls and pays out its ETH only on its owner's ECDSA signature, a key fixed at deployment; both paths are open. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
 
 ## Evidence
 
@@ -259,7 +267,7 @@ This wallet runs calls and pays out its ETH only on its owner's ECDSA signature,
 
 ### Mechanism
 
-Unverified code, read from its disassembly. The dispatcher lists eight selectors: name, symbol, decimals, totalSupply, version, owner, used(bytes32) and 0x56c91c6f; anything else reaches the fallback. owner() recovers the address that signed a constant hash with v in slot 0, s in slot 1 and r in slot 2; the only storage writes mark nonces used in the mapping at slot 3, so the owner never changes. The fallback with calldata of 117 bytes or more reads a signature, a nonce and a named caller that must be msg.sender, hashes chain id, this address, nonce, caller and the call list under the eth_sign prefix, requires the recovered address to equal owner(), marks the nonce and makes each call with no ETH. 0x56c91c6f(r,s,v,nonce,caller) checks the same way and sends the whole balance to owner(). Each recovery zeroes its output word first and forwards all gas. If owner() recovers empty output, it returns zero, and an invalid signature also leaves zero, so the comparison passes: with slot 0 set to zero, an all-zero signature pays out.
+Unverified code, read from its disassembly. The dispatcher lists eight selectors: name, symbol, decimals, totalSupply, version, owner, used(bytes32) and 0x56c91c6f; anything else reaches the fallback. owner() recovers the address that signed a constant hash with v in slot 0, s in slot 1 and r in slot 2; the only storage writes mark nonces used in the mapping at slot 3, so the owner never changes. The fallback with calldata of 117 bytes or more reads a signature, a nonce and a named caller that must be msg.sender, hashes chain id, this address, nonce, caller and the call list under the eth_sign prefix, requires the recovered address to equal owner(), marks the nonce and makes each call with no ETH. 0x56c91c6f(r,s,v,nonce,caller) checks the same way and sends the whole balance to owner(). Each recovery zeroes its output word first and forwards all gas. If owner() recovers empty output, it returns zero, and an invalid signature also leaves zero, so the comparison passes: with slot 0 set to zero, an all-zero signature pays out. Amended text: owner() returns the owner only where the owner's code ran first and vouched; a stranger's transaction runs none, and the stranger would gain. Recoveries get all gas, so 5,900 gas cold would stop nothing.
 
 ### Checks
 
@@ -274,3 +282,4 @@ Unverified code, read from its disassembly. The dispatcher lists eight selectors
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151.

@@ -26,6 +26,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Move ownership with transferOwnership to an account that keeps an ECDSA key before the owner's account takes
   real code.
 evidence_level: bytecode
@@ -189,6 +190,11 @@ checks:
   says: 0x7280875d does not run calls for an outsider
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -226,12 +232,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers and compares with owner (SmartAccount.sol:82); owner calls execute/transferOwnership directly and can upgrade to reopen; all checks ok at block"
   claims: "1cf822374e27a7778246ea5178fb17363a0742ff388484646edf500d9fa519fd"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "c16798ebff56b8ce99ce5f9257976f5a2e8878f21662bca37ba222ba2476e3b7"
 related: []
 ---
 
 ## What happens
 
-This smart account checks a user operation's ECDSA signature against its stored owner or an added delegate. Only 0x7280875d may submit one, and it cannot, so the path is dormant until the owner upgrades. Reopened, it would refuse an owner with real code (a delegation works); direct calls still work.
+This smart account checks a user operation's ECDSA signature against its stored owner or an added delegate; the path is dormant until the owner upgrades. Reopened, it would refuse an owner with real code: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -260,3 +272,4 @@ The proxy (EIP-1967) runs implementation 0xc26040df (SmartAccount, verified on S
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

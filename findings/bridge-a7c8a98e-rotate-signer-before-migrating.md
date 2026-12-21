@@ -1,7 +1,7 @@
 ---
 id: bridge-a7c8a98e-rotate-signer-before-migrating
 format: 2
-title: Gala bridge stops for good if its one authority key moves to real code
+title: Gala bridge stops if its one authority key moves to real code
 status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the authority moves its account to real code; it can sign a new authority set
@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Install a new authority with a signed changeAuthorities message before moving the authority's account to
   real code.
 evidence_level: source
@@ -162,6 +163,32 @@ checks:
   says: every bridge-out message takes and increments the sequence
   for:
   - notes
+- id: setter
+  source: '0x781808d2978dd2646ee4735eb07b425130dd3203'
+  file: contracts/Governance.sol
+  lines:
+  - 23
+  - 29
+  has: verifyAndUseGovernanceMessage(message);
+  says: changeAuthorities installs new authorities only from a governance message the authorities signed
+  for:
+  - notes
+- id: open-submit
+  source: '0x781808d2978dd2646ee4735eb07b425130dd3203'
+  file: contracts/BridgeIn.sol
+  lines:
+  - 24
+  - 24
+  has: function bridgeIn(Structs.VSM calldata message) external {
+  says: bridgeIn has no caller check
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -191,12 +218,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds against the source or the disassembled code and the checks at the block: the signed path recovers with ECDSA and compares with the stated stored key or role, no ERC-1271 path exists, and the stated party can replace the key or upgrade as the calls show; candidates keep their open questions; no other card covers this address."
   claims: "3d23c9ff988fe33e0faa3d3f1c66a7c25776654de2f05176f74243460d8e9c15"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn takes any caller (BridgeIn.sol 24) and the one authority (auth-len, auth-0) is replaced only by its own signed changeAuthorities or signed upgrade (Governance.sol 23-47)"
+  claims: "c31c3426611539790de561f214eb20e1fcd969d139a4028b2cef2ef268034d47"
 related: []
 ---
 
 ## What happens
 
-This bridge releases tokens and accepts authority changes and upgrades only on ECDSA signatures from its authority set, which holds one key. If that account moves to real code first, nothing it signs counts, and the owner cannot replace the key or upgrade. An EIP-7702 delegation keeps working.
+This bridge releases or mints tokens when its one authority key signs; anyone sends bridgeIn. An authority account with real code cannot vouch there, as its code does not run in that call. Only an authority-signed message replaces the key or upgrades, so bridge-ins stop. EIP-7702 still works.
 
 ## Evidence
 
@@ -207,7 +240,7 @@ This bridge releases tokens and accepts authority changes and upgrades only on E
 
 ### Mechanism
 
-The proxy (ERC1967Proxy, no functions of its own) delegates to Bridge. bridgeIn (BridgeIn.sol 24-29) hashes the message and calls verifyMessage (Authority.sol 20-45): the message must come from the hub chain, carry at least two thirds plus one of the authorities' signatures (with one authority, one), and each signature is recovered with ECDSA.tryRecover and compared with getAuthority(index). changeAuthorities and upgrade (Governance.sol 23-47) go through the same check plus a governance emitter. The authority set at the block is one EOA, 0x8ad1...116e (no code, nonce 133,412). The owner (EOA 0x7c63...c564) has only setupTokenBridge, setupConversionFunnel, setTokenBridgeEnabled, pause and unpause (Admin.sol): none sets authorities or upgrades. The implementation has no upgradeTo or upgradeToAndCall selector, so the signed upgrade is the only way to change the code. If the authority moves its account to real code, ecrecover returns nothing for it and bridgeIn, changeAuthorities and upgrade all fail for good. sequence() is 0: every bridgeOut publishes a message that increments it before taking tokens (BridgeOut.sol 67, 90, 127, 154), so no token was ever bridged out through this address.
+The proxy (ERC1967Proxy, no functions of its own) delegates to Bridge. bridgeIn (BridgeIn.sol 24-29) hashes the message and calls verifyMessage (Authority.sol 20-45): the message must come from the hub chain, carry at least two thirds plus one of the authorities' signatures (with one authority, one), and each signature is recovered with ECDSA.tryRecover and compared with getAuthority(index). changeAuthorities and upgrade (Governance.sol 23-47) go through the same check plus a governance emitter. The authority set at the block is one EOA, 0x8ad1...116e (no code). The owner (0x7c63...c564) has only setupTokenBridge, setupConversionFunnel, setTokenBridgeEnabled, pause and unpause (Admin.sol): none sets authorities or upgrades. The implementation has no upgradeTo or upgradeToAndCall selector, so the signed upgrade is the only way to change the code. If the authority moves its account to real code, ecrecover returns nothing for it and bridgeIn, changeAuthorities and upgrade all fail unless the authority's own code vouches in the same transaction. sequence() is 0: every bridgeOut publishes a message that increments it before taking tokens (BridgeOut.sol 67, 90, 127, 154), so no token was ever bridged out through this address. Amended text: bridgeIn takes any caller (open-submit); the authority's code never runs there to vouch, and only authority-signed changeAuthorities (setter) or a signed upgrade replaces the set.
 
 ### Checks
 
@@ -215,10 +248,10 @@ The proxy (ERC1967Proxy, no functions of its own) delegates to Bridge. bridgeIn 
 - Ruled out: an ERC-1271 path for an authority with code: verifyMessage uses only ECDSA.tryRecover (Authority.sol 39-40).
 - Ruled out: a fixed gas amount: the recovery is OpenZeppelin's ecrecover call, which forwards the available gas.
 - Ruled out: an owner path to replace the authority or upgrade: Admin.sol has only token-bridge setup, enable and pause functions; the implementation has no upgradeTo or upgradeToAndCall selector.
-- Ruled out: unused implementation: this is the proxy, initialized with an owner, a hub chain and one authority at the block.
-- Ruled out: holdings: the proxy holds no ETH and no priced token; both GALA token contracts are not configured here (getTokenType 0) and it holds none of either. Other unpriced tokens were not listed.
+- Ruled out: unused implementation: this is the proxy, initialized with an owner and one authority at the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

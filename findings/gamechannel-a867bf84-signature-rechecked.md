@@ -4,7 +4,7 @@ format: 2
 title: Dicether players lose server-signed winnings if the server key takes real code
 status: confirmed
 severity: CRITICAL
-justification: Players rely on server-signed states; the fixed server's signature is checked only when they redeem.
+justification: "The fixed server's signature is checked only at redemption; only its own code could vouch, which players cannot force."
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -140,6 +140,11 @@ checks:
   for:
   - notes
   - project
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -179,6 +184,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: dicether: GameChannelBase.sol:15 reads \"@author dicether\"; all 12 checks and the header facts hold on the node"
   claims: "b3d1a84debdabbd50e8e564e2e2016ed25509fe780dd2cb3b79b2f0f9a31d526"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (GameChannelBase.sol 413-425) has no ERC-1271 path and takes all gas; players lose and cannot make the server vouch; activeGames 0 and serverAddress read; notes now match checks"
+  claims: "f019527afe628bf92cce60e99de789f6782cd173b9cb1c918bbfe4fee12ca988"
 related: []
 ---
 
@@ -195,7 +206,7 @@ Players play off chain on game states the server signs and redeem the latest one
 
 ### Mechanism
 
-userEndGame (GameChannel.sol 133-161) and userEndGameConflict (GameChannelConflict.sol 112-152) check the server's signature over the game state through verify (GameChannelBase.sol 413-425): ecrecover, then equality with serverAddress. serverAddress is set only in the constructor (GameChannelBase.sol 175) and the contract is not a proxy. If the server account takes real code, both calls revert. The player's only remaining exit is userCancelActiveGame then userForceGameEnd (GameChannelConflict.sol 158-250), which pays from game.balance; game.balance is written only in the conflict paths after a valid signature (line 303), so off-chain winnings in the signed states are lost. At the block activeGames is 0; the contract was called 458 times in the 90 days before.
+userEndGame (GameChannel.sol 133-161) and userEndGameConflict (GameChannelConflict.sol 112-152) check the server's signature over the game state through verify (GameChannelBase.sol 413-425): ecrecover, then equality with serverAddress. serverAddress is set only in the constructor (GameChannelBase.sol 175) and the contract is not a proxy. If the server account takes real code, both calls revert. The player's only remaining exit is userCancelActiveGame then userForceGameEnd (GameChannelConflict.sol 158-250), which pays from game.balance; game.balance is written only in the conflict paths after a valid signature (line 303), so off-chain winnings in the signed states are lost. At the block activeGames is 0.
 
 ### Checks
 
@@ -210,3 +221,4 @@ userEndGame (GameChannel.sol 133-161) and userEndGameConflict (GameChannelConfli
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

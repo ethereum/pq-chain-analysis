@@ -1,10 +1,10 @@
 ---
 id: contract-9f42a800-fixed-signer
 format: 2
-title: Custodian’s fixed 2-of-3 signer set has no way to replace a migrated signer
+title: 'Custodian''s vault users lose unlocks if two of its fixed signers take code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Two of three signers recover a valid signature in completeUnlock; the set has no setter, ever.
+justification: 'Anyone submits the signers'' signatures; signers with code cannot vouch there, and the set has no setter.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 33
 impact: funds-locked
+unfixed: third-party
 action: Move the vault funds to a custodian with a replaceable signer set before two of the three signers take real
   code.
 evidence_level: executed
@@ -79,6 +80,13 @@ checks:
   says: the vault holds 10,547.4 ETH at the block
   for:
   - evidence-2
+- id: no-caller
+  bytecode: '0x9f42a800c80c18646a9e9e475e6451196e16888e'
+  has: '5b600087815260026020526040812080546001820154600160a060020a036401000000008204169060e060020a0284808315156102bc57600080fd5b600160a060020a0384166000908152600360209081526040808320600160e060020a0319871684529091529020546002870154116102f957600080fd5b60018e8e8e8e604051600081526020016040526040518085600019166000191681526020018460ff1660ff1681526020018360001916600019168152602001826000191660001916815260200194505050505060206040516020810390808403906000865af1158015610370573d6000803e3d6000fd5b505060408051601f190151600160a060020a03811660009081526001602052919091205490935060ff16151590506103a757600080fd5b60018e8b8b8b604051600081526020016040526040518085600019166000191681526020018460ff1660ff1681526020018360001916600019168152602001826000191660001916815260200194505050505060206040516020810390808403906000865af115801561041e573d6000803e3d6000fd5b505060408051601f190151600160a060020a03811660009081526001602052919091205490925060ff161515905061045557600080fd5b600160a060020a03828116908216141561046e57600080fd5b600486015460ff168015610489575060055486600301544203105b156104e6577f3799203e067f005a6c8f34114ec2a3c13028f7059ad4e15694497a8428eddfc06005548760030154018f6040518083815260200182600019166000191681526020019250505060405180910390a1600096506107ce565b60045486600301544203101561054e577f3799203e067f005a6c8f34114ec2a3c13028f7059ad4e15694497a8428eddfc06004548760030154018f6040518083815260200182600019166000191681526020019250505060405180910390a1600096506107ce565b60003031111561057657604051'
+  says: 'completeUnlock''s body from 0x281 to 0x55b holds no CALLER opcode, so it checks no sender'
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -97,12 +105,18 @@ reviews:
     from vault 0xd69b0089 (10,547 ETH), which names it as sole custodian. Locks once two of the three signers take
     real code. Re-rated HIGH to INFORMATIONAL, PQ-17. The refuter objected that nothing on chain shows the ETH is
     users''; the reader set whose to not established.'
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The signing key is fixed, or replaced only by the same keys' signatures, and the affected users send the transaction themselves (the payout pays the caller, or the entry takes any caller, backed by the card's checks). Under the amended text that is the third-party case: the users who lose send, and the key's account runs no code there to vouch. It stays a migration notice at INFORMATIONAL."
+  claims: "b25ef1e5cfc189f7c3dc59c2e80e05522d1c4fecc91ddcc43e4ca489ea99a50b"
 related: []
 ---
 
 ## What happens
 
-completeUnlock recovers two ECDSA signatures and checks each against a set of three signers fixed at construction, with no setter. It stays live after one signer moves to real code, but locks once two of the three have real code; an EIP-7702 delegation still signs.
+completeUnlock, which anyone may send, recovers two ECDSA signatures and checks each against three signers fixed at construction, with no setter. If two of the three signers' accounts take real code, they recover nothing in that transaction, so the vault's 10,547 ETH lock.
 
 ## Evidence
 
@@ -114,7 +128,7 @@ completeUnlock recovers two ECDSA signatures and checks each against a set of th
 
 ### Mechanism
 
-Disassembled runtime, no verified source. completeUnlock (selector 0x3b3d5b88) parses two (v, r, s) signatures from its arguments, recovers each with the ecrecover precompile, and checks the recovered address against storage_map_c[addr] (the 'signerSet' mapping, slot 1) for both, requiring they are set and distinct (around offsets 0x41e-0x4ba); it also checks the request's time lock has elapsed before paying out. The dispatcher lists eleven selectors (0x1d972d41 signerSet, 0x3b3d5b88 completeUnlock, 0x9c36e141/0xc8ccaebc the two time-lock views, 0xa5ee79d3/0xa706a2e2/0xea21d12d/0xd4ecba4f/0xda4b6672 request bookkeeping, 0x5badbe4c/0xc6dbdf61 unresolved); none of them stores into slot 1. The three signers (0x7f669bfc…, 0xcf81afeb…, 0x2bdb56ed…) were set as constructor arguments and signerSet(addr) returns true for exactly those three today; all three are accounts with no code. completeUnlock is called by a separate 'primary' relayer (0x4c2f150f…, nonce 69382), which submits the signatures but is not itself one of the three signers: once any two signers move to real code, no valid pair of recoverable signatures remains and the vault's release function can never succeed again. The vault (0xd69b0089…) names this contract as its sole custodian and has no other ETH exit; its balance is 10,547.4 ETH at the block.
+Disassembled runtime, no verified source. completeUnlock (selector 0x3b3d5b88) parses two (v, r, s) signatures from its arguments, recovers each with the ecrecover precompile, and checks the recovered address against storage_map_c[addr] (the 'signerSet' mapping, slot 1) for both, requiring they are set and distinct (around offsets 0x41e-0x4ba); it also checks the request's time lock has elapsed before paying out. The dispatcher lists eleven selectors (0x1d972d41 signerSet, 0x3b3d5b88 completeUnlock, 0x9c36e141/0xc8ccaebc the two time-lock views, 0xa5ee79d3/0xa706a2e2/0xea21d12d/0xd4ecba4f/0xda4b6672 request bookkeeping, 0x5badbe4c/0xc6dbdf61 unresolved); none of them stores into slot 1. The three signers (0x7f669bfc…, 0xcf81afeb…, 0x2bdb56ed…) were set as constructor arguments and signerSet(addr) returns true for exactly those three today; all three are accounts with no code. completeUnlock is called by a separate 'primary' relayer (0x4c2f150f…, nonce 69382), which submits the signatures but is not itself one of the three signers: once any two signers move to real code, no valid pair of recoverable signatures remains and the vault's release function can never succeed again. The vault (0xd69b0089…) names this contract as its sole custodian and has no other ETH exit; its balance is 10,547.4 ETH at the block. Amended text: completeUnlock checks no caller (no-caller, bytes 0x281-0x55b), so the vault's users can submit; the signers' code never runs there to vouch, and nothing replaces them.
 
 ### Checks
 
@@ -129,3 +143,4 @@ Disassembled runtime, no verified source. completeUnlock (selector 0x3b3d5b88) p
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

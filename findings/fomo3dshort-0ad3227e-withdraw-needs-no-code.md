@@ -176,6 +176,11 @@ checks:
   for:
   - notes
   - justification
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-08
@@ -188,14 +193,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (FoMo3Dshort.sol:502-504) carries isHuman (extcodesize==0, lines 215-216), the only player payouts are its transfers (534, 563); node calls confirm revert/success"
   claims: "26a7b2084279b30c2d66f1a321819e175ad48f674a0b9e66713e9a56aade58fb"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The payout is gated on the caller's code (the gate checks), and no signature is checked on it, so neither the vouch nor a warm address changes the outcome. The rating is unchanged."
+  claims: "72fea2b2a51de671d45863a9eb141b78e61edbf9e5ff4b3c4d52b86d3a299ef2"
 related: []
 ---
 
 ## What happens
 
-This game pays a player's winnings, dividends and referral rewards only through withdraw, which refuses any caller
-that has code. A player whose account moves to code, as accounts moving to post-quantum keys do, can never withdraw again, and the
-game has no other way to pay it.
+This game pays a player's winnings, dividends and referral rewards only through withdraw, which refuses any caller that has code. A player whose account moves to code can never withdraw again, and the game has no other way to pay it. No signature is checked, so neither amendment helps.
 
 ## Evidence
 
@@ -229,3 +238,4 @@ forwards 2,300 gas, which wallet code may also refuse; that is not needed for th
 
 - 2026-12-08: filed from issue #204 (code-size gates) by parithosh:01a257ba-645f.
 - 2026-12-09: read in full against main's patterns.md and confirmed by CPerezz:01a257ad (task #674).
+- 2026-12-18: rewritten for the amended EIP-8151.

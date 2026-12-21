@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Add a new signer with addSigner and remove the old one before moving the signer's account to real code.
 evidence_level: source
 checks:
@@ -205,6 +206,11 @@ checks:
   says: the deploying contract does not hold the manager role
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -235,12 +241,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a check that re-ran ok at the block; header facts match the node; severity INFORMATIONAL fits a migration notice (nothing breaks unless the key holder moves to code) and the action names a live path."
   claims: "449888211b84f203bc8619880dc6505ded0b3c3574d90ba25ad2f8ea392e65ba"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a signer from its list; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "647092bc9f1bb0082fefc52a3c18bbab4325fa72c81a93bba10953f516511801"
 related: []
 ---
 
 ## What happens
 
-This paymaster pays for user operations only when one of its stored signers has signed them with ECDSA. If that signer's account takes real code, its signatures stop counting; an EIP-7702 delegation keeps working. Its deposit at the EntryPoint is zero at the block.
+This paymaster sponsors user operations only when a stored signer signs them with ECDSA. If that signer's account takes real code, sponsoring stops until the owner sets another signer: the recovery runs before any code of the signer. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -265,3 +277,4 @@ validatePaymasterUserOp (EntryPoint only) parses paymasterAndData. In verifying 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

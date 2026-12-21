@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Add a replacement signer with addSigner, then remove the old key with removeSigner, before that signer's
   account takes real code.
 evidence_level: source
@@ -203,6 +204,11 @@ checks:
   says: anyone can fund the paymaster's EntryPoint deposit by calling deposit
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -234,12 +240,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source and reads show paymaster validates ECDSA signer in isSigner, owner sole signer can add/remove, no ERC-1271, zero EntryPoint deposit."
   claims: "9115033ed87f0ed1306f73b8ac5f4a577f4bdd18fd20ff298e668cc861454827"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "5dae64b1ad54bf5e065035f00c896d7b9afecc9d17b82cb1bf689ba2c5ba5da0"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors user operations signed by a stored signer. Only the owner can replace signers; the sole signer is the owner. If the signer takes real code, its signature checks fail and its operations are refused until the key is replaced. It has no EntryPoint deposit at the block.
+This paymaster sponsors user operations signed by a stored signer; only the owner can replace signers, and the sole signer is the owner. If the signer takes real code, sponsoring stops until the key is replaced: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -271,3 +283,4 @@ BasePaymaster.validatePaymasterUserOp (BasePaymaster.sol:35-42) is the EntryPoin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

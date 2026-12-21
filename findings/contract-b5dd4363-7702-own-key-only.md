@@ -2,7 +2,7 @@
 id: contract-b5dd4363-7702-own-key-only
 format: 2
 title: This account's signed instructions stop working if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works while delegated; an account that moves this logic into real code can no longer sign for itself.
 category: migration-notice
@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks and code-override calls show the delegate accepts a signature only when it recovers to the account itself, with no ERC-1271 path; the delegation and a real gateway transaction are read on chain. A candidate INFORMATIONAL PQ-20 notice fits bytecode evidence."
   claims: "5069c48258820c1857258a71608d1b0196c58ba3fa89e5af9ecae02e00b232c7"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: run, cancel and isValidSignature revert unless recovery equals ADDRESS (override: own key accepted, other refused), gateway use shown by tx and USDC log."
+  claims: "3c597a48139c3f49f2979228191d3d966baf0d8d64cd6d28d3a049fee9bc144a"
 related: []
 ---
 

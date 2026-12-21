@@ -4,7 +4,7 @@ format: 2
 title: Rent channel vouchers stop paying a payee after the payer takes code
 status: confirmed
 severity: LOW
-justification: A payee holding a voucher loses it if the payer's account takes real code; the admin's key can upgrade first.
+justification: A payee holding a voucher loses it if the payer's account takes real code; the admin's key can announce an upgrade.
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -42,22 +42,22 @@ checks:
 - id: recover
   bytecode: '0x294af683647bf599c89ad8d53fe2bf0c50ebf7fd'
   has: '7f7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0841161493f579160209360809260ff5f9560405194855216868401526040830152606082015282805260015afa15'
-  says: settle and close recover the voucher signer with ecrecover, s bound checked, full gas
+  says: the code calls ecrecover (precompile 1) with all gas, after checking s against the upper bound
   for: [what, evidence-1]
 - id: settle-sel
   selector: '0x294af683647bf599c89ad8d53fe2bf0c50ebf7fd'
   fn: settle(address,uint256,bytes)
-  says: the channels dispatch settle, which takes a signed voucher
+  says: the channels dispatch settle(address,uint256,bytes)
   for: [what, evidence-2]
 - id: close-sel
   selector: '0x294af683647bf599c89ad8d53fe2bf0c50ebf7fd'
   fn: close(address,uint256,bytes)
-  says: and close, which also takes a signature
+  says: and close(address,uint256,bytes)
   for: [what, justification]
 - id: voucher-sel
   selector: '0x294af683647bf599c89ad8d53fe2bf0c50ebf7fd'
   fn: voucherDigest(address,uint256,uint256)
-  says: the voucher is an EIP-712 digest of the payee, the channel's epoch and the amount
+  says: and voucherDigest(address,uint256,uint256)
   for: [what, evidence-1]
 - id: no-1271
   bytecode: '0x294af683647bf599c89ad8d53fe2bf0c50ebf7fd'
@@ -75,13 +75,13 @@ checks:
   storage: '0x67586010a38776a63f4c74fbbcd7098416a060f7'
   slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
   is: '0x0000000000000000000000004841eb2b445e1ee2da4d88756f3a08f24f33376f'
-  says: the proxy's admin slot names 0x4841eb2b, which can upgrade it
+  says: the proxy's EIP-1967 admin slot names 0x4841eb2b
   for: [justification, action]
 - id: key
   call: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
   fn: key()(address)
   is: '0x594aa03b18762051377f78cdb173b3fc3f95caac'
-  says: the admin contract's key is 0x594aa03b, an account that has sent no transaction
+  says: the admin contract's key() is 0x594aa03b
   for: [justification, action]
 - id: key-eoa
   code: '0x594aa03b18762051377f78cdb173b3fc3f95caac'
@@ -106,40 +106,40 @@ checks:
   call: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
   fn: DELAY()(uint256)
   is: 43200
-  says: an announced upgrade waits 12 hours
+  says: the admin contract's DELAY() is 43,200 seconds (12 hours)
   for: [notes]
 - id: upgrade-call
   bytecode: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
   has: '278f7943'
-  says: the admin contract builds the proxy's upgradeToAndCall selector (0x278f7943 shifted left by one bit)
+  says: the admin contract's code holds 0x278f7943, upgradeToAndCall's selector 0x4f1ef286 shifted right by one bit
   for: [justification, notes]
 - id: not-ended
   call: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
   fn: ended()(bool)
   is: false
-  says: the admin contract's upgrade right has not ended
+  says: the admin contract's ended() reads false
   for: [justification]
 - id: name
   bytecode: '0x294af683647bf599c89ad8d53fe2bf0c50ebf7fd'
   has: '44696e6552656e74'
-  says: the channels' code carries the domain name DineRent
+  says: the channels' code holds the text DineRent
   for: [what]
 - id: token
   call: '0x67586010a38776a63f4c74fbbcd7098416a060f7'
   fn: token()(address)
   is: '0x7277e20423d62b5bc0511c2546b168a80c0b4633'
-  says: the channels hold the DINE token 0x7277e204
+  says: the channels' token() is 0x7277e204
   for: [what]
 - id: refund-sel
   selector: '0x294af683647bf599c89ad8d53fe2bf0c50ebf7fd'
   fn: refund(address,address)
-  says: the channels also carry refund, the payer's exit
+  says: the channels dispatch refund(address,address)
   for: [notes]
 - id: claim-window
   call: '0x67586010a38776a63f4c74fbbcd7098416a060f7'
   fn: CLAIM_WINDOW()(uint256)
   is: 604800
-  says: a seven-day claim window
+  says: CLAIM_WINDOW() is 604,800 seconds (seven days)
   for: [notes]
 - id: supply
   call: '0x7277e20423d62b5bc0511c2546b168a80c0b4633'
@@ -159,7 +159,7 @@ checks:
   args: ['0x000000000000000000000000000000000000beef', 1, 0]
   from: '0x000000000000000000000000000000000000dead'
   reverts_with: 'DineToken: setup not ended'
-  says: minting has not opened
+  says: 'a mint from 0xdead reverts "DineToken: setup not ended"'
   for: [what]
 - id: settle-pays
   call: '0x67586010a38776a63f4c74fbbcd7098416a060f7'
@@ -167,7 +167,7 @@ checks:
   from: '0x70997970c51812dc3a010c7d01b50e0d17dc79c8'
   override: {"0x67586010a38776a63f4c74fbbcd7098416a060f7": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x00000000713fb300000000000000000000000000000000056bc75e2d63100000"}}, "0x7277e20423d62b5bc0511c2546b168a80c0b4633": {"stateDiff": {"0x8dfcbd79edc14e3667799bd8e3f26cf1538e7dc9b483cc8c424e49ade8834624": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
   is: '0x'
-  says: with a funded channel stubbed in, the payee's settle with the payer's voucher for 30 DINE succeeds
+  says: with a funded channel stubbed in, the payee's settle with the payer's voucher for 30e18 units succeeds
   for: [what, evidence-2]
 - id: bad-signer
   call: '0x67586010a38776a63f4c74fbbcd7098416a060f7'
@@ -175,7 +175,7 @@ checks:
   from: '0x70997970c51812dc3a010c7d01b50e0d17dc79c8'
   override: {"0x67586010a38776a63f4c74fbbcd7098416a060f7": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x00000000713fb300000000000000000000000000000000056bc75e2d63100000"}}, "0x7277e20423d62b5bc0511c2546b168a80c0b4633": {"stateDiff": {"0x8dfcbd79edc14e3667799bd8e3f26cf1538e7dc9b483cc8c424e49ade8834624": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
   reverts_with: 'Rent: bad voucher'
-  says: the same voucher signed by any key other than the payer's is refused
+  says: 'the same voucher signed by another key is refused ("Rent: bad voucher")'
   for: [what, evidence-1]
 - id: close-payee
   call: '0x67586010a38776a63f4c74fbbcd7098416a060f7'
@@ -183,7 +183,7 @@ checks:
   from: '0x70997970c51812dc3a010c7d01b50e0d17dc79c8'
   override: {"0x67586010a38776a63f4c74fbbcd7098416a060f7": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x00000000713fb300000000000000000000000000000000056bc75e2d63100000"}}, "0x7277e20423d62b5bc0511c2546b168a80c0b4633": {"stateDiff": {"0x8dfcbd79edc14e3667799bd8e3f26cf1538e7dc9b483cc8c424e49ade8834624": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
   is: '0x'
-  says: the payee closes the channel with the payer's voucher alone
+  says: with the stubbed channel, the payee's close with the payer's voucher succeeds
   for: [what, notes]
 - id: close-payer
   call: '0x67586010a38776a63f4c74fbbcd7098416a060f7'
@@ -191,7 +191,7 @@ checks:
   from: '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266'
   override: {"0x67586010a38776a63f4c74fbbcd7098416a060f7": {"stateDiff": {"0xe9cc95245655a6c5ffa3affe3df5335bfed68b51f4f2a880dc25c187ee421147": "0x00000000713fb300000000000000000000000000000000056bc75e2d63100000"}}, "0x7277e20423d62b5bc0511c2546b168a80c0b4633": {"stateDiff": {"0x8dfcbd79edc14e3667799bd8e3f26cf1538e7dc9b483cc8c424e49ade8834624": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"}}}
   reverts_with: 'Rent: not open'
-  says: the payer cannot close it, as close takes the caller as the payee
+  says: 'close called by the payer, naming the payee as payer, reverts "Rent: not open"'
   for: [notes]
 - id: refund-early
   call: '0x67586010a38776a63f4c74fbbcd7098416a060f7'
@@ -260,7 +260,7 @@ checks:
   data: '0x44b3d8c80000000000000000000000007277e20423d62b5bc0511c2546b168a80c0b463300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000024fca3b5aa000000000000000000000000000000000000000000000000000000000000beef00000000000000000000000000000000000000000000000000000000'
   from: '0xcf1959eb8c004c30e4636b05a6dd741f6109f617'
   is: '0x'
-  says: the owner can have the setup contract call the token's setMinter (0x44b3d8c8 forwards a call to a part)
+  says: the owner's call to the setup contract (0x44b3d8c8) carrying the token's setMinter (0xfca3b5aa) succeeds
   for: [notes]
 - id: set-minter-other
   call: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
@@ -281,19 +281,19 @@ checks:
   fn: lock()()
   from: '0xcf1959eb8c004c30e4636b05a6dd741f6109f617'
   reverts_with: 'DineSetup: first hour started'
-  says: and lock() is refused once the first hour has started
+  says: 'and lock() from the owner reverts "DineSetup: first hour started"'
   for: [what, notes]
 - id: genesis
   call: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
   fn: GENESIS()(uint256)
   is: 1796637600
-  says: the first hour started at 1796637600, before the block's time
+  says: GENESIS() is 1796637600
   for: [notes]
 - id: token-admin
   storage: '0x7277e20423d62b5bc0511c2546b168a80c0b4633'
   slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
   is: '0x0000000000000000000000004841eb2b445e1ee2da4d88756f3a08f24f33376f'
-  says: the DINE token is a proxy with the same admin 0x4841eb2b
+  says: the DINE token's EIP-1967 admin slot names the same 0x4841eb2b
   for: [what, notes]
 - id: setup-admin
   storage: '0x14f63914aac39eefc8184ecc62a2431cdc676b8a'
@@ -301,6 +301,11 @@ checks:
   is: '0x0000000000000000000000004841eb2b445e1ee2da4d88756f3a08f24f33376f'
   says: and so is the setup contract
   for: [notes]
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a26175-b6fd-7519-8dd3-1d0c1687ffc0"
   date: 2026-12-10
@@ -319,32 +324,37 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Stubbed-channel calls show settle/close pay only on the payer's ecrecover voucher, refund waits for expiry (stubs 1796000000 before block time 1796782943); dormant, mint needs an upgrade"
   claims: "a5e18cc3cc876cfa1863d999673e20655fedb2219fa96253d102b229e1c2db85"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settle-pays, bad-signer and recover (ecrecover, all gas) show the payee relies on the payer's voucher; refund-early and no-shorten bar an early exit; eip-amended: only the payer vouches"
+  claims: "4df6302d6b3b5398379b6181e106c56315d30bd8e1f4d3ef0a2087c1671be62c"
 related: []
 ---
 
 ## What happens
 
-Rent's channels pay a payee against a voucher the payer signs; settle and close recover it with ecrecover. The payer cannot take the deposit back before expiry. If the payer's account takes real code first, the voucher fails and the payee is not paid. Dormant: no DINE exists or can be minted yet.
+Rent's channels let a payee settle on the payer's voucher, checked by ecrecover. If the payer takes real code before expiry, the payee goes unpaid. Dormant: no DINE yet. Neither amended rule helps: only the payer's own code could vouch, which the payee cannot force; warming changes only the price.
 
 ## Evidence
 
-- [The channels](https://etherscan.io/address/0x67586010a38776a63f4c74fbbcd7098416a060f7#code) recover the voucher signer with ecrecover in settle and close, and never call ERC-1271.
-- [settle](https://etherscan.io/address/0x67586010a38776a63f4c74fbbcd7098416a060f7#code) pays against a signed voucher whose digest voucherDigest builds.
+- [The channels](https://etherscan.io/address/0x67586010a38776a63f4c74fbbcd7098416a060f7#code) recover a signer with ecrecover, refuse another key's voucher, and hold no ERC-1271 selector.
+- [settle](https://etherscan.io/address/0x67586010a38776a63f4c74fbbcd7098416a060f7#code) succeeds for the payee with the payer's voucher on a stubbed funded channel.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The proxy 0x67586010 delegatecalls 0x294af683 (EIP-1967 slot). A payer funds a channel to a payee with fund (0x0af6ce85): a DINE deposit and an expiry, which the payer cannot bring forward. The payee calls settle (0x1c8cbdc9) or close (0x579f5b62) with the payer's address, an amount and a 65-byte voucher; both rebuild the EIP-712 digest of (payee, channel epoch, amount), the one voucherDigest (0x820cf183) returns, recover it with ecrecover and require the payer. close also returns the rest to the payer. Both refuse once the expiry has passed; refund (0x5e30b8a6) then returns the deposit to the payer, called by anyone, and refuses before. So the payee relies on the voucher until expiry, and only a payer that migrates can void it in that time. No branch reads the signer's code size or calls ERC-1271. The proxy's admin 0x4841eb2b is a contract whose key 0x594aa03b (no code, no transaction sent) announces an upgrade (announce, 0xecec5a55); after a 12-hour delay carryOut (0x71c69668) calls the proxy's upgradeToAndCall. Its right has not ended.
+The proxy 0x67586010's EIP-1967 slot names 0x294af683, whose code holds the text DineRent and dispatches settle (0x1c8cbdc9), close (0x579f5b62), voucherDigest (0x820cf183) and refund (0x5e30b8a6). It calls ecrecover with all gas after an s bound check, and holds no ERC-1271 selector, as a literal or built by a shift. On one funded channel stubbed into storage: the payee's settle and close with the payer's voucher succeed; settle with a voucher signed by another key reverts "Rent: bad voucher"; close called by the payer reverts "Rent: not open"; fund (0x0af6ce85) from the payer with an earlier expiry reverts "Rent: bad expiry"; refund reverts "Rent: not expired" for the payer and for anyone. With the stubbed expiry before the block time, settle reverts "Rent: expired" and refund from anyone succeeds. So the payee relies on the voucher until expiry. The proxy's EIP-1967 admin slot names 0x4841eb2b, whose key() is 0x594aa03b (no code); announce (0xecec5a55) of an upgrade of this proxy from the key returns an id; DELAY() is 43,200 s; ended() is false; its code holds 0x278f7943, upgradeToAndCall's selector shifted right by one bit.
 
 ### Checks
 
-- Header facts at block 26,590,000; row 457 of the post-snapshot proxy rows (#524), family 0x960196c8.
-- Channel paths: run as calls at the block with one funded channel stubbed into storage; the same paths also ran as real transactions on a local fork.
-- Upgrade path: announce from the key returns the announcement id, any other caller gets NotKey(); carryOut without an announcement reverts "Repair: not announced" (read, not a check).
-- State: DINE 0x7277e204 has no supply and no minter; minting reverts "setup not ended". The setup role is the contract 0x14f63914, whose owner 0xcf1959eb (no code, 325 transactions) can set the minter through it, but the setup ends only by its lock(), which is refused since the first hour started. Both are proxies of the admin 0x4841eb2b, whose key can upgrade them. The channels log no event but their deployment (XATU, not a check).
-- Not covered: other signatures the contract checks (fund signatures, bills and receipts in claims); this card is about vouchers.
-- Rating: PQ-15, as the payer cannot take the deposit back before expiry; a live upgrade path makes it LOW (AGENTS.md, protocol-change rubric); the key has sent no transaction and is presumed live.
+- Header facts at block 26,590,000.
+- Channel paths: run as calls at the block with one funded channel stubbed into storage.
+- Upgrade path: announce from the key returns an id; from 0xdead it reverts with NotKey() (0x1e629b72).
+- State: the channels' token() is DINE 0x7277e204, which has no supply and no minter; a mint reverts "DineToken: setup not ended". Its setup() is the contract 0x14f63914, whose owner() 0xcf1959eb (no code, nonce 325) can have it call the token's setMinter, which 0xdead cannot ("DineSetup: not owner"); forwarding endSetup reverts "DineSetup: only lock() ends setup", and lock() reverts "DineSetup: first hour started"; GENESIS() is 1,796,637,600. The token's and the setup's EIP-1967 admin slots name 0x4841eb2b.
+- Rating: PQ-15; an upgrade the admin's key can announce makes it LOW (AGENTS.md, protocol-change rubric); a key is presumed live unless shown otherwise.
 
 ### History
 
@@ -352,3 +362,4 @@ The proxy 0x67586010 delegatecalls 0x294af683 (EIP-1967 slot). A payer funds a c
 - 2026-12-11: checked by parithosh:01a257b2-5531 (task #1527): re-rated MEDIUM to LOW (step 2, a live key can upgrade); mechanism's proxy and admin corrected; dormant state added.
 - 2026-12-11: checked by parithosh:01a25a43-beea (task #1856): refund only after expiry and close by the payee settled with stubbed calls, so PQ-15 and LOW stand; the DINE setup holder and why minting cannot open without an upgrade added; voucher digest fields corrected.
 - 2026-12-11: parithosh:01a25a43-beea (task #1856): after-expiry stubs moved to 1796000000, before the block time.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

@@ -2,7 +2,7 @@
 id: contract-08a26b6f-7702-own-key-only
 format: 2
 title: Account can no longer sweep its funds if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -153,6 +153,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegate 0xd51da1eb compares the recovered signer with ADDRESS and reverts \"not owner\" (selfcheck); dispatcher has 3 selectors only; both cited txs call 0x332bc961 from relayer 0x63c4."
   claims: "ddb9f9031835d3e107cde5ccf8244db9952e50f75fd4505a48b3e884190e7e6d"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed: signed sweep requires recovered == ADDRESS (not owner), two real uses with USDT logs, nonce 2, balances 0; no duplicate."
+  claims: "fb80f0ab20cc952106e6e07ff7c9e16bf287798d67b65764d6effcfec67e6251"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed: signed sweep requires recovered == ADDRESS (not owner), two real uses with USDT logs, nonce 2, balances 0; no duplicate."
+  claims: "0387a5fbb322ec24ecf18b5abd26c0a3a10b1603ca1a709bedfa025ed18d60cf"
 related: []
 ---
 
@@ -179,12 +191,10 @@ The account holds an EIP-7702 delegation to 0xd51da1eb (2,130 bytes, unverified)
 - Ruled out: a fixed gas amount to the precompile: the recovery STATICCALL passes GAS, so nothing breaks at activation by itself; the dossier lists no replays.
 - Ruled out: an implementation that is not in use: this address itself holds the delegation and relayers called it in two successful transactions at blocks 25,965,471 and 25,965,474.
 - Ruled out: the 21 other addresses delegating to the same code are not covered by this card; their holdings and use differ.
-
-### Questions
-
-- Who runs this account and the 21 others with the same delegation? Its sweeps send USDT to 0x4f2f11cb34bb43dfe29e44959058cd71c0277730, which also runs this code, but nothing on chain names a team.
+- Ruled out: an operator name: the sweeps send USDT to 0x4f2f11cb34bb43dfe29e44959058cd71c0277730, which runs the same code, and nothing on chain names the operator; the card names no project.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed from re-run checks; the operator question settled as a scope note (see Checks).

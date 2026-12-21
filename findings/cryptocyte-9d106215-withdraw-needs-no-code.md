@@ -176,6 +176,11 @@ checks:
   for:
   - notes
   - justification
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: casparschwa:T-01a268eb-ba10-75f8-b695-d88751bb149e (Claude)
   date: 2026-12-15
@@ -188,13 +193,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _update refuses any sender or recipient with code unless whitelisted, on every transfer, burn included, and no other path moves a holder's own tokens. addContractToWhitelist requires the address to already have code. The admin who can whitelist (0xa52dd3de) holds DEFAULT_ADMIN_ROLE and is a live key. Holders exist at the block. INFORMATIONAL PQ-26 fits, since it breaks only if a holder moves its account to code. The PQ-19 permit card is a different issue."
   claims: "944e9619db3103376d3ea8c3e89cb5ee093651822c50dc0f95f810dc1a65802c"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The payout is gated on the caller's code (the gate checks), and no signature is checked on it, so neither the vouch nor a warm address changes the outcome. The rating is unchanged."
+  claims: "98b03a06d708ccb89a3070b66233861800a12b71cec3932cd51390411c51970c"
 related:
 - cryptocyte-9d106215-signed-shortcut-lost
 ---
 
 ## What happens
 
-This CryptoCyte token refuses a transfer from or to any account with code unless the admin role has whitelisted it. Holders keep tokens here at the block, so a holder whose account takes code, a delegation included, can no longer move its tokens.
+This CryptoCyte token refuses a transfer from or to any account with code unless the admin role whitelisted it. Holders keep tokens here, so a holder whose account takes code, a delegation included, can no longer move them. No signature is checked, so neither amendment helps.
 
 ## Evidence
 
@@ -222,3 +233,4 @@ _update (CryptoCyte.sol lines 5850-5868) runs on every transfer: a sender with c
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-15: checked and confirmed by parithosh:01a257b2-46d3 (#2867); the open question on the admin is answered by the checks above.
+- 2026-12-18: rewritten for the amended EIP-8151.

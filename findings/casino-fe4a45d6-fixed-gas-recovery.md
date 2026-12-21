@@ -1,10 +1,10 @@
 ---
 id: casino-fe4a45d6-fixed-gas-recovery
 format: 2
-title: Casino's number draws lock bets once EIP-8151 raises the signature cost
+title: 'Casino: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: 'No update path: the fixed 3,000 gas fails every draw for good under EIP-8151, whatever the pot holds.'
+justification: Only Provable's callback sender could warm the signer for the fixed 3,000 gas; the players who lose cannot.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,7 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Warn open-game bettors the draw pays only if Provable answers before EIP-8151, to winners who accept a 2,300-gas
+unfixed: third-party
+action: Warn open-game bettors a draw pays only if Provable answers and warms the signer, to winners who accept a 2,300-gas
   transfer.
 evidence_level: source
 checks:
@@ -36,7 +37,17 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: safer_ecrecover calls precompile 0x01 with a constant 3,000 gas
   for:
+  - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0xfe4a45d6827dcb20a027a891122683e61d6a039c'
+  file: Casino.sol
+  line: 117
+  has: assert(msg.sender == oraclize_cbAddress());
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: gasbyte
@@ -175,8 +186,8 @@ checks:
   for:
   - justification
 - id: eip
-  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
-  says: 'EIP-8151 at the study''s pinned commit: a successful recovery costs 3,200 gas (warm) or 6,100 (cold)'
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: 'the amended EIP-8151: a recovery costs 2,800 gas, plus 200 for a warm signer (3,000) or 3,100 for a cold one (5,900)'
   for:
   - justification
   - what
@@ -289,12 +300,18 @@ reviews:
     senders are silent since early 2022 and unregistered; its admin can register one (dormant). PQ-14, CRITICAL
     whatever it holds. The first refuter asked for the REFUTER.md silence sentence; the author added it with the
     nonce checks and a second refuter agreed.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cb-sender (Casino.sol:117) limits delivery to Provable's sender while bettors' stakes are at risk; all checks pass and failure is now stated only for a cold signer"
+  claims: "f1ab406dff994e54111790a10929486cdb46203f53213f13225358103c50ef2a"
 related: []
 ---
 
 ## What happens
 
-Casino pays each pot to bettors on the number a Provable callback draws. Its proof check gets a fixed 3,000 gas, below EIP-8151's price, so draws revert and four open bets lock. Provable's two known senders, silent since early 2022, are unregistered; its admin can register one.
+Casino's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and four open bets stay. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -306,7 +323,7 @@ Casino pays each pot to bettors on the number a Provable callback draws. Its pro
 
 ### Mechanism
 
-bet (Casino.sol 69-93) records a stake on a number 1-10; the bet that reaches maxAmountOfBets (10 at the block) calls generateNumberWinner, which asks Provable for Ledger-proven randomness. __callback (110-121) runs the oraclize_randomDS_proofVerify modifier first (oraclizeAPI 1081-1089); step 5 (line 1145) verifies the session key's signature on every callback through verifySig, which calls safer_ecrecover: CALL to 0x01 with a literal 3,000 gas (line 1203; bytecode 6001610bb8f1). Under EIP-8151 a valid recovery costs 3,200 or 6,100, so the CALL fails, the output word is not the signer, verifySig returns false and the modifier throws. numberWinner is never written and distributePrizes never pays, so the stakes stay. The path is dormant, not closed for good: the connector's admin can register a callback sender again with addCbAddress.
+bet (Casino.sol 69-93) records a stake on a number 1-10; the bet that reaches maxAmountOfBets (10 at the block) calls generateNumberWinner, which asks Provable for Ledger-proven randomness. __callback (110-121) runs the oraclize_randomDS_proofVerify modifier first (oraclizeAPI 1081-1089); step 5 (line 1145) verifies the session key's signature on every callback through verifySig, which calls safer_ecrecover: CALL to 0x01 with a literal 3,000 gas (line 1203; bytecode 6001610bb8f1). Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, the CALL fails, the output word is not the signer, verifySig returns false and the modifier throws. Then numberWinner is never written and distributePrizes never pays, so the stakes stay. The path is dormant, not closed for good: the connector's admin can register a callback sender again with addCbAddress.
 
 ### Checks
 
@@ -316,8 +333,10 @@ bet (Casino.sol 69-93) records a stake on a number 1-10; the bet that reaches ma
 - Ruled out: an update path: not a proxy (EIP-1967 slot empty), no upgrade function; the resolver can name a new connector, but the 3,000 gas is compiled into this contract.
 - Ruled out: the fixed Ledger key row on this address (LEDGERKEY, line 1067): its recovery is the same 3,000-gas call, so this card covers it; that row is proposed not-affected.
 - Ruled out: the row stands for two addresses with this code; this card is this address's own state only.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

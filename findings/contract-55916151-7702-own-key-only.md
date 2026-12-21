@@ -2,7 +2,7 @@
 id: contract-55916151-7702-own-key-only
 format: 2
 title: The account loses signature validation if it installs its delegate as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Delegation still works. Installing this logic as real code prevents recovery of the account's own
   address.
@@ -90,6 +90,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The pinned delegation, ERC-1271 dispatch and address comparison, and rejection of an empty signature support the own-key notice."
   claims: "8eb1e82ec3a4e4810e946af535a62096db153270441d8fb43aba77252787aca2"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the delegate's ERC-1271 routine returns success only when recovery equals address(this); empty signature returned 0xffffffff as claimed; no other finding filed."
+  claims: "542f628f730a5b03bfbd254c3b8ab99b46103eb187867916ec1b2b0e560a0473"
 related: []
 ---
 
