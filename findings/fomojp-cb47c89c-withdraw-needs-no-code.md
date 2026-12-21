@@ -2,7 +2,7 @@
 id: fomojp-cb47c89c-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -116,6 +116,19 @@ checks:
   for:
   - evidence-2
   - justification
+- id: player-with-code
+  call: "0xcb47c89cb17c10b719fc5ed9665bae157cac2cb1"
+  data: "0x3ccfd60b"
+  from: "0x30b96ffcf5f97c85278d6dd1b1f3cf57fae6480e"
+  override:
+    "0x30b96ffcf5f97c85278d6dd1b1f3cf57fae6480e":
+      code: "0x00"
+  reverts_with: "sorry humans only"
+  says: "withdraw called from the same player, given one byte of code by a state override, reverts at the code-size check"
+  for:
+  - what
+  - evidence-2
+  - justification
 - id: player-code
   code: "0x30b96ffcf5f97c85278d6dd1b1f3cf57fae6480e"
   is: "empty"
@@ -170,7 +183,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at 26,653,800: isHuman gates on extcodesize(msg.sender), not tx.origin. withdraw is the only vault payout; PlayerBook only assigns ids to new addresses. WETH reverts, player succeeds, same player given 1 byte of code reverts."
+  claims: "0f9cd4d483b4c914623b72cd26998b20ff126e45657671dc0741e6c416115d74"
 related: []
 ---
 
@@ -192,7 +211,9 @@ withdraw (lines 761-763) carries isHuman, which reads extcodesize of the caller 
 ### Checks
 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 1279 (0x30b96ffcf5f97c85278d6dd1b1f3cf57fae6480e), which has no code and has sent 31 transactions, it succeeds. The player's vaults: 22.8597 ETH. Value read: $105,313.
+- Second reading, same block: isHuman reads extcodesize of msg.sender, and no line reads tx.origin. withdraw is the only function that sends a player's vaults; the other ETH sends pay the owner's fees (lines 1514, 1623). The PlayerBook's verified source gives a new address a new id and never moves an id. Player 1279 given one byte of code (a state override) is refused with "sorry humans only".
 
 ### History
 
 - 2026-12-18: filed from a scan of verified sources for caller code-size gates (#3427).
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude; #3653): the gate reads the caller's code, not tx.origin; listed the other ETH sends; added the player-with-code check.
