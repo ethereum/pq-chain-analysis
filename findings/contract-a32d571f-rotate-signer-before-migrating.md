@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode has selector 0x027ecf18 (set-update) gated only on the 0xaaaaaaaa/2^32 threshold over slot 3's stored validator set; slot 5 (nonce) is 0, so rotation is still open"
   claims: "e0b825092e30594b52662532cf4732d1c61ec21e7e1aebd2a7d2d5c239e2474c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-runs as stated at the block: the batch input submitted from an unrelated address returns success (anyone-submits), the 0xaaaaaaaa threshold over a 2^32 total with four equal validators (checkpoint-4x) means two validators with real code leave only half the power, the set update 0x027ecf18 is itself signed by the validators (set-update, update-entry) and has never run (set-nonce), and the replay with real code at a signing validator fails. unfixed: third-party fits: the users who wait on batches cannot make the validators vouch. INFORMATIONAL migration notice, impact funds-locked with no unsigned exit for the 23,928 USDC."
+  claims: "0571aa4e699cb50fe23d5d8be386422ba9de891d7f989328cc5b44e1289c708e"
 related: []
 ---
 
