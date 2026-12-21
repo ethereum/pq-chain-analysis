@@ -2,7 +2,7 @@
 id: contract-e08466f3-withdraw-needs-no-code
 format: 2
 title: "Bettors who move their account to code cannot withdraw their balance"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a bettor moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; the code has two ETH transfers: withdraw's to the caller (0x10fb) and a referral share to a stored referrer (0x3c77)."
+  claims: "f922bec03e40c4ddbfbc7261c559ddcb8f57067157c2a64a9303f0190b813f2e"
 related: []
 checks:
 - id: "name"
@@ -122,6 +128,21 @@ checks:
   - "evidence-2"
   - "justification"
   - "action"
+- id: "code-size"
+  bytecode: "0xe08466f387421726c634d3ffab6b9ccf93b13f22"
+  has: "5b50803b801561105c57"
+  says: "the withdraw path reads the caller's code size and jumps on whether it is zero"
+  for:
+  - "what"
+  - "evidence-1"
+- id: "zero-balance-refused"
+  call: "0xe08466f387421726c634d3ffab6b9ccf93b13f22"
+  data: "0x3ccfd60b"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "Sorry,your balance is 0."
+  says: "withdraw reverts for an account with nothing to withdraw, so the bettor's success pays it"
+  for:
+  - "evidence-2"
 ---
 
 
@@ -138,13 +159,14 @@ Index Bet is a betting game that keeps each bettor's balance and pays it only in
 
 ### Mechanism
 
-The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the function requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only" unless it is zero. It then pays the caller's stored balance to msg.sender and zeroes it; it is the only ETH transfer to a caller in the code. getBalance() reports the ETH held for bettors. An account that adopts code under EIP-8298 keeps it for good; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
+The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the function requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only" unless it is zero. It then pays the caller's stored balance to msg.sender and zeroes it; it is the only ETH transfer to a caller in the code. getBalance() returns the contract's whole balance. An account that adopts code under EIP-8298 keeps it for good; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
-At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from 0x27664c9c... (no code, 45 transactions) it succeeds; with a state override that gives the account one byte of code it reverts with the same reason. getBalance returns 0.129852419300197430 ETH, equal to the contract balance.
+At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from 0x27664c9c... (no code, 45 transactions) it succeeds, while an account with nothing stored is refused; with a state override that gives the account one byte of code it reverts with the same reason. getBalance returns 0.129852419300197430 ETH, equal to the contract balance.
 
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
+- 2026-12-20: checked by parithosh:01a25a43-beea (#3947): code-size and zero-balance checks added; getBalance wording corrected.
 - 2026-12-20: #3960 read at block 26,670,000 (all transaction senders, log addresses and internal-call addresses): 2 bettors owed 0.12985242 ETH; 0 refused today (0.00000000 ETH); 0 delegated, 0 contracts.
