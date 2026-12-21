@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: source lines 104/92/142/144/59 ok: voucher signer must equal distributor set only in initialize; proxy admin owner EOA has upgrade()"
   claims: "2fe2ce1b103d2cb8d11c83442c954c45334f4d9332e11492c60dcbca23ad872d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (XenoMining.sol 102-118) pays only on a voucher whose ecrecover equals the stored distributor (142-144), and requires the claimant named in it to send the call (109), so the distributor's wallet would have to vouch in a transaction it does not send: unfixed third-party holds. The distributor is written only in initialize (59); replacing it takes an upgrade through the proxy admin, whose owner is an account without code, which the lead and owner ruled is not a setter (#3437). Every check re-read ok at the block; INFORMATIONAL migration notice; the card's text matches the amended EIP-8151."
+  claims: "ad6f17f6b363eb655cb531834ae722a75f6f6f219189a05b590a0e2131f28b0a"
 related: []
 ---
 
