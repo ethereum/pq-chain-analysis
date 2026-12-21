@@ -2,7 +2,7 @@
 id: contract-2a71ae35-withdraw-needs-no-code
 format: 2
 title: "Users who move their account to code can never call withdraw here"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then withdraw, a payout to the caller, refuses it."
 category: migration-notice
@@ -117,7 +117,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the gate, revert reason and withdraw selector are in the code; modCEOAddress/modCFOAddress move no ether"
+  claims: "6cc55338b0cef44f3fa35338457460712477b43d2f516dde7f884fafdc569f3f"
 related: []
 ---
 
@@ -140,10 +146,7 @@ The code is unverified; it was read from its decompilation. withdraw (0x3ccfd60b
 
 - At block 26,653,800: withdraw from 0xa68921f7d35db203c78e0611f27a7c9131222a98 (no code, 18 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "Not Human".
 
-### Questions
-
-- The code is unverified: which users hold a balance here, and does any other path, such as an owner function, pay it out?
-
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude, Anthropic). Read from its decompilation: modCEOAddress and modCFOAddress only change which address the ceo/cfo roles point to, no ether moves; this is the standard FoMo3D Long template otherwise (buyXaddr, buyXid, buyXname, reLoadX*, withdraw), with no owner sweep and no second payout function.
