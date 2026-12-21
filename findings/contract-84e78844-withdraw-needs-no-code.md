@@ -2,7 +2,7 @@
 id: contract-84e78844-withdraw-needs-no-code
 format: 2
 title: "The operator's pots and players' rewards here require a codeless account"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless the holder of a pot or reward moves its account to code; then the payout refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 109
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -98,6 +98,7 @@ checks:
   for:
   - evidence-2
   - notes
+  - whose
 - id: team-pot
   call: "0x84e788440e9d84ea0dc1b5c62c81fbcc7643e4c7"
   fn: "teamPot_()(uint256)"
@@ -125,6 +126,49 @@ checks:
   says: "the operator's key has sent transactions"
   for:
   - notes
+- id: op1
+  bytecode: "0x84e788440e9d84ea0dc1b5c62c81fbcc7643e4c7"
+  has: "73f1f28ddf09d6af0e8e8629b3d98748640736859e3314"
+  says: "the runtime code compares the caller with the fixed operator account 0xf1f28ddf"
+  for:
+  - what
+  - notes
+- id: op2
+  bytecode: "0x84e788440e9d84ea0dc1b5c62c81fbcc7643e4c7"
+  has: "7395667626f4d1b1936bf4455d55c194a66726e6883314"
+  says: "the runtime code compares the caller with the fixed operator account 0x95667626"
+  for:
+  - what
+  - notes
+- id: op3
+  bytecode: "0x84e788440e9d84ea0dc1b5c62c81fbcc7643e4c7"
+  has: "73c6bb3ec2db633e707510b8c291ab828335498e873314"
+  says: "the runtime code compares the caller with the fixed operator account 0xc6bb3ec2"
+  for:
+  - what
+  - notes
+- id: op2-code
+  code: "0x95667626f4d1b1936bf4455d55c194a66726e688"
+  is: "empty"
+  says: "the operator account 0x95667626 has no code today"
+  for:
+  - notes
+- id: op3-code
+  code: "0xc6bb3ec2db633e707510b8c291ab828335498e87"
+  is: "empty"
+  says: "the operator account 0xc6bb3ec2 has no code today"
+  for:
+  - notes
+- id: balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args:
+  - "0x84e788440e9d84ea0dc1b5c62c81fbcc7643e4c7"
+  is: 70000000000000000
+  says: "the contract holds 0.07 ETH, the community pot's amount"
+  for:
+  - notes
+  - whose
 sources:
 - who: "skylenet:T-01a29273-0872-7687-bc3e-dd216a26b031, Claude"
   date: 2026-12-20
@@ -137,12 +181,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates, the pot reads and the replays hold on the node: the operator's pot payout succeeds as sent and reverts with the file's reason once the account carries code; the pot value is read on chain. The whose and rewards questions keep the entry a candidate."
   claims: "8ab65faf55c61b5632bd6fcbceab64c889c69de5871f50803257356418c7ae9d"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pot payouts accept only three fixed operator EOAs and need the caller's code size zero; the 0.07 ETH balance equals the community pot, so it is the operator's."
+  claims: "e0dbfc90c41c43be2acffa4d6452451bdf9406a9521cbdea65c3b1114c33099e"
 related: []
 ---
 
 ## What happens
 
-This unverified order game pays its community and team pots only to the operator's account, and only when that account has no code; players claim rewards and refunds through functions with the same gate. If the account a pot or reward belongs to takes code, the payout refuses it for good.
+This unverified order game pays its community and team pots only to one of three fixed operator accounts without code; players claim rewards and refunds through functions with the same gate. If the account a pot or reward belongs to takes code, the payout refuses it for good.
 
 ## Evidence
 
@@ -153,17 +203,14 @@ This unverified order game pays its community and team pots only to the operator
 
 ### Mechanism
 
-The code is an unverified order-and-invite game (order, enableInvite, getInviteInfo, the pots); it was read from its decompilation. withdrawCommunityPot (selector 0xae9c1962) and withdrawTeamPot (selector 0x82757f99) require the caller to be the operator's address, the game to be active, and the caller's code size to be zero, then transfer the pot to the caller and clear it. withdrawInviteReward (selector 0x9e8f2750) and withdrawOrderRefund (selector 0x1f0f2ce4) carry the same code-size gate and pay the caller's own reward or refund. The ETH the contract holds is the community pot. An account that adopts code under EIP-8298 keeps it for good, so what the game holds for the account stays here; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
+The code is an unverified order-and-invite game (order, enableInvite, getInviteInfo, the pots); it was read from its decompilation. withdrawCommunityPot (selector 0xae9c1962) and withdrawTeamPot (selector 0x82757f99) require the caller to be one of three fixed operator accounts (0xf1f28ddf09d6af0e8e8629b3d98748640736859e, 0x95667626f4d1b1936bf4455d55c194a66726e688 and 0xc6bb3ec2db633e707510b8c291ab828335498e87, compared at 0x19e1, 0x19ff and 0x1a1e in the community-pot payout), the game to be active, and the caller's code size to be zero (CALLER EXTCODESIZE at 0x1a79), then transfer the pot to the caller and clear it. withdrawInviteReward (selector 0x9e8f2750) and withdrawOrderRefund (selector 0x1f0f2ce4) carry the same code-size gate and pay the caller's own reward or refund. Only the three operator accounts can take the pots, so they are the operator's money. The ETH the contract holds, 0.07 ETH, equals the community pot, so no invite reward or order refund holds ETH at the block. An account that adopts code under EIP-8298 keeps it for good, so what the game holds for the account stays here; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
 - At block 26,664,000: the community pot reads 0.07 ETH and the team pot reads nothing. withdrawCommunityPot from 0xf1f28ddf09d6af0e8e8629b3d98748640736859e (no code, 22 transactions) succeeds; with a Safe proxy's code from 0x690f0581ececcf8389c223170778cd9d029606f2 or the 0xef0100 designator for 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b placed on the same account, it reverts with "sorry humans only". The invite-reward claim from the same account reverts with "you have no invite reward to withdraw", past the gate.
-
-### Questions
-
-- Whose money the community pot is (players pay into it through the entry that fills it, and only the operator's account can take it out) is not established by a funding check, so the field stays open.
-- Which players, if any, hold invite rewards or order refunds here is not established: the three players probed stop at the reward check, so the balance the contract holds may belong to no claim.
+- The three operator accounts have no code at the block. The contract's balance, 0.07 ETH, equals the community pot.
 
 ### History
 
 - 2026-12-20: read from its decompilation and filed from #3691's left-over holders.
+- 2026-12-20: #3976: second reading from the runtime bytecode at block 26,664,000: the pot payouts accept any of three fixed operator accounts, not one; the balance equals the community pot, so `whose` is the operator's and no player claim holds ETH.
