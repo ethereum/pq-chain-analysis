@@ -154,7 +154,7 @@ reviews:
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: 'fixed: every withdrawal read (about 970 withdrawErc20 and factTransferErc20 calls over its history, no withdrawETH)
+  note: 'fixed: every withdrawal (4,087 over its history: 4,024 factTransferErc20 and 63 withdrawErc20 calls, no withdrawETH)
     was sent by the deployer 0x243a...2806, ApeX''s operator, and the pool holds its own payout float: mainnet deposits
     go straight to StarkEx (MultiSigPool.sol lines 143-152), and the 2.36 ETH came in by plain transfers that credit
     nobody. The operator sends the payout and calls the migrated signers'' wallets first, so they vouch; the recipient

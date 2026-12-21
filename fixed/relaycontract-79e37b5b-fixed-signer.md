@@ -30,7 +30,9 @@ checks:
 - id: cmp
   source: '0x79e37b5b9b78cbbbb18c3da32da9271ddd7154da'
   file: src/RelayContract.sol
-  line: 54
+  lines:
+  - 54
+  - 55
   has: require(signer == controller);
   says: the named signer must be the stored controller
   for:
@@ -41,7 +43,9 @@ checks:
 - id: rec
   source: '0x79e37b5b9b78cbbbb18c3da32da9271ddd7154da'
   file: src/RelayContract.sol
-  line: 59
+  lines:
+  - 59
+  - 60
   has: return recoveredSigner == signer;
   says: the ECDSA-recovered address must equal the signer
   for:
@@ -52,7 +56,9 @@ checks:
 - id: exec
   source: '0x79e37b5b9b78cbbbb18c3da32da9271ddd7154da'
   file: src/RelayContract.sol
-  line: 103
+  lines:
+  - 103
+  - 104
   has: if (to.call.value(value)(data)) {
   says: the verified transaction sends value and data
   for:
@@ -61,7 +67,9 @@ checks:
 - id: once
   source: '0x79e37b5b9b78cbbbb18c3da32da9271ddd7154da'
   file: src/RelayContract.sol
-  line: 116
+  lines:
+  - 116
+  - 117
   has: if (msg.sender == initializer && controller == address(0)) {
   says: the controller can be set only while it is unset
   for:
@@ -110,6 +118,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: 'fixed: the wallet''s DAI is its controller''s, the only key it trusts (RelayContract.sol:54,59); executeTransaction is open to any caller (87-110), so the migrated controller sends the transaction itself, its own wallet vouches first, and the call (103) moves DAI with all gas; relayers sent past calls, and nothing else gates the exit.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source and node confirm every call needs the once-set controller's ecrecover and 1,998 DAI is held; executeTransaction is open to any caller, so the migrated controller can send it and vouch: fixed/."
+  claims: "e2666ab3ec7a6883d7002fd6d4e7a2c64ca3c056c548bc86a72b6d2baa2b1260"
 related: []
 ---
 
@@ -138,3 +152,4 @@ executeTransaction (RelayContract.sol 87-110), callable by anyone, runs to.call.
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: #4148: the source checks cite two-line ranges, because Routescan's copy of the source has one more line at the top than Etherscan's.
