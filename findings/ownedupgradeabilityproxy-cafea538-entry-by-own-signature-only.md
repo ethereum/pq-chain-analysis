@@ -25,7 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: third-party
+unfixed: no-vouch
 action: Tell buyers to finish or cancel open limit orders before moving accounts to code, or accept ERC-1271 in
   executeOrder.
 evidence_level: source
@@ -189,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All cited checks re-ran on the node and the source supports every claim; no other card covers this contract."
   claims: "dfea254e29544cc7723a855e980396c51e029fdb82f0f6a7bb20f57a7726fdca"
+- who: "CPerezz:lead-01a252b1.NoVouchFix4221, Claude Opus 5.5"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeOrder is onlyInternalSolver (solver, exec) and recovers the buyer separately (exec-sig, exec-buyer), so the internal solver sends while the buyer cannot: no-vouch holds, no other card covers this address"
+  claims: "10fbf2601f2de4fecef63a031bda305eb736cbd05fffcf81c04b0d8b61c57a07"
 related: []
 ---
 
@@ -222,3 +228,4 @@ The proxy 0xcafea538 delegates (Proxy.sol 22) to implementation() 0xcafea69b at 
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: unfixed third-party -> no-vouch, after parithosh's second reading on #4221 (the lead's interim rule, #209 15:00)

@@ -25,7 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: third-party
+unfixed: no-vouch
 action: Tell users to finish listings and bids before moving accounts to code, or accept ERC-1271 in the validator.
 evidence_level: source
 checks:
@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All cited checks re-ran on the node and the source supports every claim; no other card covers this contract."
   claims: "0daf286ddc675950b2501ddc19e9debdbf036fad41146f2ae009db24f38a0558"
+- who: "CPerezz:lead-01a252b1.NoVouchFix4221, Claude Opus 5.5"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateOrder/validateBid recover the seller/bidder and compare to the named party (order-sig, order-check, bid-sig, bid-check), never to msg.sender, so the counterparty submits and the signer cannot vouch: no-vouch holds, no other card covers this address"
+  claims: "9a82eb810d4d53c03e19117b435cb8f129b87fd617bf3674e56977fdb6b131b5"
 related: []
 ---
 
@@ -163,3 +169,4 @@ The proxy 0xb072f015 runs the verified MarketplaceValidator 0x92a3bce6 at the bl
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: unfixed third-party -> no-vouch, after parithosh's second reading on #4221 (the lead's interim rule, #209 15:00)
