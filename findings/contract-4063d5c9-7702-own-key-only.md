@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 2
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to logic that accepts another key, before giving this account real
   code.
 evidence_level: bytecode
@@ -119,6 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code returns the ERC-1271 magic value only when the recovered address equals the account's own address. All 7 checks re-ran ok on the node at block 26,438,999."
   claims: "dae5f55ef47dd8f86685dcceca6772869d0417ce4d29e04017181d45b00d8c2a"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (the gateway refuses traces); no claim rests on a trace."
+  claims: "1491cfd9a764a1721ffafedc65765815fe6c27fe35a2318fa7dffecfa0fdfdda"
 related: []
 ---
 
@@ -151,3 +157,4 @@ The address holds an EIP-7702 delegation to 0xa25230ed…a127 (unverified, 12,85
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
