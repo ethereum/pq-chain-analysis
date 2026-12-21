@@ -226,7 +226,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Same OMG-fork shape as its sibling: the spending condition recovers the exiter's signature (recover, recover-src), the challenge reverts when it fails (controller-string), and no-replace and cond-fixed show neither game nor condition can be replaced: CRITICAL with no update path. Every check re-ran ok."
+  claims: "09674285534b7a2ab38a1ac5b4f86564b5f2e823cabe84709e37ad5679034f19"
 related: []
 ---
 

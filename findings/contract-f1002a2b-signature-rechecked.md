@@ -226,7 +226,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The only challenge to a spent output's exit recovers the exiter's own signature (recover, recover-src, challenge, controller-string); an exiter with real code voids it and exits others' ETH (vault, withdraw). Neither the game nor the condition can be replaced (no-replace, cond-fixed, regowner): no update path and people who did nothing lose, CRITICAL. Every check re-ran ok."
+  claims: "fa8b2b932ebb3ff32c675ad96365fc682e0fa7e15a4b7277fc8eb24df8d53d61"
 related: []
 ---
 
