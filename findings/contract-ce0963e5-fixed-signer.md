@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xce0963e5759b37750e6b0af5dfce6384b73e1d01'
-  code: bytecode
+  name: StaticMerkleRootMultisigIsm
+  code: verified
   code_url: https://etherscan.io/address/0xce0963e5759b37750e6b0af5dfce6384b73e1d01#code
   copies: 1
   upgradeable: 'no'
@@ -23,8 +24,47 @@ activity: {}
 impact: liveness
 unfixed: third-party
 action: Deploy a new ISM and repoint whatever uses this one before enough validators take real code.
-evidence_level: bytecode
+evidence_level: source
 checks:
+- id: src-metadata
+  source: '0xce0963e5759b37750e6b0af5dfce6384b73e1d01'
+  file: contracts/isms/multisig/StaticMultisigIsm.sol
+  line: 22
+  has: return abi.decode(MetaProxy.metadata(), (address[], uint8));
+  says: validatorsAndThreshold decodes the validators and threshold from the clone's own code tail
+  for:
+  - evidence-1
+  - what
+  - justification
+- id: src-contract
+  source: '0xce0963e5759b37750e6b0af5dfce6384b73e1d01'
+  file: contracts/isms/multisig/StaticMultisigIsm.sol
+  line: 34
+  has: contract StaticMerkleRootMultisigIsm is
+  says: the verified contract at this address is StaticMerkleRootMultisigIsm
+  for:
+  - name
+  - evidence-1
+- id: src-recover
+  source: '0xce0963e5759b37750e6b0af5dfce6384b73e1d01'
+  file: contracts/isms/multisig/AbstractMultisigIsm.sol
+  line: 82
+  has: address _signer = ECDSA.recover(_digest, signatureAt(_metadata, i));
+  says: verify recovers each signature's signer with ECDSA
+  for:
+  - evidence-2
+  - what
+  - justification
+- id: src-threshold
+  source: '0xce0963e5759b37750e6b0af5dfce6384b73e1d01'
+  file: contracts/isms/multisig/AbstractMultisigIsm.sol
+  line: 91
+  has: require(_validatorIndex < _validatorCount, "!threshold");
+  says: verify fails unless threshold signers match the stored validators in order
+  for:
+  - evidence-2
+  - what
+  - justification
 - id: code-stub
   code: '0xce0963e5759b37750e6b0af5dfce6384b73e1d01'
   is: contract
@@ -202,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm three validators with threshold 2 fixed in the clone, ECDSA-only verify, no setter/owner/upgrade/ERC-1271, and empty validator code; PQ-17 unfixed third-party fits."
   claims: "4e4fc0f40b0b9783902e87f307447373684a5269032079ba4619bd9437acd5b7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (AbstractMultisigIsm.sol:82-91) needs ECDSA.recover to match 2 of 3 validators fixed in the clone tail (vt call); no setter, owner, upgrade or 1271; relayers cannot make them vouch"
+  claims: "873f3f869efb092004fbe71368120bfa5aacef6785e08f9ec39b6bbaad0e482d"
 related: []
 ---
 
@@ -211,8 +257,8 @@ This Hyperlane merkle-root ISM passes a message only when ECDSA signatures recov
 
 ## Evidence
 
-- [The clone](https://etherscan.io/address/0xce0963e5759b37750e6b0af5dfce6384b73e1d01#code) embeds implementation 0x3904bcf1 and a tail that returns 3 validators with threshold 2.
-- [The implementation](https://etherscan.io/address/0x3904bcf13fcba7c8d0849cf344d453fc0f53cb02#code) calls ecrecover and checks !threshold; it has no owner, setter, upgrade or ERC-1271 selector.
+- [validatorsAndThreshold](https://etherscan.io/address/0xce0963e5759b37750e6b0af5dfce6384b73e1d01#code) decodes the clone's code tail, which holds 3 validators with threshold 2; the clone runs implementation 0x3904bcf1.
+- [verify](https://etherscan.io/address/0xce0963e5759b37750e6b0af5dfce6384b73e1d01#code) recovers each signer with ECDSA.recover and reverts "!threshold" without a match; the code has no owner, setter, upgrade or ERC-1271 function.
 
 ## Reviewer notes
 
@@ -232,3 +278,4 @@ The 278-byte code at 0xce0963e5759b37750e6b0af5dfce6384b73e1d01 is a Hyperlane M
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: #4301: after casparschwa's second reading (#4218) found Etherscan verifies the code, the header gives the verified name and code, and the Evidence cites the verified lines.
