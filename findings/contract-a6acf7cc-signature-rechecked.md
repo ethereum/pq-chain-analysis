@@ -106,6 +106,26 @@ checks:
   - what
   - justification
   - action
+- id: eth-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xa6acf7cc5e51e6e339eff656c092ba13339e4262'
+  at: 26670000
+  is: '0'
+  says: the contract's ETH at block 26,670,000
+  for:
+  - notes
+- id: stake-held
+  call: '0x255aa6df07540cb5d3d297f0d0d4d84cb52bc8e6'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xa6acf7cc5e51e6e339eff656c092ba13339e4262'
+  at: 26670000
+  is: '0'
+  says: the contract holds none of its token
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
@@ -119,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The sender branch of uncooperativeClose 0x8df48935 is answered only by its receiver branch, which recovers the sender's signature; no owner or upgrade; CRITICAL per the lead's rule."
   claims: "c4b1fc9672dc388a1b4d48ac6b0dc6da280fcd2e54bd8bc223250eec669f0de6"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: held/stake-held read 0 RDN, eth-now 0 ETH, and the code moves only token(); uncooperativeClose's receiver branch needs the sender's signature; no owner or upgrade"
+  claims: "88a444f2b4218261759e71896d7f707c2b098159c5092a8a55c44d8bb2fc2c94"
 related: []
 ---
 
@@ -143,6 +169,8 @@ uncooperativeClose (0x8df48935) recovers the balance-proof signer and requires i
 - Scan: not a row of review/ and no card or triage entry names it (tools/find.py).
 - Ruled out: a fix by the owner: it has no owner and no upgrade function.
 - Holdings: 0 RDN at the block; the token is not in the value list, so value is $0.
+
+- Stake (block 26,670,000): the contract holds 0 ETH (eth-now) and none of its token (stake-held), so no channel has anything at stake.
 
 ### History
 
