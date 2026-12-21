@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
+unfixed: no-vouch
 action: Call the account directly from the owner's address once it takes real code, or name a new owner with transferOwnership
   first.
 evidence_level: source
@@ -107,6 +108,11 @@ checks:
   for:
   - what
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -136,12 +142,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: source checks at Kernel.sol 139/176, transferOwnership gate and direct executeAndRevert pass; owner has no code at the block"
   claims: "c51ddb274ae5e19810608eac789ac0821d3f8e2057df88cb7c2370113cfb3463"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the root validator module recovers the stored owner; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "f572da2eff8dc8e7d13320f114dd1e92c58f40b852988da68c13db7c2e545c1d"
 related: []
 ---
 
 ## What happens
 
-This Kernel account accepts operations and ERC-1271 signatures only if ECDSA recovers its stored owner, a plain key account. If that account takes real code, its signatures stop counting; an EIP-7702 delegation keeps working. The owner can name a new owner first, or call the account directly.
+This Kernel account accepts operations and ERC-1271 signatures only if ECDSA recovers its stored owner. If that account takes real code, its signatures stop counting: the recovery runs before any code of the owner. The owner can name a new owner first or call the account directly.
 
 ## Evidence
 
@@ -166,3 +178,4 @@ The account is an EIP-1967 proxy to Kernel v0.0.1. _validateUserOp (Kernel.sol 1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

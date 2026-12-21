@@ -60,12 +60,27 @@ checks:
   ref: "https://github.com/CPerezz/pq-chain-analysis/blob/813db3ac5a6528abb0e1a8f26f92b2cd66390bd5/studies/eip-8151-impact/results/area-s/aa-bundle-replays.jsonl"
   says: "the study's fork engine replayed the bundle today, with code at the signer and with a delegation"
   for: [what, evidence-2, justification, notes]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: "Claude (area S of the study: ERC-4337 validation frames from the traced window; real bundles replayed with code at a shared signer)"
   date: 2026-11-25
   by: ai-assisted
   verdict: reported
+- who: "parithosh:01a25a43-beea (Claude), issue #3978, UserOperationEvent over blocks 26,445,000-26,660,000 (2026-11-18 to 2026-12-18, 29.96 days), signer code and nonce read at block 26,660,000: Pimlico singleton paymaster signer 0x4337dd7891df2580890e4f6eab503465efeb6afe (paymaster 0x777777777777aec03fd955926dbf81597e66834c) 100,630 accounts, 344,402 ops (11,495 a day); Alchemy Gas Manager verifyingSigner 0x13dc4c4458941ef33e02c9b5a34c4d55b6f5dbc2 (paymaster 0x2cc0c7981d846b9f2a16276556f6e8cb52bfb633) 27,297 accounts, 79,682 ops (2,660 a day); both EOAs, no code, nonce 0"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+  pattern: PQ-23
+- who: "parithosh:01a25f3a-cd7a (Zhipu GLM), issue #4005, paymasterAndData recovered per op over the same blocks, signer sets read at block 26,660,000. SingletonPaymasterV7 0xe6f6b1a4c77de44116f9e0e84b388cccf90bdc5b (ops relayed through verified TKGasStation 0x5af5194b4b0909eb978e3cf1e25333852277f07d): 203 ops (7 a day), 2 senders, all 200 sampled ops signed by 0x69dced15e333abebc7915c5e021e6b7bcb7e661a, its only registered signer since deployment (constructor array; no SignerAdded or SignerRemoved events ever), EOA, no code, nonce 0. Circle SponsorPaymaster 0x03df76c8c30a88f424cf3cbbc36a1ca02763103b: 3,387 ops (113 a day), 2,066 senders, all 240 sampled ops signed by registered 0xf194bde4a6961ebeae5e4baa0a69fb84bddd54c5. Pimlico SingletonPaymasterV7 0xfc7035c3013c1759ed0faeacc1bb6f094b2fc23d: 1,579 ops (53 a day), 415 senders, sampled split 172/173 registered 0x1e2dd8cde384812a2911d4b8a291d5a72f2c59a2, 1/173 0x579d38c85b82979df6daf3d1067f5b6d0cd728c7; unverified paymasters 0x00e13d60ac6d8dbc9786f77ef9f6696e8e2a075f (426 ops, 111 senders) and 0xd4b53c2ba502a91159685a7951ca44ad1dfa6fa1 (393 ops, 92 senders), twin code, have no signature path, so they are not PQ-23"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+  pattern: PQ-23
 reviews:
 - who: EntryPointRefuter, refuter (a fresh agent that tried to break the card)
   date: 2026-11-25
@@ -85,12 +100,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: handleOps reverts the whole bundle on a failed signature check (source line); the pinned public replay record holds this bundle's runs today, with code at the signer and delegated."
   claims: "feadb9e41beb6bd9dffc34799bc7faeab15c51c0ed83c1266dcfeefad5ea21bc"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The whole bundle reverts on one failed validation (whole-bundle) and the bundler pays; only the shared signer's own code could vouch, and warming it changes nothing because the empty answer comes from code. The rating is unchanged."
+  claims: "983570103616fdc8e995def0ccc3b2df69bd37e5f1f0a9b3e9149b0c3c9bd6fe"
 related: []
 ---
 
 ## What happens
 
-Bundlers simulate each operation before bundling it, trusting that `ecrecover` reads no state. Under EIP-8151 it reads the signer's code, so one transaction giving a shared signer real code voids every pending operation it signed, and this entry point reverts the whole bundle.
+Bundlers simulate operations first, trusting ecrecover reads no state. Under EIP-8151 it reads the signer's code: giving a shared signer code voids its pending operations, and this entry point reverts the whole bundle. The bundler pays; only the signer's code can vouch, and warming it does not help.
 
 ## Evidence
 
@@ -115,3 +136,4 @@ Bundlers simulate each operation before bundling it, trusting that `ecrecover` r
 - 2026-11-25: reported and executed (study eip-8151-impact, area S: ERC-4337 validation frames, real bundles replayed).
 - 2026-11-25: reviewed by a refuter agent; operation counts tied to the replay record, the ERC-7562 premise given a check; settled.
 - 2026-12-13: #2367: the replay checks of this bundle are gone; the pinned record the card already cites (`executed`) holds all its runs, now also for notes (#2320).
+- 2026-12-18: rewritten for the amended EIP-8151.

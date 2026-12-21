@@ -2,7 +2,7 @@
 id: contract-418349e3-signer-upgrade-only
 format: 2
 title: Smart wallet locks if its owner's account moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves to real code; the owner can upgrade the wallet or move its ETH out
   first.
@@ -191,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
   claims: "681688953763e56f271819ad30483b8041ad33073204dfec26f0533ce4322b36"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. validateUserOp recovers the owner's ECDSA signature and compares it with the stored owner; no ERC-1271 path, execute is EntryPoint-only and upgradeTo self-only, so no direct path avoids the check. The recovery runs with the EntryPoint as caller and the signer is not the transaction sender, so the signer's code cannot run first and no vouch can be set: unfixed no-vouch holds."
+  claims: "b1473e9c9a2d1d92e165efd6180a64c862d185d93a63c11f228a399079297359"
 related: []
 ---
 

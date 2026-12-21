@@ -2,7 +2,7 @@
 id: contract-b5b47449-7702-own-key-only
 format: 2
 title: Delegated account's signed calls stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg, own and rec checks pass: the 7702 logic 0x6ed83f85 requires ecrecover to equal ADDRESS; the cited tx recovered the account itself; PQ-20 fits"
   claims: "215005849ae2486c519165503232b86fcf3c28a306254dfd7201176af9010abc"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: signed execute reverts unless recovery equals ADDRESS, a signed call succeeded, delegation/nonce/balance read; no other finding filed."
+  claims: "b1ea8e5606790f5390c04f0a48bae15c8c73162518255e7dd04b627d32791574"
 related: []
 ---
 

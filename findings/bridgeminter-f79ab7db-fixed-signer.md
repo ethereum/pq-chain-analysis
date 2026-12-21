@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 84
 impact: liveness
+unfixed: third-party
 action: Deploy a new minter with replacement keys and make it ELMT's issuer before either key holder moves its account
   to real code.
 evidence_level: source
@@ -239,6 +240,32 @@ checks:
   for:
   - action
   - what
+- id: setter
+  source: '0xf79ab7dbc00ce40b3cb8e435a4c1ac37f760c913'
+  file: bridge_minter.sol
+  lines:
+  - 23
+  - 24
+  has: approver = _approver; notary = _notary;
+  says: approver and notary are written only in the constructor
+  for:
+  - notes
+- id: open-submit
+  source: '0xf79ab7dbc00ce40b3cb8e435a4c1ac37f760c913'
+  file: bridge_minter.sol
+  lines:
+  - 43
+  - 44
+  has: external checkNonce(nonce){
+  says: bridge has no caller check
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -272,12 +299,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified BridgeMinter (ELMT): both signing keys are constructor-written and replaced by no function, so a key taking real code stops bridge() until the token's 2-of-2 Safe owner makes a new minter the issuer. INFORMATIONAL PQ-17; the missing gas finding on this address got its own row."
   claims: "e22a858cde09c74aac6b2fc0de432f9141fbbfef2f4aaf7ea1ac1f30086c39b8"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge has no caller check (bridge_minter.sol:43-44), keys written only in the constructor (:23-24), and ELMT's 2-of-2 Safe owner can setIssuer, named as the repair path"
+  claims: "5d566c92a01eae5f48c6d2bc9cfd1ae042ee489558f79483053956612c9865b6"
 related: []
 ---
 
 ## What happens
 
-BridgeMinter mints ELMT when its approver and notary both sign a message. Both keys are fixed at deployment; no function changes them. If either account takes real code its signature no longer recovers, every bridge call reverts, and minting resumes only when the token's owner sets another issuer.
+BridgeMinter mints ELMT when its fixed approver and notary both sign; anyone sends the call. A key account with real code cannot vouch there, as its code does not run in that call. No function replaces the keys, so users' mints stop until the token's owner sets another issuer.
 
 ## Evidence
 
@@ -289,14 +322,14 @@ BridgeMinter mints ELMT when its approver and notary both sign a message. Both k
 
 ### Mechanism
 
-bridge (bridge_minter.sol, lines 43-59) is the contract's only external function. It rebuilds the signed hash from the nonce, the receiver and the amount (lines 47-49) and then requires checkEncoding twice, once against approver (line 51) and once against notary (line 52); both are storage values the constructor wrote (lines 23-24) and no other function writes. checkEncoding (lines 61-68) compares the recovered address with the stored key, and recoverSigner/tryRecover (lines 86-114) call ecrecover (line 108). Under EIP-8151 a key whose account has real code recovers nothing, so the comparison fails and the call reverts before the mint (line 55). There is no setter, no proxy and no upgrade, so the only repair is a new deployment: ELMT's issuer is this contract at the block, and its owner (a 2-of-2 Safe at 0x762157037a7d8c45ada39905fdce1d458c035725) can point the issuer at a new minter.
+bridge (bridge_minter.sol, lines 43-59) is the contract's only external function. It rebuilds the signed hash from the nonce, the receiver and the amount (lines 47-49) and then requires checkEncoding twice, once against approver (line 51) and once against notary (line 52); both are storage values the constructor wrote (lines 23-24) and no other function writes. checkEncoding (lines 61-68) compares the recovered address with the stored key, and recoverSigner/tryRecover (lines 86-114) call ecrecover (line 108). Under EIP-8151 a key whose account has real code recovers nothing, so the comparison fails and the call reverts before the mint (line 55). There is no setter, no proxy and no upgrade, so the only repair is a new deployment: ELMT's issuer is this contract at the block, and its owner (a 2-of-2 Safe at 0x762157037a7d8c45ada39905fdce1d458c035725) can point the issuer at a new minter. Amended text: bridge takes any caller (open-submit); the key's code never runs there to vouch, and only the constructor (setter) writes the keys.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 9 addresses run this code.
 - Ruled out: No ERC-1271 path: the runtime code holds no isValidSignature selector (0x1626ba7e) and checkEncoding compares the recovered ECDSA address with the stored key, so a signer whose account has real code has no second way in.
-- Ruled out: No fixed gas: the recovery is a plain ecrecover call that forwards all gas (line 108), and the dossier holds no replay of this family, so nothing fails on activation day with nobody migrating.
-- Ruled out: The address is in use: 84 transactions called it in the 90 days to the block and a real call at block 26,345,299 minted ELMT, so it is not an unused implementation; the eight other addresses that run this code are their own rows.
+- Ruled out: No fixed gas: the recovery is a plain ecrecover call that forwards all gas (line 108); senders' gas limits are a separate card.
+- Ruled out: The address is in use: a real call at block 26,345,299 minted ELMT, so it is not an unused implementation.
 - Ruled out: No signature re-checked later: both signatures are checked in the call that mints and no later step depends on them, so no party holds a signature that a later check could void.
 - Ruled out: No direct path: the contract has one external function and no other way to mint, so nothing mints without both signatures.
 
@@ -304,3 +337,4 @@ bridge (bridge_minter.sol, lines 43-59) is the contract's only external function
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

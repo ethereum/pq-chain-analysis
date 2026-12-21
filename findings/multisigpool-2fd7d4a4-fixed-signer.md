@@ -1,10 +1,10 @@
 ---
 id: multisigpool-2fd7d4a4-fixed-signer
 format: 2
-title: Pool deposits lock once two of its fixed signers take real code
+title: Users' pool deposits lock once two fixed signers take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if signers move their own accounts to real code; nothing changes with nobody acting.
+justification: Users send the fixed signers' orders; only the signers' own accounts can vouch, and nothing replaces them.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +24,9 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-action: Withdraw any deposits with two signer signatures before a second signer's account takes real code.
+unfixed: third-party
+action: Pay out deposits before a second signer's account takes real code, or move users to a pool whose signers can
+  be replaced.
 evidence_level: source
 checks:
 - id: s0
@@ -140,6 +142,16 @@ checks:
   for:
   - what
   - whose
+  - justification
+- id: open
+  source: '0x2fd7d4a45f80b1d22d1ebb7b3b2961d131eb0a22'
+  file: contracts/core/MultiSigPool.sol
+  lines: [161, 168]
+  has: ') public nonReentrant {'
+  says: withdrawETH has no caller check, so a user sends the signed order in its own transaction
+  for:
+  - justification
+  - what
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -190,12 +202,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check and header fact holds on the node. The three signers are set in the constructor with no setter and no ERC-1271 path, and they have no code, so funds lock only if two of them move their accounts to code: a migration notice (INFORMATIONAL, PQ-17). Holdings match the reads."
   claims: "6b1e7fe08d53bbf94a776b98fd6d2aa9ba5acf640f0b6d6876fe44c9bc537c24"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all three withdrawals need 2 of 3 constructor-fixed signers (MultiSigPool.sol:71-76, 169-180); no owner or other exit; users who deposited lose and cannot make signers vouch"
+  claims: "1213621d46e86e94d400c53310505cd9d87139e207ddc4cd87f73e49d51fec7d"
 related: []
 ---
 
 ## What happens
 
-The pool keeps users' USDC deposits and pays out only with ECDSA signatures of two of three signers set at deployment, which no function can change. Once two signers' accounts take real code, nothing gets the funds out; an EIP-7702 delegation keeps working. It holds no ETH and no USDC.
+The pool keeps users' USDC and pays out on orders signed by two of three fixed signers; any caller may send an order, so users send theirs. Once two signers' accounts take real code, withdrawals fail: a warm signer does not help, and only the signers' own accounts can vouch. It holds no ETH or USDC.
 
 ## Evidence
 
@@ -220,3 +238,4 @@ withdrawETH, withdrawErc20 and factTransferErc20 each require at least two signa
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: users send orders signed by fixed signers, and only those signers' own accounts could vouch.

@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 114
 impact: liveness
+unfixed: third-party
 action: Keep the approver and notary accounts free of real code; if either must take real code, deploy a replacement
   minter first.
 evidence_level: source
@@ -305,6 +306,32 @@ checks:
   for:
   - justification
   - what
+- id: setter
+  source: '0xfde0ba8edbb3b4350280e6ba5b3621b8d3501314'
+  file: contracts/bridge/BridgeMinterTimeLock.sol
+  lines:
+  - 49
+  - 50
+  has: approver = _approver; notary = _notary;
+  says: the immutable approver and notary are written only in the constructor
+  for:
+  - notes
+- id: open-submit
+  source: '0xfde0ba8edbb3b4350280e6ba5b3621b8d3501314'
+  file: contracts/bridge/BridgeMinterTimeLock.sol
+  lines:
+  - 109
+  - 110
+  has: external checkNonce(nonce) {
+  says: bridge has no caller check
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -342,12 +369,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified timelock: two immutable signing keys with no setter, both code-free, mint only when both recover; a key taking real code stops minting until the token's owner (Safe 1.3.0, 48-hour delay) hands the token over. INFORMATIONAL PQ-17; the family's failing gas replay on this address got its own row; the re-entrancy flag was corrected to slot 0."
   claims: "276c7224ddf98c8c090d95436b4530927cd879064f6baff1489c1af5ff11f330"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable keys set only in the constructor (lines 49-50), bridge open (109-110), GROW mints from here at the block, and the owner Safe can hand the token over after 48 hours"
+  claims: "f08ee44ca2ec9da4bd4255482de2ba28ec3c55dc92f8bfa69aea1bd89e6ecefe"
 related: []
 ---
 
 ## What happens
 
-It mints GROW for bridged transfers only when signatures recover to its approver and its notary. Both keys are fixed at deployment; no function replaces them. If either key's account takes real code, its signature stops recovering and minting stops, until its owner moves the token to a new minter.
+It mints GROW for bridged transfers when its fixed approver and notary sign; anyone sends the call. A key account with real code cannot vouch there, as its code does not run in that call. No function replaces the keys, so users' mints stop until its owner moves the token to a new minter.
 
 ## Evidence
 
@@ -359,7 +392,7 @@ It mints GROW for bridged transfers only when signatures recover to its approver
 
 ### Mechanism
 
-bridge() (BridgeMinterTimeLock.sol lines 109-126) rebuilds the signed hash from the nonce, sender and amount, then calls checkEncoding twice, once with the immutable approver and once with the immutable notary (lines 118-119). checkEncoding (lines 129-136) rebuilds the EIP-712 digest and returns signer == recoverSigner(...); recoverSigner -> tryRecover (lines 165-182) calls ecrecover (line 176) and answers address(0) for a bad s, a bad v or an empty recovery. Under the change a recovery answers nothing once the recovered account has real code, so a key whose account takes real code can never match and bridge() reverts for every sender. When both match, nonces[nonce] is set and ERC20(tokenAddress).mint(sender, bridgedAmount) runs (line 122). Both keys are immutables written in the constructor (lines 49-50); no function writes them. The token is GROW at 0x1223, whose owner (slot 0) and issuer (slot 2) are both this contract: mint is only(issuer) and succeeds from here at the block, and setIssuer is only(owner). Replacing the keys therefore needs a new deployment: this contract's owner, a Safe (VERSION 1.3.0) at 0xe933, can initiate and, after 48 hours, complete a transfer of the token's ownership (lines 87-98), after which the token's new owner names a new issuer.
+bridge() (BridgeMinterTimeLock.sol lines 109-126) rebuilds the signed hash from the nonce, sender and amount, then calls checkEncoding twice, once with the immutable approver and once with the immutable notary (lines 118-119). checkEncoding (lines 129-136) rebuilds the EIP-712 digest and returns signer == recoverSigner(...); recoverSigner -> tryRecover (lines 165-182) calls ecrecover (line 176) and answers address(0) for a bad s, a bad v or an empty recovery. Under the change a recovery answers nothing once the recovered account has real code, so a key whose account takes real code can never match and bridge() reverts for every sender. When both match, nonces[nonce] is set and ERC20(tokenAddress).mint(sender, bridgedAmount) runs (line 122). Both keys are immutables written in the constructor (lines 49-50); no function writes them. The token is GROW at 0x1223, whose owner (slot 0) and issuer (slot 2) are both this contract: mint is only(issuer) and succeeds from here at the block, and setIssuer is only(owner). Replacing the keys therefore needs a new deployment: this contract's owner, a Safe (VERSION 1.3.0) at 0xe933, can initiate and, after 48 hours, complete a transfer of the token's ownership (lines 87-98), after which the token's new owner names a new issuer. Amended text: bridge takes any caller (open-submit); the key's code never runs there to vouch, and only the constructor (setter) writes the keys.
 
 ### Checks
 
@@ -368,11 +401,10 @@ bridge() (BridgeMinterTimeLock.sol lines 109-126) rebuilds the signed hash from 
 - Ruled out: a function that replaces either key: setApprover, setNotary and updateSigners are absent from the code, and the two keys are immutables, which only the constructor writes.
 - Ruled out: the keys being lost already: both accounts hold no code and have never sent a transaction at the block, so both can sign today.
 - Ruled out: the re-entrancy guard: the flag packs with the owner in slot 0 and is zero at the block (the owner occupies the low 20 bytes), so bridge() is not stuck there.
-- Ruled out: the token's cap: 8.93e27 of a 5e28 maximum is minted at the block, and a mint from this contract succeeds in a call at the block.
-- Ruled out: the family's replay of transaction 0x9414 (block 26,432,076) fails under the change with nobody migrating, using 107,091 gas against the transaction's own 107,563 limit where it uses 102,458 today; the same sender's other calls here carry the same 107,591 limit, and two cold recoveries cost 3,100 more each, above the 5,105 it leaves spare, so this is that sender's gas limit: a separate rated issue for this address, which the reader links, not this notice.
-- Ruled out: five other addresses run this code with their own state; this card is this address's own.
+- Ruled out: the token's cap: 8.93e27 of a 5e28 maximum is minted, and a mint from this contract succeeds in a call at the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

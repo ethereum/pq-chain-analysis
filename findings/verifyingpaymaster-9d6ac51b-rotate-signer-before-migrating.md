@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Replace the verifier with setVerifier before moving the current verifier's account to real code.
 evidence_level: source
 checks:
@@ -254,6 +255,11 @@ checks:
   says: the runtime code holds no legacy isValidSignature selector
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -284,12 +290,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All claims hold: validatePaymasterUserOp compares ECDSA.recover with stored verifier replaceable by onlyOwner; verifier and owner are code-less live accounts; deposit 0 makes it dormant; no ERC-1271."
   claims: "0f3c2de1c90754a5f72b0fd7652689a2bafc6407d5cf6b862b2ad164b2a1e8c4"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "faea48b5c2e85b5b52262003b9340f2eb155506b83c79165b66b531ee8ed01e8"
 related: []
 ---
 
 ## What happens
 
-This paymaster sponsors user operations signed by its stored verifier with ECDSA. If the verifier's account has real code its signatures fail; an EIP-7702 delegation keeps working. setVerifier replaces the key. Its EntryPoint deposit is 0, so nonzero prefunds revert AA31 until someone funds it.
+This paymaster sponsors user operations signed by its stored verifier with ECDSA; its deposit is 0, so it is idle until funded. If the verifier's account has real code, its signatures fail: the recovery runs before any code of the signer. setVerifier replaces the key.
 
 ## Evidence
 
@@ -308,13 +320,14 @@ validatePaymasterUserOp (BasePaymaster.sol lines 26-30) is called by the EntryPo
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a verifier with real code: neither isValidSignature selector is in the runtime code, and the one recovery call is ECDSA.recover at VerifyingPaymaster.sol line 111.
 - Ruled out: a direct path without a signature: the only check in _validatePaymasterUserOp is verifier == ECDSA.recover(hash, signature) (line 111), and its failure sets sigFailed (line 112); setVerifier (lines 44-46) is the only writer of verifier.
-- Ruled out: a signature checked after another party relied on it: the paymaster checks it in the same validatePaymasterUserOp call that decides the sponsorship; no earlier step relies on it.
+- Ruled out: a signature checked after another party relied on it: the paymaster checks it in the same validatePaymasterUserOp call that decides the sponsorship.
 - Ruled out: a fixed gas amount: ECDSA.sol line 152 calls Solidity's ecrecover builtin with no assembly gas cap; the dossier has no scan, replay or use leads.
 - Ruled out: a path closed or unset: verifier() and owner() are accounts without code at the block (nonces 0 and 135), and setVerifier is onlyOwner.
-- Ruled out: a dormant contract with no way back: the EntryPoint deposit is 0, so an operation with a nonzero prefund reverts AA31 before validatePaymasterUserOp; deposit() and EntryPoint depositTo are public payable, so anyone can fund it again.
+- Ruled out: a dormant contract with no way back: the EntryPoint deposit is 0, so an operation with a nonzero prefund reverts AA31 before validatePaymasterUserOp; deposit() is public payable, so it can be funded again.
 - Ruled out: a copy or an implementation: this address is not a proxy and one address runs this code.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

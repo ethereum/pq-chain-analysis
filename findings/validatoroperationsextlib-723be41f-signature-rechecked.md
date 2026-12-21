@@ -185,6 +185,11 @@ checks:
   says: a checkpoint can stay pending for two epochs (64 checkpoints) before its proof is due
   for:
   - notes
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -225,12 +230,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified library: its only ecrecover re-checks a committee attestation when a mid-epoch checkpoint is invalidated, so an attester taking real code makes its own valid attestation count invalid and anyone can drop the checkpoint. The only rollup running it is dormant but reopenable; the loss is the proposer's fee, so MEDIUM PQ-15. The action now tells each withdrawer to exit and re-stake, not to deploy a fix that would strand the epoch."
   claims: "7516eb80f6e269c30b93a419be2ee0f6db0c4054e4c4ef570b2d2f3ad2590e7b"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Invalidation (110-113) uses tryRecover over plain ecrecover, is permissionless, and only the attester's code could vouch; the proposer loses its fee (RewardLib 245) and cannot force it."
+  claims: "bc0b9a3bdd8ae7e89d4e94b26e8d09faf97492055152212028c21589fd528df0"
 related: []
 ---
 
 ## What happens
 
-This library runs the rollup's checkpoint invalidation: it recovers the attester's signature and drops the checkpoint if the recovery is not that attester. An attester that takes real code recovers to nothing, so anyone can drop its checkpoint. No attester is active and no checkpoint is pending.
+This library runs the rollup's checkpoint invalidation. An attester that takes real code recovers to nothing, so anyone can drop its checkpoint. Only the attester's own code could vouch, which the proposer cannot make it do. No attester is active and no checkpoint is pending.
 
 ## Evidence
 
@@ -242,20 +253,21 @@ This library runs the rollup's checkpoint invalidation: it recovers the attester
 
 ### Mechanism
 
-ValidatorOperationsExtLib is an external library: the rollup instance 0xae2001f7e21d5ecabf6234e9fdd1e76f50f74962 delegate-calls it from RollupCore.invalidateBadAttestation (line 572), its code pushing this address with the library-style selector 0x0a554ed4. In the caller's storage, InvalidateLib.invalidateBadAttestation (lines 88-116) requires the supplied attestations to hash to the stored hash (line 212) and the supplied committee to hash to the epoch's stored commitment (lines 230-235), recovers the attestation at _invalidIndex with ECDSA.tryRecover (line 110), requires recovered != _committee[_invalidIndex] (line 113) and sets the pending tip to _checkpointNumber - 1 (line 264), which drops that checkpoint and every later pending one. Under EIP-8151 ecrecover returns nothing for an account with real code, so tryRecover gives address(0) (ECDSA.sol lines 148-150) and the require passes: an attester that takes real code makes its own valid attestation count as invalid, and anyone can then invalidate the checkpoint. The function is permissionless: an arbitrary caller reaches the checkpoint check. A checkpoint stays pending until its epoch proof lands, up to 64 checkpoints (proofSubmissionEpochs 1, epochDuration 32), and the sequencer fee is credited only when that proof is submitted (EpochProofLib.sol line 135, RewardLib.sol line 245), so the dropped checkpoint's proposer is never paid for it.
+ValidatorOperationsExtLib is an external library: the rollup instance 0xae2001f7e21d5ecabf6234e9fdd1e76f50f74962 delegate-calls it from RollupCore.invalidateBadAttestation (line 572), its code pushing this address with the library-style selector 0x0a554ed4. In the caller's storage, InvalidateLib.invalidateBadAttestation (lines 88-116) requires the supplied attestations to hash to the stored hash (line 212) and the supplied committee to hash to the epoch's stored commitment (lines 230-235), recovers the attestation at _invalidIndex with ECDSA.tryRecover (line 110), requires recovered != _committee[_invalidIndex] (line 113) and sets the pending tip to _checkpointNumber - 1 (line 264), which drops that checkpoint and every later pending one. Under EIP-8151 ecrecover returns nothing for an account with real code, so tryRecover gives address(0) (ECDSA.sol lines 148-150) and the require passes: an attester that takes real code makes its own valid attestation count as invalid, and anyone can then invalidate the checkpoint. A checkpoint stays pending until its epoch proof lands, up to 64 checkpoints (proofSubmissionEpochs 1, epochDuration 32), and the sequencer fee is credited only when that proof is submitted (EpochProofLib.sol line 135, RewardLib.sol line 245), so the dropped checkpoint's proposer is never paid for it.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: an ERC-1271 path for an attester with code: the invalidation recovers with ECDSA only (InvalidateLib.sol lines 103-111), with no isValidSignature call on the path.
+- Ruled out: an ERC-1271 path for an attester with code: the invalidation recovers with ECDSA only (InvalidateLib.sol lines 103-111).
 - Ruled out: the attester can take its attestation back without migrating: nothing withdraws a submitted attestation; the invalidation is the only way to drop it, and only a migrated attester makes it pass.
-- Ruled out: the path is closed for good: the rollup has 0 active attesters and no pending checkpoint, but deposit is open to anyone (ValidatorOperationsExtLib.sol lines 47-58) and one flush is available, so an attester can join again.
-- Ruled out: another rollup runs this code: the canonical rollup 0xe37a2663cc9c119ba41572c40fab0bbb23a5402f does not hold this address; only 0xae2001f7e21d5ecabf6234e9fdd1e76f50f74962 does.
-- Ruled out: the rollup that runs this code is not canonical (its reward distributor names 0xe37a2663), so it pays no checkpoint reward; what is lost is the dropped checkpoint and its sequencer fee, not user funds.
-- Ruled out: the attester's own loss (an account with real code can no longer attest) is the rollup's separate notice, not this library's code.
+- Ruled out: the path is closed for good: the rollup has 0 active attesters and no pending checkpoint, but deposit is open to anyone (lines 47-58) and one flush is available, so an attester can join again.
+- Ruled out: another rollup runs this code: the canonical rollup 0xe37a2663 does not hold this address; only 0xae2001f7 does.
+- Ruled out: user funds: 0xae2001f7 is not canonical (its reward distributor names 0xe37a2663), so it pays no checkpoint reward; what is lost is the dropped checkpoint and its sequencer fee.
+- Ruled out: the attester's own loss (an account with real code can no longer attest) is the rollup's separate notice.
 - Ruled out: a fault usable today: none seen; the effect needs an attester whose account has real code.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

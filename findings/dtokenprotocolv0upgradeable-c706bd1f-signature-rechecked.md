@@ -4,8 +4,7 @@ format: 2
 title: dToken payment channels stop settling when a user's keys move to real code
 status: confirmed
 severity: LOW
-justification: Providers lose signed payments if users' keys take real code; the 3-of-3 admin Safe can upgrade the
-  code.
+justification: "The 3-of-3 admin Safe can upgrade the code; only the user's own keys could vouch, which providers cannot make them do."
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -123,6 +122,11 @@ checks:
   says: the escrow holds DTOKEN
   for:
   - what
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -152,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every _settle path goes through _verifyUserSettlement (ecrecover only, line 604, signer or wallet, line 467) or a breakup that needs it (365-378); the upgrade admin is a 3-of-3 Safe"
   claims: "b575e0192d97a59c809fe73aab434b83973f61951227451f07d50da9a2a5c6fd"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Providers settle on user-signed spends (341-350) via plain ecrecover (604, no gas cap); only the user's code could vouch; upgradeTo by admin Safe, threshold 3, settles the LOW fix"
+  claims: "fd40d7b16153d411fb97f33aa3b653c59c13ee2e46aa320568cb10d3720fdd0d"
 related: []
 ---
 
@@ -181,3 +191,4 @@ providerSettleWithUserSettlement (lines 341-350) and challengeUserBreakupWithUse
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

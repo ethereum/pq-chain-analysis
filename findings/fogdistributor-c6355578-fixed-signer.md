@@ -1,10 +1,10 @@
 ---
 id: fogdistributor-c6355578-fixed-signer
 format: 2
-title: FOG distributor stops claims if its fixed verifier takes real code
+title: FOG claims stop if the fixed verifier's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the fixed verifier moves its account to real code.
+justification: Receivers send the fixed verifier's signature; only the verifier's own account can vouch, and nothing replaces it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,8 +24,9 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-action: Deploy a new distributor with a new verifier and move any tokens there before the verifier account takes
-  real code.
+unfixed: third-party
+action: Deploy a new distributor with a replaceable verifier and move any tokens there before the verifier account
+  takes real code.
 evidence_level: source
 checks:
 - id: immut
@@ -75,6 +76,15 @@ checks:
   has: token.transfer(receiver, amount);
   says: a valid claim transfers tokens to the receiver
   for:
+  - what
+- id: open
+  source: '0xc6355578905e5954d8f85e44a5b33d18c7fdf775'
+  file: contracts/FOGDistributor.sol
+  lines: [40, 45]
+  has: ') external nonReentrant {'
+  says: claim has no caller check, so the receiver sends the verifier's signature in its own transaction
+  for:
+  - justification
   - what
 - id: token
   call: '0xc6355578905e5954d8f85e44a5b33d18c7fdf775'
@@ -135,12 +145,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim requires ECDSA.recover == immutable verifier (FOGDistributor.sol 14,37,57,59); claim is the only function, no ERC-1271 or setter"
   claims: "52d98967f5fda292771bf71d00917548ce81d975834c57eecf1c4898fd36f9bb"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (FOGDistributor.sol:40-65) pays the receiver only if ECDSA.recover equals the immutable verifier (14, 37, 59); no setter or rescue, so receivers lose and cannot make it vouch"
+  claims: "77e8c7dfba1e0a1dcb508caf1a87d524d50225b9e3bd96ffc0eb850e84bec6ca"
 related: []
 ---
 
 ## What happens
 
-The distributor pays FOS tokens to a receiver when a fixed verifier account signs the claim with ECDSA. If the verifier account takes real code, every claim reverts; its current EIP-7702 delegation keeps working. At the block it holds no FOS, so nothing is claimable now.
+The distributor pays FOS to a receiver on a claim signed by a verifier fixed in the code; any caller may send it, so receivers send it themselves. If the verifier's account takes real code, claims fail: a warm signer does not help, and only the verifier's own account can vouch. It holds no FOS now.
 
 ## Evidence
 
@@ -162,3 +178,4 @@ claim (lines 40-65) builds an EIP-712 digest of receiver, amount and deadline, r
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: receivers send the fixed verifier's signature, and only the verifier's own account could vouch.

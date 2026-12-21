@@ -2,7 +2,7 @@
 id: contract-002fbe20-7702-own-key-only
 format: 2
 title: Account's own-key signatures stop counting if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account moves to real code; as an EIP-7702 delegation its signatures still count.
 category: migration-notice
@@ -255,6 +255,12 @@ reviews:
     locks (liveness). Operator''s money (USDC swept to a sibling account). LOW -> INFORMATIONAL PQ-20, candidate
     (unverified). Refuter objections (whose, admin route, evidence wording, facts) were applied by the author and
     a last wording fix by the reader; resubmitted ACCEPTED.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's code approves a signature only when ECDSA returns the account's own address; otherwise it delegates the call. All 25 checks re-ran ok on the node at block 26,438,999."
+  claims: "fa730f3ce799e65a84de5a2dd48aa7fc1c643fe6da30bda392ec5ac424ffec88"
 related: []
 ---
 
@@ -287,3 +293,4 @@ The account holds an EIP-7702 delegation to 0xec529fcb30334bbfe24e8cc723c6447593
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

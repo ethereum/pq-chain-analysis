@@ -2,7 +2,7 @@
 id: contract-4c078f5c-7702-own-key-only
 format: 2
 title: Account's ETH locks if it takes its ERC-4337 delegate logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: delegation to 0x5954...6b63 read; validateUserOp compares recovery with ADDRESS and returns 1 for another key; execute gated to EntryPoint/self; no ERC-1271 in any form; nonce 4, balance read"
   claims: "48e93218b2d9ad814c01b34efa3d7c08baeb805151e55d216449fbed4c537182"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's checks re-ran ok at the block: live EOA (nonce 4) delegating to ERC-4337 logic that recovers only the account's own address, no ERC-1271 path, no other finding filed."
+  claims: "a69103946dee61309d8e9c124251fdf97e4fb2860ba2333ca776d18ed8c2318c"
 related: []
 ---
 

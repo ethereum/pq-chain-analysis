@@ -4,8 +4,7 @@ format: 2
 title: ROOK channel keepers whose accounts take real code can exit on an older state
 status: confirmed
 severity: CRITICAL
-justification: No update path, and users whose claims rest on a keeper's spent ROOK lose it when that keeper exits
-  on an older state.
+justification: "No update path; users whose claims rest on a keeper's spent ROOK lose it, and only the keeper's own code can vouch."
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -209,6 +208,11 @@ checks:
   for:
   - evidence-3
   - justification
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -243,6 +247,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: initiateTimelockedWithdrawal re-recovers the keeper's ECDSA signature on the coordinator's answer (line 318); executeTimelockedWithdrawal pays out with no signature; all node checks hold"
   claims: "945d818f9807d4971df01eb878054bed4a6c56017e8c51b4cc98b8fc79a948d8"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every state, the coordinator's answer included, must recover to the keeper (exit-sig); users who claim lose, cannot make the keeper vouch, and no-proxy/no-upgrade back no update path"
+  claims: "5844e5921df7560fe22f42de8f98630c934f13eca2cab3a7ddb751da29d43b86"
 related: []
 ---
 
@@ -274,3 +284,4 @@ A keeper stakes ROOK (stake, lines 198-205) and signs each channel state (stakeA
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

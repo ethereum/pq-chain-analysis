@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Tell the owner that signed operations stop if its account takes real code, and that it can still call execute
   directly.
 evidence_level: source
@@ -135,6 +136,11 @@ checks:
   says: the implementation answers no ERC-1271 query
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -167,12 +173,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SimpleAccount.sol:107-110 fails ops unless ECDSA recovers the owner, no 1271 selector; line 101 keeps the owner direct execute; node reads confirm owner, impl and nonce"
   claims: "9dfec9ab48766d881d00e089664fb0f081edae2b4de0e14aead833d642847fdd"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "f4162f58d8fa571281cb9ef05dc570a4dc7940a881afaa7080ffcb78ff69347e"
 related: []
 ---
 
 ## What happens
 
-This PayPangea account runs operations its owner signs with ECDSA through the ERC-4337 entry point, and also takes the owner's direct calls. If the owner's account takes real code, signed operations fail; direct calls keep working, and an EIP-7702 delegation keeps signing.
+This PayPangea account runs operations its owner signs with ECDSA through the ERC-4337 entry point, and also takes the owner's direct calls. If the owner's account takes real code, they fail: the recovery runs before any code of the owner. Direct calls keep working.
 
 ## Evidence
 
@@ -198,3 +210,4 @@ The proxy delegates to PayPangeaAccount, a copy of the ERC-4337 SimpleAccount sa
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

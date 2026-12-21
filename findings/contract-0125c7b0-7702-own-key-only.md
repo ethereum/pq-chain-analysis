@@ -2,7 +2,7 @@
 id: contract-0125c7b0-7702-own-key-only
 format: 2
 title: Account's own signatures stop counting if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: cmp, self1/self4ab, isvalid and deleg pass: delegate logic accepts only a signature recovering to ADDRESS or a self-call, no other key; PQ-20 fits; no other card for this address"
   claims: "615e80bcb98355ce7d0c7656e8f44653527a8d8def4dd48c4d0785e704b23683"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Signed calls run only when ECDSA recovers the account's own address; its ERC-1271 answer compares with it too. All 15 checks re-ran ok on the node at block 26,438,999."
+  claims: "f95da19b8cec178560ec5a8b200e81d8ab794942d82c4a7494ff9ac579e5524a"
 related: []
 ---
 
@@ -204,3 +210,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x309fa75a8ae282f8
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

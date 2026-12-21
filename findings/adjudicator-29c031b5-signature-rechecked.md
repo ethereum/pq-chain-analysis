@@ -159,6 +159,11 @@ checks:
   says: the contract holds no ETH
   for:
   - notes
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -192,12 +197,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: requestCompensation requires the receipt to recover to receiptSigner (line 661), set once by initialize, initialized and not a proxy; withdrawal needs no signature"
   claims: "71cb3414b550bea7c75d3180a563116d4b15a4244b08f2f30f23a3d90a7337d9"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New clause holds: the customer sends requestCompensation, only receiptSigner's code could vouch (line 661), ecrecover gets all gas (545); the cut text dropped only unread isLocked and nonce"
+  claims: "cf9ecc3291d5f8d1471727142138c9543ad8e0b15124a48a350089387db2e98c"
 related: []
 ---
 
 ## What happens
 
-A customer whose relayed job was not done in time claims compensation with a receipt that the stored receipt signer signed when the job was accepted. If that signer's account takes real code, the receipt no longer verifies and the claim reverts; an EIP-7702 delegation keeps working.
+A customer claims compensation for a late job with a receipt from the receipt signer. If that signer's account takes real code, the claim reverts; a delegation keeps working. Neither amended rule helps: only the signer's own code can vouch, not the customer's; warming it only lowers the price.
 
 ## Evidence
 
@@ -208,7 +219,7 @@ A customer whose relayed job was not done in time claims compensation with a rec
 
 ### Mechanism
 
-requestCompensation (lines 626-670) checks that the receipt names the stored relay, that its deadline has passed but deadline plus half the relay's interval (180,000 blocks, so 90,000) has not, and that compensation is non-zero; it then requires ECDSA.recover of the eth-signed relayTxId to equal receiptSigner (line 661, ecrecover at line 545) and that the relay's data registry has no record of the job before the deadline. Success marks the record PENDING; if the relayer does not pay through issueCompensation within compensationPeriod, anyone can call lock() (lines 720-728), which sets the locked flag that the relayer's deposit contract is meant to read. receiptSigner is written only in initialize (line 619), guarded by the initializer modifier (line 140); slot 0 holds initialized = 1. At the block the signer 0x02111c61...5422 has no code and has never sent a transaction (it signs off chain), and isLocked() is false. Compensation moves only when the relayer sends it with issueCompensation (line 703) and the customer withdraws it (line 715); the contract holds 0 ETH.
+requestCompensation (lines 626-670) checks that the receipt names the stored relay, that its deadline has passed but deadline plus half the relay's interval (180,000 blocks, so 90,000) has not, and that compensation is non-zero; it then requires ECDSA.recover of the eth-signed relayTxId to equal receiptSigner (line 661, ecrecover at line 545) and that the relay's data registry has no record of the job before the deadline. Success marks the record PENDING; if the relayer does not pay through issueCompensation within compensationPeriod, anyone can call lock() (lines 720-728), which sets the locked flag that the relayer's deposit contract is meant to read. receiptSigner is written only in initialize (line 619), guarded by the initializer modifier (line 140); slot 0 holds initialized = 1. At the block the signer 0x02111c61...5422 has no code. Compensation moves only when the relayer sends it with issueCompensation (line 703) and the customer withdraws it (line 715); the contract holds 0 ETH.
 
 ### Checks
 
@@ -222,3 +233,4 @@ requestCompensation (lines 626-670) checks that the receipt names the stored rel
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

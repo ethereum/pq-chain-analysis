@@ -282,21 +282,21 @@ checks:
   tx: '0xed4755ef1f2ef500dbc903a5483d48494a201f979580301177f6735a8ac7ef8b'
   to: '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   ok: true
-  says: the latest signed call, a withdraw in block 12,359,266, succeeded
+  says: a transaction to this channel in block 12,359,266 succeeded
   for:
   - notes
 - id: rec-alice
   call: '0x0000000000000000000000000000000000000001'
   data: '0x3f6df5bd52b88ea84f8a9bdf6986e59177a32a090d27f7f1c3fcfbe3daf65326000000000000000000000000000000000000000000000000000000000000001c4748037cbc06d07215a9df899ad10c785c2b76b90679adfaeaa30befde758d040dcea966e00bd59deb6a5a1dafb16949508dfac92aa3960bfedb1ef0263ee79d'
   is: '0x000000000000000000000000e6887c0cc3c37cb2ee34bc58ab258f36825ca910'
-  says: the latest withdraw's first signature recovers alice
+  says: one signature over digest 0x3f6d…5326 recovers alice
   for:
   - notes
 - id: rec-bob
   call: '0x0000000000000000000000000000000000000001'
   data: '0x3f6df5bd52b88ea84f8a9bdf6986e59177a32a090d27f7f1c3fcfbe3daf65326000000000000000000000000000000000000000000000000000000000000001c557065480f87e7db46960a02c3d0956905ad6d42ab4dc62c10e6f1e3bff2adbc75d69c257416bbf045e35dd16b60412909e7bbf74b9f645f439da917f6562d6c'
   is: '0x0000000000000000000000002eec41edee00f4bc63d224f9e5240467da7ef997'
-  says: the latest withdraw's second signature recovers bob
+  says: a second signature over the same digest recovers bob
   for:
   - notes
 - id: dai
@@ -398,7 +398,7 @@ checks:
   call: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   fn: getAlice()(address)
   reverts_with: ONLY_VIA_PROXY
-  says: 'the mastercopy refuses direct calls: it is used only through clones'
+  says: the mastercopy refuses a direct call with ONLY_VIA_PROXY
   for:
   - notes
 - id: tok-0f5d2fb2
@@ -418,7 +418,7 @@ checks:
   args:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   is: '1000000000000000000'
-  says: the channel holds 1000000000000000000 raw units of an unsolicited airdrop token
+  says: the channel holds 1000000000000000000 raw units of this token
   for:
   - notes
 - id: tok-106eebf1
@@ -427,7 +427,7 @@ checks:
   args:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   is: '747000000000000000000'
-  says: the channel holds 747000000000000000000 raw units of an unsolicited airdrop token
+  says: the channel holds 747000000000000000000 raw units of this token
   for:
   - notes
 - id: tok-f5b2c59f
@@ -436,7 +436,7 @@ checks:
   args:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   is: '0'
-  says: the channel holds none of an unsolicited token it received
+  says: the channel holds none of this token
   for:
   - notes
 - id: tok-070c0147
@@ -445,7 +445,7 @@ checks:
   args:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   is: '0'
-  says: the channel holds none of an unsolicited token it received
+  says: the channel holds none of this token
   for:
   - notes
 - id: tok-cdbd4089
@@ -454,7 +454,7 @@ checks:
   args:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   is: '0'
-  says: the channel holds none of an unsolicited token it received
+  says: the channel holds none of this token
   for:
   - notes
 - id: tok-7d1a6a4f
@@ -463,7 +463,7 @@ checks:
   args:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   is: '0'
-  says: the channel holds none of an unsolicited token it received
+  says: the channel holds none of this token
   for:
   - notes
 - id: tok-6545b409
@@ -472,7 +472,7 @@ checks:
   args:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   is: '0'
-  says: the channel holds none of an unsolicited token it received
+  says: the channel holds none of this token
   for:
   - notes
 - id: tok-b8ac53af
@@ -481,7 +481,7 @@ checks:
   args:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   is: '3999990000'
-  says: the channel holds 3999990000 raw units of an unsolicited airdrop token
+  says: the channel holds 3999990000 raw units of this token
   for:
   - notes
 - id: tok-4ffe125e
@@ -490,7 +490,7 @@ checks:
   args:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   is: '5000000000'
-  says: the channel holds 5000000000 raw units of an unsolicited airdrop token
+  says: the channel holds 5000000000 raw units of this token
   for:
   - notes
 - id: tok-d5b0bd07
@@ -499,7 +499,7 @@ checks:
   args:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   is: '4800000'
-  says: the channel holds 4800000 raw units of an unsolicited airdrop token
+  says: the channel holds 4800000 raw units of this token
   for:
   - notes
 - id: tok-7cd6143b
@@ -508,7 +508,7 @@ checks:
   args:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   is: '40000000'
-  says: the channel holds 40000000 raw units of an unsolicited airdrop token
+  says: the channel holds 40000000 raw units of this token
   for:
   - notes
 - id: tok-d3e8695d
@@ -517,7 +517,7 @@ checks:
   args:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   is: '10000000000000'
-  says: the channel holds 10000000000000 raw units of an unsolicited airdrop token
+  says: the channel holds 10000000000000 raw units of this token
   for:
   - notes
 - id: nft-067af335-0
@@ -527,7 +527,7 @@ checks:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   - '0'
   is: '0'
-  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  says: the channel holds 0 of this contract's token id 0
   for:
   - notes
 - id: nft-3b3486ce-1
@@ -537,7 +537,7 @@ checks:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   - '1'
   is: '1'
-  says: the channel holds 1 of an unsolicited airdrop NFT (id 1) it received
+  says: the channel holds 1 of this contract's token id 1
   for:
   - notes
 - id: nft-afa83e2a-1
@@ -547,7 +547,7 @@ checks:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   - '1'
   is: '1'
-  says: the channel holds 1 of an unsolicited airdrop NFT (id 1) it received
+  says: the channel holds 1 of this contract's token id 1
   for:
   - notes
 - id: nft-49818237-0
@@ -557,7 +557,7 @@ checks:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   - '0'
   is: '0'
-  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  says: the channel holds 0 of this contract's token id 0
   for:
   - notes
 - id: nft-98427ec7-0
@@ -567,7 +567,7 @@ checks:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   - '0'
   is: '0'
-  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  says: the channel holds 0 of this contract's token id 0
   for:
   - notes
 - id: nft-bd3d4d4d-0
@@ -577,7 +577,7 @@ checks:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   - '0'
   is: '0'
-  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  says: the channel holds 0 of this contract's token id 0
   for:
   - notes
 - id: nft-5ae0a71d-0
@@ -587,7 +587,7 @@ checks:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   - '0'
   is: '0'
-  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  says: the channel holds 0 of this contract's token id 0
   for:
   - notes
 - id: nft-36f047ed-0
@@ -597,7 +597,7 @@ checks:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   - '0'
   is: '0'
-  says: the channel holds 0 of an unsolicited airdrop NFT (id 0) it received
+  says: the channel holds 0 of this contract's token id 0
   for:
   - notes
 - id: nft-9d43177b-0
@@ -607,7 +607,7 @@ checks:
   - '0xa9005be80aebc603b6335d873d5677cebc9b415e'
   - '0'
   is: '1'
-  says: the channel holds 1 of an unsolicited airdrop NFT (id 0) it received
+  says: the channel holds 1 of this contract's token id 0
   for:
   - notes
 - id: no-owner
@@ -645,9 +645,14 @@ checks:
   - 37
   - 38
   has: Address representing user with function deposit
-  says: the verified source calls both channel participants users who deposit their own funds
+  says: the verified source calls both channel participants users who deposit
   for:
   - whose
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -692,12 +697,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "ea8ac68ed6c5eebd46a470b2c2014c4b9b5b442d237a9a9f5b44750e3e06bf15"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358), no ERC-1271; fixed clone; node: no dispute, 22,082 DAI, 13,236 MANA"
+  claims: "7a0395b732bcb48d52897c095757c1440e6561df4f23dafbbd6834fe6bfd9509"
 related: []
 ---
 
 ## What happens
 
-This two-party channel pays out only on ECDSA signatures of both participants. Once one account takes real code, no withdrawal or new dispute passes, and a dispute opened earlier on an old balance cannot be answered: the other loses. No dispute is open and it holds DAI and MANA.
+This channel pays out only when both participants sign with ECDSA. If one account takes real code, no withdrawal or new dispute passes and the other loses. Neither amended rule helps: only the migrated one's own code could vouch, which the other cannot make it do; warming changes only the price.
 
 ## Evidence
 
@@ -709,19 +720,18 @@ This two-party channel pays out only on ECDSA signatures of both participants. O
 
 ### Mechanism
 
-A 45-byte clone of ChannelMastercopy 0xd105...0476, no upgrade. alice (slot 1) and bob (slot 2) are set once in setup (CMCCore.sol line 44). withdraw (CMCWithdraw.sol lines 52-100) and disputeChannel (CMCAdjudicator.sol lines 85-122, 343-359) require LibChannelCrypto.checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts when the precompile returns no address. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing: every withdraw and disputeChannel reverts. If a dispute on an older state was opened before, the other's newer state is rejected and defundChannel pays by the older one. At the block: getChannelDispute all zero (slots 3-8 zero), no exitable DAI, 22,082.03 DAI and 13,236.14 MANA (unpriced) held, no ETH. The latest signed call, withdraw in block 12,359,266 (MANA to alice), recovers exactly alice 0xe688...a910 and bob 0x2eec...f997 through precompile 0x01.
+A 45-byte clone of ChannelMastercopy 0xd105...0476, no upgrade. alice (slot 1) and bob (slot 2) are set once in setup (CMCCore.sol line 44). withdraw (CMCWithdraw.sol lines 52-100) and disputeChannel (CMCAdjudicator.sol lines 85-122, 343-359) require LibChannelCrypto.checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts when the precompile returns no address. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. Under EIP-8151 a participant whose account has real code recovers to nothing: withdraw and disputeChannel revert on its signature. If a dispute on an older state was opened before, the other's newer state is rejected and defundChannel pays by the older one. At the block: getChannelDispute all zero, 22,082.03 DAI and 13,236.14 MANA held, no ETH. A transaction in block 12,359,266 succeeded. Two signatures over one digest recover to alice 0xe688...a910 and bob 0x2eec...f997 through precompile 0x01.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
-- Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount(DAI) is 0 for both participants and no dispute is stored; the source has no owner, admin or rescue function.
+- Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount(DAI) is 0 for both participants; the mastercopy has no owner(), transferOwnership, transferAnyERC20Token or withdraw() selector.
 - Ruled out: an unused implementation: this address is a clone with its own participants and state; the mastercopy reverts ONLY_VIA_PROXY.
-- Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is listed.
+- Ruled out: a failure with nobody migrating: the recovery forwards all gas.
 - Ruled out: the signer taking the state back without migrating: no timeout or single-signature withdrawal releases funds; a dispute by either party needs the co-signed state, and the newer nonce wins.
-- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
-- Ruled out: use: alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0 (it signs off chain); no DAI transferred out. The last calls are alice's MANA withdrawals of 2021.
-- Ruled out: value: the DAI is this address's own; the other 1,646 clones are other channels, none read.
-- Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
+- Ruled out: whose money: the source calls both participants users who deposit (check whose).
+- Ruled out: use: alice's nonce is 6,244 at block 16,000,000 and at the block; bob's is 0; no DAI transferred out.
+- Ruled out: value: the DAI is this address's own; the other clones were not read.
 
 ### History
 
@@ -730,3 +740,4 @@ A 45-byte clone of ChannelMastercopy 0xd105...0476, no upgrade. alice (slot 1) a
 - 2026-12-11: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; it also holds 13,236.14 MANA, now named; checked again and confirmed by another model family (DeepSeek).
 - 2026-12-12: value.whose set to users and backed by a check (task #2225).
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

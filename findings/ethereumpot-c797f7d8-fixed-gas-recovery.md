@@ -1,10 +1,11 @@
 ---
 id: ethereumpot-c797f7d8-fixed-gas-recovery
 format: 2
-title: EthereumPot's fixed 3,000-gas recovery stops every draw, so the pot never pays
+title: 'EthereumPot: only Provable''s sender could warm its 3,000-gas check'
 status: candidate
 severity: CRITICAL
-justification: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,6 +26,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
+action: 'Tell players not to bet: a draw pays only if Provable answers again and warms the signer; the code cannot change.'
 evidence_level: source
 checks:
 - id: gas
@@ -34,7 +37,17 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: the precompile gets a fixed 3,000 gas
   for:
+  - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0xc797f7d82962157b4c73d43dc7723df0f82c0194'
+  file: EthereumPot.sol
+  line: 1063
+  has: if(msg.sender != oraclize_cbAddress()) throw;
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: bc-gas
@@ -248,12 +261,18 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cb-sender (line 1063) and gas (line 973) show only Provable's sender can warm the 3,000-gas check; locked and bal show the players' 0.1018 ETH waits on that callback"
+  claims: "b03decca6d0a9e4fdf719202a477929b173827d9ca5659f7ffa520fa196d90bd"
 related: []
 ---
 
 ## What happens
 
-EthereumPot pays its pot only from an Oraclize callback that checks a proof by ecrecover. It gets a fixed 3,000 gas, so under EIP-8151 the closed round's 0.10 ETH stays. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+EthereumPot's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and the closed round's 0.10 ETH stays. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -264,7 +283,7 @@ EthereumPot pays its pot only from an Oraclize callback that checks a proof by e
 
 ### Mechanism
 
-__callback (line 1060) runs the oraclize_randomDS_proofVerify modifier, which throws when the Ledger proof fails (line 861). The proof check calls verifySig, which recovers through safer_ecrecover: call(3000, 1, ...) at line 973, a constant 3,000 gas. Under EIP-8151 a recovery costs up to 6,100 gas, so the call fails, verifySig returns false and the callback reverts. Only a passing callback sends 98% of the balance to the winner and the rest to the owner, then openPot clears locked (lines 1072-1080). At block 26,438,999 locked is true, with two players holding 11 tickets and 0.1018 ETH in the contract; rewardWinner and joinPot both throw while locked (lines 1111, 1153), and the owner's Kill is commented out (lines 1056-1057). No proxy slot is set and the code has no upgrade function.
+__callback (line 1060) runs the oraclize_randomDS_proofVerify modifier, which throws when the Ledger proof fails (line 861). The proof check calls verifySig, which recovers through safer_ecrecover: call(3000, 1, ...) at line 973, a constant 3,000 gas. Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, the call fails, verifySig returns false and the callback reverts. Only a passing callback sends 98% of the balance to the winner and the rest to the owner, then openPot clears locked (lines 1072-1080). At block 26,438,999 locked is true, with two players holding 11 tickets and 0.1018 ETH in the contract; rewardWinner and joinPot both throw while locked (lines 1111, 1153), and the owner's Kill is commented out (lines 1056-1057). No proxy slot is set and the code has no upgrade function.
 
 ### Checks
 
@@ -272,6 +291,7 @@ __callback (line 1060) runs the oraclize_randomDS_proofVerify modifier, which th
 - Ruled out: an owner exit: Kill is commented out (lines 1056-1057) and no other function sends ETH.
 - Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so it is covered by this card.
 - Ruled out: The draw path is dormant, not closed for good: the connector's admin can register a callback sender again.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### Questions
 
@@ -281,3 +301,4 @@ __callback (line 1060) runs the oraclize_randomDS_proofVerify modifier, which th
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

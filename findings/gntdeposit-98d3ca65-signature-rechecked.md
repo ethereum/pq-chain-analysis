@@ -4,7 +4,7 @@ format: 2
 title: Golem providers go unpaid if a requestor moves its account to real code
 status: confirmed
 severity: CRITICAL
-justification: "No update path: a requestor that moves to real code voids its signed payments, and providers who did the work go unpaid."
+justification: "No update path: only the requestor's own code could vouch for its signed payments, which providers cannot make it do."
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -250,6 +250,11 @@ checks:
   says: the deposits are in Golem's token
   for:
   - project
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - justification
 sources:
 - who: "skylenet:T-01a279ee-a373-77c4-ba6b-41a00411e77f, Anthropic Claude"
   date: 2026-12-18
@@ -262,6 +267,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Payout needs requestor ecrecover only (GNTDeposit.sol:183,300; no 1271 bytes); no upgradeTo, empty EIP-1967 slot; unsigned path pays coldwallet=Concent, not provider; unlock waits 172,800 s"
   claims: "f292ceea675f242d96a73f5ca4234786c9c00758756273291cadbd749d8b5b08"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Concent pays providers only on the requestor's ecrecover (GNTDeposit 183,210,300; no gas cap, no 1271); provider loses, Concent sends and cannot vouch; no upgrade path"
+  claims: "6e53c117701f54da4ce632a780517af477b8a89c0c1e7a0d10398dbb7945ef60"
 related: []
 ---
 
@@ -293,3 +304,4 @@ reimburseForSubtask (lines 170-187) and reimburseForNoPayment (lines 189-219), c
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: judged for discover task #3424.
 - 2026-12-18: confirmed by a second reader; CRITICAL kept: Concent's unsigned path pays Concent's own wallet, not the provider.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

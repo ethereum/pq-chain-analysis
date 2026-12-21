@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 91
 impact: liveness
+unfixed: no-vouch
 action: Replace the signer with transferOwnership before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -86,6 +87,11 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -93,13 +99,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "bdb68d5ea86e48a6d6f829fe823190052986a8e7411b32f5f161edf4f5f6b04c"
 related: []
 ---
 
 ## What happens
 
-OpenfortPaymasterV2 checks an ECDSA signature in _validatePaymasterUserOp and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+OpenfortPaymasterV2 accepts only its owner as the signer of each operation. If that account takes real code, sponsoring stops until transferOwnership sets another: the recovery runs before any code of the signer. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -125,3 +137,4 @@ _validatePaymasterUserOp (contracts/paymaster/OpenfortPaymasterV2.sol, line 110)
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

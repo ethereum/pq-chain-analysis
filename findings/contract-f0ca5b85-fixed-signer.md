@@ -1,11 +1,11 @@
 ---
 id: contract-f0ca5b85-fixed-signer
 format: 2
-title: Contract with a fixed owner key must be emptied before it takes real code
+title: Anyone can pass this contract's owner check once the owner's account has code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the owner's account takes real code; the owner cannot change, and anyone could then
-  pass the check.
+justification: An empty recovery matches the empty owner, so any caller passes; the caller, not the owner, sends, so no vouch
+  helps.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,8 +24,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Withdraw the ETH with the owner's signature before the owner's account takes real code; the owner cannot
-  be replaced.
+unfixed: third-party
+action: Withdraw the ETH with the owner's signature before the owner's account takes real code; neither a vouch nor
+  a warm signer prevents it after.
 evidence_level: bytecode
 checks:
 - id: owner
@@ -317,12 +318,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sweep-ok runs the signed withdrawal at the block's state; owner() recovers from slots 0-2, only SSTOREs are to the used-salt mapping (slot 3), and migrated-sweep shows the fail-open"
   claims: "d1dc7aba67d5cd1d235fa986ca7bf079ce2a23911e7bded49d33f701793b0311"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: derive, sweep-ok and sweep-code show owner() recovered from slots 0-2 and paid on its signature; migrated-owner and migrated-sweep show the fail-open; PQ-17 'Not covered' fits third-party"
+  claims: "0f77af50db7f6c20b92e4f3c389ea4eda471123fb744816c63371971efdec4b4"
 related: []
 ---
 
 ## What happens
 
-It sends all its ETH, 150,000,000 wei, to its owner when a caller brings the owner's signature naming that caller. The path is live; the owner comes from a stored signature nothing can change. If the owner's account takes real code, anyone passes the check and the ETH goes to the zero address.
+It pays all its ETH to its owner on the owner's signature, and reads the owner from a stored signature. If the owner's account has code, both recoveries come back empty and match, so any caller passes with a junk signature; the caller sends and skips the owner's vouch, and warming changes nothing.
 
 ## Evidence
 
@@ -348,3 +355,4 @@ owner() calls ecrecover on a constant hash with v, s and r read from slots 0, 1 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: an empty recovery matches the empty owner, and the caller who gains sends the transaction without the owner's vouch.

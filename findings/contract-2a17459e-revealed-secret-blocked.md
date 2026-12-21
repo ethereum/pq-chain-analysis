@@ -136,6 +136,11 @@ checks:
   reverts: true
   says: the router answers no owner
   for: [justification, action]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -155,13 +160,36 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
   claims: "6628001b08ef1867420d9430293b6eb3932caa148944cfc739497986357543fd"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
+  claims: "760bb69274d2ac2353c0c5e724511e08722260cdfd52961dc56dcea82d1bf923"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: what and evidence-2 settled: the real claim's secret maps via the router's own scalarToAddress to the commitment in the swap struct, its address holds no code, and no upgrade or owner path exists"
+  claims: "89e14ebaea1246e4bcfb13c89f6ae299730e9d38c78263fc564bfc31f236a5f4"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by re-run checks: scalarToAddress computes a key's address (key 1 verifies), the real claim's secret maps to its commitment, codeless, with only swap, fee and admin selectors in code."
+  claims: "b61f09e10aa987ce1108dd8ce8a548c471a9fce3fa6edc96c160b77223aec294"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run checks settle every claim: scalarToAddress maps the real claim's revealed secret to its codeless commitment (the trace's ecrecover agrees); no owner, upgrade or rescue path exists."
+  claims: "6628001b08ef1867420d9430293b6eb3932caa148944cfc739497986357543fd"
 related: []
 ---
 
 ## What happens
 
-Swaps here pay the claimer, or refund the owner between two deadlines, when each reveals a secret key checked with
-ecrecover.
+Swaps here pay the claimer, or refund the owner between two deadlines, when each reveals a secret key checked with ecrecover. Whoever sees a secret first can give its address code, and the reveal then fails. No amendment helps: who gave it code gains, and code, not gas, empties the answer.
 
 ## Evidence
 
@@ -200,6 +228,7 @@ pays it out); a blocked refund leaves it to the claimer after `timeout2`. Its pr
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282); filed as its own entry on the owner's request (one per version).
 - 2026-12-09: confirmed for #669 (parithosh:01a25b38-79e8, Zhipu (GLM)); which router Kelex sends users to and the
+- 2026-12-18: rewritten for the amended EIP-8151.
   other-chain loss decide neither filing nor rating (the owner's rule of 2026-12-07).
 - 2026-12-09: the admin question settled on the confirming read: the dispatcher's selectors at the block are the
   swap surface, the fee and admin set, constants and the ready-signature set; none touches escrowed funds or the

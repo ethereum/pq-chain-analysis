@@ -1,11 +1,11 @@
 ---
 id: sigilv4launcher-2a8d150e-rotate-signer-before-migrating
 format: 2
-title: Sigil launcher's fee attestor key must rotate before its account takes real code
+title: Creators' X-routed fees lock if their coin's attestor takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks until the attestor's account takes real code; the owner can install a fresh key for
-  later coins first.
+justification: Claimers submit the attestor's signature and lose; a launched coin's attestor is fixed and only it
+  can vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,7 +26,9 @@ value:
 activity:
   txs_90d: 181
 impact: funds-locked
-action: Use setRuneRegistrar to install a fresh attestor key before the current key's account takes real code.
+unfixed: third-party
+action: Install a fresh attestor with setRuneRegistrar before the current key's account takes real code; launched
+  coins keep the old one.
 evidence_level: source
 checks:
 - id: recover
@@ -50,6 +52,17 @@ checks:
   for:
   - evidence-1
   - what
+- id: anyone-submits
+  source: '0x2a8d150edf523b995e5a9cb592df2495eca0e8cc'
+  file: src/SigilV4Launcher.sol
+  lines:
+  - 408
+  - 409
+  has: function claimCreatorFeesTo(address token, address to, bytes calldata sig) external nonReentrant {
+  says: the claimer, not the attestor, submits the attestor's signature; anyone can send it
+  for:
+  - justification
+  - what
 - id: direct
   source: '0x2a8d150edf523b995e5a9cb592df2495eca0e8cc'
   file: src/SigilV4Launcher.sol
@@ -65,7 +78,9 @@ checks:
   has: c.attestor = runeRegistrar;
   says: a launch records the rune registrar of that moment as the coin's attestor
   for:
+  - action
   - evidence-2
+  - justification
   - what
 - id: rotate
   source: '0x2a8d150edf523b995e5a9cb592df2495eca0e8cc'
@@ -323,12 +338,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimCreatorFeesTo recovers with the ECDSA library against the coin's stored attestor (recover, xguard), launched coins keep that attestor while only setRuneRegistrar affects later ones, both ERC-1271 selectors are absent, and the owner, registrar and accrued balances were re-read live at the block."
   claims: "109e81c4784e6398a9c619313c9af947e97433783fd7bc69f8bc4f3fb1088acf"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimCreatorFeesTo (SigilV4Launcher.sol:409-415) requires the attestor stored at launch (line 211), which no function changes; the card states that no coin has an X handle, so the path is dormant"
+  claims: "24a01842eeef0fc89b967939347d5b967ce8fcee76f4af181c255e531d24a346"
 related: []
 ---
 
 ## What happens
 
-The launcher holds the WBTC fee share owed to the creators of the coins it launches. A coin launched with an X handle pays that share only through a signature from its stored attestor. No coin uses that route yet; if the attestor's account takes real code, such fees become unpayable.
+The launcher holds creators' WBTC fees. A coin launched with an X handle pays them only when someone submits a signature of the attestor fixed at its launch. If that account takes real code, the creator loses: a warm signer does not help, and only the attestor's own account can vouch.
 
 ## Evidence
 
@@ -356,3 +377,4 @@ Anyone can call launch: it deploys the coin, records the caller's chosen X handl
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3439: kept with unfixed: third-party: claimers submit a per-coin fixed attestor's signature.

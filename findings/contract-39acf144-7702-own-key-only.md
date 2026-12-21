@@ -2,7 +2,7 @@
 id: contract-39acf144-7702-own-key-only
 format: 2
 title: Account logic that trusts only its own key stops if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account itself moves to real code.
 category: migration-notice
@@ -121,6 +121,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node shows a 7702 delegation to 0xfbbb7c29 whose recover helper compares the signer only with ADDRESS, used by the signed batch and isValidSignature; tx ok and NonceConsumed log back the use."
   claims: "da90470df812038cd0cb38ca1f1af82b078479c30b1be63f3e235740f36a2e8a"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: one self-check helper gates the signed batch and ERC-1271 (magic only on self-match), other functions self-call only, relayer use logged; no duplicate."
+  claims: "1687badeaee35a926afbc4e286e3d0a500acafa3db0c408ac7323631c0f81b0c"
 related: []
 ---
 

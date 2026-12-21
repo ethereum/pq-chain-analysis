@@ -1,11 +1,11 @@
 ---
 id: etherspin-6de3cc59-fixed-gas-recovery
 format: 2
-title: EtherSpin dice game keeps every bet without a payout once EIP-8151 is live
+title: 'EtherSpin: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The randomness proof check gets a fixed 3,000 gas and always fails after the change; the code cannot
-  change.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
+unfixed: third-party
 action: Stop new bets before EIP-8151 activates by setting maxBet below minBet with ownerSetLimits.
 evidence_level: source
 checks:
@@ -36,7 +37,17 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: the recovery precompile gets a constant 3,000 gas
   for:
+  - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0x6de3cc59152e19f108378984f45e20a34c9f6338'
+  file: EtherSpin.sol
+  line: 1101
+  has: if (msg.sender != oraclize_cbAddress()) throw;
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: gas-bc
@@ -187,12 +198,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: a failed proof takes the empty branch: no payout, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "9b3bbf1f34b453a1568fa7c37532d7ef3b9e8a4921911e52abed2a06f6a1ed6f"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: call(3000,1,...) at EtherSpin.sol:974 and bytecode 6001610bb8f1; only oraclize_cbAddress may call __callback (:1101), so the losing player cannot warm the signer; failed proof pays nothing (:1138)"
+  claims: "674c7de9e1235cdd3533bf0a201ac3512170c053ea2630bde94029fb4da21df1"
 related: []
 ---
 
 ## What happens
 
-EtherSpin settles a bet only when the Oraclize randomness proof verifies, and that check gives signature recovery a fixed 3,000 gas. Under EIP-8151 the recovery fails, so every bet is kept with no payout. It holds no ETH, and the oracle's known senders have sent nothing since January 2022.
+EtherSpin's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and every bet is kept unpaid. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -202,7 +219,7 @@ EtherSpin settles a bet only when the Oraclize randomness proof verifies, and th
 
 ### Mechanism
 
-roll()/rollLo()/fallback take a bet and ask Oraclize for a Ledger-proved random number (proofType_Ledger set in the constructor, line 1107). __callback (line 1135, onlyOraclize) runs oraclize_randomDS_proofVerify__returnCode; verifySig (lines 791-817) recovers the session key with safer_ecrecover, which calls 0x01 with a constant 3,000 gas (line 974; bytecode 6001610bb8f1) and ignores the success flag. Under EIP-8151 the call runs out of gas, the output buffer does not hold the signer, the address compare (line 812) fails, the proof is rejected, and the callback's empty branch (line 1138) is taken: no payout, the bet records are deleted, the stake stays in the house balance. No setter changes the proof type, the gas or the verifier; the address is not a proxy. The owner (an EOA with nonce 8) can move ETH (ownerTransferEther), self-destruct (only sends the balance after Cancun) and set bet limits.
+roll()/rollLo()/fallback take a bet and ask Oraclize for a Ledger-proved random number (proofType_Ledger set in the constructor, line 1107). __callback (line 1135, onlyOraclize) runs oraclize_randomDS_proofVerify__returnCode; verifySig (lines 791-817) recovers the session key with safer_ecrecover, which calls 0x01 with a constant 3,000 gas (line 974; bytecode 6001610bb8f1) and ignores the success flag. Under the amended EIP-8151, unless the callback's sender warms the signer, the call runs out of gas, the output buffer does not hold the signer, the address compare (line 812) fails, the proof is rejected, and the callback's empty branch (line 1138) is taken: no payout, the bet records are deleted, the stake stays in the house balance. No setter changes the proof type, the gas or the verifier; the address is not a proxy. The owner (an EOA with nonce 8) can move ETH (ownerTransferEther), self-destruct (only sends the balance after Cancun) and set bet limits.
 
 ### Checks
 
@@ -211,9 +228,11 @@ roll()/rollLo()/fallback take a bet and ask Oraclize for a Ledger-proved random 
 - Ruled out: a path that settles without the proof: the callback pays only in the branch where the proof verifies (line 1138).
 - Ruled out: closed for good: roll() is open to anyone within minBet 0.1 ETH and maxBet 2 ETH, and the owner key is live (nonce 8); the oracle's silence is stated beside the code fault.
 - Ruled out: value: the address holds 0 ETH at the block; nothing is pooled today.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-12: value.whose set to users and backed by the source line where a failed proof leaves the player's bet with the house (task #2225).
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.
