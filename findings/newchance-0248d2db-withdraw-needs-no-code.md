@@ -1,8 +1,8 @@
 ---
-id: newchance-25a5ed48-withdraw-needs-no-code
+id: newchance-0248d2db-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-18
 block: 26653800
 contract:
-  address: "0x25a5ed4828daee693b4bc3e07943dee025c6c2f7"
+  address: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
   name: "NewChance"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x25a5ed4828daee693b4bc3e07943dee025c6c2f7#code
+  code_url: https://etherscan.io/address/0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0#code
   proxy_of:
-  copies: 2
-  family: "0xc225dc8f2750995133533b7aa281d281d932ca7ba980745d099b574ffc5e198b"
+  copies: 1
+  family:
   upgradeable: "no"
   admin:
 value:
-  usd: 45
+  usd: 472
   whose: users
   basis: held
 activity:
@@ -34,7 +34,7 @@ action: "Tell players to withdraw their vaults before they move their accounts t
 evidence_level: onchain
 checks:
 - id: gate
-  source: "0x25a5ed4828daee693b4bc3e07943dee025c6c2f7"
+  source: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
   file: "NewChance.sol"
   line: 209
   has: "extcodesize("
@@ -43,7 +43,7 @@ checks:
   - what
   - evidence-1
 - id: gate-require
-  source: "0x25a5ed4828daee693b4bc3e07943dee025c6c2f7"
+  source: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
   file: "NewChance.sol"
   line: 210
   has: "sorry humans only"
@@ -53,7 +53,7 @@ checks:
   - evidence-1
   - justification
 - id: withdraw-gated
-  source: "0x25a5ed4828daee693b4bc3e07943dee025c6c2f7"
+  source: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
   file: "NewChance.sol"
   lines:
   - 496
@@ -66,7 +66,7 @@ checks:
   - justification
   - action
 - id: payout-1
-  source: "0x25a5ed4828daee693b4bc3e07943dee025c6c2f7"
+  source: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
   file: "NewChance.sol"
   line: 528
   has: "plyr_[_pID].addr.transfer(_eth);"
@@ -75,7 +75,7 @@ checks:
   - evidence-1
   - notes
 - id: payout-2
-  source: "0x25a5ed4828daee693b4bc3e07943dee025c6c2f7"
+  source: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
   file: "NewChance.sol"
   line: 557
   has: "plyr_[_pID].addr.transfer(_eth);"
@@ -84,7 +84,7 @@ checks:
   - evidence-1
   - notes
 - id: activated
-  call: "0x25a5ed4828daee693b4bc3e07943dee025c6c2f7"
+  call: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
   fn: "activated_()(bool)"
   is: true
   says: "the game is active, so withdraw passes its first check"
@@ -92,7 +92,7 @@ checks:
   - what
   - notes
 - id: caller-with-code
-  call: "0x25a5ed4828daee693b4bc3e07943dee025c6c2f7"
+  call: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
   data: "0x3ccfd60b"
   from: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
   reverts_with: "sorry humans only"
@@ -108,47 +108,63 @@ checks:
   for:
   - evidence-2
 - id: caller-without-code
-  call: "0x25a5ed4828daee693b4bc3e07943dee025c6c2f7"
+  call: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
   data: "0x3ccfd60b"
-  from: "0x6ae3901dfb7bf8dc4480e33f51208260343a221c"
+  from: "0xa36236f619d078e95a35d6733e9f68638ed60aa4"
   is: "0x"
   says: "withdraw called from the player's address, which has no code, succeeds"
   for:
   - evidence-2
   - justification
 - id: player-code
-  code: "0x6ae3901dfb7bf8dc4480e33f51208260343a221c"
+  code: "0xa36236f619d078e95a35d6733e9f68638ed60aa4"
   is: "empty"
   says: "the player's account has no code today"
   for:
   - evidence-2
 - id: player-nonce
-  nonce: "0x6ae3901dfb7bf8dc4480e33f51208260343a221c"
-  is: 51
+  nonce: "0xa36236f619d078e95a35d6733e9f68638ed60aa4"
+  is: 8
   says: "the player's key has sent transactions"
   for:
   - notes
 - id: player-id
-  call: "0x25a5ed4828daee693b4bc3e07943dee025c6c2f7"
+  call: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
   fn: "pIDxAddr_(address)(uint256)"
   args:
-  - "0x6ae3901dfb7bf8dc4480e33f51208260343a221c"
-  is: 5
-  says: "the address is player 5 of this game"
+  - "0xa36236f619d078e95a35d6733e9f68638ed60aa4"
+  is: 1
+  says: "the address is player 1 of this game"
   for:
   - evidence-2
 - id: player-vaults
-  call: "0x25a5ed4828daee693b4bc3e07943dee025c6c2f7"
+  call: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
   fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"
   args:
-  - 5
+  - 1
   is:
-  - 13320000000018
-  - 23757011718750469
   - 0
-  says: "player 5 has 0.0238 ETH of winnings, dividends and referral rewards to withdraw"
+  - 155248034772598665
+  - 200000000000000
+  says: "player 1 has 0.1554 ETH of winnings, dividends and referral rewards to withdraw"
   for:
   - evidence-2
+  - notes
+- id: book-const
+  source: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
+  file: "NewChance.sol"
+  line: 121
+  has: "0x729352cB059beB2AbbE10c5C7c05d1e00d33e14B"
+  says: "PlayerBook is a constant of the code"
+  for:
+  - notes
+- id: book-only
+  source: "0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0"
+  file: "NewChance.sol"
+  line: 1123
+  has: "msg.sender == address(PlayerBook)"
+  says: "only PlayerBook may set a player's address otherwise"
+  for:
   - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -156,12 +172,12 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: "skylenet:T-01a28c10-396e-70e6-ad1b-3bb34f4aa12d, Z.ai GLM"
-  date: 2026-12-19
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS4, Claude (Anthropic)"
+  date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The candidate states what its checks show, and they hold at the block: isHuman (NewChance.sol lines 209-210) gates withdraw (496-498), the only player payout (lines 528 and 557); every other send pays the operator's addresses only; the node calls agree. It stays a candidate on its open question: the PlayerBook's code is unverified everywhere, so the book's write discipline is not established here."
-  claims: "6d669d4ae02276f1a3860c57f187902d70d339037e5090d6d5459e544d677d99"
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: gate/withdraw/payout checked in source, caller-with-code reverts, player 1 (no code) succeeds, PlayerBook constant with no setter"
+  claims: "6b3ddb8e36349d812a85cdb80d4a0656a6532387028bbbbdd450c086b5a2b0df"
 related: []
 ---
 
@@ -171,8 +187,8 @@ NewChance is a FoMo3D-style game that keeps players' winnings, dividends and ref
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0x25a5ed4828daee693b4bc3e07943dee025c6c2f7#code) pays players only in withdraw, whose isHuman check reverts unless the caller has no code.
-- Called from a contract, withdraw reverts with "sorry humans only"; [player 5](https://etherscan.io/address/0x6ae3901dfb7bf8dc4480e33f51208260343a221c), holding 0.0238 ETH, succeeds.
+- The [verified source](https://etherscan.io/address/0x0248d2dbbf900dcd93ffbd902de779ae0dd5eec0#code) pays players only in withdraw, whose isHuman check reverts unless the caller has no code.
+- Called from a contract, withdraw reverts with "sorry humans only"; [player 1](https://etherscan.io/address/0xa36236f619d078e95a35d6733e9f68638ed60aa4), holding 0.1554 ETH, succeeds.
 
 ## Reviewer notes
 
@@ -182,14 +198,10 @@ withdraw (lines 496-498) carries isHuman, which reads extcodesize of the caller 
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 5 (0x6ae3901dfb7bf8dc4480e33f51208260343a221c), which has no code and has sent 51 transactions, it succeeds. Its vaults: 0.0238 ETH. The same code runs at 2 addresses at the block: 0x25a5ed4828daee693b4bc3e07943dee025c6c2f7, 0x068cf337da6bb8a8edf00b2151d309452e411fdd.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 7 players, 2 with a balance.
-
-### Questions
-
-- The PlayerBook at 0xdf762c13796758d89c91f7fdac1287b8eeb294c4, a constant of the code, has no verified source on Sourcify, Blockscout or Routescan: whether it writes an address only to the id it creates for it is not established here.
+- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 1 (0xa36236f619d078e95a35d6733e9f68638ed60aa4), which has no code and has sent 8 transactions, it succeeds. Its vaults: 0.1554 ETH.
+- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 24 players, 9 with a balance.
 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
-- 2026-12-19: #3558: read; the game's verified source shows the writes above, and the PlayerBook's code is unverified everywhere, so the entry keeps its question.
+- 2026-12-20: confirmed by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic) on #3742: PlayerBook is a constant of the code with no setter, so no owner function can move a player's vault to a new address either.

@@ -2,7 +2,7 @@
 id: jankenpon-6cdd4f8e-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -185,12 +185,42 @@ checks:
   for:
   - evidence-2
   - notes
+- id: book-decl
+  source: "0x6cdd4f8e44395c598c90947223211ab62b04a7d2"
+  file: "JanKenPon.sol"
+  line: 180
+  has: "PlayerBookInterface private PlayerBook = PlayerBookInterface(0x0183f4E77F21b232F60fAf6898D6a8FE899489CB);"
+  says: "PlayerBook is set once, at declaration"
+  for:
+  - notes
+- id: book-no-reassign
+  source: "0x6cdd4f8e44395c598c90947223211ab62b04a7d2"
+  file: "JanKenPon.sol"
+  line: 233
+  has: "PlayerBook = PlayerBookInterface(playerbookaddr);"
+  says: "the constructor's only reassignment of PlayerBook is commented out; the game has no owner and no other function assigns it"
+  for:
+  - notes
+- id: book-only
+  source: "0x6cdd4f8e44395c598c90947223211ab62b04a7d2"
+  file: "JanKenPon.sol"
+  line: 1221
+  has: "msg.sender == address(PlayerBook)"
+  says: "only PlayerBook may set a player's address otherwise"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS4, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: gate/withdraw/payout checked in source, caller-with-code reverts, player 1 (no code) succeeds, PlayerBook set once at declaration, no owner"
+  claims: "370ebf862ae6bf633b68548501cd377af0ede8a28a8817f59ed392560fa1c5d6"
 related: []
 ---
 
@@ -218,3 +248,4 @@ withdraw (lines 576-578) carries isHuman, which reads extcodesize of the caller 
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
+- 2026-12-20: confirmed by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic) on #3742: PlayerBook is set once at declaration (its only reassignment, in the constructor, is commented out) and the game has no owner, so no function can move a player's vault to a new address.

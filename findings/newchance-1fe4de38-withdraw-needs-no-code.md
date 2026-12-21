@@ -2,7 +2,7 @@
 id: newchance-1fe4de38-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -150,6 +150,20 @@ checks:
   for:
   - evidence-2
   - notes
+- id: determine-pid
+  source: "0x1fe4de38647778255a47060769942c360fbc5b71"
+  file: "NewChance.sol"
+  line: 1162
+  has: "_pID = PlayerBook.getPlayerID(msg.sender);"
+  says: "the game asks the PlayerBook for a player's id only by calling getPlayerID with its own caller's address"
+  for:
+  - notes
+- id: book-getplayerid
+  selector: "0xdf762c13796758d89c91f7fdac1287b8eeb294c4"
+  fn: "getPlayerID(address)(uint256)"
+  says: "the PlayerBook dispatches getPlayerID"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
@@ -162,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The candidate states what its checks show, and they hold at the block: isHuman (NewChance.sol lines 209-210) gates withdraw (496-498), the only player payout (lines 528 and 557); every other send pays the operator's addresses only; the node calls agree. It stays a candidate on its open question: the PlayerBook's code is unverified everywhere, so the book's write discipline is not established here."
   claims: "cf84c6fcbd81f00948e363fc2d655c03a4cc08325f28fb622ee2529432ff6a35"
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS4, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: gate/withdraw/payout checked, player 3 (no code) succeeds, decompiled PlayerBook.getPlayerID binds only a fresh id (code/ca4b4b15...)"
+  claims: "e6f4da61f689cded1d592e3e484707f3696d0a79925a36ac67318cc9932a9e64"
 related: []
 ---
 
@@ -178,18 +198,15 @@ NewChance is a FoMo3D-style game that keeps players' winnings, dividends and ref
 
 ### Mechanism
 
-withdraw (lines 496-498) carries isHuman, which reads extcodesize of the caller (lines 209-210) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 528 and 557). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (lines 496-498) carries isHuman, which reads extcodesize of the caller (lines 209-210) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 528 and 557). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too. The address a vault pays comes only from determinePID, which asks the PlayerBook for an id with the caller's own address (NewChance.sol line 1162), and from the PlayerBook's getPlayerID itself (decompiled, code/ca4b4b15764378cb3ba377719d57144028cf6ec8704e2dad384912f78c2610ac.sol lines 130-137), which binds the address it is given only to a fresh id, never an existing one.
 
 ### Checks
 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 3 (0xd43e7df27a3dd2c9cb52c453d588063493fc6861), which has no code and has sent 35 transactions, it succeeds. Its vaults: 0.0177 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 5 players, 3 with a balance.
 
-### Questions
-
-- The PlayerBook at 0xdf762c13796758d89c91f7fdac1287b8eeb294c4, a constant of the code, has no verified source on Sourcify, Blockscout or Routescan: whether it writes an address only to the id it creates for it is not established here.
-
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
 - 2026-12-19: #3558: read; the game's verified source shows the writes above, and the PlayerBook's code is unverified everywhere, so the entry keeps its question.
+- 2026-12-20: confirmed by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic) on #3653: the game only ever asks the PlayerBook for a player's own id with its own caller's address (NewChance.sol line 1162), never an arbitrary one; heimdall 0.9.2 decompiled the PlayerBook (code/ca4b4b15764378cb3ba377719d57144028cf6ec8704e2dad384912f78c2610ac.sol): getPlayerID writes the caller's address only when it holds no id yet (lines 130-137), and returns an existing id unchanged otherwise. The question closes.

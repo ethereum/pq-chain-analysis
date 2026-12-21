@@ -2,7 +2,7 @@
 id: exitfraud-bab33413-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -150,6 +150,20 @@ checks:
   for:
   - evidence-2
   - notes
+- id: determine-pid
+  source: "0xbab334138f28d87e1a4d70f474ea539e25b9992f"
+  file: "ExitFraud.sol"
+  line: 1162
+  has: "_pID = PlayerBook.getPlayerID(msg.sender);"
+  says: "the game asks the PlayerBook for a player's id only by calling getPlayerID with its own caller's address"
+  for:
+  - notes
+- id: book-getplayerid
+  selector: "0x99904be052f97ef56d13a1140f32d99213c88238"
+  fn: "getPlayerID(address)(uint256)"
+  says: "the PlayerBook dispatches getPlayerID"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
@@ -162,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The candidate states what its checks show, and they hold at the block: isHuman (ExitFraud.sol lines 209-210) gates withdraw (496-498), the only player payout (lines 528 and 557); every other send pays the operator's addresses only; the node calls agree. It stays a candidate on its open question: the PlayerBook's code is unverified everywhere, so the book's write discipline is not established here."
   claims: "ff5079282b62813b6d11ce460aab2db229a520cda596685986c8beb39c60245c"
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS4, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: gate/withdraw/payout checked, player 3 (no code) succeeds, decompiled PlayerBook.getPlayerID binds only a fresh id (code/1ceec766...)"
+  claims: "bc1c2b0f1fbfceef2d2e21379cedeca84a3463e576be9cdbcb28eabaa0c47c30"
 related: []
 ---
 
@@ -178,18 +198,15 @@ ExitFraud is a FoMo3D-style game that keeps players' winnings, dividends and ref
 
 ### Mechanism
 
-withdraw (lines 496-498) carries isHuman, which reads extcodesize of the caller (lines 209-210) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 528 and 557). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (lines 496-498) carries isHuman, which reads extcodesize of the caller (lines 209-210) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's own address (lines 528 and 557). An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too. The address a vault pays comes only from determinePID, which asks the PlayerBook for an id with the caller's own address (ExitFraud.sol line 1162), and from the PlayerBook's getPlayerID itself (decompiled, code/1ceec766fdb7da58a5538079741a754210adf5b8608a3028f521188ebabcd2e0.sol lines 130-137), which binds the address it is given only to a fresh id, never an existing one.
 
 ### Checks
 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 3 (0x2fcae703e9d754feed01e53b9c6772844acdaec0), which has no code and has sent 12 transactions, it succeeds. Its vaults: 0.0012 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 4 players, 2 with a balance.
 
-### Questions
-
-- The PlayerBook at 0x99904be052f97ef56d13a1140f32d99213c88238, a constant of the code, has no verified source on Sourcify, Blockscout or Routescan: whether it writes an address only to the id it creates for it is not established here.
-
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
 - 2026-12-19: #3558: read; the game's verified source shows the writes above, and the PlayerBook's code is unverified everywhere, so the entry keeps its question.
+- 2026-12-20: confirmed by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic) on #3653: the game only ever asks the PlayerBook for a player's own id with its own caller's address (ExitFraud.sol line 1162), never an arbitrary one; heimdall 0.9.2 decompiled the PlayerBook (code/1ceec766fdb7da58a5538079741a754210adf5b8608a3028f521188ebabcd2e0.sol): getPlayerID writes the caller's address only when it holds no id yet (lines 130-137), and returns an existing id unchanged otherwise. The question closes.
