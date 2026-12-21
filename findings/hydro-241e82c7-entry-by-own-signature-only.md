@@ -4,7 +4,8 @@ format: 2
 title: Hydro traders whose accounts take real code can no longer place orders
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only for a trader moving its own account to real code; ETH out needs a 2,300-gas-ready address.
+justification: Breaks only if a trader's account takes real code; balances still leave by direct call, but orders
+  no longer match.
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -24,9 +25,10 @@ value:
 activity:
   txs_90d: 71
   last: 2026-11-10
-impact: funds-locked
-action: Tell traders an account with real code cannot have orders matched; withdraw ETH first unless the new code
-  accepts a 2,300-gas transfer.
+impact: liveness
+unfixed: no-vouch
+action: Tell traders that an account moved to real code can no longer have orders matched; an EIP-7702 delegation
+  still works.
 evidence_level: source
 checks:
 - id: taker-sig
@@ -155,10 +157,57 @@ checks:
   has: payableUser.transfer(amount);
   says: ETH withdrawal pays with a plain transfer, which forwards only a 2,300-gas stipend
   for:
-  - action
-  - evidence-3
-  - justification
+  - notes
+- id: match-gate
+  source: '0x241e82c79452f51fbfc89fac6d912e021db1a3b7'
+  file: Hydro.sol
+  line: 708
+  has: require(Relayer.canMatchOrdersFrom(state, params.orderAddressSet.relayer), "INVALID_SENDER");
+  says: matchOrders reverts unless the orders' relayer or its delegate sends it
+  for:
+  - evidence-1
+  - notes
   - what
+- id: match-sender
+  source: '0x241e82c79452f51fbfc89fac6d912e021db1a3b7'
+  file: Hydro.sol
+  line: 1200
+  has: return msg.sender == relayer || state.relayer.relayerDelegates[relayer][msg.sender] == true;
+  says: the sender must be the relayer the orders name, or a delegate that relayer approved
+  for:
+  - evidence-1
+  - notes
+  - what
+- id: fee-total
+  source: '0x241e82c79452f51fbfc89fac6d912e021db1a3b7'
+  file: Hydro.sol
+  lines:
+  - 1143
+  - 1145
+  has: totalFee = totalFee.add(results[i].makerGasFee).add(results[i].takerGasFee);
+  says: a settled match adds up the taker and maker fees and gas fees the orders carry, less the makers' rebates
+  for:
+  - notes
+- id: fee-to-relayer
+  source: '0x241e82c79452f51fbfc89fac6d912e021db1a3b7'
+  file: Hydro.sol
+  lines:
+  - 1151
+  - 1156
+  has: relayerBalancePath, totalFee
+  says: a settled match credits that total to the relayer's balance, so a relayer that sends it earns when it succeeds
+  for:
+  - notes
+- id: relayer-path
+  source: '0x241e82c79452f51fbfc89fac6d912e021db1a3b7'
+  file: Hydro.sol
+  lines:
+  - 1104
+  - 1106
+  has: "user: orderAddressSet.relayer,"
+  says: the fees go to the relayer the orders name, not to a delegate that sends the match for it
+  for:
+  - notes
 - id: insurance-grow
   source: '0x241e82c79452f51fbfc89fac6d912e021db1a3b7'
   file: Hydro.sol
@@ -204,37 +253,47 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the trader sends batch withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas transfer; the taker who sends matchOrders calls each migrated trader's wallet first, whose code vouches for the order signature."
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block. Only the relayer or its delegate sends matchOrders (708, 1200), each order needs its trader's plain ECDSA signature, and a settled match credits the fees to the relayer."
+  claims: "17813c2624f58340ccf774a90ed2936f5a51d9b9b5d227d397eaa923640230bf"
 related: []
 ---
 
 ## What happens
 
-Hydro matches a trade only if each order carries its trader's ECDSA signature. A trader whose account takes real code can no longer have orders matched; an EIP-7702 delegation still works. Tokens still withdraw by direct call; ETH only if the account's new code accepts a 2,300-gas transfer.
+Hydro matches orders only if each carries its trader's ECDSA signature, and only the orders' relayer or its delegate may submit the match. A trader whose account takes real code can no longer have orders matched; an EIP-7702 delegation still works. Balances still withdraw by direct call.
 
 ## Evidence
 
-- [matchOrders](https://etherscan.io/address/0x241e82c79452f51fbfc89fac6d912e021db1a3b7#code) checks the taker order and each maker order, and rejects any whose signature does not recover to its trader.
+- [matchOrders](https://etherscan.io/address/0x241e82c79452f51fbfc89fac6d912e021db1a3b7#code) takes only the relayer's or its delegate's call, and rejects any order whose signature does not recover to its trader.
 - The [signature check](https://etherscan.io/address/0x241e82c79452f51fbfc89fac6d912e021db1a3b7#code) takes only ECDSA (signed message or EIP-712) and has no path for an account with real code.
-- [batch](https://etherscan.io/address/0x241e82c79452f51fbfc89fac6d912e021db1a3b7#code) withdraws only to the caller, with no signature; ETH goes out by a transfer that forwards 2,300 gas.
+- [batch](https://etherscan.io/address/0x241e82c79452f51fbfc89fac6d912e021db1a3b7#code) withdraws to the caller from its own balance, with no signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-matchOrders (external, lines 384-389) calls Exchange.matchOrders (702-746): the caller must be the relayer or its delegate (708), then getOrderInfo is called for the taker order (713) and for every maker order (723). getOrderInfo (781-819) requires Signature.isValidSignature(orderHash, orderParam.trader, signature) (809-812). Signature.isValidSignature (4264-4291) recovers with ecrecover, either over the eth_sign prefix or the raw EIP-712 hash, and returns signerAddress == recovered; any other method reverts. There is no on-chain order book, no exemption when the trader is the caller, and no ERC-1271 path. Balances move through batch (ExternalFunctions 32-39, BatchActions 1649-1681): deposit credits msg.sender (4442-4466), withdraw pays msg.sender only (1708-1730), transfer requires both paths to belong to msg.sender (1754-1755), borrow, repay, supply and unsupply act for msg.sender. Transfer.withdraw (4469-4489) sends ETH with payableUser.transfer (4481), a 2,300-gas stipend, so an account needing more gas cannot take ETH out; tokens go by safeTransfer.
+matchOrders (702-746) requires the caller to be the relayer the orders name or its delegate (708, 1200), then runs getOrderInfo on the taker order (713) and on every maker order (723). getOrderInfo requires Signature.isValidSignature(orderHash, trader, signature) (809-812), which recovers with ecrecover over the eth_sign or EIP-712 hash and compares with the trader (4264-4291). There is no ERC-1271 path, no on-chain order book and no exemption for a trader that is the caller. In batch, withdraw pays msg.sender (1725-1730), transfer moves only msg.sender's balances (1754-1755) and repay acts for msg.sender (1841-1847).
+
+What the sender earns: a settled match credits the taker and maker fees and gas fees, less rebates, to the relayer (1104-1106, 1143-1156). A relayer that sends the match itself earns when it succeeds, if the orders carry fees; the contract pays nothing to a delegate that sends it.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: erc1271 / direct-path: Signature.isValidSignature has only two ECDSA methods (4264-4291); matchOrders checks every order even when the trader is the caller; no on-chain order book. Auction fills buy collateral only, not an order.
-- Ruled out: own-signature-only-exit: funds are not behind the signature; withdraw, transfer and repay in batch act for msg.sender, no signature. ETH withdrawal uses a 2,300-gas transfer (4481) paying msg.sender only, so an account needing more gas cannot take ETH out; noted in the card and action.
-- Ruled out: rechecked-later: an order's signature is checked at each match, but a later failure only leaves the rest of the order unfilled; no party that already relied on it loses.
-- Ruled out: path-closed: no pause or trading switch in matchOrders. The trace window has one Hydro match (0xc0f23392...c47, block 26,377,003, succeeded); its trader, 0x8f13...320d, holds an EIP-7702 delegation, which still recovers.
-- Ruled out: gas / breaks-by-itself: the scanner found no constant gas on the recovery (ec_gas_const null) and the dossier has no replays; real match gas limits were not measured.
-- Ruled out: wrong-code / unused-implementation: not a proxy; the address holds 120.33 ETH and tokens at the block and emits its own events. The delegate-called libraries do not recover.
-- Ruled out: whose / value-whose: deposits credit the depositing user (4462). The insurance balance (0.74 ETH) grows from the interest spread (2320) and leaves only via claimInsurance (2209-2227), from an expired auction (1465), covering lenders' bad debt; no owner payout exists, so whose = users.
+- Ruled out: covered by the amended EIP-8151 (the earlier reading): the relayer or its delegate sends the match, not the trader who loses. A trader can name itself relayer, but each counterparty's order must then name it too, so it only fills as a party: no-vouch under the lead's interim rule (2026-12-21, 15:00 UTC, #209).
+- Ruled out: funds locked: withdraw, transfer and repay need no signature. ETH leaves by a 2,300-gas transfer (4481) that the holder sends itself, so its code runs first or an access list warms it (#3455).
+- Ruled out: a later check: a failed match only leaves the rest of the order unfilled; nobody who relied on the signature loses.
+- Ruled out: a closed path: matchOrders has no pause. A match succeeded in block 26,377,003 (0xc0f23392...c47); its trader, 0x8f13...320d, holds an EIP-7702 delegation, which still recovers.
+- Ruled out: another's code: not a proxy; the delegate-called libraries do not recover.
+- Whose money: deposits credit the depositor (4462). The insurance balance (0.74 ETH) grows from the interest spread (2320) and only covers lenders' bad debt (1465); no owner payout exists.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: moved to fixed/ as covered by the vouch.
+- 2026-12-21: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209)
+- 2026-12-21: impact corrected from funds-locked to liveness: the holder sends its own ETH withdrawal (#3455).
