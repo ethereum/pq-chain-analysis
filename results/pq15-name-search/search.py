@@ -18,9 +18,11 @@ whose function name matches the PQ-15 terms, in a text that recovers a signature
 - paths containing node_modules/, test/, mock, lib/, deps/, forge-std or @openzeppelin are dropped, after
   the term scan.
 
-Writes address<TAB>path<TAB>function, deduped (first occurrence kept), and prints the counts the README
-reports. The 2026-12-08 export behind the run cannot be re-created (the export grows daily); hits.tsv is
-the artifact of record for that snapshot, and this script is how it was produced.
+Writes address<TAB>path<TAB>function, the address as 0x lowercase hex, deduped across the whole run
+(first occurrence kept), and prints the counts the README reports, dropped rows counted per address-file
+row. The 2026-12-08 export behind the run cannot be re-created (the export grows daily). hits.tsv is the
+list that was read for that snapshot, but it is not this script's full output for it: a re-run on a
+slice of an older export found about 4% more addresses (README, "Method").
 """
 
 import argparse
@@ -49,7 +51,7 @@ EXCLUDED = ("node_modules/", "test/", "mock", "lib/", "deps/", "forge-std", "@op
 def join_sql(export: str) -> str:
     base = f"{export}/{PREFIX}"
     return f"""
-        SELECT d.address AS address, ccs.path AS path, s.content AS content
+        SELECT '0x' || lower(hex(d.address)) AS address, ccs.path AS path, s.content AS content
         FROM '{base}/contract_deployments/*.parquet' d
         JOIN '{base}/verified_contracts/*.parquet' vc ON vc.deployment_id = d.id
         JOIN '{base}/compiled_contracts_sources/*.parquet' ccs ON ccs.compilation_id = vc.compilation_id
@@ -67,25 +69,29 @@ def excluded(path: str) -> bool:
     return any(part in low for part in EXCLUDED)
 
 
-def scan(rows: list[tuple[str, str, str]]) -> tuple[list[tuple[str, str, str]], int]:
-    """One pass: function names in each text, term filter, path exclusions, dedupe. Returns the
-    deduped hits and how many term-matched rows the exclusions dropped."""
+def scan(
+    rows: list[tuple[str, str, str]],
+    seen: set[tuple[str, str, str]],
+    dropped: set[tuple[str, str]],
+) -> list[tuple[str, str, str]]:
+    """One batch: function names in each text, term filter, path exclusions, dedupe. `seen` and
+    `dropped` are shared by every batch, so a triple is kept once across the whole run and
+    `dropped` collects the address-file rows with a term match that the exclusions removed.
+    Returns the hits new in this batch."""
     matched: list[tuple[str, str, str]] = []
-    dropped = 0
-    seen: set[tuple[str, str, str]] = set()
     for address, path, content in rows:
         names = set(FUNCTION.findall(content))
         for name in names:
             if not term_hits(name):
                 continue
             if excluded(path):
-                dropped += 1
+                dropped.add((address, path))
                 continue
             hit = (address, path, name)
             if hit not in seen:
                 seen.add(hit)
                 matched.append(hit)
-    return matched, dropped
+    return matched
 
 
 def counts(hits: list[tuple[str, str, str]]) -> dict[str, int]:
@@ -114,11 +120,11 @@ def main() -> None:
         "ENDPOINT 'storage.googleapis.com', URL_STYLE 'path');"
     )
     cur = con.execute(join_sql(args.export))
-    hits, dropped = [], 0
+    hits: list[tuple[str, str, str]] = []
+    seen: set[tuple[str, str, str]] = set()
+    dropped: set[tuple[str, str]] = set()
     while batch := cur.fetchmany(10000):
-        found, dropped_batch = scan(batch)
-        hits.extend(found)
-        dropped += dropped_batch
+        hits.extend(scan(batch, seen, dropped))
 
     with open(args.out, "w", encoding="utf-8") as f:
         f.write("address\tpath\tfunction\n")
@@ -130,7 +136,7 @@ def main() -> None:
     print(f"hits (deduped triples): {len(hits)}")
     print(f"address-file pairs: {len(pairs)}")
     print(f"addresses: {len(addresses)}")
-    print(f"term-matched rows dropped on excluded paths: {dropped}")
+    print(f"address-file rows dropped on excluded paths: {len(dropped)}")
     for label, n in counts(hits).items():
         print(f"{label}: {n}")
 
