@@ -1,23 +1,23 @@
 ---
-id: vaultmanagerlisting-989ed2dd-vault-permit-65-byte
+id: vaultmanagerliquidationboost-e1c084e6-vault-permit-65-byte
 format: 2
-title: Angle cvx-crvLUSD3CRV vault permit caps smart-account signatures at 65 bytes
-status: candidate
+title: Angle cbETH-EUR vault permit caps smart-account signatures at 65 bytes
+status: confirmed
 severity: LOW
-justification: Post-quantum accounts cannot sign a vault approval but can call setApprovalForAll directly. LOW.
+justification: Accounts with post-quantum keys lose only the signed vault approval; setApprovalForAll does the same directly.
 category: quantum-exposure
 pattern: PQ-3
 study:
 as_of: 2026-12-16
 block: 26640000
 contract:
-  address: "0x989ed2ddcd4d2dc237ce014432aeb40efe738e31"
-  name: "VaultManagerListing"
+  address: "0xe1c084e6e2ec9d32ec098e102a73c4c27eb9ee58"
+  name: "VaultManagerLiquidationBoost"
   project: angle
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x989ed2ddcd4d2dc237ce014432aeb40efe738e31#code
-  proxy_of: "0xce43220f72a7060f34bc242630d6b96434105ae4"
+  code_url: https://etherscan.io/address/0xe1c084e6e2ec9d32ec098e102a73c4c27eb9ee58#code
+  proxy_of: "0x7e54d1c83fad152b3681b81b7c0be691c6373f77"
   copies: 1
   family:
   upgradeable: "yes"
@@ -34,14 +34,14 @@ action: Upgrade permit to take a bytes signature and pass it unchanged to ERC-12
 evidence_level: source
 checks:
 - id: name
-  call: '0x989ed2ddcd4d2dc237ce014432aeb40efe738e31'
+  call: '0xe1c084e6e2ec9d32ec098e102a73c4c27eb9ee58'
   fn: name()(string)
-  is: 'Angle Protocol cvx-crvLUSD3CRV Vault'
+  is: 'Angle Protocol cbETH-EUR Vault'
   says: the vault manager names its collateral in its ERC-721 name
   for:
   - what
 - id: author
-  source: '0xce43220f72a7060f34bc242630d6b96434105ae4'
+  source: '0x7e54d1c83fad152b3681b81b7c0be691c6373f77'
   file: VaultManagerPermit.sol
   line: 9
   has: '@author Angle Labs, Inc.'
@@ -49,7 +49,7 @@ checks:
   for:
   - project
 - id: params
-  source: '0xce43220f72a7060f34bc242630d6b96434105ae4'
+  source: '0x7e54d1c83fad152b3681b81b7c0be691c6373f77'
   file: VaultManagerPermit.sol
   lines: [44, 46]
   has: uint8 v, bytes32 r, bytes32 s
@@ -59,7 +59,7 @@ checks:
   - evidence-2
   - action
 - id: code-first
-  source: '0xce43220f72a7060f34bc242630d6b96434105ae4'
+  source: '0x7e54d1c83fad152b3681b81b7c0be691c6373f77'
   file: VaultManagerPermit.sol
   line: 70
   has: if (owner.isContract()) {
@@ -69,7 +69,7 @@ checks:
   - evidence-1
   - notes
 - id: erc1271
-  source: '0xce43220f72a7060f34bc242630d6b96434105ae4'
+  source: '0x7e54d1c83fad152b3681b81b7c0be691c6373f77'
   file: VaultManagerPermit.sol
   line: 71
   has: IERC1271(owner).isValidSignature(digest, abi.encodePacked(r, s, v))
@@ -80,7 +80,7 @@ checks:
   - justification
   - action
 - id: ecrecover
-  source: '0xce43220f72a7060f34bc242630d6b96434105ae4'
+  source: '0x7e54d1c83fad152b3681b81b7c0be691c6373f77'
   file: VaultManagerPermit.sol
   lines: [74, 75]
   has: address signer = ecrecover(digest, v, r, s); if (signer != owner || signer == address(0)) revert InvalidSignature();
@@ -88,7 +88,7 @@ checks:
   for:
   - notes
 - id: approve-all
-  source: '0xce43220f72a7060f34bc242630d6b96434105ae4'
+  source: '0x7e54d1c83fad152b3681b81b7c0be691c6373f77'
   file: VaultManagerPermit.sol
   line: 78
   has: _setApprovalForAll(owner, spender, approved);
@@ -97,7 +97,7 @@ checks:
   - what
   - notes
 - id: operator-approval
-  source: '0xce43220f72a7060f34bc242630d6b96434105ae4'
+  source: '0x7e54d1c83fad152b3681b81b7c0be691c6373f77'
   file: VaultManagerERC721.sol
   lines: [253, 261]
   has: _operatorApprovals[approver][operator] = approval;
@@ -106,7 +106,7 @@ checks:
   - what
   - notes
 - id: direct
-  source: '0xce43220f72a7060f34bc242630d6b96434105ae4'
+  source: '0x7e54d1c83fad152b3681b81b7c0be691c6373f77'
   file: VaultManagerERC721.sol
   lines: [86, 88]
   has: function setApprovalForAll(address operator, bool approved) external { _setApprovalForAll(msg.sender, operator, approved);
@@ -116,14 +116,14 @@ checks:
   - justification
   - what
 - id: paused
-  call: '0x989ed2ddcd4d2dc237ce014432aeb40efe738e31'
+  call: '0xe1c084e6e2ec9d32ec098e102a73c4c27eb9ee58'
   fn: paused()(bool)
   is: 'false'
   says: the vault manager is not paused at the block, and permit has no pause guard anyway
   for:
   - notes
 - id: live
-  call: '0x989ed2ddcd4d2dc237ce014432aeb40efe738e31'
+  call: '0xe1c084e6e2ec9d32ec098e102a73c4c27eb9ee58'
   data: '0xf51cc7dd00000000000000000000000000000000000000000000000000000000000a11ce0000000000000000000000000000000000000000000000000000000000000b0b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002'
   is: '0x'
   override:
@@ -134,7 +134,7 @@ checks:
   - what
   - notes
 - id: short
-  call: '0x989ed2ddcd4d2dc237ce014432aeb40efe738e31'
+  call: '0xe1c084e6e2ec9d32ec098e102a73c4c27eb9ee58'
   data: '0xf51cc7dd00000000000000000000000000000000000000000000000000000000000a11ce0000000000000000000000000000000000000000000000000000000000000b0b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002'
   reverts_with: '0x8baa579f'
   override:
@@ -147,7 +147,7 @@ checks:
   - evidence-2
   - action
 - id: direct-call
-  call: '0x989ed2ddcd4d2dc237ce014432aeb40efe738e31'
+  call: '0xe1c084e6e2ec9d32ec098e102a73c4c27eb9ee58'
   data: '0xa22cb4650000000000000000000000000000000000000000000000000000000000000b0b0000000000000000000000000000000000000000000000000000000000000001'
   is: '0x'
   from: '0x00000000000000000000000000000000000a11ce'
@@ -160,15 +160,15 @@ checks:
   - evidence-3
   - what
 - id: impl
-  storage: '0x989ed2ddcd4d2dc237ce014432aeb40efe738e31'
+  storage: '0xe1c084e6e2ec9d32ec098e102a73c4c27eb9ee58'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  is: '0xce43220f72a7060f34bc242630d6b96434105ae4'
+  is: '0x7e54d1c83fad152b3681b81b7c0be691c6373f77'
   says: the proxy runs the verified implementation at the block
   for:
   - notes
   - action
 - id: admin
-  storage: '0x989ed2ddcd4d2dc237ce014432aeb40efe738e31'
+  storage: '0xe1c084e6e2ec9d32ec098e102a73c4c27eb9ee58'
   slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
   is: '0x1d941ef0d3bba4ad67dbfbcee5262f4cee53a32b'
   says: the proxy admin contract can upgrade this proxy
@@ -195,19 +195,25 @@ sources:
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit hands an owner with code a 65-byte r,s,v to ERC-1271, so a longer post-quantum signature can't approve; setApprovalForAll still works. PQ-3 LOW per the lead's ruling on #3240."
+  claims: "1716f0bb21d72fcbcf1d4e4d5650f78d818dfba5fe235991c06ef61f892195d1"
 related: []
 ---
 
 ## What happens
 
-This Angle cvx-crvLUSD3CRV vault manager's permit lets a vault owner approve an operator for all its vaults by signature. An owner with code is asked through ERC-1271 with r, s and v packed into 65 bytes, so an account with post-quantum keys cannot sign it. setApprovalForAll still works.
+This Angle cbETH-EUR vault manager's permit lets a vault owner approve an operator for all its vaults by signature. An owner with code is asked through ERC-1271 with r, s and v packed into 65 bytes, so an account needing a longer signature cannot sign it. setApprovalForAll still works.
 
 ## Evidence
 
-- [permit](https://etherscan.io/address/0xce43220f72a7060f34bc242630d6b96434105ae4#code) asks an owner with code through ERC-1271 with r, s and v packed into 65 bytes.
-- [permit](https://etherscan.io/address/0xce43220f72a7060f34bc242630d6b96434105ae4#code) takes the signature as uint8 v, bytes32 r and bytes32 s, so no longer signature can reach the account.
-- [setApprovalForAll](https://etherscan.io/address/0xce43220f72a7060f34bc242630d6b96434105ae4#code) approves an operator for the caller's vaults with no signature.
+- [permit](https://etherscan.io/address/0x7e54d1c83fad152b3681b81b7c0be691c6373f77#code) asks an owner with code through ERC-1271 with r, s and v packed into 65 bytes.
+- [permit](https://etherscan.io/address/0x7e54d1c83fad152b3681b81b7c0be691c6373f77#code) takes the signature as uint8 v, bytes32 r and bytes32 s, so no longer signature can reach the account.
+- [setApprovalForAll](https://etherscan.io/address/0x7e54d1c83fad152b3681b81b7c0be691c6373f77#code) approves an operator for the caller's vaults with no signature.
 
 ## Reviewer notes
 
@@ -217,11 +223,11 @@ permit (VaultManagerPermit.sol, lines 39 to 79) checks the deadline (48), reject
 
 ### Checks
 
-- eth_getCode at block 26,640,000: 2,593 bytes
-- EIP-1967 implementation slot at block 26,640,000: 0xce43220f72a7060f34bc242630d6b96434105ae4
+- eth_getCode at block 26,640,000: 2,739 bytes
+- EIP-1967 implementation slot at block 26,640,000: 0x7e54d1c83fad152b3681b81b7c0be691c6373f77
 - EIP-1967 admin slot at block 26,640,000: 0x1d941ef0d3bba4ad67dbfbcee5262f4cee53a32b
-- Sourcify/Blockscout/Routescan for 0x989ed2ddcd4d2dc237ce014432aeb40efe738e31: verified, name TransparentUpgradeableProxy
-- Sourcify/Blockscout/Routescan for 0xce43220f72a7060f34bc242630d6b96434105ae4: verified, name VaultManagerListing
+- Sourcify/Blockscout/Routescan for 0xe1c084e6e2ec9d32ec098e102a73c4c27eb9ee58: verified, name TransparentUpgradeableProxy
+- Sourcify/Blockscout/Routescan for 0x7e54d1c83fad152b3681b81b7c0be691c6373f77: verified, name VaultManagerLiquidationBoost
 - value at block 26,640,000: 0.00 ETH + 0 priced tokens = $0
 - The signed path is live: permit carries no pause guard, paused() is false, and with an owner whose ERC-1271 accepts the signature permit succeeds at the block. An owner whose wallet refuses a 65-byte signature makes it revert with InvalidSignature, and that owner's direct setApprovalForAll succeeds.
 - Upgrade: the EIP-1967 admin is a proxy admin owned by a Safe-like multisig with threshold 4, so the team can replace the implementation.
@@ -231,3 +237,5 @@ permit (VaultManagerPermit.sol, lines 39 to 79) checks the deadline (48), reject
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3208.
+- 2026-12-17: reworded for #3240: What happens names the 65-byte limit, and the justification states why it is LOW.
+- 2026-12-17: the lead ruled PQ-3 with a surviving direct path is LOW (#3240).
