@@ -148,3 +148,7 @@ at	key	who	step	outcome	detail
 2026-12-21T17:36:06Z	fixed-signer|0x387a188776490d2f112e0dea8f0a290e7bb8e8f2	reader-174	file	kept	findings/contract-387a1887-fixed-signer.md
 2026-12-21T17:36:06Z	fixed-signer|0x48269ee92a420fb1ba3db94a1593c233fa33068e	reader-174	file	kept	findings/contract-48269ee9-fixed-signer.md
 2026-12-21T17:36:06Z	fixed-signer|0x966b26267aadfc1be995803d09797e523352465d	reader-174	file	kept	findings/contract-966b2626-fixed-signer.md
+2026-12-21T17:37:16Z	fixed-signer|0x356f38b5107fbb4432e1fb3708323b8dd3a9ac1b	r-356f38b5	refuter	agree	
+2026-12-21T18:00:02Z	fixed-signer|0x356f38b5107fbb4432e1fb3708323b8dd3a9ac1b	r-356f38b5-2	refuter	agree	
+2026-12-21T18:01:12Z	fixed-signer|0x356f38b5107fbb4432e1fb3708323b8dd3a9ac1b	reader-174	reader	removed	The hub's view 0x046cac88 checks a grant's EIP-712 digest against the fixed attestor 0x97f294b7… and, when ECDSA recovery does not return it, asks the attestor address through ERC-1271 isValidSignature(bytes32,bytes); a coded attestor stub answering the digest returns true (including when the precompile returns empty output, as under EIP-8151), so a migrated attestor can still answer and EIP-8151 does not refuse it. Not affected; two refuters agreed; the row never had a card.
+2026-12-21T18:08:39Z	fixed-signer|0x356f38b5107fbb4432e1fb3708323b8dd3a9ac1b	reader-174	file	removed	
