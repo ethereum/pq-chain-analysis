@@ -2,7 +2,7 @@
 id: erc20snapshotrebase-c3ac4363-signed-shortcut-lost
 format: 2
 title: rstETH holders whose accounts take real code lose permit
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A holder loses only the signed way, and only by moving its account to real code; approve still works.
 category: migration-notice
@@ -61,7 +61,7 @@ checks:
   - action
 - id: no-1271
   bytecode: '0xb15e283beb73616452e7f0d26c97ffa64799547f'
-  has: 0b135d3f
+  has: 1626ba7e
   absent: true
   says: the code holds no ERC-1271 isValidSignature selector
   for:
@@ -87,7 +87,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a293f3-5c06-7523-8329-e2a27c6ce9c7, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers with ECDSA and reverts unless it equals the holder, approve sets the caller's own allowance, and no ERC-1271 selector exists; the signed path is live and the direct call stays open, matching PQ-19."
+  claims: "a657016fe6a8077e1b5379215e57c6ff4872bcd315fbe7487a592f31ceff49a3"
 related: []
 ---
 
@@ -120,3 +126,4 @@ The proxy runs ERC20SnapshotRebase, whose permit is OpenZeppelin's ERC20PermitUp
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670000; found by the census's removed-family check (#4094).
+- 2026-12-21: confirmed in #4103: every fact and check re-run at block 26,670,000; the ERC-1271 check now tests the selector 0x1626ba7e (in either form). The amended EIP-8151 covers it (the holder's own account vouches, and approve stays open), so it waits for the sweep.
