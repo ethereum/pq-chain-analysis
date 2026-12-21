@@ -95,7 +95,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: gameReward is the sole ether-paying function and is itself code-size gated; the admin setters move no value"
+  claims: "22419a3fcf5b6b57b97228091d216fbeec923bd0fdb2415104f5d95feabfc331"
 related: []
 ---
 

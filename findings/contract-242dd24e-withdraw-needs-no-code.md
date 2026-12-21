@@ -164,7 +164,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the gate, revert reason and withdraw selector are in the code, a contract-caller reverts and player 5's vault pays out when called without code"
+  claims: "4a1b7fcc000af94b05978beea66a984bacfb700f0034a0069a2790e284b0c2b8"
 related: []
 ---
 

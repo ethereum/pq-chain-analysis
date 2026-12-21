@@ -117,7 +117,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the gate, revert reason and withdraw selector are in the code; the only other ether path forwards a linked ERC20, never a vault"
+  claims: "632a27e184d7413307a4f43e3f074d9016f6f9679ec1b77f38356af938d5284e"
 related: []
 ---
 

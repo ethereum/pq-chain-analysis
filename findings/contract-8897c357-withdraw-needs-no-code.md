@@ -95,7 +95,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: 0x84b64ccb is the sole function paying the caller and is code-size gated; the fixed-address dev-fee router never touches a player's vault"
+  claims: "85997378dd6eab81851c82040862ac6fe3143f116e0253d70bbdd7b8e228329e"
 related: []
 ---
 

@@ -117,7 +117,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the gate, revert reason and withdraw selector are in the code; modCEOAddress/modCFOAddress move no ether"
+  claims: "6cc55338b0cef44f3fa35338457460712477b43d2f516dde7f884fafdc569f3f"
 related: []
 ---
 

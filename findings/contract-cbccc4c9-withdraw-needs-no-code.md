@@ -104,7 +104,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the gate reverts for a contract-caller and pays the caller's own tracked balance; drainEther pays one fixed address, never a player, and only once deactivated"
+  claims: "6a4f5643c9e8707a6f887282cf99b5aef8f723d616dae57080e7c5c073dd6844"
 related: []
 ---
 
