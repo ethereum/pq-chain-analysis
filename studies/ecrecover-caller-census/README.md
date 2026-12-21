@@ -7,7 +7,7 @@ started: 2026-12-19
 published: 2026-12-19
 topic: eip-8151
 code:
-  - https://gist.github.com/CPerezz/0329d1be3d6932ff9b9d356e764fc44d/7cae507f8bd0fd8a9b99b4d24f75f03a60e4340a
+  - https://gist.github.com/CPerezz/0329d1be3d6932ff9b9d356e764fc44d/438768d5596ddf9660b16b516a6edcb7c0334707
 spec:
   repo: ethereum/EIPs
   path: EIPS/eip-8151.md
@@ -78,6 +78,22 @@ EIP-8151, and under which issue. The rows it files go to the review queue, where
    changed since their traced recovery (`handler_now.py`). Before the run, the call was compared with step 5 on 210
    items step 5 had read: 145 of the 155 it filed were filed there too, and it left 23 more open; where both filed, it
    chose the same root issue for 110 of 145 and the same coverage for 120. Filing is as in step 6.
+8. **Second readings** (`hidden_q.py`, `hidden_h.py`, `fam_removed.py`, `fam_refs.py`, `fam_pick_members.py`,
+   `member_states.py`, `HIDDEN.md`, `reconcile_hidden.py`, `second_file.py`): agents (`BRIEF_TAIL.md`) read again each
+   decision that kept an item out of the queue and that no second reader had seen: the tail's one-call answers "not
+   affected" whose cut shows no ERC-1271 branch (57), its "unsure" answers (7) and set-asides (6); named addresses whose
+   reading found a pattern their entries lack (21); items without verified source whose traced recovery ran in ERC-4337
+   validation for a signer other than the sender (75); a recovery given a fixed 3,000 gas (1); the first pass's
+   set-asides and open questions (18); and families the EIP-8151 study read as not affected that hold 0.5 ETH or more
+   (17). They also read the code families that only removed queue rows name: a reader who removes a row at an
+   implementation, or at one clone in an end state, leaves every other address that runs the code without a row. Of the
+   286 such families (70,036 callers), the removal rests on the code for 101 (judged on each removal's full text), on
+   that one address's state for 107, and on the address not being in use for 78. Agents read the 185 families of the
+   last two kinds at their richest and most recent members; where a family is large, the state its removal names was
+   read at every member (`member_states.py`). Here an item counts as named only when the registry names its own address
+   under the same pattern, or names the code that ran its recovery through a card or a list of copies under that
+   pattern: a row at an implementation or a library names no address in use, and a row readers removed or moved names
+   nothing.
 
 ## Reproduce
 
@@ -151,6 +167,46 @@ address, inside `validateUserOp` or `validatePaymasterUserOp` in the window (tra
 61 in `fixed/` (47 PQ-17, 14 PQ-19) and 71 in `findings/`. Under "Severity" such a check is `no-vouch` unless the key
 has a direct setter; they were handed to the lead to read again.
 
+**Second readings** (`results/second.csv`, which supersedes `results/tail.csv` for the items it lists; without the
+items set aside: scam and drainer kits, and those set aside privately): 387 items read again. 232 were to be filed,
+138 are not affected, 5 are left with their question and 12 were set aside. Of the 232, 226 became rows; 2 are
+PQ-35 (a secret revealed on chain checked through `ecrecover`), which has no root issue in the queue, and went to the
+lead; 4 were named or filed already. 121 of the rows are addresses in use of families that only removed rows named:
+proxies and clones whose implementation or sibling was removed, among them a stablecoin's permit at its proxy,
+multisig ISMs of a cross-chain messaging protocol whose validator sets are fixed in their clone's code, Safe
+multisigs, and mint, claim and escrow clones whose removed sibling had ended. The stricter rule for "named" also files
+86 items of the tail that the first filing had taken as named through a row at the code they run. In all, 312 rows
+(`results/filed.csv`, `how` second reading, or the item's earlier reading):
+
+| Rows | Count | ETH held (block 26,673,143) |
+|---|---|---|
+| Second reading, not covered as read | 120 | 26.5 |
+| Second reading, covered as read | 106 | 15,138.2 |
+| Earlier reading, now filed (2 not covered) | 86 | 0.25 |
+
+EtherDelta's exchange holds 15,127 ETH of the covered rows: its makers' signed orders are a shortcut they keep by
+placing orders on chain. Where a family is large, the state read at every member settled it: of 4,305 Keep ECDSA keeps
+none but an uninitialized master is active; of 4,306 tBTC v1 deposits none awaits a signature; every launchpad clone
+(103) has ended or has no signer and every yield token (52) has expired; of the Robonomics liabilities 1,210 are not
+finalized (one per family is filed); of 21 key-registration contracts 8 are still open but gate nothing of value.
+
+The 101 families whose removal rests on the code were not read again: if the reason is right, it holds for every
+address that runs the code. `results/removed_families.csv` lists 98 of them for a discover task: up to ten callers of
+each that run code now and that no entry names (the five holding the most ETH and the five most recent), with the
+family's removed rows. `removal_basis` is how a model call read each removal's full text: `code` (the code alone),
+`state` or `mixed` (one address's state is part of the reason), `none` (none of these recognised: removals that give
+no reason, or speak of an address that does not itself recover, and some code reasons); `priority` puts `none` first,
+then `state`, `mixed` and `code`, then the ETH of the live callers.
+
+**Unread items in use** (`results/unread.csv`, without the items set aside privately): of the tail's 3,559 items
+without verified source that shows a recovery, 904 hold ETH at block 26,438,999 or recovered after block 25,790,999
+(90 days before it).
+The file lists 895 of them for discover tasks: the representative address, its callers and recoveries, its last
+recovery block, its ETH, and the traced sample transaction with its selector. `shape` is what that transaction's
+recovery shows: `other-key-4337` (a key other than the sender's, inside ERC-4337 validation), `other-key`, `sender`
+(the sender's own key), `no-recovery` (no recovery, or no trace) or `self` (the contract's own address). The file is
+sorted by shape in that order, then by ETH.
+
 ## Limits
 
 - Calls before block 2,400,000 are not in either source; there, only the study's static scan of live code reaches.
@@ -158,9 +214,15 @@ has a direct setter; they were handed to the lead to read again.
 - Callers are placed by the study's family of the code they ran at block 26,438,999, or for later callers by the code
   read on 2026-12-19. An account that changed its EIP-7702 delegate since its recoveries is read by its current code.
 - A family is read through one or two sample transactions and one representative address; other members may differ
-  in state (who holds a key, what is at stake).
+  in state (who holds a key, what is at stake). Families that only removed rows name (step 8) are read at their
+  richest and most recent members, and at every member only for the one state value their removal names.
 - The reading is minimal by design: it chooses a root issue and says whether the amended text covers it; the queue's
   readers check every claim before a card is written.
 - Below the routing thresholds, items are read by one model call, and by agents only where that call leaves a doubt
-  (step 7); of those items, the 3,635 with no verified source that shows a recovery are counted, not read.
+  (step 7); of those items, 3,559 with no verified source that shows a recovery are counted, not read (76 were read in
+  step 8). In their traced call, 2,604 recover a key other than the sender's (20 of them in ERC-4337 validation), 687
+  the sender's, one the contract's own address, and 267 show no recovery or have no trace. Together they hold 5.4 ETH;
+  904 hold ETH or recovered after block 25,790,999, 90 days before block 26,438,999 (`results/unread.csv`).
+- Five items of step 8 are left with their question (`results/second.csv`). The families whose removal rests on the
+  code are listed, not read (`results/removed_families.csv`).
 - Value is ETH at block 26,438,999 for families, and ETH on 2026-12-19 for the addresses read; tokens are not counted.
