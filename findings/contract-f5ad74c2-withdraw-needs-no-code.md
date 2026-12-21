@@ -2,7 +2,7 @@
 id: contract-f5ad74c2-withdraw-needs-no-code
 format: 2
 title: "Users who move their account to code can never call withdraw here"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then withdraw, a payout to the caller, refuses it."
 category: migration-notice
@@ -117,7 +117,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the gate, revert reason and withdraw selector are in the code; the only other ether path forwards a linked ERC20, never a vault"
+  claims: "632a27e184d7413307a4f43e3f074d9016f6f9679ec1b77f38356af938d5284e"
 related: []
 ---
 
@@ -140,10 +146,7 @@ The code is unverified; it was read from its decompilation. withdraw (0x3ccfd60b
 
 - At block 26,653,800: withdraw from 0x3060ed6a9f077b8ba85d0a28c61d6df23f662542 (no code, 291 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "Humans only". The player scan finds 4 players with a balance that already hold an EIP-7702 delegation.
 
-### Questions
-
-- The code is unverified: which users hold a balance here, and does any other path, such as an owner function, pay it out?
-
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude, Anthropic). Read from its decompilation: an admin role (storage_map_a[caller] == 9) can call a function at selector 0xa9059cbb that forwards a separate ERC20 ("NTToken", store_b, set by the admin-only setNTToken) to any address; it touches only that token's own balance, never this contract's ether or a player's vault, so it is not a second payout path for the vaults withdraw pays out. No other function sends ether out of the contract.
