@@ -1104,3 +1104,28 @@ at	key	who	step	outcome	detail
 2026-12-20T23:19:28Z	7702-own-key-only|0xe4d0c0333a06fb97ef490f1622d5b1f2da9bd98e	reader-166	file	removed	findings/eip7702batch-e4d0c033-7702-own-key-only.md
 2026-12-20T23:19:28Z	7702-own-key-only|0xebcf39e378da31e33ecbbee0c3d5b04e984b17f2	reader-166	file	removed	findings/ebcf39e3-7702-own-key-only.md
 2026-12-20T23:19:28Z	7702-own-key-only|0xf272ac641085dfc9c6ec3143119a826c431c24a1	reader-166	file	removed	findings/f272ac64-7702-own-key-only.md
+2026-12-20T23:32:29Z	7702-own-key-only|0x0bf75fce969d53f8e8380d3ec4644ae05a8e573a	reader-166	take		
+2026-12-20T23:32:29Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	take		
+2026-12-20T23:32:29Z	7702-own-key-only|0xf77047d5cb9da21b00ebcf78d7e38f068b65c4c2	reader-166	take		
+2026-12-20T23:32:29Z	7702-own-key-only|0xfd3e285446b409451b34c080fd0dada51b47a149	reader-166	take		
+2026-12-20T23:32:29Z	sender-gas-limits|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	take		
+2026-12-20T23:32:39Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	release		
+2026-12-20T23:32:39Z	sender-gas-limits|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	release		
+2026-12-20T23:32:49Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	take		
+2026-12-20T23:32:49Z	sender-gas-limits|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	take		
+2026-12-20T23:32:59Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	release		
+2026-12-20T23:32:59Z	sender-gas-limits|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	release		
+2026-12-20T23:44:08Z	7702-own-key-only|0xfd3e285446b409451b34c080fd0dada51b47a149	reader-166	author	not-affected	not-affected
+2026-12-20T23:48:09Z	7702-own-key-only|0xf77047d5cb9da21b00ebcf78d7e38f068b65c4c2	reader-166	author	not-affected	not-affected
+2026-12-21T00:01:47Z	7702-own-key-only|0x0bf75fce969d53f8e8380d3ec4644ae05a8e573a	reader-166	author	finding	candidate INFORMATIONAL PQ-20 as contract-0bf75fce-7702-own-key-only
+2026-12-21T00:14:56Z	7702-own-key-only|0xfd3e285446b409451b34c080fd0dada51b47a149	reader-166	refuter	agree	
+2026-12-21T00:17:32Z	7702-own-key-only|0xf77047d5cb9da21b00ebcf78d7e38f068b65c4c2	reader-166	refuter	agree	
+2026-12-21T00:33:07Z	7702-own-key-only|0xf77047d5cb9da21b00ebcf78d7e38f068b65c4c2	reader-166	refuter	agree	
+2026-12-21T00:33:36Z	7702-own-key-only|0xfd3e285446b409451b34c080fd0dada51b47a149	reader-166	refuter	agree	
+2026-12-21T00:41:34Z	7702-own-key-only|0x0bf75fce969d53f8e8380d3ec4644ae05a8e573a	reader-166	refuter	agree	
+2026-12-21T00:43:41Z	7702-own-key-only|0xf77047d5cb9da21b00ebcf78d7e38f068b65c4c2	reader-166	reader	removed	Not affected: this address is the account-logic contract itself (3,174 bytes of real code, nonce 1, 0 ETH), not an account: no proxy, no upgrade path and no owner; its only signature check (ERC-1271) accepts only a signature recovering to address(this), which no key gives for a deployed contract, and the other state-changing entry is self-only. EIP-8151 changes nothing at this address; accounts that delegate to it or take it as real code are separate addresses. Two refuters agreed with no objections.
+2026-12-21T00:43:42Z	7702-own-key-only|0xfd3e285446b409451b34c080fd0dada51b47a149	reader-166	reader	removed	Not affected: this address is the verified GasSponsoredAccount7702 account-logic contract itself (8,255 bytes of real code, nonce 1, 0 ETH), not an account: no proxy, no upgrade path and no owner; all signed paths accept only a signature recovering to address(this), which no key gives for a deployed contract, and the legacy ERC-1271 overload always fails. EIP-8151 changes nothing at this address; accounts that delegate to it or take it as real code are separate addresses. Two refuters agreed with no objections.
+2026-12-21T00:43:43Z	7702-own-key-only|0x0bf75fce969d53f8e8380d3ec4644ae05a8e573a	reader-166	reader	kept	Kept: this account's 23-byte code is an EIP-7702 delegation to BeaconProxy stub 0xd1945bda (beacon 0x56d7ed8c, implementation 0x0bd357475, verified GasSponsoredAccount7702Cleanup). Signed calls and ERC-1271 accept only a signature recovering to the account itself; no stored key or owner. The delegation keeps working under EIP-8151; as real code its signatures recover nothing, EIP-3607 stops it sending, and its 52,520.642001 USDT at block 26,438,999 has no exit. Card contract-0bf75fce-7702-own-key-only, candidate INFORMATIONAL PQ-20, funds-locked, whose users; refuter agreed. Open questions: unpriced assets and USDT allowance not read.
+2026-12-21T00:43:48Z	7702-own-key-only|0x0bf75fce969d53f8e8380d3ec4644ae05a8e573a	reader-166	file	kept	findings/contract-0bf75fce-7702-own-key-only.md
+2026-12-21T00:43:48Z	7702-own-key-only|0xf77047d5cb9da21b00ebcf78d7e38f068b65c4c2	reader-166	file	removed	findings/f77047d5-7702-own-key-only.md
+2026-12-21T00:43:48Z	7702-own-key-only|0xfd3e285446b409451b34c080fd0dada51b47a149	reader-166	file	removed	findings/gassponsoredaccount7702-fd3e2854-7702-own-key-only.md
