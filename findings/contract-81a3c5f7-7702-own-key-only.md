@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the account's funds out, before this account takes real code.
 evidence_level: bytecode
 checks:
@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: two signed functions compare recovery with ADDRESS, a third requires CALLER==ADDRESS, no ERC-1271 or stored key; the dormancy line states the study's activity data."
   claims: "50083cf0653e384a2bdfb9307d06bd471b3c31b660ef82453aa8d2d310166ca0"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok, 1 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. 'its ETH would lock' stays true (the eth check reads 29,282,811,602,852 wei), and that amount rounds to $0, which the ruling rates liveness."
+  claims: "3a146d38f7f8e8b944690e8752f5f2d6172e269ae9faed9c0dc16c0dac71bbc7"
 related: []
 ---
 
@@ -168,3 +174,4 @@ The address is an EOA (nonce 61; a nonce also counts EIP-7702 authorizations) wh
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed from re-run checks; the key-holder question settled as a scope note (see Checks).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

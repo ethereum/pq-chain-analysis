@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 3
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move funds out first, before this account takes real code that runs this
   logic.
 evidence_level: bytecode
@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks at block all ok: signed order and ERC-1271 both recover to ADDRESS, relay-only gate, delegation live; no duplicate. Gas-margin worry stays an open question, not a claim."
   claims: "9d4f92406e7a64fb04e6e56c42d2644ecb4541e79693a74551af7ba7624b250c"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "a5b0a79f3f4e3463885b8846e077ac9a224e418bcd113af6632aae696a564f75"
 related: []
 ---
 
