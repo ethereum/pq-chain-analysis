@@ -1,8 +1,8 @@
 ---
-id: contract-30d5b807-7702-own-key-only
+id: contract-35e35d66-7702-own-key-only
 format: 2
 title: Leverage-helper account can no longer act if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -12,15 +12,15 @@ study: null
 as_of: 2026-12-19
 block: 26664000
 contract:
-  address: '0x30d5b807de70bc62ae48aed79c51e40cb3231a4a'
+  address: '0x35e35d663f43595ac9b149aff859b50f56259624'
   name: null
   project: null
   label: null
   code: bytecode
-  code_url: https://etherscan.io/address/0x30d5b807de70bc62ae48aed79c51e40cb3231a4a#code
+  code_url: https://etherscan.io/address/0x35e35d663f43595ac9b149aff859b50f56259624#code
   proxy_of: null
   copies: 1
-  family: '0xfbaabf84a8b4b88b353b2038bfee546f89de12fa298618477e011e762e798307'
+  family: '0xde873e132c69ad8da6a145f92da6a774d974fa07d1695e1be0fbac843bf7ec89'
   upgradeable: null
   admin: null
 value:
@@ -39,12 +39,18 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deleg to 0xf810\u20262269, its hash equal to twin 0xe632\u2026ec9d's (hash, twinhash) so the twin's own-key reading holds; own/self/erc1271 ok there; nonce 4, 0.00000406 ETH match the node"
+  claims: "6957218a751ac13f0a66599e9b771dd0b095b34ed61c819a4355d0784574e56e"
 related:
 - contract-255fbd77-7702-own-key-only
 checks:
 - id: own
-  bytecode: '0x8179bc9a5662c1867cf2da6621658aa4f19dce73'
+  bytecode: '0xf810e3100a1d50ae9215b7176802338103312269'
   has: 6001600160a01b03163014905081611ca156
   says: the code compares an address with ADDRESS (the account)
   for:
@@ -53,20 +59,20 @@ checks:
   - justification
   - what
 - id: erc1271
-  selector: '0x8179bc9a5662c1867cf2da6621658aa4f19dce73'
+  selector: '0xf810e3100a1d50ae9215b7176802338103312269'
   fn: isValidSignature(bytes32,bytes)
   says: the code has the selector of isValidSignature(bytes32,bytes)
   for:
   - evidence-1
   - what
 - id: ecrecover
-  bytecode: '0x8179bc9a5662c1867cf2da6621658aa4f19dce73'
+  bytecode: '0xf810e3100a1d50ae9215b7176802338103312269'
   has: 82805260015afa15611770
   says: the code makes a STATICCALL to the ecrecover precompile 0x01
   for:
   - evidence-1
 - id: self
-  bytecode: '0x8179bc9a5662c1867cf2da6621658aa4f19dce73'
+  bytecode: '0xf810e3100a1d50ae9215b7176802338103312269'
   has: 6107f83033146120d356
   says: the code compares ADDRESS with CALLER before an action
   for:
@@ -86,17 +92,50 @@ checks:
   for:
   - what
 - id: deleg
-  code: '0x30d5b807de70bc62ae48aed79c51e40cb3231a4a'
+  code: '0x35e35d663f43595ac9b149aff859b50f56259624'
   is: delegation
-  target: '0x8179bc9a5662c1867cf2da6621658aa4f19dce73'
-  says: the account's code is an EIP-7702 delegation to 0x8179…ce73
+  target: '0xf810e3100a1d50ae9215b7176802338103312269'
+  says: the account's code is an EIP-7702 delegation to 0xf810…2269
   for:
   - what
   - justification
   - action
   - evidence-3
+- id: dcode
+  code: '0xf810e3100a1d50ae9215b7176802338103312269'
+  is: contract
+  bytes: 12829
+  says: the delegate holds 12,829 bytes of runtime code
+  for:
+  - notes
+- id: hash
+  call: '0x000000000000000000000000000000000000c0de'
+  fn: codehash(address)(bytes32)
+  args:
+  - '0xf810e3100a1d50ae9215b7176802338103312269'
+  override:
+    '0x000000000000000000000000000000000000c0de':
+      code: '0x6004353f5f5260205ff3'
+  is: '0x122bb3436228f43a82413a7b8c60b4a2c968b76ee2a6b078181606e993a1ffb5'
+  says: keccak256 of the delegate's runtime code, read by EXTCODEHASH in a probe that the call places at an unused address
+  for:
+  - notes
+  - what
+- id: twinhash
+  call: '0x000000000000000000000000000000000000c0de'
+  fn: codehash(address)(bytes32)
+  args:
+  - '0xe632ebbe86e3b46876e85de0547bdf08e460ec9d'
+  override:
+    '0x000000000000000000000000000000000000c0de':
+      code: '0x6004353f5f5260205ff3'
+  is: '0x122bb3436228f43a82413a7b8c60b4a2c968b76ee2a6b078181606e993a1ffb5'
+  says: the same probe gives the same hash for the delegate of the related card, so both run the same code
+  for:
+  - notes
+  - what
 - id: nonce
-  nonce: '0x30d5b807de70bc62ae48aed79c51e40cb3231a4a'
+  nonce: '0x35e35d663f43595ac9b149aff859b50f56259624'
   is: 4
   says: the account's transaction nonce is 4
   for:
@@ -106,7 +145,7 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x30d5b807de70bc62ae48aed79c51e40cb3231a4a'
+  - '0x35e35d663f43595ac9b149aff859b50f56259624'
   is: 4064257806000
   says: the account holds 0.00000406 ETH
   for:
@@ -119,9 +158,9 @@ This account runs an unverified leverage helper through an EIP-7702 delegation, 
 
 ## Evidence
 
-- The [delegate's unverified code](https://etherscan.io/address/0x8179bc9a5662c1867cf2da6621658aa4f19dce73#code) answers isValidSignature only when the recovered signer equals the account's own address.
-- The [same code](https://etherscan.io/address/0x8179bc9a5662c1867cf2da6621658aa4f19dce73#code) runs its actions only when the caller is the account itself.
-- The [account](https://etherscan.io/address/0x30d5b807de70bc62ae48aed79c51e40cb3231a4a) delegates to this logic, has nonce 4 and holds 0.00000406 ETH.
+- The [delegate's unverified code](https://etherscan.io/address/0xf810e3100a1d50ae9215b7176802338103312269#code) answers isValidSignature only when the recovered signer equals the account's own address.
+- The [same code](https://etherscan.io/address/0xf810e3100a1d50ae9215b7176802338103312269#code) runs its actions only when the caller is the account itself.
+- The [account](https://etherscan.io/address/0x35e35d663f43595ac9b149aff859b50f56259624) delegates to this logic, has nonce 4 and holds 0.00000406 ETH.
 
 ## Reviewer notes
 
@@ -131,10 +170,10 @@ The account's code is an EIP-7702 delegation to unverified logic. Its isValidSig
 
 ### Checks
 
-- At block 26,664,000: the account's code is an EIP-7702 delegation to 0x8179bc9a5662c1867cf2da6621658aa4f19dce73; the delegate's runtime code is 12,829 bytes and its hash equals the carded twin delegate 0xe632ebbe86e3b46876e85de0547bdf08e460ec9d's code. The account holds 0.00000406 ETH and has nonce 4.
-- Accounts on this delegate: 1. This is the only account on the delegate.
+- At block 26,664,000: the account's code is an EIP-7702 delegation to 0xf810e3100a1d50ae9215b7176802338103312269; the delegate's runtime code is 12,829 bytes and its hash equals that of the carded twin delegate 0xe632ebbe86e3b46876e85de0547bdf08e460ec9d (checks dcode, hash, twinhash). The account holds 0.00000406 ETH and has nonce 4.
 - The code reading is the carded twin's (contract-255fbd77-7702-own-key-only); its checks on the delegate's code are asked at this delegate, and the account's delegation and holdings are read here.
 
 ### History
 
 - 2026-12-19: found by the own-key-only class of delegate code on #3659; scaffolded by tools/new_finding.py at block 26664000; the code reading is the carded twin's (contract-255fbd77-7702-own-key-only).
+- 2026-12-20: confirmed on #3785 by a reader who is not the finder: the delegate's code hash equals the twin delegate's at the block, so the twin card's reading applies; the account's delegation, nonce and holdings were re-read.

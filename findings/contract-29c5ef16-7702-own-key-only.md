@@ -2,7 +2,7 @@
 id: contract-29c5ef16-7702-own-key-only
 format: 2
 title: Leverage-helper account can no longer act if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -39,7 +39,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deleg to 0x52f3\u202676d2, its hash equal to twin 0xe632\u2026ec9d's (hash, twinhash) so the twin's own-key reading holds; own/self/erc1271 ok there; nonce 4, 0.00000434 ETH match the node"
+  claims: "31c884b0d4245fd65d0c69b8544017336f16772ad787b5041f8c522380b4d596"
 related:
 - contract-255fbd77-7702-own-key-only
 checks:
@@ -95,6 +101,39 @@ checks:
   - justification
   - action
   - evidence-3
+- id: dcode
+  code: '0x52f34e1fa86ddb39c143dccc64c6ea9429cb76d2'
+  is: contract
+  bytes: 12829
+  says: the delegate holds 12,829 bytes of runtime code
+  for:
+  - notes
+- id: hash
+  call: '0x000000000000000000000000000000000000c0de'
+  fn: codehash(address)(bytes32)
+  args:
+  - '0x52f34e1fa86ddb39c143dccc64c6ea9429cb76d2'
+  override:
+    '0x000000000000000000000000000000000000c0de':
+      code: '0x6004353f5f5260205ff3'
+  is: '0x122bb3436228f43a82413a7b8c60b4a2c968b76ee2a6b078181606e993a1ffb5'
+  says: keccak256 of the delegate's runtime code, read by EXTCODEHASH in a probe that the call places at an unused address
+  for:
+  - notes
+  - what
+- id: twinhash
+  call: '0x000000000000000000000000000000000000c0de'
+  fn: codehash(address)(bytes32)
+  args:
+  - '0xe632ebbe86e3b46876e85de0547bdf08e460ec9d'
+  override:
+    '0x000000000000000000000000000000000000c0de':
+      code: '0x6004353f5f5260205ff3'
+  is: '0x122bb3436228f43a82413a7b8c60b4a2c968b76ee2a6b078181606e993a1ffb5'
+  says: the same probe gives the same hash for the delegate of the related card, so both run the same code
+  for:
+  - notes
+  - what
 - id: nonce
   nonce: '0x29c5ef16486af22ca81245bf265c21d11185af69'
   is: 4
@@ -131,10 +170,10 @@ The account's code is an EIP-7702 delegation to unverified logic. Its isValidSig
 
 ### Checks
 
-- At block 26,664,000: the account's code is an EIP-7702 delegation to 0x52f34e1fa86ddb39c143dccc64c6ea9429cb76d2; the delegate's runtime code is 12,829 bytes and its hash equals the carded twin delegate 0xe632ebbe86e3b46876e85de0547bdf08e460ec9d's code. The account holds 0.00000434 ETH and has nonce 4.
-- Accounts on this delegate: 1. This is the only account on the delegate.
+- At block 26,664,000: the account's code is an EIP-7702 delegation to 0x52f34e1fa86ddb39c143dccc64c6ea9429cb76d2; the delegate's runtime code is 12,829 bytes and its hash equals that of the carded twin delegate 0xe632ebbe86e3b46876e85de0547bdf08e460ec9d (checks dcode, hash, twinhash). The account holds 0.00000434 ETH and has nonce 4.
 - The code reading is the carded twin's (contract-255fbd77-7702-own-key-only); its checks on the delegate's code are asked at this delegate, and the account's delegation and holdings are read here.
 
 ### History
 
 - 2026-12-19: found by the own-key-only class of delegate code on #3659; scaffolded by tools/new_finding.py at block 26664000; the code reading is the carded twin's (contract-255fbd77-7702-own-key-only).
+- 2026-12-20: confirmed on #3785 by a reader who is not the finder: the delegate's code hash equals the twin delegate's at the block, so the twin card's reading applies; the account's delegation, nonce and holdings were re-read.
