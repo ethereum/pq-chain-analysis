@@ -152,7 +152,7 @@ A Nitrolite custody lets a participant challenge with an old co-signed state. Th
 ## Evidence
 
 - [challenge and checkpoint](code/ce54a064eae1f65b82b04f70c4d1f1110db0f1d9812745d7d4ccec33d79a98d5.sol) recover state signers with ecrecover and offer no ERC-1271 path.
-- [The channel adjudicator](https://etherscan.io/address/0x60f0c4f3c13a05fe37759b736e56dae9853ac0e8#code) also recovers signers with ecrecover; an open channel uses it.
+- [The channel adjudicator](https://etherscan.io/address/0x60f0c4f3c13a05fe37759b736e56dae9853ac0e8#code) also recovers signers with ecrecover; the single channel is unjoined (INITIAL).
 - [The custody](https://etherscan.io/address/0x14f699f8b31a84cc38617b8c31b78a271099becd) holds no ETH and has no owner or upgrade.
 
 ## Reviewer notes
