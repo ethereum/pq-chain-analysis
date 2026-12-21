@@ -33,6 +33,20 @@ impact: funds-locked
 action: 'Keep an account that accepts a 2,300-gas transfer while a bet is open: only the oracle''s callback pays it out.'
 evidence_level: onchain
 checks:
+- id: register-sender
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  data: '0x627fd3bb000000000000000000000000000042425e06b0b1e8e20a811c91d6864608324b0100000000000000000000000000000000000000000000000000000000000000'
+  from: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
+  is: '0x'
+  says: 'the connector''s admin can register the sender again with addCbAddress'
+  for: [evidence-3, notes]
+- id: register-other
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  data: '0x627fd3bb000000000000000000000000000042425e06b0b1e8e20a811c91d6864608324b0100000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000beef'
+  reverts: true
+  says: 'nobody else can'
+  for: [evidence-3, notes]
 - id: only-cb
   source: '0xafd128d46a857da71a6b9205fc3f4c862cb9db1c'
   file: CryptoBets.sol
@@ -128,7 +142,7 @@ checks:
   slot: 3
   is: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
   says: 'the connector''s admin is 0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
-  for: [notes]
+  for: [evidence-3, notes]
 - id: conn-admin-eoa
   code: '0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb'
   is: empty
@@ -198,7 +212,7 @@ checks:
   args: ['0x000042425e06b0b1e8e20a811c91d6864608324b']
   is: '0x00'
   says: 'at the block it is not registered'
-  for: [notes]
+  for: [evidence-3, notes]
 - id: room-36-player0
   storage: '0xafd128d46a857da71a6b9205fc3f4c862cb9db1c'
   slot: '0x588ed713379a1038acf93d1020de5f59c78c53545721c0b02166d2bd46c6c911'
@@ -445,18 +459,21 @@ CryptoBets runs betting rooms. A full room asks the Oraclize oracle for a winner
 
 - [__callback](https://etherscan.io/address/0xafd128d46a857da71a6b9205fc3f4c862cb9db1c#code) accepts only the oracle's sender and pays the winner by transfer; players have no refund, and managers withdraw only commission.
 - Room 36 holds a 0.1 ETH bet. Simulated with the oracle's sender registered again and a query recorded, a [__callback](https://etherscan.io/address/0xafd128d46a857da71a6b9205fc3f4c862cb9db1c#code) succeeds, but reverts with revert-only code at the player.
+- Closed today, but it can reopen: Oraclize's [connector](https://etherscan.io/address/0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6#code) has the callback sender unregistered, and its admin 0xa35fe1bc can register it again.
 
 ## Reviewer notes
 
 ### Mechanism
 
-createRoom and joinRoom store each bettor in the room's players (line 1422). The last join calls _play, which sends an Oraclize query and records it in games. __callback (lines 1338-1390) requires msg.sender == oraclize_cbAddress() (line 1339), which asks the connector named by the Oraclize resolver on every call (line 756). It pays referrers, then the winner by transfer (line 1368), then, once enough jackpot players are stored, the jackpot by transfer (line 1383). A failed transfer reverts the callback, so the room stays open and its bets stay. No player can leave a room or claim a refund. Managers' withdraw(value) (lines 1458-1469) is capped at a manager's tenth of the booked commission; play only re-sends a query; the owner sets the jackpot size and the oracle's gas. The contract is not a proxy.
+createRoom and joinRoom store each bettor in the room's players (line 1422). The last join calls _play, which sends an Oraclize query and records it in games. __callback (lines 1338-1390) requires msg.sender == oraclize_cbAddress() (line 1339), which asks the connector named by the Oraclize resolver on every call (line 756). It pays referrers, then the winner by transfer (line 1368), then, once enough jackpot players are stored, the jackpot by transfer (line 1383). A failed transfer reverts the callback, so the room stays open and its bets stay. No player can leave a room or claim a refund. Managers' withdraw(value) (lines 1458-1469) is capped at a manager's tenth of the booked commission; play only re-sends a query; the owner sets the jackpot size and the oracle's gas.
 
-The stored connector's cbAddress() returning 0x0 is not a closed path: the connector returns tx.origin when its cbAddresses mapping registers it, else zero, and its admin 0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb (no code, 640 transactions, the last in November 2022) can register a sender with addCbAddress. It is a setting.
+The stored connector's cbAddress() returning 0x0 is not a closed path: the connector returns tx.origin when its cbAddresses mapping registers it, else zero, and its admin 0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb (no code, 640 transactions, the last in November 2022) can register a sender with addCbAddress.
 
 At block 26,660,000 the contract holds 2.86023003857610809 ETH. Rooms 36, 37, 39, 40, 42 and 44 to 48 (0.1 ETH each) and 41 (0.2 ETH) hold one bet each and never filled: 1.2 ETH waits for other players and then the callback. The jackpot bank is empty. Booked commission is 1.599 ETH. The balance is mixed.
 
 Room 43 was paid by a callback in block 7,236,196 (February 2019). The connector's callback sender 0x000042425e06b0b1e8e20a811c91d6864608324b (no code) sent its last transaction in block 13,132,890 and was unregistered in block 13,136,121 (both August 2021). The sender is dormant, but presumed live, and the admin can register it or another.
+
+Reopening condition: the connector must register a callback sender again. Setter: addCbAddress(address,bytes1), only its admin 0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb. Until then every callback reverts.
 
 ### Checks
 
@@ -469,3 +486,4 @@ Room 43 was paid by a callback in block 7,236,196 (February 2019). The connector
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH; the lead ruled that a sender that went quiet is presumed live, so the dormant Oraclize callback sender does not take it out.
+- 2026-12-21: #4209: the setting that must be put back, and its setter, stated as a reopening condition (the lead, 21:51 UTC).

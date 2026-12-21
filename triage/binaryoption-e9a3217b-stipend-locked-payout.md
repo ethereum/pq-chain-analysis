@@ -33,6 +33,13 @@ impact: funds-locked
 action: 'Close the open session or return its stake before the investor''s account takes code that can''t accept a 2,300-gas transfer.'
 evidence_level: onchain
 checks:
+- id: crowdsale-reopen-other
+  call: '0x8d80de8a78198396329dfa769ad54d24bf90e7aa'
+  data: '0xf5d97789000000000000000000000000e9a3217b3e9c7384dd62c0159ab05ea00ab4093a'
+  from: '0x000000000000000000000000000000000000beef'
+  reverts: true
+  says: 'nobody else can set it'
+  for: [evidence-3, notes]
 - id: only-escrow
   source: '0xe9a3217b3e9c7384dd62c0159ab05ea00ab4093a'
   file: BinaryOption.sol
@@ -74,7 +81,7 @@ checks:
   line: 344
   has: 'require(now <= 1522281600 || msg.sender == binaryAddress);'
   says: 'the crowdsale''s buy after March 2018 accepts only its binaryAddress'
-  for: [notes]
+  for: [evidence-3, notes]
 - id: withdraw-multisig
   source: '0xe9a3217b3e9c7384dd62c0159ab05ea00ab4093a'
   file: BinaryOption.sol
@@ -147,14 +154,14 @@ checks:
   fn: binaryAddress()(address)
   is: '0xca293800147768bece42669bb29995f1b238d456'
   says: 'the crowdsale''s binaryAddress is not this contract'
-  for: [notes]
+  for: [evidence-3, notes]
 - id: crowdsale-reopen
   call: '0x8d80de8a78198396329dfa769ad54d24bf90e7aa'
   data: '0xf5d97789000000000000000000000000e9a3217b3e9c7384dd62c0159ab05ea00ab4093a'
   from: '0xca293800147768bece42669bb29995f1b238d456'
   is: '0x'
   says: 'the crowdsale''s escrow can set binaryAddress back to this contract'
-  for: [notes]
+  for: [evidence-3, notes]
 - id: crowdsale-escrow-eoa
   code: '0xca293800147768bece42669bb29995f1b238d456'
   is: empty
@@ -243,6 +250,7 @@ BinaryOption takes ETH stakes on whether the ETH price rises. Only the escrow cl
 
 - [closeSession](https://etherscan.io/address/0xe9a3217b3e9c7384dd62c0159ab05ea00ab4093a#code) is onlyEscrow and pays investor.transfer(etherReturn) to the address invest stored; no investor can withdraw.
 - An open session holds a 0.11 ETH stake. Simulated with the crowdsale accepting this game again, [closeSession](https://etherscan.io/address/0xe9a3217b3e9c7384dd62c0159ab05ea00ab4093a#code) as a win succeeds, but reverts with revert-only code at the investor.
+- Closed today, but it can reopen: the [crowdsale](https://etherscan.io/address/0x8d80de8a78198396329dfa769ad54d24bf90e7aa#code) that closeSession buys from accepts another address, and its escrow 0xca293800 can set this contract back.
 
 ## Reviewer notes
 
@@ -253,6 +261,8 @@ invest (lines 767-779) stores msg.sender, its choice and msg.value in the open s
 At block 26,660,000 the contract holds 5.72577 ETH. The session opened on 2018-05-12 is still open for investment, with one investor, 0x34aacf300fc1625f0b16012d196ed0bdd3bf0deb (no code), who staked 0.11 ETH on a rise. The rest of the balance is not booked to any investor, so the balance is mixed. The escrow 0x59eda0839bb10479d20258a7c264a30a43e88bc9 has no code and the same nonce, 7,236, at block 12,000,000 (March 2021): the path is dormant, but a quiet key is presumed live and can still close.
 
 Today closeSession also reverts for any investor: the crowdsale 0x8d80de8a's buy after March 2018 accepts only its binaryAddress (line 344), which is 0xca293800, not this contract. The crowdsale's escrow 0xca293800 (no code) can set binaryAddress back to this contract, so the guard has a setter and the path can reopen.
+
+Reopening condition: the crowdsale's binaryAddress must be this contract again. Setter: changeBinaryAddress(address) on 0x8d80de8a78198396329dfa769ad54d24bf90e7aa, only its escrow 0xca293800147768bece42669bb29995f1b238d456. Until then closeSession reverts.
 
 ### Checks
 
@@ -265,3 +275,4 @@ Today closeSession also reverts for any investor: the crowdsale 0x8d80de8a's buy
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH; the lead ruled that a sender that went quiet is presumed live, so the dormant escrow does not take it out.
+- 2026-12-21: #4209: the setting that must be put back, and its setter, stated as a reopening condition (the lead, 21:51 UTC).
