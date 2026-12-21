@@ -2,7 +2,7 @@
 id: contract-de9754fb-beacon-root-readers
 format: 2
 title: LiqEth's staking module stops recording validator exits at the post-quantum fork
-status: candidate
+status: confirmed
 severity: LOW
 justification: Its proofs assume the eight-field BLS validator record; the role holder can upgrade it, so an update fixes
   it.
@@ -25,7 +25,7 @@ contract:
   admin:
 value:
   usd: 135029
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -39,7 +39,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a29995-e41a-76f9-8c29-54542b883e5d, Amazon Ergo"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the prover calls in recordWithdrawableEpoch use offsets EIP-8530 shifts (bytecode, verified sibling, spec); the admin can upgrade, and LiqETH's supply equals the module's ETH, so the ETH is users'"
+  claims: "0c2fb37b4dcd37aca5825bcd63db7cc78736791896a1f7a8c8e618b0d6d5737d"
 related: []
 checks:
 - id: lib-calls
@@ -187,6 +193,43 @@ checks:
   says: the module is not paused at the block
   for:
   - notes
+- id: deposit-manager
+  call: '0xde9754fb58ccd4d74e94da5682192e4e6ec334b0'
+  fn: depositManager()(address)
+  is: '0x21b339ed55a0f037f91b88044c808ccfccbbf9a8'
+  says: the module's deposit manager is the LiqEth proxy that takes users' ETH deposits
+  for:
+  - whose
+- id: liqeth-name
+  call: '0x2c0e75e930fc72ced0725854c5e7a55566333f3f'
+  fn: name()(string)
+  is: LiqETH
+  says: the token minted to depositors is LiqETH
+  for:
+  - whose
+- id: liqeth-supply
+  call: '0x2c0e75e930fc72ced0725854c5e7a55566333f3f'
+  fn: totalSupply()(uint256)
+  is: '90821613387686009374'
+  says: LiqETH's supply equals the module's ETH balance at the block, so the ETH backs users' deposits
+  for:
+  - whose
+- id: stake-added
+  logs: '0xde9754fb58ccd4d74e94da5682192e4e6ec334b0'
+  topic: '0x7c717985ac273e663b7f3050f5b15a4388ff6ed952338954f650e2093e13937f'
+  from: 26644428
+  to: 26644428
+  has: '0x00000000000000000000000021b339ed55a0f037f91b88044c808ccfccbbf9a8'
+  says: the module records ETH arriving from the deposit manager
+  for:
+  - whose
+- id: user-deposit
+  tx: '0x9729371888e0ae24c8df72b1421c063ec6af3dd8241e66330e8dcdc3ef72ff22'
+  to: '0x21b339ed55a0f037f91b88044c808ccfccbbf9a8'
+  ok: true
+  says: a user's deposit() to the LiqEth deposit manager succeeded
+  for:
+  - whose
 ---
 
 ## What happens
@@ -223,15 +266,13 @@ upgrade to a nine-field library fixes it: LOW by the protocol-change table.
 - paused() is false: the recording path is live.
 - Ruled out: the balance provers alone, which read the balances list, not the record; the card claims only the
   record's field provers.
-- The ETH arrives from 0x21b339ed, another LiqEth proxy under the same AccessManager, by internal transfers (blocks
-  26,644,428, 26,657,975, 26,673,529, as read on #3862); its implementation is unverified.
+- The ETH is users'. The module's depositManager() is 0x21b339ed, another LiqEth proxy under the same AccessManager;
+  a user's deposit() there mints LiqETH and forwards the ETH to the module (StakeAdded, blocks 26,644,428, 26,657,975,
+  26,673,529). LiqETH's total supply at the block equals the module's 90.82 ETH to the wei, so the ETH backs users'
+  deposits, not the operator's money. The sender's implementation is unverified, so this rests on its calls and logs.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26679000 and judged on task #4214 (finding moved from the
   library 0x89c6feee to the proxy that runs it).
-
-### Questions
-
-- Whose is the 90.82 ETH: users' staked ETH or the operator's? A narrow read does not settle it; the sender's code is
-  unverified.
+- 2026-12-21: confirmed on task #4244; whose settled as users by the depositManager and LiqETH supply checks.
