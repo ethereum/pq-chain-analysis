@@ -159,6 +159,14 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: setter-open
+  source: '0xf22175c80c6e074c171811c59c6c0087e2a6a346'
+  file: contracts/extension/upgradeable/AccountPermissions.sol
+  line: 57
+  has: function setPermissionsForSigner(SignerPermissionRequest calldata _req, bytes calldata _signature) external {
+  says: setPermissionsForSigner has no caller check, so the admin may send it itself
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -173,6 +181,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass; _setAdmin is reachable only via initialize and ECDSA-checked setPermissionsForSigner (AccountPermissions.sol:76), and the sibling cards are other addresses."
   claims: "e9d0a62659c9de0fd37c322b42c281852550c057c2fe0f8bb1f2b54ffb56731b"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the admin sends setPermissionsForSigner (AccountPermissions.sol l.57-77; no caller check: setter-open) itself, outside ERC-4337 validation, after its own wallet vouches for its signature, and names a new admin; the lead's #3781 ruling that a setter the holder signs and sends itself counts."
 related: []
 ---
 
@@ -205,3 +218,4 @@ The address is an EIP-1167 clone of the thirdweb Account implementation 0xf221..
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3781: kept in fixed/: the admin sends its own signed setPermissionsForSigner and vouches.

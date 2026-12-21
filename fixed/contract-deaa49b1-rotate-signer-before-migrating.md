@@ -130,6 +130,12 @@ checks:
   for:
   - evidence-2
   - what
+- id: owner-gate
+  bytecode: '0xdeaa49b13cbde5a8d1af1f2f382b45bb48cf34df'
+  has: '73ffffffffffffffffffffffffffffffffffffffff6000541633036111b957'
+  says: the guard at 0x1198 compares the caller with the owner in slot 0 and reverts otherwise; it recovers no signature
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -151,6 +157,11 @@ reviews:
   note: 'moved: Unverified paymaster: the signer sits in slot 1 and the live owner''s setter 0x05b1737e rewrites
     it; the owner withdraws the EntryPoint deposit without a signature. Moved to rotate-signer-before-migrating,
     INFORMATIONAL. Refuter agreed.'
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner 0x10e6...0595, a live account (owner, ownernonce), calls 0x05b1737e directly; the function passes a plain caller check against the owner in slot 0 and writes the new verifying signer into slot 1 without any signature being recovered (setter, owner-gate, setowner, setother)."
 related: []
 ---
 
@@ -180,3 +191,4 @@ Unverified code, read from the disassembly and the decompiler. verifyingSigner()
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3781: kept in fixed/: 0x05b1737e replaces the key by a direct caller-checked call.
