@@ -165,7 +165,7 @@ reviews:
   date: 2026-12-19
   by: ai-assisted
   verdict: confirmed
-  note: 'fixed: withdrawBalance pays the caller — the operator withdrawing its own balance sends the push itself, and a holder''s own withdrawal runs the holder''s code first, so the push arrives warm (the owners'' option-B ruling, #3455); the card names no receive code that cannot take the stipend even warm, and the voucher lock is covered by the operator''s account vouching'
+  note: 'fixed: withdrawBalance pays the caller — the operator withdrawing its own balance sends the push itself, and a holder''s own withdrawal runs the holder''s code first, so the push arrives warm (the owners'' option-B ruling, #3455); the card names no receive code that cannot take the stipend even warm, and the voucher lock is covered by the operator rotating the voucher key with setSigner (PQ-17''s rotation case: buyers send the vouchers, so the key cannot vouch)'
 - who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
   date: 2026-12-19
   by: ai-assisted
