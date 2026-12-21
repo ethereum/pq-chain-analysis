@@ -216,7 +216,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS4, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: gate/withdraw/payout checked, player 29 (no code) succeeds, player 8 (7702-delegated) refused, PlayerBook constant, owner has only transferOwnership"
+  claims: "78993a8c80d3df9c2540777900566e0d255971b76b8a3fae794ee727ba66abeb"
 related: []
 ---
 

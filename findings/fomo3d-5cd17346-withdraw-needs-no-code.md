@@ -267,7 +267,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS4, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: gate/withdraw/payout checked in source, caller-with-code reverts, player 107 (no code) succeeds, owner can replace the registry"
+  claims: "4f990d76bfd6d9b2e39e2ed90ed46f05e38040710efd6d0aa6d5e6d7320b3d28"
 related: []
 ---
 

@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The candidate states what its checks show, and they hold at the block: isHuman (F3DClick.sol lines 216-217) gates withdraw (503-505), the only player payout (lines 535 and 564); every other send pays the operator's addresses only; the node calls agree. It stays a candidate on its open question: the PlayerBook's code is unverified everywhere, so the book's write discipline is not established here."
   claims: "ec2c16acf6e854235bb532d070c60c5347c08fc95bd5f7aafa7e10880c3bceaf"
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS4, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: gate/withdraw/payout checked, player 1 (no code) succeeds, decompiled PlayerBook.getPlayerID binds only a fresh id (code/f9c4f1e6...)"
+  claims: "877dd2e333a96bc7ec16491c7be9af3418492324c68d8eb75e9e323d2779a88c"
 related: []
 ---
 
