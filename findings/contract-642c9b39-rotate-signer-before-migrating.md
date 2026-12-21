@@ -26,13 +26,6 @@ action: Add a validator holding another key through addValidator, or keep the EI
   real code.
 evidence_level: source
 checks:
-- id: self-exec
-  source: '0x69e6bd1c4082403fc7917a61f6216552fc1a541d'
-  file: src/WalletCore.sol
-  line: 88
-  has: 'function executeFromSelf(Call[] calldata calls) external onlySelf {'
-  says: executeFromSelf runs any batch on a call from the account itself, with no signature
-  for: [notes]
 - id: deleg
   code: '0x642c9b393c3754d3618b88e16d6c96c13a467627'
   is: delegation
@@ -161,11 +154,6 @@ reviews:
     takes real code without one loses its own signatures and, by EIP-3607, its sending. This card carries the account''s
     notice: PQ-20''s detection needs no stored key or validator path beside the own-key check, and WalletCore has
     one, so the 7702-own-key-only row is covered by this card. Refuter agrees; Claude read the sheet.'
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the signer is the account itself, and executeFromSelf and addValidator are open to a call from the account (onlySelf, WalletCore.sol 56-57, 88, 150): with real code the holder sends its own frame transaction calling them, with no recovery on that path (lead's ruling on #3437, 2026-12-19, self-signed accounts). Read by #3437."
 related: []
 ---
 
