@@ -1,0 +1,50 @@
+[
+ {
+  "id": "buyhero",
+  "says": "buyHero is the external sale entry point",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 288-294 (the run's source cache): function buyHero(uint256 _tokenId, address _paymentToken, uint256 _price, uint256 _fee,address _seller, uint256 _listing"
+ },
+ {
+  "id": "buy",
+  "says": "buy checks the seller's signature with checkSigner",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 256-256 (the run's source cache): checkSigner(hash, _rsv, _seller);"
+ },
+ {
+  "id": "check",
+  "says": "checkSigner recovers the signer with ECDSA",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 102-106 (the run's source cache): function checkSigner(bytes32 _hash, bytes memory _rsv, address _signer) internal { require(!hashHistory[_hash], \"hash ex"
+ },
+ {
+  "id": "rec",
+  "says": "ECDSA.recover calls ecrecover directly",
+  "status": "ok",
+  "found": "ECDSA.sol lines 171-171 (the run's source cache): address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "cmp",
+  "says": "the recovered signer must equal the named seller",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 106-106 (the run's source cache): require(signerTemp == _signer, \"signer not match\");"
+ },
+ {
+  "id": "neq",
+  "says": "the seller must differ from the buyer who calls",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 253-253 (the run's source cache): require(_seller != msg.sender, \"buy self\" );"
+ },
+ {
+  "id": "nft",
+  "says": "buy transfers the NFT from the seller to the buyer",
+  "status": "ok",
+  "found": "VersaillesHeroesCtrl.sol lines 271-271 (the run's source cache): NFT(_nftToken).transferFrom(_seller, msg.sender, _tokenId);"
+ },
+ {
+  "id": "paused",
+  "says": "the contract is not paused at the block",
+  "status": "ok",
+  "found": "False"
+ }
+]
