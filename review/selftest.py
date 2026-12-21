@@ -740,10 +740,11 @@ def fresh_dossier(run: dict | None, eth: int, balances: list[int] | None):
 def dossier_skips_valuing_an_implementation():
     from . import dossier as D
     tokens = len(D.nf.TOKENS["tokens"])
-    with fresh_dossier({"proxies_here": 1, "run_by_proxy": 1}, eth=0, balances=[0] * tokens) as (d, valuer, seen):
-        assert valuer is None, "an implementation the run tables name behind a proxy was valued token by token"
-        assert d.get("valuation", {}).get("valued") is False and "proxy" in d["valuation"].get("why", ""), d.get("valuation")
-        assert "eth_call" not in seen, f"the skip read balances: {seen}"
+    for run in ({"proxies_here": 1, "run_by_proxy": 0}, {"proxies_here": 0, "run_by_proxy": 1}):
+        with fresh_dossier(run, eth=0, balances=[0] * tokens) as (d, valuer, seen):
+            assert valuer is None, f"an implementation ({run}) with no ETH and no priced token was valued token by token"
+            assert d.get("valuation", {}).get("valued") is False and "multicall" in d["valuation"].get("why", ""), d.get("valuation")
+            assert seen.count("eth_getBalance") == 1 and seen.count("eth_call") == 1, f"an implementation skips only after its balances are read: {seen}"
 
 
 def dossier_skips_valuing_an_empty_address():
@@ -759,11 +760,12 @@ def dossier_skips_valuing_an_empty_address():
 def dossier_values_what_holds_something():
     from . import dossier as D
     tokens = len(D.nf.TOKENS["tokens"])
-    for eth, balances, what in ((0, [0] * (tokens - 1) + [5], "a token balance"), (1, [0] * tokens, "ETH"),
-                                (0, None, "a multicall that reverts")):
-        with fresh_dossier({"proxies_here": 0, "run_by_proxy": 0}, eth, balances) as (d, valuer, seen):
-            assert valuer is not None, f"an address with {what} was not valued"
-            assert d.get("valuation", {}).get("valued") is True, f"{what}: {d.get('valuation')}"
+    for run in ({"proxies_here": 0, "run_by_proxy": 0}, {"proxies_here": 1, "run_by_proxy": 0}, {"proxies_here": 0, "run_by_proxy": 1}):
+        for eth, balances, what in ((0, [0] * (tokens - 1) + [5], "the last token"), (0, [5] + [0] * (tokens - 1), "the first token"),
+                                    (1, [0] * tokens, "1 wei of ETH"), (0, None, "a multicall that reverts")):
+            with fresh_dossier(run, eth, balances) as (d, valuer, seen):
+                assert valuer is not None, f"an address ({run}) with {what} was not valued"
+                assert d.get("valuation", {}).get("valued") is True, f"{run}, {what}: {d.get('valuation')}"
 
 
 def main():

@@ -68,16 +68,12 @@ def write_sources(folder: Path, address: str) -> list[str]:
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"  # Multicall3, deployed long before the pinned block
 
 
-def unvalued(address: str) -> tuple[str, bool] | None:
-    """Why ADDRESS holds nothing by design, so that valuing it token by token (a balanceOf per token of tools/tokens.json,
-    plus every token's and feed's checks) is skipped; and whether it is shown to hold nothing (value 0). None: value it.
-    - an implementation the study's run tables (data/runs.tsv.gz) name behind a proxy: no read;
-    - no ETH, and one Multicall3 of balanceOf over every token of tools/tokens.json answers 0 for each (a failed call
-      counts as 0, as the valuer counts it): two reads. A reverted multicall values the address in full."""
-    from .recipes import run_by  # recipes imports this module
-    run = run_by(address) or {}
-    if run.get("proxies_here") or run.get("run_by_proxy"):
-        return f"an implementation the study's run tables name behind a proxy ({run.get('proxies_here') or run.get('run_by_proxy')}): it holds nothing by design", False
+def unvalued(address: str) -> str | None:
+    """Why ADDRESS is shown to hold nothing, so that valuing it token by token (a balanceOf per token of tools/tokens.json,
+    plus every token's and feed's checks) is skipped and its value is 0; None: value it. No ETH, and one Multicall3 of
+    balanceOf over every token of tools/tokens.json answers 0 for each (a failed call counts as 0, as the valuer counts
+    it): two reads. A reverted multicall values the address in full. An implementation behind a proxy is checked the
+    same way: that a proxy runs its code says nothing of what it holds."""
     if int(nf.rpc("eth_getBalance", [address, hex(H)]), 16):
         return None
     tokens = [t["address"] for t in nf.TOKENS["tokens"]]
@@ -90,7 +86,7 @@ def unvalued(address: str) -> tuple[str, bool] | None:
     answers = decode(["(bool,bytes)[]"], raw)[0]
     if len(answers) != len(tokens) or any(ok and int.from_bytes(ret, "big") for ok, ret in answers):
         return None
-    return f"no ETH, and one multicall of balanceOf over the {len(tokens)} tokens of tools/tokens.json answered 0 for each", True
+    return f"no ETH, and one multicall of balanceOf over the {len(tokens)} tokens of tools/tokens.json answered 0 for each"
 
 
 def fresh(key: str) -> dict:
@@ -100,12 +96,11 @@ def fresh(key: str) -> dict:
     skip = unvalued(a)
     valuer = None if skip else nf.Value(hex(H), nf.block_time(H)[1])
     facts, log = nf.read_facts(a, H, names=True, valuer=valuer)
-    if skip and skip[1]:
-        facts.update(value_usd=0, eth=0.0, tokens_held=0)
     if skip:
-        log.append(f"value: not valued token by token: {skip[0]}")
+        facts.update(value_usd=0, eth=0.0, tokens_held=0)
+        log.append(f"value: not valued token by token: {skip}")
     d = {"key": key, "block": H, "row": r, "facts": facts, "facts_log": log, "implementation": None, "sources": {}, "decompiled": None,
-         "valuation": {"valued": not skip, "why": skip[0] if skip else "valued token by token (tools/new_finding.py)"},
+         "valuation": {"valued": not skip, "why": skip or "valued token by token (tools/new_finding.py)"},
          "scan": {}, "signers": [], "use": {}, "copies": [], "dependents": [],
          "notes": ["a row added in review: no leads from the study's tables (scan, use, copies); read the code and the chain"]}
     target = facts["proxy_of"] or facts["delegation"]
