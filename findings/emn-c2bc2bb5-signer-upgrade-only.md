@@ -16,7 +16,7 @@ contract:
   name: EMN
   code: bytecode
   code_url: https://etherscan.io/address/0xc2bc2bb5e29bca493a21d63e9cf66cd400961e8f#code
-  proxy_of: '0xbf34b99aa2e64594edc8ba6a44449c41a8514ca9'
+  proxy_of: '0xca21fdc7d2cce82bc2534e861bb26bd57463ce40'
   copies: 1
   upgradeable: 'yes'
   admin: '0xca1f5efc5fb73ce3ed7a092a2eba8738abf18852'
@@ -135,6 +135,7 @@ checks:
   says: the address delegates every call to 0xbf34b99a
   for:
   - evidence-2
+  - proxy_of
   - upgradeable
 - id: beacon-imm
   bytecode: '0xbf34b99aa2e64594edc8ba6a44449c41a8514ca9'
@@ -143,6 +144,7 @@ checks:
   for:
   - action
   - evidence-2
+  - proxy_of
   - upgradeable
 - id: beacon-impl
   call: '0x66a70cb01de32048833a14eb65079564699f342c'
@@ -152,6 +154,7 @@ checks:
   for:
   - action
   - evidence-2
+  - proxy_of
   - upgradeable
 - id: beacon-owner
   call: '0x66a70cb01de32048833a14eb65079564699f342c'
@@ -211,18 +214,18 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'moved: EMN token, a clone of a beacon proxy (unverified): claimRewards checks every voucher against one
-    rewards key written into the code (0xd23430aa); only the beacon owner''s upgrade replaces it, so the row moved
-    from fixed-signer to signer-upgrade-only: PQ-17 INFORMATIONAL, liveness, unfixed third-party under the owner''s
-    2026-12-19 ruling (claimants send and cannot make the key vouch). Kept a candidate: bytecode evidence only.
-    Refuter agreed. Correction by the reader after the gate: contract.name was empty; it is now the token''s own
-    name() on chain, with a check.'
+  note: 'moved: EMN token, a clone of a beacon proxy: claimRewards checks every voucher against one rewards key
+    written into the code (0xd23430aa); only the beacon owner''s upgrade replaces it, so the row moved from fixed-signer
+    to signer-upgrade-only: PQ-17 INFORMATIONAL, liveness, unfixed third-party under the owner''s 2026-12-19 ruling
+    (claimants send and cannot make the key vouch). Kept a candidate: the implementation 0xca21fdc7 is unverified,
+    so bytecode evidence only. Refuter agreed. Corrections by the reader after the gate: the name is the token''s
+    own name() on chain, and proxy_of names the implementation the beacon gives, not the verified BeaconProxy shell.'
 - who: "reader-199"
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok; name EMN is the token own name(); the voucher signer is a constant in the code and only the beacon owner can upgrade it, so third-party holds"
-  claims: "603c5b0c3bf9f2fa2648480b9df132433783ca4affbc0ef11e38da510c47da7e"
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok; the beacon gives 0xca21fdc7, unverified, whose code compares the voucher signer with a constant; only the beacon owner can upgrade it, so third-party holds"
+  claims: "10f6af2fc08124042358f4590f7988d035b84306d797793cfbc5145c8e8e54cb"
 related: []
 ---
 
@@ -251,6 +254,7 @@ The address is a minimal clone of 0xbf34b99a, a beacon proxy whose beacon 0x66a7
 - Ruled out: a rated issue: the recovery gets all remaining gas, so no fixed gas amount; claimants hold vouchers but the signer gives nothing up by migrating beyond stopping new claims, and the beacon owner can install a new key.
 - Ruled out: a separate notice beside this one: the token also has an ERC-20 permit (selector 0xd505accf) whose ECDSA check is a holder's signed shortcut; it is not this card.
 - Ruled out: the clone's own owner() 0xca1f5efc is the token's owner, not who can upgrade; the beacon's owner 0xcf967a70 is.
+- Ruled out: verified logic: explorers show source only for 0xbf34b99a, OpenZeppelin's BeaconProxy, which reads its beacon for the implementation on every call; the code that checks the voucher, 0xca21fdc7, is not verified, so the card rests on its bytecode.
 
 ### History
 
