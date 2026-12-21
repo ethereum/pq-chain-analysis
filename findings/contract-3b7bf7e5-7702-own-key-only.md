@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d: null
   last: null
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real code.
 evidence_level: onchain
 checks:
@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own1271/other1271 accept only the account's key; epgate, wdgate refuse strangers; bal 19871025971469 wei matches 0.00002 ETH, so funds-locked fits PQ-20"
   claims: "d39ae5dbbb232a13e1a06095291157f1619e209e52a8386ec90497975cd11b74"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (13 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (the gateway refuses traces); no claim rests on a trace."
+  claims: "e4b3af99db4a39858c6965fb0b5b089fa7ed1224ed26e61981ed33aca63475e0"
 related: []
 ---
 
@@ -201,3 +207,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x6640c1cccaf07dbe
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 9 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): every value-moving path needs the account's own signature through the EntryPoint; the co-signer cannot act alone.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
