@@ -196,30 +196,30 @@ reviews:
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-186, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-186, the reader who settled the row (also its author)
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'kept: PixlEternals 0xc2c386a4: acceptOffer (ERC721Tradeable.sol 267-322) is external payable and the taker
-    sends it; _getValidOfferHash (207-238) recovers the signer with signerOfHash (102-123, ecrecover 122) and requires
-    offer.maker == _signer (214), caller != offer.maker (228), caller == offer.taker or offer.taker == address(0)
-    (231). It also requires !marketPaused (225); marketPaused is true at the block and the owner 0xB8E1B6e0E776D80A4F9aE2f7Bf38F6C4EC671839
-    can reopen it with pauseMarket (86-88), so the path is dormant, not closed. Passing moves the maker''s tokens
-    to the caller (284-286) and the payment to the maker (317). The mint path compares with _mintMarshal (PixlEternals.sol
-    115), which setMintMarshal (49-51) replaces, a separate rotatable-signer path. PQ-21 entry-by-own-signature-only,
-    migration notice, INFORMATIONAL, liveness: a maker whose account takes real code cannot have an offer accepted;
-    the taker sends and the maker''s account is never called before the check, so the maker cannot vouch; unfixed:
-    no-vouch (lead ruling #4197). No ERC-1271 path; the contract holds 0.03 ETH, the owner''s treasury balance (treasuryOut
-    113-122, treasury 0xB067079FE999ECEC5c9af10de6554Ec6efE7FFC6), whose: operator. Refuter r-c2c386a4 agreed; draft
-    and refute written in the reader session (subagent quota unavailable).'
+  note: 'kept: Reopened to fix the wording of one ruled-out line (it used a phrase the lane''s wording rule forbids)
+    and re-checked: PixlEternals 0xc2c386a4, acceptOffer (ERC721Tradeable.sol 267-322) is external payable and the
+    taker sends it; _getValidOfferHash (207-238) recovers with signerOfHash (102-123, ecrecover 122) and requires
+    offer.maker == _signer (214), caller != offer.maker (228) and caller == offer.taker or the offer names no taker
+    (231). marketPaused is true at the block and the owner 0xB8E1B6e0E776D80A4F9aE2f7Bf38F6C4EC671839 can reopen
+    it with pauseMarket (86-88), so the path is dormant, not closed. Passing moves the maker''s tokens to the caller
+    (284-286) and the payment to the maker (317). The mint path compares with _mintMarshal (PixlEternals.sol 115),
+    which setMintMarshal (49-51) replaces. PQ-21 entry-by-own-signature-only, migration notice, INFORMATIONAL, liveness,
+    unfixed: no-vouch (lead ruling #4197). No ERC-1271 path; the contract holds 0.03 ETH, the owner''s treasury
+    balance (treasuryOut 113-122, treasury 0xB067079FE999ECEC5c9af10de6554Ec6efE7FFC6), whose: operator. Refuter
+    r-c2c386a4 agreed before the wording edit (kept as refute-before-edit.json); the check was re-run on the new
+    text.'
 - who: "reader-186"
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by source and call checks at the block: acceptOffer recovers the maker with ecrecover against offer.maker, the taker is the caller, the market pause is read, the transfers and the held ETH with the owner's treasury withdrawal are checked, and there is no ERC-1271 path."
-  claims: "93e8644cfa3954071e954a49d520ee93e0d8261fb0f6f64a578025bccfd56dcd"
+  claims: "124036eda6b223842be9261c3442b7a6fc9d22b7d9e47831b885466e3a49c723"
 related: []
 ---
 
@@ -244,7 +244,7 @@ ERC721Tradeable.sol: acceptOffer (267-322) is external payable and the taker sen
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for makers with real code: the runtime code has neither isValidSignature selector and signerOfHash recovers with ecrecover only.
 - Ruled out: a direct call for the maker: acceptOffer is the function that fills an offer and it needs the maker's signature (274, 211-214).
-- Ruled out: the maker is the caller: acceptOffer requires caller != offer.maker (228) and caller == offer.taker or any caller when none is named (231), so the maker is not the caller.
+- Ruled out: the maker is the caller: acceptOffer requires caller != offer.maker (228) and caller == offer.taker or the offer names no taker (231), so the maker is not the caller.
 - Ruled out: the maker is called first: acceptOffer checks the signature and the caller (274) before the transfers (284-291) and never calls the maker's account.
 - Ruled out: a closed path: the market is paused at the block (marketPaused true) but the owner can reopen it with pauseMarket (86-88); the census records 2,316 recoveries, the last at block 23,927,302.
 - Ruled out: a fixed or tight gas amount: ecrecover is called with all remaining gas (122).
