@@ -1,7 +1,7 @@
 ---
 id: trecena-bc073b8e-fixed-signer
 format: 2
-title: Trecena rejects bettors' approvals once its approval key takes real code
+title: Trecena's approval key cannot be replaced if its account takes real code
 status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the approval key's account takes real code; the key is fixed, so only a new deployment
@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: third-party
 action: Deploy a new Trecena with another approval key before the current key's account moves to real code.
 evidence_level: source
 checks:
@@ -114,6 +113,14 @@ checks:
   says: no offering has ever been recorded
   for:
   - what
+- id: approves-param
+  source: '0xbc073b8e677da81bb516c7a3142c006746a9343a'
+  file: Trecena.sol
+  line: 406
+  has: approvedUntilCycle[kycApprovedAddress] = trecenaCycleId + APPROVAL_CYCLE_COUNT - 1;
+  says: the approved wallet is a separate argument, not the caller
+  for:
+  - what
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -134,23 +141,22 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'kept: Trecena approves bettors by a signature of an immutable key. PQ-17 notice, INFORMATIONAL, liveness.
-    The refuter is right that the approval call has no caller gate, so the key holder could vouch and send approvals
-    itself: I corrected the title, the second sentence, the caller check and the mechanism, which said approvals
-    stop. Its second point, that this makes the card covered, does not follow: the owner''s 2026-12-19 ruling asks
-    for a caller gate that reserves the call to the signers, and there is none, so unfixed third-party stays.'
+  note: 'kept: Trecena approves bettors by a signature of an immutable key. PQ-17 notice, INFORMATIONAL, liveness,
+    covered (no unfixed). Correction by the reader: the first settlement kept third-party against the refuter, who
+    was right. The approval call has no caller gate and names the approved wallet apart from the caller, so the
+    key holder can send each approval and vouch, as the other Trecena cards on main read (#4348).'
 - who: "reader-199"
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Trecena approves bettors by a signature of an immutable key. PQ-17 notice, INFORMATIONAL, liveness. The refuter is right that the approval call has no"
-  claims: "a53a283a5433e6e3eaf31e044f5bd183165c1754159c2635f8c65f1b9b0a2b06"
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok; ReadyObsidianKnife has no caller gate and approves a separate wallet argument, so the key holder can send it and vouch: covered, no unfixed"
+  claims: "37580d706caa0d0862d858f80d0d0209bcdde4278f4d638c80da87704b862846"
 related: []
 ---
 
 ## What happens
 
-Trecena takes USDC bets only from wallets approved by a signature of one key fixed at deployment. If that key's account takes real code, the approvals bettors submit fail, and they cannot make it vouch. An EIP-7702 delegation still works. No bet was ever placed; it holds no USDC.
+Trecena takes USDC bets only from wallets approved by a signature of one key fixed at deployment. If that key's account takes real code, an approval counts only where that account vouches; it can send one itself. An EIP-7702 delegation still works. No bet was ever placed; it holds no USDC.
 
 ## Evidence
 
@@ -160,7 +166,7 @@ Trecena takes USDC bets only from wallets approved by a signature of one key fix
 
 ### Mechanism
 
-ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (Trecena.sol, lines 381-481) build an EIP-712 digest that binds msg.sender, the warrior, the cycle and an expiry, recover it with OpenZeppelin ECDSA.recover and require the result to equal TemploMayor, an immutable set in the constructor (lines 34, 151) to 0xb3920e6acdcd0dda351b629db678951fe865feff. Ready sets approvedUntilCycle, which _executeOffering (line 605) requires before SunOffering or MoonOffering takes USDC. Nothing restricts the caller: whoever the key names as caller sends the call. A bettor who submits a signature cannot make the key's account vouch, and no caller gate reserves the call to the key holder. The key holder could name itself as caller, vouch and send each approval itself; bettors depend on it doing so. ReceiveRewards (lines 664-704) pays a bettor's own winnings or refund to msg.sender with no signature, so funds already staked are not locked by the key. At the block totalHistoricalVolume is 0, the USDC balance is 0, and the key's account has no code and nonce 0.
+ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (Trecena.sol, lines 381-481) build an EIP-712 digest that binds msg.sender, the warrior, the cycle and an expiry, recover it with OpenZeppelin ECDSA.recover and require the result to equal TemploMayor, an immutable set in the constructor (lines 34, 151) to 0xb3920e6acdcd0dda351b629db678951fe865feff. Ready sets approvedUntilCycle, which _executeOffering (line 605) requires before SunOffering or MoonOffering takes USDC. Nothing restricts the caller, and the approved wallet is an argument apart from the caller: the key holder can name itself as caller, vouch from its own account and send each approval. A bettor who submits a signature cannot make the key vouch, but the approval does not depend on the bettor sending it. So the amended text covers this contract, as on the other Trecena cards. ReceiveRewards (lines 664-704) pays a bettor's own winnings or refund to msg.sender with no signature, so funds already staked are not locked by the key. At the block totalHistoricalVolume is 0, the USDC balance is 0, and the key's account has no code and nonce 0.
 
 ### Checks
 
