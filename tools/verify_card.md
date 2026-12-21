@@ -62,7 +62,9 @@ one class:
 - sensitive: it describes a fault usable today, unrelated to quantum computers or a protocol change. Give no detail.
 A card that says `unfixed` claims that the amended EIP-8151 (the category rule in rules.md, "The amended text") does
 not cover this contract, and that claim is judged like any other. `third-party`: the card shows who loses, and that
-it is neither the sender, who could warm the signer, nor the signer, whose account could vouch. `no-signature`: the
+it is not the signer, whose account could vouch, nor, for a pattern fixed by a warm signer, the sender, who could warm
+it. For a pattern fixed by the vouch, a loser who sends the transaction but is not the signer cannot make the signer
+vouch, so it counts (PQ-17's owner rulings, #3442 and #3437). `no-signature`: the
 card names the path that locks, and no signature is checked on it; for a 2,300-gas transfer, the card shows a push
 that someone other than the holder sends and does not lose by its failure, or receive code that cannot take the
 stipend even when warm. `no-vouch`: the card shows that the check runs
