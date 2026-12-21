@@ -594,14 +594,32 @@ def focus_questions(text: str) -> int:
     return sum(1 for line in (part.group(0).splitlines() if part else []) if re.fullmatch(r"\|.*\|\s*open\b[^|]*\|\s*", line))
 
 
+def focus_row(r: dict) -> bool:
+    """Whether ROW is of the focus (LEAD.md, "The focus"): its issue is not covered by the amended EIP-8151, or its
+    latest note says `Not covered (` (a covered issue's reading that the fix does not help this contract: the owner,
+    2026-12-21)."""
+    return not R.is_covered(r) or "Not covered (" in (r.get("old_note") or "")
+
+
+def focus_by_lane(of: dict[str | None, list[str]], left: dict[str, list[str]], data: dict[str, dict]) -> dict:
+    """Each lane (None: the pool) -> (its open rows, those of the focus), from lane_states()' OF and LEFT and the rows'
+    DATA: a row of a covered issue counts as a focus row when its latest note says `Not covered (` (focus_row)."""
+    out = {}
+    for name, keys in of.items():
+        mine = [k for k in keys if not (k in left and left[k][3] == "settled")]
+        out[name] = (len(mine), sum(focus_row(data[k]) for k in mine))
+    return out
+
+
 def focus(plan: list[tuple], lanes_open: dict, issues: list[dict], questions: int = 0) -> tuple[list[str], list[str]]:
     """(lines, due) on the focus (LEAD.md, "The focus"). PLAN: tools/fixed.py's rows (path, class, why, usd, pattern);
-    LANES_OPEN: lane (None: the pool) -> (its open rows, those of issues the amended EIP-8151 does not cover); ISSUES:
-    the open issues; QUESTIONS: the open lines of DISCOVER.md's first list. Due, in the focus's order: open lines with
-    no task that asks one (QUESTION and FOCUS); rows that are not covered and that no lane has; a lane task still marked
-    ready whose lane holds only covered rows; any other ready task without the FOCUS label (a lane of rows that are not
-    covered included) and with none of OUTSIDE_FOCUS; cards a reader must decide that no open task names; cards the
-    sweep would move."""
+    LANES_OPEN: lane (None: the pool) -> (its open rows, those of the focus: rows of issues the amended EIP-8151 does
+    not cover, and rows of covered issues whose latest note says `Not covered (`; focus_by_lane); ISSUES: the open
+    issues; QUESTIONS: the open lines of DISCOVER.md's first list. Due, in the focus's order: open lines with no task
+    that asks one (QUESTION and FOCUS); rows of the focus that no lane has; a lane task still marked ready whose lane
+    holds no row of the focus; any other ready task without the FOCUS label (a lane of rows that are not covered
+    included) and with none of OUTSIDE_FOCUS; cards a reader must decide that no open task names; cards the sweep
+    would move."""
     move = [r for r in plan if r[1] == "move"]
     read = [r for r in plan if r[1] == "read" and r[0].startswith("findings/")]
     bodies = "\n".join(i.get("body") or "" for i in issues)
@@ -609,8 +627,9 @@ def focus(plan: list[tuple], lanes_open: dict, issues: list[dict], questions: in
     pool_open, pool_first = lanes_open.get(None, (0, 0))
     asked = sum(QUESTION in i["labels"] and FOCUS in i["labels"] for i in issues)
     lines = [f"- {questions} lines of DISCOVER.md's first list are open; {asked} open tasks ask one (`{QUESTION}` and `{FOCUS}`)",
-             f"- open rows of issues the amended EIP-8151 does not cover: {pool_first:,} in the pool, "
-             f"{sum(n for name, (_, n) in lanes_open.items() if name):,} in lanes; of covered issues: {pool_open - pool_first:,} in the pool",
+             f"- open rows of the focus: {pool_first:,} in the pool, "
+             f"{sum(n for name, (_, n) in lanes_open.items() if name):,} in lanes; other open rows of covered issues: "
+             f"{pool_open - pool_first:,} in the pool",
              f"- {len(read):,} cards of covered patterns with funds at stake wait for a reader ({sum(r[3] for r in read):,} USD held); "
              f"an open task names {len(read) - len(unnamed):,} of them",
              f"- the sweep would move {len(move):,} cards into `fixed/` (`uv run tools/fixed.py`)"]
@@ -619,14 +638,15 @@ def focus(plan: list[tuple], lanes_open: dict, issues: list[dict], questions: in
         due.append(f"{questions} lines of DISCOVER.md's first list are open and {asked} open tasks ask one: open a task for each other "
                    f"line, labeled `{QUESTION}` and `{FOCUS}` (LEAD.md, \"The focus\")")
     if pool_first:
-        due.append(f"{pool_first:,} open rows of issues the amended EIP-8151 does not cover are in no lane: cut them (`review.rows cut`)")
+        due.append(f"{pool_first:,} open rows of the focus are in no lane: cut them (`review.rows cut`; rows of covered issues read "
+                   "`Not covered (` go with `--keys` and `--covered`, as #4142 did)")
     other = []
     for i in issues:
         if "swarm:ready" not in i["labels"]:
             continue
         m = re.match(r"Lane (reader-\d+)\b", i["title"])
         if m and lanes_open.get(m.group(1), (0, 0))[0] and not lanes_open[m.group(1)][1]:
-            due.append(f"lane task #{i['number']} ({m.group(1)}) is ready and holds only rows of covered issues: take `swarm:ready` "
+            due.append(f"lane task #{i['number']} ({m.group(1)}) is ready and holds no row of the focus: take `swarm:ready` "
                        "off it, with a line saying why (LEAD.md, \"The focus\")")
         elif FOCUS not in i["labels"] and not OUTSIDE_FOCUS & set(i["labels"]):
             other.append(i["number"])
@@ -800,11 +820,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
 
     covered = {pid: v["fixed_by"] for pid, v in build.load_patterns(build.Problems()).items() if v.get("fixed_by")}
     _, of, left = lane_states()
-    data = R.rows()
-    lanes_open = {}
-    for name, keys in of.items():
-        mine = [k for k in keys if not (k in left and left[k][3] == "settled")]
-        lanes_open[name] = (len(mine), sum(not R.is_covered(data[k]) for k in mine))
+    lanes_open = focus_by_lane(of, left, R.rows())
     lines, flags = focus(fixed.plan(ROOT, covered), lanes_open, issues, focus_questions((ROOT / "DISCOVER.md").read_text(encoding="utf-8")))
     out += ["", "## Focus", "", *lines]
     due += flags
@@ -988,14 +1004,26 @@ def selftest() -> int:
              {"number": 18, "title": "Review a tool change", "labels": ["swarm:ready", "stream:tools"], "body": ""},
              {"number": 19, "title": "Confirm 2 entries", "labels": ["swarm:claimed", "stream:verify"], "body": ""},
              {"number": 20, "title": "Lane reader-24: 30 rows of review/ (30 LOW)", "labels": ["swarm:ready"], "body": ""}]
+    rows = {"a": {"pattern": "PQ-17", "old_note": "Census of ecrecover callers: Not covered (third-party)."},
+            "b": {"pattern": "PQ-17", "old_note": "Covered by the amended text, as read; the sender cannot make the signer vouch, "
+                                               "so not covered (third-party)."},
+            "c": {"pattern": "PQ-17", "old_note": "Not covered: third-party"},
+            "d": {"pattern": "PQ-15", "old_note": "The study's claim."}}
+    of = {"reader-1": ["a"], "reader-2": ["b"], "reader-3": ["c"], "reader-4": ["d"], None: ["a", "b", "c", "d"]}
+    assert focus_by_lane(of, {}, rows) == {"reader-1": (1, 1), "reader-2": (1, 0), "reader-3": (1, 0),
+                                           "reader-4": (1, 1), None: (4, 2)}, \
+        "a covered issue's row is of the focus only when its latest note says exactly `Not covered (`; a row of an issue the " \
+        "amended text does not cover always is, and a lane of covered rows with another note stays due"
+    left = {"a": ["a", "1", "1", "settled", "reader-1", "kept", "2026-12-21T00:00:00Z", ""]}
+    assert focus_by_lane({"reader-1": ["a", "b"]}, left, rows) == {"reader-1": (1, 0)}, "a settled row is not open"
     lanes_open = {None: (50, 3), "reader-20": (100, 0), "reader-21": (100, 40), "reader-22": (60, 0), "reader-23": (0, 0), "reader-24": (30, 30)}
     lines, got = focus(plan, lanes_open, tasks, 3)
     assert len(got) == 6 and got[0].startswith("3 lines of DISCOVER.md's first list are open and 1 open tasks ask one") \
-        and got[1].startswith("3 open rows of issues the amended EIP-8151 does not cover") and got[2].startswith("lane task #11 (reader-20)") \
+        and got[1].startswith("3 open rows of the focus") and got[2].startswith("lane task #11 (reader-20)") \
         and got[3].startswith("3 ready tasks are not labeled `swarm:focus` (#16, #17, #20)") and got[4].startswith("1 cards of covered patterns") \
         and got[5].startswith("2 cards wait for the sweep"), \
-        f"the focus, in its order: the open lines no task asks (a question without the focus label does not count), the rows that are " \
-        f"not covered and in no lane, a ready lane task of covered rows only (not a claimed one), the other ready tasks without the " \
+        f"the focus, in its order: the open lines no task asks (a question without the focus label does not count), the rows of the " \
+        f"focus that are in no lane, a ready lane task with no focus row (not a claimed one), the other ready tasks without the " \
         f"focus label (a lane of rows that are not covered too; not a labeled lane, a tools task or a claimed one), the cards with " \
         f"funds at stake no open task names (a triage copy waits with its parent), and the sweep's cards: {got}"
     assert "an open task names 1 of them" in lines[2] and "507 USD held" in lines[2], lines
