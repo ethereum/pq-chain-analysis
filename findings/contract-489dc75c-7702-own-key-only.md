@@ -226,7 +226,7 @@ reviews:
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (21 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (the gateway refuses traces); no claim rests on a trace."
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (21 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "d42fe91140a3b765f367a9bb2d3cbeef949f0e974ab6387f9d558c61a100c71e"
 related: []
 ---

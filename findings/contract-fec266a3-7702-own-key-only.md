@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or set a recover signer with setRecoverSigner before giving this account real
   code.
 evidence_level: source
@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks and header facts hold: the account delegates to DSRVSmartAccount, owner signatures require ECDSA recovery of the account's own address, no recover or session signer is set, balances read. INFORMATIONAL PQ-20 fits."
   claims: "ced181b03e86de306ba4b1e05bc1c8df1250299b4a5d85c31f9b7cef46fa7d56"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "4086a9bba4188c62c0cc7b7e36ec63188b0a590169387cc9aa3594eca36d259e"
 related: []
 ---
 
@@ -178,3 +184,4 @@ The address holds an EIP-7702 delegation to DSRVSmartAccount 1.0.0. execute and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

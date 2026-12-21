@@ -225,7 +225,7 @@ reviews:
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (18 ok, 2 written records); the only change is impact: value.usd is $208 (a header fact from the dossier, not re-read), so the lead's #3785 ruling makes it funds-locked. Cited transactions are not traced (the gateway refuses traces); no claim rests on a trace."
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (18 ok, 2 written records); the only change is impact: value.usd is $208 (a header fact from the dossier, not re-read), so the lead's #3785 ruling makes it funds-locked. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "c92572ffcea8bcfc72f671e7fc518085eeea88e0c91badf16f85368c0f31ce0b"
 related: []
 ---
