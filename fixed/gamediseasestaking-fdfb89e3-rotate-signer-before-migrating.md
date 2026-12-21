@@ -154,6 +154,13 @@ checks:
   says: the voucher key recovered from the recent exit transactions is still stored as a signer at the block
   for:
   - what
+- id: zero-not-signer
+  storage: '0xfdfb89e3205dfc9bba1d0f4644f0f5cd6e54a1bf'
+  slot: '0x32796e36004994222362c2f9423d5e208bb848170964890784a8d59ed40f50af'
+  is: 0
+  says: signers[address(0)] (mapping at slot 254) is false, so an empty recovery is refused, not accepted
+  for:
+  - notes
 - id: signer-eoa
   code: '0xcaf7e7385d8b82610d8dea0353d891022bee3e96'
   is: empty
@@ -299,6 +306,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: expend gates each NFT return behind a voucher the code recovers with all-gas ecrecover and matches against the stored signer set (owner-only setSigner), no ERC-1271 path exists, the signer key is stored and live, and 5,139 escrowed NFTs (114 returned in the 90 days) would stay locked until the owner rotates."
   claims: "b6926f94fde179c5124963f6f853c3a9e6e64fd743c5b4643839bbb6d850abc2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the voucher signer is a storage set the live owner rewrites by a direct onlyOwner setSigner that recovers no key (check setter; owner-call, owner-eoa, owner-nonce), so storing a fresh key is the fix; signers[address(0)] is false at the block (new check zero-not-signer), so a voucher key with code makes expend refuse, not accept, until the owner stores another signer. Read by #3445."
 related: []
 ---
 

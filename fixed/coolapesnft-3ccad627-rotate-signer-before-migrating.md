@@ -164,6 +164,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks back each claim: ECDSA vs stored signers, live sale, owner setters, owner is public signer paid by 2,300-gas withdraw. PQ-17 INFORMATIONAL funds-locked fits."
   claims: "84d12d7a708485272bd517f8416b43796b84a7359e988d82f4c116fc2891f6aa"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: both sale signers are storage values the owner replaces by a direct onlyOwner call that recovers no key (CANFT.sol 112-123; check setters), and the owner is a live account (owner, owner-eoa), so rotating the key is the fix; withdraw pays the owner on its own call (line 101), which under the owner's #3455 ruling runs the owner's code first and is not a lock. Read by #3445."
 related: []
 ---
 

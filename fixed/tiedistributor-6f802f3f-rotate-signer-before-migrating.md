@@ -331,6 +331,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, codex: Pinned checks and TieDistributor.sol confirm dormant ECDSA-only claims, owner-controlled reopening and signer rotation, and the 2,300-gas ETH exit; no duplicate is filed."
   claims: "69dab7b5801741df8f225fa87f87913ce86cb0d5c2a7d0f5ed8c51e8362f98a3"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the signer is a storage value the live owner replaces by a direct onlyOwner setSigner that recovers no key (check setter; owner, ownercode, ownernonce), so rotating the key is the fix; the owner also withdraws TIE directly (sweep, anytoken), and its ETH exit transferBal is the owner's own withdrawal, which under the owner's #3455 ruling runs the owner's code first and is not a lock. Read by #3445."
 related: []
 ---
 
