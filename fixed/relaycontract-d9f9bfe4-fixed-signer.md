@@ -104,6 +104,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: RelayContract.sol:54,59,116 show a one-time stored controller whose ECDSA signature gates executeTransaction; no other path moves funds; WETH and EOA controller checks ok."
   claims: "c02a00adee1ae0346abcb84650328850883fa51aa1c9e536060ad97d2e347408"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: executeTransaction is public (RelayContract.sol 87-89), and the controller whose ECDSA signature it recovers in the same call is the wallet's one owner, who loses if it fails: the controller sends executeTransaction itself and its wallet vouches first; the call forwards all gas to a target the controller signs (line 103). Read by #3437."
 related: []
 ---
 

@@ -32,6 +32,13 @@ action: Tell holders to add a passkey or another owner (addOwnerPublicKey) befor
   EIP-7702 delegation.
 evidence_level: source
 checks:
+- id: self-exec
+  source: '0x000100abaad02f1cfc8bbe32bd5a564817339e72'
+  file: src/CoinbaseSmartWallet.sol
+  lines: [207, 211]
+  has: onlyEntryPointOrOwner
+  says: execute is open to the EntryPoint, an owner or the account itself, with no signature on that path
+  for: [notes]
 - id: deleg
   code: '0x96732e45457c78e34d02fcea65c99420dbc45219'
   is: delegation
@@ -304,6 +311,11 @@ reviews:
     fallback to owner 0 lands on the same account and its recovery. Impact funds-locked: with real code the only
     signing owner stops counting and EIP-3607 stops sending. Action: add a passkey or another owner, or keep the
     delegation, before taking real code. Refuter agreed with no objection; reader read the sheet, no correction.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the signer is the account itself (owner 0), and execute is open to an owner or the account (onlyEntryPointOrOwner, CoinbaseSmartWallet.sol 80-82, 207-211; _checkOwner, MultiOwnable.sol 272): with real code the holder sends its own frame transaction calling execute, with no recovery on that path, and its own code runs before any signature check it makes (lead's ruling on #3437, 2026-12-19, self-signed accounts). Read by #3437."
 related: []
 ---
 

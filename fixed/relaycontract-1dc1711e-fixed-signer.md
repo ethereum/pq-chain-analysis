@@ -114,6 +114,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: RelayContract.sol:54,59 require the stored controller's ECDSA signature; setController (116) works only while unset; no ERC-1271 or owner path; node checks pass."
   claims: "e448ea83327b7bf90a5abbaeffae3ee6ec94494232af65920262b86f7a4e3852"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: executeTransaction is public (RelayContract.sol 87-89), and the controller whose ECDSA signature it recovers in the same call is the wallet's one owner, who loses if it fails: the controller sends executeTransaction itself and its wallet vouches first; the call forwards all gas to a target the controller signs (line 103). Read by #3437."
 related: []
 ---
 

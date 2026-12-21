@@ -103,6 +103,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeTransaction (RelayContract.sol:87) runs calls only if the stored controller signs; setController (116) is one-shot; no ERC-1271, delegatecall or other asset path in source."
   claims: "f543c122ab3c68eb3411d099d8edcf954d788f8cf02e56c0f56625ea11fc855f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: executeTransaction is public (RelayContract.sol 87-89), and the controller whose ECDSA signature it recovers in the same call is the wallet's one owner, who loses if it fails: the controller sends executeTransaction itself and its wallet vouches first; the call forwards all gas to a target the controller signs (line 103). Read by #3437."
 related: []
 ---
 

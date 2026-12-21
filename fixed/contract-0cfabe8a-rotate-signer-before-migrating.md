@@ -27,6 +27,13 @@ action: Store a fallback signer with updateFallbackSignerData, or keep the EIP-7
   takes real code.
 evidence_level: source
 checks:
+- id: self-exec
+  source: '0x69007702764179f14f51cdce752f4f775d74e139'
+  file: src/account/ModularAccountBase.sol
+  lines: [227, 231]
+  has: wrapNativeFunction
+  says: execute is a native function whose caller check lets the account itself call it, with no signature
+  for: [notes]
 - id: deleg
   code: '0x0cfabe8a8a5cd4ceee2baaa850cfb92f7391f47e'
   is: delegation
@@ -171,6 +178,11 @@ reviews:
     or execution module installed since the delegation at block 26,302,590 (Claude''s log read, two logs checks).
     Rewritten from the 7702-own-key-only draft; project and label dropped after the first refuter (Alchemy cannot
     act on it); a fresh refuter agrees. Claude read the sheet.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the fallback signer is the account itself, and execute is wrapNativeFunction, whose caller check passes a call from the account (ModularAccountBase.sol 227-231, 658-660): with real code the holder sends its own frame transaction calling execute, with no recovery on that path (lead's ruling on #3437, 2026-12-19, self-signed accounts). Read by #3437."
 related: []
 ---
 
