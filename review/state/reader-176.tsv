@@ -1,0 +1,31 @@
+key	wave	ord	state	who	outcome	settled_at	reason
+own-signature-only-exit|0x1f6a012ce22a53fedbcb1e684aa46bcb0a3ff281	1	49947	settled	reader-176	kept	2026-12-21T12:05:57Z	An EtherDelta-style exchange, unverified code judged from a decompilation and bytecode at the block: trade() recovers the order signature, requires it to recover to the maker named in the call, and moves the maker's credited balance to the counterparty; withdrawals need no signature. PQ-16, INFORMATIONAL migration notice, impact liveness: a maker whose account takes real code loses order fills while its balance stays withdrawable by direct call. unfixed: no-vouch - the fill's recovery runs in the counterparty's transaction, where the maker's code cannot have run first, and the maker does not send the trade. Correction from the census read: it named third-party, but the signer is the one who loses, so no-vouch fits; the refuter's single objection, that the draft lacked the unfixed reason its own sentences showed, was resolved that way. Card rests on bytecode and selector checks plus a replay of the recorded fill of block 11661124 against the state before it.
+own-signature-only-exit|0x0b0269f4c8491f6d343674ac59326ae85d3707ba	1	49951	settled	reader-176	question	2026-12-21T12:35:52Z	Not settled here; released unsettled.
+own-signature-only-exit|0xeb15d05e72dd120d6bade287f818efbe16abdf6b	1	49973	taken	reader-176			
+fixed-signer|0xf7fedf4a250157010807e6ea60258e3b768149ff	1	49982	settled	reader-176	moved	2026-12-21T12:24:27Z	Optimex NativeVault, verified source: settlement() re-checks two signatures (a presign binding payee and amount, recorded per trade at deposit, and the settlement signature) and pays the payee; the stage order makes the payee deliver before the re-check, with no cancel and a claim only after a timeout. The census read the row as a fixed-signer notice; the author moved it to signature-rechecked (PQ-15) and CRITICAL - the payee relies on the presign, delivers, and stays unpaid while the deposit refunds when a trade signer's account takes real code, and the vault is immutable (only setProtocol, which cannot touch the checks), so a relied party loses with no update path. The refuter agreed on every part and all 13 attempts, with 14 checks re-run; a recorded settlement of block 24332520 shows the path live. project optimex from the team's own repository at a pinned commit.
+rotate-signer-before-migrating|0x13da14214ea65a180e2a93b1006ba71c5ce88dab	1	50015	taken	reader-176			
+own-signature-only-exit|0xf0df5946886a5259b9271444da9827f23569dca3	1	50076	taken	reader-176			
+own-signature-only-exit|0x8c82b45c43fdfa6a36d837ec0ff07f6e54123626	1	50078	taken	reader-176			
+own-signature-only-exit|0xe9203a0dc8f1d57ff01db9128eb458319fa5b8da	1	50098	taken	reader-176			
+rotate-signer-before-migrating|0x16975df1927ee3555fce57ca2c5c58bfe0f2c9a2	1	50217	taken	reader-176			
+own-signature-only-exit|0xddddddddeb2e68ee19832e356fcb5537124a9708	1	50297	taken	reader-176			
+own-signature-only-exit|0x3ce65ee812d2ef381f3a62d22fc1c781405b06cd	1	50317	taken	reader-176			
+own-signature-only-exit|0x3804cd61b234a32a460c15395959d51788fd9bfd	1	50318	taken	reader-176			
+rotate-signer-before-migrating|0x0df1ffc74cb8379df04b33202bc3d6f8fcb4488f	1	50387	taken	reader-176			
+rotate-signer-before-migrating|0x0000002d6db27c52e3c11c1cf24072004ac75cba	1	50420	taken	reader-176			
+fixed-signer|0xeb58af5f7a6e050e170bf0ebf0df21d2d713f494	1	50594	taken	reader-176			
+own-signature-only-exit|0x90a59a3c0e025a8f9e4c20d4ddcf54ebc5e22e7e	1	51237	taken	reader-176			
+own-signature-only-exit|0x139ecd37e5998df9d1008b82deda9ca5e5387f6b	1	51355	taken	reader-176			
+own-signature-only-exit|0x2a59d61d2e8d58ce5ad76b2a2539c38efe737cb7	1	51664	taken	reader-176			
+own-signature-only-exit|0x604152d82fd031ccd8d27f26c5792ac2cd328bf4	1	52151	taken	reader-176			
+rotate-signer-before-migrating|0x0481535279c2e29999d6744dcb51ba8894cadfef	1	52494	taken	reader-176			
+rotate-signer-before-migrating|0x0a3229be630585c91e10a3c3e8708be7192e663c	1	52524	taken	reader-176			
+rotate-signer-before-migrating|0x0472a05a777825f045c00538536699c7b4a9e9b9	1	52525	taken	reader-176			
+rotate-signer-before-migrating|0x04432939e6b0951c92e2c962a33869e03f83b741	1	52535	taken	reader-176			
+rotate-signer-before-migrating|0x068ea3e30788abafdc6fd0b38d20bd38a40a2b3d	1	52538	taken	reader-176			
+fixed-signer|0xe5ea140b9c5d6985d38332f0b2d39a1456558fdc	1	52543	taken	reader-176			
+fixed-signer|0xf59e0f67e6fd69d79b7e6bafd889ff133d708c61	1	52557	taken	reader-176			
+own-signature-only-exit|0x0ce80662769f22fd161e5e92cfc82121c835e097	1	52564	taken	reader-176			
+fixed-signer|0xeef969f357ecfcc6a6d12fdfc0faf5c795dccdcd	1	52574	taken	reader-176			
+own-signature-only-exit|0x5b5993965359f9f7362ee105887d089bdefe3c1d	1	52584	taken	reader-176			
+rotate-signer-before-migrating|0x1cf16b52e5d2484a2464fe21c96145e0f04dfcec	1	52606	taken	reader-176			

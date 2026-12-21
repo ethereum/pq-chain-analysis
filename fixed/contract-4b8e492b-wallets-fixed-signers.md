@@ -216,7 +216,7 @@ Unverified SimpleMultiSig-like code, read from the disassembly and decompiler. F
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for an owner with code: neither ERC-1271 selector is in the code.
-- Ruled out: a direct path for an owner: execute accepts only the stored executor, and it never replaces a signature.
+- Ruled out: a direct path for an owner: the only caller check is the executor, and it never replaces a signature.
 - Ruled out: a way to replace owners, threshold or executor: five functions, and the only storage write is the nonce increment; the DELEGATECALL and SELFDESTRUCT bytes sit in the metadata after byte 1480 (0x4b8e code).
 - Ruled out: owners already with code: both owners are empty accounts at the block.
 - Ruled out: the other address running this code and the sibling wallet with the same owners and executor: this card covers this address only.
