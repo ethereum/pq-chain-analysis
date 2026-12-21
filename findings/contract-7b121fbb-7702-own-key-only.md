@@ -235,10 +235,9 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to 0x13e00e
 - Ruled out: unused: an EOA with nonce 1 holding 0.0378 ETH, whose operation went through the EntryPoint on 2026-09-26 (block 26,058,613); the dossier counts 336 accounts on this code, the richest 0x1628fdcc88ccf409b58910492c1d2ad5f5fb5632; EIP-7702 accounts get no copy rows.
 - Ruled out: co-signer: 0x980df04b4e8c40bc728198f998459700d97f083b (unverified; owner 0xb8a663951791a0586e9edd8677d7489cfb7fdeb0) is in mode 0 and checks a recovered signer against its stored allowlist; its own keys are a stored-key question for that contract, not this account's notice.
 - Ruled out: old card: filed LOW, impact liveness; an own-key notice is INFORMATIONAL and funds-locked here.
-- Copies (#3670): 168 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 336, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: copies 336 -> 168, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 336 -> 168 in use (#3670).

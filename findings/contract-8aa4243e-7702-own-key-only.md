@@ -203,11 +203,10 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x6d94554900937c5b
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - Ruled out: other entry points. Of the service's functions reachable on a delegated account, executeMoveERC20 answers only a call from the service itself (execgate), and the service's own moveERC20 recovers a signer from an EIP-712 message and reverts InvalidSigner for anything that is not that signature, re-run with a forged one (badsig). Traced on a local replay of this state: the recovered signer is compared with the `account` argument itself, not a fixed operator key, and the per-account nonce and block-list (be0c742c, notblocked) are keyed the same way. Its setters (pause, blockAccount and the like) revert with the same "not self" guard whenever address(this) is the account rather than the service (pause-on-account); its getters (owner, feeWallet, paused) only read the account's empty storage.
 - In use: nonce 979 at the block.
-- Copies (#3670): 184 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 41, was every account the scan found on it.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 29 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): the service only moves tokens on a signature that recovers to the account itself; every owner/admin path is unreachable through the delegated account.
-- 2026-12-19: copies 41 -> 184, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 41 -> 184 in use (#3670).

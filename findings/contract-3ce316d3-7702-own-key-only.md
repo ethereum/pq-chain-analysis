@@ -214,11 +214,10 @@ EOA (nonce 417) delegated by EIP-7702 to unverified logic 0x14eb85c766a24fa18a20
 - Ruled out: unused-implementation: a live EOA (nonce 417, 0.295 ETH); its last calls in the dossier are self-sent batches. The dossier counts 267 accounts with this logic; the richest it names, 0xd73d44149deb8aabd4b53197654a286dedfda827 ($96,379 in the study's data), also delegates to it. EIP-7702 accounts get no per-copy rows: this row carries the family's card.
 - Ruled out: a relayer with a wrong signature was not called: new reverting calls with custom errors did not answer through the gateway; the bytecode checks back the relayer gate instead.
 - Ruled out: old card: filed LOW, liveness; an own-key notice is INFORMATIONAL and, with no exit but the own key, funds-locked. No other filed card names this logic or its owner; findings/deboxtoken-32b77729-signed-shortcut-lost.md is a token, unrelated code.
-- Copies (#3670): 242 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 267, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
-- 2026-12-19: copies 267 -> 242, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 267 -> 242 (#3670).
