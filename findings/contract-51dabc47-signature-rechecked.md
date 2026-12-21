@@ -100,6 +100,16 @@ checks:
   - what
   - justification
   - action
+- id: eth-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x51dabc47e4f17f24b4d3504471c901deb5c45226'
+  at: 26670000
+  is: '303000'
+  says: the contract's ETH at block 26,670,000
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
@@ -113,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Provider answer 0x57a4bfed (lines 182-184) recovers the user's signature after the user's unsigned close 0x5a95b4da; no owner or upgrade; MEDIUM fits a provider-earnings Litex build."
   claims: "dd7f34357bbf040d39c55b6aaf97315f5b36a51c8f6ca617895531d6e1f4878e"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stake bullet now backed: eth-now reads 303,000 wei and the channels are stated as not enumerated; dispute 0x57a4bfed and settlement 0x908c1c06 ecrecover the user (checks pass)."
+  claims: "33d4fd358a03fe65195ce52d747743a58b67e71db3e676111e0e11fe2e637cb4"
 related: []
 ---
 
@@ -139,6 +155,8 @@ The provider dispute (0x57a4bfed) and settlement (0x908c1c06) recover the user's
 - Ruled out: a fixed gas amount: the ecrecover call forwards all remaining gas.
 - The provider is set and the contract holds the balance above.
 
+
+- Stake (block 26,670,000): the contract holds 303,000 wei of ETH (eth-now). Its users' channels are not enumerated by these checks; naming them, and any channel in a token, needs a scan of its open events.
 
 ### History
 
