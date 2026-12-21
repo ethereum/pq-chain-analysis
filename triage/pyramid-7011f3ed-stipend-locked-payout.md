@@ -24,7 +24,7 @@ contract:
   admin: "0x8fcb39dc03803d0e2b439f36bf51bed10c0a0251"
 value:
   usd: 103908
-  whose: 
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -97,7 +97,7 @@ checks:
   fn: collectedFees()(uint256)
   is: 900000000000000000
   says: '0.9 ETH of fees is the owner''s'
-  for: [notes]
+  for: [whose, notes]
 - id: balance
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -127,7 +127,7 @@ Pyramid is a 2016 queue: each 1 ETH entry lines its sender up, and every third e
 
 ### Mechanism
 
-enter (lines 36-86), also reached by the fallback, keeps 1 ETH of each entry, queues msg.sender for an Ether payout (line 59), and on every third entry (line 74) sends the queue head 2.7 ETH (line 79) without checking the result, then advances payoutIdx (line 84). A send to an account whose code needs more than 2,300 gas fails, the entrant's transaction succeeds, and the head is passed over for good with its ETH left in the contract. The owner's collectFees (lines 92-97) pays only collectedFees (0.9 ETH). At the block: 908 participants, payoutIdx 302, participant 302 (0x076fa665) paid at entry 909; its account holds a 49-byte forwarder that passes each call to a library by CALLCODE with all gas but 9,050. Each three entries bring 3 ETH and pay out 2.7 ETH plus 0.3 ETH of fees.
+enter (lines 36-86), also reached by the fallback, keeps 1 ETH of each entry, queues msg.sender for an Ether payout (line 59), and on every third entry (line 74) sends the queue head 2.7 ETH (line 79) without checking the result, then advances payoutIdx (line 84). A send to an account whose code needs more than 2,300 gas fails, the entrant's transaction succeeds, and the head is passed over for good with its ETH left in the contract. The owner's collectFees (lines 92-97) pays only collectedFees (0.9 ETH). At the block: 908 participants, payoutIdx 302, participant 302 (0x076fa665) paid at entry 909; its account holds a 49-byte forwarder that passes each call to a library by CALLCODE with all gas but 9,050. Each three entries bring 3 ETH and pay out 2.7 ETH plus 0.3 ETH of fees. The contract holds 69.3 ETH: 0.9 ETH is collectedFees, the owner's (collectFees, lines 92-97), and 68.4 ETH is users' money, mostly earlier failed sends by the accounting (about 25 payouts of 2.7 ETH, not read from transactions), so whose is mixed.
 
 ### Checks
 
@@ -137,8 +137,7 @@ enter (lines 36-86), also reached by the fallback, keeps 1 ETH of each entry, qu
 
 ### Questions
 
-- Can participant 302's forwarder take a 2,300-gas send? It asks for 9,050 gas less than it has, so its payout may already fail today (not executed).
-- Whose is the held ETH? Most of it seems left by earlier failed sends (inferred from the accounting, not read from transactions); a queued participant is owed only a future 2.7 ETH.
+- A 2,300-gas send to participant 302 (0x076fa665) fails at the block (executed with eth_call): its 49-byte forwarder CALLCODEs its library with value, which costs more than the stipend. Its payout already fails today with nobody migrating; participants 303 to 907 wait behind it and are paid the same way. Does the card stand for them, or is it not affected because the next recipient's code already refuses the stipend?
 
 ### History
 
