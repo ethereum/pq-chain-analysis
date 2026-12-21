@@ -2,7 +2,7 @@
 id: contract-242dd24e-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -72,6 +72,7 @@ checks:
   - what
   - evidence-2
   - justification
+  - action
 - id: weth-code
   code: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
   is: "contract"
@@ -163,7 +164,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the gate, revert reason and withdraw selector are in the code, a contract-caller reverts and player 5's vault pays out when called without code"
+  claims: "4a1b7fcc000af94b05978beea66a984bacfb700f0034a0069a2790e284b0c2b8"
 related: []
 ---
 
@@ -188,10 +195,7 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 5 (0xa7067278c5dbdb7b30e717487ce00fe56400ef6b), which has no code and has sent 42 transactions, it succeeds. Its vaults: 0.3595 ETH. Player 6 (0x47a623fa7d66bf88783450678ffeae8e188b6888) already holds an EIP-7702 delegation to 0x8332a5c2f00ab7e20c53210be2192aea7bdc77f0 and is refused today with 0.0000031298 ETH in its vaults; 1 delegated players with a balance in all.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 215 players, 163 with a balance.
 
-### Questions
-
-- The code is unverified: does any other function pay a player's vaults, or let an owner move the balance? Until that is read, the card does not say withdraw is the only payout.
-
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514).
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude, Anthropic). Read from its decompilation: this is a FoMo3D fork with its own lottery-style buy() and a winners() getter added, but the same withdraw gate and vault struct as the standard template; its only other ether movement is the registration fee passed at face value to the external PlayerBook contract during buy, and activate (gated to one fixed address) only flips the round flag. No owner sweep and no second payout function exist.

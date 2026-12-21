@@ -1,8 +1,8 @@
 ---
-id: contract-4e2f21d1-withdraw-needs-no-code
+id: contract-e8633a47-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-18
 block: 26653800
 contract:
-  address: "0x4e2f21d1fe4168e3ac10462d41b8364786b8cf90"
+  address: "0xe8633a47f4d1cfdd3da15441064ce8f8f42c1369"
   name:
   project:
   label:
   code: bytecode
-  code_url: https://etherscan.io/address/0x4e2f21d1fe4168e3ac10462d41b8364786b8cf90#code
+  code_url: https://etherscan.io/address/0xe8633a47f4d1cfdd3da15441064ce8f8f42c1369#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
   admin:
 value:
-  usd: 1836
+  usd: 12652
   whose: users
   basis: held
 activity:
@@ -34,28 +34,28 @@ action: "Tell players to withdraw their vaults before they move their accounts t
 evidence_level: onchain
 checks:
 - id: gate
-  bytecode: "0x4e2f21d1fe4168e3ac10462d41b8364786b8cf90"
+  bytecode: "0xe8633a47f4d1cfdd3da15441064ce8f8f42c1369"
   has: "33803b"
   says: "the runtime code reads the code size of the caller (CALLER, then EXTCODESIZE)"
   for:
   - what
   - evidence-1
 - id: gate-reason
-  bytecode: "0x4e2f21d1fe4168e3ac10462d41b8364786b8cf90"
+  bytecode: "0xe8633a47f4d1cfdd3da15441064ce8f8f42c1369"
   has: "736f7272792068756d616e73206f6e6c79"
   says: "the runtime code carries the revert reason sorry humans only"
   for:
   - what
   - evidence-1
 - id: withdraw-selector
-  selector: "0x4e2f21d1fe4168e3ac10462d41b8364786b8cf90"
+  selector: "0xe8633a47f4d1cfdd3da15441064ce8f8f42c1369"
   fn: "withdraw()"
   says: "the contract has a withdraw() function"
   for:
   - what
   - evidence-1
 - id: activated
-  call: "0x4e2f21d1fe4168e3ac10462d41b8364786b8cf90"
+  call: "0xe8633a47f4d1cfdd3da15441064ce8f8f42c1369"
   fn: "activated_()(bool)"
   is: true
   says: "the game is active, so withdraw passes its first check"
@@ -63,7 +63,7 @@ checks:
   - what
   - notes
 - id: caller-with-code
-  call: "0x4e2f21d1fe4168e3ac10462d41b8364786b8cf90"
+  call: "0xe8633a47f4d1cfdd3da15441064ce8f8f42c1369"
   data: "0x3ccfd60b"
   from: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
   reverts_with: "sorry humans only"
@@ -72,6 +72,7 @@ checks:
   - what
   - evidence-2
   - justification
+  - action
 - id: weth-code
   code: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
   is: "contract"
@@ -79,45 +80,45 @@ checks:
   for:
   - evidence-2
 - id: caller-without-code
-  call: "0x4e2f21d1fe4168e3ac10462d41b8364786b8cf90"
+  call: "0xe8633a47f4d1cfdd3da15441064ce8f8f42c1369"
   data: "0x3ccfd60b"
-  from: "0x86c825694c3e7bb1c7778fa3a0c4fc5e5deebedf"
+  from: "0xd1c607563120fa05068abdebbb2d03bf7ef32320"
   is: "0x"
   says: "withdraw called from the player's address, which has no code, succeeds"
   for:
   - evidence-2
   - justification
 - id: player-code
-  code: "0x86c825694c3e7bb1c7778fa3a0c4fc5e5deebedf"
+  code: "0xd1c607563120fa05068abdebbb2d03bf7ef32320"
   is: "empty"
   says: "the player's account has no code today"
   for:
   - evidence-2
 - id: player-nonce
-  nonce: "0x86c825694c3e7bb1c7778fa3a0c4fc5e5deebedf"
-  is: 239
+  nonce: "0xd1c607563120fa05068abdebbb2d03bf7ef32320"
+  is: 5
   says: "the player's key has sent transactions"
   for:
   - notes
 - id: player-id
-  call: "0x4e2f21d1fe4168e3ac10462d41b8364786b8cf90"
+  call: "0xe8633a47f4d1cfdd3da15441064ce8f8f42c1369"
   fn: "pIDxAddr_(address)(uint256)"
   args:
-  - "0x86c825694c3e7bb1c7778fa3a0c4fc5e5deebedf"
-  is: 22
-  says: "the address is player 22 of this game"
+  - "0xd1c607563120fa05068abdebbb2d03bf7ef32320"
+  is: 1
+  says: "the address is player 1 of this game"
   for:
   - evidence-2
 - id: player-vaults
-  call: "0x4e2f21d1fe4168e3ac10462d41b8364786b8cf90"
+  call: "0xe8633a47f4d1cfdd3da15441064ce8f8f42c1369"
   fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"
   args:
-  - 22
+  - 1
   is:
   - 0
-  - 195373196313739928
   - 0
-  says: "player 22 has 0.1954 ETH of winnings, dividends and referral rewards to withdraw"
+  - 1165406343389923618
+  says: "player 1 has 1.1654 ETH of winnings, dividends and referral rewards to withdraw"
   for:
   - evidence-2
   - notes
@@ -126,7 +127,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the gate, revert reason and withdraw selector are in the code, a contract-caller reverts and player 1's vault pays out when called without code"
+  claims: "fa8f917f64b248d94bc21f2827e96ee1eb2ed29ed67f8432b57f69c31608a555"
 related: []
 ---
 
@@ -136,8 +143,8 @@ This unverified FoMo3D-style game keeps players' winnings, dividends and referra
 
 ## Evidence
 
-- The [bytecode](https://etherscan.io/address/0x4e2f21d1fe4168e3ac10462d41b8364786b8cf90#code) reads the caller's code size and reverts with "sorry humans only"; withdraw() is how a player takes its vaults out.
-- Called from a contract, withdraw reverts with "sorry humans only"; [player 22](https://etherscan.io/address/0x86c825694c3e7bb1c7778fa3a0c4fc5e5deebedf), holding 0.1954 ETH, succeeds.
+- The [bytecode](https://etherscan.io/address/0xe8633a47f4d1cfdd3da15441064ce8f8f42c1369#code) reads the caller's code size and reverts with "sorry humans only"; withdraw() is how a player takes its vaults out.
+- Called from a contract, withdraw reverts with "sorry humans only"; [player 1](https://etherscan.io/address/0xd1c607563120fa05068abdebbb2d03bf7ef32320), holding 1.1654 ETH, succeeds.
 
 ## Reviewer notes
 
@@ -147,13 +154,10 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 
 ### Checks
 
-- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 22 (0x86c825694c3e7bb1c7778fa3a0c4fc5e5deebedf), which has no code and has sent 239 transactions, it succeeds. Its vaults: 0.1954 ETH.
-- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 83 players, 51 with a balance.
-
-### Questions
-
-- The code is unverified: does any other function pay a player's vaults, or let an owner move the balance? Until that is read, the card does not say withdraw is the only payout.
+- At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 1 (0xd1c607563120fa05068abdebbb2d03bf7ef32320), which has no code and has sent 5 transactions, it succeeds. Its vaults: 1.1654 ETH.
+- Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 27 players, 20 with a balance.
 
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514).
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude, Anthropic). Read from its decompilation: this contract is the standard FoMo3D Long template (buyXaddr, buyXid, buyXname, reLoadXaddr/Xid/Xname, potSwap, activate, withdraw), with no owner sweep and no second payout function; the only ether leaving the contract is the deposit forwarded at face value to an affiliate game in the buy/reload flow, and withdraw's own transfer to the caller. activate is admin-gated but only flips a round flag, no value movement.
