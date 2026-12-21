@@ -2,7 +2,7 @@
 id: contract-47663541-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -121,12 +121,38 @@ checks:
   for:
   - evidence-2
   - notes
+  - whose
+- id: caller-7702-code
+  call: "0x47663541167ece0b96d9e5c60f9e470b2a20f598"
+  data: "0x3ccfd60b"
+  from: "0x7058d04ba956227a95f62d3179571f5ffffe2bbe"
+  override:
+    "0x7058d04ba956227a95f62d3179571f5ffffe2bbe":
+      code: "0xef0100aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  reverts_with: "sorry humans only"
+  says: "the same call reverts at the code-size check when the player's account carries an EIP-7702 designator"
+  for:
+  - evidence-2
+  - justification
+  - action
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS2, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block: the gate reads EXTCODESIZE of CALLER and reverts \"sorry humans only\" (not tx.origin), withdraw is the only path to getPlayerVaults(793)'s 6.9668 ETH, it succeeds from the player's own address and reverts with a contract's code and with an EIP-7702 designator. No other finding is filed for this contract."
+  claims: "db9ea3859319d10774b7dc255633b2f6e800da8d339e2d8c6754601ca215f6a8"
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS2, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block: the gate reads EXTCODESIZE of CALLER and reverts \"sorry humans only\" (not tx.origin), withdraw is the only path to getPlayerVaults(793)'s 6.9668 ETH, it succeeds from the player's own address and reverts with a contract's code and with an EIP-7702 designator on that same account, which now also backs the action. No other finding is filed for this contract."
+  claims: "c921643a7862fda30f2ba2a594ef7225abfa69ae4640e36c42defc2917b92b4d"
 related: []
 ---
 
@@ -150,10 +176,7 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 793 (0x7058d04ba956227a95f62d3179571f5ffffe2bbe), which has no code and has sent 3 transactions, it succeeds. Its vaults: 6.9668 ETH.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 1110 players, 1022 with a balance.
 
-### Questions
-
-- The code is unverified: does any other function pay a player's vaults, or let an owner move the balance? Until that is read, the card does not say withdraw is the only payout.
-
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514).
+- 2026-12-20: confirmed by a second reader. Of the 36 selectors, every one resolves by hash to the standard FoMo3D public ABI (buy, name registration, winners, view getters) except `0xd635bb6d`, which is gated `require(msg.sender == 0x7ea018ca...)` and only updates the caller's own bookkeeping (no external call, no value), matching the stock PlayerBook callback. The decompiled source shows every external call besides withdraw's own payout going to that same fixed address at value 0 or msg.value, during registration and purchase, never to a player's vault or an owner. Added a state override giving player 793's account an EIP-7702 designator: the call reverts like the plain contract-code override already in the card.
