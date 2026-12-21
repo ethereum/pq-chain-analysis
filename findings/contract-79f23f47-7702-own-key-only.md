@@ -19,6 +19,7 @@ contract:
   family: 4b927346928337186365f7a656877b5a
 value:
   usd: 476
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -32,6 +33,7 @@ checks:
   target: '0xcea43594f38316f0e01c161d8dabde0a07a1f512'
   says: the account's code is an EIP-7702 delegation to the verified DfnsSmartAccount logic
   for:
+  - whose
   - evidence-3
   - justification
   - what
@@ -103,6 +105,7 @@ checks:
   is: '263706125893304501'
   says: the account holds 0.26 ETH
   for:
+  - whose
   - evidence-3
   - what
 - id: eip
@@ -150,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: DfnsSmartAccount.sol:47 requires recover == address(this); delegation, no 1271 selector, nonce-only storage, balance and the signed batch all re-read ok"
   claims: "910e540ac59c3426dbf5e55a9030558530d137a5312b677645328f76489ab4b7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DfnsSmartAccount.sol 47 requires ECDSA recover to equal address(this) before line 76 runs calls; only a nonce is stored (store) and no 1271 (no1271); deleg and bal back whose users"
+  claims: "447b1d2dc30580545f68c2cc72dc86fcdd5604bef9776d4545de84c0284576ec"
 related: []
 ---
 
@@ -171,13 +180,12 @@ The address is an EOA whose code is the EIP-7702 indicator to DfnsSmartAccount 0
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,343 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 131 addresses in use run this code.
 - Ruled out: an ERC-1271 route or stored key: the isValidSignature selector is absent from the logic's code and the only storage is the nonce (source lines 9, 16-18).
 - Ruled out: fixed-gas-recovery: the recovery is OpenZeppelin ECDSA.recover, which forwards all gas; no fixed amount (line 47).
-- Ruled out: unused-implementation: this address is an account delegating to the logic (code is a 23-byte delegation indicator), not the logic itself; the other 1,342 accounts running this code are their own rows.
+- Ruled out: unused-implementation: this address is an account delegating to the logic (code is a 23-byte delegation indicator), not the logic itself; the other accounts running this code are their own rows.
 - Ruled out: 2,300-gas exit: the batch executor calls with gas() (line 76), not transfer or send.
-- Ruled out: whose money: left unset; no check shows who owns the ETH beyond the account's own key.
-- Copies (#3670): 131 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 1,343, was every account the scan found on it.
+- whose: the ETH is this EOA's own balance, held at its own address under its own key (checks deleg, bal), as on the family's other own-key cards.
 
 ### History
 
