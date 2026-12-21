@@ -2,7 +2,7 @@
 id: squidrouter-ce16f693-rotate-signer-before-migrating
 format: 2
 title: Squid's express settlements stop if Axelar's operators take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit operator signatures; operators with code cannot vouch, and only operators or governance replace the set.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeWithToken repays the express executor only after the gateway's ECDSA operator proof (AxelarExpressExecutable 54, 86); operators or governance alone replace the set, so third-party holds"
+  claims: "ad80458a8ab01df07a16aebbe764c363bb89934ced3730afec90eab87cf261ec"
 related: []
 unfixed: third-party
 checks:
@@ -129,21 +135,21 @@ checks:
   line: 51
   has: "function transferOperatorship(bytes calldata params) external onlyOwner {"
   says: the operator set is replaced only through the gateway, its owner
-  for: [action, justification]
+  for: [action, justification, evidence-3]
 - id: gwrotate
   source: "0x16c22cbdd77350b1ac88adda344f691c12f41960"
   file: contracts/AxelarGateway.sol
   line: 725
   has: "function transferOperatorship(bytes calldata newOperatorsData, bytes32) external onlySelf {"
   says: a command batch signed by the operators calls transferOperatorship on the auth module
-  for: [action, justification]
+  for: [action, justification, evidence-3]
 - id: upgrade
   source: "0x16c22cbdd77350b1ac88adda344f691c12f41960"
   file: contracts/AxelarGateway.sol
   line: 439
   has: ") external override onlyGovernance {"
   says: only Axelar's governance can upgrade the gateway
-  for: [action, notes]
+  for: [action, notes, evidence-3]
 - id: owner
   call: "0xce16f69375520ab01377ce7b88f5ba8c48f8d666"
   fn: owner()(address)
@@ -179,7 +185,7 @@ SquidRouter repays an express executor on Ethereum through the Axelar gateway's 
 
 ### Mechanism
 
-SquidRouter inherits Axelar's express executable. An express executor calls `expressExecuteWithToken` (line 110) and transfers the gateway token to the router (line 144); the router runs `_executeWithToken` (SquidRouter line 249) for the user. When the cross-chain message arrives, `executeWithToken` (line 44) calls `gateway.validateContractCallAndMint` (line 54) and pays the express executor the amount (line 86). The gateway validates the command batch through its auth module (`validateProof`, AxelarGateway line 519): AxelarAuthWeighted recovers each operator signature with `ECDSA.recover` (line 105) and sums weights until the threshold is reached (line 113). Under EIP-8151 an operator account with real code recovers no address, so once the remaining operators cannot reach the threshold no message validates and the express executor that fronted tokens is not repaid. The operator set is replaced only by an operatorship transfer inside a command batch signed by the current operators (gateway `transferOperatorship`, line 725, onlySelf; auth `transferOperatorship`, line 51, onlyOwner = gateway), or by an upgrade by Axelar's governance (gateway line 439, onlyGovernance).
+SquidRouter inherits Axelar's express executable. An express executor calls `expressExecuteWithToken` (line 110) and transfers the gateway token to the router (line 144); the router runs `_executeWithToken` (SquidRouter line 249) for the user. When the cross-chain message arrives, `executeWithToken` (line 44) calls `gateway.validateContractCallAndMint` (line 54) and pays the express executor the amount (line 86). The gateway validates the command batch through its auth module (`validateProof`, AxelarGateway line 519): AxelarAuthWeighted recovers each operator signature with `ECDSA.recover` (line 105) and sums weights until the threshold is reached (line 113). Under EIP-8151 an operator account with real code recovers no address, so once the remaining operators cannot reach the threshold no message validates and the express executor that fronted tokens is not repaid. The operator set is replaced only by an operatorship transfer inside a command batch signed by the current operators (gateway `transferOperatorship`, line 725, onlySelf; auth `transferOperatorship`, line 51, onlyOwner = gateway), or by an upgrade by Axelar's governance (gateway line 439, onlyGovernance). Whoever sends `executeWithToken` cannot make an operator vouch, so the amended text does not cover it. The operators can withhold their approval today, before any migration, so this is a notice about their keys, not a signature the executor already holds.
 
 ### Checks
 
@@ -190,3 +196,4 @@ SquidRouter inherits Axelar's express executable. An express executor calls `exp
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26680000.
+- 2026-12-21: #4320 (second reader): read and confirmed; the mechanism says why it is a notice and why it is not covered.

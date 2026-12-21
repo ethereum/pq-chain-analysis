@@ -1,8 +1,8 @@
 ---
 id: mayanswap-bf5f3f65-rotate-signer-before-migrating
 format: 2
-title: MayanSwap repayments stop if Wormhole's guardians take real code
-status: candidate
+title: MayanSwap payouts lock if seven Wormhole guardians take real code
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only the guardians can replace their set.
 category: migration-notice
@@ -29,7 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-loss
+impact: funds-locked
+unfixed: third-party
 action: Deploy a successor before any Wormhole guardian account takes real code; this contract cannot change the verifier.
 evidence_level: source
 sources:
@@ -37,7 +38,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem pays only through completeTransferWithPayload (MayanSwap.sol 183, 201), which needs 13 of 19 guardian signatures; only guardian-signed messages change the set, so third-party holds"
+  claims: "d22f9142cf2575a72848c71538ec7a3dacaeaa26d59a4509878981397fdfa734"
 related: []
 checks:
 - id: redeem
@@ -45,7 +52,7 @@ checks:
   file: src/MayanSwap.sol
   line: 165
   has: "function redeem(bytes memory encodedVm) public payable {"
-  says: a relayer redeems a transfer with payload to pay the solver and itself
+  says: any caller redeems a transfer with payload, for the recipient it names and a relayer fee
   for: [what, evidence-1]
 - id: complete
   source: "0xbf5f3f65102ae745a48bd521d10bab5bf02a9ef4"
@@ -95,6 +102,13 @@ checks:
   is: "13"
   says: 19 guardians need 13 signatures
   for: [what, evidence-2]
+- id: newset
+  source: "0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0"
+  file: /contracts/Governance.sol
+  lines: [79, 84]
+  has: "(bool isValid, string memory reason) = verifyGovernanceVM(vm);"
+  says: a new guardian set is installed only by a message the current guardians signed
+  for: [justification, notes]
 - id: idx
   call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
   fn: getCurrentGuardianSetIndex()(uint32)
@@ -105,7 +119,7 @@ checks:
   call: "0xbf5f3f65102ae745a48bd521d10bab5bf02a9ef4"
   fn: isPaused()(bool)
   is: false
-  says: the contract is not paused, so redemptions are live
+  says: the contract is not paused, so it takes new swaps; redeem checks no pause
   for: [what]
 - id: weth
   call: "0xbf5f3f65102ae745a48bd521d10bab5bf02a9ef4"
@@ -143,7 +157,7 @@ checks:
 
 ## What happens
 
-MayanSwap pays a solver for a cross-chain swap when a Wormhole transfer with payload is redeemed: the token bridge verifies the guardians' ECDSA signatures, 13 of 19 needed. If seven guardian accounts take real code, the VAA fails and the solver who delivered on the destination chain is not repaid.
+MayanSwap pays out a cross-chain swap to the recipient named in a Wormhole token transfer, which the token bridge releases only with ECDSA signatures from 13 of 19 guardians. If seven guardian accounts take real code, redeem fails and the tokens stay locked in the bridge.
 
 ## Evidence
 
@@ -155,7 +169,7 @@ MayanSwap pays a solver for a cross-chain swap when a Wormhole transfer with pay
 
 ### Mechanism
 
-`redeem` (line 165) parses the transfer with payload and calls `tokenBridge.completeTransferWithPayload` (line 183) on the Wormhole token bridge (storage slot 0, 0x3ee18b22). The bridge's `_completeTransfer` calls `wormhole().parseAndVerifyVM(encodedVm)` (Bridge.sol line 496) and requires the result valid; the core recovers each guardian signature with `ecrecover` (Messages.sol line 93) and needs 13 of 19 (quorum). The token is then paid to the recipient named in the payload (line 201) and the relayer fee to the caller (line 200). Under EIP-8151 a guardian with real code recovers no address, so once seven of the 19 cannot sign, no VAA verifies and the solver that delivered on the destination chain is not repaid. The guardian's functions only pause, change the guardian or sweep (lines 307-334); the token bridge and Wormhole core are fixed in the code (no setters), and the Wormhole guardian set is replaced only by guardian-signed governance messages.
+`redeem` (line 165) parses the transfer with payload and calls `tokenBridge.completeTransferWithPayload` (line 183) on the Wormhole token bridge (storage slot 0, 0x3ee18b22). The bridge's `_completeTransfer` calls `wormhole().parseAndVerifyVM(encodedVm)` (Bridge.sol line 496) and requires the result valid; the core recovers each guardian signature with `ecrecover` (Messages.sol line 93) and needs 13 of 19 (quorum). The token is then paid to the recipient named in the payload (line 201) and the relayer fee to the caller (line 200). Under EIP-8151 a guardian with real code recovers no address, so once seven of the 19 cannot sign, no VAA verifies, the bridge keeps the tokens and the recipient of the swap is not paid. Whoever sends `redeem` submits the guardians' signatures and cannot make a guardian vouch, and only guardian signatures replace the guardian set, so the amended text does not cover it. The guardian's functions only pause, change the guardian or sweep (lines 307-334); the token bridge and Wormhole core are fixed in the code (no setters), and the Wormhole guardian set is replaced only by guardian-signed governance messages.
 
 ### Checks
 
@@ -166,3 +180,4 @@ MayanSwap pays a solver for a cross-chain swap when a Wormhole transfer with pay
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26680000.
+- 2026-12-21: #4320 (second reader): redeem pays the swap's recipient, not a solver, so the impact is funds-locked, not funds-loss; unfixed third-party added; confirmed.
