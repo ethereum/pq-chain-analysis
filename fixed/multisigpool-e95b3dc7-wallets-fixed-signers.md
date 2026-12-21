@@ -150,6 +150,15 @@ reviews:
   note: 're-rated: MultiSigPool: three signers fixed at construction (none with code); every exit needs two distinct
     recovered signers, no direct path; the 2.36 ETH exit forwards all gas. Locks once two signers take real code:
     funds-locked. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: every withdrawal read (about 970 withdrawErc20 and factTransferErc20 calls over its history, no withdrawETH)
+    was sent by the deployer 0x243a...2806, ApeX''s operator, and the pool holds its own payout float: mainnet deposits
+    go straight to StarkEx (MultiSigPool.sol lines 143-152), and the 2.36 ETH came in by plain transfers that credit
+    nobody. The operator sends the payout and calls the migrated signers'' wallets first, so they vouch; the recipient
+    is in the signed hash (line 190) and the ETH call forwards all gas (line 204), so nothing else locks.'
 related: []
 ---
 

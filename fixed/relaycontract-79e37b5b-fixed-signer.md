@@ -105,6 +105,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source lines 54/59/116 show a once-set controller whose ECDSA signature gates every call; no ERC-1271, delegatecall, owner or exit path, and 1,998 DAI is held."
   claims: "6a1654513666d0ab5f2629a80cbc3ba9931c0930869f60285602ced16cfb8e83"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the wallet''s DAI is its controller''s, the only key it trusts (RelayContract.sol:54,59); executeTransaction is open to any caller (87-110), so the migrated controller sends the transaction itself, its own wallet vouches first, and the call (103) moves DAI with all gas; relayers sent past calls, and nothing else gates the exit.'
 related: []
 ---
 

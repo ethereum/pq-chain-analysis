@@ -90,6 +90,17 @@ reviews:
     signature matches the signer in slot 0, and slot 0 is never rewritten (the one storage write is per-caller nonces
     at slot 1, read by the refuter in the disassembly). Re-rated HIGH to INFORMATIONAL, PQ-17. Candidate: whose
     USDT it is stays a question. Refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: 0x8dff17c5 is the only payout: it checks the signer''s signature over a request bound to the caller
+    and transfers the token to CALLER (bytecode 0xb01-0xb31), then bumps the caller''s nonce (slot 1, the only
+    SSTORE). Every one of the 10 calls since deployment came from the deployer 0x0c99...ce52, and the 297.9 USDT
+    arrived by a plain transfer from an exchange wallet, credited to nobody; the deployer tried to withdraw it
+    itself. The operator sends its own payout and calls the migrated signer''s wallet first, so it vouches. The USDT
+    cannot leave by this path even today: eth_call of the deployer''s USDT calls passes the signature and reverts
+    with empty data at the transfer''s return (USDT returns nothing), so migration locks nothing more.'
 related: []
 ---
 
