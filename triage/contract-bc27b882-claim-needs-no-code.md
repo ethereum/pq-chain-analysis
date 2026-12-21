@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -153,13 +153,13 @@ related: []
 
 ## What happens
 
-This unverified claim contract holds tokens and ETH for claimants and pays them out only to callers without code. A claimant whose account moves to code can no longer claim what the contract holds for it, and the code cannot change.
+This unverified claim contract pays claims in tokens and ETH only to callers without code. A claimant whose account moves to code can no longer claim, and the code cannot change. At the block it holds only dust.
 
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0xbc27b882b65e40205efcb9373b11b06caa7c0f81#code) reads the caller's code size in ten places and carries the revert reason "No contract calls allowed".
 - [This claim](https://etherscan.io/tx/0x968abb99f9142ed0d82ca03c81eab41af8021a42e1f89adeaa5afe7c8cf571e4) succeeded from an account with no code; the same call reverts "No contract calls allowed" with code on the caller.
-- [The contract](https://etherscan.io/address/0xbc27b882b65e40205efcb9373b11b06caa7c0f81#code) holds priced tokens at the block, including SHIB and LINK, for claimants to claim.
+- [The contract](https://etherscan.io/address/0xbc27b882b65e40205efcb9373b11b06caa7c0f81#code) holds small balances of priced tokens at the block, including SHIB and LINK.
 
 ## Reviewer notes
 
@@ -175,8 +175,10 @@ The contract is an unverified claim contract (16,060 bytes). Its public claim fu
 
 ### Questions
 
+- Does any claimant still have an allocation at the block? No check shows one: the replayed claim reverts "Min transfer amount" at block 26,660,000, and what the contract holds rounds to $0.
 - Whether the oracle's 0xc48028d3 allocation setter can move an existing claimant's allocation to another address is not established; the claim itself still requires the claimant's own signature and pays the caller, so the oracle cannot claim for it.
 
 ### History
 
 - 2026-12-21: read from the decompilation and replayed at block 25,818,800; filed from the 0xbc27b882 lead on #4207.
+- 2026-12-21: narrowed on task #4252: no check shows an allocation left at the block.

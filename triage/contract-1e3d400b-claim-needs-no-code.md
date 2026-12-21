@@ -24,7 +24,7 @@ contract:
   admin: "0xe1fce28a6b277d2d302f3e7e01313f0cbc5d130e"
 value:
   usd: 60
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -153,6 +153,32 @@ checks:
   says: "the calling account has no code"
   for:
   - evidence-3
+- id: operator
+  call: "0x1e3d400b9dfc445ce0d51fe10723638ac92bcbec"
+  fn: "operatorAddress()(address)"
+  is: "0xe1fce28a6b277d2d302f3e7e01313f0cbc5d130e"
+  says: "the operator, who closes and draws lotteries, is the owner"
+  for:
+  - notes
+- id: operator-live
+  nonce: "0xe1fce28a6b277d2d302f3e7e01313f0cbc5d130e"
+  min: 70
+  says: "the operator has sent 70 transactions, so it is live"
+  for:
+  - notes
+- id: operator-eoa
+  code: "0xe1fce28a6b277d2d302f3e7e01313f0cbc5d130e"
+  is: "empty"
+  says: "the operator is an account without code"
+  for:
+  - notes
+- id: no-withdraw-bank
+  selector: "0x1e3d400b9dfc445ce0d51fe10723638ac92bcbec"
+  fn: "withdrawBank(uint256)"
+  absent: true
+  says: "the code has no withdrawBank function"
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a2990b-a4fd-7170-99d9-50b6c3a65a1e, DeepSeek"
   date: 2026-12-21
@@ -176,7 +202,7 @@ This unverified lottery holds players' ticket money in WETH and pays winners in 
 
 ### Mechanism
 
-The code is unverified (18,510 bytes), the same code as 0x36a96d039cf0b6b8472cf4b970ef3b314a2d637c. claimTickets(uint256,uint256[],uint32[]) has selector 0xc914914f. Its entry reads CALLER EXTCODESIZE and reverts "Contract not allowed" when the caller has code (gate at 0x2a35; the same gate is at 0x179f in buyTickets), then requires msg.sender == tx.origin and reverts "Proxy contract not allowed". Each ticket is checked against msg.sender as owner, and the total is paid with a token transfer (selector a9059cbb, helper at 0x3854) in the token at storage slot 0x0b, which cakeToken() answers as WETH (0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2). At the block, currentTicketId is 3 and lottery 2 is Open past its end with 0.04 WETH collected, exactly the contract's WETH balance; lottery 1 is Claimable with no winning tickets. The owner or operator can close and draw lottery 2, after which its winners claim WETH only through claimTickets. No other function pays a ticket holder; recoverWrongTokens is onlyOwner and pays the owner.
+The code is unverified (18,510 bytes), the same code as 0x36a96d039cf0b6b8472cf4b970ef3b314a2d637c. claimTickets(uint256,uint256[],uint32[]) has selector 0xc914914f. Its entry reads CALLER EXTCODESIZE and reverts "Contract not allowed" when the caller has code (gate at 0x2a35; the same gate is at 0x179f in buyTickets), then requires msg.sender == tx.origin and reverts "Proxy contract not allowed". Each ticket is checked against msg.sender as owner, and the total is paid with a token transfer (selector a9059cbb, helper at 0x3854) in the token at storage slot 0x0b, which cakeToken() answers as WETH (0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2). At the block, currentTicketId is 3 and lottery 2 is Open past its end with 0.04 WETH collected, exactly the contract's WETH balance; Until the operator, the owner and a live account, closes and draws lottery 2, no ticket can claim: the claim path is dormant, and after the draw its winners claim WETH only through claimTickets. No other function pays a ticket holder; recoverWrongTokens is onlyOwner and pays the owner.
 
 ### Checks
 
@@ -185,6 +211,11 @@ The code is unverified (18,510 bytes), the same code as 0x36a96d039cf0b6b8472cf4
 - The code runs at two addresses: 0x36a96d039cf0b6b8472cf4b970ef3b314a2d637c and 0x1e3d400b9dfc445ce0d51fe10723638ac92bcbec; both hold WETH at the block.
 - eth_getCode at block 26,660,000: 18,510 bytes; not a proxy; owner() is 0xe1fce28a6b277d2d302f3e7e01313f0cbc5d130e.
 
+### Questions
+
+- Whose is the WETH held? It is lottery 2's ticket money, of which the treasury takes its fee at the draw; who bought the tickets is not read (their purchases lie outside any narrow window).
+
 ### History
 
 - 2026-12-21: filed from the token-holder scan of #3514's CALLER EXTCODESIZE matches on #4207.
+- 2026-12-21: checked on task #4252: the operator is live, the claim path is dormant until a draw, and `whose` emptied with the question.
