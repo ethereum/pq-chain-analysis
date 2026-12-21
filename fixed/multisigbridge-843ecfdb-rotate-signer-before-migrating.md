@@ -331,7 +331,7 @@ checks:
   source: '0x843ecfdb484faee8fd9f355ea4cbd0ff242f8f81'
   file: MultiSigBridge.sol
   lines: [1010, 1012]
-  has: require(isManager(msg.sender)
+  has: require(managers[msg.sender] == 1
   says: 'only a stored manager submits a payout or a manager change, so the sending manager''s transaction can
     carry the vouches'
   for:
@@ -385,6 +385,12 @@ reviews:
   note: 'fixed: payouts are manager-submitted (isManager, the manager-gate source check): the sending manager
     calls the other managers'' accounts first in its own transaction and their accounts vouch for the quorum
     signatures, and the same vouches keep the quorum-signed manager change working'
+- who: "skylenet:T-01a29008-ad5c-743a-96d4-5ab48eff00af, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The manager-gate source check now matches the isManager modifier's require(managers[msg.sender] == 1); all checks re-ran."
+  claims: "216119f8d6a9f34ef49f6a387f0a6b821e308a4cd32fe8fc991f36d71b6d6531"
 related: []
 ---
 
