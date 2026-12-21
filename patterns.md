@@ -821,3 +821,37 @@ curve arithmetic.
 
 **Detection:** a 256-byte modulus constant (the RSA-2048 challenge number starts `c7970ceedcc3b075`) in runtime
 code, next to calls to the modexp precompile; then the contracts that call the verifier or name it in storage.
+
+## PQ-39: Secrets published on chain encrypted to RSA keys
+
+**Category:** classical-exposure
+
+**In words:** Publishes on chain a secret encrypted to RSA keys weaker than Ethereum's own; whoever factors the key recovers the secret and acts as its holder.
+
+**Trigger:** rsa-key
+
+A contract stores or emits a ciphertext encrypted to a recipient's RSA public key, and the plaintext is a secret that
+authorises signing or moving value: a validator's key share, a withdrawal secret, an operator's key. RSA keys up to
+2048 bits give at most 112 bits of security, which the December 2026 advisories single out: large classical
+computing may factor them, and a quantum computer does. One recipient, or a threshold of them, decrypts the
+ciphertext and recovers the secret, and whoever holds the secret then acts as its holder. SSV Network is the filed
+case: its network contract emits each operator's RSA-2048 public key in `OperatorAdded` and, for every validator,
+the encrypted shares in `ValidatorAdded`. A threshold of operators' keys (3 of 4, 5 of 7, 7 of 10, 9 of 13) decrypts
+the shares and reconstructs the validator's BLS key, which signs exits, slashable messages and, for a validator with
+0x00 withdrawal credentials, a change of the withdrawal address that takes its stake. The ciphertext and the public
+keys are on chain for good: an upgrade or a key rotation does not retract them, so only rotating the secret itself
+(exiting and re-depositing the validator under a fresh key) or moving the funds removes the exposure.
+
+What tells it apart: PQ-10 trusts RSA signatures an outside issuer makes, verified with `modexp`; here the contract
+verifies no signature and the RSA key only encrypts data published on chain, so the break is decryption, not forgery.
+PQ-6 trusts a BLS aggregate signature the contract checks; here no BLS signature is checked by the contract and the
+recovered BLS key signs for the beacon chain. PQ-7 rests on a trusted setup whose trapdoor lets proofs of false
+statements verify; here the recovered secret is real and the signature it makes is honest, so a new verifier does
+not help. PQ-35 checks a secret revealed on chain through `ecrecover`; here no secret is revealed and no `ecrecover`
+is involved, the ciphertext must be decrypted. PQ-25 breaks on the fork's new validator format; nothing here waits
+for a fork, the ciphertext is exposed today to anyone who factors the keys.
+
+**Detection:** a contract that emits or stores, beside recipients' public keys (for example an `OperatorAdded` event
+carrying a base64 PEM RSA public key), a ciphertext of a fixed public-key-encryption size per recipient (256 bytes
+for RSA-2048); confirmed from the protocol's share-encryption code and event layout that the plaintext is a secret
+and that a threshold of recipients reconstructs a signing key.
