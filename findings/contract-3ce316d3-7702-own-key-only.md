@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show recovery compared with ADDRESS, the self-call branch and relayer gate; owner-cannot-set call reverts; selfok passes; 0.295 ETH held under a live delegation"
   claims: "2d851aa4eb15808f9a5d7b6f3c08f37c4db358e3ebcae13678cac332dc7cc77e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Relayed batches need a signature recovering to ADDRESS (own, relayer, unauth); the self path (self, selfok) dies under EIP-3607; the immutable owner can only set relayers (owner-cannot-set)"
+  claims: "62d5f31fbc379ba0d06e2623471939ff28fcfaabd19ef0a917d77ac7e8db2a65"
 related: []
 ---
 
@@ -207,11 +213,11 @@ EOA (nonce 417) delegated by EIP-7702 to unverified logic 0x14eb85c766a24fa18a20
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 267 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 242 addresses in use run this code (its copies list).
 - Ruled out: a stored key or a key the admin can set: the only stored settings are the relayer flags, which the immutable owner 0xc248edad808faa531e7fd0b64ea5f97d122f0ab5 writes; a relayer only submits, the signature must still recover to ADDRESS.
 - Ruled out: an ERC-1271 path for another key: isValidSignature compares the recovered address with ADDRESS only.
 - Ruled out: breaks-by-itself: the recovery forwards all gas; the family replay 0x259b6d70a327af45f42625cacb7cd1cded2afb93d540f07ed30031150aa80f75 (another account, 0xd79ead367b8338a4107bec5a7f685631fe0f3d4e, not cited) succeeds under EIP-8151 and reverts only with the logic as real code there.
-- Ruled out: unused-implementation: a live EOA (nonce 417, 0.295 ETH); its last calls in the dossier are self-sent batches. The dossier counts 267 accounts with this logic; the richest it names, 0xd73d44149deb8aabd4b53197654a286dedfda827 ($96,379 in the study's data), also delegates to it. EIP-7702 accounts get no per-copy rows: this row carries the family's card.
+- Ruled out: unused-implementation: a live EOA (nonce 417, 0.295 ETH); its last calls in the dossier are self-sent batches. EIP-7702 accounts get no per-copy rows: this row carries the family's card.
 - Ruled out: a relayer with a wrong signature was not called: new reverting calls with custom errors did not answer through the gateway; the bytecode checks back the relayer gate instead.
 - Ruled out: old card: filed LOW, liveness; an own-key notice is INFORMATIONAL and, with no exit but the own key, funds-locked. No other filed card names this logic or its owner; findings/deboxtoken-32b77729-signed-shortcut-lost.md is a token, unrelated code.
 

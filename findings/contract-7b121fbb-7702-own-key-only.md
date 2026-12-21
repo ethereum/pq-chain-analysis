@@ -207,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode checks ownsig/ownraw compare the recovery with ADDRESS, execno reverts 0xe6fce6a5 for a non-EntryPoint caller, delegation and 0.0378 ETH re-read ok"
   claims: "c9f3fa0c4b20e15bf03f28f69541491369b9d07ecb2fac7193051fafb02d6fd6"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Validation needs ECDSA recovering to ADDRESS after the co-signer (merkle, ownsig, ownraw, cosign); call functions answer only the EntryPoint (execgate, execno); funds-locked holds"
+  claims: "6138d06fc21fd2a400cb7398a6fe5218066fff0fea123c6d065218c7d0a73e56"
 related: []
 ---
 
@@ -228,11 +234,11 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to 0x13e00e
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 336 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 168 addresses in use run this code (its copies list).
 - Ruled out: erc1271 or stored key: the code has no SLOAD and makes no ERC-1271 call for the account's own key; both recoveries compare with ADDRESS only (0x05d9-0x069c). The one ERC-1271 call goes to the co-signer contract and is required in addition, not instead.
 - Ruled out: direct path for another party: the call functions revert with 0xe6fce6a5 for any caller but EntryPoint 0x5ff1...2789, and the EntryPoint runs them only after validation passes.
 - Ruled out: breaks-by-itself: the recovery forwards all gas; the family's replay 0x3524...5aa1 (account 0xf1f8...0df5) succeeds under EIP-8151 with the delegation in place.
-- Ruled out: unused: an EOA with nonce 1 holding 0.0378 ETH, whose operation went through the EntryPoint on 2026-09-26 (block 26,058,613); the dossier counts 336 accounts on this code, the richest 0x1628fdcc88ccf409b58910492c1d2ad5f5fb5632; EIP-7702 accounts get no copy rows.
+- Ruled out: unused: an EOA with nonce 1 holding 0.0378 ETH, whose operation went through the EntryPoint on 2026-09-26 (block 26,058,613); EIP-7702 accounts get no copy rows.
 - Ruled out: co-signer: 0x980df04b4e8c40bc728198f998459700d97f083b (unverified; owner 0xb8a663951791a0586e9edd8677d7489cfb7fdeb0) is in mode 0 and checks a recovered signer against its stored allowlist; its own keys are a stored-key question for that contract, not this account's notice.
 - Ruled out: old card: filed LOW, impact liveness; an own-key notice is INFORMATIONAL and funds-locked here.
 

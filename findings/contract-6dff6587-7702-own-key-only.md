@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own and badsig require the signer to be ADDRESS, erc1271, erc1271old and erc1271-no accept only the account's key, hashonly sends nothing; relayed, used, owntx and bal back evidence"
   claims: "312259326ae68e43b0dea02c0bcc2e409e54ea1e25a20232718f9daf597595cc"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The only batch path needs a signer equal to ADDRESS (own, badsig), both 1271 checks accept only ADDRESS (erc1271, erc1271old, erc1271-no), and 0x7b6d6a18 only hashes (hashonly)"
+  claims: "8ab3c7acc59a079e5191884ee8ff67e2184f6894be3aeff459adfb4e99ef9af2"
 related: []
 ---
 
@@ -221,13 +227,13 @@ An EOA (nonce 3, 0.0047 ETH) delegated by EIP-7702 to unverified logic 0xd2c66eb
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2,646 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 196 addresses in use run this code (its copies list).
 - Ruled out: a stored key, owner or ERC-1271 route for another key: the only storage is the used-nonce map; both signature checks compare the recovered address with ADDRESS; a signature by another key returns 0xffffffff.
 - Ruled out: an unsigned batch for the account itself: no selector runs calls without the signature; 0x7b6d6a18 returns a hash for a list sending 1,000,000 ETH, far above the account's balance, so it sends nothing.
 - Ruled out: breaks-by-itself: the recovery forwards all gas, no fixed gas amount; the dossier lists no replays for this code.
 - Ruled out: unused address: a live EOA holding 0.0047 ETH that sent USDC transfers itself, the latest on 2026-11-04, and received ETH in the 90 days to the block; the last relayed batch found on Etherscan ran on 2026-05-14.
 - Ruled out: a relayed call with a foreign signature: no gateway answer to that reverting call; bytecode checks back the 'bad signature' path.
-- Ruled out: copies: the study counts 2,646 accounts on this logic; its richest is 0x7fa17b50bdd05cc508198e022a51b2e8767dac2b ($2,404 in the study's data). Etherscan lists two more contracts with the same bytecode as the logic. EIP-7702 accounts get no copy rows: this row carries the logic's card.
+- Ruled out: copies: EIP-7702 accounts get no copy rows: this row carries the logic's card.
 - Ruled out: consistency: the only other card on this logic or address is this row's old format-1 card, filed LOW with impact liveness; an own-key notice is INFORMATIONAL and, with no exit but the own key, funds-locked.
 
 ### History

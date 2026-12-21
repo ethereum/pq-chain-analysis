@@ -177,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own1271/other1271 show the ERC-1271 check takes only the account's key; deleg, nonce 979, 0 ETH and 225 sat WBTC re-read ok; execgate, badsig, pause-on-account rule out other exits"
   claims: "46f706d9d197896c55e0e0e6fd7596e64822ba67e4a282ee3ff0e7fa1ce440a9"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The account's isValidSignature accepts its own authorization signature and refuses another key's (own1271, other1271); executeMoveERC20 and pause refuse other callers (execgate, pause-on-account)"
+  claims: "0ff65a0afaa9ad5a796da22114496ed9eec3c8f99a4755fa03407bb37d124281"
 related: []
 ---
 
@@ -198,7 +204,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x6d94554900937c5b
 
 ### Checks
 
-- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 41 new accounts delegating to 0x6d94554900937c5b3efb52ed21c09a4953b7c451; type-4 authorizations since 2026-10-20 show 120 accounts delegating to it at the block, and this one holds the most.
+- Header facts at block 26,590,000; 184 addresses in use run this code (its copies list).
 - The own-key call uses the account's authorization in transaction 0x1c6d78798d2dd520fbd8e377f48753c9a6c0b8017a0e711ecd036b569f467041: the hash keccak256(0x05 || rlp([1, delegate, 978])) and its (r, s, 27 + y_parity), which recover to the account.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - Ruled out: other entry points. Of the service's functions reachable on a delegated account, executeMoveERC20 answers only a call from the service itself (execgate), and the service's own moveERC20 recovers a signer from an EIP-712 message and reverts InvalidSigner for anything that is not that signature, re-run with a forged one (badsig). Traced on a local replay of this state: the recovered signer is compared with the `account` argument itself, not a fixed operator key, and the per-account nonce and block-list (be0c742c, notblocked) are keyed the same way. Its setters (pause, blockAccount and the like) revert with the same "not self" guard whenever address(this) is the account rather than the service (pause-on-account); its getters (owner, feeWallet, paused) only read the account's empty storage.

@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ownsig bytes require the recovered address to equal ADDRESS; ercreject (foreign signature, nonce 7) reverts 0x8baa579f; execgate and notauth show only the stored factory executes."
   claims: "3b10e39c83a440aac0b691dbffcc377058d53ac1438d185b9fd0d79a16ade2fa"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The account's 7702 delegate requires the recovered signer to equal ADDRESS (ownsig), a foreign signature reverts (ercreject), no 1271 path; only the stored factory executes"
+  claims: "6e17a8849518fadc8efda281f2dc4fc5ca73efab29829e3643478756a8a81c36"
 related: []
 ---
 
@@ -215,12 +221,12 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 delegation indicator 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 51 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 30 addresses in use run this code (its copies list).
 - Ruled out: another key or an ERC-1271 path: the code has no isValidSignature selector and no stored signer; a factory change at the current nonce (7) with a future deadline and a foreign signature reverts InvalidSignature.
 - Ruled out: funds-locked: not claimed. execute is open to the stored factory with no signature from the account (a call from 0x0265abb4be4e1c4ffb527e0221f7a3deb43f2d94 succeeds), so this logic does not lock what the account holds.
 - Ruled out: fixed-gas-recovery: the precompile gets all gas (GAS then STATICCALL), so EIP-8151's higher price cannot make the call fail; the dossier holds no replay of this account's transactions.
 - Ruled out: breaks-by-itself: the account's code is a delegation, which EIP-8151 still recovers, and the dossier replays no real transaction of it, so nothing fails on activation.
-- Ruled out: unused-implementation: this address is the account in use (nonce 2, factory counter 7), not the delegate 0x5e0e959a; the delegate and the other 50 addresses that run its code are their own rows.
+- Ruled out: unused-implementation: this address is the account in use (nonce 2, factory counter 7), not the delegate 0x5e0e959a; the delegate and the other addresses that run its code are their own rows.
 - Ruled out: the factory's own code: not read for this card beyond the gate on execute; what the factory does with the power the account gave it belongs to its own row.
 
 ### History
