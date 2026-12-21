@@ -2,7 +2,7 @@
 id: permissionlessnoderegistry-4f4bfa08-stored-bls-key
 format: 2
 title: Stader permissionless node registry cannot match validators to their new keys
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Queued deposits and withdrawals use the stored key; the Stader timelock can upgrade the registry."
 category: breaks-at-activation
@@ -24,7 +24,7 @@ contract:
   admin: "0x67b12264ca3e0037fc7e22f2457b42643a04c86e"
 value:
   usd: 4629
-  whose: 
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -145,12 +145,52 @@ checks:
   has: "import { IStaderConfig }"
   says: "the verified source names the Stader config contract"
   for: [project]
+- id: collateral
+  source: "0xc2c4844b5b27a2395c2f16a07ac7bb2e7e0f07ad"
+  file: contracts/PermissionlessNodeRegistry.sol
+  line: 44
+  has: "uint256 public constant COLLATERAL_ETH = 4 ether;"
+  says: "each validator key comes with 4 ETH of the node operator's collateral"
+  for: [whose, notes]
+- id: collateral-paid
+  source: "0xc2c4844b5b27a2395c2f16a07ac7bb2e7e0f07ad"
+  file: contracts/PermissionlessNodeRegistry.sol
+  line: 751
+  has: "if (msg.value != keyCount * COLLATERAL_ETH) {"
+  says: "adding keys requires the operator to send the collateral"
+  for: [whose, notes]
+- id: collateral-to-pool
+  source: "0xc2c4844b5b27a2395c2f16a07ac7bb2e7e0f07ad"
+  file: contracts/PermissionlessNodeRegistry.sol
+  line: 474
+  has: "IPermissionlessPool(staderConfig.getPermissionlessPool()).receiveRemainingCollateralETH{ value: _amount }();"
+  says: "the rest of the collateral goes to the pool for the validator's full deposit"
+  for: [whose, notes]
+- id: collateral-back
+  source: "0xc2c4844b5b27a2395c2f16a07ac7bb2e7e0f07ad"
+  file: contracts/PermissionlessNodeRegistry.sol
+  lines: [729, 731]
+  has: "IOperatorRewardsCollector(staderConfig.getOperatorRewardsCollector()).depositFor{ value: (COLLATERAL_ETH - staderConfig.getPreDepositSize()) }(operatorAddress);"
+  says: "a key with an invalid signature returns the rest of its collateral to the operator"
+  for: [whose, notes]
+- id: proxyadmin-owner
+  call: "0x67b12264ca3e0037fc7e22f2457b42643a04c86e"
+  fn: "owner()(address)"
+  is: "0x1112d5c55670cb5144bf36114c20a122908068b9"
+  says: "the registry's proxy admin is owned by the Stader timelock, which can upgrade it"
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a2923c-ffd4-75ad-bc8a-f30acc5776d8"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposits load operators' stored 48-byte keys; after the fork they make validators that exit at once; operators replace unused keys, proxy admin can upgrade: LOW, whose users"
+  claims: "99ff298288d593707fa0503972feed5229882318e7595613a42b6b04104af0c9"
 related: []
 ---
 
@@ -170,6 +210,10 @@ This Stader node registry stores each validator's 48-byte BLS key and maps it to
 
 PermissionlessNodeRegistry.sol 49 holds validatorIdByPubkey (bytes => uint256); addValidatorKeysWithUtilizeSD stores each validator's 48-byte pubkey in validatorRegistry and the map (188). markValidatorReadyToDeposit (217) resolves ready keys through the map (234); withdrawnValidators (275) resolves reported keys the same way (282). PermissionlessPool.stakeUserETHToBeaconChain (PermissionlessPool.sol 126) walks the queued validator ids and fullDepositOnBeaconChain (241) reads the stored pubkey and deposit signature from validatorRegistry(_validatorId) (248-250) and deposits them (262). After the fork a validator's new XMSS key has no entry in the map; the stored key resolves to the validator id, but a deposit naming a BLS key is credited to compute_legacy_xmss_pubkey(key), an unregistered validator exited at the fork or a new one exited at once. nextValidatorId() is 3,384, nextQueuedValidatorIndex() is 3,370 and 577 validators are active at the block. The registry is a TransparentUpgradeableProxy whose admin is 0x67b12264ca3e0037fc7e22f2457b42643a04c86e; the Stader timelock 0x1112D5C55670Cb5144BF36114C20a122908068B9 holds DEFAULT_ADMIN_ROLE (hasRole true) and can upgrade it.
 
+The ETH the registry holds is node operators' collateral: each key requires 4 ETH (44, 751); 1 ETH is pre-deposited and the rest waits here until the validator's full deposit (474) or returns to the operator on an invalid signature (729-731).
+
+The proxy admin 0x67b12264ca3e0037fc7e22f2457b42643a04c86e is owned by 0x1112d5c55670cb5144bf36114c20a122908068b9, the address that holds the registry's admin role, so it can upgrade the registry before the fork.
+
 ### Checks
 
 - eth_getCode at block 26,670,009: 2,227 bytes
@@ -185,7 +229,5 @@ PermissionlessNodeRegistry.sol 49 holds validatorIdByPubkey (bytes => uint256); 
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: #3983: whose answered (node operators' collateral).
 
-### Questions
-
-- The registry holds ETH and a priced token at the block; whose funds they are is not established.

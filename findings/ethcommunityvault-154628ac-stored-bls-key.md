@@ -2,7 +2,7 @@
 id: ethcommunityvault-154628ac-stored-bls-key
 format: 2
 title: StakeWise community vault cannot top up validators once keys turn post-quantum
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Top-ups need a recorded key, and none is live after the fork; an approved consolidation or an upgrade records new ones."
 category: breaks-at-activation
@@ -95,12 +95,25 @@ checks:
   has: "@author StakeWise"
   says: "the verified source names StakeWise as its author"
   for: [project]
+- id: security-deposit
+  source: "0x90e4ddfd84127a147932c0d5926b26e5e28a1404"
+  file: contracts/vaults/modules/VaultEthStaking.sol
+  line: 30
+  has: "uint256 private constant _securityDeposit = 1e9;"
+  says: "every vault is created with a fixed 1 gwei security deposit"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2923c-ffd4-75ad-bc8a-f30acc5776d8"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: top-ups need a recorded key (ValidatorUtils 139); totalAssets is the 1 gwei security deposit, so no validator funded: dormant; consolidation or admin upgrade records new keys. LOW"
+  claims: "512189785aac272b2462f2a72952a3dfd65f830257f21737d74c5316bca149e7"
 related: []
 ---
 
@@ -118,7 +131,7 @@ This StakeWise community vault records each validator's 48-byte key and tops it 
 
 ### Mechanism
 
-registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Validators (VaultValidators.sol 61); fundValidators (VaultValidators.sol 119) calls getValidatorDeposits with isTopUp, which reverts unless v2Validators holds keccak256 of the deposit's key (ValidatorUtils.sol 139). Under the pq fork every registered validator takes its XMSS key and every unregistered one is exited; a deposit naming a BLS key is credited to compute_legacy_xmss_pubkey(key), an exited validator or a new legacy validator exited at once. So the stored key no longer reaches a live validator and the new key fails the check. An oracle-approved consolidation records its destination key (ValidatorUtils.sol 274-275), and the vault's admin (admin() 0x144a98cb1cdbb23610501fe6108858d9b7d24934) can upgrade it (VaultVersion.sol 28-35). At the block totalAssets is 1 gwei; whether it ever had validators is not established.
+registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Validators (VaultValidators.sol 61); fundValidators (VaultValidators.sol 119) calls getValidatorDeposits with isTopUp, which reverts unless v2Validators holds keccak256 of the deposit's key (ValidatorUtils.sol 139). Under the pq fork every registered validator takes its XMSS key and every unregistered one is exited; a deposit naming a BLS key is credited to compute_legacy_xmss_pubkey(key), an exited validator or a new legacy validator exited at once. So the stored key no longer reaches a live validator and the new key fails the check. An oracle-approved consolidation records its destination key (ValidatorUtils.sol 274-275), and the vault's admin (admin() 0x144a98cb1cdbb23610501fe6108858d9b7d24934) can upgrade it (VaultVersion.sol 28-35). At the block totalAssets is 1 gwei, the fixed security deposit every vault makes at creation (VaultEthStaking.sol 30), so the vault has funded no validator and recorded no key: it is dormant. A validator it registers before the fork has its top-ups refused after it; one registered after the fork records the new key.
 
 ### Checks
 
@@ -136,7 +149,5 @@ registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Valid
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: #3983: the question answered (no validator funded; dormant).
 
-### Questions
-
-- The vault holds 1 gwei and its totalAssets is 1 gwei at the block; whether it has or plans validators is not established.

@@ -1,10 +1,10 @@
 ---
 id: nodeoperatorsregistry-ae7b191a-stored-bls-key
 format: 2
-title: Lido SimpleDVT module cannot deposit validators after the post-quantum fork
-status: candidate
+title: Lido SimpleDVT module would deposit stored BLS keys after the fork; none vetted
+status: confirmed
 severity: LOW
-justification: "Deposits of stored keys stop at the fork; operators can replace unused keys and Lido's DAO sets the limit."
+justification: "No vetted key waits, so nothing deposits with nobody acting; unused keys can be replaced before a role holder vets them."
 category: breaks-at-activation
 pattern: PQ-25
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Before the fork, remove the module's unused BLS keys and add each validator's new key; Lido's DAO sets the staking limit."
+action: "Before vetting keys after the fork, remove the unused BLS keys and add each validator's new key."
 evidence_level: source
 checks:
 - id: impl-name
@@ -146,13 +146,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposits load stored keys (697, 821-850); getStakingModuleSummary shows 0 depositable, so dormant until a role holder vets keys (384); unused keys can be replaced: LOW"
+  claims: "225b20588250d53272133faf9ab0b92efef54fb80dce467418c7bd75c3946c88"
 related: []
 ---
 
 ## What happens
 
-This Lido SimpleDVT staking module deposits only the 48-byte keys node operators stored in it, taking the next unused ones. At EIP-8530's fork every validator takes a new XMSS key or exits, so a deposit of a stored BLS key creates a validator that exits at once.
+This Lido SimpleDVT module deposits only the 48-byte keys its operators stored. After EIP-8530's fork a deposit of a stored BLS key makes a validator that exits at once. No vetted key waits to be deposited, so the path is dormant until a role holder vets more keys.
 
 ## Evidence
 
@@ -164,7 +170,7 @@ This Lido SimpleDVT staking module deposits only the 48-byte keys node operators
 
 ### Mechanism
 
-obtainDepositData (NodeOperatorsRegistry.sol 697) allocates deposits across node operators and _loadAllocatedSigningKeys (821) loads the keys at depositedSigningKeysCount from storage with SigningKeys.loadKeysSigs (line 850), which returns the 48-byte pubkeys and their 96-byte deposit signatures to the staking router. Under the pq fork a deposit request naming a BLS key resolves to compute_legacy_xmss_pubkey(key): an unregistered validator (exited at the fork) or a new validator exited at once, so the deposit funds no live validator. Operators add keys with addSigningKeys (964) and remove only keys not yet deposited with removeSigningKeys (1018, 1171-1174); setNodeOperatorStakingLimit (384) vets the count, so replacing unused keys and vetting them resumes deposits. The module sits behind Lido's Aragon AppProxyUpgradeable, whose implementation is the app base in Lido's kernel (implementation() 0x6828b023e737f96b168acd0b5c6351971a4f81ae); Lido's DAO controls that base. The module reports 7,079 exited, 12,079 deposited and 0 depositable validators at the block; keys stored before the fork are BLS keys.
+obtainDepositData (NodeOperatorsRegistry.sol 697) allocates deposits across node operators and _loadAllocatedSigningKeys (821) loads the keys at depositedSigningKeysCount from storage with SigningKeys.loadKeysSigs (line 850), which returns the 48-byte pubkeys and their 96-byte deposit signatures to the staking router. Under the pq fork a deposit request naming a BLS key resolves to compute_legacy_xmss_pubkey(key): an unregistered validator (exited at the fork) or a new validator exited at once, so the deposit funds no live validator. Operators add keys with addSigningKeys (964) and remove only keys not yet deposited with removeSigningKeys (1018, 1171-1174); setNodeOperatorStakingLimit (384) vets the count, so replacing unused keys and vetting them resumes deposits. The module sits behind Lido's Aragon AppProxyUpgradeable, whose implementation is the app base in Lido's kernel (implementation() 0x6828b023e737f96b168acd0b5c6351971a4f81ae); Lido's DAO controls that base. The module reports 7,079 exited, 12,079 deposited and 0 depositable validators at the block, so with nobody acting no deposit happens: the path is dormant. It reopens when a role holder raises a staking limit (line 384); keys stored before the fork are BLS keys, so the unused ones must be replaced first.
 
 ### Checks
 
@@ -183,8 +189,4 @@ obtainDepositData (NodeOperatorsRegistry.sol 697) allocates deposits across node
 - 2026-12-20: judgment written for issue #3917.
 - 2026-12-20: #3950: second reader; facts hold, a question added on what stops with no vetted key left.
 - 2026-12-20: copies settled to 2: the other proxy 0x55032650b14df07b85bf18a3a3ec8e0af2e028d5 reads implementation 0x6828b023e737f96b168acd0b5c6351971a4f81ae and runs the same 1,035-byte proxy code at the block, backed by its checks.
-
-### Questions
-
-- The module has no vetted key waiting to be deposited at the block, and vetting more is an act of Lido's DAO; with nobody
-  acting, does any deposit of a stored BLS key happen after the fork?
+- 2026-12-21: #3983: the question answered (no vetted key waits; dormant).
