@@ -13,7 +13,7 @@ entry-by-own-signature-only|0xbd351bde09e79d82bf127cc55426fe641199608a	1	51027	s
 entry-by-own-signature-only|0xbd18a4335aef9c1bff9ca2f7166ae8b9c5420a7b	1	51073	settled	reader-186	kept	2026-12-21T17:33:45Z	casinoProxy 0xbd18a433: move (casinoProxy.sol 331-337) is onlyAuthorized (189-192) and recovers player = ecrecover(keccak256(data), v, r, s) (333), checks the player is the first address in data (335, 344-356) and calls the game; authorizeCasino (288-292) requires the player's signature. PQ-21 entry-by-own-signature-only, migration notice, INFORMATIONAL, liveness: a player whose account takes real code cannot play or authorize a casino; the authorized casino sends move and the player's account is never called before the check, so the player cannot vouch; unfixed: no-vouch (lead ruling #4197). The player can still requestWithdrawal (102-104) and withdraw (118-126) directly, so no funds are locked. Refuter r-bd18a433 agreed; draft written by the reader session (subagent quota unavailable).
 entry-by-own-signature-only|0xabd785db74609461ec10d023625d3e09a16746d0	1	51288	taken	reader-186			
 entry-by-own-signature-only|0xae686daf245208a3d6a3d0f9c4c4e87f23d78904	1	51296	taken	reader-186			
-entry-by-own-signature-only|0xa5c007a06227c2a5d173d89b1e636ca00a7c34ae	1	51310	taken	reader-186			
+entry-by-own-signature-only|0xa5c007a06227c2a5d173d89b1e636ca00a7c34ae	1	51310	authored	reader-186			
 entry-by-own-signature-only|0xbf6c2eb9dfd0f90577d5ffa51759e9d878114411	1	51369	taken	reader-186			
 entry-by-own-signature-only|0xc001160d7e90e8534aa6d719d20f0e5425c25b40	1	51452	taken	reader-186			
 entry-by-own-signature-only|0xc0384cda6bb2128d8c77e1aa39d0eb75347c1710	1	51509	taken	reader-186			

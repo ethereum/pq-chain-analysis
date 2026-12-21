@@ -81,3 +81,4 @@ at	key	who	step	outcome	detail
 2026-12-21T17:38:37Z	entry-by-own-signature-only|0xbd18a4335aef9c1bff9ca2f7166ae8b9c5420a7b	reader-186	file	kept	findings/casinoproxy-bd18a433-entry-by-own-signature-only.md
 2026-12-21T17:38:37Z	entry-by-own-signature-only|0xbd351bde09e79d82bf127cc55426fe641199608a	reader-186	file	kept	findings/rlbreedingmanager-bd351bde-entry-by-own-signature-only.md
 2026-12-21T17:38:37Z	entry-by-own-signature-only|0xc3e7aac0b4ecdc1fd904529f614bb54b41a4cbe3	reader-186	file	kept	findings/dagoramarketplace-c3e7aac0-entry-by-own-signature-only.md
+2026-12-21T17:51:40Z	entry-by-own-signature-only|0xa5c007a06227c2a5d173d89b1e636ca00a7c34ae	a-a5c007a0	author	finding	confirmed INFORMATIONAL PQ-21 as router-a5c007a0-entry-by-own-signature-only
