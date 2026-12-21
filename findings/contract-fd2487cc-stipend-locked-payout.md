@@ -2,7 +2,7 @@
 id: contract-fd2487cc-stipend-locked-payout
 format: 2
 title: 'Doubler pays queued participants only by sends the next entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -74,13 +74,19 @@ checks:
   selector: '0xfd2487cc0e5dce97f08be1bc8ef1dce8d5988b4d'
   fn: enter()
   says: 'the code has enter(), the function that queues and pays'
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, action]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() queues and pays the head by unchecked send in a later entrant's transaction; no withdraw, collectedFees 0; head 0xddac6bf4 no code; 32.44 ETH held."
+  claims: "7fa64fcd7649becb6cd46ec1fd8718a3ae691ce343b920786d6760626713b237"
 related: []
 ---
 

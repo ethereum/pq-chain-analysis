@@ -2,7 +2,7 @@
 id: contract-ba69e7c9-stipend-locked-payout
 format: 2
 title: 'SmartRevshare pays daily returns only by sends a new investor triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A new investment pays others'' daily share by unchecked send; a coded investor''s share is dropped for good.'
 category: migration-notice
@@ -33,6 +33,16 @@ impact: funds-locked
 action: 'Keep an investor''s account free of code that can''t take 2,300 gas while it is owed payouts; the manager can''t return them.'
 evidence_level: bytecode
 checks:
+- id: invest
+  selector: '0xba69e7c96e9541863f009e713caf26d4ad2241a0'
+  fn: invest()
+  says: 'the code has invest(), the entry that queues an investor and pays due shares'
+  for: [what, evidence-1, justification, action]
+- id: send-seq
+  bytecode: '0xba69e7c96e9541863f009e713caf26d4ad2241a0'
+  has: '82818181858883f1'
+  says: 'the code pays with the send CALL sequence (DUP3 DUP2 DUP2 DUP2 DUP6 DUP9 DUP4 CALL)'
+  for: [what, evidence-1, justification, action]
 - id: pool
   call: '0xba69e7c96e9541863f009e713caf26d4ad2241a0'
   fn: balance()(uint256)
@@ -69,7 +79,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: invest() queues the sender and pays due investors by unchecked send in the new investor's transaction; no withdraw; investor 0 0x5c119783 no code; 30.95 ETH held."
+  claims: "c88b873676041744a35ccdeb86d1def26e64a4485759e77c845daaca3a49378d"
 related: []
 ---
 

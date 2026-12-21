@@ -2,7 +2,7 @@
 id: contract-fe9c6994-stipend-locked-payout
 format: 2
 title: 'Doubler pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -80,7 +80,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() queues and pays the head by unchecked send in a later entrant's transaction; no withdraw, collectedFees 0; head 0xdd098bb9 no code; 2.529 ETH held."
+  claims: "6ee7e0527ff440fac650d63b7a993a28d425c0fb435d69b06b927994f95513c6"
 related: []
 ---
 

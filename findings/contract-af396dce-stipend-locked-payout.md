@@ -2,7 +2,7 @@
 id: contract-af396dce-stipend-locked-payout
 format: 2
 title: 'LastIsMe pays a round''s winner only by a send the next buyer triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The next ticket buyer pays the winner by unchecked send; a coded winner''s jackpot rolls into the next round.'
 category: migration-notice
@@ -73,7 +73,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyTicket pays the stored winner by unchecked send in the next buyer's transaction and rolls the jackpot on; winner 0x6f4250b4 no code; 1 ETH held."
+  claims: "61b5c81abaa63a8ad8a0a85b4de48c360ba188746fe58c23abe27fa064865e39"
 related: []
 ---
 

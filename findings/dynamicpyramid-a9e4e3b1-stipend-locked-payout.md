@@ -2,7 +2,7 @@
 id: dynamicpyramid-a9e4e3b1-stipend-locked-payout
 format: 2
 title: 'DynamicPyramid pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A later entry pays the queue by unchecked send; a coded participant is passed over and its payout stays, with no exit.'
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 55447
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -74,6 +74,12 @@ checks:
   is: '0x000000000000000000000000000000000000000000000000e42c384174932ded'
   says: 'the pool for queued payouts is 16.44 ETH'
   for: [evidence-2, notes, whose]
+- id: fees-held
+  storage: '0xa9e4e3b1da2462752aea980698c335e70e9ab26c'
+  slot: '0x1'
+  is: '0x000000000000000000000000000000000000000000000000008579f397434cd0'
+  says: 'the creator''s uncollected fees are 0.03757 ETH'
+  for: [whose, notes]
 - id: order
   storage: '0xa9e4e3b1da2462752aea980698c335e70e9ab26c'
   slot: '0x4'
@@ -115,7 +121,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: addPayout pays the queue by unchecked send in a later entrant's transaction; no withdraw; head 0x1e2c1dfa no code; 36.98 ETH held, whose mixed (0.038 ETH creator fees)."
+  claims: "a64fa2ac988176ccc2efe68603528eec5c99831d30022585970af47c0eb33abd"
 related: []
 ---
 
@@ -132,7 +144,7 @@ DynamicPyramid is a 2016 pyramid: each entry of 1 ETH or more queues its sender 
 
 ### Mechanism
 
-The fallback calls init (lines 27-44), which for 1 ETH or more calls addPayout (lines 47-67): it queues msg.sender with a payout of msg.value times the multiplier (line 49), adds the entry less the fee to balance, then while balance exceeds the head's payout sends it (line 62) with no check of the result, reduces balance and advances payoutOrder (lines 64-65). A send to an account whose code needs more than 2,300 gas fails, the entrant's transaction succeeds, the participant is passed over for good, and the ETH stays outside balance and collectedFees. The owner's functions (lines 70-110) take only collectedFees or change parameters. At the block: pool 16.44 ETH, payoutOrder 136 of 320 participants, the head 0x1e2c1dfa (no code) owed 135 ETH; the balance holds about 20.5 ETH more than the pool and fees, which nothing can move.
+The fallback calls init (lines 27-44), which for 1 ETH or more calls addPayout (lines 47-67): it queues msg.sender with a payout of msg.value times the multiplier (line 49), adds the entry less the fee to balance, then while balance exceeds the head's payout sends it (line 62) with no check of the result, reduces balance and advances payoutOrder (lines 64-65). A send to an account whose code needs more than 2,300 gas fails, the entrant's transaction succeeds, the participant is passed over for good, and the ETH stays outside balance and collectedFees. The owner's functions (lines 70-110) take only collectedFees or change parameters. At the block: pool 16.44 ETH, payoutOrder 136 of 320 participants, the head 0x1e2c1dfa (no code) owed 135 ETH; collectedFees is 0.03757 ETH, the creator's (collectAllFees, line 70), and the balance holds about 20.5 ETH more than the pool and fees, which nothing can move; whose is mixed.
 
 ### Checks
 

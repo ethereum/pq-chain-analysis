@@ -2,7 +2,7 @@
 id: ethone-020522bf-stipend-locked-payout
 format: 2
 title: 'EthOne pays its earlier investors only by sends a new investor triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A new investor''s deposit pays the upline by unchecked send; a coded investor''s share is dropped, with no other exit.'
 category: migration-notice
@@ -109,7 +109,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the deposit that fills the level pays tree positions by unchecked send in its transaction; no owner or withdraw; position 10 no code; 400 ETH held."
+  claims: "0df81f7580352da75efc03194b9be44ffcbd5afe5df040c8504078b3ef9c6db2"
 related: []
 ---
 
