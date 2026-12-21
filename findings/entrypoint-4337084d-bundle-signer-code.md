@@ -84,6 +84,16 @@ sources:
   date: 2026-11-25
   by: ai-assisted
   verdict: reported
+- who: "parithosh:01a25a43-beea (Claude), issue #3978, UserOperationEvent over blocks 26,445,000-26,660,000 (2026-11-18 to 2026-12-18, 29.96 days), signer code and nonce read at block 26,660,000: Pimlico singleton paymaster signer 0x4337dd7891df2580890e4f6eab503465efeb6afe (paymaster 0x888888888888ec68a58ab8094cc1ad20ba3d2402) 19,550 accounts, 57,973 ops (1,935 a day); Alchemy Gas Manager verifyingSigner 0x13dc4c4458941ef33e02c9b5a34c4d55b6f5dbc2 (paymaster 0x000000000804ff442be7d200445362c46a008add) 3,275 accounts, 7,361 ops (246 a day); both EOAs, no code, nonce 0"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+  pattern: PQ-23
+- who: "parithosh:01a25f3a-cd7a (Zhipu GLM), issue #4005, paymasterAndData recovered per op over the same blocks, signer sets read at block 26,660,000. MixinPaymaster 0x9ea4e12ba5549a5f47e953043480716437d5ec6a: 7,408 ops (247 a day), 3,083 senders; of 312 sampled ops, 295 (94.6%) are signed by 0x3cdb4c6407b6fc21a1e6ffdbef927d86a02bfd5d and 17 (5.4%) by 0x56763b1eef88357e6054bc51a92f97cb83770722, both registered and both EOAs with no code and nonce 0; 0x3cdb4c64 is the key the paymaster's users depend on, the one the paymaster's PQ-17 card in fixed/ names"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+  pattern: PQ-23
 reviews:
 - who: EntryPointRefuter, refuter (a fresh agent that tried to break the card)
   date: 2026-11-25

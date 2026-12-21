@@ -220,6 +220,55 @@ checks:
   has: "Rocket Pool is a first-of-its-kind Ethereum staking pool protocol"
   says: "the verified source names Rocket Pool as its author"
   for: [project]
+- id: storage-guard
+  source: "0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46"
+  file: contracts/contract/RocketStorage.sol
+  line: 215
+  has: "function setAddress(bytes32 _key, address _value) onlyLatestRocketNetworkContract override external {"
+  says: "only a current Rocket Pool network contract can set a contract address, the delegate's included"
+  for: [justification, action, notes]
+- id: storage-guard-rule
+  source: "0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46"
+  file: contracts/contract/RocketStorage.sol
+  line: 70
+  has: "require(booleanStorage[keccak256(abi.encodePacked(\"contract.exists\", msg.sender))], \"Invalid or outdated network contract\");"
+  says: "after initialisation the caller must be a registered network contract"
+  for: [notes]
+- id: expiry-buffer
+  source: "0xca3dd4bee7c174903dbf66c3897c27e9adaaebdd"
+  file: contracts/contract/megapool/RocketMegapoolDelegateBase.sol
+  line: 41
+  has: "uint256 constant internal upgradeBuffer = 120 days;"
+  says: "a deprecated delegate expires 120 days later"
+  for: [notes]
+- id: expiry-set
+  source: "0xca3dd4bee7c174903dbf66c3897c27e9adaaebdd"
+  file: contracts/contract/megapool/RocketMegapoolDelegateBase.sol
+  lines: [55, 58]
+  has: "expirationTime = block.timestamp + upgradeBuffer;"
+  says: "a network contract's upgrade deprecates the delegate, starting the countdown"
+  for: [notes]
+- id: expiry-forces
+  source: "0x1b389d76a04d01026c5f5b0a125d4ccf26f9cd51"
+  file: contracts/contract/megapool/RocketMegapoolProxy.sol
+  lines: [99, 100]
+  has: "if (getDelegateExpired()) { _delegateUpgrade();"
+  says: "once the delegate has expired, any call to the megapool switches it to the network's current delegate"
+  for: [action, notes]
+- id: delegate-latest
+  call: "0x1d8f8f00cfa6758d7be78336684788fb0ee0fa46"
+  fn: "getAddress(bytes32)(address)"
+  args:
+  - "0x545ae0a88400bfdb684d4c4645ecafa0a1d9b7d552c288cde0014b9570fb26a3"
+  is: "0xca3dd4bee7c174903dbf66c3897c27e9adaaebdd"
+  says: "the network's current megapool delegate is the one this megapool uses"
+  for: [notes]
+- id: delegate-expiry
+  call: "0xca3dd4bee7c174903dbf66c3897c27e9adaaebdd"
+  fn: "getExpirationTime()(uint256)"
+  is: 0
+  says: "the current delegate has not been deprecated at the block"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2923c-ffd4-75ad-bc8a-f30acc5776d8"
   date: 2026-12-20
@@ -245,6 +294,8 @@ This Rocket Pool megapool stores each validator's 48-byte key and signature, dep
 
 newValidator (RocketMegapoolDelegate.sol 225) stores the validator's key in pubkeys (245). assignFunds (328) reads pubkeys[_validatorId] (341) and deposits 1 ETH from it (343); stake (363) reads the same stored key (386) and deposits the rest (388). RocketMegapoolManager.stake (RocketMegapoolManager.sol 100) requires the beacon chain validator's pubkey to equal the stored key (118) before calling _megapool.stake(_validatorId) (120). Under the pq fork a deposit naming a BLS key resolves to compute_legacy_xmss_pubkey(key), an unregistered validator exited at the fork or a new validator exited at once. A new delegate can be set for the network in rocketStorage, and the megapool's delegateUpgrade (RocketMegapoolProxy.sol 115) switches to it when called by the node operator or its withdrawal address (129-132); getDelegate and getEffectiveDelegate both return 0xca3dd4be at the block, with useLatestDelegate false. The megapool has 9 validators and 279 ETH assigned (getAssignedValue), with a 36 ETH node bond and 252 ETH of user capital recorded; the manager reports 5,755 validators.
 
+Only a registered Rocket Pool network contract sets rocketMegapoolDelegate (RocketStorage.sol 215, 70). Deprecating a delegate starts a 120-day countdown (RocketMegapoolDelegateBase.sol 41, 55-58), after which any call moves the megapool to the current delegate (RocketMegapoolProxy.sol 99-100), without its operator. At the block this megapool uses the current delegate, not deprecated.
+
 ### Checks
 
 - eth_getCode at block 26,670,009: 45 bytes
@@ -262,8 +313,8 @@ newValidator (RocketMegapoolDelegate.sol 225) stores the validator's key in pubk
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: #3983: who sets the delegate answered; the copies question stays.
 
 ### Questions
 
-- admin is empty: the megapool's delegate changes to the network's current rocketMegapoolDelegate through delegateUpgrade, called by the node operator or its withdrawal address; who sets that address in rocketStorage is not established here.
 - copies is 392: a scan of the manager's 5,755 validators at the block found 392 distinct megapools; whether other megapools exist outside that set is not established.
