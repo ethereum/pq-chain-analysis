@@ -2,7 +2,7 @@
 id: contract-d7782974-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code can never withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -87,6 +87,20 @@ checks:
   for:
   - evidence-2
   - justification
+- id: caller-given-code
+  call: "0xd778297494c9e5e1a20b5e25fcc6c605f9b27bcf"
+  data: "0x3ccfd60b"
+  from: "0x656062bae69a1ac042826e9a8b6ec2a7cce652dc"
+  override:
+    "0x656062bae69a1ac042826e9a8b6ec2a7cce652dc":
+      code: "0x00"
+  reverts_with: "sorry humans only"
+  says: "the same call reverts at the code-size check once the same account has code (state override)"
+  for:
+  - what
+  - evidence-2
+  - justification
+  - action
 - id: player-code
   code: "0x656062bae69a1ac042826e9a8b6ec2a7cce652dc"
   is: "empty"
@@ -163,7 +177,19 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS6, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim's check is ok on the node: EXTCODESIZE(CALLER) gate, revert reason, withdraw() selector, player-without-code success vs contract revert, delegated player's refusal and vault, player vaults match"
+  claims: "c8c4dae7d523f7df34f5946d1ee8af41a96111a0a15fdab3b50ac65f29b72f21"
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS6, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim's check is ok on the node, action backed by caller-given-code (state override): same player's address reverts once it has code"
+  claims: "85d4ceb5fad0c8097b5852b1d4b55089168c61cb889e452a5bbb8756cf91114f"
 related: []
 ---
 
@@ -188,10 +214,7 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 1 (0x656062bae69a1ac042826e9a8b6ec2a7cce652dc), which has no code and has sent 71 transactions, it succeeds. Its vaults: 0.1559 ETH. Player 10 (0x2104dd5ef0f0512b05838e2e3fdbeb91780ea5f3) already holds an EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b and is refused today with 0.0141 ETH in its vaults; 3 delegated players with a balance in all.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 25 players, 14 with a balance.
 
-### Questions
-
-- The code is unverified: does any other function pay a player's vaults, or let an owner move the balance? Until that is read, the card does not say withdraw is the only payout.
-
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514).
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS6, Claude (Anthropic)); a symbolic walk of the decompiled bytecode found withdraw's only ether-out paths: the caller's own vault payout and two fixed company fee-split addresses, unrelated to the `admin` address. One other function sends the contract's whole balance, but only when called by the address in `owner()` (the same address as `admin`): it pays the operator, not a player, so it does not add a second path that pays a player's vault. The contract holds 0.3588 ETH.
