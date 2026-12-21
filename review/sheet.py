@@ -10,7 +10,7 @@
 Outcomes: kept (a finding of the row's issue), re-rated, moved (another root issue), removed (not affected: needs the
 author's disproof, and the refuter's agreement or a note saying how the reader resolved each objection; one that rests on
 the address not being in use or on its own state names the live addresses that run its code, and waits until one of them
-has a row or a card: #4067), question
+has a row (not settled removed or moved) or a card: #4067), question
 (stays open for the owner, never filed), redo (back to the author with the note), covered (--by: another row of the
 same address carries the card; this row is filed with it, like a removal), trusted
 (a first-study row whose finding the owner takes as valid, a copy of a filed card (review.rows copies), or a card
@@ -55,7 +55,7 @@ def removed_by_recipe(out) -> bool:
 
 def live_copies_left(key: str, draft: dict) -> str | None:
     """Why a removal cannot settle yet: it rests on this address not being in use or on its own state, and leaves the
-    live addresses that run its code without a row or a card (review/README.md, loop step 5; #4067). None when it may."""
+    live addresses that run its code without a row (one not settled removed or moved) or a card (review/README.md, loop step 5; #4067). None when it may."""
     dp, address = draft.get("disproof") or {}, key.split("|")[1]
     if dp.get("rests_on") == "code":
         return None
@@ -63,7 +63,9 @@ def live_copies_left(key: str, draft: dict) -> str | None:
     if dp.get("rests_on") not in ("not-in-use", "state") or not isinstance(live, list) or address in live:
         return ("the disproof must say what it rests on (rests_on) and, unless that is code, name the other live addresses that run this"
                 " code (copies_in_use, [] when none is live): correct draft.json and run review.submit --correct")
-    carried = lambda a: R.db().execute("SELECT 1 FROM rows WHERE address = ?", (a,)).fetchone() or any(
+    # a row settled removed or moved names nothing (#4064): only a row still open, or settled with a card, carries a copy
+    carried = lambda a: R.db().execute("SELECT 1 FROM rows WHERE address = ? AND NOT (state = 'settled' AND outcome IN ('removed', 'moved'))",
+                                       (a,)).fetchone() or any(
         f"'{a}'" in p.read_text().replace('"', "'") for d in build.CARD_DIRS for p in (REGISTRY / d).glob(f"*-{a[2:10]}-*.md"))
     if live and not any(carried(a) for a in live):
         return (f"none of the live addresses that run this code ({', '.join(live[:3])}{', …' if len(live) > 3 else ''}) has a row or a card:"

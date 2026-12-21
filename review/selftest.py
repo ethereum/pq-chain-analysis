@@ -322,8 +322,14 @@ def removal_names_live_copies():
         except SystemExit:
             pass
         assert state(key)[0] == "refuted", f"rests on {rests_on}: removed while its live copy has no row ({state(key)})"
-        R.db().execute("INSERT INTO rows (key, src, issue, address, wave, ord, state) VALUES (?, 'review', ?, ?, 1, ?, 'todo')",
+        R.db().execute("INSERT INTO rows (key, src, issue, address, wave, ord, state, outcome) VALUES (?, 'review', ?, ?, 1, ?, 'settled', 'removed')",
                        (f"{key.split('|')[0]}|{live}", key.split("|")[0], live, 10 ** 9 + 500 + len(rests_on)))
+        try:
+            settle(key, "removed")
+        except SystemExit:
+            pass
+        assert state(key)[0] == "refuted", f"rests on {rests_on}: removed while its live copy's only row is itself removed ({state(key)})"
+        R.db().execute("UPDATE rows SET state = 'todo', outcome = NULL WHERE address = ?", (live,))
         settle(key, "removed")
         assert state(key) == ("settled", "removed"), f"rests on {rests_on}: not removed once its live copy has a row ({state(key)})"
     key = row("selftest-live-none")
