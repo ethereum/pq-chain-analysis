@@ -1,0 +1,54 @@
+at	key	who	step	outcome	detail
+2026-12-21T15:14:04Z	entry-by-own-signature-only|0x1903083125299b9b6024989b5e8936be70dc7c72	reader-187	take		
+2026-12-21T15:14:04Z	entry-by-own-signature-only|0x2e9494387868eb9ec6997b711d655de82f53713f	reader-187	take		
+2026-12-21T15:14:04Z	fixed-signer|0x024f49698d0942137db4ae7662c27fae2dd9f116	reader-187	take		
+2026-12-21T15:14:04Z	fixed-signer|0x6043ddeb600a6aa0a432f6168ce6b8297bb5ee6c	reader-187	take		
+2026-12-21T15:14:04Z	fixed-signer|0x9d24480b601124a23c472d0bac69486a74cb616c	reader-187	take		
+2026-12-21T15:14:04Z	fixed-signer|0xbae27a895fa6c53d3ec55d8df9a96953867d7fe0	reader-187	take		
+2026-12-21T15:14:04Z	own-signature-only-exit|0x0aa7889c6427fd8fc612e87579fdcd1a942ef234	reader-187	take		
+2026-12-21T15:14:04Z	own-signature-only-exit|0x932f3dd5b6c0f5fe1aec31cb38b7a57d01496411	reader-187	take		
+2026-12-21T15:14:04Z	own-signature-only-exit|0xd59035c938e0ff801955f5587df57da6af97e748	reader-187	take		
+2026-12-21T15:14:04Z	own-signature-only-exit|0xdc1feee69b0bee4a2e3ccfb7146a7d457ce59e6f	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0x01e8efb0429f102ea104681849265459532231ab	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0x0c12c61f4ff052d4203a81123aebe3acc0fd7dcd	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0x26f6187bbb503679ee15d211953aec1ac0cf3fae	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0x2f6acffe4b3e743869b1b0b9b0fa7dbf925e6a7c	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0x3c80f90378ad4ed242d0077f09cf874a7450ab8d	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0x570205e1972e919eb27a14421f0a4bcabf8903c2	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0x7b8e1f4871d2323ef6679d357ac51be97faa6574	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0x9661af23316d6b2ff81b4e03ab17d58ea67240ec	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xa50ea405a1cd1296ab545279ec17181694dd9468	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xa735c1ab7b20f71cb16e09014c88c51d0086732a	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xb8448343af3eac86f8ab7dc64a8353063906cbf0	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xbf50d1ce435322d801fd2e47e88d94de1488aa61	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xc90a05e38f497f2f8afe5c2a832524dc0ec8e341	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xc9fe31dc3b060706ae307bffbecd74a74c6f6ddf	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xcc4fa8d650bb137515272f12276e259537e53242	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xd0bd9b91a8bf8016fbe0ed7b8f98f049c411be48	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xd3f542ccde21eaa79e97b5a831fd5a1156a7c3b3	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xd8acb6772bb9b8bac87cbd9b8a546259cf367660	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xe08545237ace6e004472798b5d6068b9d7f85505	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xedffbd7b6f6060e29b262681e9ff52d8772258c9	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xf3a881314a14e2ef3fd2a412d2fe9e78a7933bf3	reader-187	take		
+2026-12-21T15:14:04Z	rotate-signer-before-migrating|0xf3fddc6e077c0576c03d47932472aa90ad063ab1	reader-187	take		
+2026-12-21T15:14:04Z	signed-shortcut-lost|0x147f07dddd5a3bca6c21f480ad13a9e19a82c7e5	reader-187	take		
+2026-12-21T15:14:04Z	signed-shortcut-lost|0x6e1645b6c03bfdd4e5c6f76bc2b20e979e2f2bd8	reader-187	take		
+2026-12-21T15:14:04Z	signed-shortcut-lost|0xbad188ec8b4e168df2a39c462a7293955ef04bf8	reader-187	take		
+2026-12-21T15:14:04Z	signer-upgrade-only|0x153b7616ba77b7e4fafa555434c44e2c9ca4fb91	reader-187	take		
+2026-12-21T15:14:04Z	signer-upgrade-only|0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e	reader-187	take		
+2026-12-21T15:14:04Z	signer-upgrade-only|0x8aef4c03d8cca88387b9228869fddeeb40ee5926	reader-187	take		
+2026-12-21T15:14:04Z	signer-upgrade-only|0x97076a3c0a414e779f7bec2bd196d4fdaadfdb96	reader-187	take		
+2026-12-21T15:14:04Z	wallets-fixed-signers|0x4040b06214fd33df4f3024261d558a0b2402ac4d	reader-187	take		
+2026-12-21T15:14:04Z	wallets-fixed-signers|0xc09b68f33e37efe8545c6c2b5f9643d78f39eddf	reader-187	take		
+2026-12-21T15:48:12Z	entry-by-own-signature-only|0x1903083125299b9b6024989b5e8936be70dc7c72	a-19030831	author	finding	confirmed INFORMATIONAL PQ-21 as brewlabshomeamb-19030831-entry-by-own-signature-only
+2026-12-21T16:03:28Z	entry-by-own-signature-only|0x2e9494387868eb9ec6997b711d655de82f53713f	a-2e949438	author	finding	confirmed INFORMATIONAL PQ-21 as findtherabbit-2e949438-entry-by-own-signature-only
+2026-12-21T16:10:06Z	fixed-signer|0x024f49698d0942137db4ae7662c27fae2dd9f116	a-024f4969	author	finding	confirmed INFORMATIONAL PQ-17 as contract-024f4969-fixed-signer
+2026-12-21T16:25:19Z	entry-by-own-signature-only|0x2e9494387868eb9ec6997b711d655de82f53713f	r-2e949438	refuter	agree	
+2026-12-21T16:36:24Z	entry-by-own-signature-only|0x1903083125299b9b6024989b5e8936be70dc7c72	r-19030831	refuter	agree	
+2026-12-21T16:47:21Z	fixed-signer|0x024f49698d0942137db4ae7662c27fae2dd9f116	r-024f4969	refuter	agree	
+2026-12-21T16:52:35Z	entry-by-own-signature-only|0x1903083125299b9b6024989b5e8936be70dc7c72	reader-187	reader	kept	Kept as PQ-21 INFORMATIONAL migration notice, covered by the amended EIP-8151 (no unfixed): BrewlabsHomeAMB behind an EternalStorageProxy (impl 0x4c659037) checks submitSignature as onlyValidator and requires msg.sender == the recovered signer; the validator sends the call itself and its own account code can vouch or warm it in that transaction. Live at the block (isInitialized true, one validator 0x9b6be24f with requiredSignatures 1); the owner 0x78abe4eb can add and remove validators and upgrade the proxy. Author and refuter agree; no reader correction. Card checked with verify_card.py.
+2026-12-21T16:52:36Z	entry-by-own-signature-only|0x2e9494387868eb9ec6997b711d655de82f53713f	reader-187	reader	kept	Kept as PQ-21 INFORMATIONAL migration notice with unfixed: no-vouch: FindTheRabbit's createGame recovers the opponent from the other player's EIP-712 signature and stores it as a participant; the opponent (the signer) is never the sender of createGame and cannot vouch in that transaction, so a player whose account takes real code can no longer be entered into games (liveness). The contract holds 0.0036 ETH (users' bets), has no ERC-1271 path and no upgrade path; the owner is a 2-of-2 multisig. Author and refuter agree; no reader correction. Card checked with verify_card.py.
+2026-12-21T16:52:37Z	fixed-signer|0x024f49698d0942137db4ae7662c27fae2dd9f116	reader-187	reader	kept	Kept as PQ-17 INFORMATIONAL migration notice with unfixed: third-party: this 246-byte Hyperlane MetaProxy fixes two validators and threshold 2 in its code (implementation 0xad076031); verify recovers each validator with ECDSA and reverts on an empty recovery. A relayer submits the Mailbox process call, the recipient loses delivery, and the validators cannot be replaced (no owner, setter or upgrade); no ERC-1271. Author and refuter agree; no reader correction. Card checked with verify_card.py.
+2026-12-21T16:54:00Z	entry-by-own-signature-only|0x1903083125299b9b6024989b5e8936be70dc7c72	reader-187	file	kept	findings/brewlabshomeamb-19030831-entry-by-own-signature-only.md
+2026-12-21T16:54:00Z	entry-by-own-signature-only|0x2e9494387868eb9ec6997b711d655de82f53713f	reader-187	file	kept	findings/findtherabbit-2e949438-entry-by-own-signature-only.md
+2026-12-21T16:54:00Z	fixed-signer|0x024f49698d0942137db4ae7662c27fae2dd9f116	reader-187	file	kept	findings/contract-024f4969-fixed-signer.md
