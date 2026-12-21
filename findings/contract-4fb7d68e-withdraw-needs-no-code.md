@@ -101,7 +101,7 @@ checks:
   call: "0x4fb7d68e0116f35ade131b6535b2db1027bf7650"
   data: "0xb81d3c0a000000000000000000000000000000000000000000000000000000000000003f"
   is: "0x0000000000000000000000003c2eef3071895125fda093933bd09f337ac2afe56139300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000033c38ea6c76a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000003a"
-  says: "player 63's own stored record (player_(63)) is the holder's own address, confirming the id, and carries a nonzero credited field (0x33c38ea6c76a) this account alone can draw on through withdraw, which requires that same record's field to be positive"
+  says: "player 63's own record (player_(63)) is this holder's address and carries a nonzero credited field, which withdraw requires positive"
   for:
   - evidence-2
   - whose
@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block: the gate reads EXTCODESIZE of CALLER and reverts \"addr error\" (not tx.origin); withdraw succeeds from the user's own address, reverts with a byte of code and with an EIP-7702 designator; the holder's own player record (found through the game's own address-to-id lookup) carries a nonzero credited field that withdraw requires positive, backing whose: users. No other finding is filed for this contract."
   claims: "ec8ba63d9b4d8e9d8c778bb4459182ab927f02edbef4314c4f86762983d50c55"
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS2, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block: the gate reads EXTCODESIZE of CALLER and reverts \"addr error\" (not tx.origin); withdraw succeeds from the user's own address, reverts with a byte of code and with an EIP-7702 designator; the holder's own player record (found through the game's own address-to-id lookup) carries a nonzero credited field that withdraw requires positive, backing whose: users. No other finding is filed for this contract."
+  claims: "4e49b7cd9033f7848618ea320b276fe532bd4de66fcee503bc0a08cbf98fcdc3"
 related: []
 ---
 
