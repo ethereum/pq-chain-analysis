@@ -112,7 +112,27 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-09f63709, the row's refuter
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-181, the reader who settled the row
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: VersaillesHeroesCtrl, verified source: sellers sign listings; buyHero checks _seller with checkSigner
+    (ecrecover) and requires _seller != msg.sender; the buyer sends and the NFT stays in the seller''s wallet. PQ-21
+    INFORMATIONAL, impact liveness, unfixed no-vouch: the buyer sends buyHero, so a seller whose account takes real
+    code cannot vouch and the sale fails. Refuter agreed; draft written in this lane''s author session.'
+- who: "reader-181"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyHero recovers the seller with ecrecover and requires _seller != msg.sender; the buyer sends; checks pass."
+  claims: "1f4a8366d06a29bf78c722fbb5df72f7e6f9e2c8609af2570b7e4da82793a3ad"
 related: []
 ---
 
