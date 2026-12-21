@@ -2,10 +2,10 @@
 id: tokendeposit-a1e2481a-rotate-signer-before-migrating
 format: 2
 title: Sonic Gateway claims stall if enough validators' accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Relayers submit the validator signatures; signers with code cannot vouch there and only a signed update
-  replaces keys.
+justification: Relayers submit the validator signatures; signers with code stop counting until a signed update or upgrade
+  swaps keys.
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -31,8 +31,8 @@ activity:
   txs_90d: null
   last: null
 impact: liveness
-unfixed: third-party
-action: Rotate any validator key through a signed update before that validator's account takes real code.
+action: Rotate each validator key through a signed update before its account takes real code, or upgrade the update
+  manager to install new keys.
 evidence_level: source
 checks:
 - id: claim-proof
@@ -114,6 +114,64 @@ checks:
   - justification
   - action
   - evidence-2
+- id: relay-holder
+  call: '0xb0becf0fbfe431d42ba0fbd8dfbfbb0dcfd62da4'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x077a1d526a4ce8a773632ab13b4fbbf1fcc954c3dab26cd27ea0e2a6750da5d7'
+  - '0x11b0e7bef4046dd43b09489926f30514584b1161'
+  is: true
+  says: the relayer that sends the updates holds the relay role
+  for:
+  - what
+  - notes
+- id: registry-owner
+  call: '0x72965045a6691e5a74299d1e878f303264d4d910'
+  fn: owner()(address)
+  is: '0xb0becf0fbfe431d42ba0fbd8dfbfbb0dcfd62da4'
+  says: the update manager owns the validators registry, so only it calls setValidators
+  for:
+  - evidence-2
+  - justification
+- id: manager-upgrade
+  source: '0x50c42deacd8fc9773493ed674b675be577f2634b'
+  file: contracts/UpdateManager.sol
+  line: 63
+  has: function _authorizeUpgrade(address newImplementation) internal override onlyRole(DEFAULT_ADMIN_ROLE) {}
+  says: the update manager's admin role upgrades it
+  for:
+  - what
+  - justification
+  - action
+  - evidence-2
+- id: manager-admin
+  call: '0xb0becf0fbfe431d42ba0fbd8dfbfbb0dcfd62da4'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0x9fe65a5418850015a9d8ad3ca50d6a0b9769fbe0'
+  is: true
+  says: the team's Safe, the deposit's admin, holds the update manager's admin role
+  for:
+  - what
+  - justification
+  - action
+  - evidence-2
+- id: safe-threshold
+  call: '0x9fe65a5418850015a9d8ad3ca50d6a0b9769fbe0'
+  fn: getThreshold()(uint256)
+  is: '3'
+  says: the Safe acts on 3 of its owners' signatures
+  for:
+  - notes
+- id: exit-admin
+  call: '0xa1e2481a9cd0cb0447eeb1cbc26f1b3fff3bec20'
+  fn: exitAdministrator()(address)
+  is: '0x7390251bf35aa7ea7c196fc4750bd5d6c5918329'
+  says: the fail-safe is armed, since the dead state is fetched only when an exit administrator is set
+  for:
+  - evidence-3
+  - notes
 - id: dead-window
   source: '0xade2ef0101278fe11490f2ee2aad7915a094ade9'
   file: contracts/TokenDeposit.sol
@@ -146,7 +204,12 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: only RELAY_ROLE holders send UpdateManager.update (line 66; relayer 0x11b0e7be holds the role, check relay-holder), the gateway operator's own relayers, so the validators' wallets vouch in the operator's transaction (owner's ruling 3 on #3442, applied by the lead on #3915, 2026-12-20). No user submits a validator signature; claims carry merkle proofs only."
 related:
 - validatorsregistry-72965045-rotate-signer-before-migrating
 - updatemanager-b0becf0f-sender-gas-limits
@@ -154,16 +217,17 @@ related:
 
 ## What happens
 
-The Sonic Gateway's Ethereum deposit releases bridged tokens only against a state root recorded by a validator-signed
-update, which relayers submit. Enough validators' accounts taking real code stops those updates, so claims stall until
-the decayed quorum accepts or the 200-day fail-safe opens.
+The Sonic Gateway's Ethereum deposit pays claims only against a state root from a validator-signed update that relayers
+submit. If enough validators' accounts take real code, updates stop and claims stall until the quorum decays, the team's
+Safe upgrades the updater, or the fail-safe opens.
 
 ## Evidence
 
 - [Claims](https://etherscan.io/address/0xade2ef0101278fe11490f2ee2aad7915a094ade9#code) pay out only after a proof
   verifies against the state oracle's last root.
-- An [update](https://etherscan.io/address/0x50c42deacd8fc9773493ed674b675be577f2634b#code) of that state needs a
-  recovered weight above two thirds of the validators' 800, and only such an update installs new validators.
+- An [update](https://etherscan.io/address/0x50c42deacd8fc9773493ed674b675be577f2634b#code) needs a recovered weight
+  above two thirds of the validators' 800; only such an update, or an upgrade of it by the team's Safe, installs new
+  validators.
 - After 200 days without an update the deposit marks itself dead, and an
   [exit administrator](https://etherscan.io/address/0x7390251bf35aa7ea7c196fc4750bd5d6c5918329#code) pays users out
   with proofs.
@@ -190,8 +254,10 @@ stops, updates revert until the decayed quorum accepts the survivors, and if upd
 - The claim path takes no signature of its own: the MPTProofVerifier 0x921b147a90ef738bbb7c2c89d88ea9d8af3e9306 checks
   merkle proofs only.
 - The quorum and weight reads above are at block 26,660,000; the registry's set held 8 validators.
-- The deposit's owner 0x9fe65a5418850015a9d8ad3ca50d6a0b9769fbe0 upgrades the deposit; it cannot write the validators
-  registry, which is not a proxy and takes sets only from the update manager.
+- The Safe 0x9fe65a54 (3 of 4) owns the deposit and holds the manager's DEFAULT_ADMIN_ROLE, which upgrades it (63):
+  the way to install keys without the validators' signatures, since the registry is no proxy.
+- Relayers: RELAY_ROLE holders 0x11b0e7be (796 manager transactions, blocks 26.0M to 26.66M, XATU) and 0xa55e557a.
+  The 8 validators have no code and nonce 0. The fail-safe needs the exit administrator, set.
 - The escrow holds deposits of users bridging between Ethereum and Sonic; the fail-safe pays them back, so the value
   stays theirs.
 
@@ -200,4 +266,7 @@ stops, updates revert until the decayed quorum accepts the survivors, and if upd
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover
   (relayers submit).
-
+- 2026-12-20: #3915: read again; named the update manager's upgrade by the team's Safe, added the relay, admin and
+  fail-safe checks, and asked whether the amended text covers it.
+- 2026-12-20: #3915: the lead ruled it covered (ruling 3 on #3442: only the operator's relay-role holders send
+  updates); moved to fixed/ with its own card, as the deposit holds funds the registry's notice does not.
