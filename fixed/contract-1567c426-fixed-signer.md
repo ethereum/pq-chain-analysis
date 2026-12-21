@@ -25,7 +25,6 @@ activity:
   txs_90d: 0
 impact: funds-locked
 action: Move the funds out with the current signer before its account takes code that does not vouch.
-  a signer.
 evidence_level: bytecode
 checks:
 - id: owner-only
@@ -199,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds on the re-runs and my own reads: the owner-only probe reverts 'Deswap->onlyOwner', requiredSigners is 1 with an add-only signer set (addNewSigner raises the count; no removeSigner or transferOwnership among the 13 selectors), the 2021 approve tx recovered 0xce835ec9...89f which is a codeless signer, the sends forward gas minus the 2,300 stipend (6108fc), and the funding tx paid 2.0 ETH from 0xf849...c765 \u2014 an account that is neither the owner 0xad07...9e96 nor the signer \u2014 so the losers (the funder and the approved recipients) are neither the sender, who calls, nor the signer, whose account would vouch, and unfixed: third-party stands."
   claims: "83b40d95d0c372ff44c0a5acde980872f5370e48524615dc61d091c099264abc"
+- who: "skylenet:T-01a29008-ad5c-743a-96d4-5ab48eff00af, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The owner sends every payout and the fixed signer's account can vouch in that transaction; all checks re-ran at the block."
+  claims: "0fdf5d5d5910f6ea180a86d1df6454967f53cf5e67bcd4036ea6bbd6ae278d4b"
 related: []
 ---
 
