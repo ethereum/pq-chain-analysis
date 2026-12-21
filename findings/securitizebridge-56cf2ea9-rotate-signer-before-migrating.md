@@ -2,7 +2,7 @@
 id: securitizebridge-56cf2ea9-rotate-signer-before-migrating
 format: 2
 title: Securitize bridge releases stop if Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade can change the Wormhole core.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2928c-d8d3-756a-8dd2-ccfc38726bc7, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeVAAv1 has no caller check (SecuritizeBridge.sol:391) and is live, paused() false; wormholeCore is set only in initialize; the owner's upgrade is named"
+  claims: "514c04e943d97a182459432c4d0763509ffd66be227c60a600b82c90161398ac"
 related: []
 unfixed: third-party
 checks:
@@ -51,6 +57,7 @@ checks:
   - what
   - evidence-1
   - justification
+  - evidence-2
 - id: verify
   source: '0x9552c512f60f5b2b1535ef79a1f28bcbbbcd3587'
   file: project/contracts/bridge/SecuritizeBridge.sol
@@ -69,6 +76,7 @@ checks:
   for:
   - action
   - upgradeable
+  - evidence-2
 - id: owner
   call: '0x56cf2ea9a980e55b197703219bffbbb8206527fe'
   fn: owner()(address)
@@ -110,6 +118,7 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-3
 - id: quorum
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: quorum(uint256)(uint256)
@@ -121,6 +130,14 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-3
+- id: not-paused
+  call: '0x56cf2ea9a980e55b197703219bffbbb8206527fe'
+  fn: paused()(bool)
+  is: false
+  says: the bridge is not paused at the block, so executeVAAv1 runs
+  for:
+  - notes
 ---
 
 ## What happens
@@ -144,6 +161,7 @@ processVAA calls wormholeCore.parseAndVerifyVM and checks the emitter before rel
 - processVAA: parseAndVerifyVM at project/contracts/bridge/SecuritizeBridge.sol line 393; wormholeCore set in initialize at line 192.
 - _authorizeUpgrade is onlyOwner at project/contracts/utils/BaseContract.sol line 38; no setWormholeCore selector.
 - owner() at block 26,660,000: 0xe01605f6b6dc593b7d2917f4a0940db2a625b09e; dsToken 0x6a9da2d710bb9b700acde7cb81f10f1ff8c89041.
+- paused() is false at block 26,660,000: executeVAAv1, which is whenNotPaused, is live.
 
 ### History
 

@@ -2,7 +2,7 @@
 id: mayancircle-875d6d37-rotate-signer-before-migrating
 format: 2
 title: Mayan Circle strands CCTP transfers if Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the Wormhole verifier is immutable.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2928c-d8d3-756a-8dd2-ccfc38726bc7, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeemWithFee has no caller check and needs a VAA from the immutable core (MayanCircle.sol:386-397); the locked-fee path rejects this recipient; pause guards sit elsewhere"
+  claims: "f9f35c69f0b768702b6732278e47b0a507f02a1c00c7805f4d2057d3aec35bd2"
 related: []
 unfixed: third-party
 checks:
@@ -86,6 +92,7 @@ checks:
   for:
   - what
   - justification
+  - evidence-2
 - id: rescue
   source: '0x875d6d37ec55c8cf220b9e5080717549d8aa8eca'
   file: src/MayanCircle.sol
@@ -95,6 +102,8 @@ checks:
   for:
   - what
   - evidence-3
+  - action
+  - evidence-2
 - id: guardian
   call: '0x875d6d37ec55c8cf220b9e5080717549d8aa8eca'
   fn: guardian()(address)
@@ -102,6 +111,7 @@ checks:
   says: the guardian that can rescue
   for:
   - evidence-3
+  - action
 - id: emitter
   call: '0x875d6d37ec55c8cf220b9e5080717549d8aa8eca'
   fn: chainIdToEmitter(uint16)(bytes32)
@@ -111,6 +121,7 @@ checks:
   says: Solana is a configured source emitter
   for:
   - what
+  - evidence-3
 - id: caller
   call: '0x875d6d37ec55c8cf220b9e5080717549d8aa8eca'
   fn: domainToCaller(uint32)(bytes32)
@@ -121,6 +132,7 @@ checks:
   for:
   - what
   - evidence-2
+  - evidence-3
 - id: usdc
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
@@ -131,6 +143,7 @@ checks:
   for:
   - evidence-2
   - whose
+  - evidence-3
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol

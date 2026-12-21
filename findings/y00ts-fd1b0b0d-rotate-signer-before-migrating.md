@@ -2,7 +2,7 @@
 id: y00ts-fd1b0b0d-rotate-signer-before-migrating
 format: 2
 title: y00ts NFT minting stops if Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the Wormhole address is immutable here.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2928c-d8d3-756a-8dd2-ccfc38726bc7, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receiveAndMint has no caller check and verifies through the immutable core (y00tsV3.sol:141-142, 47); only the owner's upgrade changes it, as the card says"
+  claims: "958e69bb3ff39aff8ae2c87303e59b95bc3a1234bffc143e69b5142a14fb2c26"
 related: []
 unfixed: third-party
 checks:
@@ -51,6 +57,7 @@ checks:
   - what
   - evidence-1
   - justification
+  - evidence-2
 - id: verify
   source: '0x0a178f86e06929ea4960b9cb2b6427bb82ce1981'
   file: src/nft/y00tsV3.sol
@@ -78,6 +85,7 @@ checks:
   for:
   - action
   - upgradeable
+  - evidence-3
 - id: owner
   call: '0xfd1b0b0dfa524e1fd42e7d51155a663c581bbd50'
   fn: owner()(address)
@@ -86,6 +94,7 @@ checks:
   for:
   - action
   - admin
+  - evidence-3
 - id: core
   bytecode: '0x0a178f86e06929ea4960b9cb2b6427bb82ce1981'
   has: 98f3c9e6e3face36baad05fe09d375ef1464288b
@@ -93,6 +102,7 @@ checks:
   for:
   - what
   - evidence-1
+  - evidence-2
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol

@@ -1,8 +1,8 @@
 ---
-id: nttmanager-755d0e80-rotate-signer-before-migrating
+id: nttmanager-6912d024-rotate-signer-before-migrating
 format: 2
-title: UNI NTT manager locks its tokens if Wormhole guardians take real code
-status: candidate
+title: INX NTT manager locks its tokens if Wormhole guardians take real code
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner acts only on those signatures.
 category: migration-notice
@@ -11,19 +11,19 @@ study: null
 as_of: 2026-12-18
 block: 26660000
 contract:
-  address: '0x755d0e80b038d10a2e44f128276f3f0a8428c4ee'
+  address: '0x6912d024e2b88136c5a586e77b092199963b6083'
   name: NttManager
   project: null
   label: null
   code: verified
-  code_url: https://etherscan.io/address/0x755d0e80b038d10a2e44f128276f3f0a8428c4ee#code
-  proxy_of: '0x56812412a3eeb92c97e2bd92855d8158544f9933'
+  code_url: https://etherscan.io/address/0x6912d024e2b88136c5a586e77b092199963b6083#code
+  proxy_of: '0x13b822a48602eecb4d45470553a49dccad301c46'
   copies: 1
   family: null
   upgradeable: 'yes'
   admin: '0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf'
 value:
-  usd: 356440
+  usd: 0
   whose: users
   basis: held
 activity:
@@ -37,21 +37,27 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2928c-d8d3-756a-8dd2-ccfc38726bc7, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the transceiver's receiveMessage is open and gates the unlock (threshold 1); setTransceiver and upgrade are onlyOwner, and the owner acts only on guardian VAAs"
+  claims: "a9fb202dc7f7be580ff6229e6ce54b638f0d9c0d03a681310e3d329639dc6633"
 related: []
 unfixed: third-party
 checks:
 - id: transceivers
-  call: '0x755d0e80b038d10a2e44f128276f3f0a8428c4ee'
+  call: '0x6912d024e2b88136c5a586e77b092199963b6083'
   fn: getTransceivers()(address[])
   is:
-  - '0x6a266e80dfbb605b999de0c1554eb223efd664e8'
+  - '0x945c21d00ff8d4a8800e8919b2d70263a36a8f51'
   says: its only transceiver is the Wormhole transceiver
   for:
   - what
   - evidence-1
 - id: threshold
-  call: '0x755d0e80b038d10a2e44f128276f3f0a8428c4ee'
+  call: '0x6912d024e2b88136c5a586e77b092199963b6083'
   fn: getThreshold()(uint8)
   is: 1
   says: one transceiver's attestation approves a message
@@ -59,7 +65,7 @@ checks:
   - what
   - evidence-1
 - id: t-core
-  call: '0x6a266e80dfbb605b999de0c1554eb223efd664e8'
+  call: '0x945c21d00ff8d4a8800e8919b2d70263a36a8f51'
   fn: wormhole()(address)
   is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   says: the transceiver verifies messages with Wormhole's core bridge
@@ -67,33 +73,33 @@ checks:
   - what
   - evidence-1
 - id: t-verify
-  source: '0x86c9072d2e177a53debe63b2cffc2d63e106a3c2'
+  source: '0x3278d7a7e8795f12222ece9505465285b5d6b700'
   file: src/Transceiver/WormholeTransceiver/WormholeTransceiver.sol
-  line: 148
+  line: 254
   has: wormhole.parseAndVerifyVM(encodedMessage);
   says: the transceiver accepts a message only after the core bridge verifies it
   for:
   - what
   - evidence-1
 - id: approved
-  source: '0x56812412a3eeb92c97e2bd92855d8158544f9933'
+  source: '0x13b822a48602eecb4d45470553a49dccad301c46'
   file: src/NttManager/ManagerBase.sol
-  line: 170
+  line: 165
   has: if (!isMessageApproved(digest)) {
   says: a transfer runs only once the message is approved by enough transceivers
   for:
   - what
 - id: mode
-  call: '0x755d0e80b038d10a2e44f128276f3f0a8428c4ee'
+  call: '0x6912d024e2b88136c5a586e77b092199963b6083'
   fn: getMode()(uint8)
   is: 0
   says: 'the manager runs in locking mode: it pays out tokens it holds'
   for:
   - what
 - id: unlock
-  source: '0x56812412a3eeb92c97e2bd92855d8158544f9933'
+  source: '0x13b822a48602eecb4d45470553a49dccad301c46'
   file: src/NttManager/NttManager.sol
-  line: 650
+  line: 634
   has: IERC20(token).safeTransfer(recipient, untrimmedAmount);
   says: in locking mode the manager transfers the token it holds to the recipient
   for:
@@ -101,43 +107,43 @@ checks:
   - evidence-2
   - whose
 - id: symbol
-  call: '0x1f9840a85d5af5bf1d1762f925bdaddc4201f984'
+  call: '0xdef1b2d939edc0e4d35806c59b3166f790175afe'
   fn: symbol()(string)
-  is: UNI
-  says: the token is UNI
+  is: INX
+  says: the token is INX
   for:
   - what
   - evidence-2
 - id: balance
-  call: '0x1f9840a85d5af5bf1d1762f925bdaddc4201f984'
+  call: '0xdef1b2d939edc0e4d35806c59b3166f790175afe'
   fn: balanceOf(address)(uint256)
   args:
-  - '0x755d0e80b038d10a2e44f128276f3f0a8428c4ee'
-  is: '83542867254500000000000'
-  says: the manager holds 83,542.87 UNI
+  - '0x6912d024e2b88136c5a586e77b092199963b6083'
+  is: '106410881810088230000000000'
+  says: the manager holds 106,410,881.81 INX
   for:
   - evidence-2
   - whose
 - id: set-transceiver
-  source: '0x56812412a3eeb92c97e2bd92855d8158544f9933'
+  source: '0x13b822a48602eecb4d45470553a49dccad301c46'
   file: src/NttManager/ManagerBase.sol
-  line: 361
+  line: 353
   has: function setTransceiver(
   says: only the owner can add or replace a transceiver
   for:
   - evidence-3
   - action
 - id: upgrade
-  source: '0x56812412a3eeb92c97e2bd92855d8158544f9933'
+  source: '0x13b822a48602eecb4d45470553a49dccad301c46'
   file: src/NttManager/ManagerBase.sol
-  line: 331
+  line: 323
   has: function upgrade(
   says: only the owner can upgrade the manager
   for:
   - upgradeable
   - evidence-3
 - id: owner
-  call: '0x755d0e80b038d10a2e44f128276f3f0a8428c4ee'
+  call: '0x6912d024e2b88136c5a586e77b092199963b6083'
   fn: owner()(address)
   is: '0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf'
   says: the manager's owner is Wormhole's governance executor
@@ -186,12 +192,12 @@ checks:
 
 ## What happens
 
-This manager holds 83,542.87 UNI for cross-chain transfers and releases it on a Wormhole attestation. Relayers submit guardian signatures, so a guardian with real code cannot vouch and releases stop. Its owner acts only on those same guardian signatures.
+This manager holds 106,410,881.81 INX for cross-chain transfers and releases it on a Wormhole attestation. Relayers submit guardian signatures, so a guardian with real code cannot vouch and releases stop. Its owner acts only on those same guardian signatures.
 
 ## Evidence
 
-- [WormholeTransceiver](https://etherscan.io/address/0x86c9072d2e177a53debe63b2cffc2d63e106a3c2#code) accepts a message only after the core bridge verifies guardian signatures.
-- [The manager](https://etherscan.io/address/0x755d0e80b038d10a2e44f128276f3f0a8428c4ee#code) holds 83,542.87 UNI and pays it out in locking mode.
+- [WormholeTransceiver](https://etherscan.io/address/0x3278d7a7e8795f12222ece9505465285b5d6b700#code) accepts a message only after the core bridge verifies guardian signatures.
+- [The manager](https://etherscan.io/address/0x6912d024e2b88136c5a586e77b092199963b6083#code) holds 106,410,881.81 INX and pays it out in locking mode.
 - [The owner](https://etherscan.io/address/0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf#code) is Wormhole's governance executor, which acts only on guardian messages.
 
 ## Reviewer notes
@@ -202,10 +208,10 @@ The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBas
 
 ### Checks
 
-- getTransceivers/getThreshold at block 26,660,000: 0x6a266e80dfbb605b999de0c1554eb223efd664e8; threshold 1
-- getMode: 0 (locking); token 0x1f9840a85d5af5bf1d1762f925bdaddc4201f984 (UNI)
+- getTransceivers/getThreshold at block 26,660,000: 0x945c21d00ff8d4a8800e8919b2d70263a36a8f51; threshold 1
+- getMode: 0 (locking); token 0xdef1b2d939edc0e4d35806c59b3166f790175afe (INX)
 - owner() at block 26,660,000: 0x23fea5514dfc9821479fbe18ba1d7e1a61f6ffcf
-- transceiver source: parseAndVerifyVM at line 148; manager source: setTransceiver line 361, upgrade line 331
+- transceiver source: parseAndVerifyVM at line 254; manager source: setTransceiver line 353, upgrade line 323
 - Wormhole core source: ecrecover at Messages.sol line 93; quorum(19) = 13
 
 ### History

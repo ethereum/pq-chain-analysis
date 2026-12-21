@@ -2,7 +2,7 @@
 id: manychainmultisig-e53289f3-rotate-signer-before-migrating
 format: 2
 title: CCIP proposer multisig stops counting migrated signers
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit signer ECDSA signatures; the timelock can replace them only through this signer set's own quorum.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2928c-d8d3-756a-8dd2-ccfc38726bc7, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setRoot is open to anyone (ManyChainMultiSig.sol:193-200) and setConfig is onlyOwner, the timelock, whose admin is itself and whose proposers and bypasser need these signers"
+  claims: "6cd0ee7504f3a35b9d731bd002292ba5272ea495f169319693ef5bfef24c36c6"
 related: []
 unfixed: third-party
 checks:
@@ -802,6 +808,27 @@ checks:
   says: the multisig has executed operations and is in use
   for:
   - what
+- id: admin-count
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775'
+  is: 1
+  says: the timelock's ADMIN_ROLE has one holder
+  for:
+  - justification
+  - notes
+- id: admin-self
+  call: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  fn: getRoleMember(bytes32,uint256)(address)
+  args:
+  - '0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775'
+  - '0'
+  is: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  says: that holder is the timelock itself, so no outside account schedules setConfig as admin
+  for:
+  - justification
+  - notes
 ---
 
 ## What happens
@@ -826,6 +853,7 @@ setRoot recovers each signature with ECDSA.recover and requires the root group q
 - owner() = 0x44835bbba9d40deda9b64858095ecfb2693c9449; hasRole(PROPOSER_ROLE) true for this multisig and 0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e; hasRole(BYPASSER_ROLE) true for 0x117ec8ad107976e1dbcc21717ff78407bc36aadc.
 - getConfig at block 26,660,000: this set 42 signers; sibling 39; bypasser 66 with the group structure in the checks.
 - getOpCount at block 26,660,000: 2798; the multisig is in use.
+- ADMIN_ROLE's only holder at block 26,660,000 is the timelock itself, so scheduling setConfig needs a proposer or the bypasser.
 
 ### History
 
