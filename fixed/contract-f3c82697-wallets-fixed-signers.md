@@ -209,6 +209,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover, isowner and required show 2-of-3 ECDSA owners; dispatch and the absent setter selectors show no function changes owners or threshold"
   claims: "24ea424d61a30bf0176954be08d436736d9ed31274d39eaaeb74cbab97c6c04e"
+- who: skylenet:T-01a29996-0694-73da-bc6d-635ac760fed2
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the runtime never reads the caller, so an owner submits the spend after calling the other signing
+    owner''s account first; both signatures are recovered in that same call and the owners'' accounts vouch for
+    them, and the wallet holds no ETH, so no stipend can lock'
+- who: "skylenet:T-01a29996-0694-73da-bc6d-635ac760fed2, Amazon Ergo"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The runtime has no caller read, so an owner can submit the two-signature spend after calling the co-signer's account first; the wallet holds no ETH, and every check re-ran at the block."
+  claims: "24ea424d61a30bf0176954be08d436736d9ed31274d39eaaeb74cbab97c6c04e"
 related: []
 ---
 
