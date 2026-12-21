@@ -1,10 +1,10 @@
 ---
 id: rc-kyc-adv-ad9b61d2-fixed-signer
 format: 2
-title: Tokedo token sale stops if either fixed KYC signer takes real code
-status: candidate
+title: Tokedo token sale stops if both fixed KYC signers take real code
+status: confirmed
 severity: INFORMATIONAL
-justification: Buyers submit KYC signatures; if either fixed signer's account takes real code, purchases fail.
+justification: Buyers submit KYC signatures; once both fixed signers' accounts have real code, purchases fail.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -31,14 +31,20 @@ activity:
   last:
 impact: liveness
 unfixed: third-party
-action: Deploy a replacement sale with replaceable KYC signers before either signer account takes real code.
+action: Deploy a replacement sale with replaceable KYC signers before both signer accounts take real code.
 evidence_level: source
 sources:
 - who: "skylenet:T-01a28eae-aa2a-7700-b5ab-4cb597101628, DeepSeek"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyTokens accepts a KYC signature only from one of two keys fixed in the constructor (isKycSigner), which buyers submit, so buyers cannot make migrated signers vouch (third-party); the sale stops once both migrate; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
+  claims: "d6002779f280a4069519751be4e070292eac50911aae0254c9b25ecd672349c1"
 related: []
 checks:
 - id: signer1
@@ -206,7 +212,7 @@ checks:
 
 ## What happens
 
-RC_KYC_ADV sells Tokedo tokens to buyers who submit a KYC signature. It recovers the signer with ecrecover and requires one of two signer keys fixed in the constructor; no function replaces them. If either key's account takes real code, purchases fail and buyers cannot make the signer vouch.
+RC_KYC_ADV sells Tokedo tokens to buyers who submit a KYC signature. It accepts a signature from either of two keys fixed in the constructor; no function replaces them. Either key's signature passes, so once both keys' accounts have real code, purchases fail; buyers cannot make them vouch.
 
 ## Evidence
 
@@ -218,7 +224,7 @@ RC_KYC_ADV sells Tokedo tokens to buyers who submit a KYC signature. It recovers
 
 ### Mechanism
 
-buyTokens(buyerId, maxAmount, v, r, s) calls buyImplementation, which builds keccak256(abi.encodePacked("Atomax authorization:", address(this), buyer, buyerId, maxAmount)), recovers signer with ecrecover, and requires isKycSigner[signer] (RC_KYC_ADV.sol lines 116-125). The AtomaxKyc constructor sets isKycSigner for 0x9787295cdAb28b6640bc7e7db52b447B56b1b1f0 and 0x3b3f379e49cD95937121567EE696dB6657861FB0 (lines 99-102); no function writes the mapping after construction. buyImplementation then calls takeEther and giveToken, which uses tokenSaleContract.sendTokens to transfer Tokedo tokens (lines 194-197, 268-278). Slot 2 holds the sale contract 0x8b850e007736b24f7a81ad776d3e7e0a5c6df4d7, whose owner is 0x644A7ba576a1132765625133D311419b72570053; the sale contract authorizes this RC contract and holds 38,285,697.584859586839022365 TKD. endTime is 15375347350 and ended() is false, so the sale stays open; soldTokens is 0 and remainingTokens is 20,000,000 tokens. If either signer's account takes real code, ecrecover returns no address for its signatures, isKycSigner is false, and purchases fail; the buyer cannot make the signer vouch. No function changes the two keys, so only a new sale deployment replaces them.
+buyTokens(buyerId, maxAmount, v, r, s) calls buyImplementation, which builds keccak256(abi.encodePacked("Atomax authorization:", address(this), buyer, buyerId, maxAmount)), recovers signer with ecrecover, and requires isKycSigner[signer] (RC_KYC_ADV.sol lines 116-125). The AtomaxKyc constructor sets isKycSigner for 0x9787295cdAb28b6640bc7e7db52b447B56b1b1f0 and 0x3b3f379e49cD95937121567EE696dB6657861FB0 (lines 99-102); no function writes the mapping after construction. buyImplementation then calls takeEther and giveToken, which uses tokenSaleContract.sendTokens to transfer Tokedo tokens (lines 194-197, 268-278). Slot 2 holds the sale contract 0x8b850e007736b24f7a81ad776d3e7e0a5c6df4d7, whose owner is 0x644A7ba576a1132765625133D311419b72570053; the sale contract authorizes this RC contract and holds 38,285,697.584859586839022365 TKD. endTime is 15375347350 and ended() is false, so the sale stays open; soldTokens is 0 and remainingTokens is 20,000,000 tokens. A signer whose account has real code recovers to no address and isKycSigner is false for it; the other key still signs, so purchases fail only once both have migrated; the buyer cannot make the signer vouch. No function changes the two keys, so only a new sale deployment replaces them.
 
 ### Checks
 
@@ -231,3 +237,4 @@ buyTokens(buyerId, maxAmount, v, r, s) calls buyImplementation, which builds kec
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670000.
+- 2026-12-20: #4017 (second reader): confirmed; isKycSigner accepts either key, so the sale stops only when both migrate.

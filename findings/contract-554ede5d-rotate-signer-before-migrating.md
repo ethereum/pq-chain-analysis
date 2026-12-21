@@ -1,8 +1,8 @@
 ---
-id: contract-c3bbfd5c-rotate-signer-before-migrating
+id: contract-554ede5d-rotate-signer-before-migrating
 format: 2
-title: Guardian recovery stops if Wormhole guardians take real code
-status: candidate
+title: USDT gateway messages stop if Wormhole guardians take real code
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the verifier is fixed in the code.
 category: migration-notice
@@ -11,12 +11,12 @@ study: null
 as_of: 2026-12-18
 block: 26660000
 contract:
-  address: "0xc3bbfd5cd59157bece43c5782a394e7c2000a9e2"
+  address: "0x554ede5dd9f584112dc386e28eba08844991d4ed"
   name:
   project:
   label:
   code: decompiled
-  code_url: code/399a33ee3c496a7d0c0379d88834ec87cb8a11e31b671ea053c24736a422d595.sol
+  code_url: code/fa90d3b984e138be4c0133cab5548c2657f45cb8d360a579327943f28bf8158d.sol
   proxy_of:
   copies: 1
   family:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 action: Deploy a successor before any Wormhole guardian account takes real code; this contract cannot change its verifier.
 evidence_level: bytecode
 sources:
@@ -37,34 +37,42 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the decompiled path verifies its messages through Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
+  claims: "414606fb37ae5e085a0c4d823f00834c9cee1dd2ba72319bb2df72b5d4c03c12"
 related: []
 unfixed: third-party
 checks:
 - id: core
-  bytecode: '0xc3bbfd5cd59157bece43c5782a394e7c2000a9e2'
-  has: '98f3c9e6e3face36baad05fe09d375ef1464288b'
-  says: 'the runtime code embeds Wormhole core'
+  call: '0x554ede5dd9f584112dc386e28eba08844991d4ed'
+  fn: wormholeCore()(address)
+  is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
+  says: 'the contract reads Wormhole core as its verifier'
   for:
   - what
   - evidence-1
 - id: verify
-  bytecode: '0xc3bbfd5cd59157bece43c5782a394e7c2000a9e2'
+  bytecode: '0x554ede5dd9f584112dc386e28eba08844991d4ed'
   has: 'c0fd8bde'
   says: 'the runtime code calls the core bridge parseAndVerifyVM selector'
   for:
   - what
   - evidence-1
 - id: no-setter
-  selector: '0xc3bbfd5cd59157bece43c5782a394e7c2000a9e2'
+  selector: '0x554ede5dd9f584112dc386e28eba08844991d4ed'
   fn: setWormhole(address)
   absent: true
   says: 'there is no external Wormhole setter'
   for:
   - justification
-  - evidence-2
+  - evidence-3
+  - action
 - id: no-upgrade
-  selector: '0xc3bbfd5cd59157bece43c5782a394e7c2000a9e2'
+  selector: '0x554ede5dd9f584112dc386e28eba08844991d4ed'
   fn: upgradeTo(address)
   absent: true
   says: 'there is no upgrade function'
@@ -72,7 +80,7 @@ checks:
   - justification
   - evidence-2
 - id: no-upgrade2
-  selector: '0xc3bbfd5cd59157bece43c5782a394e7c2000a9e2'
+  selector: '0x554ede5dd9f584112dc386e28eba08844991d4ed'
   fn: upgradeToAndCall(address,bytes)
   absent: true
   says: 'there is no upgrade-and-call function'
@@ -89,6 +97,7 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-2
 - id: quorum
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: quorum(uint256)(uint256)
@@ -100,6 +109,7 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-2
 - id: idx
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: getCurrentGuardianSetIndex()(uint32)
@@ -112,19 +122,19 @@ checks:
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit guardian signatures, so a guardian account with real code cannot vouch and the message path stops. The Wormhole verifier is fixed in the code.
+This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The Wormhole verifier is fixed in the code.
 
 ## Evidence
 
-- [Contract](code/399a33ee3c496a7d0c0379d88834ec87cb8a11e31b671ea053c24736a422d595.sol) verifies messages with Wormhole core before acting.
+- [Contract](code/fa90d3b984e138be4c0133cab5548c2657f45cb8d360a579327943f28bf8158d.sol) verifies messages with Wormhole core before acting.
 - [Wormhole core](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers guardian signatures with ecrecover; 13 of 19 guardians form a quorum.
-- [Verifier setting](code/399a33ee3c496a7d0c0379d88834ec87cb8a11e31b671ea053c24736a422d595.sol) has no function that replaces Wormhole core.
+- [Verifier setting](code/fa90d3b984e138be4c0133cab5548c2657f45cb8d360a579327943f28bf8158d.sol) has no function that replaces Wormhole core.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian account with real code cannot vouch for a signature, so the path stops for users. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
 ### Checks
 
@@ -135,3 +145,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
+- 2026-12-20: #4017 (second reader): confirmed from the decompiled path; corrected the face to the 13-of-19 quorum (seven migrated guardians stop it).

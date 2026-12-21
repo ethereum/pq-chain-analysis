@@ -123,7 +123,7 @@ checks:
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit guardian signatures, so a guardian account with real code cannot vouch and the message path stops. Only an implementation upgrade could replace the Wormhole verifier.
+This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. Only an implementation upgrade could replace the Wormhole verifier.
 
 ## Evidence
 
@@ -135,7 +135,7 @@ This contract verifies Wormhole messages before it acts. Relayers submit guardia
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. Only an implementation upgrade could replace the Wormhole verifier. Under EIP-8151 a guardian account with real code cannot vouch for a signature, so the path stops for users. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. Only an implementation upgrade could replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
 ### Checks
 
@@ -146,7 +146,10 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
+- 2026-12-20: #4017 (second reader): quorum wording corrected; kept a candidate with the question below.
 
 ### Questions
 
+- The implementation is unverified and no decompiled code was read for this card, so whether the Wormhole path is the
+  only release path, or an admin path also moves funds, is not established.
 - Is the implementation 0xd1dc3517732c98502b5c1ba2389aca9e9016d89a upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.

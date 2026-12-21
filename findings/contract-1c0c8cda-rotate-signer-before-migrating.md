@@ -1,8 +1,8 @@
 ---
-id: contract-a4ef5efb-rotate-signer-before-migrating
+id: contract-1c0c8cda-rotate-signer-before-migrating
 format: 2
 title: SwiftDest settlements stop if Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner cannot replace the verifier.
 category: migration-notice
@@ -11,16 +11,16 @@ study: null
 as_of: 2026-12-18
 block: 26660000
 contract:
-  address: "0xa4ef5efb2f42edc4f7f5f3ab5557455db55e2464"
+  address: "0x1c0c8cda49eaf0304791a7258d95089b4543e6fc"
   name:
   project:
   label:
   code: decompiled
-  code_url: code/88fa522899ea218d3d13e674bea584778ec670635fe4d9fa7e175f0a4956307b.sol
+  code_url: code/de10454db7a2a83bd16c6619ee39b0df1a17f158e8c37a01e9bbd00d7f5ee589.sol
   proxy_of:
   copies: 1
   family:
-  upgradeable: "no"
+  upgradeable:
   admin:
 value:
   usd: 0
@@ -37,12 +37,18 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the decompiled path verifies its messages through Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
+  claims: "d5015b3dba99d7299014d484f5742c6b4e22f381a18f2e58fae52549e1c0d563"
 related: []
 unfixed: third-party
 checks:
 - id: core
-  call: '0xa4ef5efb2f42edc4f7f5f3ab5557455db55e2464'
+  call: '0x1c0c8cda49eaf0304791a7258d95089b4543e6fc'
   fn: wormhole()(address)
   is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   says: 'the contract reads Wormhole core as its verifier'
@@ -50,13 +56,14 @@ checks:
   - what
   - evidence-1
 - id: no-setter
-  selector: '0xa4ef5efb2f42edc4f7f5f3ab5557455db55e2464'
+  selector: '0x1c0c8cda49eaf0304791a7258d95089b4543e6fc'
   fn: setWormhole(address)
   absent: true
   says: 'there is no external Wormhole setter'
   for:
   - justification
-  - evidence-2
+  - evidence-3
+  - action
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol
@@ -67,6 +74,7 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-2
 - id: quorum
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: quorum(uint256)(uint256)
@@ -78,6 +86,7 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-2
 - id: idx
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: getCurrentGuardianSetIndex()(uint32)
@@ -90,19 +99,19 @@ checks:
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit guardian signatures, so a guardian account with real code cannot vouch and the message path stops. The owner cannot replace the Wormhole verifier.
+This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The owner cannot replace the Wormhole verifier.
 
 ## Evidence
 
-- [Contract](code/88fa522899ea218d3d13e674bea584778ec670635fe4d9fa7e175f0a4956307b.sol) verifies messages with Wormhole core before acting.
+- [Contract](code/de10454db7a2a83bd16c6619ee39b0df1a17f158e8c37a01e9bbd00d7f5ee589.sol) verifies messages with Wormhole core before acting.
 - [Wormhole core](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers guardian signatures with ecrecover; 13 of 19 guardians form a quorum.
-- [Verifier setting](code/88fa522899ea218d3d13e674bea584778ec670635fe4d9fa7e175f0a4956307b.sol) has no function that replaces Wormhole core.
+- [Verifier setting](code/de10454db7a2a83bd16c6619ee39b0df1a17f158e8c37a01e9bbd00d7f5ee589.sol) has no function that replaces Wormhole core.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian account with real code cannot vouch for a signature, so the path stops for users. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
 ### Checks
 
@@ -113,3 +122,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
+- 2026-12-20: #4017 (second reader): confirmed from the decompiled path; corrected the face to the 13-of-19 quorum (seven migrated guardians stop it).
