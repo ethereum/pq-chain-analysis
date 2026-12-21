@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
   claims: "7d8cacd06c598d6b88789bdbd96e75ded856fee383cba1a5c004d8710c711a03"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (installed); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); the account can uninstall it and install it again with a new key (reinstall, uninstall), which backs the action; every check re-ran ok; INFORMATIONAL migration notice"
+  claims: "54c0c0955696a943cf204aa8a77439ff0696c7a9d1db91544a8cad2081daabe5"
 related: []
 unfixed: no-vouch
 checks:
@@ -78,6 +84,18 @@ checks:
   for:
   - what
   - notes
+- id: reinstall
+  selector: '0xd2a50bd133a8cc66f383788eb83045efe76dc25f'
+  fn: onInstall(bytes)
+  says: the validator takes a new owner key when an account installs it again (onInstall)
+  for:
+  - action
+- id: uninstall
+  selector: '0xd2a50bd133a8cc66f383788eb83045efe76dc25f'
+  fn: onUninstall(bytes)
+  says: an account can uninstall the validator to clear its old key (onUninstall)
+  for:
+  - action
 ---
 ## What happens
 
