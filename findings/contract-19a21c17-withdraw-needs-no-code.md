@@ -30,14 +30,20 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: "Tell players to withdraw their vaults before they move their accounts to code."
 evidence_level: onchain
 sources:
 - who: "skylenet:T-01a28eae-aa2a-7700-b5ab-4cb597101628, DeepSeek"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; the other ETH sends go to the registerAgent fee wallets, the fee addresses and player 1's end-of-round share, never to a vault."
+  claims: "b6aa044ea658b62c2ad83426070f17f11787a5496a9ea5da62d7f3452500407b"
 related: []
 checks:
 - id: "name"
@@ -201,7 +207,7 @@ checks:
 
 ## What happens
 
-Fomo4d is a FOMO3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw, and the game's code cannot change.
+Fomo4d is a FOMO3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw.
 
 ## Evidence
 

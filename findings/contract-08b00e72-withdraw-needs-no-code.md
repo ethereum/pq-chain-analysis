@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code, caller-code-override and reload-gated; the runtime code's only other value sends go to the PlayerBook and to slot-0/slot-1 fee addresses, never to a player."
+  claims: "9e763cf1df1a9861e83a9eb9c99a61e37b4664d749494d84c08fb2b878c05d3e"
 related: []
 checks:
 - id: "name"

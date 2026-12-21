@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; admin-pays and admin-only show the team-only clearBalance, whose CALL at 0x1128 sends ADDRESS BALANCE to the named address."
+  claims: "cd03bca119cd411ccafdc72f0297f04bc1722b543233775c91090c6928d52cc6"
 related: []
 checks:
 - id: "gate-reason"

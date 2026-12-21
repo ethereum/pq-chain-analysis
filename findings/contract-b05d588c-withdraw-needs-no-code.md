@@ -30,14 +30,20 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: "Tell players to withdraw their vaults before they move their accounts to code."
 evidence_level: onchain
 sources:
 - who: "skylenet:T-01a28eae-aa2a-7700-b5ab-4cb597101628, DeepSeek"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; the code's other ETH sends go to the PlayerBook and the slot-0x0d fee address; no admin payout selector exists."
+  claims: "443cd492c04315d6d495a4298e10f6c2e99d8fc8ab98ac5487a64e0e767e923e"
 related:
 - contract-342fb83e-withdraw-needs-no-code
 checks:
@@ -158,7 +164,7 @@ checks:
 
 ## What happens
 
-FoMoKiller Soon is a FOMO3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw, and the game's code cannot change.
+FoMoKiller Soon is a FOMO3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw.
 
 ## Evidence
 

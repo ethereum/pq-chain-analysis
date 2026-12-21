@@ -30,14 +30,20 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell depositors to withdraw their ETH before they move their accounts to code; the contract's code cannot change."
+action: "Tell depositors to withdraw their ETH before they move their accounts to code."
 evidence_level: onchain
 sources:
 - who: "skylenet:T-01a28eae-aa2a-7700-b5ab-4cb597101628, DeepSeek"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; fallback-gated shows the fallback gated too; the 471-byte code's one ETH-sending CALL (0x17c) pays the caller."
+  claims: "93e9ecb4849732ba114d90c221cd18e5046c9f305308311387e49f64fb4f5575"
 related: []
 checks:
 - id: "withdraw-selector"
@@ -154,7 +160,7 @@ checks:
 
 ## What happens
 
-This unverified vault keeps each depositor's ETH and pays it only through withdraw and its fallback, both of which refuse a caller that has code. A depositor whose account moves to code can no longer withdraw, and the contract's code cannot change.
+This unverified vault keeps each depositor's ETH and pays it only through withdraw and its fallback, both of which refuse a caller that has code. A depositor whose account moves to code can no longer withdraw.
 
 ## Evidence
 

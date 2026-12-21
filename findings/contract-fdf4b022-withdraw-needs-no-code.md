@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; team-withdraw, team-withdraw-all and team-only show 0xca7dd375 paying team keys; the other sends go to the slot-0 fee wallet."
+  claims: "1a6943f9c3cf29b37c8192a6704390fb15b6a660d3c3c745931474464afbf1d2"
 related: []
 checks:
 - id: "name"

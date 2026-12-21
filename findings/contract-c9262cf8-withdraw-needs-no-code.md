@@ -30,14 +30,20 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell players to withdraw their vaults before they move their accounts to code; the game's code cannot change."
+action: "Tell players to withdraw their vaults before they move their accounts to code."
 evidence_level: onchain
 sources:
 - who: "skylenet:T-01a28eae-aa2a-7700-b5ab-4cb597101628, DeepSeek"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; the other sends go to addresses in slots 5 and 6, which no runtime SSTORE writes, so they are fixed."
+  claims: "027c1419433368a648e32cd8885a2e8296c169c07a2c658de917fdc6c07d6f29"
 related:
 - luckycoin-2119a331-withdraw-needs-no-code
 checks:
@@ -206,7 +212,7 @@ checks:
 
 ## What happens
 
-LuckyCoin Super is a FOMO3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw, and the game's code cannot change.
+LuckyCoin Super is a FOMO3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw.
 
 ## Evidence
 
@@ -218,7 +224,7 @@ LuckyCoin Super is a FOMO3D-style game that keeps players' winnings, dividends a
 
 ### Mechanism
 
-The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the function requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only=================" unless it is zero. It then pays the caller's stored earnings and clears them. Its code differs from LuckyCoin's verified code in about 160 bytes; the other ETH sends are the four of that code, to fixed fee and prize addresses. An account that adopts code under EIP-8298 keeps it for good; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
+The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the function requires the caller to be the transaction origin, reads the caller's code size, and reverts with "sorry humans only=================" unless it is zero. It then pays the caller's stored earnings and clears them. Its other ETH sends go to fixed fee and prize addresses. An account that adopts code under EIP-8298 keeps it for good; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 

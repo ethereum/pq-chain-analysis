@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; the code has two ETH transfers: withdraw's to the caller (0x10fb) and a referral share to a stored referrer (0x3c77)."
+  claims: "f922bec03e40c4ddbfbc7261c559ddcb8f57067157c2a64a9303f0190b813f2e"
 related: []
 checks:
 - id: "name"
