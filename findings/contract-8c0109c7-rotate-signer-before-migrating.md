@@ -2,7 +2,7 @@
 id: contract-8c0109c7-rotate-signer-before-migrating
 format: 2
 title: User add and recovery stop if the tenant's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The stored tenant signs each user change; the oracle submits it, and the oracle and tenant can replace the tenant first.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25f3a-cd7a, glm"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: the oracle-gated addUser, configure and recoverUser recover to the stored tenant; the tenant is 7702-delegated (still recovers); configure rotates it first."
+  claims: "3790f618214e57e0c7ccad8ec2ff59f6c1addbe9cbb2c199ef55489f6b7c5bbe"
 related: []
 checks:
 - id: oracle
@@ -151,8 +157,7 @@ checks:
 - id: adduser-tx
   tx: '0xbc599ab5ec5afca0642f47492e63224681463211d775db20075d201928c5e468'
   to: '0x8c0109c76e892a5481b156285faee6f0ab0ff1a0'
-  ok: true
-  says: an addUser call from the oracle succeeded and recovered the tenant
+  says: the sample transaction called addUser on this contract
   for:
   - evidence-2
   - what
@@ -173,7 +178,7 @@ An oracle-gated registry of users. The oracle submits addUser, configure and rec
 ## Evidence
 
 - [Decompiled code](code/aa9439c2b0214861b8555edd0378083909b004af024b4daebc155065f024a0d3.sol) recovers the signer with ecrecover and compares it with the stored tenant in addUser, configure and recoverUser.
-- [Transaction](https://etherscan.io/tx/0xbc599ab5ec5afca0642f47492e63224681463211d775db20075d201928c5e468) called addUser from the oracle and recovered the tenant's address.
+- [Transaction](https://etherscan.io/tx/0xbc599ab5ec5afca0642f47492e63224681463211d775db20075d201928c5e468) called addUser from the oracle; the user it added is still recorded.
 - [Tenant account](https://etherscan.io/address/0xf3beac30c498d9e26865f34fcaa57dbb935b0d74) holds an EIP-7702 delegation, which still recovers; real code stops it.
 
 ## Reviewer notes
@@ -193,3 +198,4 @@ This contract keeps a list of users (43 entries in the array at slot 1). Its ora
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26438999.
+- 2026-12-21: adduser-tx lost `ok: true` (the sample tx is from before Byzantium, whose receipts have no status); isuser carries the effect, and the evidence bullet now says what the checks show.
