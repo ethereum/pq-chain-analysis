@@ -219,3 +219,4 @@ The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the func
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder; backed the contract's balance with a check and dropped the unchecked count of players with a vault balance; named the gate's disassembly offset.
+- 2026-12-20: #3960 read at block 26,670,000 (player ids 1-1500): 10 players owed 2.07679242 ETH; 1 refused today (0.00593033 ETH): 0xb3983acd99eeb23bcf357e1b408f4b3aa183f41c (0.00593033 ETH, delegation to 0x36c4cfecf1a9160fc9957df367f14928645cd113); 1 delegated, 0 contracts.
