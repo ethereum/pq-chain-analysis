@@ -2,7 +2,7 @@
 id: contract-accf6469-7702-own-key-only
 format: 2
 title: Account's own-key-only delegate logic locks its funds as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account takes this logic as real code.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Delegate 0x8da00456 recovers only to ADDRESS; its inheritance module 0xf362080f refuses unless the account's code is a 23-byte 0xef0100 delegation, so the heir path ends with real code."
+  claims: "9cdac75bbed5111f1440d0765ca5f786f1b8ef27690568c384574f8a5def20eb"
 related: []
 checks:
 - id: deleg
@@ -119,6 +125,24 @@ checks:
   says: the account holds 2.773 stETH
   for:
   - evidence-2
+- id: modcall
+  bytecode: '0x8da00456ffc3a0ba1a69d359ad1447b88a4285b0'
+  has: f362080ff1c17bc9f7a00acc3c091806e0cb98e11633036102be57
+  says: the delegate's execute paths also accept a call from the fixed inheritance module 0xf362080f
+  for:
+  - notes
+- id: prefix
+  bytecode: '0xf362080ff1c17bc9f7a00acc3c091806e0cb98e1'
+  has: 6017813b036121e8575f806003923c7fef0100
+  says: the module refuses unless the account's code is a 23-byte EIP-7702 delegation starting 0xef0100
+  for:
+  - notes
+- id: heirwait
+  bytecode: '0xf362080ff1c17bc9f7a00acc3c091806e0cb98e1'
+  has: 7f0000000000000000000000000000000000000000000000000000000000278d00
+  says: the module's heir waits out a fixed minimum of 30 days of inactivity
+  for:
+  - notes
 ---
 
 
@@ -135,7 +159,7 @@ This account delegates through EIP-7702 to logic that accepts only the account's
 
 ### Mechanism
 
-The decompiled validateUserOp helper and isValidSignature both recover a signer and compare it with address(this). The inheritance module and DelegationManager work only while the account keeps its delegation or need its own signature (reader-29's reading of this code). No stored key or other signer replaces the account's own key. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the account can no longer authorise anything.
+The decompiled validateUserOp helper and isValidSignature both recover a signer and compare it with address(this). Heir path: the execute paths also accept calls from the fixed inheritance module 0xf362080ff1c17bc9f7a00acc3c091806e0cb98e1 (delegate 0x02b0, 0x0d0d), which moves the account's value when its stored heir calls (module 0x0e85, 0x18cf) after at least 30 days of the account's inactivity and a claim delay of at least 7 days; the module first requires the account's code to be a 23-byte EIP-7702 delegation starting 0xef0100 (module 0x2190), so the heir path ends when the account takes real code and does not reach the locked value. The DelegationManager path needs a delegation the account signed, checked by its own isValidSignature. No stored key or other signer replaces the account's own key. Under EIP-8151 a recovery of an address with real code returns nothing, and EIP-3607 stops its transactions, so as real code the account can no longer authorise anything.
 
 ### Checks
 
@@ -147,3 +171,4 @@ The decompiled validateUserOp helper and isValidSignature both recover a signer 
 ### History
 
 - 2026-12-20: found by task #3824 from public Xatu type-4 authorizations since 2026-10-20; scaffolded by tools/new_finding.py at block 26,668,129; the logic is read from #3733's decompiled code and the earlier account cards of the same code.
+- 2026-12-20: #3864: confirmed from the runtime bytecode of the delegate and its inheritance module at block 26,668,129; the heir path needs the account's EIP-7702 delegation prefix, so it ends with real code (lead's ruling on #3864, 05:39 UTC).
