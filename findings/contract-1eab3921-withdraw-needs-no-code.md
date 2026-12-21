@@ -87,6 +87,20 @@ checks:
   for:
   - evidence-2
   - justification
+- id: caller-given-code
+  call: "0x1eab3921f89c976225e2159e15c6f9be60531544"
+  data: "0x3ccfd60b"
+  from: "0xa13c7fc3d6ba8c2af011c7e27d5cbf91139a7b26"
+  override:
+    "0xa13c7fc3d6ba8c2af011c7e27d5cbf91139a7b26":
+      code: "0x00"
+  reverts_with: "sorry humans only"
+  says: "the same call reverts at the code-size check once the same account has code (state override)"
+  for:
+  - what
+  - evidence-2
+  - justification
+  - action
 - id: player-code
   code: "0xa13c7fc3d6ba8c2af011c7e27d5cbf91139a7b26"
   is: "empty"
@@ -126,7 +140,19 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS6, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim's check is ok on the node: EXTCODESIZE(CALLER) gate, revert reason, withdraw() selector, player-without-code success vs contract revert, player vaults match"
+  claims: "3970664881f7222b248bdd7ee52d9743f24d16dbcf675a30457edfb06c105b88"
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS6, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim's check is ok on the node, action backed by caller-given-code (state override): same player's address reverts once it has code"
+  claims: "22cce7c56d9442c9d13e58f7a52cf36e7cc9951c943622756164cf68b8c28cc7"
 related: []
 ---
 
