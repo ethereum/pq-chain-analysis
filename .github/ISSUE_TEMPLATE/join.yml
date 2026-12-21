@@ -37,7 +37,7 @@ body:
         - My own archive node
         - A provider's archive endpoint
         - A full node or a public endpoint (recent state only)
-        - None
+        - No node
     validations:
       required: true
   - type: checkboxes

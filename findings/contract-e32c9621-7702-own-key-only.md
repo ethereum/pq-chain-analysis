@@ -30,7 +30,7 @@ value:
 activity:
   txs_90d: null
   last: null
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to logic with another key, before this account takes real code.
 evidence_level: bytecode
 sources:
@@ -46,6 +46,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0xc92281bf; own/other/stub/own2 show a call signed by the account's own key runs, another key reverts even with ERC-1271 code, and no key is fixed; the account holds 0.076641 USDC and 0.000000495 ETH; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question."
   claims: "e33fbd8d2a931f6b8ee37f65e2c0c3b598805d6f3e0f2aeff36ea81355ff768a"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "67a6e9c155f1c847917b7295acf11cb683100185b95635f67c51eb9c1ac976b5"
 related: []
 checks:
 - id: logiccode
@@ -174,3 +180,4 @@ Header facts read at block 26,650,000 by tools/new_finding.py: the account's cod
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: re-filed on this delegating account from the delegate-logic card (task #3490); scaffolded at block 26,650,000.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

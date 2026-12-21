@@ -122,6 +122,57 @@ checks:
   - what
   - justification
   - action
+- id: eth-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xe095fb63a37f06db4d7d4ca63f2449efa405e412'
+  at: 26670000
+  is: '0'
+  says: the contract's ETH at block 26,670,000
+  for:
+  - notes
+- id: stake-held
+  call: '0xa87c3ec87eb802aad080df0adb331e504d327e5d'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe095fb63a37f06db4d7d4ca63f2449efa405e412'
+  at: 26670000
+  is: '50000000000000000000'
+  says: the contract holds 50 DALA
+  for:
+  - notes
+- id: stake-channel
+  call: '0xe095fb63a37f06db4d7d4ca63f2449efa405e412'
+  data: '0x0eba6b06000000000000000000000000a540c73527dcc96822378b52566348fb24fb4d8a000000000000000000000000b07c70700adf4fa72180e6cee50087258fdb4143000000000000000000000000000000000000000000000000000000000053d26b'
+  at: 26670000
+  is: '0xd72fbf39015507cdf371c9820fbaeffc93606afb5b2a665fd291c8d5750f19fb000000000000000000000000000000000000000000000002b5e3af16b1880000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: getChannelInfo for the channel opened in block 5,493,355 gives a 50 DALA deposit and no close started
+  for:
+  - notes
+- id: stake-open-log
+  logs: '0xe095fb63a37f06db4d7d4ca63f2449efa405e412'
+  topic: '0x986876e67d288f7b8bc5229976a1d5710be919feb66d2e1aec1bf3eadebba207'
+  from: 5493355
+  to: 5493355
+  count: 1
+  says: the channel was created in block 5,493,355
+  for:
+  - notes
+- id: stake-sender-code
+  code: '0xa540c73527dcc96822378b52566348fb24fb4d8a'
+  at: 26670000
+  is: empty
+  says: the sender has no code
+  for:
+  - notes
+- id: stake-receiver-code
+  code: '0xb07c70700adf4fa72180e6cee50087258fdb4143'
+  at: 26670000
+  is: empty
+  says: the receiver has no code
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
@@ -135,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: uncooperativeClose 0x323cb59b (L235) sets the sender's unsigned balance; cooperativeClose 0x1c6f609b (L374) needs the sender's ECDSA proof; withdraw (L294) is shut once closing starts"
   claims: "564718fc3b2bfde2561c002c8b1ad9f9bc46f128824f4258db4ea8ba959d2da5"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cooperativeClose answer needs the sender's ecrecover proof; Stake: getChannelInfo(0xa540c735,0xb07c7070,5493355) gives a 50 DALA deposit = stake-held, settle block 0."
+  claims: "16b2bb76fe67821c8f031f8dbe27238eabc59018573034e76f1b950c6c2220ad"
 related: []
 ---
 
@@ -158,7 +215,9 @@ uncooperativeClose (0x323cb59b) lets the sender close on a balance it names, uns
 - Header facts: this address alone, at block 26,660,000.
 - Scan: not a row of review/ and no card or triage entry names it (tools/find.py).
 - Ruled out: a fix by the owner: its owner only manages trusted contracts and cannot change the signature check.
-- Holdings: 50 DALA at the block; the token is not in the value list, so value is $0.
+- Holdings: 50 DALA at the block (held).
+
+- Stake (block 26,670,000): the contract holds 50 DALA (stake-held), all in one channel created in block 5,493,355 (stake-open-log) by sender 0xa540c735 to receiver 0xb07c7070, with no close started (stake-channel); neither has code (stake-sender-code, stake-receiver-code).
 
 ### History
 
