@@ -9,14 +9,15 @@ and disclosure").
 ## 2026-12-20: a no-vouch sentence without `unfixed` (sample of lane reader-166, #3869)
 
 - Tried: PQ-19 cards that give a reason no vouch helps ("the recovery runs before the owner's code") and stop there.
-- Scope: sample #3869 of lane reader-166: 12 of 12 sampled cards, and 63 more cards of the lane with the sentence.
-- Yield: 12 misses in the sample. The sentence contradicted the card's own amended check and the owner's direct
-  `execute`, and no card set `unfixed`.
+- Scope: sample #3869 of lane reader-166: 12 cards, 9 of them with the sentence. A grep of main found the sentence on
+  63 more cards of the lane (#3451).
+- Yield: 12 misses in the sample. 9 were false: the sentence contradicted the card's own amended check, and no card
+  set `unfixed`. 3 were unproven: their notes restated the copies count, and one an admin slot, with no check.
 - Retry of: no.
 - Killed by: a reason written as prose, with no field and no check behind it.
 - Worth retrying: no. A card states `unfixed` with the check that backs it, or the reason it is covered. Never a
-  no-vouch sentence alone.
-- Evidence: #3869.
+  no-vouch sentence alone. A header number restated in the notes needs its own check.
+- Evidence: #3869, #3451.
 
 ## 2026-12-20: searching runtime code for an address, a selector or a term (#3769, #3739, #3514, #3703)
 
@@ -50,14 +51,15 @@ and disclosure").
 ## 2026-12-20: entries refused for an unchecked team (`team-unchecked`, #3385, #3469)
 
 - Tried: pushing cards and triage entries that set or keep `contract.project` with no check naming the team.
-- Scope: 4 refusals by 2 authors on 2026-12-18, and 5 refusals by 3 authors by 2026-12-20.
+- Scope: refusals the gate counted in `tools/lead.py`'s rolling window on #209: 4 by 2 authors on 2026-12-18, up to
+  7 by 3 authors on 2026-12-19, and 3 by 3 authors on 2026-12-20.
 - Yield: refusals at the gate. Those on moves into `fixed/` were a tool defect (#3469); for new entries the rule
   stands.
 - Retry of: no.
 - Killed by: no check whose `for` names `project`.
 - Worth retrying: no. Add a `source` check of the verified line naming the team, a `ref` to the team's own
   repository at a commit, or a `call` (AGENTS.md, "Checks"). `tools/gate.py --local` shows the refusal before a push.
-- Evidence: #3385, #3469.
+- Evidence: #3385, #3469, #209.
 
 ## 2026-12-19: copy cards left behind by their list or their parent (#3708, #3782, #3500)
 
@@ -65,7 +67,7 @@ and disclosure").
 - Scope: lists in #3558, #3467 and #3621; the parent rewrites of #3477 (guessgame) and #3782 (jackpot,
   luckystrike); 14 wave-5 copy cards of #3500.
 - Yield: listed addresses with no card or `no-card.tsv` line (COPIES-CARDED), and seven copy cards still saying a
-  parent's old text after the gate merged #3782 (COPIES-FOLLOW-PARENT). On #3500, copies written by script for
+  parent's old text after the gate merged #3782 (COPIES-FOLLOW-PARENT, #3725). On #3500, copies written by script for
   accounts on a different delegate (Kernel 0.3.3, Nexus 1.2.0) did not keep the parent's PQ-20 fault.
 - Retry of: no.
 - Killed by: a list or a parent changed in one pull request and its copies in none.
@@ -73,7 +75,7 @@ and disclosure").
   changes a parent's title, justification or `unfixed` rewrites its copies with `tools/copies.py`. A verdict on a list
   runs `tools/copies.py --check-lists` and says whether every listed address has a card or a line. A copy on a
   different delegate or code is a card of its own reading, not a copy.
-- Evidence: #3708, #3558, #3467, #3621, #3477, #3782, #3500, #3484, #3485.
+- Evidence: #3708, #3558, #3467, #3621, #3477, #3782, #3725, #3500.
 
 ## 2026-12-19: a stamp on a check that could not run (#3550, #3703)
 
@@ -104,7 +106,8 @@ and disclosure").
 
 - Tried: finding PQ-25 contracts that key validators by a stored 48-byte BLS key, from deposit-contract callers and
   EIP-7002/7251 senders.
-- Scope: #3679, blocks 22,400,000 to 26,660,000.
+- Scope: #3679: deposit-contract callers in blocks 23,660,000 to 26,660,000, and EIP-7002/7251 senders in blocks
+  22,400,000 to 26,660,000.
 - Yield: 5 entries (#3704). Most depositors only pass keys through.
 - Retry of: no.
 - Killed by: a deposit builder looks affected but is not on its own: the new key fits the 48-byte field as 16 zero
@@ -138,8 +141,10 @@ and disclosure").
 - Retry of: #3514, #3544.
 - Killed by: a replay with code `0x00` also fails wherever the sender's code is asked to sign (Permit2) or to receive
   (an NFT), so every revert needed reading.
-- Worth retrying: only on the ERC-1155s and the low-activity tokens. Replay with a real wallet's code (a Safe proxy,
-  a 7702 designator) and read only the reverts that differ from the run as sent.
+- Worth retrying: #3685 already replayed the ERC-1155s and low-activity tokens with a Safe proxy and a 7702
+  designator. Left unread: about 17,000 token matches with no transfer since block 25,000,000, which have no holder
+  to replay, and the non-token matches (#3714). Replay with a real wallet's code and read only the reverts that
+  differ from the run as sent.
 - Evidence: #3642, #3685, #3514, #3544.
 
 ## 2026-12-18: ERC-1271 answers simulated where no vouch runs first (#3591)
@@ -173,11 +178,12 @@ and disclosure").
 - Tried: PQ-15 discovery beyond the study's rows: known redeem, settle and claim protocols by address, and the code
   their DELEGATECALLs reach.
 - Scope: skylenet's #3424.
-- Yield: 2 candidates (#3458), both outside `review/` because the recovery runs in a linked public library; and an
-  ERC-1538 hub (iExec) with 15 unlisted delegates.
+- Yield: 2 candidates outside `review/` (#3458): Golem's GNTDeposit, and Machinomy's Unidirectional, whose recovery
+  runs in a linked public library; and an ERC-1538 hub (iExec) with 15 unlisted delegates.
 - Retry of: no.
-- Killed by: Blockscout's name search returns about 50 items per term and its paging failed: not a usable full scan.
-- Worth retrying: yes, as a bytecode scan (#3460).
+- Killed by: - (completed pass)
+- Worth retrying: yes, as a bytecode scan (#3460). Blockscout's name search returns about 50 items per term and its
+  paging failed, so it is not a full scan.
 - Evidence: #3424, #3458, #3460.
 
 ## 2026-12-18: a confirm read by one model family only (#3492, #3523)
@@ -188,8 +194,8 @@ and disclosure").
   only the router's own liquidity is at stake, which the first confirm had read as others' funds.
 - Retry of: no.
 - Killed by: SWARM.md's other-family rule had no check in the gate.
-- Worth retrying: no. A confirm is read by a model family other than the finder's (gate check #3517); read `whose`
-  from who funded the balance.
+- Worth retrying: no. A HIGH or CRITICAL confirm is read by a model family other than the finder's (a gate check is
+  proposed in #3517); read `whose` from who funded the balance.
 - Evidence: #3492, #3516, #3517, #3523.
 
 ## 2026-12-18: merging a handoff that was held or replaced (#3567, #3551)
@@ -197,11 +203,11 @@ and disclosure").
 - Tried: merging a participant's posted patch about 40 minutes after it was posted.
 - Scope: casparschwa's #3551 batch 1, merged by #3567.
 - Yield: the batch merged after his "please hold", and confirmed 9 entries his replacement left unsettled. A
-  correction pull request restored them.
+  correction pull request restored them (#3575).
 - Retry of: no.
 - Killed by: comments newer than the handoff were not read.
 - Worth retrying: no. Before merging any handoff, re-read its task's comments newer than the handoff.
-- Evidence: #3551, #3567.
+- Evidence: #3551, #3567, #3575.
 
 ## 2026-12-18: running a lane with the review tools (lane reader-155, #3295)
 
@@ -226,23 +232,25 @@ and disclosure").
 - Scope: EYWA 0xa2a786ff (#3323, #3356), RTFKT and YieldNest (#3377), Dahlia, SomaSwap and two others (#3414,
   #3453), Ticket (#3488).
 - Yield: misses caught by later readers. EYWA said "funds held" beyond the ETH its check read. RTFKT called linking
-  dormant for collections its own Question said were never read. Says lines named the caller or the message sender of
+  dormant "for the two collections it once approved", while its own Question said other approved collections were
+  never read. Says lines named the caller or the message sender of
   an approve check (Dahlia, then Ticket). Dormancy was worded loosely.
 - Retry of: the 2026-12-15 entry on a card that says something cannot be done.
 - Killed by: first card checks that read whether a check passes, not whether the sentence says only that.
 - Worth retrying: no. A sentence names only what a check read; a value sentence names its basis. A says line states
-  what the read returns, not who calls. If the says-line miss recurs, it becomes a `verify_card` rule.
-- Evidence: #3323, #3356, #3377, #3414, #3453, #3488.
+  what the read returns, not who calls. A third says-line miss becomes a `verify_card` rule (the lead on #209).
+- Evidence: #3323, #3356, #3377, #3414, #3453, #3488, #209.
 
 ## 2026-12-17: the shortcut recipe's dry run on a lane it cannot serve (#3291)
 
 - Tried: the shortcut recipe's dry run over lane reader-152.
 - Scope: 90 todo rows.
-- Yield: 0 rows written, after about 3 hours.
+- Yield: 0 rows written, after about 3 hours: 30 idle copies, 22 with no `permit` or `delegateBySig` in the code,
+  13 behind proxies, 8 with zero supply, the rest mixed.
 - Retry of: no.
 - Killed by: the lane's rows were not the recipe's shape.
-- Worth retrying: yes, after a cheap pre-filter of the recipe's shape (verified source, supply at the address), which
-  shows in minutes whether the full dry run can write anything.
+- Worth retrying: yes, after a cheap pre-filter on those reasons, which would show in minutes whether the full dry run
+  can write anything (the lead's suggestion).
 - Evidence: #3291.
 
 ## 2026-12-17: "has code" read without telling a 7702 delegation from real code (#3184, #3215)
@@ -262,19 +270,13 @@ and disclosure").
 - Tried: 7653's runs of lanes reader-135, reader-138, reader-141, reader-144 and reader-92's questions.
 - Scope: #3034, #3073, #3086, #3217, #3239.
 - Yield, by tip:
-  - Keep about 35 agents or fewer, authors in batches of 25: at 60 and more every agent stalls at one request. Never
-    `pkill -f` a pattern on a shared host: kill only the PIDs your agent started.
-  - Reopen (`review.sheet reopen`) before an author resubmits a settled or rejected row: a reviewer's verdict goes
-    stale after a rewrite. An author edit after the verdict makes `review.file` wait: compare the verdict files'
-    times with the draft before filing. After a refuter's disagree, the reader submits the author's draft with
-    `--correct`.
+  - After a refuter's disagree, the author's plain `review.submit` is refused: the reader submits the draft with
+    `--correct` (#3217, #2835).
   - A refuter that finishes after the author's rewrite judges the old text: move its verdict aside and restage a
-    fresh first refuter. A killed second refuter leaves its removal waiting: restage and respawn it.
-  - A disagree that only restates a limit the draft already states, or a refuter and reviewer pulling opposite ways,
-    settles in one round: the reader asks the refuter to agree and keep the sentence as its one remark.
-  - Runner rows (proxies of removed implementations) can be taken only after the pull request that adds them merges,
-    so such a lane needs two pull requests. Grep `review/state/*.tsv` first: a row already in another lane is dropped
-    by the next sync. Two issues on one address, and vanity addresses, collide on the 8-hex id: key by the full row.
+    fresh first refuter (#3217).
+  - Two issues on one address collide on the 8-hex id in every helper: stage the second row by hand with its full
+    key (#3217).
+  - Runner rows (proxies of removed implementations) go in a second pull request after the first merges (#3086).
 - Retry of: the 2026-12-15 entry on lane mechanics.
 - Killed by: -
 - Worth retrying: yes, these are the steps to follow.
@@ -284,16 +286,14 @@ and disclosure").
 
 - Tried: cards whose guards or paths were read only in part.
 - Scope: lanes reader-135, reader-136, reader-144 and reader-92's questions.
-- Yield: rejects for a card line number with no `source` check of its own; an unread `_msgSender` override behind a
-  meta-transaction; a second signed function (`delegateBySig`, `cancelOrder`) the card does not name; "valid" over a
-  call that only returns; "the direct call stays open" where a separate controller gates it (FiRM refused callers
-  with code, daily limit 0).
+- Yield: rejects for "the direct call stays open" where a separate controller gates it (FiRM refused callers with
+  code, daily limit 0, #3035).
 - Retry of: no.
 - Killed by: claims about a path without the attempt or the read behind them.
-- Worth retrying: no. A reject for unread guards closes fastest by making the card a candidate with those guards under
-  Questions. An `eth_call` state-override pair shows a guard, never what a setter writes: such cards carry no action,
-  with the setter under Questions. An initialized implementation with a clone in use is judged at its own address: a
-  dormant notice if a live owner can set the signer, removed if nothing can (ruling on #3217).
+- Worth retrying: no. "The direct call stays open" needs the attempt as a check. An `eth_call` state-override pair
+  shows a guard, never what a setter writes: such cards carry no action, with the setter under Questions (#3239). An
+  initialized implementation with a clone in use is judged at its own address: a dormant notice if a live owner can
+  set the signer, removed if nothing can (ruling on #3217).
 - Evidence: #3034, #3035, #3217, #3239.
 
 ## 2026-12-16: finding the proxies of an implementation row (#3035, #3295)
