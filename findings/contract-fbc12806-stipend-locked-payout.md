@@ -2,7 +2,7 @@
 id: contract-fbc12806-stipend-locked-payout
 format: 2
 title: 'Pyramid pays its players only by sends the deposit that ends a round triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The deposit that ends a round pays every player by unchecked send; a coded player''s share is dropped, with no exit.'
 category: migration-notice
@@ -68,7 +68,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the deposit that fills the round pays players by unchecked send in its transaction; no owner, withdraw or selfdestruct; 3 ETH held, 31 of 36 slots filled."
+  claims: "dade0d0fd7c2d37e5936e8caa603192b6209bded5e40c7befd4cad28f9cd3ad2"
 related: []
 ---
 
