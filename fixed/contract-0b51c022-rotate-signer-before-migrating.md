@@ -143,6 +143,27 @@ checks:
   says: the contract holds 0.00853054 ETH
   for:
   - evidence-3
+- id: payout
+  bytecode: '0x0b51c022a24cf798a85d4327462ca7a161c77f64'
+  has: 516001600160a01b0386169187156108fc02918891818181858888f1
+  says: 'the ETH withdrawal pays the recipient the caller names by the 2,300-gas transfer pattern, not to the
+    key''s account'
+  for:
+  - what
+- id: keyslot
+  storage: '0x0b51c022a24cf798a85d4327462ca7a161c77f64'
+  slot: '0xfd54ff1ed53f34a900b24c5ba64f85761163b5d82d98a47b9bd80e45466993c6'
+  is: '0x000000000000000000000000803fae7d7e60ba0268823d9709ac00ae44f853e6'
+  says: 'bag 1''s signing key is 0x803f…53e6; the holder''s 27 bags use four keys, none shared outside this holder'
+  for:
+  - what
+- id: mint-key
+  tx: '0x328c8db6280efc90eca0a3bbf834ba54f23a1cf79d85a9aadc263c66c73ab5af'
+  ok: true
+  says: 'bag 1''s mint was sent by the holder 0xa7a4…ed64, whose calldata names 0x803f…53e6, the key the bag
+    still stores'
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -171,6 +192,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show every withdrawal and the key change pass one ecrecover compared with the bag's stored key, with no 1271; name() returns bvgs.io; key 0 has no code"
   claims: "527dc7e059bf4bd19495c64fd3c51e274c6d28a131b75528e1a4d3a13c34a006"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the bag''s holder submits the withdrawal or key change after calling the bag key''s account first, whose code vouches for the signature it made; the key is replaceable before or after the migration by the signed rotation, and the payout goes to a recipient the holder names, so nothing else locks'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I checked the new keyslot check and the Mechanism read against the whose-key question. The settlement holds: all 27 bags belong to one holder, whose bags 1-10 share key 0x803f...53e6 and 11-13 hold their own, and the family's other deployment (8a9b2d53, three owners) shows no key shared across owners, so the keys are the holder's own and the holder - the party who would lose - arranges the vouch. Who submits: the holder (the key change requires ownerOf, caller-owner). Nothing else locks: the ETH withdrawal pays a recipient the holder names (payout), so the 2,300-gas pattern bites nothing, and the recovery forwards all gas; every outgoing path runs the one signed routine."
+  claims: "2d68462b93df9c2fce9fe81a4db829c0b11a9b381721aa74656de0c4bf6ec38e"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node re-read confirms the corrected mint-key tx: 0x328c8db6\u2026 was sent by the holder 0xa7a4\u2026ed64 with 0x803f\u202653e6 in its calldata and its receipt mints bag 1, the key keyslot shows the bag still stores."
+  claims: "f5f62c8d7e2e91983e13243d6bb32b439ee89dd761227d448d2e963878f6c220"
 related: []
 ---
 
@@ -188,7 +226,7 @@ This contract keeps ETH, tokens and NFTs in bags, each an NFT with its own ECDSA
 
 ### Mechanism
 
-Unverified bytecode. Every outgoing path (ETH 0xd679d884 action 1, ERC-20 0x49aaaab0 action 2, NFT 0x0d84d420 action 3, 0x3a8b035a action 4) and the key change 0xde037a13 (action 0) jump to one routine (0x2b43). It builds keccak(stored key, this, tokenId, nonce, action, data), applies the eth_sign prefix, requires it to equal the supplied hash, recovers the signature with OpenZeppelin ECDSA (precompile 1 called with all gas), and requires the result to equal the bag's stored key (mapping slot 13, struct offset 1), else reverts 0x8baa579f. It then increments the bag nonce; for action 0 with a non-zero new address it stores that address as the bag's key. The key-change entry also requires msg.sender == ownerOf(tokenId). getActiveBvgsPublicKeyForToken returns the stored key to the bag's owner.
+Unverified bytecode. Every outgoing path (ETH 0xd679d884 action 1, ERC-20 0x49aaaab0 action 2, NFT 0x0d84d420 action 3, 0x3a8b035a action 4) and the key change 0xde037a13 (action 0) jump to one routine (0x2b43). It builds keccak(stored key, this, tokenId, nonce, action, data), applies the eth_sign prefix, requires it to equal the supplied hash, recovers the signature with OpenZeppelin ECDSA (precompile 1 called with all gas), and requires the result to equal the bag's stored key (mapping slot 13, struct offset 1), else reverts 0x8baa579f. It then increments the bag nonce; for action 0 with a non-zero new address it stores that address as the bag's key. The key-change entry also requires msg.sender == ownerOf(tokenId). The ETH withdrawal pays the recipient the caller names by the 2,300-gas transfer pattern. The holder's 27 bags use four signing keys (bags 0 to 10 share 0x803f…53e6, the rest hold their own), all codeless accounts that have sent no transactions; each bag's mint transaction was sent by the holder with the key in its calldata (bag 1's tx is a check), so the keys are the holder's own. getActiveBvgsPublicKeyForToken returns the stored key to the bag's owner.
 
 ### Checks
 
@@ -200,9 +238,10 @@ Unverified bytecode. Every outgoing path (ETH 0xd679d884 action 1, ERC-20 0x49aa
 
 ### Questions
 
-- Who holds the bag keys: the 27 bags belong to one account (0xa7a45b3a..., an EIP-7702 delegated account), and the keys (for example 0x803fae7d...) have never sent a transaction.
+- Who holds the bag keys: settled — the mint transactions were sent by the holder with each key in the calldata (mint-key check).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: reworked for the second reader's question: the mint transactions show each bag's owner sent its mint with the key in the calldata, so the keys are the holders' own; the move stands on that check.

@@ -1,11 +1,11 @@
 ---
 id: contract-1567c426-fixed-signer
 format: 2
-title: Payout contract cannot replace its signer once it moves to real code
+title: Payout contract's fixed signer stops its owner's payouts until it vouches
 status: candidate
 severity: INFORMATIONAL
-justification: Works until the signer's account takes real code; no function removes a signer, and adding one raises
-  the count.
+justification: Only the owner sends a payout, so the signer's account vouches in that transaction; the signer
+  key is fixed.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,8 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Move the funds out with the current signer before its account takes real code; this contract cannot replace
-  a signer.
+action: Move the funds out with the current signer before its account takes code that does not vouch.
 evidence_level: bytecode
 checks:
 - id: owner-only
@@ -145,6 +144,19 @@ checks:
   says: the contract holds about 0.001 ETH
   for:
   - notes
+- id: payout-gas
+  bytecode: '0x1567c426eae6b60ea0761bc92f291c0240d8bddf'
+  has: 6108fc
+  says: 'the ETH sends compute the 2,300-gas transfer stipend for the approved recipient the signed call names'
+  for:
+  - what
+- id: funding
+  tx: '0x6efe80490e4cde1112c72ff72bb2f2fc1e081cf65f758f1b593bed5ebd97035f'
+  ok: true
+  says: 'the funded balance arrived as 2 ETH from 0xf849…c765, an account that is neither the owner 0xad07…9e96
+    nor the signer 0xce83…89f'
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -175,12 +187,29 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show sends need requiredSigners ecrecovered signers, addNewSigner only adds and raises slot 0, no remove/owner-change among the 13 selectors; node reads match"
   claims: "a26d1f63392b1e73581690514c93d2f64af22edfead082813b15d4de9c34ea84"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the owner submits the send after calling the signer''s account first, whose code vouches for its signature; the sends are general calls to approved recipients, so nothing else locks'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds on the re-runs and my own reads: the owner-only probe reverts 'Deswap->onlyOwner', requiredSigners is 1 with an add-only signer set (addNewSigner raises the count; no removeSigner or transferOwnership among the 13 selectors), the 2021 approve tx recovered 0xce835ec9...89f which is a codeless signer, the sends forward gas minus the 2,300 stipend (6108fc), and the funding tx paid 2.0 ETH from 0xf849...c765 \u2014 an account that is neither the owner 0xad07...9e96 nor the signer \u2014 so the losers (the funder and the approved recipients) are neither the sender, who calls, nor the signer, whose account would vouch, and unfixed: third-party stands."
+  claims: "83b40d95d0c372ff44c0a5acde980872f5370e48524615dc61d091c099264abc"
+- who: "skylenet:T-01a29008-ad5c-743a-96d4-5ab48eff00af, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The owner sends every payout and the fixed signer's account can vouch in that transaction; all checks re-ran at the block."
+  claims: "0fdf5d5d5910f6ea180a86d1df6454967f53cf5e67bcd4036ea6bbd6ae278d4b"
 related: []
 ---
 
 ## What happens
 
-This contract sends ETH and tokens to approved recipients when its owner calls with signatures from as many signers as it requires, one at the block. If a signer's account takes real code, its signatures stop counting; no function removes it, and adding a signer raises the count.
+This contract sends ETH and tokens to approved recipients when its owner calls with the required signatures. The signer key is fixed, but the owner submits every payout, so the signer's account vouches in that transaction once called first.
 
 ## Evidence
 
@@ -209,3 +238,4 @@ Unverified code, read from the bytecode. Storage: slot 0 is requiredSigners (1 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: reworked for the second reader's unanswered question (the payout-gas and funding-tx checks added); moved under the owner's ruling 3: only the owner sends a payout, so the signer's account vouches in that transaction (the reader's owner-only probe reverts 'Deswap->onlyOwner').

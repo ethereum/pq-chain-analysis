@@ -286,6 +286,14 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: what holds: the payout requires a recovered signature from the owner key among two of five, no function replaces that key, and the fifteen deposits with no payout event show the balance sits there at the block"
   claims: "c3e0ca341f6c83358fd4db09d72a3584ea672d46c5f9e6eb867ba80a8bb52ae7"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the balance is the operator''s own (the deposits checks name the owner as the only depositor), so
+    the one who acts is the one who loses: any relayer may submit the payout and the owner''s signature authorizes
+    it, with the owner''s account vouching for its signature in the payout transaction once the submitter calls it
+    first, the second signer''s likewise; the payout is a general call, so nothing else locks'
 related: []
 ---
 
@@ -309,7 +317,7 @@ Slot 1 packs the owner address and a pause flag; slot 2 maps an address to a sig
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Fixed gas on the recovery: the single recovery call passes all remaining gas, so no fixed price can make the recovery fail; the dossier's trace window holds no recoveries for this address and no replay rows exist for it.
-- Ruled out: An ERC-1271 path for signers whose accounts hold code: neither ERC-1271 selector (0x1626ba7e, 0x20c13b0b) appears in the code, and the only external calls are the recovery precompile, a token balanceOf and the payout transfers.
+- Ruled out: An ERC-1271 path for signers whose accounts hold code: neither ERC-1271 selector appears in the code, and the only external calls are the recovery precompile, a token balanceOf and the payout transfers.
 - Ruled out: A second value exit without signatures: the dispatch table's 16 functions include no sweep, rescue or owner withdrawal; the only transfers out are the two payout calls inside the signature-gated function.
 - Ruled out: Not-affected shapes: the address is a live standalone contract, not an unused implementation; nothing has called it since block 25,036,656 (2026-05-06), but the owner account is active and could restart it, so the notice stands with the dormancy stated.
 - Ruled out: The fallback accepts a plain transfer with under 4 bytes of calldata silently and emits nothing; any such ETH would sit behind the same payout gate, and the balance is consistent with the 15 recorded deposits.
@@ -318,3 +326,4 @@ Slot 1 packs the owner address and a pause flag; slot 2 maps an address to a sig
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: re-applied after #3466's merge left it out; it moves on the lead's precision (the balance is the operator's own).

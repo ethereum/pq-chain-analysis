@@ -1,11 +1,11 @@
 ---
 id: multisigbridge-843ecfdb-rotate-signer-before-migrating
 format: 2
-title: Bridge withdrawals stop if two of its four signers move to real code
+title: Bridge payouts wait on three dormant managers' keys vouching or a quorum change
 status: confirmed
 severity: INFORMATIONAL
-justification: One manager moving to real code leaves exactly the three signers needed; a second freezes the bridge's
-  payouts.
+justification: Users' bridged funds leave only on three manager signatures; users cannot make the managers'
+  accounts vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,8 +26,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Before a manager's account takes real code, add managers or remove a non-seed one with createOrSignManagerChange,
-  so three live keys sign.
+action: Have the managers vouch for their signatures or add managers with createOrSignManagerChange before either
+  account takes code.
 evidence_level: source
 checks:
 - id: recover
@@ -327,6 +327,16 @@ checks:
   says: the bridge holds about 0.016 ETH
   for:
   - whose
+- id: manager-gate
+  source: '0x843ecfdb484faee8fd9f355ea4cbd0ff242f8f81'
+  file: MultiSigBridge.sol
+  lines: [1010, 1012]
+  has: require(isManager(msg.sender)
+  says: 'only a stored manager submits a payout or a manager change, so the sending manager''s transaction can
+    carry the vouches'
+  for:
+  - what
+sources:
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -356,12 +366,31 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the 3-of-4 ECDSA quorum, the four managers, the manager-change path and the seed managers' removal guard. PQ-17 INFORMATIONAL with funds-locked fits as the refuter argued."
   claims: "2f579d24c2eaaf115e2475d605dca4524931383fe3bb63506a01977e61a346e3"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checked every claim against the node re-runs in brief.md (all source, storage, call, nonce, tx and code checks ok) and against the verified source: getManagerFromSignatures recovers with plain ECDSA and counts only stored managers with no ERC-1271 selector in the code, the quorum call returns 3 of the 4 stored managers, and createOrSignManagerChange (the only setter) itself needs that quorum while preValidateAddsAndRemoves bars removing the three seed managers, so no user can rotate or make the managers' accounts vouch; the owner sweep functions upgradeContractS1/S2 require upgrade == true, which only the quorum-signed createOrSignUpgrade sets and which is false at the block. The unfixed: third-party reading holds: users lose the bridged payouts and the managers are the only actors; the filed PQ-5 card on this address is a different issue (key forgery, not the migration lock), so not a duplicate."
+  claims: "4e0254fadee66bc91e98eecb9b4aa1fab1ea919ab299078019e1638eae97ae9e"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds on re-runs at block 26438999 and on the verified source: the 3-of-4 ECDSA quorum (current_min_signatures=3, slot 0x7=4, ECDSA.recover at line 1126, managers[mAddress]==1 at 1128) with no ERC-1271 selector, the only owner exits (upgradeContractS1/S2) gated behind upgrade==true, which the quorum-signed createOrSignUpgrade alone sets and which reads false at the block, so users' bridged funds leave only on manager signatures; my own reads at 0x1936d57 confirm slot 0x7=4 and the three seed slots (1,1,1,0), matching the brief's re-run. unfixed: third-party stands: users lose, and the ones who must act (vouch or rotate via createOrSignManagerChange, itself quorum-gated) are the managers, not the losers."
+  claims: "b4874819ea3ac480af7fa98c8cdae1683bc571f3e6f17a4d9d46cedab6aa4689"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: payouts are manager-submitted (isManager, the manager-gate source check): the sending manager
+    calls the other managers'' accounts first in its own transaction and their accounts vouch for the quorum
+    signatures, and the same vouches keep the quorum-signed manager change working'
 related: []
 ---
 
 ## What happens
 
-This bridge pays out ETH and tokens when three of its four managers sign with ECDSA. A manager whose account takes real code stops counting; an EIP-7702 delegation keeps working. Three managers can never be removed. No manager has sent a transaction since May 2023.
+This bridge pays out ETH and tokens when three of its four managers sign with ECDSA. Only a manager submits a payout, so the sending manager calls the other managers' accounts first and their accounts vouch in that transaction.
 
 ## Evidence
 
@@ -377,13 +406,15 @@ createOrSignWithdraw, createOrSignManagerChange and createOrSignUpgrade can be c
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for a manager with real code: the final and legacy isValidSignature selectors are absent from the code; recovery is OpenZeppelin ECDSA.recover (2.x/3.x style revert strings) over ecrecover.
+- Ruled out: an ERC-1271 path for a manager with real code: both isValidSignature selectors are absent; recovery is OpenZeppelin ECDSA.recover.
 - Ruled out: a fixed gas amount to the precompile: the source calls ecrecover with Solidity's built-in, which forwards all gas.
-- Ruled out: a direct path without signatures: owner-only functions (closeUpgrade, upgradeContractS1/S2, minter and bug-token lists, setCrossOutII) move funds only after a quorum-signed upgrade sets upgrade = true; upgrade is false at the block.
-- Ruled out: an upgradeable signer set by code upgrade only: the managers are stored and changed by createOrSignManagerChange; only the three seed keys are permanent, so this is a rotate notice, not signer-upgrade-only.
-- Ruled out: a closed path: the managers have no code and three never sent a transaction (presumed live), so the signed functions are dormant, not closed.
+- Ruled out: a direct path without signatures: owner-only functions move funds only after a quorum-signed upgrade sets upgrade = true.
+- Ruled out: an upgradeable signer set by code upgrade only: the managers change only by createOrSignManagerChange.
+- Ruled out: a closed path: the managers have no code and three never sent a transaction (presumed live).
+- Ruled out: a fix the users can run: payouts are manager-submitted (isManager at MultiSigBridge.sol 1010-1012, used by createOrSignWithdraw at 1056), so the submitting manager calls the other managers' accounts first and their accounts vouch: covered under the owner's ruling 3.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: reworked for the second reader's re-check (#3442): the manager-change citation corrected to lines 1081-1093, and moved under the lead's 08:56 ruling (payouts are manager-submitted, so the sending manager's transaction carries the vouches) with the isManager caller-gate source check added.

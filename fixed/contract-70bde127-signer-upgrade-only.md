@@ -225,6 +225,22 @@ checks:
   - evidence-1
   - upgradeable
   - what
+- id: payout
+  bytecode: '0x70bde127c9b8c34d6479b9b247f503ceb1bad262'
+  has: 6000604051808303816000865af1
+  says: 'the payout CALL inside execute forwards all remaining gas (GAS before the CALL) to the address the
+    submitter names'
+  for:
+  - what
+- id: execute-probe
+  call: '0x70bde127c9b8c34d6479b9b247f503ceb1bad262'
+  data: '0xd4fa45341111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x9999999999999999999999999999999999999999'
+  reverts: true
+  says: 'execute called from a non-signer with an unused nonce reverts bare; execute reads CALLER nowhere, so
+    the revert is the signature check'
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -274,6 +290,29 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the signer list and threshold read two codeless keys at the wallet, the upgrade path refuses every outside call (self-call, upgrade-guarded), the implementation holds neither the signer constants nor the proxy slot, neither code has an ERC-1271 selector in any form, and the 24 executions and moved counter re-read at the block."
   claims: "3fa3c92ba87772483d8a278390a6fb473cf58a3a92f78a80a83a5a1da141353e"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: whoever submits an execution calls the signing signers'' accounts first, whose code vouches for their signatures, so executions pass; each execution is bound to its nonce, so nothing else locks'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I checked the move's three elements against the re-run checks. Who submits: execute reads CALLER nowhere, so anyone holding the signed payloads - including a migrated signer's frame - submits. Whose account vouches: the two signing signers' accounts, called first in the same transaction, which also keeps the self-upgrade path open so the wallet can rotate its signer set after a migration. Nothing else locks: the payout CALL inside execute forwards all remaining gas to a submitter-named address (payout) and each execution is bound to a fresh per-call counter (exec-replay 'Invalid nonce'). Both keys are codeless today and the path is live (24 executions, one moving 1.5 USDT)."
+  claims: "577001f1673f57a66af370caa8aeebe3370f3cca8d9278a5616d63b1c34fb740"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The execute-probe's substance holds: my traces show the same bare revert for the probe call from a non-signer and from a stored signer (no caller gate, matching the bytecode read that execute reads CALLER nowhere), the probe's selector 0xd4fa4534 is a real dispatcher entry, and the signers' wallets can be called first to vouch, so the wallet stays usable after a signer migrates and the fixed/ move stands."
+  claims: "54626d3345059ec32d15cfedd907a764434da260073d7607b47721a49117445f"
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The wording change is substance-free: the execute-probe's call, sender and result re-ran unchanged on the node (bare revert, data 0x), and the dropped 'not a caller gate' clause was an inference no claim-bearing sentence cites - the who-may-submit claim rests on the bytecode read that execute reads CALLER nowhere, which the probe only corroborates. The decisions hold: every check in brief.md re-ran ok (2-of-2 signer list of codeless keys, self-call-guarded upgrade, no ERC-1271 in either code, nonce-bound executions with counter 20/21/24, one moving 1.5 USDT), the address is in use, no other finding covers it, and since PQ-17 is 'Fixed by: vouch' and the card shows the one who would lose (the wallet's owners) can act by having the signers' accounts vouch first in the submitting transaction, the fixed/ placement, candidate status and INFORMATIONAL migration-notice rating all stand."
+  claims: "8bbef128b4d064bf78563f3ea522b775c700a7dbedd9b5c4caa9de6a1666713d"
 related: []
 ---
 
@@ -290,16 +329,16 @@ The wallet is actively used: 24 signed executions have succeeded, one moving 1.5
 
 ### Mechanism
 
-The proxy's runtime (7,451 bytes, unverified) holds execute(address,bytes,bytes): it recovers each signature with ecrecover, requires the recovered addresses to sit in a stored signer list at a stored count, and moves a per-execution counter (slot 2 reads 24 at the block; it advanced 20 to 21 in the recorded execution's block). The wallet's code pushes its constants in read paths only; its only writes are the implementation slot and that counter, so no function of this proxy changes the signer set, which the creation input wrote. An earlier read took keccak slot 05c410...6196 for the counter; it held 0 in the block of a successful nonce-336 execution, so it is not the exec counter. The upgrade functions accept only a self-call. The implementation (23,615 bytes, unverified) holds none of the signer-list constants; neither code contains the ERC-1271 selectors. Its owner entries are set for both key addresses; its recorded calls carry 65- or 130-byte signature blobs, and a replayed one reverts 'Invalid nonce': each execution is bound to a moved counter. Whether one blob must recover to a specific owner or to any owner in the set is not read from the bytecode. Under the change ecrecover returns nothing for real code (a delegation still recovers): a migrated key's signatures stop recovering to it; whether the remaining signer alone can still execute is the card's open question.
+The proxy's runtime (7,451 bytes, unverified) holds execute(address,bytes,bytes): it recovers each signature with ecrecover, requires the recovered addresses to sit in a stored signer list at a stored count, and moves a per-execution counter (slot 2 reads 24 at the block; it advanced 20 to 21 in the recorded execution's block). The wallet's code pushes its constants in read paths only; its only writes are the implementation slot and that counter, so no function of this proxy changes the signer set, which the creation input wrote. An earlier read took keccak slot 05c410...6196 for the counter; it held 0 in the block of a successful nonce-336 execution, so it is not the exec counter. execute itself reads CALLER nowhere, so a signer submits the execution. The implementation (23,615 bytes, unverified) holds none of the signer-list constants; neither code contains the ERC-1271 selectors. Its owner entries are set for both key addresses; its recorded calls carry 65- or 130-byte signature blobs, and a replayed one reverts 'Invalid nonce': each execution is bound to a moved counter. Whether one blob must recover to a specific owner or to any owner in the set is not read from the bytecode. Under the change ecrecover returns nothing for real code (a delegation still recovers): a migrated key's signatures stop recovering to it; whether the remaining signer alone can still execute is the card's open question.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 16 addresses run this code.
 - Ruled out: Neither code contains the ERC-1271 selectors (no-1271-proxy, no-1271-impl), so a signer with code is not asked another way.
-- Ruled out: No second writer of the implementation slot: the implementation lacks the proxy-slot constant (impl-no-1967), and the wallet's write is self-call-guarded.
+- Ruled out: No second writer of the implementation slot: the implementation lacks the proxy-slot constant, and the wallet's write is self-call-guarded.
 - Ruled out: Nothing fails under the change by itself: both key accounts hold no code today (key-code-0, key-code-1).
-- Ruled out: The old claim that the wallet never executed is wrong: 24 executions have succeeded (counter slot 2; tx 0xe5c354da moved 1.5 USDT out), and the slot an earlier read took for the counter held 0 while a nonce-336 execution succeeded.
-- Ruled out: This card is this address alone: the family runs the same code at 15 other addresses with their own state, not read here.
+- Ruled out: The old claim that the wallet never executed is wrong: 24 executions have succeeded, and a replayed one reverts Invalid nonce.
+- Ruled out: This card is this address alone; the family runs the same code elsewhere.
 
 ### Questions
 
@@ -312,3 +351,4 @@ The proxy's runtime (7,451 bytes, unverified) holds execute(address,bytes,bytes)
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: reworked for the second reader's question: the execute probe check settles who may submit; the note no longer leans on the self-upgrade.
