@@ -252,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran on the node: the refer function recovers the referee signature, no ERC-1271 path exists, the game is paused but refer ignores the pause, and the referee is the signer who loses the referral."
   claims: "7ec9febd796cddaa3f26a8981c202f4fe3f47ba5f17d86e3ce87c2fc0ac8ee88"
+- who: "reader-173"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All cited checks re-ran on the node: the refer function recovers the referee signature with ecrecover and compares it with the first address of the array, no ERC-1271 path exists, the stop flag for refer is clear and a valid signed referral call succeeds, and the referee is the signer who loses the referral. The wording fix only rewords the Ruled out line; no claim changed."
+  claims: "62d5d076fa923aacde34229d375def654ea61eae39f2ee57fdcf76d6b2d40588"
 related: []
 ---
 
@@ -282,7 +288,7 @@ Selector 0xb167aca2 is refer(uint256,address[],bytes32,bytes). It reads a1[0] an
 - Ruled out: An unused address: two accounts carry referrer 0x98f5d4cddc60f3e069ff0dbddc66c17c64034a9c at the block; the contract holds 0.2 ETH (stored-referrer, stored-referrer-2, eth-balance).
 - Ruled out: An admin fix: EOA 0xabe246c561cacabef9b3e8b7a4bb1aa9633e478f (nonce 59, no code) can call setPaused and endGame to send the balance to the store, but the check cannot be changed; no proxy or upgrade (admin-nonce, admin-code, admin-setpaused, endgame, no-proxy, no-upgrade).
 - Ruled out: Other patterns: the signature is checked in the same call that uses it (not PQ-15); refer moves no funds or rights (not PQ-16); there is no direct call (not PQ-19).
-- Ruled out: Amended text: the referee is the signer and loses the referral; its account can vouch in the same transaction, and anyone can submit the call, so its wallet can vouch first; no unfixed (amended, valid-referral).
+- Ruled out: Amended text: the referee is the signer and loses the referral; the referee can submit the call itself, so its wallet can vouch first in the same transaction; no unfixed (amended, valid-referral).
 
 ### History
 
