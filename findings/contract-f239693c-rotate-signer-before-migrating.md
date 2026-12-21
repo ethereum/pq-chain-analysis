@@ -2,7 +2,7 @@
 id: contract-f239693c-rotate-signer-before-migrating
 format: 2
 title: CCTP rebalancer stops if Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch; only the application can upgrade the verifier.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2928c-d8d3-756a-8dd2-ccfc38726bc7, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the receive path 0x496d76ff has no caller check and verifies through the stored core; no setter selector; the tool reads the application as admin"
+  claims: "da3a73c68bee282977eac15ceaf7ae0a182217be45df9f77d3fa2acc54600b6d"
 related: []
 unfixed: third-party
 checks:
@@ -77,7 +83,7 @@ checks:
   tx: '0x613b3e70b717471927c72dd7e52b268b63fee920a5cacaf023e05d3cc5e7e979'
   to: '0xf239693c484559d35253b7e552616bfc95f86e57'
   ok: true
-  says: a real transaction used the rebalancer at the block
+  says: a real transaction processed a message through the rebalancer before the block
   for:
   - what
   - evidence-3
@@ -132,7 +138,7 @@ This rebalancer processes CCTP rebalance messages only after the Wormhole core v
 ## Evidence
 
 - [Decompiled code](https://github.com/ethereum/pq-chain-analysis/blob/main/code/e61f4ff45c486879b7fe897b02c72cd1a3d3439688951ad9c069e42a5762a443.sol) shows the verifier call.
-- [Application](https://etherscan.io/address/0xF552FcB753250825F377cCBE31AD4D03F94FD485) can upgrade it; a real transaction used it at the block.
+- [Application](https://etherscan.io/address/0xF552FcB753250825F377cCBE31AD4D03F94FD485) can upgrade it; a real transaction used it before the block.
 - The rebalancer holds about 0.36 USDC; [Wormhole core](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ecrecover.
 
 ## Reviewer notes
@@ -151,3 +157,4 @@ The decompiled receive path calls the address stored as the Wormhole core with p
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-20: corrected on task #3951: the example transaction is before the block, not at it.

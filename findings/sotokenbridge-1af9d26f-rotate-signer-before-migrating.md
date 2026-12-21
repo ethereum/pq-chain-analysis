@@ -2,7 +2,7 @@
 id: sotokenbridge-1af9d26f-rotate-signer-before-migrating
 format: 2
 title: SO token bridge minting stops if Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and this bridge's Wormhole address is immutable.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2928c-d8d3-756a-8dd2-ccfc38726bc7, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn has no caller check and is live, paused() false; wormhole is immutable and no upgrade selector exists"
+  claims: "15e90f379769013e4ec25fb02cccea229c3532c7726d7f2d5e2666721556772e"
 related: []
 unfixed: third-party
 checks:
@@ -51,6 +57,8 @@ checks:
   - what
   - evidence-1
   - justification
+  - evidence-2
+  - action
 - id: verify
   source: '0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d'
   file: contracts/SOTokenBridge.sol
@@ -84,6 +92,8 @@ checks:
   says: there is no upgrade function
   for:
   - justification
+  - evidence-2
+  - action
 - id: no-upgrade2
   selector: '0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d'
   fn: upgradeToAndCall(address,bytes)
@@ -91,6 +101,8 @@ checks:
   says: there is no upgrade-and-call function
   for:
   - justification
+  - evidence-2
+  - action
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol
@@ -101,6 +113,7 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-3
 - id: quorum
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: quorum(uint256)(uint256)
@@ -112,6 +125,14 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-3
+- id: not-paused
+  call: '0x1af9d26f3ef9c6d0e8d787376af8da41e0e66d9d'
+  fn: paused()(bool)
+  is: false
+  says: the bridge is not paused at the block, so bridgeIn runs
+  for:
+  - notes
 ---
 
 ## What happens
@@ -135,6 +156,7 @@ bridgeIn calls wormhole.parseAndVerifyVM, checks the Solana emitter, token id an
 - bridgeIn: parseAndVerifyVM at contracts/SOTokenBridge.sol line 164; bridgeMint at line 187.
 - wormhole is immutable at line 33; setToken is onlyOwner at line 105.
 - No upgradeTo or upgradeToAndCall selector; owner() at block 26,660,000: 0x8d7efffc797aa721c52e783485dc04e2d08246f7.
+- paused() is false at block 26,660,000: bridgeIn, which is whenNotPaused, is live.
 
 ### History
 

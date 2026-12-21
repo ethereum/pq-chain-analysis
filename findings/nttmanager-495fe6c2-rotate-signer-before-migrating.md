@@ -1,27 +1,27 @@
 ---
-id: nttmanager-8cc2bc32-rotate-signer-before-migrating
+id: nttmanager-495fe6c2-rotate-signer-before-migrating
 format: 2
 title: WUD NTT manager locks its tokens if Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner acts only on those signatures.
+justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the dead owner cannot change the transceiver.
 category: migration-notice
 pattern: PQ-17
 study: null
 as_of: 2026-12-18
 block: 26660000
 contract:
-  address: '0x8cc2bc323d5d113ca3d199a416e59da32679c7b7'
+  address: '0x495fe6c20c0951ab06bf2f4b8731f757c3f4b099'
   name: NttManager
   project: null
   label: null
   code: verified
-  code_url: https://etherscan.io/address/0x8cc2bc323d5d113ca3d199a416e59da32679c7b7#code
-  proxy_of: '0x9c4665075d5f1f6e72dfe9599e007c1f0ec1412f'
+  code_url: https://etherscan.io/address/0x495fe6c20c0951ab06bf2f4b8731f757c3f4b099#code
+  proxy_of: '0xe043af0b17893676f1fa1cb2e039695303c1876d'
   copies: 1
   family: null
   upgradeable: 'yes'
-  admin: '0x7d2da39a0cfbf08667c9bd3cb1edc72d39ebb85f'
+  admin: '0x000000000000000000000000000000000000dead'
 value:
   usd: 0
   whose: users
@@ -30,36 +30,43 @@ activity:
   txs_90d: null
   last: null
 impact: funds-locked
-action: Have the guardians move this manager to another transceiver, or rotate their set, before any guardian's account takes real code.
+action: Move the locked tokens out before any Wormhole guardian's account takes real code; the dead owner cannot replace the transceiver.
 evidence_level: source
 sources:
 - who: skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2928c-d8d3-756a-8dd2-ccfc38726bc7, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the transceivers' receiveMessage is open and gates the unlock (threshold 2); the owner is 0xdead with no code, so no transceiver or upgrade change is possible"
+  claims: "7d7ed03a5e314cacbd1aa47f034d96890f6febef5afb2e447681bf2c8a5b4c3e"
 related: []
 unfixed: third-party
 checks:
 - id: transceivers
-  call: '0x8cc2bc323d5d113ca3d199a416e59da32679c7b7'
+  call: '0x495fe6c20c0951ab06bf2f4b8731f757c3f4b099'
   fn: getTransceivers()(address[])
   is:
-  - '0x7982cb2778971c9c9c22185984cdc963a5f54624'
-  says: its only transceiver is the Wormhole transceiver
+  - '0x1731cbe58f2132cbbe80e89f06e94241f08693ff'
+  - '0x10a0332316f326713cd4f718c15aeaae95a4623d'
+  says: both transceivers must approve
   for:
   - what
   - evidence-1
 - id: threshold
-  call: '0x8cc2bc323d5d113ca3d199a416e59da32679c7b7'
+  call: '0x495fe6c20c0951ab06bf2f4b8731f757c3f4b099'
   fn: getThreshold()(uint8)
-  is: 1
-  says: one transceiver's attestation approves a message
+  is: 2
+  says: both transceivers must approve a message
   for:
   - what
   - evidence-1
 - id: t-core
-  call: '0x7982cb2778971c9c9c22185984cdc963a5f54624'
+  call: '0x1731cbe58f2132cbbe80e89f06e94241f08693ff'
   fn: wormhole()(address)
   is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   says: the transceiver verifies messages with Wormhole's core bridge
@@ -67,7 +74,7 @@ checks:
   - what
   - evidence-1
 - id: t-verify
-  source: '0x9030bf1d3dca1da603ae2e226449dd00c73d38b0'
+  source: '0xd0b2fe27407df376551fdea6d99a6924051ccfe0'
   file: src/Transceiver/WormholeTransceiver/WormholeTransceiver.sol
   line: 148
   has: wormhole.parseAndVerifyVM(encodedMessage);
@@ -76,7 +83,7 @@ checks:
   - what
   - evidence-1
 - id: approved
-  source: '0x9c4665075d5f1f6e72dfe9599e007c1f0ec1412f'
+  source: '0xe043af0b17893676f1fa1cb2e039695303c1876d'
   file: src/NttManager/ManagerBase.sol
   line: 170
   has: if (!isMessageApproved(digest)) {
@@ -84,14 +91,14 @@ checks:
   for:
   - what
 - id: mode
-  call: '0x8cc2bc323d5d113ca3d199a416e59da32679c7b7'
+  call: '0x495fe6c20c0951ab06bf2f4b8731f757c3f4b099'
   fn: getMode()(uint8)
   is: 0
   says: 'the manager runs in locking mode: it pays out tokens it holds'
   for:
   - what
 - id: unlock
-  source: '0x9c4665075d5f1f6e72dfe9599e007c1f0ec1412f'
+  source: '0xe043af0b17893676f1fa1cb2e039695303c1876d'
   file: src/NttManager/NttManager.sol
   line: 662
   has: IERC20(token).safeTransfer(recipient, untrimmedAmount);
@@ -112,14 +119,14 @@ checks:
   call: '0x5fdcd48f09fb67de3d202cd854b372aec1100ed5'
   fn: balanceOf(address)(uint256)
   args:
-  - '0x8cc2bc323d5d113ca3d199a416e59da32679c7b7'
-  is: '181792938578070800300'
-  says: the manager holds 18,179,293,857.81 WUD
+  - '0x495fe6c20c0951ab06bf2f4b8731f757c3f4b099'
+  is: '10000000000000'
+  says: the manager holds 1,000 WUD
   for:
   - evidence-2
   - whose
 - id: set-transceiver
-  source: '0x9c4665075d5f1f6e72dfe9599e007c1f0ec1412f'
+  source: '0xe043af0b17893676f1fa1cb2e039695303c1876d'
   file: src/NttManager/ManagerBase.sol
   line: 361
   has: function setTransceiver(
@@ -128,7 +135,7 @@ checks:
   - evidence-3
   - action
 - id: upgrade
-  source: '0x9c4665075d5f1f6e72dfe9599e007c1f0ec1412f'
+  source: '0xe043af0b17893676f1fa1cb2e039695303c1876d'
   file: src/NttManager/ManagerBase.sol
   line: 331
   has: function upgrade(
@@ -137,30 +144,22 @@ checks:
   - upgradeable
   - evidence-3
 - id: owner
-  call: '0x8cc2bc323d5d113ca3d199a416e59da32679c7b7'
+  call: '0x495fe6c20c0951ab06bf2f4b8731f757c3f4b099'
   fn: owner()(address)
-  is: '0x7d2da39a0cfbf08667c9bd3cb1edc72d39ebb85f'
-  says: the manager's owner is Wormhole's governance executor
+  is: '0x000000000000000000000000000000000000dead'
+  says: the owner is a dead address with no code
   for:
   - what
   - evidence-3
   - justification
   - admin
-- id: verify
-  source: '0x7d2da39a0cfbf08667c9bd3cb1edc72d39ebb85f'
-  file: src/wormhole/Governance.sol
-  line: 124
-  has: wormhole.parseAndVerifyVM(encodedVM);
-  says: the executor acts only after the Wormhole core verifies a guardian message
+- id: dead-code
+  code: '0x000000000000000000000000000000000000dead'
+  is: empty
+  says: the owner address has no code and cannot act
   for:
   - evidence-3
   - justification
-- id: core
-  bytecode: '0x7d2da39a0cfbf08667c9bd3cb1edc72d39ebb85f'
-  has: 98f3c9e6e3face36baad05fe09d375ef1464288b
-  says: the executor code embeds the Wormhole core contract as the verifier it calls
-  for:
-  - evidence-3
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol
@@ -186,25 +185,25 @@ checks:
 
 ## What happens
 
-This manager holds 18,179,293,857.81 WUD for cross-chain transfers and releases it on a Wormhole attestation. Relayers submit guardian signatures, so a guardian with real code cannot vouch and releases stop. Its owner acts only on those same guardian signatures.
+This manager holds 1,000 WUD for cross-chain transfers and releases it on a Wormhole attestation. Relayers submit guardian signatures, so a guardian with real code cannot vouch and releases stop. Its owner is a dead address, so no one can replace the transceiver.
 
 ## Evidence
 
-- [WormholeTransceiver](https://etherscan.io/address/0x9030bf1d3dca1da603ae2e226449dd00c73d38b0#code) accepts a message only after the core bridge verifies guardian signatures.
-- [The manager](https://etherscan.io/address/0x8cc2bc323d5d113ca3d199a416e59da32679c7b7#code) holds 18,179,293,857.81 WUD and pays it out in locking mode.
-- [The owner](https://etherscan.io/address/0x7d2da39a0cfbf08667c9bd3cb1edc72d39ebb85f#code) is Wormhole's governance executor, which acts only on guardian messages.
+- [WormholeTransceiver](https://etherscan.io/address/0xd0b2fe27407df376551fdea6d99a6924051ccfe0#code) accepts a message only after the core bridge verifies guardian signatures.
+- [The manager](https://etherscan.io/address/0x495fe6c20c0951ab06bf2f4b8731f757c3f4b099#code) holds 1,000 WUD and pays it out in locking mode.
+- [The owner](https://etherscan.io/address/0x000000000000000000000000000000000000dead) is an address with no code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBase requires the attestation before NttManager transfers the locked token. The threshold is one Wormhole transceiver. setTransceiver and upgrade are onlyOwner, and the owner is the governance executor, which acts only on a guardian-signed Wormhole message.
+The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBase requires the attestation before NttManager transfers the locked token. The threshold is 2 of 2 transceivers. The owner is dead, so neither setTransceiver nor upgrade can be called.
 
 ### Checks
 
-- getTransceivers/getThreshold at block 26,660,000: 0x7982cb2778971c9c9c22185984cdc963a5f54624; threshold 1
+- getTransceivers/getThreshold at block 26,660,000: 0x1731cbe58f2132cbbe80e89f06e94241f08693ff, 0x10a0332316f326713cd4f718c15aeaae95a4623d; threshold 2
 - getMode: 0 (locking); token 0x5fdcd48f09fb67de3d202cd854b372aec1100ed5 (WUD)
-- owner() at block 26,660,000: 0x7d2da39a0cfbf08667c9bd3cb1edc72d39ebb85f
+- owner() at block 26,660,000: 0x000000000000000000000000000000000000dead
 - transceiver source: parseAndVerifyVM at line 148; manager source: setTransceiver line 361, upgrade line 331
 - Wormhole core source: ecrecover at Messages.sol line 93; quorum(19) = 13
 
