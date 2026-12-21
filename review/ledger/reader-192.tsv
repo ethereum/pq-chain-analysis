@@ -1,0 +1,85 @@
+at	key	who	step	outcome	detail
+2026-12-21T17:45:15Z	fixed-signer|0x2fe59ff4f13ea42444b3bab28bdd69878d38010f	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x312a4b61eecc5f34272752a066c9f3efe93012aa	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x317ec937aacfe7f4dce675e6a45eb3565a62ec7d	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x320ef24b0846b8811935f073c0b665ad0a6af82a	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x325a87aabeaa1097011f4838d9152ba44e7f282b	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x325a87aabeaa1097011f4838d9152ba44e7f282b	reader-192	release		
+2026-12-21T17:45:15Z	fixed-signer|0x3265bf56ab6c2e3cb39bb0b1bf41307ed87bfa35	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x32bc49b6c3183437d3e2eaac357415d067e42051	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x33d8e7737df050f9673966f3cdc306a440045a1f	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x33e41d0d1c37f0836a7af8161280a051912fd2c7	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x33fb159d24b455273b415ee19b135d30e67e21ec	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x33fb159d24b455273b415ee19b135d30e67e21ec	reader-192	release		
+2026-12-21T17:45:15Z	fixed-signer|0x340dba127f099dab9dc8599c75b16e44d9b02fdb	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x35159cd955e22cffd8fe45b8bbced5b4ebe0ea78	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x35416c737fe972ec0bb9fb18a0ddd4a24a9990de	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x35416c737fe972ec0bb9fb18a0ddd4a24a9990de	reader-192	release		
+2026-12-21T17:45:15Z	fixed-signer|0x357dde9d4464737fbb998d9b5b8ef8a3a0900cf9	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x368306eb52c8313fd398418c8220ddd560940e68	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x36d7aa5c67efd83992fc5cbc488cc2f9ba7689b8	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x36d7aa5c67efd83992fc5cbc488cc2f9ba7689b8	reader-192	release		
+2026-12-21T17:45:15Z	fixed-signer|0x370e5150711c076d02e1efa84fb8e516ed74ab42	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x38281b2ff8aa3be56a76516cb63cb6e5caf7f0cd	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x38d6347c34bc2181ced7ed998797ab8330c8edbe	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x3970cc1b6c8f40e31eaa18b543cc9fa40133d4a0	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x399ddef59aed518951b8e3d58234e39b8649ab1f	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x3b58aa6fad2a0917bed498e3be403e5ee2dfc116	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x3b6fb633a00262a0a0fe608364e01730f3ffa900	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x3bd03a12700da82b0c2fdcad277d4d2a221fc3b7	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x3bf541f87056d134e0109be1be92978b26cb09e0	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x3c32a215bc1dbedc2fc3ac411360bc15b2d007f2	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x3cab982c10ca41f1a1992815b9185375c472cedc	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x3cab982c10ca41f1a1992815b9185375c472cedc	reader-192	release		
+2026-12-21T17:45:15Z	fixed-signer|0x3ec389a8def9119b443bfdd75106d023aa4eab58	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x3f44858a52d64f6a9a998d4b6c89c1071c84fe29	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x3f45fd00781028191082cc8a28ab9c178bbe0b7e	reader-192	take		
+2026-12-21T17:45:15Z	fixed-signer|0x3f45fd00781028191082cc8a28ab9c178bbe0b7e	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x2fe59ff4f13ea42444b3bab28bdd69878d38010f	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x312a4b61eecc5f34272752a066c9f3efe93012aa	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x317ec937aacfe7f4dce675e6a45eb3565a62ec7d	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x320ef24b0846b8811935f073c0b665ad0a6af82a	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x32bc49b6c3183437d3e2eaac357415d067e42051	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x33d8e7737df050f9673966f3cdc306a440045a1f	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x340dba127f099dab9dc8599c75b16e44d9b02fdb	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x35159cd955e22cffd8fe45b8bbced5b4ebe0ea78	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x357dde9d4464737fbb998d9b5b8ef8a3a0900cf9	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x368306eb52c8313fd398418c8220ddd560940e68	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x370e5150711c076d02e1efa84fb8e516ed74ab42	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x3970cc1b6c8f40e31eaa18b543cc9fa40133d4a0	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x3bf541f87056d134e0109be1be92978b26cb09e0	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x3c32a215bc1dbedc2fc3ac411360bc15b2d007f2	reader-192	release		
+2026-12-21T17:45:16Z	fixed-signer|0x3f44858a52d64f6a9a998d4b6c89c1071c84fe29	reader-192	release		
+2026-12-21T17:45:17Z	fixed-signer|0x33e41d0d1c37f0836a7af8161280a051912fd2c7	reader-192	release		
+2026-12-21T17:46:50Z	fixed-signer|0x3265bf56ab6c2e3cb39bb0b1bf41307ed87bfa35	reader-192	release		
+2026-12-21T17:46:50Z	fixed-signer|0x38d6347c34bc2181ced7ed998797ab8330c8edbe	reader-192	release		
+2026-12-21T18:25:01Z	fixed-signer|0x399ddef59aed518951b8e3d58234e39b8649ab1f	a-399ddef5	author	finding	confirmed INFORMATIONAL PQ-17 as postedartshop-399ddef5-fixed-signer
+2026-12-21T18:25:02Z	fixed-signer|0x3b58aa6fad2a0917bed498e3be403e5ee2dfc116	a-3b58aa6f	author	finding	confirmed INFORMATIONAL PQ-17 as collection-3b58aa6f-fixed-signer
+2026-12-21T18:25:02Z	fixed-signer|0x3b6fb633a00262a0a0fe608364e01730f3ffa900	a-3b6fb633	author	not-affected	not-affected
+2026-12-21T18:27:20Z	fixed-signer|0x3b58aa6fad2a0917bed498e3be403e5ee2dfc116	r-3b58aa6f	refuter	agree	
+2026-12-21T18:27:21Z	fixed-signer|0x399ddef59aed518951b8e3d58234e39b8649ab1f	r-399ddef5	refuter	agree	
+2026-12-21T18:27:33Z	fixed-signer|0x3b6fb633a00262a0a0fe608364e01730f3ffa900	r-3b6fb633	refuter	agree	
+2026-12-21T18:27:35Z	fixed-signer|0x3bd03a12700da82b0c2fdcad277d4d2a221fc3b7	a-3bd03a12	author	finding	confirmed INFORMATIONAL PQ-17 as erc721soulboundtoken-3bd03a12-fixed-signer
+2026-12-21T18:27:47Z	fixed-signer|0x38281b2ff8aa3be56a76516cb63cb6e5caf7f0cd	a-38281b2f	author	finding	confirmed INFORMATIONAL PQ-17 as orderprotocol-38281b2f-fixed-signer
+2026-12-21T18:28:20Z	fixed-signer|0x3ec389a8def9119b443bfdd75106d023aa4eab58	a-3ec389a8	author	finding	confirmed INFORMATIONAL PQ-17 as trecenav3-3ec389a8-fixed-signer
+2026-12-21T18:30:47Z	fixed-signer|0x3bd03a12700da82b0c2fdcad277d4d2a221fc3b7	r-3bd03a12	refuter	agree	
+2026-12-21T18:31:08Z	fixed-signer|0x3b6fb633a00262a0a0fe608364e01730f3ffa900	r-3b6fb633-2	refuter	agree	disproof (note, not blocking): 'No signature check here can run' is too strong. The EntryPoint's delegateAndRevert (850aaf62) lets anyone's code call f465c77e as the EntryPoint, but that call always reverts. The disproof should say no signature check here can take effect.
+2026-12-21T18:31:13Z	fixed-signer|0x38281b2ff8aa3be56a76516cb63cb6e5caf7f0cd	r-38281b2f	refuter	agree	
+2026-12-21T18:31:35Z	fixed-signer|0x3ec389a8def9119b443bfdd75106d023aa4eab58	r-3ec389a8	refuter	disagree	evidence-3: totalHistoricalVolume counts offerings net of Templo, Vemana and relayer fees (line 2658), so the card should say 'net offerings of 20.44 USDC', not that the contract has taken 20.44 USDC of offerings in all
+2026-12-21T18:32:21Z	fixed-signer|0x399ddef59aed518951b8e3d58234e39b8649ab1f	reader-192	author	finding	confirmed INFORMATIONAL PQ-17 as postedartshop-399ddef5-fixed-signer
+2026-12-21T18:32:21Z	fixed-signer|0x3b58aa6fad2a0917bed498e3be403e5ee2dfc116	reader-192	author	finding	confirmed INFORMATIONAL PQ-17 as collection-3b58aa6f-fixed-signer
+2026-12-21T18:32:21Z	fixed-signer|0x3bd03a12700da82b0c2fdcad277d4d2a221fc3b7	reader-192	author	finding	confirmed INFORMATIONAL PQ-17 as erc721soulboundtoken-3bd03a12-fixed-signer
+2026-12-21T18:32:22Z	fixed-signer|0x38281b2ff8aa3be56a76516cb63cb6e5caf7f0cd	reader-192	author	finding	confirmed INFORMATIONAL PQ-17 as orderprotocol-38281b2f-fixed-signer
+2026-12-21T18:32:40Z	fixed-signer|0x3ec389a8def9119b443bfdd75106d023aa4eab58	reader-192	author	finding	confirmed INFORMATIONAL PQ-17 as trecenav3-3ec389a8-fixed-signer
+2026-12-21T18:33:44Z	fixed-signer|0x399ddef59aed518951b8e3d58234e39b8649ab1f	reader-192	reader	kept	PostedArtShop (verified, not a proxy): buyAndMintWithQuote mints a Posted.art ERC-1155 against a price quote whose ECDSA signer must be the immutable pricingSigner; the quote binds the buyer as sender; the shop is unpaused and holds MINTER_ROLE. PQ-17 fixed-signer, INFORMATIONAL, impact liveness, whose users. Kept with unfixed: third-party under the owners' PQ-17 ruling of 2026-12-19 (#3442, #3437): users submit the fixed key's signatures and cannot make it vouch. The lead's interim of 2026-12-21 (#4194, #209) concerns a signer who loses its own entry and does not change this. Author and refuter agreed; my only correction is whose users (checks buyer, pay).
+2026-12-21T18:33:45Z	fixed-signer|0x3b58aa6fad2a0917bed498e3be403e5ee2dfc116	reader-192	reader	kept	Collection (verified, not a proxy): mint gives the paying caller an NFT only when ECDSA recovers the immutable backend signer set in the constructor; launched, 97 of 1,000 minted, signer without code. PQ-17 fixed-signer, INFORMATIONAL, impact liveness, whose users. Kept with unfixed: third-party under the owners' PQ-17 ruling of 2026-12-19 (#3442, #3437): users submit the fixed key's signatures and cannot make it vouch. The lead's interim of 2026-12-21 (#4194, #209) concerns a signer who loses its own entry and does not change this. Author and refuter agreed; my only correction is whose users (checks payment, mintto).
+2026-12-21T18:33:45Z	fixed-signer|0x3bd03a12700da82b0c2fdcad277d4d2a221fc3b7	reader-192	reader	kept	ERC721SoulboundToken RADAR Holidaze 2022 (verified, not a proxy): mint gives the caller a soulbound token only when ECDSA recovers the immutable trustedAddress 0x3459793a (no code, nonce 8); 25 of 500 minted. PQ-17 fixed-signer, INFORMATIONAL, impact liveness, whose users. Kept with unfixed: third-party under the owners' PQ-17 ruling of 2026-12-19 (#3442, #3437): users submit the fixed key's signatures and cannot make it vouch. The lead's interim of 2026-12-21 (#4194, #209) concerns a signer who loses its own entry and does not change this. Author and refuter agreed; my only correction is whose users (check mint-to).
+2026-12-21T18:33:46Z	fixed-signer|0x38281b2ff8aa3be56a76516cb63cb6e5caf7f0cd	reader-192	reader	kept	Aori OrderProtocol (verified, not a proxy): settleOrders matches Seaport orders only when ECDSA recovers the constructor-set owner (no code, 26 transactions); it has no caller check, but the caller is Seaport's fulfillment recipient, so users send settlements. PQ-17 fixed-signer, INFORMATIONAL, impact liveness, whose users. Kept with unfixed: third-party under the owners' PQ-17 ruling of 2026-12-19 (#3442, #3437): users submit the fixed key's signatures and cannot make it vouch. The lead's interim of 2026-12-21 (#4194, #209) concerns a signer who loses its own entry and does not change this; the server sending a match itself would make it the recipient, a different act, as the lead ruled for ShakaDeal on #4196. Author and refuter agreed; my only correction is whose users (checks caller, seaport-call).
+2026-12-21T18:33:46Z	fixed-signer|0x3ec389a8def9119b443bfdd75106d023aa4eab58	reader-192	reader	kept	TrecenaV3 (verified, not a proxy): Ready, Disarm and RearmObsidianKnife record a player's approval only when ECDSA recovers the immutable TemploMayor (no code, nonce 0); offerings need an approval in force; claims need none. PQ-17 fixed-signer, INFORMATIONAL, impact liveness, whose users. Kept as covered, with no unfixed, under the lead's interim of 2026-12-21 (#4194, #209): the knife functions have no caller check and the approval is stored, so the key holder can send its own approvals and vouch in that transaction. Corrections by the reader: the author set unfixed: third-party (anyone may relay) and the refuter agreed on that; I removed it under the ruling and rewrote the second sentence of What happens and the justification. The refuter's one objection (evidence-3: net offerings) is applied.
+2026-12-21T18:33:47Z	fixed-signer|0x3b6fb633a00262a0a0fe608364e01730f3ffa900	reader-192	reader	removed	Not affected: a VerifyingPaymaster (ERC-4337 v0.6 sample, not a proxy) whose only signature check is in the v0.6 validatePaymasterUserOp, callable only by its immutable EntryPoint 0x4337084d; that EntryPoint's code calls only the packed (newer) form, which this paymaster lacks, so the check can never take effect (a delegateAndRevert call always reverts); its deposit is 0. Author's disproof; two refuters agree, both noting the disproof should say the check can never take effect rather than never run.
+2026-12-21T18:34:04Z	fixed-signer|0x38281b2ff8aa3be56a76516cb63cb6e5caf7f0cd	reader-192	file	kept	findings/orderprotocol-38281b2f-fixed-signer.md
+2026-12-21T18:34:04Z	fixed-signer|0x399ddef59aed518951b8e3d58234e39b8649ab1f	reader-192	file	kept	findings/postedartshop-399ddef5-fixed-signer.md
+2026-12-21T18:34:04Z	fixed-signer|0x3b58aa6fad2a0917bed498e3be403e5ee2dfc116	reader-192	file	kept	findings/collection-3b58aa6f-fixed-signer.md
+2026-12-21T18:34:04Z	fixed-signer|0x3b6fb633a00262a0a0fe608364e01730f3ffa900	reader-192	file	removed	
+2026-12-21T18:34:04Z	fixed-signer|0x3bd03a12700da82b0c2fdcad277d4d2a221fc3b7	reader-192	file	kept	findings/erc721soulboundtoken-3bd03a12-fixed-signer.md
+2026-12-21T18:34:04Z	fixed-signer|0x3ec389a8def9119b443bfdd75106d023aa4eab58	reader-192	file	kept	findings/trecenav3-3ec389a8-fixed-signer.md
