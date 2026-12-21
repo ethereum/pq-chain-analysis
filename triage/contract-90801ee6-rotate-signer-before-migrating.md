@@ -146,8 +146,8 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): quorum wording corrected; kept a candidate with the question below.
+- 2026-12-21: #4222 (third reader): bytecode walk found no admin token exit; kept a candidate with the narrower question below.
 
 ### Questions
 
-- The implementation is unverified and no decompiled code was read for this card, so whether the Wormhole path is the
-  only release path, or an admin path also moves funds, is not established.
+- The decompiled implementation and a path walk of its bytecode found one value exit besides the message path: 0x0edbe346 sends ETH to the Wormhole core (slot 0x65) when called by the contract in slot 0x66, which looks like a message fee. It found no admin path that moves tokens, but the walk does not follow every branch. Is there one?
