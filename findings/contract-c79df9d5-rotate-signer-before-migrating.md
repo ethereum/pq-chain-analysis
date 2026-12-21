@@ -2,7 +2,7 @@
 id: contract-c79df9d5-rotate-signer-before-migrating
 format: 2
 title: Weighted guardian keys stop counting once a guardian's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only when a guardian's account takes real code; the wallet can renew the whole set
   first.
@@ -39,10 +39,23 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
+  claims: "f3a5dea851529ce4ec7d762012a5bd8e42d45e7ed78691e8941701559d6f4913"
 related: []
 unfixed: no-vouch
 checks:
+- id: installed
+  call: "0x176f9d5cd42303f9bb0a1dfee5a36fe5eb2f1a9f"
+  fn: isModuleInstalled(uint256,address,bytes)(bool)
+  args: [1, "0xc79df9d5b229fef82d07bc06ff2a514f194ee022", "0x"]
+  is: true
+  says: account 0x176f…1a9f has this module installed as a validator at the block
+  for: [notes]
 - id: recover
   bytecode: '0xc79df9d5b229fef82d07bc06ff2a514f194ee022'
   has: 6020600160805f825afa
@@ -111,3 +124,4 @@ have run first, so no vouch helps (`unfixed: no-vouch`).
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 6 accounts by the block,
   XATU logs).
+- 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0x176f9d5cd42303f9bb0a1dfee5a36fe5eb2f1a9f (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.
