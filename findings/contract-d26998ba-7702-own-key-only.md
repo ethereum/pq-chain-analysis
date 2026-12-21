@@ -2,7 +2,7 @@
 id: contract-d26998ba-7702-own-key-only
 format: 2
 title: This account's signatures stop counting if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account's key holder gives it real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: erc1271, recover and self-compare hold at delegate 0xd026eca9 (same code as twin contract-4063d5c9); delegation, nonce, balance re-read ok: PQ-20 holds"
+  claims: "e941eff6b020209783f36a25f446e1bd88f6e59a13af034e7e745450e4ff6ea8"
 related:
 - contract-4063d5c9-7702-own-key-only
 checks:
@@ -131,3 +137,4 @@ The account's code is an EIP-7702 delegation to unverified logic that implements
 ### History
 
 - 2026-12-19: found by the own-key-only class of delegate code on #3659; scaffolded by tools/new_finding.py at block 26664000; the code reading is the carded twin's (contract-4063d5c9-7702-own-key-only).
+- 2026-12-21: #3770: confirmed; the delegate's code is the carded twin's, read again at this delegate.
