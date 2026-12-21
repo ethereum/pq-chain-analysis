@@ -13,6 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xc48a52fc5c92fbd86fd90d31d77d77d56e78b1fe'
+  name: SmartAccountProxy
   code: bytecode
   code_url: https://etherscan.io/address/0xc48a52fc5c92fbd86fd90d31d77d77d56e78b1fe#code
   proxy_of: '0x9759b729ac0a196bec31c4b96cd3780020effddb'
@@ -206,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp compares the recovered signer with owner slot 2 (checks own, cmp, rec); the owner is set once; handleOps admits only whitelisted bundlers with the flag off (gate, flag, wl), so the owner's code cannot vouch first."
   claims: "b1c2792df47326d1a11c653aa71ae8ec8a8e302d4cebca9340ebe9c54f687215"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp checks the ECDSA signer against owner slot 2, set once by Initialize (own, cmp, init, w2); upgrades need self-calls (self); handleOps admits only whitelisted bundlers (gate, flag, wl)"
+  claims: "03dfdaa26fa1d3fe6cb6f87424ce934e5c4bf2e427d340f9b6bbfe48b092918d"
 related: []
 ---
 
@@ -226,6 +233,7 @@ The address is a Safe-style minimal proxy: it delegates every call to the single
 
 ### Checks
 
+- Name: Routescan holds verified source for this address as SmartAccountProxy; Etherscan and Sourcify have none.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for an owner with code: the logic's only STATICCALL is the one to the ecrecover precompile (offset 0x211e); isValidSignature in the logic is the account's own answer and recovers the owner the same way.
 - Ruled out: a fixed gas amount: the recovery forwards all gas (GAS before STATICCALL), so nothing fails with nobody migrating.

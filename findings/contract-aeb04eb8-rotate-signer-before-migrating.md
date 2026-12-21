@@ -13,7 +13,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xaeb04eb8574cb29e2d7f94fc24feafb5469fdabf'
-  code: bytecode
+  name: CheckoutPaymaster
+  code: verified
   code_url: https://etherscan.io/address/0xaeb04eb8574cb29e2d7f94fc24feafb5469fdabf#code
   copies: 1
   upgradeable: 'no'
@@ -212,6 +213,22 @@ checks:
   says: only the owner sets operators
   for:
   - notes
+- id: signer-allowed
+  call: '0xaeb04eb8574cb29e2d7f94fc24feafb5469fdabf'
+  fn: isSignerAllowed(address)(bool)
+  args:
+  - '0x903aafc52e40f3bfe9bd06e3041c9d373395da43'
+  is: true
+  says: 0x903aafc5 is an allowed signer at the block, so the signed path is live
+  for:
+  - what
+  - notes
+- id: signer-code
+  code: '0x903aafc52e40f3bfe9bd06e3041c9d373395da43'
+  is: empty
+  says: the allowed signer's account has no code at the block
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -245,6 +262,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Slot-5 signer allowlist, ECDSA compare, no 1271, owner-only setSigners from a live owner (setowner, setother, ownernonce) and owner withdrawTo of its own deposit are checked: a plain setter rotates the key"
   claims: "d71f04a65409ac486d0e573d1c1363d0bb0af1090ef55585b8d6e7eba90d8a9f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowlisted-signer ECDSA check, no 1271, owner-only setSigners by a live owner (allow, compare, setowner, setother, ownernonce); signed path live: 0x903aafc5 allowed, no code"
+  claims: "7a1dccea6b66d61e50b76281100e06e77dd7781ed2664c42eb39c27440948200"
 related: []
 ---
 
@@ -260,21 +283,19 @@ This paymaster pays for signed user operations only when an ECDSA signature reco
 
 ### Mechanism
 
-Unverified code; read from the disassembly. validatePaymasterUserOp (0xf465c77e), callable by the EntryPoint v0.6 0x5ff1...2789 (entryPoint()), takes a signer address, an expiry and a 65-byte signature from paymasterAndData. It reverts when the expiry has passed (0xcd21db4f), when the named signer is not set in the slot-5 mapping (0x24293799), and when the ECDSA recovery (precompile 0x01 with all gas, at byte 0x1525) differs from the named signer (0xcfa4d792); a used-hash mapping (slot 6) blocks replays. setSigners(address[],bool) (0x135aa6fd) writes the slot-5 mapping behind the Ownable check; the owner 0x1bd1...9038 is an account with no code and nonce 135, and a simulated setSigners from it succeeds. The EntryPoint deposit, 65,611,489,969,512 wei, is the operator's: owner-only withdrawTo moves it without a signature (simulated). The paymaster is not staked at the EntryPoint (getDepositInfo).
+Source verified on Routescan only (none on Etherscan or Sourcify); read from the disassembly. validatePaymasterUserOp (0xf465c77e), callable by the EntryPoint v0.6 0x5ff1...2789 (entryPoint()), takes a signer address, an expiry and a 65-byte signature from paymasterAndData. It reverts when the expiry has passed (0xcd21db4f), when the named signer is not set in the slot-5 mapping (0x24293799), and when the ECDSA recovery (precompile 0x01 with all gas, at byte 0x1525) differs from the named signer (0xcfa4d792); a used-hash mapping (slot 6) blocks replays. setSigners(address[],bool) (0x135aa6fd) writes the slot-5 mapping behind the Ownable check; the owner 0x1bd1...9038 is an account with no code and nonce 135, and a simulated setSigners from it succeeds. The EntryPoint deposit, 65,611,489,969,512 wei, is the operator's: owner-only withdrawTo moves it without a signature (simulated). The paymaster is not staked at the EntryPoint (getDepositInfo). At the block 0x903aafc5... is an allowed signer (isSignerAllowed; a SignerSet event in block 19,221,423 allowed it) and its account has no code, so the signed path is live.
 
 ### Checks
 
+- Name: Routescan holds verified source for this address as CheckoutPaymaster; Etherscan and Sourcify have none.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a signer with code: neither 0x1626ba7e nor 0x20c13b0b is in the code.
 - Ruled out: a fixed gas amount: the recovery forwards all gas (GAS before STATICCALL at byte 0x1525).
 - Ruled out: locked funds: the address holds no ETH, and the owner withdraws the whole EntryPoint deposit by a direct call (simulated).
 - Ruled out: a lost owner: owner() is an account with no code and nonce 135.
 
-### Questions
-
-- Which addresses are allowed signers at block 26,438,999? Only the contract's SignerSet events show it; a lead names one starting 0x903aafc5. Whether any signer is set, and whether its account has code, is not established.
-
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: #4206: named from the Routescan source; the open question on allowed signers answered from the node (0x903aafc5 allowed, no code).
