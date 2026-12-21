@@ -395,6 +395,15 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass at block 26,438,999: relayMessage recovers the sequencer's receipt signature with ECDSA, the owner Safe can rotate NVM_Sequencer via setAddress, and no other finding covers this address."
   claims: "2c3a5a57343a5fc625feb2ea3133ff7a0e8167356d5e3dc0dcab2c80b5ba86c5"
+- who: skylenet:T-01a299cb-f191-743d-8b13-4cd9476be8cc
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: relayMessage is open to the sequencer itself and to relayers because NVM_L2MessageRelayer is the zero
+    address, so the sequencer can send the checking transaction and the sequencer's own account vouches for the receipt
+    signature in that call. Users' messages stall, not the signer's funds. The owner Safe 0xF92087f4 (3-of-6) can also
+    replace the sequencer key directly with Lib_AddressManager.setAddress, an onlyOwner call that recovers no signature,
+    before or after the migration (checks only-relayer, relay-sig, setter, setter-only, am-owner, safe-threshold)."
 related: []
 ---
 
