@@ -1,10 +1,10 @@
 ---
 id: gooddeervault-37fbf7c0-stored-bls-key
 format: 2
-title: GoodDeer vault exits with a stored BLS key; dormant while no key is set
-status: candidate
+title: GoodDeer vault's stored BLS key exit fails after the fork
+status: confirmed
 severity: LOW
-justification: "No key is stored, so no exit can be requested; only the admin sets one, and after the fork that is the new key."
+justification: "Stored BLS keys stop matching at the fork; the vault is dormant (no key stored) and the admin's setting fixes it."
 category: breaks-at-activation
 pattern: PQ-25
 study:
@@ -107,9 +107,21 @@ checks:
   is: "0xb87b4d2c00ebfc6c2a7c379b447705b0bc160300"
   says: "the vault's admin"
   for: [admin, justification, action, notes]
+- id: beacon-slot
+  storage: "0x37fbf7c0efdadbd70d5fedbf3ca642135564f7ef"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x0000000000000000000000006a7544009b3f9379dd879a8051701d7590982f4a"
+  says: "the vault's EIP-1967 beacon slot holds the beacon 0x6a754400"
+  for: [upgradeable, notes]
+- id: beacon-owner
+  call: "0x6a7544009b3f9379dd879a8051701d7590982f4a"
+  fn: "owner()(address)"
+  is: "0xb87b4d2c00ebfc6c2a7c379b447705b0bc160300"
+  says: "the beacon's owner, which can call upgradeTo, is the vault's admin"
+  for: [admin, upgradeable, notes]
 - id: upgrade-beacon
-  source: "0x128ac4bb76d8ce0f5883b5e4a872aa47a9885d15"
-  file: "@openzeppelin/contracts/proxy/beacon/UpgradeableBeacon.sol"
+  source: "0x6a7544009b3f9379dd879a8051701d7590982f4a"
+  file: "lib/openzeppelin-contracts/contracts/proxy/beacon/UpgradeableBeacon.sol"
   line: 52
   has: "function upgradeTo(address newImplementation) public virtual onlyOwner {"
   says: "the beacon's owner can replace the implementation"
@@ -130,13 +142,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a293f3-5c06-7523-8329-e2a27c6ce9c7, Amazon Ergo"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The vault stores a 48-byte validator key and sends it to the EIP-7002 predeploy for exit; under EIP-8530 a legacy BLS key no longer names the validator, so the request is dropped, matching PQ-25's stored-key case. The path is dormant at the block (validatorPubKey empty, isExitRequested false) and the live admin can set the new key or upgrade the beacon, so LOW holds."
+  claims: "3ed3340cdac82e58d586f34c10d7f6d41ae4e8832b6baa243d71f69a30985830"
 related: []
 ---
 
 ## What happens
 
-This GoodDeer vault would send a stored 48-byte BLS key to EIP-7002 to exit its validator, and after EIP-8530 the chain ignores such a request. No key is stored, so the path is dormant: it opens only when the admin sets a key.
+This GoodDeer vault stores its validator's 48-byte BLS key and sends it to EIP-7002 to exit the validator. At EIP-8530's fork a withdrawal request that names a stored BLS key is dropped, so the exit does nothing. No key is stored at the block, so the path is dormant: the admin sets one.
 
 ## Evidence
 
@@ -147,7 +165,7 @@ This GoodDeer vault would send a stored 48-byte BLS key to EIP-7002 to exit its 
 
 ### Mechanism
 
-requestValidatorExit (GoodDeerVault1.5.1.sol 204; NFT holder or admin) requires a 48-byte validatorPubKey (line 206) and calls EIP7002_PREDEPLOY (line 22) with abi.encodePacked(validatorPubKey, uint64(0)) (lines 214-216). initialize stores the key only when it is 48 bytes (lines 81-82); only the admin (goodDeerAdmin() 0xb87b4d2c00ebfc6c2a7c379b447705b0bc160300) sets it, with setValidatorPubKey (line 111) or resetVaultForReuse (line 154). Under the pq feature, process_withdrawal_request returns at once for a legacy key (the first 16 bytes not zero), so a request built from a stored BLS key does nothing after the fork. At the block validatorPubKey() is empty and isExitRequested is false, so an exit request reverts at line 206: the path is dormant, and nothing stops on the fork day with nobody acting. It opens when the admin sets a key, which after the fork is the new one (16 zero bytes and the 32-byte XMSS key). The beacon's owner can also upgrade the code (UpgradeableBeacon 52). Severity LOW: one known admin sets the key. project is empty: the verified source names Good Deer hardware card vaults, not a team.
+requestValidatorExit (GoodDeerVault1.5.1.sol 204; NFT holder or admin) requires a 48-byte validatorPubKey (line 206) and calls EIP7002_PREDEPLOY (line 22) with abi.encodePacked(validatorPubKey, uint64(0)) (lines 214-216). The key is the one the vault stored (line 29), written at initialization when it is 48 bytes (lines 81-82) or by the admin (goodDeerAdmin() 0xb87b4d2c00ebfc6c2a7c379b447705b0bc160300) with setValidatorPubKey (line 111) or resetVaultForReuse (line 154); it is not caller data, so the vault keys its exit by a key it stored before. At EIP-8530's fork every validator takes its registered XMSS key or a hash of its BLS key, so a stored BLS key no longer names the validator; process_withdrawal_request returns at once for a legacy key (the first 16 bytes not zero), so the request built from the stored key does nothing after the fork. At the block validatorPubKey() is empty and isExitRequested is false, so requestValidatorExit reverts at line 206: the path is dormant, and the admin's setValidatorPubKey opens it, with the new key (16 zero bytes and the 32-byte XMSS key). The beacon's owner (0x6a754400, also the admin) can upgrade the code (UpgradeableBeacon 52). Severity LOW: one known admin sets the key. project is empty: the verified source names Good Deer hardware card vaults, not a team.
 
 ### Checks
 
@@ -163,3 +181,4 @@ requestValidatorExit (GoodDeerVault1.5.1.sol 204; NFT holder or admin) requires 
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: #4069: judgment written (dormant: no key stored).
+- 2026-12-21: confirmed in #4103: every fact and check re-run at block 26,670,009; the beacon checks now read the vault's beacon 0x6a754400 itself; title, justification and What happens say the vault keys its exit by a stored key; LOW holds (a live admin sets the key, and the beacon owner can upgrade).
