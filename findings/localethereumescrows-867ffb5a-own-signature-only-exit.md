@@ -1,11 +1,11 @@
 ---
 id: localethereumescrows-867ffb5a-own-signature-only-exit
 format: 2
-title: Escrow parties lose arbitration if they move their accounts to real code
+title: Escrow parties who take real code cannot authorise the arbitrator's ruling
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a buyer or seller moves to real code before signing; the other party's signature still
-  allows a ruling.
+justification: Only the arbitrator sends resolveDispute, which needs a party's ECDSA signature, so that party cannot vouch
+  first.
 category: migration-notice
 pattern: PQ-16
 study: eip-8151-impact
@@ -28,7 +28,8 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-action: Tell buyers and sellers to sign any arbitration permission before moving their accounts to real code.
+unfixed: no-vouch
+action: Tell buyers and sellers to finish open trades, by release or cancel, before moving their accounts to real code.
 evidence_level: source
 checks:
 - id: resolve-arbitrator
@@ -39,7 +40,9 @@ checks:
   says: resolveDispute can be called only by the arbitrator
   for:
   - evidence-1
+  - justification
   - what
+  - notes
 - id: resolve-hash
   source: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
   file: LocalEthereumEscrows.sol
@@ -49,7 +52,7 @@ checks:
   has: INSTRUCTION_RESOLVE
   says: the permission signs only the trade id and the resolve instruction
   for:
-  - action
+  - notes
 - id: resolve-recover
   source: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
   file: LocalEthereumEscrows.sol
@@ -57,10 +60,10 @@ checks:
   has: address _signature = recoverAddress(keccak256(abi.encodePacked(
   says: resolveDispute recovers the signer of the permission
   for:
-  - action
   - evidence-1
   - justification
   - what
+  - notes
 - id: resolve-party
   source: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
   file: LocalEthereumEscrows.sol
@@ -68,10 +71,10 @@ checks:
   has: require(_signature == _buyer || _signature == _seller, "Must be buyer or seller");
   says: the recovered signer must be the trade's buyer or seller
   for:
-  - action
   - evidence-1
   - justification
   - what
+  - notes
 - id: ecrecover
   source: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
   file: LocalEthereumEscrows.sol
@@ -81,6 +84,7 @@ checks:
   for:
   - justification
   - what
+  - notes
 - id: direct-release
   source: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
   file: LocalEthereumEscrows.sol
@@ -90,7 +94,9 @@ checks:
   has: require(msg.sender == _seller, "Must be seller");
   says: the seller can release the escrow to the buyer by a direct call
   for:
+  - action
   - what
+  - notes
 - id: direct-buyer-cancel
   source: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
   file: LocalEthereumEscrows.sol
@@ -100,7 +106,9 @@ checks:
   has: return doBuyerCancel(_tradeID, _seller, _buyer, _value, _fee, 0);
   says: the buyer can cancel by a direct call, returning the ether to the seller
   for:
+  - action
   - what
+  - notes
 - id: direct-seller-cancel
   source: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
   file: LocalEthereumEscrows.sol
@@ -111,6 +119,7 @@ checks:
   says: the seller can cancel by a direct call when the payment window allows it
   for:
   - what
+  - notes
 - id: deposit
   source: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
   file: LocalEthereumEscrows.sol
@@ -127,6 +136,7 @@ checks:
   says: the owner can withdraw ether only up to the collected fees
   for:
   - evidence-2
+  - notes
 - id: fees
   call: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
   fn: feesAvailableForWithdraw()(uint256)
@@ -135,6 +145,7 @@ checks:
   for:
   - evidence-2
   - whose
+  - notes
 - id: owner
   call: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
   fn: owner()(address)
@@ -142,6 +153,43 @@ checks:
   says: the owner at the block
   for:
   - evidence-2
+- id: arb-gate
+  source: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
+  file: LocalEthereumEscrows.sol
+  line: 79
+  has: require(msg.sender == arbitrator, "Must be arbitrator");
+  says: onlyArbitrator admits only the stored arbitrator as the sender
+  for:
+  - evidence-1
+  - justification
+  - what
+  - notes
+- id: dispute-pay
+  source: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
+  file: LocalEthereumEscrows.sol
+  lines:
+  - 180
+  - 182
+  has: _buyer.transfer((_value - _totalFees) * _buyerPercent / 100);
+  says: a ruling pays the parties with 2,300-gas transfers the arbitrator sends
+  for:
+  - notes
+- id: author
+  source: '0x867ffb5a3871b500f65bdfafe0136f9667deae06'
+  file: LocalEthereumEscrows.sol
+  line: 10
+  has: /// @author localethereum.com
+  says: the verified source names localethereum.com as its author
+  for:
+  - project
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus
+    3,100 cold or 200 warm
+  for:
+  - justification
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -162,12 +210,18 @@ reviews:
   rating: INFORMATIONAL
   note: 'kept: Author and refuter agree; sheet read by Claude. LocalEthereumEscrows: resolveDispute needs the buyer''s
     or seller''s ECDSA signature; release and cancel are direct; the owner can take only capped fees. INFORMATIONAL.'
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolveDispute is onlyArbitrator (lines 79, 160) and needs a buyer or seller ecrecover (165, 717); direct release and cancels stay; fees 2.92 ETH read on the node"
+  claims: "614a675e2630b4d40c5c4782fc62e953571be85f6c59335bcd6685653bcccc65"
 related: []
 ---
 
 ## What happens
 
-This escrow lets its arbitrator settle a disputed trade only when the buyer or the seller signs a permission checked with ECDSA. A party whose account takes real code can no longer give it; release and cancel stay open by direct call, and an EIP-7702 delegation keeps working.
+The arbitrator settles a disputed trade only with the buyer's or seller's ECDSA signature, and only the arbitrator sends that call. A party with real code could vouch only if that transaction called its wallet first, which nothing makes happen. Release and cancel stay open by direct call.
 
 ## Evidence
 
@@ -178,18 +232,18 @@ This escrow lets its arbitrator settle a disputed trade only when the buyer or t
 
 ### Mechanism
 
-resolveDispute (onlyArbitrator, lines 150-183) recovers a signature over (tradeID, INSTRUCTION_RESOLVE) with recoverAddress (eth_sign prefix, plain ecrecover, line 717) and requires it to equal the trade's buyer or seller (line 165); it then splits the escrow by _buyerPercent. There is no direct-call or ERC-1271 way for a party to grant this permission. The other exits are direct calls from the party's own address: release by the seller (line 199), disableSellerCancel and buyerCancel by the buyer (lines 217, 235), sellerCancel and sellerRequestCancel by the seller (lines 253, 271), plus signed versions of the same through batchRelay. Once the buyer has marked the trade paid (sellerCanCancelAfter = 0), the seller can no longer cancel (line 601), so the escrow moves only by the seller's release, the buyer's cancel, or the arbitrator with a party's signature. If the party that wants a ruling has real code and the other refuses both to act and to sign, the ether stays in escrow. The owner cannot move escrowed ether: withdrawFees is capped by feesAvailableForWithdraw (line 325), and transferToken only moves ERC-20 tokens. The permission hash binds only tradeID and the instruction, so a party can sign it in advance. At block 26,438,999 the arbitrator 0xa38f...3e18, relayer 0xf008...6420 and owner 0x47d7...9e9e are accounts without code; the contract holds 6.61 ETH of which 2.92 ETH are withdrawable fees.
+resolveDispute (lines 150-183) is onlyArbitrator (lines 79, 160). It recovers a signature over (tradeID, INSTRUCTION_RESOLVE) with recoverAddress, a plain ecrecover (line 717), requires it to be the trade's buyer or seller (line 165), and pays the parties by 2,300-gas transfers (lines 180, 182). Under the amended text a party whose account has real code recovers only if its own code vouched earlier in the same transaction. The sender is always the arbitrator, never the party, so the party's code runs first only if the arbitrator's transaction calls it, which nothing in the contract makes happen. Warming does not help: the recovery fails on the missing vouch, not on its cost. The parties keep their direct calls: release by the seller (lines 199-200), buyerCancel by the buyer (235-236) and sellerCancel by the seller (253-254). The owner can withdraw ether only up to the collected fees (line 325), 2.92 ETH at the block.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: a direct-call or ERC-1271 path to permit arbitration: resolveDispute is the only function that reaches DisputeResolved, and it accepts only an ECDSA signature (lines 160-165).
-- Ruled out: an owner rescue of escrowed ether: withdrawFees is capped by feesAvailableForWithdraw (line 325); transferToken, transferTokenFrom and approveToken act only on ERC-20 contracts (lines 360-392).
-- Ruled out: a break with nobody migrating: arbitrator and owner act by msg.sender; the relayer signature that createEscrow requires (line 126) recovers an account without code at the block (nonce 319,337). That relayer key, replaceable by the owner through setRelayer (line 344), is a separate rotation notice; the relayed party instructions in batchRelay are signed shortcuts with direct-call twins.
-- Ruled out: copies: 0xdc674cb497ba6202876aafa6064e7bfefad1b9b0 runs the same code with owner, relayer and arbitrator 0x797a30afb8d9a4e9703d36436aeb48b3d4b2dae6, no fees and 0.074 ETH; this address is the one with value and recent calls.
-- Ruled out: a fixed gas budget for the recovery: the scanner found no constant gas on the ecrecover call (scan.codes ec_gas_const null).
+- Ruled out: the party sending the ruling itself: resolveDispute admits only the arbitrator (lines 79, 160).
+- Ruled out: an ERC-1271 path for a party with code: recoverAddress is a plain ecrecover (line 717).
+- Ruled out: an owner rescue of escrowed ether: withdrawFees is capped by the collected fees (line 325).
+- The 2,300-gas payout of a ruling (lines 180, 182) is a second lock for a receiver whose code cannot take the stipend; it is not rated here.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: #3673: kept in findings/ with unfixed: no-vouch under the lead's ruling: only the arbitrator sends resolveDispute, so the signing party cannot vouch.

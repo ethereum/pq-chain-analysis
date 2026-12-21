@@ -132,6 +132,22 @@ checks:
   says: the admin withdraws the deposit without a signature
   for:
   - whose
+- id: addsigner
+  source: '0x918e23828ef1ef5ce7a44d8def74f262e8dda79e'
+  file: src/base/MultiSigner.sol
+  line: 48
+  has: function addSigner(address _signer) public onlyAdminOrManager {
+  says: addSigner is called directly behind onlyAdminOrManager and recovers no signature
+  for:
+  - notes
+- id: guard
+  source: '0x918e23828ef1ef5ce7a44d8def74f262e8dda79e'
+  file: src/base/ManagerAccessControl.sol
+  line: 21
+  has: if (!hasRole(DEFAULT_ADMIN_ROLE, msg.sender) && !hasRole(ManagerAccessControl.MANAGER_ROLE, msg.sender)) {
+  says: onlyAdminOrManager checks only that msg.sender holds the admin or manager role
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -154,6 +170,11 @@ reviews:
     that account takes real code, sponsored operations fail (an EIP-7702 delegation keeps working). Install a new
     signer with addSigner and removeSigner before 0xc268...a1c2 moves its account to real code. INFORMATIONAL PQ-17
     (candidate), kept from the old INFORMATIONAL entry. Refuter agreed.'
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the signer 0xc268...a1c2 also holds the admin role and has sent transactions (admin, signernonce), so it calls addSigner and removeSigner directly behind onlyAdminOrManager, a plain msg.sender role check (addsigner, setter, guard, setowner), and installs a new signer without any signature being recovered."
 related: []
 ---
 
@@ -184,3 +205,4 @@ Pimlico SingletonPaymasterV8. _validateVerifyingMode and _validateERC20Mode (lin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3781: kept in fixed/: addSigner and removeSigner replace the key by a direct caller-checked call.
