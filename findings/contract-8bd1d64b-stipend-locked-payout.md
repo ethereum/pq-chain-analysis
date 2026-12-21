@@ -2,7 +2,7 @@
 id: contract-8bd1d64b-stipend-locked-payout
 format: 2
 title: 'A lottery pays its stored players only by transfers the next entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The next entry pays every stored player by transfer; one coded player''s revert stops the round, so the whole pot stays.'
 category: migration-notice
@@ -37,7 +37,7 @@ checks:
   bytecode: '0x8bd1d64b09c5c1274a21a1b0754770898fe10e1b'
   has: '6108fc'
   says: 'the code pushes ETH with the 2,300-gas stipend (PUSH2 0x08fc)'
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, action]
 - id: pot
   storage: '0x8bd1d64b09c5c1274a21a1b0754770898fe10e1b'
   slot: '0x0'
@@ -91,7 +91,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the round-end fallback pays beneficiary and every stored player by 2,300-gas transfer; one coded player reverts the entry; pot 31.16 ETH for 346 players."
+  claims: "263066f4b2e764a15eea6e40b049fa808b119d4a61284ab135d2e1ac3b80a26a"
 related: []
 ---
 

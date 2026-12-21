@@ -2,7 +2,7 @@
 id: contract-4028b967-stipend-locked-payout
 format: 2
 title: 'theultimatepyramid pays queued participants only by later entrants'' sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -80,7 +80,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() queues and pays the head by unchecked send in a later entrant's transaction; no withdraw; head 0x0a5dbab7 takes a 2,300-gas send today; 2.0031 ETH held."
+  claims: "fea9c994fb2af6bd229e942a192c0020e9201bae8c743a5a3c7cba462b7ee5c5"
 related: []
 ---
 
@@ -97,7 +103,7 @@ theultimatepyramid is a 2016 queue: each entry lines its sender up for more than
 
 ### Mechanism
 
-Etherscan's verified source: enter() (also the fallback) stores msg.sender as the next entrant (line 46), adds the entry to the pool counter less a fee, and while the counter covers the head's payout sends it (line 63) without checking the result, then reduces the counter and advances payoutIdx. A send to an account whose code needs more than 2,300 gas fails, the entrant's transaction succeeds, and the head is passed over for good with its ETH left in the contract. At the block: 36 entrants, payoutIdx 17, entrant 17 (0x0a5dbab7, 6546 bytes of code) entered 1.2 ETH, pool counter 2.0031 ETH, balance 2.0031 ETH.
+Etherscan's verified source: enter() (also the fallback) stores msg.sender as the next entrant (line 46), adds the entry to the pool counter less a fee, and while the counter covers the head's payout sends it (line 63) without checking the result, then reduces the counter and advances payoutIdx. A send to an account whose code needs more than 2,300 gas fails, the entrant's transaction succeeds, and the head is passed over for good with its ETH left in the contract. At the block: 36 entrants, payoutIdx 17, entrant 17 (0x0a5dbab7, 6546 bytes of code) entered 1.2 ETH, pool counter 2.0031 ETH, balance 2.0031 ETH. A 2,300-gas CALL with 1 wei to 0x0a5dbab7 succeeds at the block (executed with eth_call): its fallback logs a Deposit event and stops, so the account takes the stipend today.
 
 ### Checks
 
@@ -105,10 +111,6 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 - Source: Etherscan shows verified source; Sourcify and Routescan have none, so the card rests on the node's reads and the line numbers refer to Etherscan's text.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: the owner can only take collectedFees and change the owner.
-
-### Questions
-
-- Can entrant 17's account take a 2,300-gas send? It holds 6546 bytes of contract code, so its payout may already fail today (not executed).
 
 ### History
 

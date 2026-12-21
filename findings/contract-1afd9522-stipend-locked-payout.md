@@ -2,7 +2,7 @@
 id: contract-1afd9522-stipend-locked-payout
 format: 2
 title: 'smallponzi pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -80,7 +80,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() queues the sender and pays the queue head by unchecked send; no withdraw, owner takes only collectedFees (0); head 0x5dec981c no code; 1.0597 ETH held."
+  claims: "519943155d58b91d7087379c5099a6ed2d5acc7045684a0a660f4a2b16fafae4"
 related: []
 ---
 
