@@ -198,6 +198,15 @@ family's removed rows. `removal_basis` is how a model call read each removal's f
 no reason, or speak of an address that does not itself recover, and some code reasons); `priority` puts `none` first,
 then `state`, `mixed` and `code`, then the ETH of the live callers.
 
+**Unread items in use** (`results/unread.csv`, without the items set aside privately): of the tail's 3,559 items
+without verified source that shows a recovery, 904 hold ETH at block 26,438,999 or recovered after block 25,790,999
+(90 days before it).
+The file lists 895 of them for discover tasks: the representative address, its callers and recoveries, its last
+recovery block, its ETH, and the traced sample transaction with its selector. `shape` is what that transaction's
+recovery shows: `other-key-4337` (a key other than the sender's, inside ERC-4337 validation), `other-key`, `sender`
+(the sender's own key), `no-recovery` (no recovery, or no trace) or `self` (the contract's own address). The file is
+sorted by shape in that order, then by ETH.
+
 ## Limits
 
 - Calls before block 2,400,000 are not in either source; there, only the study's static scan of live code reaches.
@@ -213,7 +222,7 @@ then `state`, `mixed` and `code`, then the ETH of the live callers.
   (step 7); of those items, 3,559 with no verified source that shows a recovery are counted, not read (76 were read in
   step 8). In their traced call, 2,604 recover a key other than the sender's (20 of them in ERC-4337 validation), 687
   the sender's, one the contract's own address, and 267 show no recovery or have no trace. Together they hold 5.4 ETH;
-  904 hold ETH or recovered in the 90 days to block 26,438,999.
+  904 hold ETH or recovered after block 25,790,999, 90 days before block 26,438,999 (`results/unread.csv`).
 - Five items of step 8 are left with their question (`results/second.csv`). The families whose removal rests on the
   code are listed, not read (`results/removed_families.csv`).
 - Value is ETH at block 26,438,999 for families, and ETH on 2026-12-19 for the addresses read; tokens are not counted.
