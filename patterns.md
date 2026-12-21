@@ -83,6 +83,9 @@ For EIP-8151 (PQ-14 to PQ-23, and PQ-35), in this order:
    A `msg.sender == tx.origin` gate is not a loss by itself and is not filed on its own: under EIP-8141 an account with
    code sends its own frame transaction and is `tx.origin`, so the gate locks out only an account that acts through a
    relay (an ERC-4337 bundler), and the act stays open by a direct call (PQ-19 when a signed path beside it is lost).
+   A 2,300-gas transfer that is the holder's only exit is PQ-26 when the holder's own exit is gated by the caller's
+   code size, and PQ-16, PQ-19 or PQ-21 (with their 2,300-gas clause) when a signature is checked on the path. PQ-40
+   is only for a payout with neither.
 4. Then, for a pattern with a `Fixed by` line: whether the amended text covers this contract. Who loses, and is it
    the one who sends the transaction (and can warm the signer) or the one whose account vouches? If not, the card
    says `unfixed` (`AGENTS.md`, "Severity") and stays a finding.
@@ -855,3 +858,52 @@ for a fork, the ciphertext is exposed today to anyone who factors the keys.
 carrying a base64 PEM RSA public key), a ciphertext of a fixed public-key-encryption size per recipient (256 bytes
 for RSA-2048); confirmed from the protocol's share-encryption code and event layout that the plaintext is a secret
 and that a threshold of recipients reconstructs a signing key.
+
+## PQ-40: ETH paid only by a 2,300-gas transfer that someone else sends
+
+**Category:** migration-notice
+
+**In words:** Pays a user's ETH only by a 2,300-gas transfer someone else sends; once the user's account has code whose receive does not fit the stipend, the payout fails.
+
+A contract keeps a user's ETH (a prize, a dividend, a refund, a balance) and pays it out only with `transfer` or `send`,
+a `CALL` that forwards the 2,300-gas stipend. No signature is checked on the path and no code-size check on the caller:
+the transfer itself fails once the recipient's account has code whose receive does not fit the stipend. Two cases
+lock the ETH (the owner's ruling of 2026-12-19, #3455):
+
+- Someone other than the holder sends the transaction that pushes the transfer and does not lose by its failure: a
+  keeper, an operator, a round's end paying players, or a caller paying a stored user. The holder's account is cold
+  in that transaction; a proxy wallet reads its implementation slot and delegates to a cold implementation, which
+  costs more than 2,300 gas. The sender has no reason to warm the holder, so the transfer fails and the ETH stays in
+  the contract, or is swept to the operator by the same call.
+- The recipient's code cannot take the stipend even when warm: it writes storage, forwards value, or reverts on
+  receive. The transfer fails even if the holder's own code ran first.
+
+A holder's own withdrawal with `transfer` is not this pattern: the holder's own transaction runs its code first (a
+smart account's execute, an EIP-8141 frame's verification frame, or an access list warms the account and its
+implementation), and a wallet that only forwards to its implementation then takes the stipend. What remains is a push
+someone else sends, or receive code that cannot take the stipend warm.
+
+A push that already fails with nobody migrating is not this pattern: an oracle or keeper that no longer sends it, or a
+recipient whose code already refuses it (rule 1 of "Choosing between patterns").
+
+The holder loses the ETH once its account takes real code (EIP-8298 code in place, or a smart account with code),
+unless it withdraws first or moves to code whose receive fits the stipend. An EIP-7702 delegation is code too:
+resolving it costs the caller nothing, so a cheap receive fits even cold; a delegate whose receive writes storage or
+forwards value fails warm. A harness that executed 55 wallet and delegate receive paths at block 26,660,000 found 49
+take the stipend once warm, 7 fail cold but pass warm (Safe 1.3.0/1.4.1, Coinbase Smart Wallet, AmbireAccount proxy,
+EIP7702Proxy ×2, SemiModularAccountBytecode), and 5 fail even warm: Kernel V2 proxies, EIP7702AccountLogicV2 and
+CTOCDelegate 0xf67b710f revert on any value, and the delegates behind 0x9da26fc2 (0x8a67b502) and 0xb57dda84
+(0x3ae1f70c) need about 6.9-7.2k gas warm ([#3740](https://github.com/ethereum/pq-chain-analysis/issues/3740#issuecomment-7871811465)).
+
+What tells it apart: PQ-26 gates on the caller's code size (`extcodesize(msg.sender) == 0`) and refuses a coded
+account outright; here no code-size check is involved, a coded account passes the caller check, and the 2,300-gas
+transfer to it fails. PQ-16, PQ-19 and PQ-21 rest on the user's ECDSA signature; here no signature is checked on the
+path. PQ-20 is the account's own logic; here the paying logic is another contract's. PQ-14 fixes the gas of a call to
+`ecrecover`; here the stipend is the gas of the ETH transfer itself. A 2,300-gas payout to a recipient the signers
+name in what they sign is not this: they can name an account that takes the stipend.
+
+**Detection:** a `CALL` with the 2,300 stipend (`PUSH2 0x08fc`, `transfer`/`send`) to the caller or a stored user as
+the only way a balance leaves, in code that holds ETH, where the function can be called by someone other than the
+recipient (a keeper, an operator, a round's end) or the recipient's receive code cannot take the stipend even warm;
+confirmed by a call from a third party (or a call with code at the recipient) that fails where the recipient without
+code succeeds.
