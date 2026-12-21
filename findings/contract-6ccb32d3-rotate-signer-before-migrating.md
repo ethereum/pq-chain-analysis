@@ -2,7 +2,7 @@
 id: contract-6ccb32d3-rotate-signer-before-migrating
 format: 2
 title: Bridge adaptor messages stop if Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade can replace the verifier.
 category: migration-notice
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: liveness
 action: Upgrade the implementation to a replaceable verifier before any Wormhole guardian account takes real code.
 evidence_level: bytecode
 sources:
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recoverTokens runs with no message (call ok) and pays slot 1, 0xb741a359, the proxy admin's owner, so impact liveness; only an upgrade replaces the fixed Wormhole core"
+  claims: "167e7ce47e1310569d4e0b70b5fc21735754af92314e9a147dacd89861092a25"
 related: []
 unfixed: third-party
 checks:
@@ -70,7 +76,8 @@ checks:
   says: 'the proxy admin can upgrade the implementation'
   for:
   - justification
-  - evidence-2
+  - evidence-3
+  - action
   - upgradeable
   - admin
 - id: admin-owner
@@ -80,7 +87,8 @@ checks:
   says: 'the proxy admin is controlled by a live owner'
   for:
   - justification
-  - evidence-2
+  - evidence-3
+  - action
 - id: no-setter
   selector: '0xfb133585e9e4a0d4437466de6f0d6db45a30e575'
   fn: setWormhole(address)
@@ -88,7 +96,8 @@ checks:
   says: 'the implementation has no external Wormhole setter'
   for:
   - justification
-  - evidence-2
+  - evidence-3
+  - action
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol
@@ -99,6 +108,7 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-2
 - id: quorum
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: quorum(uint256)(uint256)
@@ -110,6 +120,7 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-2
 - id: idx
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: getCurrentGuardianSetIndex()(uint32)
@@ -117,6 +128,22 @@ checks:
   says: 'the current guardian set is set 8'
   for:
   - what
+  - notes
+- id: recover
+  call: '0x6ccb32d31c3459a2346e3046e35c0b9712cea002'
+  data: '0x069c9fae000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  is: '0x'
+  says: 'recoverTokens(USDT, 0) runs with no message; the bytecode pays the address in slot 1'
+  for:
+  - what
+  - notes
+- id: recover-to
+  storage: '0x6ccb32d31c3459a2346e3046e35c0b9712cea002'
+  slot: '0x1'
+  is: '0x000000000000000000000000b741a35956aa2365c767734a5ad6b8b60a41f8dd'
+  says: 'recoverTokens pays 0xb741a359, the account that owns the proxy admin'
+  for:
   - notes
 ---
 
@@ -136,18 +163,17 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. Only an implementation upgrade could replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
+The implementation's recoverTokens (0x069c9fae) moves up to the token balance to the address in storage slot 1, 0xb741a359, the same account that owns the proxy admin, without any Wormhole message. The decompiled implementation and a path walk of its bytecode agree: anyone may call it, and the payee is fixed in storage. Funds can leave through the operator, so the stopped path is a delay, not a lock: impact liveness.
+
 ### Checks
 
 - The verifier and verification path are read on chain.
 - The Wormhole core's ecrecover path and 13-of-19 quorum are read from the core implementation.
 - The verifier setting is checked for a replacement path: Only an implementation upgrade could replace the Wormhole verifier.
+- recoverTokens runs today with no message, and its payee is read from storage.
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): quorum wording corrected; kept a candidate with the question below.
-
-### Questions
-
-- The implementation is unverified and no decompiled code was read for this card, so whether the Wormhole path is the
-  only release path, or an admin path also moves funds, is not established.
+- 2026-12-21: #4222 (third reader): confirmed; recoverTokens sweeps tokens to the proxy admin's owner without a message, so impact liveness.
