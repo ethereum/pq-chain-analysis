@@ -147,9 +147,8 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): quorum wording corrected; kept a candidate with the question below.
+- 2026-12-21: #4222 (third reader): upgradeable answered (the implementation exposes upgradeToAndCall and its owner is live); a bytecode walk found no admin exit; kept a candidate with the narrower question below.
 
 ### Questions
 
-- The implementation is unverified and no decompiled code was read for this card, so whether the Wormhole path is the
-  only release path, or an admin path also moves funds, is not established.
-- Is the implementation 0xd1dc3517732c98502b5c1ba2389aca9e9016d89a upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- The decompiled implementation and a path walk of its bytecode found no value exit besides the message path, but the walk does not follow every branch. Does an admin path move funds?

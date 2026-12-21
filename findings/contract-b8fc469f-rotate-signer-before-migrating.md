@@ -1,8 +1,8 @@
 ---
-id: simpledexlockv2-107b4344-rotate-signer-before-migrating
+id: contract-b8fc469f-rotate-signer-before-migrating
 format: 2
 title: SimpleDexLockV2 releases stop if Wormhole guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the verifier is fixed in the code.
 category: migration-notice
@@ -11,12 +11,12 @@ study: null
 as_of: 2026-12-18
 block: 26660000
 contract:
-  address: "0x107b4344348f6c1d04138b6dc1649d49de08f8db"
-  name: "SimpleDexLockV2"
+  address: "0xb8fc469f66bcb2735881342e27d53bad05835127"
+  name:
   project:
   label:
-  code: verified
-  code_url: https://etherscan.io/address/0x107b4344348f6c1d04138b6dc1649d49de08f8db#code
+  code: decompiled
+  code_url: code/ecb7604b6dd1bf4febd44d1a7194157d84116cd044f3ddf0aa13639113bbeb30.sol
   proxy_of:
   copies: 1
   family:
@@ -29,52 +29,41 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: funds-loss
 action: Deploy a successor before any Wormhole guardian account takes real code; this contract cannot change its verifier.
-evidence_level: source
+evidence_level: bytecode
 sources:
 - who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: decompiled refund (0x7249fbb6) repays users after the deadline and releases need the fixed Wormhole core, so funds-loss for the solver; PQ-17 with a 13-of-19 relayed quorum"
+  claims: "c09cf35a5d132b8df0e4e4bb0759fd427553bf32e1bf1ce2c722caed79f25b14"
 related: []
 unfixed: third-party
 checks:
 - id: core
-  call: '0x107b4344348f6c1d04138b6dc1649d49de08f8db'
+  call: '0xb8fc469f66bcb2735881342e27d53bad05835127'
   fn: WORMHOLE()(address)
   is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   says: 'the contract reads Wormhole core as its verifier'
   for:
   - what
   - evidence-1
-- id: verify
-  source: '0x107b4344348f6c1d04138b6dc1649d49de08f8db'
-  file: src/SimpleDexLockV2.sol
-  line: 277
-  has: '(IWormhole.Vm memory vm, bool valid, string memory reason) = WORMHOLE.parseAndVerifyVM('
-  says: 'the contract accepts a message only after Wormhole verifies its guardian signatures'
-  for:
-  - what
-  - evidence-1
-- id: immutable
-  source: '0x107b4344348f6c1d04138b6dc1649d49de08f8db'
-  file: src/SimpleDexLockV2.sol
-  line: 30
-  has: 'IWormhole public immutable WORMHOLE;'
-  says: 'the Wormhole verifier is fixed at construction'
-  for:
-  - justification
-  - evidence-2
 - id: no-setter
-  selector: '0x107b4344348f6c1d04138b6dc1649d49de08f8db'
+  selector: '0xb8fc469f66bcb2735881342e27d53bad05835127'
   fn: setWormhole(address)
   absent: true
   says: 'there is no external Wormhole setter'
   for:
   - justification
-  - evidence-2
+  - evidence-3
+  - action
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol
@@ -85,6 +74,7 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-2
 - id: quorum
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: quorum(uint256)(uint256)
@@ -96,6 +86,7 @@ checks:
   - what
   - justification
   - evidence-1
+  - evidence-2
 - id: idx
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: getCurrentGuardianSetIndex()(uint32)
@@ -103,6 +94,19 @@ checks:
   says: 'the current guardian set is set 8'
   for:
   - what
+  - notes
+- id: refund
+  selector: '0xb8fc469f66bcb2735881342e27d53bad05835127'
+  fn: refund(bytes32)
+  says: 'the runtime exposes refund, whose decompiled body pays the order user after the deadline'
+  for:
+  - what
+  - notes
+- id: total-locked
+  selector: '0xb8fc469f66bcb2735881342e27d53bad05835127'
+  fn: totalLocked(address)
+  says: 'the runtime tracks locked orders, which the admin recovery paths leave in place'
+  for:
   - notes
 ---
 
@@ -112,9 +116,9 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 ## Evidence
 
-- [Contract](https://etherscan.io/address/0x107b4344348f6c1d04138b6dc1649d49de08f8db#code) verifies messages with Wormhole core before acting.
+- [Contract](code/ecb7604b6dd1bf4febd44d1a7194157d84116cd044f3ddf0aa13639113bbeb30.sol) verifies messages with Wormhole core before acting.
 - [Wormhole core](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers guardian signatures with ecrecover; 13 of 19 guardians form a quorum.
-- [Verifier setting](https://etherscan.io/address/0x107b4344348f6c1d04138b6dc1649d49de08f8db#code) has no function that replaces Wormhole core.
+- [Verifier setting](code/ecb7604b6dd1bf4febd44d1a7194157d84116cd044f3ddf0aa13639113bbeb30.sol) has no function that replaces Wormhole core.
 
 ## Reviewer notes
 
@@ -122,19 +126,17 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
+releaseFunds is open to anyone and pays the solver named in a release message that the guardians sign after the solver has delivered on Solana. refund, also open to anyone, returns a locked order to its user once the deadline passes, with no message. The solver acts before any signature checked here exists, and the guardians can already withhold the release without migrating, so patterns.md step 2 does not apply and the stored guardian set makes it PQ-17. Once the release path stops, users refund their orders, and a solver that delivered is not paid: impact funds-loss, for the solver. This build also keeps totalLocked per token, and its recoverTokens and recoverEth take only the balance above it, so the admin cannot reach locked orders.
+
 ### Checks
 
 - The verifier and verification path are read on chain.
 - The Wormhole core's ecrecover path and 13-of-19 quorum are read from the core implementation.
 - The verifier setting is checked for a replacement path: The Wormhole verifier is fixed in the code.
-
-### Questions
-
-- refund (line 327) returns a locked order to its user after the deadline with no message, so users keep their
-  funds; the solver that delivered on Solana is the one releaseFunds would pay. Is impact funds-loss for the solver,
-  or liveness?
+- The refund and the solver payment are checked in the decompiled code, with the runtime selectors: users are repaid after the deadline, the solver only through a verified release.
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
-- 2026-12-20: #4017 (second reader): facts and quorum wording corrected; kept a candidate on whose loss it is (users refund after the deadline).
+- 2026-12-20: #4017 (second reader): quorum wording corrected; kept a candidate with the question below.
+- 2026-12-21: #4222 (third reader): confirmed; the solver delivers before the release is signed and the guardians can withhold it without migrating, so PQ-17 stands; impact funds-loss, for the solver, since users refund.
