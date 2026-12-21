@@ -1,0 +1,272 @@
+---
+id: delegator-71518580-rotate-signer-before-migrating
+format: 2
+title: Verus bridge notaries must replace their keys before moving them to real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Nothing breaks unless notaries move their key accounts to real code, and each can replace its key
+  first.
+category: migration-notice
+pattern: PQ-17
+study: ecrecover-caller-census
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x71518580f36feceffe0721f06ba4703218cd7f63'
+  name: Delegator
+  project: verus
+  code: verified
+  code_url: https://etherscan.io/address/0x71518580f36feceffe0721f06ba4703218cd7f63#code
+  copies: 1
+value:
+  usd: 7968
+  whose: mixed
+  basis: held
+activity: {}
+impact: liveness
+action: Have each notary revoke and replace its main key with its recovery key, one at a time, before moving that
+  key to real code.
+evidence_level: source
+checks:
+- id: deleg
+  source: '0x71518580f36feceffe0721f06ba4703218cd7f63'
+  file: contracts/Main/Delegator.sol
+  lines:
+  - 90
+  - 92
+  has: setLatestData(bytes,bytes32,uint32,bytes)
+  says: setLatestData delegatecalls the VerusNotarizer entry of contracts in this contract's storage
+  for:
+  - evidence-1
+  - what
+- id: impl4
+  call: '0x71518580f36feceffe0721f06ba4703218cd7f63'
+  fn: contracts(uint256)(address)
+  args:
+  - 4
+  is: '0x9ce91Aa0f6D1D316a9535A36951143bc141318B8'
+  says: the VerusNotarizer logic this contract runs
+  for:
+  - evidence-1
+  - what
+- id: impl6
+  call: '0x71518580f36feceffe0721f06ba4703218cd7f63'
+  fn: contracts(uint256)(address)
+  args:
+  - 6
+  is: '0x133B35b7fC846F1a382C05899a52F48440f393cC'
+  says: the NotaryTools logic this contract runs for revoke and recover
+  for:
+  - evidence-2
+- id: rec
+  source: '0x9ce91aa0f6d1d316a9535a36951143bc141318b8'
+  file: contracts/VerusNotarizer/VerusNotarizer.sol
+  line: 96
+  has: if (ecrecover(hashedNotarizationByID, _vs[i]-4, _rs[i], _ss[i]) != notaryAddressMapping[notaryAddresses[i]].main)
+  says: each notary signature is recovered with ecrecover and must equal that notary's stored main key
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: quorum
+  source: '0x9ce91aa0f6d1d316a9535a36951143bc141318b8'
+  file: contracts/VerusNotarizer/VerusNotarizer.sol
+  line: 106
+  has: if(i < ((notaries.length >> 1) + 1 ))
+  says: a notarization needs more than half of the notaries' signatures
+  for:
+  - what
+- id: count
+  storage: '0x71518580f36feceffe0721f06ba4703218cd7f63'
+  slot: 119
+  is: '0x000000000000000000000000000000000000000000000000000000000000000f'
+  says: the notaries array holds 15 notaries
+  for:
+  - what
+- id: key0
+  call: '0x71518580f36feceffe0721f06ba4703218cd7f63'
+  fn: notaryAddressMapping(address)(address,address,uint8)
+  args:
+  - '0x8ee558664ed502070f397A20A03012D77795bCc6'
+  is:
+  - '0x6EdD140E9b6f0384253741908Cc238F3bD929B39'
+  - '0xb485193Ec306C9B6621A30F53273E386f5656eBe'
+  - 1
+  says: notary 0 has a stored main key, a recovery key and is valid
+  for:
+  - what
+- id: key0code
+  code: '0x6edd140e9b6f0384253741908cc238f3bd929b39'
+  is: empty
+  says: notary 0's main key has no code at the block
+  for:
+  - notes
+- id: revoked10
+  call: '0x71518580f36feceffe0721f06ba4703218cd7f63'
+  fn: notaryAddressMapping(address)(address,address,uint8)
+  args:
+  - '0x5D39A0522cBcf03e015649C7A1832aF556CC833A'
+  is:
+  - '0x896E59eFCbEC700bC9f447af7018bDc5cA1fa5ab'
+  - '0x9C0FFE4C1e5bDC926EE794c149DD3a83880b3976'
+  - 2
+  says: notary 10 is revoked at the block
+  for:
+  - action
+- id: revoked13
+  call: '0x71518580f36feceffe0721f06ba4703218cd7f63'
+  fn: notaryAddressMapping(address)(address,address,uint8)
+  args:
+  - '0xA2fCe65c634ED4705e08F541333659b1530B6b43'
+  is:
+  - '0xaBd854c22704E62926A58E0605357c8a27A13f54'
+  - '0xCb06B949504647a7EdAc90fd598cFcE831427F65'
+  - 2
+  says: notary 13 is revoked at the block
+  for:
+  - action
+- id: halt
+  call: '0x71518580f36feceffe0721f06ba4703218cd7f63'
+  fn: claimableFees(bytes32)(uint256)
+  args:
+  - '0x000000000000000000000000b024b1e290c833d9c5703ef6184a7c84e7ddd335'
+  is: 0
+  says: no halt flag is set at the block
+  for:
+  - notes
+- id: revoke
+  source: '0x133b35b7fc846f1a382c05899a52f48440f393cc'
+  file: contracts/VerusNotarizer/NotaryTools.sol
+  lines:
+  - 67
+  - 70
+  has: if(msg.sender == notaryAddressMapping[notaries[i]].main) {
+  says: revokeWithMainAddress takes a direct call from a notary's main key, without a signature
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: revoke-set
+  source: '0x133b35b7fc846f1a382c05899a52f48440f393cc'
+  file: contracts/VerusNotarizer/NotaryTools.sol
+  line: 72
+  has: notaryAddressMapping[notaries[i]].state = VerusConstants.NOTARY_REVOKED;
+  says: the call marks that notary revoked
+  for:
+  - action
+  - evidence-2
+- id: recover
+  source: '0x133b35b7fc846f1a382c05899a52f48440f393cc'
+  file: contracts/VerusNotarizer/NotaryTools.sol
+  lines:
+  - 130
+  - 136
+  has: 'updateNotarizer(_newRecoveryInfo.notarizerID, _newRecoveryInfo.contracts[0], '
+  says: recoverWithRecoveryAddress installs new main and recovery keys when the stored recovery key signs
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: autohalt
+  source: '0x133b35b7fc846f1a382c05899a52f48440f393cc'
+  file: contracts/VerusNotarizer/NotaryTools.sol
+  lines:
+  - 48
+  - 50
+  has: if (revokedCount > 3) {
+  says: more than 3 revoked notaries halt imports
+  for:
+  - action
+- id: proj
+  source: '0x9ce91aa0f6d1d316a9535a36951143bc141318b8'
+  file: contracts/VerusNotarizer/VerusNotarizer.sol
+  line: 2
+  has: // Bridge between ethereum and verus
+  says: the verified source names the Verus bridge
+  for:
+  - project
+- id: payable
+  source: '0x71518580f36feceffe0721f06ba4703218cd7f63'
+  file: contracts/Main/Delegator.sol
+  line: 41
+  has: function sendTransfer(VerusObjects.CReserveTransfer calldata _transfer) external payable
+  says: users send ETH into the bridge with their transfers
+  for:
+  - whose
+- id: fees
+  source: '0x71518580f36feceffe0721f06ba4703218cd7f63'
+  file: contracts/Storage/StorageMaster.sol
+  line: 31
+  has: mapping (bytes32 => uint256) public claimableFees;
+  says: the contract also keeps fees accrued to exporters and notaries
+  for:
+  - whose
+- id: claim
+  source: '0x71518580f36feceffe0721f06ba4703218cd7f63'
+  file: contracts/Main/Delegator.sol
+  line: 122
+  has: function claimfees() external {
+  says: accrued fees are claimed out of this contract
+  for:
+  - whose
+sources:
+- study: ecrecover-caller-census
+  who: census-01a28342
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-71518580, the row's refuter
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-178, the reader who settled the row
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Verus bridge Delegator: a notarization needs 8 of 15 notaries'' ECDSA signatures from stored main
+    keys, checked in delegatecalled logic with no ERC-1271 path. Each notary revokes its main key by a direct call
+    and installs new keys with its recovery key''s signature, so the holder can rotate first: PQ-17 INFORMATIONAL
+    with no unfixed. Two notaries are already revoked; a fourth revocation halts imports, so notaries rotate one
+    at a time. Refuter agreed; no correction by the reader.'
+- who: "reader-178"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setLatestData reverts unless each recovered signer equals the notary's stored main key, 8 of 15 needed (VerusNotarizer.sol:96,106); a main key is replaced by a direct revoke plus a recovery-key signature (NotaryTools.sol:67-72,130-136)."
+  claims: "f3776c677634c5cf7da113e131fc9b7d25b04b51cb7e1e247035f9aeed73ee5a"
+related: []
+---
+
+## What happens
+
+This Verus bridge accepts a new notarization only when at least 8 of its 15 notaries sign it with the ECDSA main keys it stores. A notary whose main key account moves to real code can no longer sign; an EIP-7702 delegation keeps working.
+
+## Evidence
+
+- [setLatestData](https://etherscan.io/address/0x9ce91aa0f6d1d316a9535a36951143bc141318b8#code), run in this contract's storage, recovers each notary signature and requires that notary's stored main key.
+- A notary can [revoke its key](https://etherscan.io/address/0x133b35b7fc846f1a382c05899a52f48440f393cc#code) by a direct call, then set new keys with a signature of its recovery key.
+
+## Reviewer notes
+
+### Mechanism
+
+The Delegator (this address) holds all state and delegatecalls its logic contracts, listed in contracts(); setLatestData goes to contracts(4). VerusNotarizer.setLatestData hashes the notarization per notary, recovers each signature with ecrecover and reverts unless it equals notaryAddressMapping[notary].main and that notary is valid; it then requires at least notaries.length/2+1 signatures (8 of 15) and stores the new proof root that later imports rely on. A notary whose main account has real code makes any notarization that includes it revert, so the relayer must leave it out; once fewer than 8 valid notaries can sign, notarizations stop. Rotation, in NotaryTools (contracts(6)): revokeWithMainAddress marks the caller's notary revoked by msg.sender, with no signature; recoverWithRecoveryAddress then installs new main and recovery keys on an ECDSA signature of the stored recovery key; recoverWithMultiSig does it with the recovery-key signatures of 8 valid notaries. _checkAutoHalt halts imports when more than 3 notaries are revoked; 2 are revoked at the block, so notaries should rotate one at a time. The recovery key is recovered with ECDSA too, so it must also be replaced before its own account takes real code.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 or code-size path for notaries with code: setLatestData compares the ecrecover result only (VerusNotarizer.sol line 96), and NotaryTools recovers with ecrecover only (line 64).
+- Ruled out: a fixed gas amount: the recoveries are Solidity ecrecover calls that forward all gas.
+- Ruled out: keys already with code: notary 0's main and recovery keys hold no code at the block; all 15 were read and none has code.
+- Ruled out: the bridge being halted: the halt flags (claimableFees at the disable key) are 0 at the block.
+- Ruled out: activity: no NewNotarization log from this address in blocks 26,419,000 to 26,438,999; how often the bridge notarizes was not established, so the card makes no claim about it.
+- Ruled out: a sender-gas-limits issue for setLatestData (8 or more recoveries per call): the dossier lists no replay, so none was measured.
+- Ruled out: the contract upgrade path (upgradeContracts, replacecontract by startOwner) was not used to back the card; owner() is the zero address.
+
+### History
+
+- 2026-12-19: reported by study ecrecover-caller-census.
+- 2026-12-21: reviewed again and rewritten from checks that were re-run.
