@@ -1,8 +1,8 @@
 ---
 id: dlnsource-ef4fb24a-rotate-signer-before-migrating
 format: 2
-title: deBridge DLN solver payouts stop if eight validators take real code
-status: candidate
+title: deBridge DLN solver payouts stop if five of 12 validators take real code
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit validator signatures; validators with code cannot vouch, and the gate admin can replace the verifier.
 category: migration-notice
@@ -37,7 +37,12 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: solvers send the claims and cannot make a validator vouch, but the gate's admin, a Safe, replaces the verifier (DeBridgeGate.sol 476) or a validator (OraclesManager.sol 78, 107) by a direct call with no signature of the validators; claims then pay again. Read by #4320."
 related: []
 checks:
 - id: claim
@@ -81,6 +86,26 @@ checks:
   is: 8
   says: a claim needs at least eight validator confirmations
   for: [what, evidence-2]
+- id: twelve
+  call: "0x949b3b3c098348b879c9e4f15cecc8046d9c8a8c"
+  fn: oracleAddresses(uint256)(address)
+  args: ["11"]
+  is: "0xebec9bc53f9c65f69db8591b9f240bbcdb563c54"
+  says: the verifier lists a twelfth validator
+  for: [what, notes]
+- id: notthirteen
+  call: "0x949b3b3c098348b879c9e4f15cecc8046d9c8a8c"
+  fn: oracleAddresses(uint256)(address)
+  args: ["12"]
+  reverts: true
+  says: the verifier lists no thirteenth validator, so there are 12
+  for: [what, notes]
+- id: norequired
+  call: "0x949b3b3c098348b879c9e4f15cecc8046d9c8a8c"
+  fn: requiredOraclesCount()(uint8)
+  is: 0
+  says: no single validator is required, so any eight of the 12 can confirm
+  for: [what, notes]
 - id: live
   call: "0xef4fb24ad0916217251f553c0596f8edc630eb66"
   fn: paused()(bool)
@@ -157,7 +182,7 @@ checks:
 
 ## What happens
 
-DlnSource holds makers' deposits for open cross-chain orders. A solver claims a deposit through DeBridgeGate's call proxy, which pays only after eight validators sign with ECDSA. If validators' accounts take real code, claims stop until the gate admin replaces the verifier or its oracles.
+DlnSource holds makers' deposits for open cross-chain orders. A solver claims a deposit through DeBridgeGate's call proxy, which needs ECDSA signatures from eight of 12 validators. If five of their accounts take real code, claims stop until the gate admin replaces the verifier or its validators.
 
 ## Evidence
 
@@ -169,7 +194,7 @@ DlnSource holds makers' deposits for open cross-chain orders. A solver claims a 
 
 ### Mechanism
 
-`claimUnlock` (line 456) calls `_onlyDlnDestinationAddress`, which requires the caller to be DeBridgeGate's call proxy and the native sender to be the destination contract (lines 788-795). `_claimUnlock` marks the order claimed and transfers the give token to the beneficiary (line 693). The gate's `claim` calls `_checkConfirmations`, which passes the submission's signatures to the verifier (line 581); the verifier recovers each with `ecrecover` (line 75) and requires eight confirmations (`minConfirmations`). Under EIP-8151 an account with real code recovers no address, so a validator that takes real code stops counting; when fewer than eight validators remain, claims cannot be confirmed and a solver that delivered on the destination chain is not repaid until the set is replaced.
+`claimUnlock` (line 456) calls `_onlyDlnDestinationAddress`, which requires the caller to be DeBridgeGate's call proxy and the native sender to be the destination contract (lines 788-795). `_claimUnlock` marks the order claimed and transfers the give token to the beneficiary (line 693). The gate's `claim` calls `_checkConfirmations`, which passes the submission's signatures to the verifier (line 581); the verifier recovers each with `ecrecover` (line 75) and requires eight confirmations (`minConfirmations`). Under EIP-8151 an account with real code recovers no address, so a validator that takes real code stops counting; the verifier lists 12 validators and requires none in particular, so once five have migrated, fewer than eight remain, claims cannot be confirmed and a solver that delivered on the destination chain is not repaid until the set is replaced.
 
 The gate's admin can point it at another verifier (line 476, onlyAdmin), and the verifier's admin can update or add oracles (OraclesManager line 107, onlyAdmin); both roles are held by the Safe 0x6bec1faf. The deposits are users': the only admin-side withdrawal is `withdrawCollectedFees` (line 572), gated to the fee collector, which sweeps collected fees and not order deposits.
 
@@ -183,3 +208,4 @@ The gate's admin can point it at another verifier (line 476, onlyAdmin), and the
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26680000.
+- 2026-12-21: #4320 (second reader): the verifier lists 12 validators, so five migrations stop claims, not eight; covered, moved to fixed/.
