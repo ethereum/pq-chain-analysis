@@ -1,10 +1,10 @@
 ---
 id: gooddeervault-a072ccac-stored-bls-key
 format: 2
-title: GoodDeer vault cannot exit its validator once keys turn post-quantum
-status: candidate
+title: GoodDeer vault exits with a stored BLS key; dormant since its exit was claimed
+status: confirmed
 severity: LOW
-justification: "Exits send the stored key, and a request naming a BLS key is ignored after the fork; the admin can set a new key."
+justification: "The exit was requested and claimed; only the admin's reset, which sets a new key, opens it again."
 category: breaks-at-activation
 pattern: PQ-25
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Set each validator's new key with setValidatorPubKey before requesting its exit after the fork."
+action: "When resetting a vault after the fork, give its validator's new key, and set it with setValidatorPubKey before any exit."
 evidence_level: source
 checks:
 - id: stored-key
@@ -120,6 +120,57 @@ checks:
   ok: true
   says: "a holder's requestValidatorExit transaction succeeded"
   for: [notes, evidence-3]
+- id: exit-once
+  source: "0xfab179ef5cf9e4a96bbb421376a11ab8a03d9462"
+  file: GoodDeerVault1.5.3.sol
+  line: 244
+  has: "require(!isExitRequested, \"GoodDeerVault: Exit already requested\");"
+  says: "an exit can be requested only once until the vault is reset"
+  for: [justification, notes]
+- id: claim-once
+  source: "0xfab179ef5cf9e4a96bbb421376a11ab8a03d9462"
+  file: GoodDeerVault1.5.3.sol
+  line: 269
+  has: "require(!hasClaimedExit, \"GoodDeerVault: Exit already claimed\");"
+  says: "the exit can be claimed only once until the vault is reset"
+  for: [justification, notes]
+- id: reset-clears
+  source: "0xfab179ef5cf9e4a96bbb421376a11ab8a03d9462"
+  file: GoodDeerVault1.5.3.sol
+  lines: [195, 198]
+  has: "isExitRequested = false;"
+  says: "the admin's reset clears the exit and claim flags and stores the key it is given"
+  for: [justification, action, notes]
+- id: has-claimed
+  call: "0xa072ccaca04f9a01a3eac60eb53ac254c4d90be7"
+  fn: "hasClaimedExit()(bool)"
+  is: true
+  says: "this vault's exit was claimed"
+  for: [justification, notes]
+- id: vault-count
+  call: "0xcf67c33074134583dbd9bc09f4fbb11de52a33bd"
+  fn: "totalVaultsCount()(uint256)"
+  is: 3
+  says: "the factory has created three vaults"
+  for: [notes]
+- id: vault1-impl
+  call: "0x0a183680c59ba5d3e83db807b12465695972050f"
+  fn: "implementation()(address)"
+  is: "0xfab179ef5cf9e4a96bbb421376a11ab8a03d9462"
+  says: "the factory's vault for token 1 runs the same implementation"
+  for: [notes]
+- id: vault2-impl
+  call: "0xc4fc482f5f7b01ab3b051b2615c83f0fe53de9bd"
+  fn: "implementation()(address)"
+  is: "0xfab179ef5cf9e4a96bbb421376a11ab8a03d9462"
+  says: "the factory's vault for token 2 runs the same implementation"
+  for: [notes]
+- id: old-beacon-impl
+  call: "0x6a7544009b3f9379dd879a8051701d7590982f4a"
+  fn: "implementation()(address)"
+  is: "0x67aa4b6782f1068bcc4c4f37c2333e22784a6f02"
+  says: "the other GoodDeer beacon points at an older implementation, not at a copy of this one"
+  for: [notes]
 - id: implementation-call
   call: "0xa072ccaca04f9a01a3eac60eb53ac254c4d90be7"
   fn: "implementation()(address)"
@@ -171,13 +222,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a289a5-4138-754c-b44c-b2839a844950, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isExitRequested and hasClaimedExit are true, so requestValidatorExit (244) and claims (269) revert until the admin's resetVaultForReuse sets a key (195-198): dormant, LOW"
+  claims: "20011436df2934d781fa44188efada04838f7eb5c39db33961093b8802afb46c"
 related: []
 ---
 
 ## What happens
 
-This GoodDeer vault stores a validator's 48-byte BLS key and sends it to EIP-7002 when the holder or the admin requests an exit. After EIP-8530 the chain ignores a request that names a BLS key, so the exit does nothing until the admin sets the validator's new key.
+This GoodDeer vault sends its stored 48-byte BLS key to EIP-7002 to exit, and after EIP-8530 the chain ignores such a request. Its exit was already requested and claimed, so the path is dormant: it reopens only when the admin resets the vault with a key.
 
 ## Evidence
 
@@ -189,7 +246,7 @@ This GoodDeer vault stores a validator's 48-byte BLS key and sends it to EIP-700
 
 ### Mechanism
 
-requestValidatorExit (line 243; onlyHolderOrAdmin: NFT owner or admin, lines 84-89) requires validatorPubKey to be 48 bytes (line 245) and calls EIP7002_PREDEPLOY (line 29) with abi.encodePacked(validatorPubKey, uint64(0)) (lines 252-254). validatorPubKey is set at initialization (line 115) and replaced by the admin with setValidatorPubKey (line 158) or resetVaultForReuse (line 192); the admin is 0xb87b4d2c00ebfc6c2a7c379b447705b0bc160300, also the beacon owner (0xd187ec712b645d5d038201f55b8cea6b8f060ed1; upgradeTo, factory lines 147-151). Under the pq feature, process_withdrawal_request returns at once for a legacy key (is_legacy_pubkey: the first 16 bytes are not zero), and matches other requests on the 32 bytes after the zero prefix. So a request built from the stored BLS key does nothing on the consensus layer after the fork, and the admin must set the validator's new key (16 zero bytes and the 32-byte XMSS key) before requesting the exit. The stored key at the block is 48 bytes of 0x11; whether it is a placeholder is a question below.
+requestValidatorExit (line 243; onlyHolderOrAdmin: NFT owner or admin, lines 84-89) requires validatorPubKey to be 48 bytes (line 245) and calls EIP7002_PREDEPLOY (line 29) with abi.encodePacked(validatorPubKey, uint64(0)) (lines 252-254). validatorPubKey is set at initialization (line 115) and replaced by the admin with setValidatorPubKey (line 158) or resetVaultForReuse (line 192); the admin is 0xb87b4d2c00ebfc6c2a7c379b447705b0bc160300, also the beacon owner (0xd187ec712b645d5d038201f55b8cea6b8f060ed1; upgradeTo, factory lines 147-151). Under the pq feature, process_withdrawal_request returns at once for a legacy key (the first 16 bytes not zero), so a request built from a stored BLS key does nothing after the fork; the new key is 16 zero bytes and the 32-byte XMSS key. At the block this vault's exit is requested and claimed (isExitRequested and hasClaimedExit true), so requestValidatorExit reverts (line 244) and the claims revert (line 269) until the admin calls resetVaultForReuse, which clears both flags and stores the key it is given (lines 195-198). Whatever the stored 48 bytes of 0x11 are, the path is dormant: it opens again only when the admin supplies a key, and after the fork that is the new one. Severity LOW: one known admin sets the key. project is empty: the verified source names Good Deer hardware card vaults, not a team.
 
 ### Checks
 
@@ -197,18 +254,13 @@ requestValidatorExit (line 243; onlyHolderOrAdmin: NFT owner or admin, lines 84-
 - custom beacon slot 0xbc71c79c31ecc4293f7742d458a8e514f52b7e6f98ef01f3e7b16869e5d4755b: 0xd187ec712b645d5d038201f55b8cea6b8f060ed1; implementation() 0xfab179ef5cf9e4a96bbb421376a11ab8a03d9462
 - verified: 0xfab179ef5cf9e4a96bbb421376a11ab8a03d9462 GoodDeerVault, 0xcf67c33074134583dbd9bc09f4fbb11de52a33bd GoodDeerBeaconFactory; not verified: 0xa072ccaca04f9a01a3eac60eb53ac254c4d90be7
 - admin() at block 26,670,009: 0xb87b4d2c00ebfc6c2a7c379b447705b0bc160300
-- validatorPubKey() at block 26,670,009: 48 bytes of 0x11; isExitRequested true, hasClaimedExit true, exitBeneficiary 0x2d97d9519a18300d290720e0ab794f455d1e8993, tokenId 3
-- the factory's totalVaultsCount() is 3 at the block; its three vaults (tokens 1, 2, 3) all point at 0xfab179ef5cf9e4a96bbb421376a11ab8a03d9462 and store the 0x11 key
-- Xatu traces: the vault called the withdrawal predeploy once, at block 26,102,287, with a 56-byte request whose key is the stored 0x11 bytes; transaction 0x86b379eeef0de70566c5a1c1bd2a80c237e4ec9a315fd213072084200ab35eca succeeded
+- validatorPubKey() at block 26,670,009: 48 bytes of 0x11; isExitRequested true, hasClaimedExit true
+- copies 3: the factory's totalVaultsCount() is 3 at the block, and its vaults for tokens 1 and 2 (0x0a183680c59ba5d3e83db807b12465695972050f, 0xc4fc482f5f7b01ab3b051b2615c83f0fe53de9bd) run 0xfab179ef5cf9e4a96bbb421376a11ab8a03d9462; the other GoodDeer beacon 0x6a7544009b3f9379dd879a8051701d7590982f4a points at 0x67aa4b6782f1068bcc4c4f37c2333e22784a6f02, not at the two other deployments of this source (0x5d4fc8e8446b9f2af2c87118e22345142e73a47e, 0x23a45520799d1072254693985bdde8122a43d558)
+- requestValidatorExit transaction 0x86b379eeef0de70566c5a1c1bd2a80c237e4ec9a315fd213072084200ab35eca succeeded
 - value at block 26,670,009: 0.00 ETH + 0 priced tokens = $0
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3953.
-
-### Questions
-
-- The vault's stored validatorPubKey is 48 bytes of 0x11; whether it is a placeholder and whether a validator is meant to be keyed to this vault is not established.
-- copies is 3: the factory's three vaults (tokens 1, 2, 3) all point at 0xfab179ef5cf9e4a96bbb421376a11ab8a03d9462; 0xc4fc482f5f7b01ab3b051b2615c83f0fe53de9bd requested an exit at block 26,001,519 and isExitRequested is false at the block; whether all three are in use is not established.
-- The team is not established: the verified source names Good Deer hardware card vaults and the factory GoodDeerBeaconFactory; project empty.
+- 2026-12-20: #4069: confirmed as dormant (exit requested and claimed); copies checked; LOW.
