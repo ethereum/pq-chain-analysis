@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d: null
   last: null
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real code.
 evidence_level: source
 checks:
@@ -116,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sponsoredTransfer needs ecrecover == address(this) (src/AstraSponsoredTransferAccount.sol:82); no other value path"
   claims: "ccdc0f6dc8b3a3fcc4b107aedc1555779cb4e249a3f70a1edef6e31b22b6cb42"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (6 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "645fc9ca46bb194317302b3729a3e4750377fdb56e4b10c6f40d701774d9fdfe"
 related: []
 ---
 
@@ -145,3 +151,4 @@ The address is an EOA whose code is the EIP-7702 indicator to AstraSponsoredTran
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 6 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): sponsoredTransfer is the only path that moves value and needs a recovery equal to address(this); the account holds ETH.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

@@ -210,3 +210,4 @@ The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the func
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder; named the gate's disassembly offset.
+- 2026-12-20: #3960 read at block 26,670,000 (all transaction senders, log addresses and internal-call addresses): 2 bettors owed 1.21739663 ETH; 0 refused today (0.00000000 ETH); 0 delegated, 0 contracts.

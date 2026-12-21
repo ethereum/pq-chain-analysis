@@ -37,6 +37,12 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
+- who: "skylenet:T-01a28f1f-7b1c-71f9-b11c-a24a16726d72, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  pattern: PQ-26
+  note: "Reported the same lock separately at block 26,639,900; its executed checks show the team's helpWithdrawal push also reverts with revert-only code at the player and with a proxy wallet at the player, adding receiver-code evidence for the 2,300-gas push."
 reviews:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-19
