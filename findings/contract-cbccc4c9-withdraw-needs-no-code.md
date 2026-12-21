@@ -2,7 +2,7 @@
 id: contract-cbccc4c9-withdraw-needs-no-code
 format: 2
 title: "Users who move their account to code can never call withdraw here"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a user moves its account to code; then withdraw, a payout to the caller, refuses it."
 category: migration-notice
@@ -104,7 +104,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the gate reverts for a contract-caller and pays the caller's own tracked balance; drainEther pays one fixed address, never a player, and only once deactivated"
+  claims: "6a4f5643c9e8707a6f887282cf99b5aef8f723d616dae57080e7c5c073dd6844"
 related: []
 ---
 
@@ -127,10 +133,7 @@ The code is unverified; it was read from its decompilation. withdraw (0x3ccfd60b
 
 - At block 26,653,800: withdraw from 0xaa347052520313749f9bbba5e8e9e5f18c110d9d (no code, 622 transactions) succeeds; the same call with a state override that gives the account one byte of code reverts with "sorry humans only".
 
-### Questions
-
-- The decompiled drainEther lets the owner, while the contract is paused, send the whole balance to one fixed address (0xf127f017…dbcc); does the operator pay customers back from there? The code is otherwise unverified.
-
 ### History
 
 - 2026-12-18: found by the bytecode scan for CALLER EXTCODESIZE in code holding ETH (#3514), read from its decompilation.
+- 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS5, Claude, Anthropic). drainEther pays one fixed address, not individual players, and only once the owner has deactivated the contract: whatever the operator does off-chain with it is not something a node read can settle, but it gives a migrated user no alternative route to its own balance, so it does not change what the card says about withdraw. No other function reaches customerBalances; it is set to 0 and paid out only inside withdraw, itself gated by the caller's code size.
