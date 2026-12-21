@@ -20,7 +20,7 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: funds-locked
+impact: liveness
 action: Keep this account's EIP-7702 delegation, or move it to logic that accepts another key, before it takes real
   code.
 evidence_level: bytecode
@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account); checks ok at 26650000"
   claims: "a7fda3f48f624854fa13b3c2f14b34b888fa54687381ed2b446010eba815f8ac"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok, 1 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "a009b462de8348b8e7b532232e828fe72cabb5ab7f4290cc5366b3d2e7044c39"
 related: []
 ---
 
@@ -214,3 +220,4 @@ The account's code is the EIP-7702 indicator to 0x65a7d6d30e22d11374c85008a487bb
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

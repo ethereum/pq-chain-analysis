@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the ETH and USDC out, before giving this account real code.
 evidence_level: bytecode
 checks:
@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: sponsor-gated calls need the account own-key signature (no 1271), last use Aug 2025 stated, ETH and USDC balances match; no duplicate."
   claims: "be311f09a4f11c6671d6e3d49805b76196907d30d8995c680e04755a16913b41"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (15 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (the gateway refuses traces); no claim rests on a trace."
+  claims: "ff21d20c8b1b5b758045b9f271df2d38944f0a9408d5f05012fd43eb6e204354"
 related: []
 ---
 
@@ -204,3 +210,4 @@ The account 0x2739986db387fd2d1f4651dbd74d4b5e73ebb435 holds an EIP-7702 delegat
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
