@@ -127,6 +127,10 @@ At the block, 7 accounts have a deposit, 1,015.98 DAI in all; none of them has c
 - Executed as read-only calls at the block: 0x2380cf67, which has no code, can call withdraw, and is refused once it has one byte of code.
 - Every account that ever sent the contract a transaction or moved a token with it was listed, and its deposit and code read at the block.
 
+### Questions
+
+- Is the contract upgradeable? The scaffold left it open because a DELEGATECALL byte (0xf4) appears at offset 16,287. It sits inside the compiler metadata, which starts at offset 16,274 and is never executed, so the answer looks like no.
+
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.

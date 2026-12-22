@@ -192,6 +192,10 @@ At the block, 11 accounts have a stake, 7,514.59 DYP in all; 1 of them has code,
 - Executed as read-only calls at the block: 0x4ddde166, which has no code, can call unstake, and is refused once it has one byte of code. 0x5626a105 is refused as it is.
 - Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
 
+### Questions
+
+- Is the contract upgradeable? The scaffold left it open because a DELEGATECALL byte (0xf4) appears at offset 10,197. It sits inside the compiler metadata, which starts at offset 10,158 and is never executed, so the answer looks like no.
+
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
