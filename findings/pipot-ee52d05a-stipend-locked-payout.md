@@ -2,7 +2,7 @@
 id: pipot-ee52d05a-stipend-locked-payout
 format: 2
 title: 'PIPOT pays its winners only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner''s call pays the winners, by transfer; one coded winner makes it revert, and none can claim.'
 category: migration-notice
@@ -107,7 +107,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: start is onlyOwner and pays each matching player by transfer (233); one refusal reverts all; no withdraw function; push runs back it"
+  claims: "52ddd98ba5ce83ef13e49d4ad97664e64a276ae5666932477d5840ef9e45f8ef"
 related: []
 ---
 
@@ -140,3 +146,4 @@ At the block: balance 0.16 ETH, ticket sales open (isActive). Dormant: the owner
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

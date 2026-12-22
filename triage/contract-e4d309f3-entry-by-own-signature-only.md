@@ -1,0 +1,182 @@
+---
+id: contract-e4d309f3-entry-by-own-signature-only
+format: 2
+title: Traders whose accounts take real code cannot have orders matched here
+status: candidate
+severity: INFORMATIONAL
+justification: Breaks only if a trader takes real code; the orders' relayer sends the match, so the trader cannot vouch in it.
+category: migration-notice
+pattern: PQ-21
+study:
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: "0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x6efde4c7dce7538125f747498707cfc1e18397bf"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d: 0
+  last:
+impact: liveness
+unfixed: no-vouch
+action: Tell traders that an account with real code cannot have orders matched here; an EIP-7702 delegation still works.
+evidence_level: executed
+checks:
+- id: match
+  tx: '0x7baf3ee81e0f70cb22e8c61a21722f36386410efcb815a0a6c0d4c9919fdb48b'
+  to: '0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4'
+  ok: true
+  says: a match of June 2020 went through
+  for:
+  - evidence-1
+  - what
+  - notes
+- id: relayer
+  call: '0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4'
+  data: '0x884dad2e000000000000000000000000058e78e4e79093d283fb8a4f8572a9985a689c3d0000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000000000000007a1200000000000000000000000000000000000000000000000000000000000014dfc02000011ae7a9cf003e803e800005441eb3d1fcea8f9000000000000000000001c00000000000000000000000000000000000000000000000000000000000000dc30ba4c96684fca3329f21763d0020d89e722319f99ad273af3b32e3ca720824f65b41f381cc809dd896aba18f47c4fd1d0968db7628ae4ecb2ae25373caa3000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000002c00000000000000000000000005ef211f58c16b080621e4c5d7c7eed47f103233b000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000006efde4c7dce7538125f747498707cfc1e18397bf0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000058e78e4e79093d283fb8a4f8572a9985a689c3d0000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000000000000007a1200000000000000000000000000000000000000000000000000000000000014dfc02010011ae7a9c4003e803e80000315f1746cd13add6000000000000000000001c00000000000000000000000000000000000000000000000000000000000000ba9cee439f9f886c1f69f195f3330c9dcb58ec79d38fb740402bd27f127973fd38db20d7ea7238d6f530efdc93d11d27e4734e29ad7fcf9e0c2a78572db92a9000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000de0b6b3a7640000'
+  from: '0x6efde4c7dce7538125f747498707cfc1e18397bf'
+  at: 10310192
+  is: 0x
+  says: the same match, one block earlier, passes when the relayer the orders name sends it
+  for:
+  - evidence-2
+  - what
+  - notes
+- id: other
+  call: '0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4'
+  data: '0x884dad2e000000000000000000000000058e78e4e79093d283fb8a4f8572a9985a689c3d0000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000000000000007a1200000000000000000000000000000000000000000000000000000000000014dfc02000011ae7a9cf003e803e800005441eb3d1fcea8f9000000000000000000001c00000000000000000000000000000000000000000000000000000000000000dc30ba4c96684fca3329f21763d0020d89e722319f99ad273af3b32e3ca720824f65b41f381cc809dd896aba18f47c4fd1d0968db7628ae4ecb2ae25373caa3000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000002c00000000000000000000000005ef211f58c16b080621e4c5d7c7eed47f103233b000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000006efde4c7dce7538125f747498707cfc1e18397bf0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000058e78e4e79093d283fb8a4f8572a9985a689c3d0000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000000000000007a1200000000000000000000000000000000000000000000000000000000000014dfc02010011ae7a9c4003e803e80000315f1746cd13add6000000000000000000001c00000000000000000000000000000000000000000000000000000000000000ba9cee439f9f886c1f69f195f3330c9dcb58ec79d38fb740402bd27f127973fd38db20d7ea7238d6f530efdc93d11d27e4734e29ad7fcf9e0c2a78572db92a9000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000de0b6b3a7640000'
+  from: '0x000000000000000000000000000000000000beef'
+  at: 10310192
+  reverts_with: INVALID_SENDER
+  says: it reverts when another account sends it
+  for:
+  - evidence-2
+  - what
+  - justification
+  - notes
+- id: own-relayer
+  call: '0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4'
+  data: '0x884dad2e000000000000000000000000058e78e4e79093d283fb8a4f8572a9985a689c3d0000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000000000000007a1200000000000000000000000000000000000000000000000000000000000014dfc02000011ae7a9cf003e803e800005441eb3d1fcea8f9000000000000000000001c00000000000000000000000000000000000000000000000000000000000000dc30ba4c96684fca3329f21763d0020d89e722319f99ad273af3b32e3ca720824f65b41f381cc809dd896aba18f47c4fd1d0968db7628ae4ecb2ae25373caa3000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000002c00000000000000000000000005ef211f58c16b080621e4c5d7c7eed47f103233b000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000058e78e4e79093d283fb8a4f8572a9985a689c3d0000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000000000000007a1200000000000000000000000000000000000000000000000000000000000014dfc02010011ae7a9c4003e803e80000315f1746cd13add6000000000000000000001c00000000000000000000000000000000000000000000000000000000000000ba9cee439f9f886c1f69f195f3330c9dcb58ec79d38fb740402bd27f127973fd38db20d7ea7238d6f530efdc93d11d27e4734e29ad7fcf9e0c2a78572db92a9000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000de0b6b3a7640000'
+  from: '0x000000000000000000000000000000000000beef'
+  at: 10310192
+  reverts_with: INVALID_ORDER_SIGNATURE
+  says: 'when the sender names itself as relayer, the traders'' signatures no longer fit: they cover the relayer'
+  for:
+  - evidence-3
+  - what
+  - justification
+  - notes
+- id: selector
+  selector: '0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4'
+  fn: matchOrders((address,uint256,uint256,uint256,bytes32,(bytes32,bytes32,bytes32)),(address,uint256,uint256,uint256,bytes32,(bytes32,bytes32,bytes32))[],uint256[],(address,address,address))
+  says: 'matchOrders takes the orders and one set of three addresses for all of them: the two tokens and the relayer'
+  for:
+  - evidence-3
+  - notes
+- id: type
+  bytecode: '0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4'
+  has: 4f726465722861646472657373207472616465722c616464726573732072656c
+  says: the code holds the order type text 'Order(address trader,address rel…', so the relayer is part of what a trader signs
+  for:
+  - notes
+  - evidence-3
+- id: no1271
+  bytecode: '0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4'
+  has: 1626ba7e
+  absent: true
+  says: the code has no ERC-1271 selector
+  for:
+  - notes
+  - justification
+- id: proxy
+  call: '0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4'
+  fn: proxyAddress()(address)
+  is: '0x850b42274361f2d9b24799e2547c9bf9955586e2'
+  says: the token proxy the exchange moves tokens through
+  for:
+  - what
+  - notes
+- id: allowed
+  call: '0x850b42274361f2d9b24799e2547c9bf9955586e2'
+  fn: whitelist(address)(bool)
+  args:
+  - '0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4'
+  is: true
+  says: the token proxy still accepts this exchange at the block
+  for:
+  - what
+  - notes
+- id: selcancel
+  selector: '0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4'
+  fn: canMatchOrdersFrom(address)
+  says: the code answers the same function as the verified exchanges of this family
+  for:
+  - notes
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 returns nothing for an account with real code and still recovers a 7702 delegation
+  for:
+  - what
+  - justification
+  - action
+sources:
+- who: "parithosh:01a257b2-46d3"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This exchange matches signed orders between traders. Only the relayer the orders name (or its delegate) can send a match, and one relayer field serves every order in it. A trader with real code cannot have its orders matched: it does not send the match, so it cannot vouch. The path is open but idle.
+
+## Evidence
+
+- [A match](https://etherscan.io/tx/0x7baf3ee81e0f70cb22e8c61a21722f36386410efcb815a0a6c0d4c9919fdb48b) between signed orders went through in June 2020, sent by the relayer the orders name.
+- [Run again](https://etherscan.io/address/0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4#code) one block earlier, that match passes from the relayer and reverts with INVALID_SENDER from another account.
+- [With the sender named as relayer](https://etherscan.io/address/0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4#code) instead, it reverts with INVALID_ORDER_SIGNATURE: the traders signed the usual relayer.
+
+## Reviewer notes
+
+### Mechanism
+
+The code is not verified. It has the selectors, order type text and error strings of the Hydro exchange 0xe2a0bfe7 and Zeedex 0x1412bee3, whose source is verified. There, matchOrders requires canMatchOrdersFrom(orderAddressSet.relayer), then builds the taker's order and every maker's order with that one address set, hashes each and requires ecrecover to give the order's trader. The two reverts above show the same two steps in this code: the sender gate, then a signature that covers the relayer.
+
+A trader can sign an order that names itself as relayer and send the match, but each other order must then name it too. An order that names the usual relayer cannot be in that match. So the trader's signature is checked in the relayer's transaction: no-vouch, under the lead's interim rule of 2026-12-21 (#209).
+
+### Checks
+
+- eth_getCode at block 26,438,999: 16,762 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,438,999: 0x6efde4c7dce7538125f747498707cfc1e18397bf
+- Sourcify and Etherscan for 0xe4d309f33faba7cea58c78d3850cfd5f4a8293d4: not verified
+- value at block 26,438,999: 0.00 ETH + 0 priced tokens = $0
+- activity (txs_90d=0, last=None) given by the caller
+- Use: Seven matches succeeded, from block 10,291,223 to 10,310,193 (June 2020). No call in the 90 days to the block (traces, a lead from XATU).
+- Open: the exchange's token proxy still lists it, and nothing was found that pauses it. The replayed orders themselves have expired or are filled at the block.
+- Ruled out: an ERC-1271 path: the code has no such selector.
+- Ruled out: funds locked: it holds no ETH or priced token, and traders keep their tokens until a match.
+- Ruled out: a signature another party relied on: a refused match changes nothing.
+
+### Questions
+
+- Who runs this exchange, and does it still take orders?
+
+### History
+
+- 2026-12-22: found by the scan of #4479 for exchanges built on Hydro's match.

@@ -2,7 +2,7 @@
 id: llama-2febe228-stipend-locked-payout
 format: 2
 title: 'Llama pays its lottery''s winners only by transfers its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner draws, by transfer; one coded winner makes the draw revert for all ten, and none can claim.'
 category: migration-notice
@@ -113,7 +113,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: drawLotto is onlyOwner and pays ten holders by transfer (163); one refusal reverts all; withdraw keeps the jackpot; dormant until a seed is set"
+  claims: "274a7cf89a166bcdd2972e9430c52ef6efcaecaa6dddc7ba0a79f4c0f5caca04"
 related: []
 ---
 
@@ -146,3 +152,4 @@ At the block: balance and TotalJackpotInWei 0.3263 ETH, no seed set. Dormant: th
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

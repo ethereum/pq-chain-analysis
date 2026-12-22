@@ -4,7 +4,7 @@ format: 2
 title: Promo claims lose their gas sponsorship if a fixed key takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the key's account takes real code; users then pay their own gas for a direct claim.
+justification: Breaks only if the key's account takes real code; claimants then lose the gas sponsorship and pay for a direct claim.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -25,7 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Before the relay signer's account takes real code, tell promo code holders to send both claim calls themselves.
 evidence_level: source
 checks:
@@ -384,12 +384,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: PromoManager: a GSN recipient whose sponsored calls need a signature of a key set once at initialization. PQ-17 INFORMATIONAL, liveness, unfixed"
   claims: "9fe90b62f8c82ef9db2dfb5947b68a6eddbca32169a225cbbf7afdb510450430"
+- who: "skylenet:T-01a29cbf-576d-7469-a6df-4c5aa6e60b05, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks show the key is fixed at initialization, claimants submit its relay approval and lose the gas sponsorship while the key's holder loses nothing: PQ-17's owner ruling makes it third-party."
+  claims: "af99c6ab1cfa2b0222dd7f353db20328da3bc4e3dd83d5183afc07409318e66f"
 related: []
 ---
 
 ## What happens
 
-PromoManager pays zkDAI for promo codes. The relay hub sponsors a claim's gas only if one fixed key signs. If its account takes real code, that stops; claims can still be sent directly. The key is checked inside a relay's call, where neither claimants nor the key's holder can make it vouch first.
+PromoManager pays zkDAI for promo codes. The relay hub sponsors a claim's gas only if one fixed key signs. If its account takes real code, that stops; claims can still be sent directly. Claimants submit the fixed key's approval and cannot make its account vouch; the key's holder loses nothing.
 
 ## Evidence
 
@@ -407,7 +413,7 @@ A registered relay sends relayCall to the GSN v1 RelayHub, which first asks this
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a direct path for the approval itself: the claim has one, the gas help does not; only the hub acts on acceptRelayedCall's answer, inside relayCall. So this is a trusted key (fixed), not a user's own signed shortcut.
-- Ruled out: coverage by the vouch: acceptRelayedCall has no caller check, but only the hub's call to it pays a relay. The relay sends that call, and neither claimant nor key holder does. A relay that batches through its own delegated account could call the signer's wallet first; that is the relay's choice, as for a bundler with a paymaster.
+- Ruled out: coverage by the vouch: the claimant submits the fixed key's relay approval and loses the gas sponsorship, while the key's holder loses nothing. The signer's own code would have to set the vouch in the relay's transaction; the claimant cannot make it, and the key's holder has nothing to lose.
 - Ruled out: a closed path: at the block the hub deposit is 0.0189 ETH, a 700,000-gas call at 1 gwei costs at most 0.00187 ETH, and a relay is registered. Whether that relay's service still runs was not read. The latest relayed claim read here is from block 10,098,009 (May 2020).
 - Ruled out: promo tokens gone: the unallocated zkDAI note is unspent and owned by this contract, and the owner, an account without code, can turn it into new codes with setCodes. Its amount is hidden by design, and it may be zero. Whether issued codes are still unredeemed was not read: the code hashes cannot be listed from storage.
 - Ruled out: an implementation behind proxies: the state is this address's own, and the dossier lists no proxy that points here.
@@ -418,3 +424,4 @@ A registered relay sends relayCall to the GSN v1 RelayHub, which first asks this
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: `unfixed` corrected from no-vouch to third-party: claimants submit the fixed key's relay approval and lose the gas sponsorship, while the key's holder loses nothing (#4482).

@@ -2,7 +2,7 @@
 id: contract-16a43b8a-stipend-locked-payout
 format: 2
 title: 'Betting game pays winners only by transfers its operator sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the operator settles a game, by transfer; a coded winner makes the run revert and can''t claim its win.'
 category: migration-notice
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only operator accounts settle, by stipend transfers that revert; push runs back it; owner's withdraw obliges nothing, per the #4338 ruling"
+  claims: "2d39824e9fbdf475bfc195fcb9138172727967ceb08062f3438ef1b6bfeb7260"
 related: []
 ---
 
@@ -130,3 +136,4 @@ At the block: balance 0.1 ETH. The last payout was in block 6,894,211 (December 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

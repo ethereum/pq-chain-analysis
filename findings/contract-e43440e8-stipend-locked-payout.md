@@ -2,7 +2,7 @@
 id: contract-e43440e8-stipend-locked-payout
 format: 2
 title: 'Investment contract pays investors only by sends its operator makes'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the operator pays, by unchecked send; a coded investor''s dividend is skipped, and it can''t withdraw in this mode.'
 category: migration-notice
@@ -87,12 +87,28 @@ checks:
   is: 509606300000000000
   says: 'the contract holds 0.5096 ETH'
   for: [evidence-2, whose, notes]
+- id: fn-pullmode
+  selector: '0xe43440e84a0e476d3ae4e7dd5539b087734625f1'
+  fn: setPullPaymode()
+  says: 'the code has setPullPaymode(), which switches to the investors'' own withdrawal'
+  for: [notes]
+- id: msg
+  bytecode: '0xe43440e84a0e476d3ae4e7dd5539b087734625f1'
+  has: '706179206d6f646520646f6573206e6f74207468652073616d65'
+  says: 'the code holds Revolution''s revert text "pay mode does not the same"'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Revolution's functions and revert text checked here; payout is operator-only by unchecked send; an investor's own getMyDividends reverts in push mode"
+  claims: "cdad43e2cfc40e61b80a92d367b0c44e780e2351c91763c67ef3bca6a8f525f0"
 related: []
 ---
 
@@ -109,7 +125,7 @@ Investors here are paid daily dividends. In its current mode only the operator's
 
 ### Mechanism
 
-The code matches Revolution (0x2e60cddf), whose source is verified: payout() is for accounts with the payout role in push mode, walks the investors and sends each its dividend and referral bonus with a CALL that carries the 2,300-gas stipend, ignoring the result; getMyDividends() works only in pull mode, and setPullPaymode(), for accounts with that role, switches to it. An investor's own call reverts at the block with "pay mode does not the same", so payouts are pushed.
+The code has Revolution's functions (0x2e60cddf, whose source is verified), checked here: payout() is for accounts with the payout role in push mode, walks the investors and sends each its dividend and referral bonus with a CALL that carries the 2,300-gas stipend, ignoring the result; getMyDividends() works only in pull mode, and setPullPaymode(), for accounts with that role, switches to it. An investor's own call reverts at the block with "pay mode does not the same", so payouts are pushed.
 
 At the block: balance 0.5096 ETH. The last payout was in block 6,330,980 (September 2018). Dormant: the operator has to run payout.
 
@@ -124,3 +140,4 @@ At the block: balance 0.5096 ETH. The last payout was in block 6,330,980 (Septem
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

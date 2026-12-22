@@ -2,7 +2,7 @@
 id: contract-0c39e629-stipend-locked-payout
 format: 2
 title: 'NFT market returns offers only by transfers that others send'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The next bidder''s or the seller''s call returns an offer, by transfer; a coded bidder blocks it and can''t take it back.'
 category: migration-notice
@@ -85,7 +85,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only a higher offer or the token's side returns an offer, by stipend transfer that reverts; push runs back it; the bidder's own removeOffer reverts"
+  claims: "d795ebc47b120a0c88b0a883d799556bafeac66753f55b8b380a479ded5cf9af"
 related: []
 ---
 
@@ -117,3 +123,4 @@ At the block: balance 0.14 ETH. The replayed return was in block 12,531,221 (May
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

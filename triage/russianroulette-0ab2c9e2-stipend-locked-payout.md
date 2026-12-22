@@ -118,6 +118,10 @@ A player can take its bet back before its round is full, but not a prize. At the
 - Ruled out: a claim only the winner can make: it can make the call that finishes the round itself, but anyone else can make it first.
 - Ruled out: an owner rescue: the contract has no owner.
 
+### Questions
+
+- A prize a coded winner can't take is added to the round's jackpot (line 128-129), which another player later wins. Is that funds-loss (it goes to others), or does funds-locked stand because it stays in the contract until then?
+
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.

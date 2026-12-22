@@ -2,7 +2,7 @@
 id: superstar-bb8b3f4d-stipend-locked-payout
 format: 2
 title: 'SuperStar pays members only by transfers inside other people''s calls'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Other people''s payments pay a member''s income, by transfer; a coded member makes their calls revert.'
 category: migration-notice
@@ -65,7 +65,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a member's income is paid by transfer inside another person's registration or purchase (288); a refusal reverts it; no withdraw function"
+  claims: "8a8094e2961d71973da5450b6975e510db3b7e8b89b120af4f982afbb40a82b2"
 related: []
 ---
 
@@ -98,3 +104,4 @@ At the block: next member number 19, balance 0.463 ETH. Registration is open to 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

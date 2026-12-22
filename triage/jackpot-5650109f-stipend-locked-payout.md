@@ -138,6 +138,10 @@ At the block: balance 0.7569 ETH, price 0.03 ETH, subscription 122 holds 13.46 L
 - Executed as a read-only call on the state before a real payout (block 14,817,860), with a stand-in at its sender's address: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the winner can make: none.
 
+### Questions
+
+- A prize the callback can't pay stays in the balance, which later prizes are drawn from (up to half of it). Is that funds-loss (it goes to later winners), or does funds-locked stand because it stays in the contract?
+
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
