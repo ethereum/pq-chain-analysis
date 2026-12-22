@@ -2,7 +2,7 @@
 id: micro-efe2f75f-stipend-locked-payout
 format: 2
 title: 'Micro pays its bettors only by sends that its owner triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner triggers payouts and refunds, by unchecked send; a coded bettor is passed over and gets nothing.'
 category: migration-notice
@@ -89,7 +89,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: wakeUpProxy and returnBets are owner-only and pay bettors by unchecked send; push pays 0.1025 ETH and coded bettor gets nothing; 0.2 ETH held; owner can withdraw."
+  claims: "7d7b583678cb279f78b97aa15d317ac41adc1148e1bacf84c18010a8e8149c53"
 related: []
 ---
 

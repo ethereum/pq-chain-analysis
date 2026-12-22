@@ -2,7 +2,7 @@
 id: fairbankfomo-26936b69-stipend-locked-payout
 format: 2
 title: 'FairBank game pays card owners only by sends that players trigger'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Each purchase pays a card''s owner by unchecked send; a coded owner gets nothing and the ETH stays in the game.'
 category: migration-notice
@@ -99,7 +99,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buy pays card 2's owner 1% by unchecked send; push pays 0.0001 ETH and coded owner gets nothing; round 15 open, 0.9207 ETH held."
+  claims: "da876ead29f73987be1a84b2f5528c135973900bb5db2ab583568d877de81fd5"
 related: []
 ---
 

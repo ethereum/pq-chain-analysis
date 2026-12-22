@@ -2,7 +2,7 @@
 id: sunflower-9bd48303-stipend-locked-payout
 format: 2
 title: 'Sunflower pays its pool only by transfers inside another user''s deposit'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The next depositor''s call pays the pool''s users by transfer; one coded user makes every new deposit revert.'
 category: migration-notice
@@ -101,7 +101,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: next deposit pays the pool's users by transfer; push pays 0.05 ETH and coded user reverts the deposit; pool 0.865 ETH, period ended September 2020, 0.868 ETH held."
+  claims: "74e031d359a9aa8e58082725fb4b6c2e7da95d971b1ac06775ca80caf6a10bab"
 related: []
 ---
 

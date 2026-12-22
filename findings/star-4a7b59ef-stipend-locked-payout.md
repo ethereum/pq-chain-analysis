@@ -2,7 +2,7 @@
 id: star-4a7b59ef-stipend-locked-payout
 format: 2
 title: 'Star pays its investors'' lottery only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner draws and pays the lottery, by transfer; a coded winner makes the draw revert and can''t claim.'
 category: migration-notice
@@ -95,7 +95,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: runLottery is owner-only and pays the drawn investor by transfer; push pays 0.0121 ETH and coded winner reverts; cycle finished, owner can restartCycle; 0.1281 ETH held."
+  claims: "53fbdb91c3ac295026b5eefdc779c9eafa6812d6d0391f5711bd415d58d3a9a1"
 related: []
 ---
 

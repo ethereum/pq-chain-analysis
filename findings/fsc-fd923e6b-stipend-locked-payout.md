@@ -2,7 +2,7 @@
 id: fsc-fd923e6b-stipend-locked-payout
 format: 2
 title: 'Second FSC contract pays investors only by transfers its admins send'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Admins push each daily payout by transfer; a coded investor''s fails, and its deposit is never released.'
 category: migration-notice
@@ -101,7 +101,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: christmas is admin-only and pays stored investors by transfer; push pays and coded investor reverts; owner also runs FSC 0xae2e491d; 0.7985 ETH held."
+  claims: "26385f437b769e2a0f86c8b090c4f0abe837f38a57c9b410ed99d0faecd2bc0f"
 related: []
 ---
 

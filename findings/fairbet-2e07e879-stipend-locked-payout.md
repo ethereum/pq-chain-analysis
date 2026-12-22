@@ -2,7 +2,7 @@
 id: fairbet-2e07e879-stipend-locked-payout
 format: 2
 title: 'Fairbet pays returns only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner pays returns, by transfer; a coded investor''s run reverts and its return is never paid.'
 category: migration-notice
@@ -89,7 +89,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sendAward is owner-only and pays stored investors by transfer; push pays and coded investor reverts; last payout 9,159,098; 0.2937 ETH held."
+  claims: "dd186803bfb590bafee47844aea62153018b6bab896ee8bb9875b34da2c9441d"
 related: []
 ---
 

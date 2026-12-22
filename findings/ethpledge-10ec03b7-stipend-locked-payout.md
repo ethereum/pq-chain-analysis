@@ -1,8 +1,8 @@
 ---
 id: ethpledge-10ec03b7-stipend-locked-payout
 format: 2
-title: 'EthPledge pays a charity only by a transfer inside the last donation'
-status: candidate
+title: 'EthPledge pays a charity by transfers in the last donation or a cancellation'
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The last donor''s call pays the charity by transfer; a coded charity makes it revert, and the pledge is locked too.'
 category: migration-notice
@@ -90,7 +90,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: last donation and cancelCampaign pay the charity by transfer; push pays 0.2 ETH and coded charity reverts; campaign 0 active, 0.11 ETH held; no function changes the charity."
+  claims: "f75d55fd24281d52e1c86993a2916781c2db7dfe43db46b544724e98bc9f0959"
 related: []
 ---
 

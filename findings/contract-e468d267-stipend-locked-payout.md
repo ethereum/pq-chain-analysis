@@ -1,10 +1,10 @@
 ---
 id: contract-e468d267-stipend-locked-payout
 format: 2
-title: 'Etheria returns offers only by sends that a tile''s owner triggers'
-status: candidate
+title: 'Etheria returns offers by unchecked sends that drop a coded offerer''s ETH'
+status: confirmed
 severity: INFORMATIONAL
-justification: 'A tile owner''s call returns other offers by unchecked send; a coded offerer''s ETH stays and its offer is deleted.'
+justification: 'Owner or offerer calls return offers by unchecked send; a coded offerer''s ETH stays and its offer is deleted.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -36,8 +36,18 @@ checks:
 - id: entry
   selector: '0xe468d26721b703d224d05563cb64746a7a40e1f4'
   fn: rejectOffer(uint8,uint8,uint8)
-  says: 'the code has rejectOffer(uint8,uint8,uint8), the function that stores and pays'
+  says: 'the code has rejectOffer(uint8,uint8,uint8), the function that returns an offer'
   for: [what, evidence-1, justification, action]
+- id: accept
+  selector: '0xe468d26721b703d224d05563cb64746a7a40e1f4'
+  fn: acceptOffer(uint8,uint8,uint8)
+  says: 'the code has acceptOffer(uint8,uint8,uint8), which returns the offers it does not take'
+  for: [what, notes]
+- id: retract
+  selector: '0xe468d26721b703d224d05563cb64746a7a40e1f4'
+  fn: retractOffer(uint8,uint8)
+  says: 'the code has retractOffer(uint8,uint8), the offerer''s own return'
+  for: [what, evidence-1, notes]
 - id: push-plain
   call: '0xb324459dacd18d463f20ba4fa7e10432f59d4043'
   data: '0x00000000'
@@ -60,6 +70,16 @@ checks:
   is: '0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
   says: 'the same with code at that account that needs more than 2,300 gas: the call still succeeds and nothing reaches it'
   for: [evidence-1, justification, what, action]
+- id: retract-plain
+  call: '0x1b086af7e34b3fd9e989e732a171adcd0fc32694'
+  data: '0x00000000'
+  from: '0x1b086af7e34b3fd9e989e732a171adcd0fc32694'
+  override:
+    '0x1b086af7e34b3fd9e989e732a171adcd0fc32694':
+      code: '0x3415600657005b731b086af7e34b3fd9e989e732a171adcd0fc3269431611fe0527fedffcd5700000000000000000000000000000000000000000000000000000000610000527f0000000400000000000000000000000000000000000000000000000000000000610020527f0000000500000000000000000000000000000000000000000000000000000000610040526000600061004460007f000000000000000000000000000000000000000000000000000000000000000073e468d26721b703d224d05563cb64746a7a40e1f45af161200052611fe051731b086af7e34b3fd9e989e732a171adcd0fc326943103612020526040612000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000002386f26fc10000'
+  says: 'the offerer''s own retractOffer returns its 0.01 ETH'
+  for: [what, evidence-1, justification, action, notes]
 - id: offerer-code
   code: '0x1b086af7e34b3fd9e989e732a171adcd0fc32694'
   is: delegation
@@ -98,17 +118,23 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rejectOffer and retractOffer return offers by unchecked send; push pays 0.01 ETH, coded offerer gets nothing; acceptOffer and retractOffer selectors present; one 0.01 ETH offer open, 0.11 ETH held."
+  claims: "2f677189eed049d56c200f41799526a89c40c123ac345cc56572a0c6c19f7bf3"
 related: []
 ---
 
 ## What happens
 
-Etheria is a map of tiles that players trade. An offer's ETH waits in the contract until the tile's owner accepts or rejects it, and the owner's call returns it with send. If the offerer's account has code that can't take the 2,300-gas stipend, its offer is deleted and the ETH stays.
+Etheria is a map of tiles that players trade. An offer's ETH waits until the tile's owner accepts or rejects it, or the offerer retracts it, and the call returns it with send. If the offerer's account has code that can't take the 2,300-gas stipend, the offer is deleted and the ETH stays.
 
 ## Evidence
 
-- [rejectOffer and acceptOffer](https://etherscan.io/address/0xe468d26721b703d224d05563cb64746a7a40e1f4#code) return offers with an unchecked send in the tile owner's transaction and delete them either way.
+- [rejectOffer and retractOffer](https://etherscan.io/address/0xe468d26721b703d224d05563cb64746a7a40e1f4#code) return an offer with an unchecked send and delete it either way.
 - [The contract](https://etherscan.io/address/0xe468d26721b703d224d05563cb64746a7a40e1f4#code) holds 0.11 ETH and is in use. Tile (4, 5) has an open offer of 0.01 ETH from 0x1b086af7, which its owner can reject.
 
 ## Reviewer notes
@@ -117,7 +143,7 @@ Etheria is a map of tiles that players trade. An offer's ETH waits in the contra
 
 Etherscan's verified source: makeOffer stores msg.sender and its ETH in the tile's offer list (line 363). rejectOffer, only for the tile's owner, returns one offer through removeOffer (line 418); acceptOffer returns all the offers it doesn't take. Neither checks the result, and the list is cleared afterwards, so the contract keeps no record of the debt.
 
-An offerer can take its own offer back with retractOffer while it is open. That path uses the same send, and a tile owner can act first.
+An offerer can take its own offer back with retractOffer while it is open, through the same send; a tile owner can act first.
 
 At the block: balance 0.11 ETH; tile (4, 5) belongs to 0xb324459d and has one offer, 0.01 ETH from 0x1b086af7 (an EIP-7702 delegation).
 

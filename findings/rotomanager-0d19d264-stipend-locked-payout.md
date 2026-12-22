@@ -2,7 +2,7 @@
 id: rotomanager-0d19d264-stipend-locked-payout
 format: 2
 title: 'RotoManager pays tournament prizes only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner releases a stake with its prize, by transfer; a coded player''s release reverts and nothing is paid.'
 category: migration-notice
@@ -95,7 +95,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseRoto is owner-only and pays the player's prize by transfer; push pays 3 ETH and coded player reverts; 0.1 ETH held; no function returns it to the owner."
+  claims: "a91e86c014917bac97aa1380fa1a832b47a92b169a9f7e96bbe94095780145cf"
 related: []
 ---
 

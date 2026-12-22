@@ -1,8 +1,8 @@
 ---
 id: contract-e05f0c88-stipend-locked-payout
 format: 2
-title: 'Dice game with a jackpot pays bettors only by a transfer its croupier sends'
-status: candidate
+title: 'Jackpot dice game pays bettors by transfers its croupier or a refund sends'
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A coded bettor''s win or refund fails and stays with the house; the owner needn''t pay it by hand.'
 category: migration-notice
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settleBet is croupier-only and pays by transfer, reverting on failure; refundBet pays the same way; push pays 0.0002 ETH and coded bettor reverts; 0.6297 ETH held is the house's."
+  claims: "3130c64f82d0f02479b586199293585808766151b3da20031d9d46d6c7b128bc"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: nervesstaketestingpremium-68abb130-stipend-locked-payout
 format: 2
 title: 'Nerves staking pays its ETH bonus only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner pays the bonus, by transfer; one coded staker makes the run revert for everyone behind it too.'
 category: migration-notice
@@ -89,7 +89,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MultiSendEth is owner-only and pays stakers by transfer; push pays 0.2 ETH and one coded staker reverts the run; 0.5 ETH held; owner can withdraw."
+  claims: "1e2da8369fa1c2d7ecb267a0991b3b705c1190a9d81fb627cbd5e763d37faf81"
 related: []
 ---
 
