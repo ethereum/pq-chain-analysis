@@ -24,7 +24,7 @@ value:
   basis: held
 activity:
   txs_90d: 3
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: source
@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Example7702.sol:60-61 accepts only a signature recovering address(this), :73 only the account's own call; no 1271; 7702 delegation, nonce 12 and 0.00025 ETH read on node"
   claims: "9533181cc24f06f689502dd957e7408ec6549c33d7c9f646ed80c8ad375b8b8d"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "b0dc5cfb2850936de65130f87567bf8b2bc3996cc4d7e3ae5d44afe3ce7e0319"
 related: []
 ---
 
@@ -186,3 +192,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

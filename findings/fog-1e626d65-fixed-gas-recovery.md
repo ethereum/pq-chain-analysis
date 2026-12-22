@@ -1,10 +1,11 @@
 ---
 id: fog-1e626d65-fixed-gas-recovery
 format: 2
-title: Fog's fixed ecrecover gas fails every proof, so it keeps stakes minus the fee
+title: 'Fog: only Provable''s sender could warm its 3,000-gas check'
 status: candidate
 severity: CRITICAL
-justification: The 3,000 gas is a literal in code that is not a proxy, with no setting for it.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -24,8 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: 'Return any stake move() takes after EIP-8151 with drain(value): the bet''s proof fails and the game keeps
-  it.'
+unfixed: third-party
+action: 'Return any stake move() takes after EIP-8151 with drain(value): unless Provable warms the signer, Fog keeps it.'
 evidence_level: source
 checks:
 - id: notproxy
@@ -135,6 +136,7 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: safer_ecrecover gives the precompile 3,000 gas
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -145,7 +147,9 @@ checks:
   has: if (msg.sender != oraclize_cbAddress()) revert();
   says: only the connector's registered callback sender can answer
   for:
+  - justification
   - notes
+  - what
 - id: srcfail
   source: '0x1e626d65205e15daace5fdb5b4c1eb914a25ac37'
   file: Fog.sol
@@ -237,6 +241,7 @@ checks:
   is: '4042379346001950'
   says: Provable's fee for Fog's random query at the block
   for:
+  - notes
   - what
 sources:
 - study: eip-8151-impact
@@ -261,12 +266,18 @@ reviews:
     on each move()); answered by Provable''s fifth sender (dormant); drain() lets the owner take what is retained.
     Re-rated MEDIUM to CRITICAL by the PQ-14 rule (candidate). The first refuter''s objection (the fee) was applied;
     a second round agreed.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: call(3000,1,...) at Fog.sol:1116; only cbAddress may answer (:1211); a failed proof pays nothing (:1213-1215); price now reads Provable's 0.00404 ETH fee, backing the notes"
+  claims: "e5df03b0dab1415d41bdfff6699362b1bec2419310b3d4713cd467df726ffc75"
 related: []
 ---
 
 ## What happens
 
-Fog sends Provable's fee (0.004 ETH) from each stake and pays the bet on a random number whose proof a 3,000-gas ecrecover checks; EIP-8151 fails every proof, so Fog keeps the rest. Provable's sender that answered it, silent since 2021, is not registered today; its admin can register one.
+Fog's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and Fog keeps each stake minus the fee. Provable's sender that answered it is silent since 2021.
 
 ## Evidence
 
@@ -277,7 +288,7 @@ Fog sends Provable's fee (0.004 ETH) from each stake and pays the bet on a rando
 
 ### Mechanism
 
-move() (lines 1193-1204) stores the player and stake and sends a Provable randomDS query through the connector named by the resolver (slot 1: 0x3dbd...fcf6). __callback (line 1209) requires the connector's cbAddress(), then runs oraclize_randomDS_proofVerify__returnCode; verifySig recovers the session key signature with safer_ecrecover, whose assembly gives address 1 a literal 3,000 gas (line 1116). Under EIP-8151 that call runs out of gas, ret is false and addr is the hash left in memory, so verifySig returns false, the proof check returns 2, and the callback ends with only the comment 'the proof verification has failed' (lines 1213-1215): nothing is paid and the stake stays in the contract. Only the owner's drain moves ETH, and only below the balance. The network name in slot 2 is eth_mainnet, so a proof passes today. The answering sender 0x0000...2a6297 is unregistered and its nonce has not moved since block 13,000,000; the connector's admin (no code) can register a sender with addCbAddress, so the path is dormant, not closed for good. Balance at the block: 1 wei; storage shows the last player 0x76ec...a945 with a 0.01 ETH stake.
+move() (lines 1193-1204) stores the player and stake and sends a Provable randomDS query through the connector named by the resolver (slot 1: 0x3dbd...fcf6). __callback (line 1209) requires the connector's cbAddress(), then runs oraclize_randomDS_proofVerify__returnCode; verifySig recovers the session key signature with safer_ecrecover, whose assembly gives address 1 a literal 3,000 gas (line 1116). Under the amended EIP-8151, unless the callback's sender warms the signer, that call runs out of gas, ret is false and addr is the hash left in memory, so verifySig returns false, the proof check returns 2, and the callback ends with only the comment 'the proof verification has failed' (lines 1213-1215): nothing is paid and the stake stays in the contract. Only the owner's drain moves ETH, and only below the balance. The network name in slot 2 is eth_mainnet, so a proof passes today. The answering sender 0x0000...2a6297 is unregistered and its nonce has not moved since block 13,000,000; the connector's admin (no code) can register a sender with addCbAddress, so the path is dormant, not closed for good. Balance at the block: 1 wei; storage shows the last player 0x76ec...a945 with a 0.01 ETH stake.
 
 ### Checks
 
@@ -287,6 +298,7 @@ move() (lines 1193-1204) stores the player and stake and sends a Provable random
 - Ruled out: Not-affected (path closed for good): the connector's admin can register a callback sender again, so the game is dormant.
 - Ruled out: An owner withdrawal as a fix: drain moves ETH out but a bet still gets no payout; it stays CRITICAL.
 - Ruled out: Fog keeping the whole stake: move() forwards Provable's fee (0.00404 ETH at the block for 200,000 callback gas) to the connector; only the rest stays.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### Questions
 
@@ -296,3 +308,4 @@ move() (lines 1193-1204) stores the player and stake and sends a Provable random
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

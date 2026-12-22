@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Transfer ownership to another ECDSA key with transferOwnership, sent as a signed operation, before the owner's
   account takes real code.
 evidence_level: executed
@@ -161,6 +162,11 @@ checks:
   says: the EntryPoint has run one operation for this account
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -192,12 +198,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Probes settle it: validateUserOp is EntryPoint-only and matches the slot-5 owner; owner/self calls to transferOwnership and withdraw revert; the bytecode has one STATICCALL, to precompile 1"
   claims: "1a30602d8c2d100e07edc8ec8c1cecd4a642f53655ef61dd99b8190c16e9622e"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the owner functions it gates take only the EntryPoint."
+  claims: "55517bff75dafbb0725ef72e40c9e86640a2e7ad484bd024361828c1e4461df8"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account runs owner functions such as withdraw only for the EntryPoint, after an ECDSA signature recovers to the stored owner. If the owner's account takes real code, its signatures stop counting and it cannot call those functions directly; an EIP-7702 delegation keeps working.
+This ERC-4337 account runs owner functions such as withdraw only for the EntryPoint, after ECDSA recovers the stored owner. If the owner's account takes real code, its signatures stop counting and it cannot call those functions directly; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -229,3 +241,4 @@ The code is unverified; this reading rests on the bytecode and on simulated call
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

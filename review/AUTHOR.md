@@ -216,7 +216,9 @@ You write judgment and checks. The tool writes the finding file from the dossier
   callbacks is still a finding: say in What happens that the oracle's known senders have sent nothing since January
   2022, beside the code fault.
 - **Impact when the only ETH exit is a 2,300-gas transfer** (`transfer`, `send`) and the other paths need the
-  holder's signature: `funds-locked`, and the card adds "unless the new code accepts a 2,300-gas transfer".
+  holder's signature: `funds-locked` only when someone other than the holder sends the transaction that pushes it and
+  does not lose by its failure, or when you show receive code that cannot take the stipend even when warm (it writes
+  storage or forwards value). Otherwise the holder's own withdrawal takes it (`AGENTS.md`, "Severity").
 - **A fact only event logs show** (who holds a role, which prover or app is enabled, what points at this address):
   you cannot read logs. Put the exact question in `questions`; the reader reads the logs and answers in
   `feedback.md` with a check you can cite.

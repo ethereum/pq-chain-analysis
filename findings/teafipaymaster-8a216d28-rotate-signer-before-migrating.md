@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Grant the operator role to a new key and revoke the old one before an operator's account moves to real code.
 evidence_level: bytecode
 checks:
@@ -153,6 +154,11 @@ checks:
   says: the final ERC-1271 selector is not in the code
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -188,12 +194,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validation recovers the signer and refuses it without the operator role (ecrec, rolecheck), two live operators hold it (op1, op2), and the default admin grants and revokes it (roleadmin, admin, grant)"
   claims: "13a685aa4b7318eab42ff032f1ddd4caa8f49ec28b448ade2da3154b487a6ea6"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the signature and requires the operator role; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "8e8a23eb37ed07f00624ef7a8260914aae8dd67f3583360fb655ddf6cb479765"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster pays gas for a user operation only when it carries an ECDSA signature from an account holding its operator role. An operator whose account moves to real code no longer recovers, so its signatures are refused; an EIP-7702 delegation keeps working.
+This paymaster pays gas for a user operation only when it carries an ECDSA signature from an account holding its operator role. An operator whose account moves to real code no longer recovers, so its signatures are refused: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -222,3 +234,4 @@ validatePaymasterUserOp (0x52b7512c) requires the caller to be an allowed entry 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

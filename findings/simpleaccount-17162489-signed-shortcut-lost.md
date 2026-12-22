@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Use execute directly, or upgrade to logic with another signer, before the owner's account takes real code.
 evidence_level: source
 checks:
@@ -205,6 +206,11 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -227,12 +233,18 @@ reviews:
     signature (no ERC-1271); the owner 0x505d...15f5 (no code) can call execute and upgradeToAndCall directly, and
     an owner with code still can, so only the signed route is lost. 0.085 ETH; last user operation found at 21,272,358.
     LOW -> INFORMATIONAL PQ-19, liveness. Refuter agreed with no objection.'
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "7c00c10b71a1754572186b856d1495a39c79d8be48705d223db3ae6311e28edf"
 related: []
 ---
 
 ## What happens
 
-This SimpleAccount wallet runs user operations signed with ECDSA by its owner, a plain address; the owner can also call execute or upgrade the wallet directly. If the owner's account takes real code, its user operations stop; an EIP-7702 delegation keeps working.
+This SimpleAccount runs user operations signed with ECDSA by its owner; the owner can also call execute directly. If the owner's account takes real code, they stop: the recovery runs before any code of the owner. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -261,3 +273,4 @@ The address is an ERC-1967 proxy of SimpleAccount 0x68641de71cfea5a5d0d29712449e
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

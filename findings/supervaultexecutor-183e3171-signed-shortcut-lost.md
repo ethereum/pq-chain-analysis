@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 1559
 impact: liveness
+unfixed: no-vouch
 action: Grant a new session key with grantSessionKey, or call executeHooks directly, before moving a session key's
   account to real code.
 evidence_level: source
@@ -155,6 +156,11 @@ checks:
   says: the governor resolves the aggregator this executor asks to 0x10ac
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -183,12 +189,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 path recovers session key with ECDSA only; executeHooks gives the same key the same call directly; manager can grant keys; session key valid (live)"
   claims: "4f1bd3ddb09685292583034c51a49ddfee91d6c3d3ee961ab6e2146da2861666"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "d9c8b86ac61dd2959279dbe4082197514f2fd2f98cad7c7306708f0db532c4e2"
 related: []
 ---
 
 ## What happens
 
-Superform's vault executor runs strategy hooks for session keys granted by a strategy's manager. Through the ERC-4337 entry point it recovers the session key from an ECDSA signature. A key whose account takes real code loses that relayed path; it can still call executeHooks directly.
+Superform's vault executor runs strategy hooks for session keys granted by a strategy's manager; through the ERC-4337 entry point it recovers the session key from an ECDSA signature. A key whose account takes real code loses that relayed path: the recovery runs before any code of the key.
 
 ## Evidence
 
@@ -214,3 +226,4 @@ validateUserOp (lines 228-270), callable only by the EntryPoint v0.7, requires c
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

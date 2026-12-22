@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Direct calls from the owner keep working after it migrates; to keep user operations, first upgrade the account
   with upgradeTo.
 evidence_level: bytecode
@@ -140,6 +141,18 @@ checks:
   says: the owner can replace the account's code with upgradeTo
   for:
   - action
+- id: validate-sel
+  bytecode: '0x153a2c464916d604e5fa1c6eca72de4f98cd581e'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -170,12 +183,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: b-userop/b-isvalid show ECDSA vs slot-0 owner with no ERC-1271; b-exec and exec-owner/exec-other show the owner's direct execute stays open, as PQ-19 says; no other finding"
   claims: "204140b82143d21e11c7d4587e354a8b94ebff61dfbafd5210cb28f4919af0ee"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "51a2aea3017e4db1a35537e1f9db2274cd51f210ebf0dfb28826eacd4d2a0e60"
 related: []
 ---
 
 ## What happens
 
-This account runs user operations and approves signatures only if ECDSA recovers its stored owner key. If the owner's account takes real code, both stop; the owner's direct calls and an EIP-7702 delegation still work. It is idle: no transaction in 90 days, and its owner key has never sent one.
+This account runs user operations and approves signatures only if ECDSA recovers its stored owner key. If the owner's account takes real code, both stop; the owner's direct calls still work, and no vouch can be set in the bundler's validation. It is idle: no transaction in 90 days.
 
 ## Evidence
 
@@ -202,3 +221,4 @@ Unverified code; read from the bytecode of the implementation behind this EIP-19
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

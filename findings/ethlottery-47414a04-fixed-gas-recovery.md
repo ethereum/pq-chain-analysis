@@ -1,10 +1,11 @@
 ---
 id: ethlottery-47414a04-fixed-gas-recovery
 format: 2
-title: EthLottery's fixed 3,000-gas recovery stops every draw for good
+title: 'EthLottery: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,6 +26,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
+action: 'Tell players not to bet: a draw pays only if Provable answers again and warms the signer; the code cannot change.'
 evidence_level: source
 checks:
 - id: gas
@@ -34,7 +37,17 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: the precompile gets a fixed 3,000 gas
   for:
+  - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0x47414a04f29930c8e1c10f0b4791a9ddf3836efd'
+  file: EthLottery.sol
+  line: 1192
+  has: require(msg.sender == oraclize_cbAddress());
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: ver
@@ -234,12 +247,18 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: call(3000,1,...) at EthLottery.sol:983; __callback requires oraclize_cbAddress (:1192) and reverts on a failed proof (:1193); players lose and cannot warm the signer"
+  claims: "e26cd68e45ed4db4825d2bf66f2dfde4a0335c721ddb4370c3f50dabb51bb8fa"
 related: []
 ---
 
 ## What happens
 
-EthLottery's prize callback checks its Oraclize proof with a 3,000-gas recovery. Under EIP-8151 every proof fails and lottery 1's 0.0276 ETH stays locked. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+EthLottery's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and lottery 1's 0.0276 ETH stays. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -250,7 +269,7 @@ EthLottery's prize callback checks its Oraclize proof with a 3,000-gas recovery.
 
 ### Mechanism
 
-purchaseTicket takes the ticket price from players and credits the owner's cut to pendingWithdrawals. finalizeLottery, open to anyone once every ticket is sold (line 1170), asks Oraclize for a random number. __callback (line 1190) requires the Oraclize sender and requires oraclize_randomDS_proofVerify__returnCode to return 0 (line 1193); only then does it set the winner and credit the prize to pendingWithdrawals (line 1211). The proof check recovers the Ledger proof's signatures through verifySig (line 814 compares the recovered address with the key), which calls safer_ecrecover: call(3000, 1, ...) at line 983, a constant 3,000 gas. Under EIP-8151 a recovery costs up to 6,100 gas, so every __callback reverts. withdraw (line 1055) pays only pendingWithdrawals, and initLottery cannot start a new lottery until the current one has a winner (line 1102). At block 26,438,999 lottery 1 has sold 6 of 100 tickets at 0.005 ETH, has no winner, the owner's credit is 0, and the contract holds 0.0276 ETH. The lottery is dormant, not closed: anyone can buy the remaining tickets and call finalizeLottery, and the answer cannot verify under EIP-8151.
+purchaseTicket takes the ticket price from players and credits the owner's cut to pendingWithdrawals. finalizeLottery, open to anyone once every ticket is sold (line 1170), asks Oraclize for a random number. __callback (line 1190) requires the Oraclize sender and requires oraclize_randomDS_proofVerify__returnCode to return 0 (line 1193); only then does it set the winner and credit the prize to pendingWithdrawals (line 1211). The proof check recovers the Ledger proof's signatures through verifySig (line 814 compares the recovered address with the key), which calls safer_ecrecover: call(3000, 1, ...) at line 983, a constant 3,000 gas. Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, every __callback reverts. withdraw (line 1055) pays only pendingWithdrawals, and initLottery cannot start a new lottery until the current one has a winner (line 1102). At block 26,438,999 lottery 1 has sold 6 of 100 tickets at 0.005 ETH, has no winner, the owner's credit is 0, and the contract holds 0.0276 ETH. The lottery is dormant, not closed: anyone can buy the remaining tickets and call finalizeLottery, and the answer verifies only if Provable's callback sender warms the signer.
 
 ### Checks
 
@@ -258,8 +277,10 @@ purchaseTicket takes the ticket price from players and credits the owner's cut t
 - Ruled out: an owner path out: the owner can only change owner and start a new lottery after a winner; withdraw pays pendingWithdrawals, and the owner's is 0.
 - Ruled out: an update path for the gas: the contract is no proxy, and the gas is a literal in safer_ecrecover.
 - Ruled out: the path is dormant, not closed for good: the Provable connector's admin can register a callback sender again.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

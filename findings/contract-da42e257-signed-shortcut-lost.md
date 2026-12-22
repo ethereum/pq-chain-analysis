@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Owner 0x5f339fb0 should call execute directly, or upgrade the account, before moving its own account to
   real code.
 evidence_level: bytecode
@@ -113,6 +114,18 @@ checks:
   says: the account's ETH at the block
   for:
   - notes
+- id: validate-sel
+  bytecode: '0x8912541af92f959dddc88a01d20187d55b74e6dc'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -142,12 +155,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: owner() is 0x5f339fb0, validateUserOp present, execute succeeds from owner and reverts for others, no 1626ba7e selector, upgradeToAndCall present."
   claims: "51afac4e9bca6bfa29b4e32e53138462579e1283641e87d2a92df5e025f776ab"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "28cba56eaf81b07cf35fdc3dd2c79c7d98fc58ea5fde691a4e17f5070a2f692a"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account runs a user operation when owner 0x5f339fb0 signs it with ECDSA, or when the owner calls execute itself. If the owner's account takes real code, signed operations stop and direct calls still work; an EIP-7702 delegation keeps both.
+This ERC-4337 smart account runs a user operation when owner 0x5f339fb0 signs it with ECDSA, or when the owner calls execute itself. If the owner's account takes real code, signed operations stop and direct calls still work; validateUserOp runs before the owner's code can, so no vouch can be set.
 
 ## Evidence
 
@@ -171,3 +190,4 @@ The ERC-1967 proxy runs a SimpleAccount-style implementation (slot read). valida
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

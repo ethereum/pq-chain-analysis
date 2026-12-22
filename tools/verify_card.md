@@ -53,8 +53,9 @@ one class:
   the same act: an owner's or admin's mint, airdrop, reserve or withdrawal does not replace a signed path that users
   take with an operator's signature (PQ-17: the service stops for everyone who depends on it). A public path on other
   terms (price, allocation, phase) is a different act. Not for a pattern whose definition is the loss of a signed path
-  beside a surviving direct one (PQ-19, a signed shortcut a migrated signer loses): there the direct call is what the
-  card says remains, never a reason to reject.
+  beside a surviving direct one (PQ-19, a signed shortcut a migrated signer loses; PQ-3, a permit whose ERC-1271 path
+  takes only 65 bytes, which a post-quantum account cannot use): there the direct call is what the card says remains,
+  never a reason to reject.
 - duplicate: a card in brief.md for this address covers the same issue (the same check failing the same way),
   whatever its pattern or wording. A different issue at the same address is not a duplicate, nor is a card for
   another address that runs the same code: each address gets its own card.
@@ -62,7 +63,9 @@ one class:
 A card that says `unfixed` claims that the amended EIP-8151 (the category rule in rules.md, "The amended text") does
 not cover this contract, and that claim is judged like any other. `third-party`: the card shows who loses, and that
 it is neither the sender, who could warm the signer, nor the signer, whose account could vouch. `no-signature`: the
-card names the path that locks, and no signature is checked on it. `no-vouch`: the card shows that the check runs
+card names the path that locks, and no signature is checked on it; for a 2,300-gas transfer, the card shows a push
+that someone other than the holder sends and does not lose by its failure, or receive code that cannot take the
+stipend even when warm. `no-vouch`: the card shows that the check runs
 where the signer's code cannot have run first. When the one who loses is the one who would warm or vouch, it is
 false. A card of a pattern with a `Fixed by` line that does not say `unfixed` is judged as it is written, against the
 study's text, and for what it leaves out: when its own sentences show one of the three reasons above (someone other

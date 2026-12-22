@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Replace the verifying signer with setVerifyingSigner from the owner Safe before that key's account takes
   real code.
 evidence_level: bytecode
@@ -125,6 +126,11 @@ checks:
   says: the paymaster is not paused at the block
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -156,12 +162,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show ecrecover vs slot-13 signer with no 1271 path; owner-only setVerifyingSigner; owner is a Safe 1.4.1, threshold 3 of 4 owners (getOwners read at block)."
   claims: "4fc589f3c76269a4096087674ff54db4f3910b68160e16f0c09ee2bff54e7b4c"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored verifying signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "b2f84b958683628eed6ff8178775bf4e636ad114e09e36b9a3ffc841421a0c9a"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors user operations that carry an ECDSA signature from its stored verifying signer. If that signer's account takes real code, sponsorship stops until the owner Safe sets a new signer. An EIP-7702 delegation keeps working.
+This paymaster sponsors user operations that carry an ECDSA signature from its stored verifying signer. If that signer's account takes real code, sponsoring stops until the owner Safe sets a new signer: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -191,3 +203,4 @@ validatePaymasterUserOp (only from EntryPoint v0.7) calls an internal check at 0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -4,8 +4,8 @@ format: 2
 title: Red packet claims stop when a packet creator's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Claims stop verifying once a creator's account takes real code; the packet's ether leaves only by
-  2,300-gas transfers.
+justification: Collectors submit the creator's voucher and cannot make that key vouch; only a proxy upgrade adds
+  another path.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,10 +25,10 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
-unfixed: no-signature
-action: Tell packet creators to have every collector claim before moving that account to real code; an upgrade could
-  add an ERC-1271 path.
+impact: liveness
+unfixed: third-party
+action: Tell packet creators to have every collector claim before migrating; the proxy admin can upgrade to add an
+  ERC-1271 path.
 evidence_level: source
 checks:
 - id: recover
@@ -61,6 +61,29 @@ checks:
   says: the runtime code has no ERC-1271 selector
   for:
   - what
+- id: submit-sender
+  source: '0xe93577cf0590c3cd7eceb6cb68d84b2a717c15bb'
+  file: LuckyMoney.sol
+  lines:
+  - 881
+  - 882
+  has: address sender = msg.sender;
+  says: the collector sends submit, and the voucher is bound to the collector's address
+  for:
+  - evidence-1
+  - justification
+  - notes
+  - what
+- id: distribute-open
+  source: '0xe93577cf0590c3cd7eceb6cb68d84b2a717c15bb'
+  file: LuckyMoney.sol
+  line: 895
+  has: function distribute(bytes32 luckyMoneyId) external {
+  says: distribute takes no caller restriction, so the creator or a recorded collector can call it itself
+  for:
+  - evidence-2
+  - what
+  - notes
 - id: builtin
   source: '0xe93577cf0590c3cd7eceb6cb68d84b2a717c15bb'
   file: LuckyMoney.sol
@@ -173,24 +196,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 12 checks re-ran ok at the block; every cited line matches the verified source; l.creator is written only in create and all ether exits are 2,300-gas transfers."
   claims: "45e530ca110fdf8c75a9abf33a73c07259d4880e3ef8f7f6b20670776d42cff0"
+- who: "skylenet:T-01a28f1f-6d4d-70b1-a528-dfd5c5b54c1b, DeepSeek"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card holds: collectors submit the creator's voucher and cannot make that key vouch; the creator is fixed at creation and only a proxy upgrade replaces it, so unfixed: third-party fits."
+  claims: "6d634d1883c9cbde986355a09fa5e371551170463e38d469784cc650b3b196e7"
 related: []
 ---
 
 ## What happens
 
-A creator funds a red packet and signs each collector a claim voucher. A collector claims only with a voucher that recovers to the packet's stored creator, which no function rewrites. Once a creator's account takes real code, claims stop recovering; a 7702 delegation still works.
+A creator signs each collector a voucher. A collector submits it; only a voucher recovering to the stored creator counts. A collector cannot make that key vouch, so claims stop when the creator has real code; only an upgrade fixes it. The payouts do not lock: a holder calls distribute itself.
 
 ## Evidence
 
-- [submit](https://etherscan.io/address/0xe93577cf0590c3cd7eceb6cb68d84b2a717c15bb#code) recovers the claim's signature and requires the packet's stored creator.
-- [distribute](https://etherscan.io/address/0xe93577cf0590c3cd7eceb6cb68d84b2a717c15bb#code) pays recorded collectors after expiry and returns the rest to the creator through a 2,300-gas transfer.
+- [submit](https://etherscan.io/address/0xe93577cf0590c3cd7eceb6cb68d84b2a717c15bb#code) recovers the claim's signature and requires the packet's stored creator; the collector sends it.
+- [distribute](https://etherscan.io/address/0xe93577cf0590c3cd7eceb6cb68d84b2a717c15bb#code) pays recorded collectors after expiry and the creator the rest; a holder calls it itself.
 - The proxy's [upgradeTo](https://etherscan.io/address/0x43bf78a82bbc334b42dc2f9708d667d6ade79ec6#code) lets its admin replace the implementation; the stored creator is otherwise fixed at creation.
 
 ## Reviewer notes
 
 ### Mechanism
 
-create (LuckyMoney.sol line 852) takes the creator's deposit, pays the fee receiver and stores msg.sender as the packet's creator (line 868). submit (line 881) hashes the packet id with the collector's address, recovers the voucher's signature with the compiler's ecrecover (line 1121, all remaining gas) and requires it to equal the stored creator (line 889); the source writes l.creator only in create. distribute (line 895) runs once the packet is full or expired (line 897), pays the recorded collectors and returns the remainder to the creator; both ether payouts are 2,300-gas transfers (lines 939 and 944) and the token payout is a plain transfer to the creator (line 955). No function rewrites a packet's creator, so only an upgrade of the proxy changes the check: the proxy's upgradeTo (line 455) is gated on the EIP-1967 admin, a ProxyAdmin contract owned by 0x91ab414bebb3f86b5708051042b03141f660c13a, the same address that owns the app. State at the block: the contract is initialized (owner set), holds no ether, and no packet event appears in any of the 23 windows of 2,000 blocks read between setup and the block; the study's read counts no transactions in the 90 days before the block.
+create (LuckyMoney.sol line 852) takes the creator's deposit, pays the fee receiver and stores msg.sender as the packet's creator (line 868). submit (line 881) is sent by the collector (line 882 takes msg.sender), hashes the packet id with the collector's address, recovers the voucher's signature with the compiler's ecrecover (line 1121, all remaining gas) and requires it to equal the stored creator (line 889); the source writes l.creator only in create. The collector submits the voucher and cannot make the creator's account vouch; the creator is stored at creation with no setter, so only a proxy upgrade replaces it (upgradeTo line 455, its ProxyAdmin owned by 0x91ab414bebb3f86b5708051042b03141f660c13a, the app's owner). distribute (line 895) takes no caller restriction, so the creator or a recorded collector calls it itself and its code runs first; the ether payouts are 2,300-gas transfers (lines 939 and 944) and the token payout is a plain transfer to the creator (line 955). State at the block: the contract is initialized (owner set), holds no ether, and no packet event appears in any of the 23 windows of 2,000 blocks read between setup and the block; the study's read counts no transactions in the 90 days before the block.
 
 ### Checks
 
@@ -200,9 +229,12 @@ create (LuckyMoney.sol line 852) takes the creator's deposit, pays the fee recei
 - Ruled out: the rated signature-recheck issue: the voucher is checked once, in the same call that records the collector; no earlier reliance is re-judged on chain, so this is a notice.
 - Ruled out: not used on its own; its proxy runs it: 0x43bf78a8.
 - Ruled out: a direct claim path: no function records a collector without the voucher, and the owner's functions touch only settings and reward tokens.
+- The unfixed reason: the collector sends submit with the creator's voucher (submit-sender) and cannot make that key vouch; the creator has no setter, so only an upgrade replaces it (upgrade, line 455).
+- The 2,300-gas payouts are not a lock: distribute takes no caller restriction (distribute-open, line 895), so the holder sends it itself and its code runs first.
 - Ruled out: packets in use: no packet event appears in the sampled windows and the packet mapping cannot be enumerated; the card does not depend on a packet existing.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: read again under #3455: the 2,300-gas payouts do not lock (a holder calls distribute itself); kept with unfixed: third-party because collectors submit the creator's voucher and cannot make that key vouch, only a proxy upgrade replacing it.

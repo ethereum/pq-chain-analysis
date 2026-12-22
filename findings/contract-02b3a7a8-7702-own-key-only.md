@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the funds out, before this account takes this logic as real code.
 evidence_level: source
 checks:
@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeBatch (GiddyEoaDelegator.sol:81-89) accepts only a signature recovering to address(this); node shows the 7702 delegation, balance, nonce 1 and the successful tx"
   claims: "d0b9441a37ab4561c57f986384512f272be66bbb4fe9ed7acdfe68dde3e2b2a2"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "2fbff5bc72b6dbd81c615169dfd3c2cefa96c68c14aad71c7132f59dc81beea0"
 related: []
 ---
 
@@ -176,3 +182,4 @@ The address is an externally owned account whose code is an EIP-7702 delegation 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 265
 impact: liveness
+unfixed: no-vouch
 action: Replace a guardian key with renew, through the account, before that guardian's account takes real code.
 evidence_level: source
 checks:
@@ -205,6 +206,11 @@ checks:
   says: the runtime code carries no owner function
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -239,12 +245,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The guardian check is Solady ECDSA.recover against the stored k1 key (WeightedValidator.sol 155-161, 245-246), renew replaces the set for the calling account (126-140), and account 0x63e3...ff41 reads 1/1/1 with a key holding no code at the block."
   claims: "3dc2653c4374dd07ce51a51b67add32d71bf842edbd0c8a02bdf40f06a43af03"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "e99687e12debdc21ca7ba138f38bccff5c290f8f3d4b59f22e31456d1fb2c8cf"
 related: []
 ---
 
 ## What happens
 
-A Kernel account's user operations and signed messages pass when guardians holding its threshold sign, with ECDSA or a P-256 passkey. An ECDSA guardian whose account takes real code stops counting: its signature reverts the check, so the account replaces that key with renew first.
+A Kernel account's user operations and signed messages pass when guardians holding its threshold sign, with ECDSA or a P-256 passkey. An ECDSA guardian whose account takes real code stops counting: its signature reverts a check that runs before any code of the guardian.
 
 ## Evidence
 
@@ -267,7 +279,7 @@ validateUserOp (203-235) reads the account's record from weightedStorage[msg.sen
 - Ruled out: the study's replay of 0x0321f6…: it puts real code at 0x4e56a2…, not the guardian stored here for the one operation it validates here (0x63e3…, guardian 0xd1d7…); it bundles three operations and its revert under the change is another check's, so it is not cited.
 - Ruled out: an unused address: not a proxy, and accounts keep live sets here at the block: 0x63e3… 1/1, 0xaa09… 200/100, 0x40d4… 700/100.
 - Ruled out: a key already broken: the guardian keys read hold no code at the block, so the check works today.
-- Ruled out: path closed: nothing pauses or expires the check; the gates are the guardian count, the type, the signature and the threshold, all written by the account itself in onInstall or renew.
+- Ruled out: path closed: nothing pauses or expires the check; the gates are the guardian count, type, signature and threshold, all written by the account itself in onInstall or renew.
 - Ruled out: who can reopen it: only the account, through renew or onUninstall then onInstall; a guardian cannot change its own entry.
 - Ruled out: the accounts whose threshold one guardian meets (0xaa09…, 0x40d4…): one key migrating costs a signature, not the account.
 - Ruled out: a second issue (the P256 guardians): P256 is not this change's, and no row of it is filed here.
@@ -276,3 +288,4 @@ validateUserOp (203-235) reads the account's record from weightedStorage[msg.sen
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

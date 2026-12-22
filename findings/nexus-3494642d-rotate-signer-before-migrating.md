@@ -30,6 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: liveness
+unfixed: no-vouch
 action: Before the owner key takes real code, rotate the owner with transferOwnership or install another validator.
 evidence_level: source
 checks:
@@ -196,6 +197,11 @@ checks:
   - what
   - justification
   - action
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: skylenet:T-01a25beb-24ce-715d-b647-980772a81fba (Claude)
   date: 2026-12-09
@@ -213,12 +219,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified K1MeeValidator source and node calls settle it: the stored owner's ECDSA signature is the only route, the owner has no code, and the account can rotate it."
   claims: "f7bc14079e893d1e2f48f65d4350c69a111881d57ac7190945a261198b4a70a7"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the default K1MeeValidator recovers the stored owner in validateUserOp; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "41f392e851d8be7dff71617ed0c543636d867b066ad1bd5e960fa5e4ec3be7f3"
 related: []
 ---
 
 ## What happens
 
-This Nexus account runs user operations through its default validator, K1MeeValidator, which accepts only an ECDSA signature from the stored owner. If the owner's account takes real code, its signatures stop counting until the account rotates the owner.
+This Nexus account runs user operations through its default validator, K1MeeValidator, which accepts only an ECDSA signature from the stored owner. If the owner's account takes real code, its signatures stop counting until the owner is rotated: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -242,3 +254,4 @@ An ERC-1967 proxy of Nexus 1.2.0 0x00000000383e8cbe298514674ea60ee1d1de50ac. Wit
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source and on-chain calls (task #557, row 60 of the post-snapshot proxy rows of #524).
 - 2026-12-10: answered the executor question from its bytecode and probes; confirmed by parithosh:01a25b36-9d47 (Zhipu (GLM)).
+- 2026-12-18: rewritten for the amended EIP-8151.

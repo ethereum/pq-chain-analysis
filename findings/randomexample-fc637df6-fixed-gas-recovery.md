@@ -1,10 +1,11 @@
 ---
 id: randomexample-fc637df6-fixed-gas-recovery
 format: 2
-title: RandomExample's fixed 3,000-gas recovery stops every draw and locks bets
+title: 'RandomExample: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas is fixed in code, with no proxy and no setting that changes the proof type.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -24,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: 'Let players claim first: game 0''s winner is owed 0.0169 ETH; collect fees only from what is left, as booked
   fees exceed it.'
 evidence_level: source
@@ -35,7 +37,17 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: the precompile gets a fixed 3,000 gas
   for:
+  - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0xfc637df69fbeceff245a20053764674ace313398'
+  file: RandomExample.sol
+  line: 1493
+  has: if (msg.sender != oraclize_cbAddress()) throw;
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: ver
@@ -353,12 +365,18 @@ reviews:
     no way out (funds-locked); the balance also holds game 0''s unclaimed 0.016894 ETH win, and the booked fees
     exceed what is left after both, so players claim first: whose mixed. Re-rated MEDIUM to CRITICAL by the PQ-14
     rule. The first refuter''s objection was applied by the author; a second round agreed.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by gas (line 1178), cb-sender (line 1493), fail and draw (lines 1476-1482), game 11's one 0.015 ETH bet and bal: the player loses; only Provable's sender could warm."
+  claims: "a4cf32d96421d3a4880ee73c37f9c57668088446de8ba7fb21bb7416eed4c618"
 related: []
 ---
 
 ## What happens
 
-RandomExample draws games in an Oraclize callback whose proof check gives ecrecover a fixed 3,000 gas; under EIP-8151 no game is drawn. Game 11 holds one player's 0.015 ETH. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+RandomExample's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and game 11's 0.015 ETH bet stays. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -369,7 +387,7 @@ RandomExample draws games in an Oraclize callback whose proof check gives ecreco
 
 ### Mechanism
 
-placeBet (no pause) adds bets to the current game; gameIndex is 11 with one bet of 0.015 ETH. The script account calls update(), which sends a Provable random query. __callback (line 1474, onlyOraclize) runs oraclize_randomDS_proofVerify__returnCode; the Ledger proof's signatures go through verifySig (line 1014 compares the recovered address with the key), which calls safer_ecrecover: call(3000, 1, ...) at line 1178. Under EIP-8151 a recovery costs up to 6,100 gas, the call fails, the proof returns a non-zero code, and __callback only emits ProofFailed (line 1478); determineWinner never runs, so gameIndex never advances and the jackpot stays. A bet leaves only as a win booked by determineWinner (claimWinnings) or through cleanupOdd, which runs only after the game advances; collectFees sends only zoomraffleFee. The 0.035963 ETH held covers game 11's 0.015 ETH and game 0's unclaimed 0.016894 ETH win, leaving 0.004069 ETH, below the 0.010303 ETH of booked fees. A draw of game 11 also needs a second bet (assert numElements >= 2). The proof type is set only in the constructor (line 1286); the contract is not a proxy.
+placeBet (no pause) adds bets to the current game; gameIndex is 11 with one bet of 0.015 ETH. The script account calls update(), which sends a Provable random query. __callback (line 1474, onlyOraclize) runs oraclize_randomDS_proofVerify__returnCode; the Ledger proof's signatures go through verifySig (line 1014 compares the recovered address with the key), which calls safer_ecrecover: call(3000, 1, ...) at line 1178. Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, the call fails, the proof returns a non-zero code, and __callback only emits ProofFailed (line 1478); determineWinner never runs, so gameIndex never advances and the jackpot stays. A bet leaves only as a win booked by determineWinner (claimWinnings) or through cleanupOdd, which runs only after the game advances; collectFees sends only zoomraffleFee. The 0.035963 ETH held covers game 11's 0.015 ETH and game 0's unclaimed 0.016894 ETH win, leaving 0.004069 ETH, below the 0.010303 ETH of booked fees. A draw of game 11 also needs a second bet (assert numElements >= 2). The proof type is set only in the constructor (line 1286); the contract is not a proxy.
 
 ### Checks
 
@@ -379,8 +397,10 @@ placeBet (no pause) adds bets to the current game; gameIndex is 11 with one bet 
 - Ruled out: the fixed Ledger key: it is checked through the same fixed-gas call, so this card covers it.
 - Ruled out: The callback path is dormant, not closed for good: the connector's admin can register a callback sender again.
 - Ruled out: collecting the booked fees in full: they exceed the balance left after players' claims, so a full collectFees would pay the operator from players' money.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

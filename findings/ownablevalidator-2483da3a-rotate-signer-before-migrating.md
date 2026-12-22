@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 1535
 impact: liveness
+unfixed: no-vouch
 action: Add a new owner with addOwner and remove the old one, or give the new code ERC-1271, before an owner's account
   takes real code.
 evidence_level: source
@@ -207,6 +208,11 @@ checks:
   says: the owner 0xd8e3c1bf has a nonce of 0
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -232,12 +238,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at block 26438999 and back every part. Rhinestone OwnableValidator 1.0.0: owner signatures by Solady ECDSA, ERC-1271 only when v=0; owners can be swapped; PQ-17 INFORMATIONAL. Refuter agreed."
   claims: "eb7b6f6db8249be07217f470dbe2b3cf166bc8787b93ad4ed84b805f42481edc"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "cd4b8e2400a68c21f2e4fff2bfeec43a5c299ecd7bc7689f05262aca3134b6be"
 related: []
 ---
 
 ## What happens
 
-This module approves a smart account's operations when a threshold of the account's stored owners sign. An owner whose account takes real code no longer counts with an ECDSA signature, only through ERC-1271; an EIP-7702 delegation keeps working.
+This module approves a smart account's operations when a threshold of the account's stored owners sign. An owner whose account takes real code no longer counts with an ECDSA signature, only through ERC-1271: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -263,3 +275,4 @@ validateUserOp and isValidSignatureWithSender call _validateSignatureWithConfig 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

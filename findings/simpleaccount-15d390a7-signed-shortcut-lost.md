@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Send calls with execute from the owner account instead of signed operations, before it takes real code.
 evidence_level: source
 checks:
@@ -141,6 +142,11 @@ checks:
   says: getNonce() reads 1
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -169,12 +175,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp (SimpleAccount.sol:122-145) -> _validateSignature (278-293) recovers via ECDSA and requires owner(); execute (153-159) accepts the owner via onlyEntryPointOrOwner (66-71)."
   claims: "b11b264e532a90d0573072b14a355927f119788b359615c3449717b1cf7565d5"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "fa211706949ccbba79f707ccb9c0d8b20614cd79ab3e1117151fac7fd7c961a9"
 related: []
 ---
 
 ## What happens
 
-validateUserOp recovers a signer with ecrecover and accepts it only if it equals owner(). An owner whose account takes real code is no longer accepted there; the owner's direct execute call still works. owner() has no code; paused() reads false and getNonce() reads 1.
+validateUserOp recovers a signer with ecrecover and accepts it only if it equals owner(); the owner's direct execute still works and the account is not paused. If the owner's account takes real code, they stop: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -195,3 +207,4 @@ validate and sigfn show the signed function and its signature check, whole bodie
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

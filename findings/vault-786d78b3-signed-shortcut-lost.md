@@ -28,6 +28,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Tell the vault's owner that after moving its account to real code it must call execute directly, not through
   user operations.
 evidence_level: source
@@ -91,6 +92,11 @@ checks:
   says: the vault holds about 0.22 stETH
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -119,12 +125,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignature needs ECDSA signer == owner (Vault.sol:105) while execute admits the owner's direct call (62-66, 93-95): PQ-19; owner has no code"
   claims: "20a25c56bf51676a2b100bb069b9e8247c2aaf34cc8a8e5a4999082acf6df3ec"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "8b98273dcb12cf70da07f94335ad7b759f2aa46ae95915971baaee5fa4acd75a"
 related: []
 ---
 
 ## What happens
 
-This smart-account vault runs user operations only when its owner signs them with ECDSA. If the owner's account takes real code, those operations stop; an EIP-7702 delegation keeps working. The owner can still call execute directly. The vault holds about 0.22 stETH.
+This smart-account vault runs user operations only when its owner signs them with ECDSA. If the owner's account takes real code, they stop: the recovery runs before any code of the owner. The owner can still call execute directly, and an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -148,3 +160,4 @@ The address is an EIP-1967 proxy to the Vault implementation. EntryPoint 0x5FF13
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

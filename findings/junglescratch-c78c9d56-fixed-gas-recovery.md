@@ -1,11 +1,11 @@
 ---
 id: junglescratch-c78c9d56-fixed-gas-recovery
 format: 2
-title: JungleScratch's fixed 3,000-gas recovery locks its ETH for good
+title: 'JungleScratch: only Provable''s sender could warm its 3,000-gas check'
 status: candidate
 severity: CRITICAL
-justification: The 3,000 gas given to the proof's signature check is fixed in code, with no proxy and no setting
-  that skips the proof.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,7 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Set LimitEther to 0 with OwnerManage so that no one buys a ticket that can no longer be drawn.
+unfixed: third-party
+action: Set LimitEther to 0 with OwnerManage so no one buys a ticket whose draw needs Provable to warm the signer.
 evidence_level: source
 checks:
 - id: gas
@@ -35,7 +36,17 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: the precompile gets a fixed 3,000 gas
   for:
+  - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0xc78c9d561cd66d1ab28cc0643a1941b93915629b'
+  file: JungleScratch.sol
+  line: 1326
+  has: require(msg.sender == oraclize_cbAddress());
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: ver
@@ -237,12 +248,18 @@ reviews:
     under EIP-8151 tickets are never drawn or refunded, and the owner withdraws only above 100 ETH (0.278 ETH held),
     so the funds lock: funds-locked; the action sets LimitEther to 0. Re-rated MEDIUM to CRITICAL by the PQ-14 rule.
     Refuter agreed.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by gas (line 1168), cb-sender (line 1326), skip, ownerexit and bal: players lose, only Provable's callback sender could warm the signer."
+  claims: "3c141aaeb96384907c2dc3e743db6baa7a7f1e65a04d11e35c11efdd860a9339"
 related: []
 ---
 
 ## What happens
 
-Its callback gives ecrecover a fixed 3,000 gas: under EIP-8151 no ticket is drawn or refunded. Its 0.28 ETH leaves only as prizes; the owner withdraws only above 100 ETH. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+JungleScratch's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and no ticket is drawn or refunded; its 0.28 ETH stays. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -253,7 +270,7 @@ Its callback gives ecrecover a fixed 3,000 gas: under EIP-8151 no ticket is draw
 
 ### Mechanism
 
-buy_tickey (0.02, 0.04 or 0.06 ETH, at most LimitEther, 0.04 ETH at the block) stores a ticket and sends a Provable random query. __callback checks the Provable sender, then oraclize_randomDS_proofVerify__returnCode; verifySig compares the recovered address with the Ledger key, recovering through safer_ecrecover, call(3000, 1, ...), a constant 3,000 gas. Under EIP-8151 a recovery costs up to 6,100 gas, the call fails, no proof verifies, and the callback does nothing: the ticket is never played or paid, and there is no refund. The ETH leaves only as prizes (callback send, or chargeOwe for a result a callback set) or through OwnerManage, which pays the owner only while at least 100 ETH would remain; the contract holds 0.278 ETH, so with no draws nothing can take it out.
+buy_tickey (0.02, 0.04 or 0.06 ETH, at most LimitEther, 0.04 ETH at the block) stores a ticket and sends a Provable random query. __callback checks the Provable sender, then oraclize_randomDS_proofVerify__returnCode; verifySig compares the recovered address with the Ledger key, recovering through safer_ecrecover, call(3000, 1, ...), a constant 3,000 gas. Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, the call fails, no proof verifies, and the callback does nothing: the ticket is never played or paid, and there is no refund. The ETH leaves only as prizes (callback send, or chargeOwe for a result a callback set) or through OwnerManage, which pays the owner only while at least 100 ETH would remain; the contract holds 0.278 ETH, so with no draws nothing can take it out.
 
 ### Checks
 
@@ -261,6 +278,7 @@ buy_tickey (0.02, 0.04 or 0.06 ETH, at most LimitEther, 0.04 ETH at the block) s
 - Ruled out: an update path for the gas: the contract is no proxy, the gas is a literal in safer_ecrecover, and OwnerManage changes only the callback gas, its price and LimitEther.
 - Ruled out: an owner exit: OwnerManage transfers only when balance minus the amount is at least 100 ETH; a larger amount wraps that subtraction but the transfer then exceeds the balance.
 - Ruled out: The callback path is dormant, not closed for good: the connector's admin can register a callback sender again.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### Questions
 
@@ -270,3 +288,4 @@ buy_tickey (0.02, 0.04 or 0.06 ETH, at most LimitEther, 0.04 ETH at the block) s
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

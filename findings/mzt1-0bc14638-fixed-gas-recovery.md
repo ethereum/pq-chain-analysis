@@ -1,10 +1,11 @@
 ---
 id: mzt1-0bc14638-fixed-gas-recovery
 format: 2
-title: Mizhen Game One's fixed 3,000-gas recovery keeps its pot shut for good
+title: 'Mizhen Game One: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,6 +26,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
+action: 'Tell players not to bet: a draw pays only if Provable answers again and warms the signer; the code cannot change.'
 evidence_level: source
 checks:
 - id: project
@@ -34,6 +37,15 @@ checks:
   has: Mizhen Team
   says: the contract's own header names the Mizhen Team
   for: [notes, project]
+- id: cb-sender
+  source: '0x0bc146385d4a1b64bf214279d7b84784f1ade72b'
+  file: MZT1.sol
+  line: 1534
+  has: require(msg.sender == oraclize_cbAddress());
+  says: only Provable's callback address may deliver the draw
+  for:
+  - justification
+  - what
 - id: gas
   source: '0x0bc146385d4a1b64bf214279d7b84784f1ade72b'
   file: MZT1.sol
@@ -41,6 +53,7 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: the precompile gets a fixed 3,000 gas
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -210,6 +223,15 @@ checks:
   says: 'unchanged since block 14,000,000 (2022-01-13): silent since early 2022'
   for:
   - what
+- id: bal
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x0bc146385d4a1b64bf214279d7b84784f1ade72b'
+  is: '45000000000000000'
+  says: the contract holds 0.045 ETH
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -242,12 +264,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mizhen: MZT1.sol:20 reads \"Mizhen Team\"; all 24 checks and the header facts hold on the node"
   claims: "11ad97b56cb3e7371e9db8b9db0161ffd7bfb7c1d939a1a0e28dc73ca258feda"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by cb-sender (line 1534), gas (line 1186), skip, open, potopen, pot (0.0405 ETH) and bal (0.045 ETH): players' pot stays shut; only Provable's sender could warm."
+  claims: "1d4ba09f99566502e26e8698d2413511fbc149388a571d07e2d1abb03c0bb190"
 related: []
 ---
 
 ## What happens
 
-Mizhen Game One opens its 0.0405 ETH pot only from an Oraclize callback that checks a proof by ecrecover. It gets a fixed 3,000 gas, so under EIP-8151 the pot stays locked. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+Mizhen Game One's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and its 0.0405 ETH pot stays shut. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -258,7 +286,7 @@ Mizhen Game One opens its 0.0405 ETH pot only from an Oraclize callback that che
 
 ### Mechanism
 
-guessColor adds each bet, after a 10% fee, to _totalProfitPot (line 2021) and books the fees to the MZBoss and community addresses in payoutsTo_. __callback (line 1530) checks the Oraclize sender, then runs oraclize_randomDS_proofVerify__returnCode (line 1546); a failed proof leaves the empty branch and changes nothing. That proof check recovers the Ledger proof's signatures through verifySig (line 1025 compares the recovered address with the key), which calls safer_ecrecover: call(3000, 1, ...) at line 1186, a constant 3,000 gas. Under EIP-8151 a recovery costs up to 6,100 gas, so no proof verifies. Only a passed proof can call winnerCheck (line 1561), whose potOpen (line 2081) pays the fees out (lines 2099-2100) and raises winningPerShare_ (line 2429), the only source of the dividends that withdraw pays. At block 26,438,999 the contract holds 0.045 ETH: a pot of 0.0405 ETH from players and 0.00225 ETH owed to each of the MZBoss and community addresses. No query is pending (sendRandomRequest true); the next guessColor asks the oracle again, so the game is dormant, not closed.
+guessColor adds each bet, after a 10% fee, to _totalProfitPot (line 2021) and books the fees to the MZBoss and community addresses in payoutsTo_. __callback (line 1530) checks the Oraclize sender, then runs oraclize_randomDS_proofVerify__returnCode (line 1546); a failed proof leaves the empty branch and changes nothing. That proof check recovers the Ledger proof's signatures through verifySig (line 1025 compares the recovered address with the key), which calls safer_ecrecover: call(3000, 1, ...) at line 1186, a constant 3,000 gas. Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, no proof verifies. Only a passed proof can call winnerCheck (line 1561), whose potOpen (line 2081) pays the fees out (lines 2099-2100) and raises winningPerShare_ (line 2429), the only source of the dividends that withdraw pays. At block 26,438,999 the contract holds 0.045 ETH: a pot of 0.0405 ETH from players and 0.00225 ETH owed to each of the MZBoss and community addresses. No query is pending (sendRandomRequest true); the next guessColor asks the oracle again, so the game is dormant, not closed.
 
 ### Checks
 
@@ -269,8 +297,10 @@ guessColor adds each bet, after a 10% fee, to _totalProfitPot (line 2021) and bo
 - Ruled out: an update path for the gas: the contract is no proxy and the gas is a literal in safer_ecrecover; setGasFee sets only the oracle's callback gas and price.
 - Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so it is covered by this card.
 - Ruled out: The draw path is dormant, not closed for good: the connector's admin can register a callback sender again.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

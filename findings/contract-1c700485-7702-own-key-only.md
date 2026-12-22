@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the account's funds out, before this account takes real code.
 evidence_level: bytecode
 checks:
@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: sweep recovers to ADDRESS only, dispatcher fully enumerated (no 1271, no CALLER path), delegation and 0.0001 ETH match; no duplicate."
   claims: "2296c46015b018453922cc052ba6299f63cd4c8f1a7110febd40f2c5f835c813"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "4e0d26d17bafe6830c91a5e560e3b4a8dd6352fa2135a47c7a131a530e23f036"
 related: []
 ---
 
