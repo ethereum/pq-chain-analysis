@@ -23,7 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Keep the owner account free of real code while whitelist minting is wanted, or deploy a new contract with
   a replaceable key.
 evidence_level: source
@@ -334,12 +334,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isWhiteList recovers the constructor-set owner over msg.sender and indexWL; minters send MintWhiteList and cannot make it vouch (no-vouch); no setter or ERC-1271; no other card covers it."
   claims: "a9514893dbbc659507bbc1fb2b9be4c7f5ee5ab66839174d1972866b98d2d9e1"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Minters submit the whitelist signature and lose the mint; the owner key does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "0b202ab300797ab899b21b68b077649e0aac64e059de42de19e1bb812e8b4032"
 related: []
 ---
 
 ## What happens
 
-TenPercentNFT mints a whitelist token on an ECDSA signature recovering to its fixed owner key. Real code there makes recovery fail, so whitelist minting stops; minters send the call and cannot make it vouch. An EIP-7702 delegation works. No function replaces the key; unpaused, 23 of 1,111 minted.
+TenPercentNFT mints a whitelist token on an ECDSA signature recovering to its fixed owner key. Real code there makes recovery fail, so whitelist minting stops: minters lose the mint, the owner key does not lose, and cannot make it vouch. No function replaces the key; unpaused, 23 of 1,111 minted.
 
 ## Evidence
 
@@ -351,18 +357,18 @@ TenPercentNFT mints a whitelist token on an ECDSA signature recovering to its fi
 
 ### Mechanism
 
-isWhiteList (TenPercentNFT.sol, lines 2225-2244) hashes owners[0], msg.sender and indexWL with keccak256, applies toEthSignedMessageHash and recovers the signer with OpenZeppelin ECDSA.recover, returning true only when the result equals the private owner in storage slot 37 (0xf4772e35c39afe6997489c5f6c8c9b957664b0f1 at the block). MintWhiteList (lines 1971-1979) requires isWhiteList(_signature) and mints one token to msg.sender; it takes only the signature and makes no call to the owner account. owner is written only in the constructor (line 1901, owner = msg.sender); no setter, not a proxy, and the EIP-1967 implementation slot is zero. The path is open at the block: allPause is false, costWL is 0, indexWL is 8, tokenCount is 23 of maxSupply 1,111; the owner account has no code and nonce 17. If the owner's account takes real code, ecrecover returns nothing and ECDSA.recover reverts with InvalidSignature, so MintWhiteList reverts. The amended EIP-8151 lets the owner's account vouch only where its code has run first; a minter sends MintWhiteList directly and the hash binds msg.sender (line 2231), so the owner's code cannot run first in a minter's transaction. The owner can still mint to any address by MintToAddress (line 2016, onlyOwner) and toggle the pause by AllPauseToggle (line 1873, onlyOwner), msg.sender checks that keep working with real code.
+isWhiteList (TenPercentNFT.sol, lines 2225-2244) hashes owners[0], msg.sender and indexWL with keccak256, applies toEthSignedMessageHash and recovers the signer with OpenZeppelin ECDSA.recover, returning true only when the result equals the private owner in storage slot 37 (0xf4772e35c39afe6997489c5f6c8c9b957664b0f1 at the block). MintWhiteList (lines 1971-1979) requires isWhiteList(_signature) and mints one token to msg.sender; it takes only the signature and makes no call to the owner account. owner is written only in the constructor (line 1901, owner = msg.sender); no setter, not a proxy, and the EIP-1967 implementation slot is zero. The path is open at the block: allPause is false, costWL is 0, indexWL is 8, tokenCount is 23 of maxSupply 1,111; the owner account has no code and nonce 17. If the owner's account takes real code, ecrecover returns nothing and ECDSA.recover reverts with InvalidSignature, so MintWhiteList reverts. Minters lose the mint and the owner key does not lose. The amended EIP-8151 lets the owner's account vouch only where its code has run first; a minter sends MintWhiteList directly and the hash binds msg.sender (line 2231), so the owner's code cannot run first in a minter's transaction. The owner can still mint to any address by MintToAddress (line 2016, onlyOwner) and toggle the pause by AllPauseToggle (line 1873, onlyOwner), msg.sender checks that keep working with real code.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a signer with code: neither isValidSignature selector is in the runtime; isWhiteList compares ECDSA recovery with owner (line 2237).
-- Ruled out: a way to replace the key: owner is written only in the constructor (line 1901); no setOwner, transferOwnership or setSigner selector is in the runtime; the EIP-1967 slots are zero.
+- Ruled out: a way to replace the key: owner is written only in the constructor (line 1901); no setOwner, transferOwnership or setSigner selector; the EIP-1967 slots are zero.
 - Ruled out: a break with nobody migrating: the recovery forwards all gas (ecrecover at line 429) and the owner has no code at the block.
 - Ruled out: a closed path: allPause is false, costWL is 0, indexWL is 8 and 1,088 of 1,111 tokens are unminted at the block.
-- Ruled out: the same act by a direct call: Mint() is the paid public sale and MintToAddress is onlyOwner; neither gives the free whitelist mint.
-- Ruled out: unfixed third-party: the whitelisted minter is the sender, since msg.sender is in the signed hash (line 2231); the reason is no-vouch.
-- Ruled out: unfixed no-vouch: MintWhiteList takes only the signature (lines 1971-1979); the contract makes no call to the owner and the hash binds msg.sender (line 2231), so the owner's code cannot run first in a minter's transaction; the owner can call it only for its own address.
+- Ruled out: a direct path: Mint() is the paid public sale and MintToAddress is onlyOwner; neither gives the free whitelist mint.
+- Ruled out: the interim no-vouch reading: the minter loses the mint and the owner key does not lose; third-party holds (#3442, #3437; #4368).
+- Ruled out: a vouch by the owner: MintWhiteList takes only the signature (lines 1971-1979); the contract makes no call to the owner and the hash binds msg.sender (line 2231), so the owner's code cannot run first in a minter's transaction.
 - Ruled out: value: the contract holds no ETH at the block; what stops is the whitelist mint path, not funds.
 - Ruled out: copies: none in the dossier; this address alone runs the code.
 

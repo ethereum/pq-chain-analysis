@@ -23,7 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Redeploy the shop with a new verifier address before the verifier account takes real code; no function replaces
   it here.
 evidence_level: source
@@ -290,12 +290,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: purchase recovers the offer with ECDSA and requires the constructor-set verifier; buyers send it and cannot make the verifier vouch (no-vouch); no setter, ERC-1271 or proxy; no other card covers it."
   claims: "06390604c2ff951ee8d32167d5bd316d5b72c29d824ecc98b56178b770c67590"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers submit purchase() and lose the purchase; the verifier does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "62e4c49ccbfcef354159eeaab9ba087096ccdeec7225d42c3edea27893cf8d54"
 related: []
 ---
 
 ## What happens
 
-FleshShop sells offers when purchase() carries an ECDSA signature recovering to the verifier set in its constructor. No function replaces the verifier, which has no code at the block. Buyers send purchase(), so a verifier whose account takes real code cannot vouch first and offers stop selling.
+FleshShop sells offers when purchase() carries an ECDSA signature recovering to the verifier set in its constructor. No function replaces the verifier, which has no code at the block. Buyers send purchase(): buyers lose the purchase and the verifier does not lose, so offers stop selling.
 
 ## Evidence
 
@@ -307,19 +313,19 @@ FleshShop sells offers when purchase() carries an ECDSA signature recovering to 
 
 ### Mechanism
 
-FleshShop (contracts/FleshShop.sol) stores receivable, verifier and flesh in slots 0, 1 and 2, set only in the constructor (lines 23-27). purchase (lines 32-42) is external: validate hashes the offer fields with keccak256(abi.encodePacked(_id,_key,_cost,_spots,_expires)) (line 58), applies the EIP-191 prefix and calls OpenZeppelin ECDSA.recover (lines 65-68); the recovered address must equal verifier. ECDSA.tryRecover returns InvalidSignature when ecrecover returns address(0), so recover reverts with "ECDSA: invalid signature" (ECDSA.sol lines 170-173, 23-24). On success purchase checks expiry, capacity and the caller's FLESH balance, increments purchases[_id] and transfers _cost FLESH from msg.sender to receivable (lines 34-41). No function writes verifier: the runtime has only the purchase, getPurchases and getParams selectors, no owner or upgrade path, and the EIP-1967 implementation slot holds no address. At the block verifier 0x84f16a350a4d1f618db6a78818fbd10b1a67cb74 has no code and nonce 0. Buyers send purchase() and pay from their own balance; the verifier is only compared, never called, so a buyer cannot make it vouch. If the verifier account takes real code, ecrecover returns no address and every purchase reverts. An EIP-7702 delegation at the verifier still recovers.
+FleshShop (contracts/FleshShop.sol) stores receivable, verifier and flesh in slots 0, 1 and 2, set only in the constructor (lines 23-27). purchase (lines 32-42) is external: validate hashes the offer fields with keccak256(abi.encodePacked(_id,_key,_cost,_spots,_expires)) (line 58), applies the EIP-191 prefix and calls OpenZeppelin ECDSA.recover (lines 65-68); the recovered address must equal verifier. ECDSA.tryRecover returns InvalidSignature when ecrecover returns address(0), so recover reverts with "ECDSA: invalid signature" (ECDSA.sol lines 170-173, 23-24). On success purchase checks expiry, capacity and the caller's FLESH balance, increments purchases[_id] and transfers _cost FLESH from msg.sender to receivable (lines 34-41). No function writes verifier: the runtime has only the purchase, getPurchases and getParams selectors, no owner or upgrade path, and the EIP-1967 implementation slot holds no address. At the block verifier 0x84f16a350a4d1f618db6a78818fbd10b1a67cb74 has no code and nonce 0. Buyers send purchase() and pay from their own balance; the verifier is only compared, never called, so a buyer cannot make it vouch. If the verifier account takes real code, ecrecover returns no address and every purchase reverts; buyers lose the purchase and the verifier does not lose. An EIP-7702 delegation at the verifier still recovers.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a verifier with code: validate compares ECDSA.recover only (lines 65-68), and the runtime has neither isValidSignature selector.
-- Ruled out: a setter or upgrade for the verifier: the constructor assigns it (line 25), the runtime has only the purchase, getPurchases and getParams selectors, and the EIP-1967 implementation slot holds no address.
+- Ruled out: a setter or upgrade for the verifier: the constructor assigns it (line 25); the runtime has only purchase, getPurchases and getParams selectors, and the EIP-1967 slot holds no address.
 - Ruled out: a fixed gas amount on the recovery: OpenZeppelin ECDSA.recover calls the ecrecover opcode (ECDSA.sol line 170), which forwards all remaining gas; the dossier lists no scan flags or replays.
 - Ruled out: a second path that buys without the verifier's signature: purchase is the only non-view function that moves tokens; getPurchases and getParams are view and pure.
-- Ruled out: a verifier already having code or a dead key: it has no code and nonce 0 at the block, so it is presumed live.
-- Ruled out: an EIP-7702 delegation at the verifier: it still recovers; only real code stops the purchase.
-- Ruled out: a proxy or a copy: the runtime is the 2,652-byte contract itself, the implementation slot holds no address, and the dossier lists no copies.
-- Ruled out: a loser who is neither the sender nor the signer: buyers who send purchase() lose and the verifier's service stops, so this is no-vouch under the lead's interim rule.
+- Ruled out: a verifier with code or a dead key: it has no code and nonce 0 at the block, so it is presumed live.
+- Ruled out: EIP-7702 at the verifier: it still recovers; only real code stops the purchase.
+- Ruled out: a proxy or copy: the runtime is the 2,652-byte contract itself, the implementation slot holds no address; the dossier lists no copies.
+- Ruled out: the interim no-vouch reading: buyers who send purchase() lose the purchase and the verifier (signer) does not lose; third-party holds (#3442, #3437; #4368).
 - Ruled out: a closed path: purchase has no pause or global cap; expiry and spots are fields the verifier signs, and the key is live.
 
 ### History

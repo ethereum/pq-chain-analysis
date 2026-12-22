@@ -24,7 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Keep the whitelist signer's account free of real code while the presale can reopen, or deploy a new contract
   with another signer.
 evidence_level: source
@@ -355,12 +355,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 card holds: presale mints compare ECDSA recovery of the id-only voucher with whitelistVerify; minter sends the call so no-vouch holds; 999/999 minted, live owner can reopen."
   claims: "868ac76b59161f3dd4712f171d5318d2a2195d0b1b330eb8b0740c05ec340012"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Minters submit the voucher and lose the mint; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "5e458947f0d4b8142575f8ed3c36cc6826d3549f11927faebc6b2d702879d249"
 related: []
 ---
 
 ## What happens
 
-Presale mints need a voucher from the whitelist signer set at deployment; no function replaces it. If that account takes real code, mints revert and the minter cannot make it vouch; an EIP-7702 delegation still works. The presale is closed with all 999 tokens minted; the owner can reopen it.
+Presale mints need a voucher from the whitelist signer set at deployment; no function replaces it. If that account takes real code, mints revert: minters lose the mint, the signer does not, and cannot make it vouch; EIP-7702 works. The presale is closed (999 minted); the owner can reopen it.
 
 ## Evidence
 
@@ -372,18 +378,18 @@ Presale mints need a voucher from the whitelist signer set at deployment; no fun
 
 ### Mechanism
 
-JINX9 is an ERC-721 sale. whitelistVerify is stored at declaration (JINX9.sol line 1518), 0xbF3e689B25F460F695FC5a6715aA9c74de79e52F, slot 19; mentioned only there and at the comparisons (1541, 1555, 1569); no function assigns it. Not a proxy (EIP-1967 slot zero, no upgrade selector). mintPresaleWL (1535-1547), mintPresaleOG (1549-1561) and mintPresaleWL_OG (1563-1575) are public payable; each requires privateSaleOpen (1540, 1554, 1568), then check(id, signature) == whitelistVerify (1541, 1555, 1569), and mints to msg.sender (1546, 1560, 1574). check (1589-1591) calls _verify (1593-1596), hashing only the id (1598-1603), and returns ECDSA.recover (1595). OpenZeppelin tryRecover returns InvalidSignature on address(0) (1359-1362); recover reverts (1217). Under EIP-8151 ecrecover returns nothing when the recovered account has real code, so the minter's call reverts; an EIP-7702 delegation still recovers. The minter sends the call and the signer is not called, so its code cannot run first to vouch: unfixed no-vouch under the lead's ruling of 12-20 on #3673. At the block privateSaleOpen is false, totalSupply 999 equals maxSupply 999, price 0; owner 0xe4fe3bd135101cc16263e0925d229f2333b54e16 (no code, nonce 191) can reopen with toggleWLSale (1642-1644), setmaxSupply (1635-1637) and setPrice (1625-1627). The signer has no code and nonce 0.
+JINX9 is an ERC-721 sale. whitelistVerify is stored at declaration (JINX9.sol line 1518), 0xbF3e689B25F460F695FC5a6715aA9c74de79e52F, slot 19; mentioned only there and at the comparisons (1541, 1555, 1569); no function assigns it. Not a proxy (EIP-1967 slot zero, no upgrade selector). mintPresaleWL (1535-1547), mintPresaleOG (1549-1561) and mintPresaleWL_OG (1563-1575) are public payable; each requires privateSaleOpen (1540, 1554, 1568), then check(id, signature) == whitelistVerify (1541, 1555, 1569), and mints to msg.sender (1546, 1560, 1574). check (1589-1591) calls _verify (1593-1596), hashing only the id (1598-1603), and returns ECDSA.recover (1595). OpenZeppelin tryRecover returns InvalidSignature on address(0) (1359-1362); recover reverts (1217). Under EIP-8151 ecrecover returns nothing when the recovered account has real code, so the minter's call reverts; an EIP-7702 delegation still recovers. Minters lose the mint and the signer does not lose; the minter sends the call and the signer is not called, so its code cannot run first to vouch: unfixed third-party (#3442, #3437; #4368). At the block privateSaleOpen is false, totalSupply 999 equals maxSupply 999, price 0; owner 0xe4fe3bd135101cc16263e0925d229f2333b54e16 (no code, nonce 191) can reopen with toggleWLSale (1642-1644), setmaxSupply (1635-1637) and setPrice (1625-1627). The signer has no code and nonce 0.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: neither isValidSignature selector is in the runtime, and the recovered address is only compared with whitelistVerify (1541, 1555, 1569).
 - Ruled out: a way to replace the signer: whitelistVerify appears only at its declaration (1518) and the three comparisons; no function assigns it; EIP-1967 slot zero, no upgradeTo selector.
-- Ruled out: a closed path: privateSaleOpen is false and totalSupply equals maxSupply (999), but the owner has no code, nonce 191, and can call toggleWLSale, setmaxSupply and setPrice.
+- Ruled out: a closed path: privateSaleOpen is false and totalSupply equals maxSupply (999), but the owner (no code, nonce 191) can call toggleWLSale, setmaxSupply and setPrice.
 - Ruled out: an empty recovery taken as a match: whitelistVerify is nonzero and recover reverts on a zero recovery (ECDSA 1359-1362, 1217).
-- Ruled out: a direct presale path: mintNFT (1524-1533) needs no signature but is the public sale; totalSupply 999 equals maxSupply 999 and price 0, so it also reverts until the cap is raised.
+- Ruled out: a direct presale path: mintNFT (1524-1533) needs no signature but is the public sale; totalSupply 999 equals maxSupply 999 and price 0, so it also reverts.
 - Ruled out: a rated issue beside the notice: ECDSA.recover forwards all gas, no fixed gas amount; the dossier lists no replays.
-- Ruled out: coverage by the amended vouch: the minter sends the check call and the signer is not called, so its code cannot run first to vouch; the signer sending the mint mints to the signer; unfixed no-vouch.
+- Ruled out: coverage by the amended vouch: the minter sends the check call and the signer is not called, so its code cannot run first to vouch; the signer sending the mint mints to the signer; unfixed third-party.
 - Ruled out: an EIP-7702 delegation at the signer: it still recovers; only real code stops the mint.
 - Ruled out: other copies or dependents: the dossier lists none.
 

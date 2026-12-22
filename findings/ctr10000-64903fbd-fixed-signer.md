@@ -25,7 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Deploy a replacement contract with a new signer before the signer's account takes real code; the signer
   here cannot be replaced.
 evidence_level: source
@@ -295,12 +295,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint recovers the constructor-set ctrSigner over msg.sender and its balance; voucher holders send mint and cannot make the signer vouch (no-vouch); no setter or upgrade; no other card covers it."
   claims: "41ab9541dd7c0ceafcba64857906d830db31ec8502419adfd3b808c0b0aed128"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Voucher holders submit the signer's signature and lose the mint; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "78b7f010323b8932e7ec02697b1c9accd9c3fed7b5e17c5b5976416f99d740ff"
 related: []
 ---
 
 ## What happens
 
-mint gives the caller an NFT when an ECDSA signature over the caller's address and balance recovers to a signer fixed at deployment; mint is open, 45 of 10,000 minted. If the signer's account takes real code, mints revert; voucher holders cannot make it vouch. An EIP-7702 delegation keeps working.
+mint gives the caller an NFT when an ECDSA signature over the caller and its balance recovers to a signer fixed at deployment; mint is open, 45 of 10,000 minted. If the signer's account takes real code, mints revert: voucher holders lose the mint, the signer does not lose. EIP-7702 delegations work.
 
 ## Evidence
 
@@ -312,20 +318,20 @@ mint gives the caller an NFT when an ECDSA signature over the caller's address a
 
 ### Mechanism
 
-mint (CTR10000.sol lines 131-150) is public and requires currentStatus() == StartingIndexReceived (line 132); at the block currentStatus() is 2, startingIndex 8190, totalSupply 45 of maxSupply 10000. It hashes keccak256(abi.encodePacked(msg.sender, balanceOf(msg.sender))) (line 134), recovers with ECDSA.recover(messageHash, ctrSignature) (lines 136-139), requires recoveredSigner == ctrSigner (line 141), mints _nextTokenId.current() to msg.sender (lines 143-147) and records creatorOf (line 149). ctrSigner is an internal address (line 129) assigned only in the constructor (line 76); the runtime has no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or setSigner selector. ECDSA.tryRecover calls ecrecover (ECDSA.sol line 173) and treats a zero answer as InvalidSignature (lines 174-176), which recover turns into revert 'ECDSA: invalid signature' (lines 26-27): once the signer's account has real code, ecrecover returns nothing and mint reverts. The hash binds msg.sender (line 134): the voucher holder sends mint, not the signer, and mint makes no call to ctrSigner's account, so the signer's code cannot have run first to vouch. executeMetaTransaction (NativeMetaTransaction.sol lines 33-67, verify 89-105) checks the user's own address, a separate path.
+mint (CTR10000.sol lines 131-150) is public and requires currentStatus() == StartingIndexReceived (line 132); at the block currentStatus() is 2, startingIndex 8190, totalSupply 45 of maxSupply 10000. It hashes keccak256(abi.encodePacked(msg.sender, balanceOf(msg.sender))) (line 134), recovers with ECDSA.recover(messageHash, ctrSignature) (lines 136-139), requires recoveredSigner == ctrSigner (line 141), mints _nextTokenId.current() to msg.sender (lines 143-147) and records creatorOf (line 149). ctrSigner is an internal address (line 129) assigned only in the constructor (line 76); the runtime has no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or setSigner selector. ECDSA.tryRecover calls ecrecover (ECDSA.sol line 173) and treats a zero answer as InvalidSignature (lines 174-176), which recover turns into revert 'ECDSA: invalid signature' (lines 26-27): once the signer's account has real code, ecrecover returns nothing and mint reverts. Voucher holders lose the mint; the signer does not. The hash binds msg.sender (line 134): the voucher holder sends mint, and mint makes no call to ctrSigner's account, so its code cannot have run first to vouch. executeMetaTransaction (NativeMetaTransaction.sol lines 33-67, verify 89-105) checks the user's own address, a separate path.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: mint calls ECDSA.recover only; the isValidSignature(bytes32,bytes) and isValidSignature(bytes,bytes) selectors are absent from the runtime code.
 - Ruled out: a way to replace the signer: ctrSigner is internal, assigned only in the constructor (lines 76, 129); the runtime has no upgradeTo, upgradeToAndCall or setSigner selector and no DELEGATECALL opcode.
-- Ruled out: a closed path: currentStatus() is StartingIndexReceived (2), startingIndex 8190, totalSupply 45 of maxSupply 10000; mint has no pause or window, and freezeMetadata needs MintingCompleted.
+- Ruled out: a closed path: currentStatus() is StartingIndexReceived (2), startingIndex 8190, totalSupply 45 of 10000; mint has no pause or window; freezeMetadata needs MintingCompleted.
 - Ruled out: an empty recovery taken as a match: ECDSA.recover reverts when ecrecover returns zero (ECDSA.sol lines 173-176, 26-27).
 - Ruled out: a rated issue that breaks by itself: ECDSA.sol line 173 calls the precompile with all gas, with no fixed amount; the dossier lists no replay.
 - Ruled out: a replay or a signature another party acted on: the hash binds msg.sender and balanceOf(msg.sender) (line 134); the signature is verified in the call that mints.
-- Ruled out: the meta-transaction path: executeMetaTransaction checks the user's own address (NativeMetaTransaction.sol lines 89-105), not the fixed signer.
+- Ruled out: the meta-transaction path: executeMetaTransaction checks the user's own address (NativeMetaTransaction.sol lines 89-105), not the signer.
 - Ruled out: the signer sending mint itself: the signed hash includes msg.sender (line 134), so a voucher signed for a user only works in that user's call; the signer cannot use it for another address.
-- Ruled out: copies and dependents: none listed; this card is about this address alone.
+- Ruled out: copies and dependents: none listed; this address alone.
 
 ### History
 

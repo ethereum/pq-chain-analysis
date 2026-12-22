@@ -24,7 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Deploy a new sale contract with new signer keys before any KYC signer moves its account to real code.
 evidence_level: source
 checks:
@@ -306,12 +306,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyImplementation recovers the KYC signer and checks isKycSigner; only the buyer sends the call (no-vouch); signers are fixed in the constructor; no other card covers it."
   claims: "15146ad52f8bd53cc547ea92b17bc39727722f49927fcdee0bf6eef50de582b1"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers submit the KYC signer's authorization and lose the purchase; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "6578bb0b738e2c5a0ed19562876890679ee152cbb4b0236e4616bd2416ab6763"
 related: []
 ---
 
 ## What happens
 
-Purchases need an ECDSA authorization from a KYC signer set in the constructor. The sale ended in May 2018 unsold; the token sale's owner can set a new end time. A signer whose account takes real code recovers nothing, so the purchase reverts; the buyer sends the call and the signer cannot vouch.
+Purchases need an ECDSA authorization from a KYC signer set in the constructor. The sale ended in May 2018 unsold; the token sale's owner can set a new end time. A signer with real code recovers nothing, so the purchase reverts: the buyer loses the purchase, the signer does not lose.
 
 ## Evidence
 
@@ -330,7 +336,7 @@ Eidoo ICO engine for the MasterXriba (XRA) token sale. buyTokens and buyTokensFo
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: buyImplementation checks only isKycSigner[ecrecover(...)] (lines 153-157); the runtime code has no 1626ba7e selector and nothing calls the signer account.
 - Ruled out: setter: isKycSigner is assigned only in the constructor (line 123) and read at line 156; RC.sol has no other assignment, RC is not a proxy and has no owner.
-- Ruled out: closed for good: the sale ended on 2018-05-22, but RC.setTime (lines 222-230) lets tokenSaleContract.owner() (0xa24c…96d0, EOA, nonce 327) set a new end time; the call succeeds from that address and reverts from another, so the path is dormant, not closed.
+- Ruled out: closed for good: the sale ended on 2018-05-22, but RC.setTime (lines 222-230) lets tokenSaleContract.owner() (0xa24c…96d0, EOA, nonce 327) set a new end time (succeeds from that address, reverts from another): dormant, not closed.
 - Ruled out: direct path: the fallback (lines 271-279) calls takeEther only, recording pending tokens; giveToken, which delivers tokens, is reached only through releaseTokensTo from the signed buyImplementation.
 - Ruled out: PQ-15: the signature is checked in the same call that delivers the tokens, not later.
 - Ruled out: fixed gas: ecrecover and sha256 are called with GAS (all gas), not a constant.

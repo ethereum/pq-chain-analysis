@@ -26,7 +26,7 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-unfixed: no-vouch
+unfixed: third-party
 action: Have the authorities sign a new set with updateAuthorities, or upgrade the diamond with diamondCut, before
   one moves to real code.
 evidence_level: source
@@ -553,12 +553,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim about the mechanism still holds (unchanged, all re-run ok). The team name reddio rested only on a `ref` to a GitHub repository, never re-run; the verified facet source carries no identifying string, so nothing re-runnable names a team. contract.project is emptied and the open question is recorded; the card moves from confirmed to candidate."
   claims: "e0d18ff0ec2e407a42e72dfe7c93720434220261ee03c8141f99a4507b98a409"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Users waiting for payouts lose them when an authority takes real code; the authority does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "e266fa9ac377bc20adb807e00f0f067e58b8a9bcd5fd7496512992abdc22b845"
 related: []
 ---
 
 ## What happens
 
-The diamond pays out on messages three authorities sign with ECDSA. Real code at an authority stops its recovery and payouts; an EIP-7702 delegation works. A user or relayer sends receiveUpwardMessages, not the authority, so it cannot vouch; replacing it needs its signature or upgrade.
+The diamond pays out on messages three authorities sign. Real code at an authority stops recovery and payouts: users lose their payouts, the authority does not lose. A user or relayer sends receiveUpwardMessages, not the authority, so it cannot vouch; replacing it needs a signature or upgrade.
 
 ## Evidence
 
@@ -570,20 +576,20 @@ The diamond pays out on messages three authorities sign with ECDSA. Real code at
 
 ### Mechanism
 
-The address is an EIP-2535 diamond: its fallback (Diamond.sol 33-40) delegatecalls the facet for msg.sig. 0x569ed7aa routes to verified facet 0xa5b859, 0xb3ce8ad0 to 0x4c2089, 0x3dd777b1 to 0x96cdc2, 0x1f931c1c to 0x13f3b0. verifyUpwardMessages hashes abi.encode(upwardMessages) (81); verifySignatures (85-107) requires authorities.length * requiredSignaturesPercentage / 100 = 3 distinct authorities recovered with ecrecover (134-157). receiveUpwardMessages (0x4c2089 bytecode) requires the verifier's true and calls handleUpwardMessage; 0x96cdc2 pays parentRecipient (ETH by transfer, tokens by safeTransfer). updateAuthorities (160-186) is onlyOwner and needs the current authorities' signatures; verifierInitialize (35-51) reverts (initialized). diamondCut is onlyOwner (DiamondCutFacet.sol 22-29). At the block: 3 authorities (EOAs, no code), percentage 100, paused false, owner 0x136b...fde1 (EOA, nonce 120), 0.0595 ETH and 0.54 USDT. Under EIP-8151 ecrecover returns nothing for an account with real code, so a migrated authority's signature fails; a user or relayer sends receiveUpwardMessages (receive-real, pay-eth: sender 0x...aa), the authority's account does not run there to vouch: unfixed no-vouch.
+The address is an EIP-2535 diamond: its fallback (Diamond.sol 33-40) delegatecalls the facet for msg.sig. 0x569ed7aa routes to verified facet 0xa5b859, 0xb3ce8ad0 to 0x4c2089, 0x3dd777b1 to 0x96cdc2, 0x1f931c1c to 0x13f3b0. verifyUpwardMessages hashes abi.encode(upwardMessages) (81); verifySignatures (85-107) requires authorities.length * requiredSignaturesPercentage / 100 = 3 distinct authorities recovered with ecrecover (134-157). receiveUpwardMessages (0x4c2089 bytecode) requires the verifier's true and calls handleUpwardMessage; 0x96cdc2 pays parentRecipient (ETH by transfer, tokens by safeTransfer). updateAuthorities (160-186) is onlyOwner and needs the current authorities' signatures; verifierInitialize (35-51) reverts (initialized). diamondCut is onlyOwner (DiamondCutFacet.sol 22-29). At the block: 3 authorities (EOAs, no code), percentage 100, paused false, owner 0x136b...fde1 (EOA, nonce 120), 0.0595 ETH and 0.54 USDT. Under EIP-8151 ecrecover returns nothing for an account with real code, so a migrated authority's signature fails: users lose their payouts and the authority does not lose; a user or relayer sends receiveUpwardMessages (receive-real, pay-eth: sender 0x...aa), so the authority's account does not run there to vouch: unfixed third-party (#3442, #3437; #4368).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path: recoverSigner uses ecrecover only, and the verifier facet has neither isValidSignature selector (0x1626ba7e, 0x20c13b0b).
-- Ruled out: a setter bypassing current signatures: verifierInitialize reverts (already initialized); updateAuthorities is onlyOwner and needs the current signatures; only diamondCut replaces the facet.
+- Ruled out: an ERC-1271 path: recoverSigner uses ecrecover only; no isValidSignature selector (0x1626ba7e, 0x20c13b0b).
+- Ruled out: a setter bypassing current signatures: verifierInitialize reverts (initialized); updateAuthorities is onlyOwner and needs current signatures; only diamondCut replaces the facet.
 - Ruled out: a fixed gas amount: recoverSigner calls ecrecover directly with no gas limit, so nothing fails on activation.
-- Ruled out: a user path around the verifier: handleUpwardMessage/relayMessageWithProof require msg.sender == this; release goes only through receiveUpwardMessages. The owner can diamondCut or use the timelock.
-- Ruled out: a dormant address: the bridge has queued 146 messages, holds 0.0595 ETH and 0.54 USDT, and is not paused.
+- Ruled out: a user path around the verifier: handleUpwardMessage/relayMessageWithProof require msg.sender == this; release goes only through receiveUpwardMessages; the owner can diamondCut or use the timelock.
+- Ruled out: a dormant address: the bridge has queued 146 messages, holds 0.0595 ETH and 0.54 USDT, not paused.
 - Ruled out: a signer set fixed in the code: the authorities are stored and updateAuthorities replaces them, so this is rotate-signer-before-migrating, not fixed-signer.
 - Ruled out: a second copy: the dossier lists copies 1, no other address runs this code.
-- Ruled out: a replay: the dossier has no use or scan data; the card rests on source and calls at the block.
-- Ruled out: a sender gate only the authority can pass: sender 0x...aa reaches the signature check (receive-real) and pays out with the authority slot overridden (pay-eth).
+- Ruled out: a replay: the dossier has no use or scan data; the card rests on source and calls.
+- Ruled out: a sender gate only the authority can pass: sender 0x...aa reaches the signature check (receive-real) and pays out (pay-eth).
 
 ### Questions
 

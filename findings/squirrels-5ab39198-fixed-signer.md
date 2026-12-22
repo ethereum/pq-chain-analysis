@@ -23,7 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Deploy a new presale contract with another signer key before this signer's account takes real code.
 evidence_level: source
 checks:
@@ -232,12 +232,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 card holds: presaleMint's modifier compares ecrecover over keccak256(msg.sender) with the constant signer; buyer sends the call so no-vouch holds; presale off, owner live; signer has no code."
   claims: "7f5527694860104351cd98f1366a29dfa752750dc8b9ea7c4de82c29bfbed0e8"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers submit the presale signature and lose the mint; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "42e8610967cdf758c18938917c362d9d21d68c24b5777eb17e95ffaf77784f05"
 related: []
 ---
 
 ## What happens
 
-Presale mints need a signature from a key fixed in the code over the buyer's address. If the signer's account takes real code, presale mints fail; an EIP-7702 delegation still recovers. Buyers send the mint and cannot make the signer vouch. The presale is off at the block; the owner can turn it on.
+Presale mints need a signature from a key fixed in code over the buyer's address. If the signer's account takes real code, presale mints fail: buyers lose the mint, the signer does not lose; EIP-7702 works. Buyers send the mint, so the signer cannot vouch. The presale is off; the owner can reopen.
 
 ## Evidence
 
@@ -260,7 +266,7 @@ presaleMint (Squirrels.sol lines 124-152) carries the onlyValidAccess modifier (
 - Ruled out: a signature another party already holds and acted on: the signature is checked in the same presaleMint call that mints (lines 124-152).
 - Ruled out: the presale path closed for good: it is off at the block, but togglePresale (lines 175-178) is onlyOwner and the owner has sent 45 transactions and has no code.
 - Ruled out: the signer's own account sending presaleMint: the hash must equal keccak256(msg.sender) (line 95), so the signer can only mint with a signature over its own address, for itself; a buyer's voucher names the buyer, only the buyer can submit it, and the buyer cannot make the signer's account vouch.
-- Ruled out: covered by the amended text: the buyer sends the checking call with the signer's voucher and cannot make the signer's account vouch, so the card stays in findings/ with unfixed no-vouch (the lead's ruling on #3673).
+- Ruled out: coverage by the amended text: the buyer sends the call with the signer's voucher and cannot make it vouch; buyers lose the mint, the signer does not lose; unfixed third-party (#3442, #3437; #4368).
 
 ### History
 

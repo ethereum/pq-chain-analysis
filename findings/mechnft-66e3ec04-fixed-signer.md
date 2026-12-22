@@ -24,7 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Keep the whitelist signer's account free of real code while whitelist mints are wanted, or deploy a new
   contract with a new signer.
 evidence_level: source
@@ -282,12 +282,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Whitelist mint recovers via ecrecover to a constant signer, buyer sends the call so no-vouch holds, phase closed and owner can reopen; checks match source and chain."
   claims: "7aebcc52427fa72b0fe766ef89b8443e470ea448a6a6717ec7ace5607b319603"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers submit the whitelist signature and lose the mint; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "5feaff2724b6976a682a84cdd5c06e7757833f13c6ad21fb422189320b5272da"
 related: []
 ---
 
 ## What happens
 
-MechNFT mints to a whitelisted buyer who sends a signature from a signer key fixed in the code. If that signer's account takes real code, recovery fails and mints revert; the buyer sends the call and cannot make it vouch. The whitelist phase is off at the block; the live owner can reopen it.
+MechNFT mints to a whitelisted buyer who sends a signature from a signer key fixed in code. If that signer's account takes real code, recovery fails and mints revert: the buyer loses the mint, the signer does not lose, and cannot make it vouch. The whitelist phase is off; the owner can reopen it.
 
 ## Evidence
 
@@ -305,14 +311,14 @@ whitelistMint_rhh (MechNFT.sol 1723-1757) requires liveStatus == MintPhase.White
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: recoverSigner_94g calls ecrecover directly (line 1845); the isValidSignature selector is absent from the runtime code.
-- Ruled out: a way to replace the key: whitelistSigner is a constant (line 1617), not a proxy, the EIP-1967 implementation slot is zero, and owner functions write only the phase, maxMint, metadata, seed, ownership and ETH.
+- Ruled out: a way to replace the key: whitelistSigner is a constant (line 1617), not a proxy, the EIP-1967 slot is zero, and owner functions write only phase, maxMint, metadata, seed, ownership and ETH.
 - Ruled out: a key already unusable: whitelistSigner has no code and nonce 4 at the block.
 - Ruled out: a path closed for good: the phase is Closed and maxMint 0, but the owner is live (no code, nonce 145) and setMintPhase (1812-1815, onlyOwner) writes both; 1,668 of 10,001 are minted.
 - Ruled out: the same act by a direct call: publicMint_1VS needs the Open phase (1760-1764); ownerMint is onlyOwner (1708).
 - Ruled out: a break with nobody migrating: ecrecover forwards all gas; the dossier lists no replay.
 - Ruled out: a signature another party already acted on: the voucher is checked in the same call that mints.
-- Ruled out: unfixed third-party: the buyer who loses is the sender (msg.sender is hashed at line 1840); the reason is no-vouch.
-- Ruled out: unfixed no-vouch: the mint takes only the signature and never calls the signer, and the hash binds msg.sender (1840), so the signer's code cannot run first in a buyer's transaction; the signer can call it only for its own address.
+- Ruled out: the interim no-vouch reading: the buyer loses the mint and the signer key does not lose; third-party holds (#3442, #3437; #4368).
+- Ruled out: a vouch by the signer: the mint takes only the signature and never calls the signer, and the hash binds msg.sender (1840), so the signer's code cannot run first in a buyer's transaction; the signer can call it only for its own address.
 - Ruled out: value: no ETH held; the 4.00141 LINK is spent on VRF fees by the owner through chainLinkGetSeed.
 - Ruled out: copies: none in the dossier; this address alone runs the code.
 - Ruled out: a sender gas limit: no replay in the dossier; the recovery forwards all gas.

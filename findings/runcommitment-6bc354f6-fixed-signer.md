@@ -23,7 +23,7 @@ value:
   basis: held
 activity: {}
 impact: funds-loss
-unfixed: no-vouch
+unfixed: third-party
 action: Deploy a new contract with a new attestor before the attestor key's account takes real code.
 evidence_level: source
 checks:
@@ -351,12 +351,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 card holds: claim requires the athlete sender and ecrecover equal to the immutable attestor; four expired stakes forfeit to the treasury; open whose question keeps it candidate."
   claims: "e3f2e033cad0f9aa9fe34e23e71d17d93f70357f1cd30c821fadd0f67698058b"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Athletes submit the claim and lose their stakes; the attestor does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "96355e667789dbda8b44f4550aae27d9f04c9f95da15068674a865a86985325c"
 related: []
 ---
 
 ## What happens
 
-Athletes stake ETH and reclaim it only on the attestor's signature. If that account takes real code, claims fail and stakes are forfeited; EIP-7702 delegations work. The athlete sends the claim and cannot make the attestor vouch. Four unsettled stakes are past deadline; new commitments stay open.
+Athletes stake ETH and reclaim it only on the attestor's signature. If that account takes real code, claims fail and stakes are forfeited: athletes lose their stakes, the attestor does not. The athlete sends the claim and cannot make it vouch. Four stakes are past deadline; commits stay open.
 
 ## Evidence
 
@@ -368,7 +374,7 @@ Athletes stake ETH and reclaim it only on the attestor's signature. If that acco
 
 ### Mechanism
 
-claim (lines 173-207) requires the caller to be the athlete (line 177), the deadline not passed (line 178), the matching window, pace, threshold and an unused transcript hash, rebuilds the EIP-712 digest and requires recover(digest, signature) to equal the immutable attestor (line 198). recover (lines 231-242) rejects bad lengths and high s and calls ecrecover with all gas (line 241); there is no ERC-1271 branch. On a match the stake goes to the athlete (line 205). The attestor is immutable (line 52), set in the constructor (line 102); there is no owner, setter or upgrade. After the deadline forfeit (lines 213-225) sends an unclaimed stake to its forfeitTo address. If the attestor's account takes real code, ecrecover returns nothing for it, claims revert, and stakes end at their forfeit address. Only the athlete can send claim (line 177), so the attestor's own code cannot vouch there. At the block id 0 is settled and ids 1-4 are unsettled and past deadline (forfeit(1) and forfeit(4) run), holding 0.00248416 ETH; commit (lines 118-147) opens new commitments.
+claim (lines 173-207) requires the caller to be the athlete (line 177), the deadline not passed (line 178), the matching window, pace, threshold and an unused transcript hash, rebuilds the EIP-712 digest and requires recover(digest, signature) to equal the immutable attestor (line 198). recover (lines 231-242) rejects bad lengths and high s and calls ecrecover with all gas (line 241); there is no ERC-1271 branch. On a match the stake goes to the athlete (line 205). The attestor is immutable (line 52), set in the constructor (line 102); there is no owner, setter or upgrade. After the deadline forfeit (lines 213-225) sends an unclaimed stake to its forfeitTo address. If the attestor's account takes real code, ecrecover returns nothing for it, claims revert, and stakes end at their forfeit address. Only the athlete can send claim (line 177), so the attestor's own code cannot vouch there. At the block id 0 is settled and ids 1-4 are unsettled and past deadline (forfeit(1), forfeit(4) run), holding 0.00248416 ETH; commit (lines 118-147) opens new commitments.
 
 ### Checks
 
@@ -376,13 +382,13 @@ claim (lines 173-207) requires the caller to be the athlete (line 177), the dead
 - Ruled out: an ERC-1271 path: recover calls ecrecover only (lines 231-242); no isValidSignature selector.
 - Ruled out: a way to replace the attestor: immutable (line 52), set in the constructor (line 102); not a proxy, no upgrade function.
 - Ruled out: a fixed gas amount: ecrecover is Solidity's builtin, forwarding all gas (line 241); nothing breaks with nobody migrating.
-- Ruled out: a signature another party relied on: the attestation is checked in the same claim call that pays; the athlete delivers nothing against it.
+- Ruled out: a signature another party relied on: the attestation is checked in the same claim call that pays.
 - Ruled out: the athlete's own signature: the recovered address is compared with the attestor (line 198), not the athlete or caller.
 - Ruled out: the attestor as beneficiary: every commitment's forfeit address, 0xd7c8f474c5717f2bd7acf2c3092939cd24422f1a, is not the attestor.
 - Ruled out: a direct path for the attestor: claim requires the caller to be the athlete (line 177).
 - Ruled out: the claim path closed for good: the four stakes are past deadline (forfeit(1) and forfeit(4) run), but commit (lines 118-147) opens new ones.
 - Ruled out: an athlete with real code: claim pays the athlete with a call that forwards all gas (line 205).
-- Ruled out: covered by the amended text: only the athlete sends claim (line 177) and cannot make the attestor's account vouch; no-vouch stands (#3673).
+- Ruled out: coverage by the amended text: only the athlete sends claim (line 177) and cannot make the attestor vouch; athletes lose their stakes and the attestor does not lose; third-party stands (#3442, #3437; #4368).
 - Ruled out: copies: the dossier lists no other address running this code.
 
 ### Questions
