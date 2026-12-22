@@ -2,9 +2,9 @@
 id: questions-31953828-stipend-locked-payout
 format: 2
 title: 'Questions pays an answer''s author only by a transfer the last voter sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The last vote pays the author by transfer; a coded author makes that vote revert and is never paid.'
+justification: 'The last vote pays the author by transfer; a coded author is never paid, and a spam vote sends it to the asker.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: funds-loss
 action: 'Keep the account you answer with free of code that can''t take 2,300 gas until your answer has all its votes.'
 evidence_level: source
 checks:
@@ -90,19 +90,25 @@ checks:
   line: 206
   has: 'questions[questionId].creator.transfer(questions[questionId].paymentForAnswer);'
   says: 'a fifth vote with a rating of zero or below pays the question''s creator'
-  for: [notes]
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fifth vote pays the author by transfer (201); a refusal reverts it, and a spam fifth vote pays the creator instead (206), checked: funds-loss per the ruling"
+  claims: "6b6c0f5085485ba2e934e17a6284a6e7dac642a1f3c25370807fde89c7376cc2"
 related: []
 ---
 
 ## What happens
 
-Questions pays people who answer. An answer's author is paid with transfer in the transaction of the last voter it needs. If the author's account has code that can't take the 2,300-gas stipend, that vote reverts: the author is never paid, and the last voter can't vote or be paid either.
+Questions pays those who answer. An author is paid with transfer in the last needed voter's transaction. If the author's account has code that can't take the 2,300-gas stipend, that vote reverts: the author is never paid, and a fifth vote marking it spam can pay the asker instead.
 
 ## Evidence
 
@@ -124,12 +130,10 @@ At the block: balance 0.006 ETH; the replayed payment was in block 26,539,163.
 - Executed as a read-only call on the state before a real payout (block 26,539,163), with a stand-in at its sender's address: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the author can make: none, and an author can't vote for its own answer.
 
-### Questions
-
-- A fifth voter who marks the answer as spam, when that brings its rating to zero or below, sends a coded author's payment to the question's creator (line 206). Is that funds-loss (it goes to someone else), or does funds-locked stand because it stays in the contract until then?
-
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes in the 90 days to the block and hold less than 0.1 ETH.
 - 2026-12-22: #4529: read again: left a candidate; a spam vote can send a coded author's payment to the question's creator (line 206), a question on impact for the lead.
+- 2026-12-22: #4529: re-rated funds-loss on the lead's ruling (08:29 on #4469, again at 10:55): a prize a coded winner can't take goes to other players.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

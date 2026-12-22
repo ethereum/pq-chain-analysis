@@ -2,9 +2,9 @@
 id: minewar-dbbd9e60-stipend-locked-payout
 format: 2
 title: 'Minewar pays its round''s top players by sends another player triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Anyone''s call ends a round and pays the top ten by unchecked send; a coded player''s prize goes into the next round.'
+justification: 'Anyone''s call ends a round and pays the top ten by unchecked send; a coded player''s prize goes to the next leaders.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: funds-loss
 action: 'Keep the account you play with free of code that can''t take 2,300 gas until the round is paid; no function lets you claim.'
 evidence_level: source
 checks:
@@ -89,18 +89,31 @@ checks:
   is: 10675355813548120
   says: 'the contract holds 0.0107 ETH'
   for: [evidence-2, whose, notes]
+- id: from-balance
+  source: '0xdbbd9e60fb406521c3c7da7172e46dedf8d238cb'
+  file: Minewar.sol
+  line: 202
+  has: 'uint256 balance = SafeMath.div(SafeMath.mul(this.balance, 90), 100);'
+  says: 'each lottery shares 90 percent of the whole balance'
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: lottery pays the top ten by unchecked send (207) from 90% of the balance (202); a refused prize stays for the next lottery's leaders: funds-loss per the ruling"
+  claims: "f7b8b04ea0800805fc0a607f52f2e5c2af661ad4842fc54681fb1972f7bbbdf6"
 related: []
 ---
 
 ## What happens
 
-Minewar is a mining game whose rounds end when anyone calls lottery, which pays the ten best players with send. If a player's account has code that can't take the 2,300-gas stipend, its prize isn't paid. The round closes all the same, and the ETH stays in the pot for later players.
+Minewar is a mining game whose rounds end when anyone calls lottery, which pays the ten best players with send. If a player's account has code that can't take the 2,300-gas stipend, its prize isn't paid. The round closes all the same, and the ETH goes to the next round's best players.
 
 ## Evidence
 
@@ -111,7 +124,7 @@ Minewar is a mining game whose rounds end when anyone calls lottery, which pays 
 
 ### Mechanism
 
-Players buy and sell game items, and updateRankList keeps the twenty with the highest rate (line 619). lottery, once the deadline has passed, sends 5% to the administrator and shares 90% of the balance among the first ten (line 207), then starts a new round, which clears the ranking. A refused send changes nothing else, so the prize is lost to the player.
+Players buy and sell game items, and updateRankList keeps the twenty with the highest rate (line 619). lottery, once the deadline has passed, sends 5% to the administrator and shares 90% of the balance among the first ten (line 207), then starts a new round, which clears the ranking. A refused send changes nothing else, so the prize is lost to the player. It stays in the balance, 90 percent of which the next lottery shares (line 202).
 
 The player can call lottery itself as long as its account's code takes a 2,300-gas transfer once warm, but anyone else can call it first. The call requires the sender to be the transaction's origin.
 
@@ -124,12 +137,10 @@ At the block: balance 0.0107 ETH; the replayed round was paid in block 26,369,15
 - Executed as a read-only call on the state before a real payout (block 26,369,152), with a stand-in at its sender's address: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the player can make: none.
 
-### Questions
-
-- A prize a coded player can't take stays in the balance, 90 percent of which the next round shares among its leaders (line 207). Is that funds-loss (it goes to other players), or does funds-locked stand because it stays in the contract until then?
-
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
 - 2026-12-22: #4529: read again: left a candidate until the lead rules whether a prize that passes to other players is funds-loss (question added).
+- 2026-12-22: #4529: re-rated funds-loss on the lead's ruling (08:29 on #4469, again at 10:55): a prize a coded winner can't take goes to other players.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
