@@ -2,7 +2,7 @@
 id: staker-e3507b38-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their POOF back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -159,12 +159,83 @@ checks:
   for:
   - whose
   - notes
+- id: total
+  call: '0xe3507b38342ccb9aa03e5af2dea6c1f54351f553'
+  fn: 'totalSupply()(uint256)'
+  is: 51568000000000000000000
+  says: 'the pool records 51,568 POOF staked in all'
+  for:
+  - notes
+  - whose
+- id: owner-take
+  source: '0xe3507b38342ccb9aa03e5af2dea6c1f54351f553'
+  file: 'contracts/Staker.sol'
+  line: 351
+  has: 'IERC20(tokenAddress).safeTransfer(msg.sender, tokenAmount);'
+  says: 'the owner can transfer any token out with recoverERC20'
+  for:
+  - notes
+- id: holder-1
+  code: '0x347f946839e94d762c2daa474a9c0de7b5961a26'
+  is: empty
+  says: 'one of the nine stakers has no code'
+  for:
+  - notes
+- id: holder-2
+  code: '0xcfe3f9dcc6b580d953b6f62ba59cdd77afb679d2'
+  is: empty
+  says: 'one of the nine stakers has no code'
+  for:
+  - notes
+- id: holder-3
+  code: '0x5ca276a3ee8b01312d1a7bafb8d17b73be729969'
+  is: empty
+  says: 'one of the nine stakers has no code'
+  for:
+  - notes
+- id: holder-4
+  code: '0xac45768b01167402b283329805b4b794a8511d35'
+  is: empty
+  says: 'one of the nine stakers has no code'
+  for:
+  - notes
+- id: holder-5
+  code: '0xde680c2f5cf89f5fb713dc81a260e4e8e7aca43e'
+  is: empty
+  says: 'one of the nine stakers has no code'
+  for:
+  - notes
+- id: holder-6
+  code: '0x789e5227e345c22f3ffa7f434add5e577b876fda'
+  is: empty
+  says: 'one of the nine stakers has no code'
+  for:
+  - notes
+- id: holder-7
+  code: '0x5a8f751ae2b9983c1c186872a83eee24778a07e3'
+  is: empty
+  says: 'one of the nine stakers has no code'
+  for:
+  - notes
+- id: holder-8
+  code: '0xfc5c6462f4c7b3edc49df0a31f4a08a234fc685f'
+  is: empty
+  says: 'one of the nine stakers has no code'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and emergencyWithdraw carry notContract reading extcodesize(msg.sender), pay only msg.sender, and revert with 'contract not allowed' once the caller has code. The pool holds 1,533,549.88 POOF and records 51,568 staked; 0x0050facd holds 8,121 POOF with an EIP-7702 delegation, its withdrawal is refused today and passes once the delegation is cleared; the owner's recoverERC20 can move tokens out. No other card covers this address."
+  claims: "13fca0621abad321830a51f5667d11ed27e6f8379c6265e3332a69f18b70d1ae"
 related: []
 ---
 

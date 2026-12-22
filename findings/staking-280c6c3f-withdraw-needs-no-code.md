@@ -2,7 +2,7 @@
 id: staking-280c6c3f-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their TETH back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -159,12 +159,89 @@ checks:
   for:
   - whose
   - notes
+- id: total
+  call: '0x280c6c3f7c26bc41d1212ef5c5654a4059112f32'
+  fn: 'totalSupply()(uint256)'
+  is: 2229843850583768450000000
+  says: 'the pool records 2,229,843.85 TETH staked in all'
+  for:
+  - notes
+  - whose
+- id: owner-take
+  source: '0x280c6c3f7c26bc41d1212ef5c5654a4059112f32'
+  file: 'Staking.sol'
+  line: 750
+  has: 'require(block.timestamp >= periodFinish + 2 hours, "Lock Time is not over");'
+  says: 'the owner can take tokens out after the reward period'
+  for:
+  - notes
+- id: holder-1
+  code: '0xe9e5f4b04a365d414a651fba2cc68d96a077ec01'
+  is: empty
+  says: 'one of the ten stakers has no code'
+  for:
+  - notes
+- id: holder-2
+  code: '0x16db62ed83bad2de55256c3f87ebb306dd2e09d5'
+  is: empty
+  says: 'one of the ten stakers has no code'
+  for:
+  - notes
+- id: holder-3
+  code: '0x7a22c39e7134dde5c788a218cc0f77961ee5f014'
+  is: empty
+  says: 'one of the ten stakers has no code'
+  for:
+  - notes
+- id: holder-4
+  code: '0x58c51a03e9f82cae6cb67986b2b88d0f2e9b12f2'
+  is: empty
+  says: 'one of the ten stakers has no code'
+  for:
+  - notes
+- id: holder-5
+  code: '0x33951b43934d3f007f254297d1cb80a932a631d3'
+  is: empty
+  says: 'one of the ten stakers has no code'
+  for:
+  - notes
+- id: holder-6
+  code: '0xd5cc0108a139d7b3839dd8b871b5649a34f95b8e'
+  is: empty
+  says: 'one of the ten stakers has no code'
+  for:
+  - notes
+- id: holder-7
+  code: '0x9b7a139f5a0f3717688781b371eb67014471def2'
+  is: empty
+  says: 'one of the ten stakers has no code'
+  for:
+  - notes
+- id: holder-8
+  code: '0xf0964230f94b58811722212b8bed150ba888c856'
+  is: empty
+  says: 'one of the ten stakers has no code'
+  for:
+  - notes
+- id: holder-9
+  code: '0x1955c2b0752f1eb9be44499710dd05fc7ad23f95'
+  is: empty
+  says: 'one of the ten stakers has no code'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and emergencyWithdraw carry notContract reading extcodesize(msg.sender), pay only msg.sender, and revert with 'contract not allowed' once the caller has code. The pool holds 2,735,215.27 TETH and records 2,229,843.85 staked for 10 stakers; 0x59bda97b holds 25,438.49 TETH with an EIP-7702 delegation, its withdrawal is refused today and passes once the delegation is cleared; the owner's recoverERC20 is locked until two hours after the reward period. No other card covers this address."
+  claims: "f5752b2b6e484260f856516ae4c69d46ac3d4b052767047dd3df13a893a039e0"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: farmprorata-8b0e324e-withdraw-needs-no-code
 format: 2
 title: 'Farmers whose account has code cannot get their LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -159,12 +159,55 @@ checks:
   for:
   - whose
   - notes
+- id: holders
+  call: '0x8b0e324eede360cab670a6ad12940736d74f701e'
+  fn: 'getNumberOfHolders()(uint256)'
+  is: 3
+  says: 'three accounts have a stake'
+  for:
+  - notes
+  - evidence-2
+- id: total
+  call: '0x8b0e324eede360cab670a6ad12940736d74f701e'
+  fn: 'totalTokens()(uint256)'
+  is: 15238119249197
+  says: 'the farm records 0.0000152381 LP tokens staked in all'
+  for:
+  - notes
+  - whose
+- id: transfer-any
+  source: '0x8b0e324eede360cab670a6ad12940736d74f701e'
+  file: 'browser/staking14.sol'
+  line: 1190
+  has: 'require(_tokenAddr != trustedDepositTokenAddress, "Admin cannot transfer out deposit tokens from this vault!");'
+  says: 'the owner cannot transfer out the deposited LP token'
+  for:
+  - notes
+- id: holder-1
+  code: '0x4d55fb73c65de29b8251aba448fa9656fa30b573'
+  is: empty
+  says: 'one of the three farmers has no code'
+  for:
+  - notes
+- id: holder-2
+  code: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  is: empty
+  says: 'one of the three farmers has no code'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and emergencyWithdraw carry noContractsAllowed on extcodesize(msg.sender), pay only the caller, and revert with 'No Contracts Allowed!' once the caller has code. The farm holds and records 0.0000152381 LP tokens for 3 stakers, one of them 0xfeedfe9c with an EIP-7702 delegation and 4.91692e-06 LP staked whose withdrawal is refused today and passes once its delegation is cleared; the owner cannot move the deposited token out. No other card covers this address."
+  claims: "5f6e99f64e8c8341976f4345273a3cc337e7cf2eb4dd5b3a622a541be737f266"
 related: []
 ---
 
