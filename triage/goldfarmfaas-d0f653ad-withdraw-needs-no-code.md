@@ -114,12 +114,62 @@ checks:
   says: the owner's token rescue sends tokens to owner()
   for:
   - notes
+- id: owner-recover
+  source: '0xd0f653ad03ca32a792abfa6d6711cdf1311e5d9d'
+  file: dire.sol
+  lines:
+  - 741
+  - 744
+  has: _token.safeTransfer(owner(), amount);
+  says: the owner can also send any amount of any token, the LP token included, to owner() once the farm's duration has passed
+  for:
+  - notes
 - id: receive-reverts
   source: '0xd0f653ad03ca32a792abfa6d6711cdf1311e5d9d'
   file: dire.sol
   line: 749
   has: revert();
   says: receive rejects ETH
+  for:
+  - notes
+- id: eth-arrival
+  tx: '0x78a8133fb64783d2a54dfaf15902c5432b214060081b47d175d3528334735c43'
+  to: '0xd0f653ad03ca32a792abfa6d6711cdf1311e5d9d'
+  ok: true
+  says: 0x3e5f2c0e08fbf49e225c729df38249bbe01c06fe sent the 0.6 ETH to this address in a plain transfer in block 12,119,484
+  for:
+  - notes
+- id: eth-before
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xd0f653ad03ca32a792abfa6d6711cdf1311e5d9d'
+  at: 12119483
+  override:
+    '0xca11bde05977b3631167028862be2a173976ca11':
+      code: '0x6004353160005260206000f3'
+  is: 0
+  says: the address held no ETH one block before the transfer (the override is a balance reader, as Multicall3 was not yet deployed)
+  for:
+  - notes
+- id: eth-after
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xd0f653ad03ca32a792abfa6d6711cdf1311e5d9d'
+  at: 12119484
+  override:
+    '0xca11bde05977b3631167028862be2a173976ca11':
+      code: '0x6004353160005260206000f3'
+  is: 600000000000000000
+  says: the address held 0.6 ETH from the block of the transfer
+  for:
+  - notes
+- id: empty-then
+  code: '0xd0f653ad03ca32a792abfa6d6711cdf1311e5d9d'
+  at: 12678579
+  is: empty
+  says: the address had no code until the farm was deployed in block 12,678,580, so the ETH arrived before the farm existed
   for:
   - notes
 - id: staker-code
@@ -266,16 +316,17 @@ GoldFarmFaaS keeps its staker's LP tokens and pays them out only in withdraw, wh
 
 ### Mechanism
 
-noContract calls Address.isContract(account) (dire.sol lines 705-708), which reads extcodesize (line 397) and reverts with "Contracts are not allowed to interact with the farm" when it is not zero. withdraw(uint256) (lines 849-862) carries noContract(msg.sender) and transfers the staker's LP tokens with lpToken.safeTransfer(msg.sender, amount) (line 855). getReward and getReward1 (lines 871-889) also carry noContract and pay rewardToken and rewardToken1, but the farm holds none of either. ClaimLPReward (lines 981-990) has no gate, but lpTokenReward for this staker is zero. The owner's emergencySaveLostTokens sends tokens to owner() (lines 977-979), not to the staker. An account that adopts code under EIP-8298 keeps it for good; an EIP-7702 delegation reads as 23 bytes of code and the staker can clear it with its key.
+noContract calls Address.isContract(account) (dire.sol lines 705-708), which reads extcodesize (line 397) and reverts with "Contracts are not allowed to interact with the farm" when it is not zero. withdraw(uint256) (lines 849-862) carries noContract(msg.sender) and transfers the staker's LP tokens with lpToken.safeTransfer(msg.sender, amount) (line 855). getReward and getReward1 (lines 871-889) also carry noContract and pay rewardToken and rewardToken1, but the farm holds none of either. ClaimLPReward (lines 981-990) has no gate, but lpTokenReward for this staker is zero. The owner's emergencySaveLostTokens sends tokens to owner() (lines 977-979), not to the staker, and so does recoverLostTokensAfterFarmExpired (lines 741-744), for any amount of any token once the farm's duration has passed; an admin who can pay out does not change `funds-locked`. An account that adopts code under EIP-8298 keeps it for good; an EIP-7702 delegation reads as 23 bytes of code and the staker can clear it with its key.
 
 ### Checks
 
-- At block 26,663,900: the staker 0xbeeec84b8d10051b86089eb9138c2a619bc87c08 has 23 bytes of code, an EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b. Its balanceOf is 5,282,187,308,935 LP-token units (DIREWOLF, 2 decimals), and the farm's lpToken balanceOf is 5,195,090,929,871, so withdraw of that amount is backed. withdraw(5,195,090,929,871) called from the staker reverts with "Contracts are not allowed to interact with the farm"; with a state override that clears the staker's code it succeeds. The farm holds no rewardToken (FEG) or rewardToken1 ($GOLD), so getReward and getReward1 pay nothing; lpTokenReward(staker) is 0. The farm holds 0.6 ETH, and receive() reverts (line 749), so no function sends ETH out.
+- At block 26,663,900: the staker 0xbeeec84b8d10051b86089eb9138c2a619bc87c08 has 23 bytes of code, an EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b. Its balanceOf is 5,282,187,308,935 LP-token units (DIREWOLF, 2 decimals), and the farm's lpToken balanceOf is 5,195,090,929,871, so withdraw of that amount is backed. withdraw(5,195,090,929,871) called from the staker reverts with "Contracts are not allowed to interact with the farm"; with a state override that clears the staker's code it succeeds. The farm holds no rewardToken (FEG) or rewardToken1 ($GOLD), so getReward and getReward1 pay nothing; lpTokenReward(staker) is 0. The farm holds 0.6 ETH, and receive() reverts (line 749), so no function sends ETH out. The ETH came in one plain transfer from 0x3e5f2c0e08fbf49e225c729df38249bbe01c06fe in block 12,119,484 (balance 0 one block before, 0.6 ETH from then on), before the farm was deployed at this address in block 12,678,580; the address had no code at block 12,678,579. It is neither the staker's stake nor the farm's proceeds.
 
 ### History
 
 - 2026-12-19: read on #3690 from the gist of #3658; scaffolded by tools/new_finding.py at block 26663900.
+- 2026-12-22: #4564: added the owner's recoverLostTokensAfterFarmExpired; traced the 0.6 ETH to a plain transfer from 0x3e5f2c0e before deployment; kept a candidate on which whose applies.
 
 ### Questions
 
-- Whose is the 0.6 ETH the farm holds (value.usd 940)? receive() reverts and no function sends ETH, so it is not the staker's LP stake; a reader of #3737 could not establish whose it is, and the merge gate wants value.whose on a confirmed card that holds value.
+- The 0.6 ETH came from 0x3e5f2c0e in a plain transfer before deployment and cannot leave; which `whose` applies, or should it be excluded from value?
