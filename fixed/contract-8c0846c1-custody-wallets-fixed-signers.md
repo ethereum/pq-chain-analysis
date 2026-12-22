@@ -139,6 +139,16 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show ecrecover with all gas, an owner-only require, signerNum 2, initialized flag set and no ERC-1271 selector: a fixed owner set, matching PQ-17."
   claims: "9d48a0d6b0d6353cc5c7943dd241b59dce2e418265e2b1852bbbe50a8679837e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: a custody deposit address. 0xbd69...aa57 created it through factory 0x6066...5e0d (tx 0xd57c4fad,
+    owners 0x38e7...72ff, 0x4a38...4dd2, 0x6c9d...6cd1, 2 of 3, none with code or a transaction at the block) and
+    sent all 11 spends on record; the USDT came from many unrelated senders and is swept to addresses the operator
+    picks (a sibling wallet of the same factory, 0x14a6...fdba, also feeds it), so it is the custodian''s to move. The
+    operator sends the spend and calls the migrated owners'' wallets first, so they vouch; the destination is in the
+    signed hash and ETH goes by a 20,000-gas call, so nothing else locks.'
 related: []
 ---
 

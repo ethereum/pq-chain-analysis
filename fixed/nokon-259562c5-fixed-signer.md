@@ -145,6 +145,11 @@ reviews:
     set, and pays the payee 0x44f6 by a 2,300-gas transfer; the 0.372 ETH locks once both keys take real code, or
     if the payee takes code that refuses 2,300 gas. Re-rated MEDIUM to INFORMATIONAL, PQ-17, funds-locked. The refuter''s
     objections (the 2,300-gas clause, the action''s timing) were applied by the reader.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: transferEth (Nokon.sol 232-241) pays only the fixed payee authAddress 0x44f6, itself one of the two authorised signers, and the ETH is the operators'' presale proceeds: the signers send their own payout, so the signing wallet vouches and the payee is warmed or runs first (the owner''s rulings on #3455 and #3442); no buyer''s funds wait on the signature.'
 related: []
 ---
 

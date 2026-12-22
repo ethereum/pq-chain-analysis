@@ -2,7 +2,7 @@
 id: contract-36a96d03-claim-needs-no-code
 format: 2
 title: "Lottery winners who move their account to code cannot claim their WETH"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a winner moves its account to code; then claimTickets, the only payout, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0xe1fce28a6b277d2d302f3e7e01313f0cbc5d130e"
 value:
   usd: 372
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -179,12 +179,80 @@ checks:
   says: "the code has no withdrawBank function"
   for:
   - notes
+- id: lot1
+  call: "0x36a96d039cf0b6b8472cf4b970ef3b314a2d637c"
+  fn: "viewLottery(uint256)(uint8,uint256,uint256,uint256,uint256,uint256[6],uint256,uint256[6],uint256[6],uint256,uint256,uint256,uint32)"
+  args:
+  - 1
+  is:
+  - 3
+  - 1690640603
+  - 1690640603
+  - 0
+  - 0
+  - [250, 375, 625, 1250, 2500, 5000]
+  - 2000
+  - [0, 0, 0, 0, 0, 0]
+  - [0, 0, 0, 0, 0, 0]
+  - 0
+  - 0
+  - 0
+  - 1000000
+  says: "lottery 1 collected nothing"
+  for:
+  - whose
+  - notes
+- id: lot2
+  call: "0x36a96d039cf0b6b8472cf4b970ef3b314a2d637c"
+  fn: "viewLottery(uint256)(uint8,uint256,uint256,uint256,uint256,uint256[6],uint256,uint256[6],uint256[6],uint256,uint256,uint256,uint32)"
+  args:
+  - 2
+  is:
+  - 3
+  - 1690640819
+  - 1690642800
+  - 50000000000000000
+  - 2000
+  - [250, 375, 625, 1250, 2500, 5000]
+  - 200
+  - [0, 0, 0, 0, 0, 0]
+  - [0, 0, 0, 0, 0, 0]
+  - 0
+  - 2
+  - 99950000000000000
+  - 1241511
+  says: "lottery 2 sold tickets 0 and 1 for 0.09995 WETH, with no winner"
+  for:
+  - whose
+  - notes
+- id: lot2-owner
+  call: "0x36a96d039cf0b6b8472cf4b970ef3b314a2d637c"
+  data: "0x05531eeb000000000000000000000000e1fce28a6b277d2d302f3e7e01313f0cbc5d130e000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064"
+  is: "0x000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000f5f27000000000000000000000000000000000000000000000000000000000019c098000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "the owner holds both of lottery 2's tickets"
+  for:
+  - whose
+  - notes
+- id: lot3-owner
+  call: "0x36a96d039cf0b6b8472cf4b970ef3b314a2d637c"
+  data: "0x05531eeb000000000000000000000000e1fce28a6b277d2d302f3e7e01313f0cbc5d130e000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064"
+  is: "0x000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000015372b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000"
+  says: "the owner holds ticket 2 of lottery 3; tickets 3 and 4 are another account's"
+  for:
+  - whose
+  - notes
 sources:
 - who: "skylenet:T-01a2990b-a4fd-7170-99d9-50b6c3a65a1e, DeepSeek"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2928c-d8d3-756a-8dd2-ccfc38726bc7, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimTickets (0xc914914f) is gated and the only payout; whose mixed: lottery 3's pot is the owner's lottery-2 carry-over and ticket 2 plus tickets 3-4 of another account (lot2-owner, lot3-owner)"
+  claims: "f3710a34da81562b7ea033b0aa883a363d8ab2e69d15dc7525a6bb5330bb5f60"
 related: []
 ---
 
@@ -202,7 +270,7 @@ This unverified lottery holds players' ticket money in WETH and pays winners in 
 
 ### Mechanism
 
-The code is unverified (18,510 bytes). claimTickets(uint256,uint256[],uint32[]) has selector 0xc914914f. Its entry reads CALLER EXTCODESIZE and reverts "Contract not allowed" when the caller has code (gate at 0x2a35; the same gate is at 0x179f in buyTickets), then requires msg.sender == tx.origin and reverts "Proxy contract not allowed". Each ticket is checked against msg.sender as owner, and the total is paid with a token transfer (selector a9059cbb, helper at 0x3854) in the token at storage slot 0x0b, which cakeToken() answers as WETH (0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2). At the block, currentTicketId is 5 and lottery 3 is Open past its end with firstTicketId 2 and 0.247901 WETH collected, exactly the contract's WETH balance; Until the operator, the owner and a live account, closes and draws lottery 3, no ticket can claim: the claim path is dormant, and after the draw its winners claim WETH only through claimTickets. No other function pays a ticket holder; recoverWrongTokens is onlyOwner and pays the owner.
+The code is unverified (18,510 bytes). claimTickets(uint256,uint256[],uint32[]) has selector 0xc914914f. Its entry reads CALLER EXTCODESIZE and reverts "Contract not allowed" when the caller has code (gate at 0x2a35; the same gate is at 0x179f in buyTickets), then requires msg.sender == tx.origin and reverts "Proxy contract not allowed". Each ticket is checked against msg.sender as owner, and the total is paid with a token transfer (selector a9059cbb, helper at 0x3854) in the token at storage slot 0x0b, which cakeToken() answers as WETH (0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2). At the block, currentTicketId is 5 and lottery 3 is Open past its end with firstTicketId 2 and 0.247901 WETH collected, exactly the contract's WETH balance. Until the operator, the owner and a live account, closes and draws lottery 3, no ticket can claim: the claim path is dormant, and after the draw its winners claim WETH only through claimTickets. No other function pays a ticket holder; recoverWrongTokens is onlyOwner and pays the owner. Where the WETH came from: lottery 2's two tickets were the owner's and won nothing, so its pot, less the 2% treasury fee, seeds lottery 3 (0.097951 WETH); lottery 3's three tickets (2, 3 and 4; currentTicketId 5) added 0.14995 WETH, of which ticket 2 is the owner's and tickets 3 and 4 another account's. The 0.247901 WETH is thus about 60% the owner's and 40% another player's: `whose` mixed.
 
 ### Checks
 
@@ -211,11 +279,8 @@ The code is unverified (18,510 bytes). claimTickets(uint256,uint256[],uint32[]) 
 - The code runs at two addresses: 0x36a96d039cf0b6b8472cf4b970ef3b314a2d637c and 0x1e3d400b9dfc445ce0d51fe10723638ac92bcbec; both hold WETH at the block.
 - eth_getCode at block 26,660,000: 18,510 bytes; not a proxy; owner() is 0xe1fce28a6b277d2d302f3e7e01313f0cbc5d130e.
 
-### Questions
-
-- Whose is the WETH held? It is lottery 3's ticket money, of which the treasury takes its fee at the draw; who bought the tickets is not read (their purchases lie outside any narrow window).
-
 ### History
 
 - 2026-12-21: filed from the token-holder scan of #3514's CALLER EXTCODESIZE matches on #4207.
 - 2026-12-21: checked on task #4252: the operator is live, the claim path is dormant until a draw, and `whose` emptied with the question.
+- 2026-12-21: on task #4329: `whose` set to mixed: the owner bought lottery 2's tickets and one of lottery 3's, another account two.

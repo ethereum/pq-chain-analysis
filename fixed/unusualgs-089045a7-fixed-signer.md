@@ -158,6 +158,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _verifySignature requires ECDSA.recover == CONTRACT_OWNER (Base_ERC721a.sol:96-98), set only in the constructor (:28); withdraw uses transfer (:52); tx 0xe694 calls mintAllowList"
   claims: "7c5ec5c946e07e6eaa9518d85637858ff76e1bbbf7e7a1c3a5e80b20ef9176da"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the money is the owner''s mint proceeds, and only the owner sends withdraw (Base_ERC721a.sol 50-53, caller check on CONTRACT_OWNER), which pushes the balance to the owner itself: its own transaction runs or warms its code, so the 2,300-gas push does not lock (the owner''s ruling on #3455); buyers'' allow-list mints only revert with a refund, and the public mint stays open.'
 related: []
 ---
 

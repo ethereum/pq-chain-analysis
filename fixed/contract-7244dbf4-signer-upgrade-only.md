@@ -158,6 +158,11 @@ reviews:
     MinimumViableMultisig proxy: every payout needs both owners'' ECDSA signatures; no admin, no owner setter, no
     ERC-1271, no direct path; once either owner''s account has real code, the 0.76 ETH and 110.59 USDT lock: funds-locked;
     the action has both owners sign them out first. Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: execTransaction has no caller check (the implementation''s only CALLER byte is in its metadata), so an owner whose account took real code sends the payout from that code, or has a sender call it first, and vouches for its own signature; the other owner''s plain key recovers as today. The money is the two owners'' own, the payout CALL and the recovery forward all gas, so nothing else locks.'
 related: []
 ---
 
