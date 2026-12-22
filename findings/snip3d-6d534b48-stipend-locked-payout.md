@@ -2,7 +2,7 @@
 id: snip3d-6d534b48-stipend-locked-payout
 format: 2
 title: 'One killed soldier''s code blocks the refund line of Snip3D'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Refunds leave one by one by transfer; a coded player at the head can''t be paid and blocks everyone behind it.'
 category: migration-notice
@@ -111,7 +111,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Payoutnextrefund pays the head by transfer (352) once the pot passes 0.1 ETH, which anyone can top up; push runs back it; 2,661 wait"
+  claims: "e85286acf5107dcec4cfbd604cef61f9447e193323e7285a026d7c474bae9eb5"
 related: []
 ---
 
@@ -143,3 +149,4 @@ At the block: NextInLine 165, NextAtLineEnd 2826, refund pot 0.0894 ETH, just un
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
