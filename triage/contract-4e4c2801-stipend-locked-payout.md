@@ -36,7 +36,7 @@ checks:
 - id: fn-payout
   bytecode: '0x4e4c2801e5373548725642ae8753f701fbfd31a9'
   has: '0x639a76c4b2'
-  says: 'the code has the deposit function 0x9a76c4b2'
+  says: 'the code has the selector 0x9a76c4b2'
   for: [what, notes]
 - id: push-plain
   call: '0x28c6c06298d514db089934071355e5743bf21d60'
@@ -90,6 +90,28 @@ checks:
   is: 107000000000000000
   says: 'the contract holds 0.107 ETH'
   for: [evidence-2, whose, notes]
+- id: addjp
+  selector: '0x4e4c2801e5373548725642ae8753f701fbfd31a9'
+  fn: addJP(address)
+  says: '0x9a76c4b2 is addJP(address), as in x2jpCredit''s source'
+  for: [notes]
+- id: paydeposits
+  selector: '0x4e4c2801e5373548725642ae8753f701fbfd31a9'
+  fn: payDeposits(uint256)
+  says: 'the code has payDeposits(uint256), as in x2jpCredit''s source'
+  for: [notes]
+- id: paused
+  call: '0x4e4c2801e5373548725642ae8753f701fbfd31a9'
+  fn: paused()(bool)
+  is: false
+  says: 'deposits are open'
+  for: [notes]
+- id: jackpot
+  call: '0x4e4c2801e5373548725642ae8753f701fbfd31a9'
+  fn: jackpotAmount()(uint256)
+  is: 95000000000000000
+  says: 'the jackpot counter is 0.095 ETH, the amount the executed payout sends'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -112,7 +134,7 @@ This contract lines up deposits for a fixed return, and anyone can call its payo
 
 ### Mechanism
 
-deposit(address) (0x9a76c4b2) stores msg.sender's deposit with its return and due time. The payout function, selector 0x00000000, takes a number of deposits, marks each due one as paid and sends its payout with a CALL that carries the 2,300-gas stipend. In the executed call a refusal did not stop the queue: the call succeeded and the coded depositor got nothing. So a refusal costs the depositor its own payout and does not block those behind it, unlike the other contracts of the same ruling.
+The code has the functions of x2jpCredit (addJP(address) at 0x9a76c4b2, payDeposits(uint256)); its fallback takes deposits and runs the payout, which takes a number of deposits, marks each due one as paid and sends its payout with a CALL that carries the 2,300-gas stipend. In the executed call a refusal did not stop the queue: the call succeeded and the coded depositor got nothing. So a refusal costs the depositor its own payout and does not block those behind it, unlike the other contracts of the same ruling.
 
 The depositor can make the call itself as long as its account's code takes a 2,300-gas transfer once warm, but anyone else can make it first.
 
@@ -125,7 +147,12 @@ At the block: 9 deposits, 4 paid; the other five are 0xb4e8a132's (no code) and 
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim that pays the depositor alone: none in the code.
 
+### Questions
+
+- The executed payout sends 0xb4e8a132 exactly the jackpot counter (0.095 ETH), so what a third party's call pays now is the jackpot, not a queued deposit. In x2jpCredit's verified source, which has the same functions, the jackpot payout also sends the rest of the balance to the owner and pauses deposits; this address's code was not traced that far. Should What happens and the evidence describe the jackpot payout, and does that sweep take the ETH the unpaid deposits wait on?
+
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-22: #4460: the selector 0x9a76c4b2 is addJP(address), not deposit(address); kept a candidate with the question above.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
