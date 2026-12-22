@@ -2,7 +2,7 @@
 id: royaltysplitter-df9a7c4b-stipend-locked-payout
 format: 2
 title: 'One payee''s code locks both payees'' shares in a royalty splitter'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Both shares leave in one call by transfer; if either payee''s code refuses it, neither is paid, and nothing can change.'
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 34036
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -95,10 +95,19 @@ checks:
   reverts: true
   says: 'the same call reverts once that account has code that needs more than 2,300 gas'
   for: [evidence-1, justification, what, action]
-- id: created
-  tx: '0x71a34e1475943854e4b61c5fdb54abc61cf6b5fe69db445f849ba397d1dffecc'
-  ok: true
-  says: 'the contract was created by this transaction, sent by 0xa8da6166, which is neither payee'
+- id: devwallet
+  source: '0xdf9a7c4bad39cc914e204d1adab53da21e2fafaa'
+  file: royaltySplitter.sol
+  line: 229
+  has: '//dev wallet'
+  says: 'the code names the first payee the dev wallet'
+  for: [whose, notes]
+- id: devfee
+  source: '0xdf9a7c4bad39cc914e204d1adab53da21e2fafaa'
+  file: royaltySplitter.sol
+  line: 232
+  has: 'uint256 devFee=5; //5%'
+  says: 'the first payee takes a 5% dev fee of each withdrawal'
   for: [whose, notes]
 - id: w1-code
   code: '0x38201568a7fece8da2248461810a9d42faccf313'
@@ -122,7 +131,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw is open and pays both fixed wallets by transfer (lines 246-250); code at either reverts both; whose operator: 5% devFee to the dev wallet (229,232), royalties are fees"
+  claims: "de63da51876124430e22f3006e9193d3b84d8b7889de25ff44ecf80cd1d45a57"
 related: []
 ---
 
@@ -141,7 +156,7 @@ This splitter collects royalties and pays them to two wallets fixed in its code,
 
 withdraw() has no caller check. It computes 5% (devFee) and sends it to wallet1 (0x38201568, commented as the dev wallet), then the rest to wallet2 (0x010c1b55), each with transfer. Either failure reverts the call. The wallets are set in the code with no setter, there is no owner, and nothing else sends ETH.
 
-Whose money: the two payees'. Neither is the deployer: 0xa8da6166 sent the creating transaction. Etherscan's list shows wallet2 paying that deployer 1.2 ETH in block 14,263,467, before the deployment, and the splitter has paid both wallets about 60 times. So these are separate parties, as far as the chain shows; who they are is not established.
+Whose money: royalties, split as a 5% dev fee to wallet1, which the code calls the dev wallet (lines 229, 232), and the rest to wallet2. Royalties and fees are the operator's money, so `whose` is operator. Who holds each wallet is not established.
 
 At the block: balance 2.3524 ETH. wallet1 has an EIP-7702 delegation to 0x63c0c19a and still takes the transfer; wallet2 has no code.
 
@@ -157,3 +172,4 @@ At the block: balance 2.3524 ETH. wallet1 has an EIP-7702 delegation to 0x63c0c1
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4422 (second reader): confirmed; whose users -> operator: royalties split as a 5% dev fee to the wallet the code calls the dev wallet and the rest to the second wallet are fees (new checks devwallet, devfee); the deployer and 1.2 ETH sentences and their tx check dropped (#4338 ruling 2).

@@ -2,7 +2,7 @@
 id: kelepoolstaking-acba4cfe-stipend-locked-payout
 format: 2
 title: 'KelePool pays small stakers back only by a transfer its operator sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the operator can refund, by transfer; a coded staker''s refund fails, and nothing obliges the foundation to pay it.'
 category: migration-notice
@@ -125,7 +125,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refund is onlyOperator and pays by transfer (KelePoolStaking.sol:1126,1142); runs: paid without code, reverts with code; foundation withdraw and owner upgrade are not obligations"
+  claims: "e0576cd256b9a0f9e4082c4591b338f63d0212ab229350f8742e189689ae524a"
 related: []
 ---
 
@@ -159,3 +165,4 @@ At the block: balance 2.2497 ETH against 3.3437 ETH recorded in _system.balance;
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4422 (second reader): confirmed; only the operator refunds, by transfer; the foundation's withdraw and the owner's upgrade don't take it out (#4338 ruling 1).

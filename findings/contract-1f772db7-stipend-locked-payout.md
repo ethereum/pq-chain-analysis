@@ -2,7 +2,7 @@
 id: contract-1f772db7-stipend-locked-payout
 format: 2
 title: 'Spot game pays commissions only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner pays commissions, by transfer; a coded participant can''t be paid, and nothing obliges the owner to.'
 category: migration-notice
@@ -102,12 +102,27 @@ checks:
   is: 1094320000000000000
   says: 'the contract holds 1.0943 ETH'
   for: [evidence-2, whose, notes]
+- id: push-other
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73d2a222d29844d83e212f5f2a15ac2ccec583343031611fe0527fd37c575500000000000000000000000000000000000000000000000000000000610000527f00000000000000000000000000000000699d53cd35d253faee82985019f54bc2610020527f59860eae00000000000000000000000000000000000000000000000000000000610040527f7735940100000000000000000000000000000000000000000000000000000000610060527f0000000000000000000000000000000000000000000000000000000000000000610080527f0000077e000000000000000000000000000000000000000000000000000000006100a0527f00000003000000000000000000000000000000000000000000000000000000006100c0527f00000003000000000000000000000000000000000000000000000000000000006100e052600060006100e460007f0000000000000000000000000000000000000000000000000000000000000000731f772db718238d8413bad9b309950a9c5286fd715af161200052611fe05173d2a222d29844d83e212f5f2a15ac2ccec58334303103612020526040612000f3'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: 'the same processing call from another account fails and pays nothing: only the owner can send it'
+  for: [what, evidence-1, justification]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 0xd37c5755 pays a stored participant by transfer; the owner's run pays, the same with code fails, and from another account it fails: owner-only; owner withdraw is not an obligation"
+  claims: "91079b6a401481b6a7f047416be3b8cfdcdb313ff7acf3dc7664542b0fdac16d"
 related: []
 ---
 
@@ -141,3 +156,4 @@ At the block: balance and totalBalance 1.0943 ETH. The last payout was in block 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4422 (second reader): confirmed; a run from another account shows only the owner can send the paying call.

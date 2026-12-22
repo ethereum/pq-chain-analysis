@@ -2,7 +2,7 @@
 id: contract-566ac89e-stipend-locked-payout
 format: 2
 title: 'Ticket lottery pays its winner only by a send another player triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The last ticket''s buyer triggers the prize by unchecked send; a coded winner gets nothing and the draw is cleared.'
 category: migration-notice
@@ -103,12 +103,23 @@ checks:
   is: 1000000000000000000
   says: 'the contract holds 1 ETH'
   for: [evidence-2, whose, notes]
+- id: send
+  bytecode: '0x566ac89e90c4b55961371dce118308ebf5e6fcaf'
+  has: '60a060020a031691906601c6bf526340009082818181858883f15050'
+  says: 'at 0x269 the winner drawn from the slot-2 list gets 0.0005 ETH by a CALL with gas 0 (the stipend only); the result is popped'
+  for: [what, evidence-1, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the sixth ticket's call pays the drawn winner by a stipend-only CALL at 0x269, result popped; runs: paid without code, nothing with code; no ticket waits, sales open"
+  claims: "353deaaf23c09fc7a99e548f14aca837718f26801b559d7fe8641cc9f729bbcd"
 related: []
 ---
 
@@ -142,3 +153,4 @@ At the block: no ticket, balance 1 ETH, which is the reserve and no player's.
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4422 (second reader): confirmed; the send at 0x269 checked in the runtime code.

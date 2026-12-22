@@ -2,7 +2,7 @@
 id: simpledice-84f026a0-stipend-locked-payout
 format: 2
 title: 'SimpleDice pays winners only by sends that anyone can trigger'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone may end a round and loses nothing if a send fails; a coded winner''s prize becomes the team''s fund.'
 category: migration-notice
@@ -117,7 +117,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: endRound is open; payment sends each winner with only a logged failure (SimpleDice.sol:293); runs: paid without code, nothing with code; a new bet is accepted at the block"
+  claims: "4d40fceed5134c60430fb3a9ef3c44167283fcdf2eecbf15c4c6a76d05cbef00"
 related: []
 ---
 
@@ -151,3 +157,4 @@ At the block: round 169, no open bets, fund 1.5657 ETH, which is the whole balan
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4422 (second reader): confirmed; endRound is open to anyone and a failed send is only logged; bets are open.

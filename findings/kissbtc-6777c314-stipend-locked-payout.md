@@ -2,7 +2,7 @@
 id: kissbtc-6777c314-stipend-locked-payout
 format: 2
 title: 'KissBTC pays token sellers only by a send its oracle makes'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Tokens are burned first, then the oracle pays by unchecked send; a coded seller gets nothing. Dormant until re-listed.'
 category: migration-notice
@@ -151,13 +151,19 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: __callback only from the connector's callback account, pays by unchecked send (KissBTC.sol:558,586); the account it used is unlisted and its live admin can relist it: dormant (#4338 r4)"
+  claims: "b1ac11c949cfa09a2d8d8b64b129b613175b4e22272424b15b75abf7c4824cee"
 related: []
 ---
 
 ## What happens
 
-KissBTC holds ETH behind a bitcoin-priced token. A sale burns the tokens at once, and the oracle's callback later pays the seller with send. If the seller's account has code that can't take the 2,300-gas stipend, it gets nothing and the ETH stays. The callback is off today.
+KissBTC holds ETH behind a bitcoin-priced token. A sale burns the tokens at once; the oracle's callback later pays the seller with send. If the seller's account has code that can't take the 2,300-gas stipend, it gets nothing and the ETH stays. The callback account it last used is unlisted now.
 
 ## Evidence
 
@@ -186,3 +192,4 @@ At the block: 2.781 ETH held behind 6,772,647 units; no sale is pending (the one
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4422 (second reader): confirmed as dormant (#4338 ruling 4); What happens now says only that the callback account it last used is unlisted, since other listed accounts were not ruled out.
