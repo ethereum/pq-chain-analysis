@@ -1,0 +1,109 @@
+at	key	who	step	outcome	detail
+2026-12-21T18:23:41Z	fixed-signer|0x85eb20b63bd55b06501eedceef3c7516d4963b65	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x862165c36029812311ada55d2dce17bd0791ad58	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x86c4093b67ca1de65d7148fe4cbe863465fa8e47	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x875c6c366ad49738de6c738127d0510e89e7abbe	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x87c2ac8f8d903d0092175ae889bc4c7231a25cf2	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x883469f772e612d63812e3e2589c672025baad94	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x888888e88e027e5585fa504954dad6246271aa81	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x888a0f7d4f95a191f59b529384c6e127a5fd289c	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x88daf6986837d248763ac38f8b9ca9775e95b2e9	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x8923ed452eab41dacfb9dd5940f565833422d8df	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x89474416e9f6c10701228b10736a7b1d4372865c	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x894f99e775e350a6a5ac0714d98c18f1826d9f83	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x8a8eec7b704f045114ddd6199a9a71f0883af3c6	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x8aa788ef4699b44738242f2baf6d71303a784194	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x8bb9d7e0af2e6547dd51e716b058393fff87c7ad	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x8bd13dcfad09eccc583ff8a222f9ac438d9bca57	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x8c47cf966230e75a130f0fe081fdb42633ddcbd7	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x8c6b2b4991f2b3ba846027a6097c93437269cf66	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x8d45cc2b43fe5ae4c206308de7d8c01ccbecdea3	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x8e40c2917bf43f6d93710f8dcc7a449bd76525ad	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x8eadde503126c735f7c9527fe14d4a0ec6ddf604	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x8f4aa1497c395c0dc6482019c1fd5db6cdee4787	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x8f60ee65dd44260d09628fc6ddc49bbc0f52577b	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x905f39d647d1ac1f9bf1e31444737a9881a71168	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x90b457825555fe8d92276875fc21917b1bc9314d	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x91d6e388af73dac7a4c81fe2b5561272235f2b60	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x92be17af955a0ea1b0fbd16450a77a93aa855075	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x946cea2ab87eb652adbb1074081a475f077e5076	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x94704197f0c095f9ad924e8cc345c51260370405	reader-196	take		
+2026-12-21T18:23:41Z	fixed-signer|0x94836067243cadb3461ab2aa699ea208facfa68b	reader-196	take		
+2026-12-21T18:29:35Z	fixed-signer|0x862165c36029812311ada55d2dce17bd0791ad58	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x86c4093b67ca1de65d7148fe4cbe863465fa8e47	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x875c6c366ad49738de6c738127d0510e89e7abbe	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x888888e88e027e5585fa504954dad6246271aa81	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x888a0f7d4f95a191f59b529384c6e127a5fd289c	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x88daf6986837d248763ac38f8b9ca9775e95b2e9	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x8923ed452eab41dacfb9dd5940f565833422d8df	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x89474416e9f6c10701228b10736a7b1d4372865c	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x894f99e775e350a6a5ac0714d98c18f1826d9f83	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x8c47cf966230e75a130f0fe081fdb42633ddcbd7	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x8eadde503126c735f7c9527fe14d4a0ec6ddf604	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x90b457825555fe8d92276875fc21917b1bc9314d	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x92be17af955a0ea1b0fbd16450a77a93aa855075	reader-196	release		
+2026-12-21T18:29:35Z	fixed-signer|0x94836067243cadb3461ab2aa699ea208facfa68b	reader-196	release		
+2026-12-21T18:29:36Z	fixed-signer|0x85eb20b63bd55b06501eedceef3c7516d4963b65	reader-196	release		
+2026-12-21T18:29:36Z	fixed-signer|0x87c2ac8f8d903d0092175ae889bc4c7231a25cf2	reader-196	release		
+2026-12-21T18:29:36Z	fixed-signer|0x8aa788ef4699b44738242f2baf6d71303a784194	reader-196	release		
+2026-12-21T18:29:36Z	fixed-signer|0x8bb9d7e0af2e6547dd51e716b058393fff87c7ad	reader-196	release		
+2026-12-21T18:29:36Z	fixed-signer|0x8f4aa1497c395c0dc6482019c1fd5db6cdee4787	reader-196	release		
+2026-12-21T18:29:36Z	fixed-signer|0x905f39d647d1ac1f9bf1e31444737a9881a71168	reader-196	release		
+2026-12-21T18:29:36Z	fixed-signer|0x946cea2ab87eb652adbb1074081a475f077e5076	reader-196	release		
+2026-12-21T18:31:16Z	fixed-signer|0x85eb20b63bd55b06501eedceef3c7516d4963b65	reader-196	take		
+2026-12-21T19:17:12Z	fixed-signer|0x8c6b2b4991f2b3ba846027a6097c93437269cf66	a-8c6b2b49	author	finding	confirmed INFORMATIONAL PQ-17 as trecena-8c6b2b49-fixed-signer
+2026-12-21T19:17:15Z	fixed-signer|0x8e40c2917bf43f6d93710f8dcc7a449bd76525ad	a-8e40c291	author	finding	confirmed INFORMATIONAL PQ-17 as customaifactoryv1-8e40c291-fixed-signer
+2026-12-21T19:17:43Z	fixed-signer|0x8f60ee65dd44260d09628fc6ddc49bbc0f52577b	a-8f60ee65	author	finding	confirmed INFORMATIONAL PQ-17 as crumbos-8f60ee65-fixed-signer
+2026-12-21T19:19:00Z	fixed-signer|0x91d6e388af73dac7a4c81fe2b5561272235f2b60	a-91d6e388	author	not-affected	not-affected
+2026-12-21T19:19:08Z	fixed-signer|0x8a8eec7b704f045114ddd6199a9a71f0883af3c6	a-8a8eec7b	author	finding	confirmed INFORMATIONAL PQ-17 as router-8a8eec7b-fixed-signer
+2026-12-21T19:19:39Z	fixed-signer|0x8d45cc2b43fe5ae4c206308de7d8c01ccbecdea3	a-8d45cc2b	author	finding	confirmed INFORMATIONAL PQ-17 as ctrlenter-8d45cc2b-fixed-signer
+2026-12-21T19:21:34Z	fixed-signer|0x91d6e388af73dac7a4c81fe2b5561272235f2b60	r-91d6e388	refuter	agree	
+2026-12-21T19:22:31Z	fixed-signer|0x8a8eec7b704f045114ddd6199a9a71f0883af3c6	r-8a8eec7b	refuter	agree	
+2026-12-21T19:22:46Z	fixed-signer|0x8d45cc2b43fe5ae4c206308de7d8c01ccbecdea3	r-8d45cc2b	refuter	agree	
+2026-12-21T19:22:49Z	fixed-signer|0x8bd13dcfad09eccc583ff8a222f9ac438d9bca57	a-8bd13dcf	author	finding	confirmed INFORMATIONAL PQ-17 as is21usdtswappinggateway-8bd13dcf-fixed-signer
+2026-12-21T19:29:37Z	fixed-signer|0x8c6b2b4991f2b3ba846027a6097c93437269cf66	r-8c6b2b49	refuter	disagree	what-2/title: approvals need not stop; ReadyObsidianKnife has no caller gate and approves the named kycApprovedAddress, so TemploMayor's holder can send approvals from its own account and vouch; what-3/justification: 'warriors submit the signatures' is the current off-chain flow, not enforced by the code; that users cannot vouch does not matter when the signer itself may submit; unfixed (third-party): the signed act moves no money (claims need no signature) and the one who must act can vouch, so
+2026-12-21T19:29:37Z	fixed-signer|0x8e40c2917bf43f6d93710f8dcc7a449bd76525ad	r-8e40c291	refuter	agree	
+2026-12-21T19:29:38Z	fixed-signer|0x8f60ee65dd44260d09628fc6ddc49bbc0f52577b	r-8f60ee65	refuter	agree	
+2026-12-21T19:29:41Z	fixed-signer|0x883469f772e612d63812e3e2589c672025baad94	a-883469f7	author	finding	confirmed INFORMATIONAL PQ-17 as trecena-883469f7-fixed-signer
+2026-12-21T19:29:42Z	fixed-signer|0x94704197f0c095f9ad924e8cc345c51260370405	a-94704197	author	finding	confirmed INFORMATIONAL PQ-17 as trecena-94704197-fixed-signer
+2026-12-21T19:30:07Z	fixed-signer|0x85eb20b63bd55b06501eedceef3c7516d4963b65	a-85eb20b6	author	finding	candidate INFORMATIONAL PQ-17 as mintrich20nftcontract-85eb20b6-fixed-signer
+2026-12-21T19:30:19Z	fixed-signer|0x8a8eec7b704f045114ddd6199a9a71f0883af3c6	reader-196	reader	kept	refuter agreed with no objections; card kept as drafted
+2026-12-21T19:30:20Z	fixed-signer|0x8e40c2917bf43f6d93710f8dcc7a449bd76525ad	reader-196	reader	kept	refuter agreed with no objections; card kept as drafted
+2026-12-21T19:30:20Z	fixed-signer|0x8f60ee65dd44260d09628fc6ddc49bbc0f52577b	reader-196	reader	kept	refuter agreed with no objections; card kept as drafted
+2026-12-21T19:30:21Z	fixed-signer|0x8d45cc2b43fe5ae4c206308de7d8c01ccbecdea3	reader-196	reader	kept	refuter agreed; the invitee submits the holder's signature and loses, so third-party under the 15:00 ruling; kept as drafted
+2026-12-21T19:31:04Z	fixed-signer|0x8c6b2b4991f2b3ba846027a6097c93437269cf66	reader-196	author	finding	confirmed INFORMATIONAL PQ-17 as trecena-8c6b2b49-fixed-signer
+2026-12-21T19:31:12Z	fixed-signer|0x8c6b2b4991f2b3ba846027a6097c93437269cf66	reader-196	reader	kept	refuter disagreed: ReadyObsidianKnife has no caller gate and the approved warrior is a separate argument (lines 386, 406), so the key's own account can send approvals and vouch. I accept the objection under the 15:00 ruling (the signer can send the checking call itself: covered), removed unfixed, and rewrote the title, justification, what-2, what-3, action and the mechanism sentence to match, adding check kyc (line 406). Corrected by reader-196; the refuter's answer is kept as refute-before-edit.json
+2026-12-21T19:31:39Z	fixed-signer|0x91d6e388af73dac7a4c81fe2b5561272235f2b60	r-91d6e388-2	refuter	agree	
+2026-12-21T19:31:53Z	fixed-signer|0x91d6e388af73dac7a4c81fe2b5561272235f2b60	reader-196	reader	removed	not affected: deposite, the only signed function, reverts once vesting has started (line 227); startDate is set (2021-09-27) and setTGE, its only setter, needs it zero; no upgrade path. Two refuters agreed
+2026-12-21T19:41:33Z	fixed-signer|0x94704197f0c095f9ad924e8cc345c51260370405	r-94704197	refuter	agree	
+2026-12-21T19:42:38Z	fixed-signer|0x8bd13dcfad09eccc583ff8a222f9ac438d9bca57	r-8bd13dcf	refuter	agree	
+2026-12-21T19:43:18Z	fixed-signer|0x94704197f0c095f9ad924e8cc345c51260370405	reader-196	reader	kept	refuter agreed with no objections; the key's own account can send approvals and vouch, so no unfixed; kept as drafted
+2026-12-21T19:43:19Z	fixed-signer|0x8bd13dcfad09eccc583ff8a222f9ac438d9bca57	reader-196	reader	kept	refuter agreed with no objections; whose operator (a fund manager withdraws without a quote) checked; kept as drafted
+2026-12-21T19:43:20Z	fixed-signer|0x883469f772e612d63812e3e2589c672025baad94	r-883469f7	refuter	disagree	what-2: 'counts only when that account sends it itself' is too strong; under the amended text a vouch counts whoever sends the transaction once TemploMayor's code has run first in it; justification: the same overstatement ('only in calls that account sends itself'); it should say approvals count only when TemploMayor's account vouches in the transaction that uses them; severity/impact: the card does not say that if the key migrates and never vouches, the 5.36 USDC fee pool can leave only through
+2026-12-21T19:44:01Z	fixed-signer|0x85eb20b63bd55b06501eedceef3c7516d4963b65	r-85eb20b6	refuter	disagree	action: the team cannot settle pending claims, because the router claims only for msg.sender and fees keep accruing while the sale is open; the card should tell the rewards signer's holder not to move the key to real code (keep an EOA or an EIP-7702 delegation) while any MintRich token holds unclaimed fees, and tell claimers to claim
+2026-12-21T19:44:25Z	fixed-signer|0x883469f772e612d63812e3e2589c672025baad94	reader-196	author	finding	confirmed INFORMATIONAL PQ-17 as trecena-883469f7-fixed-signer
+2026-12-21T19:44:39Z	fixed-signer|0x8c6b2b4991f2b3ba846027a6097c93437269cf66	reader-196	reopen		reopened to correct the vouch wording (a 883469f7 refuter objection that applies here too)
+2026-12-21T19:44:41Z	fixed-signer|0x8c6b2b4991f2b3ba846027a6097c93437269cf66	reader-196	author	finding	confirmed INFORMATIONAL PQ-17 as trecena-8c6b2b49-fixed-signer
+2026-12-21T19:44:41Z	fixed-signer|0x94704197f0c095f9ad924e8cc345c51260370405	reader-196	reopen		reopened to correct the vouch wording (a 883469f7 refuter objection that applies here too)
+2026-12-21T19:44:42Z	fixed-signer|0x85eb20b63bd55b06501eedceef3c7516d4963b65	reader-196	author	finding	candidate INFORMATIONAL PQ-17 as mintrich20nftcontract-85eb20b6-fixed-signer
+2026-12-21T19:44:42Z	fixed-signer|0x94704197f0c095f9ad924e8cc345c51260370405	reader-196	author	finding	confirmed INFORMATIONAL PQ-17 as trecena-94704197-fixed-signer
+2026-12-21T19:44:55Z	fixed-signer|0x883469f772e612d63812e3e2589c672025baad94	reader-196	reader	kept	refuter disagreed. Objections 1-2 taken: a vouch counts whoever sends the transaction once the key's code ran first, so I rewrote what-2, the justification and the action to 'vouches in the transaction'. Objection 3 (impact funds-locked for the fee pool) not taken: whether any warrior is still armed is unchecked (it needs a log scan), and the pool is paid only to future winners. Corrected by reader-196; the refuter's answer is in refute-before-edit.json
+2026-12-21T19:44:55Z	fixed-signer|0x8c6b2b4991f2b3ba846027a6097c93437269cf66	reader-196	reader	kept	refuter disagreed: the key's own account can send approvals (lines 386, 406), so I removed unfixed and rewrote the card. Then, on the 883469f7 refuter's point, I reworded what-2 and the action to 'vouches in the transaction' instead of 'sends itself'. Corrected by reader-196; the refuter's answer is in refute-before-edit.json
+2026-12-21T19:44:56Z	fixed-signer|0x85eb20b63bd55b06501eedceef3c7516d4963b65	reader-196	reader	kept	refuter disagreed on the action only: claimers send their own claims through the router, so the team cannot settle them. I replaced the action with keeping the rewards signer free of real code while unclaimed fees remain. Stays a candidate with the router-caller question. Corrected by reader-196; the refuter's answer is in refute-before-edit.json
+2026-12-21T19:44:56Z	fixed-signer|0x94704197f0c095f9ad924e8cc345c51260370405	reader-196	reader	kept	refuter agreed. On the 883469f7 refuter's point, I reworded what-2 and the action to 'vouches in the same transaction' instead of 'sends them'. Corrected by reader-196; the refuter's answer is in refute-before-edit.json
+2026-12-21T19:45:23Z	fixed-signer|0x8d45cc2b43fe5ae4c206308de7d8c01ccbecdea3	reader-196	reopen		reopened on the card check's rejection (class false: unfixed)
+2026-12-21T19:45:25Z	fixed-signer|0x8d45cc2b43fe5ae4c206308de7d8c01ccbecdea3	reader-196	author	finding	confirmed INFORMATIONAL PQ-17 as ctrlenter-8d45cc2b-fixed-signer
+2026-12-21T19:45:25Z	fixed-signer|0x8d45cc2b43fe5ae4c206308de7d8c01ccbecdea3	reader-196	reader	kept	refuter agreed; the card check rejected unfixed third-party (class false): the holder, the signer, loses its unused invites and cannot send the invitee's mint (minter, recipient checks), so under the 15:00 ruling it is no-vouch. I set unfixed: no-vouch and rewrote the mechanism sentence. Corrected by reader-196
+2026-12-21T19:51:55Z	fixed-signer|0x85eb20b63bd55b06501eedceef3c7516d4963b65	reader-196	reopen		reopened on the card check's rejection (unproven: who sends claims)
+2026-12-21T19:52:04Z	fixed-signer|0x85eb20b63bd55b06501eedceef3c7516d4963b65	reader-196	author	finding	confirmed INFORMATIONAL PQ-17 as mintrich20nftcontract-85eb20b6-fixed-signer
+2026-12-21T19:52:16Z	fixed-signer|0x85eb20b63bd55b06501eedceef3c7516d4963b65	reader-196	reader	kept	refuter disagreed on the action: claimers send their own claims, so the team cannot settle them; I replaced the action. The card check then rejected unfixed third-party as unproven (who sends claims). I answered the open question with check routercaller: an eth_call from an arbitrary address through the router's claim function reaches claimRewards and reverts only with 'Invalid signer' (line 242), so claimers send and cannot make the signer vouch; third-party holds, and the card is confirmed. Corrected by reader-196
+2026-12-21T19:53:13Z	fixed-signer|0x85eb20b63bd55b06501eedceef3c7516d4963b65	reader-196	file	kept	findings/mintrich20nftcontract-85eb20b6-fixed-signer.md
+2026-12-21T19:53:13Z	fixed-signer|0x883469f772e612d63812e3e2589c672025baad94	reader-196	file	kept	findings/trecena-883469f7-fixed-signer.md
+2026-12-21T19:53:13Z	fixed-signer|0x8a8eec7b704f045114ddd6199a9a71f0883af3c6	reader-196	file	kept	findings/router-8a8eec7b-fixed-signer.md
+2026-12-21T19:53:13Z	fixed-signer|0x8bd13dcfad09eccc583ff8a222f9ac438d9bca57	reader-196	file	kept	findings/is21usdtswappinggateway-8bd13dcf-fixed-signer.md
+2026-12-21T19:53:13Z	fixed-signer|0x8c6b2b4991f2b3ba846027a6097c93437269cf66	reader-196	file	kept	findings/trecena-8c6b2b49-fixed-signer.md
+2026-12-21T19:53:13Z	fixed-signer|0x8d45cc2b43fe5ae4c206308de7d8c01ccbecdea3	reader-196	file	kept	findings/ctrlenter-8d45cc2b-fixed-signer.md
+2026-12-21T19:53:13Z	fixed-signer|0x8e40c2917bf43f6d93710f8dcc7a449bd76525ad	reader-196	file	kept	findings/customaifactoryv1-8e40c291-fixed-signer.md
+2026-12-21T19:53:13Z	fixed-signer|0x8f60ee65dd44260d09628fc6ddc49bbc0f52577b	reader-196	file	kept	findings/crumbos-8f60ee65-fixed-signer.md
+2026-12-21T19:53:13Z	fixed-signer|0x91d6e388af73dac7a4c81fe2b5561272235f2b60	reader-196	file	removed	
+2026-12-21T19:53:13Z	fixed-signer|0x94704197f0c095f9ad924e8cc345c51260370405	reader-196	file	kept	findings/trecena-94704197-fixed-signer.md

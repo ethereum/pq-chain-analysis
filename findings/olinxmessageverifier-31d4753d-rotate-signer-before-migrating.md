@@ -1,11 +1,11 @@
 ---
 id: olinxmessageverifier-31d4753d-rotate-signer-before-migrating
 format: 2
-title: Validators here need a quorum-signed replacement before moving to real code
+title: Takers' locked payments stay locked if validators move to real code unreplaced
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless validators move their accounts to real code; three of the four can replace
-  a key first.
+justification: Anyone delivers the validators' signatures; the set changes only with a quorum of the same keys, who
+  alone vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -27,8 +27,9 @@ value:
 activity:
   txs_90d: 1
 impact: funds-locked
-action: Have three validators sign proposeValidators with a replacement key and activate it before any validator's
-  account takes real code.
+unfixed: third-party
+action: Replace a validator key with a quorum-signed proposeValidators, then activateValidators, before its account
+  takes real code.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -139,6 +140,16 @@ checks:
   - evidence-3
   - what
   - whose
+- id: deliver-open
+  source: '0x45bdd9177536c53ba50905f908a8072bc67131ba'
+  file: OLinxCrossRules.sol
+  line: 314
+  has: function deliver(OLinxExchangeTypes.Message calldata m, bytes calldata proof) external nonReentrant {
+  says: deliver has no caller check, so anyone, not the validators, submits their signatures
+  for:
+  - action
+  - justification
+  - what
 - id: lock-open
   source: '0x45bdd9177536c53ba50905f908a8072bc67131ba'
   file: OLinxCrossRules.sol
@@ -286,12 +297,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-4 ECDSA quorum (ecdsa, threshold, signers), quorum-only replacement (propose, install) and locked payments released only by delivery hold"
   claims: "795fd781dd244c4ed19e3b4f8cd310ed6a6ec6a1e8de1e8d8f80bd964f2e344f"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecdsa, member, propose, install and lock-open/release/settle-close settle it: takers' locks end only via deliver, and only a quorum of the same validator keys can replace the set"
+  claims: "ca9bcafadca85a79450a66e2cc1b44c59946a48875d34e80c90255fd668ef9b9"
 related: []
 ---
 
 ## What happens
 
-This live verifier passes messages to one OLinx exchange when 3 of its 4 validators sign with ECDSA. One whose account takes real code stops counting; an EIP-7702 delegation still counts. If two do so unreplaced, no quorum can sign or replace the set, and takers' payments locked there stay locked.
+This verifier passes messages that anyone delivers to one OLinx exchange when 3 of its 4 validators sign. A validator with real code stops counting; with two unreplaced, no quorum signs or replaces the set, and takers' locked payments stay locked. Warming does not help; only validators can vouch.
 
 ## Evidence
 
@@ -320,3 +337,4 @@ verifyAndConsume (OLinxMessageVerifier.sol, lines 89-102) is open to the immutab
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: takers lose; set changes need the same keys.

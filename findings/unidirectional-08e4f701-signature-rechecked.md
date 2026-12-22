@@ -236,6 +236,11 @@ checks:
   says: the Interledger Ethereum plugin lists this address as the mainnet contract of Machinomy's payment channels
   for:
   - project
+- id: project-team
+  ref: "https://github.com/machinomy/machinomy/blob/192c924c7cb228950e23fc5dd6958a903aff996f/packages/contracts/build/contracts/Unidirectional.json"
+  says: the machinomy team's own contracts package records this address as Unidirectional's mainnet deployment (networks "1")
+  for:
+  - project
 - id: eip-amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
@@ -259,6 +264,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Receiver-only claim (215) needs the sender's signature (217) via a library CALL with gas minus 0x646e, not fixed; the sender gains from failing, so the receiver gets no vouch."
   claims: "cd97d53292b4037610654df0b4dd37f347ffe66d0a69efce9264b6fca9958f81"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A claims re-check of the card as it now stands: a new ref check (project-team) was added to back contract.project: machinomy with the team's own contracts package. I read every claim and its checks in brief.md against rules.md. Every node-backed check re-ran ok at the pinned block; the three ref checks are written records of the right kind. The project rule in AGENTS.md allows a ref to the team's own repository or documentation, and the machinomy/machinomy repo's packages/contracts/build/contracts/Unidirectional.json records 0x08e4f701... as the networks \"1\" deployment of the team's own Unidirectional contract, which backs the field more strongly than the existing third-party interledgerjs ref alone. The rest of the card's claims are unchanged and were already accepted by earlier reviews; the new check supports the project claim and nothing else moved."
+  claims: "39f24ba573bd6770a4129b7931c8efa1e1fceeb0d3704acb9e4445757260866c"
 related: []
 ---
 
@@ -292,3 +303,4 @@ open (lines 130-145) locks the sender's ETH for a receiver with a settling perio
 - 2026-12-18: judged for discover task #3424.
 - 2026-12-18: confirmed by a second reader; CRITICAL kept, with eight channels past their settling period noted.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-19: backed `project` with the team's own repository (the `@machinomy/contracts` build, networks "1", committed by Sergey Ukustov, the package's author), per task #3604: the verified source names no team (its only header is `@title Unidirectional Ether payment channels contract.`) and the contract has no on-chain name, so the check is a `ref`, not a `source` or `call`.

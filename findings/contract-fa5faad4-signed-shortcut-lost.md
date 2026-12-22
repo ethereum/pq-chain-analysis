@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Use execute directly, or upgrade to logic with another signer, before the owner's account takes real code.
 evidence_level: bytecode
 checks:
@@ -185,6 +186,11 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -216,12 +222,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the bytecode ECDSA recovery refusing a foreign key and no ERC-1271 function, the owner direct execute and upgrade paths with other callers refused, the nonce, the bundle transaction and its log, and the balance. PQ-19 at INFORMATIONAL fits, and the card stays a candidate because the logic is bytecode evidence."
   claims: "04658f96451c85dc814b856621143ee548210d524abe355c85b7770b4307c134"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "9ad4f7e1956d13af7e3d2f6ff56cb2a70473c2909397a91f647ce4c21bedf8bf"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 wallet runs user operations that its EntryPoint passes on, signed with ECDSA by its owner, a plain address. The owner can also call execute or upgrade the wallet directly. If the owner's account takes real code, its user operations stop; an EIP-7702 delegation keeps working.
+This wallet runs user operations that its EntryPoint passes on, signed with ECDSA by its owner, who can also call execute directly. If the owner's account takes real code, they stop: the recovery runs before any code of the owner. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -248,3 +260,4 @@ The address is an ERC-1967 proxy of the unverified implementation 0x4cc8335e...,
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -1,10 +1,10 @@
 ---
 id: contract-453095fc-fixed-signer
 format: 2
-title: Vault validators are fixed; six of eleven moving to real code lock funds
+title: 'Vault users cannot withdraw if six fixed validators'' accounts take code'
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if validators move their own accounts to real code; weights cannot change.
+justification: Users submit validator signatures; validators with code cannot vouch there, and weights cannot change.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Move the funds to a vault with a replaceable validator set before any validator key moves its account to
   real code.
 evidence_level: bytecode
@@ -278,6 +279,13 @@ checks:
   says: this validator never sent a transaction; validators only sign
   for:
   - notes
+- id: caller-is-payee
+  bytecode: '0x453095fc585c5fda2756ed16990463038a6d8a17'
+  has: 3373ffffffffffffffffffffffffffffffffffffffff16141515610c38
+  says: the withdrawal compares the caller with the named recipient and reverts unless they are equal
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -300,12 +308,18 @@ reviews:
     than half of the vote weight of eleven validators fixed for good (weights sum to 445M; any five hold at most
     205M), so six validators moving to real code lock the funds. Moved to fixed-signer (nothing replaces a validator),
     re-rated HIGH to INFORMATIONAL, PQ-17, funds-locked. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
+  claims: "fd696bb00c496d62278fe825c5196ce2f644786e429d3372b5845cc310b96a3a"
 related: []
 ---
 
 ## What happens
 
-This vault (149,312 USDT) pays out only when recovered validators hold more than half of 445,000,000 vote weight. Eleven validators hold it; if six move their accounts to real code, payouts stop. EIP-7702 delegations keep working.
+This vault (149,312 USDT) pays the caller only when recovered validators hold more than half of 445,000,000 vote weight. Validators whose accounts take real code recover nothing in the user's transaction, and weights cannot change, so six such validators stop payouts. EIP-7702 still works.
 
 ## Evidence
 
@@ -315,7 +329,7 @@ This vault (149,312 USDT) pays out only when recovered validators hold more than
 
 ### Mechanism
 
-Unverified code. withdrawBySigns (selector 0x3dc17a52) takes signer, r, s and v arrays, recovers each with the precompile (CALL forwarding GAS), sums voteWeight of the recovered addresses and requires the sum to exceed totalVoteWeight/2 (bytecode 6002 6003 54 ... 04 81 11 15). The caller must be the recipient. Weights: ten validators at 40,000,000 and one at 45,000,000, summing to the 445,000,000 total; all have no code and nonce 0. The runtime dispatcher has no function that writes voteWeight or totalVoteWeight (decompiler: only transferOwnership, deposits and withdrawBySigns write state). The owner 0xecba1d33… (EOA) can only transfer ownership. Five validators migrating leave at least 240,000,000, still above half; six leave at most 205,000,000.
+Unverified code. withdrawBySigns (selector 0x3dc17a52) takes signer, r, s and v arrays, recovers each with the precompile (CALL forwarding GAS), sums voteWeight of the recovered addresses and requires the sum to exceed totalVoteWeight/2 (bytecode 6002 6003 54 ... 04 81 11 15). The caller must be the recipient. Weights: ten validators at 40,000,000 and one at 45,000,000, summing to the 445,000,000 total; all have no code and nonce 0. The runtime dispatcher has no function that writes voteWeight or totalVoteWeight (decompiler: only transferOwnership, deposits and withdrawBySigns write state). The owner 0xecba1d33… (EOA) can only transfer ownership. Five validators migrating leave at least 240,000,000, still above half; six leave at most 205,000,000. Amended text: the payee must be the caller (caller-is-payee), so the user sends; the validator's code never runs there to vouch.
 
 ### Checks
 
@@ -331,3 +345,4 @@ Unverified code. withdrawBySigns (selector 0x3dc17a52) takes signer, r, s and v 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

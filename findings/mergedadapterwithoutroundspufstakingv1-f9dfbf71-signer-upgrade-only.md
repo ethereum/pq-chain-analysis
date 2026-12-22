@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 7941
 impact: liveness
+unfixed: third-party
 action: Upgrade the proxy to code with a new signer list before any listed signer moves its account to real code.
 evidence_level: source
 checks:
@@ -145,6 +146,22 @@ checks:
   says: listed signer 4 has no code
   for:
   - notes
+- id: open-submit
+  source: '0x26dc62470d4fa7f9cbcd597f9862345a2b3515aa'
+  file: 'contracts/ethereumPufStaking/MergedAdapterWithoutRoundsPufStakingV1.sol'
+  lines:
+  - 52
+  - 55
+  has: 'We allow anyone to publish the new price if 40 seconds have passed since the latest update'
+  says: 'requireAuthorisedUpdater lets any sender update 40 seconds after the last update'
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -172,33 +189,39 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: updates need 2 of 5 signers fixed in the implementation; ProxyAdmin owned by a 2-of-3 Safe can upgrade"
   claims: "7eda8ff76b65a5b1e62810b389edd4d928c63ef4811ecc901d24dd0173f0e1d8"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signers are constants (PrimaryProd.sol:15-21), 2 must sign; anyone updates after 40 s (MergedAdapter...sol:52-55); only the ProxyAdmin, owned by a 2-of-n Safe, upgrades"
+  claims: "19632835c75d901f1ae9140d0e969a783308765e1f1c85f54b765c2a486d5d49"
 related: []
 ---
 
 ## What happens
 
-This proxy writes two daily rewards values into a validator ticket pricer. Each value needs signatures from 2 of 5 signer addresses written in its code. A signer whose account moves to real code stops counting; an EIP-7702 delegation keeps working. Below 2, updates stop until the proxy is upgraded.
+This proxy writes two daily rewards values into a validator ticket pricer; anyone may update 40 s after the last. Each needs 2 of 5 signers fixed in its code. A signer with real code cannot vouch there: its code does not run in that transaction. Only an upgrade replaces them; below 2, updates stop.
 
 ## Evidence
 
 - [getAuthorisedSignerIndex](https://etherscan.io/address/0x26dc62470d4fa7f9cbcd597f9862345a2b3515aa#code) accepts five signer addresses fixed in the code; two must sign each value.
-- [The proxy's admin contract](https://etherscan.io/address/0x8223a6271d1e0bda019ee55d545d7b86eff1f573#code) can upgrade it, and a 2-of-3 Safe owns that admin.
+- [The proxy's admin contract](https://etherscan.io/address/0x8223a6271d1e0bda019ee55d545d7b86eff1f573#code) can upgrade it, and a Safe with threshold 2 owns that admin.
 
 ## Reviewer notes
 
 ### Mechanism
 
-updateDataFeedsValues (RedstoneAdapterBase, line 93) reads the signed data packages appended to calldata. For each package RedstoneConsumerBase (lines 235-239) recovers the signer with ecrecover (SignatureLib line 25) and passes it to getAuthorisedSignerIndex, which in PriceFeedsAdapterWithoutRoundsPrimaryProd (lines 15-21) matches five constant addresses and reverts for any other. Lines 314-316 revert when fewer than getUniqueSignersThreshold (2, line 9) distinct signers sign a feed. The implementation has no setter for the signers; the list changes only when the proxy's admin (ProxyAdmin 0x8223..., upgrade selector 0x99a88ec4), owned by a 2-of-3 Safe, points the proxy at new code. The accepted values go to setDailyRewardsAndPostMintPrice on 0x9830ad1b... (line 75).
+updateDataFeedsValues (RedstoneAdapterBase, line 93) reads the signed data packages appended to calldata. For each package RedstoneConsumerBase (lines 235-239) recovers the signer with ecrecover (SignatureLib line 25) and passes it to getAuthorisedSignerIndex, which in PriceFeedsAdapterWithoutRoundsPrimaryProd (lines 15-21) matches five constant addresses and reverts for any other. Lines 314-316 revert when fewer than getUniqueSignersThreshold (2, line 9) distinct signers sign a feed. The implementation has no setter for the signers; the list changes only when the proxy's admin (ProxyAdmin 0x8223..., upgrade selector 0x99a88ec4), owned by a Safe with threshold 2, points the proxy at new code. The accepted values go to setDailyRewardsAndPostMintPrice on 0x9830ad1b... (line 75). Amended text: updateDataFeedsValues takes any sender 40 s after the last update (open-submit); a signer's code never runs there to vouch, and only an upgrade by the ProxyAdmin (signers, adminslot, upgrade) replaces the five signers.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for signers with code: the recovery path (RedstoneConsumerBase lines 235-239, SignatureLib line 25) has none.
 - Ruled out: signers already with code: all five listed signers have empty code at the block.
-- Ruled out: a direct call that sets the values without signatures: the implementation has no owner function; requireAuthorisedUpdater only restricts who sends the update, the signatures are still required.
-- Ruled out: the replay of 0x18d57868cb17e39c5d3c378db65cfbb9f7843fe5cf51f1d88574acbe5e9ecb27 reverts under EIP-8151 alone, with no signer code (sender gas limit 136,971, 133,629 used today); it is marked tight, a separate sender gas limit issue for this contract, not cited here.
+- Ruled out: a direct call that sets the values without signatures: the implementation has no owner function; requireAuthorisedUpdater only restricts who sends an update within 40 seconds of the last, and the signatures are still required.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

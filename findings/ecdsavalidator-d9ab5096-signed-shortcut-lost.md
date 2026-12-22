@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 12702
 impact: liveness
+unfixed: no-vouch
 action: 'Kernel owners moving to real code: act by direct calls, or have the account set a new owner with enable
   first.'
 evidence_level: source
@@ -130,6 +131,11 @@ checks:
   - evidence-2
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -158,12 +164,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signed paths compare only ECDSA recoveries (ECDSAValidator.sol:36-57); validCaller (line 60) and the owner's direct execute call (ok, other sender reverts 0x7046c88d) keep the direct path"
   claims: "747173bae47f9fe17cfcfcc244d0636ee067c1ec7517ee14da985e0e8d1da85a"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the module's validateUserOp recovers the stored owner; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "137871a56ec0d225d8bfca96fe661d90cf0ee66675c722c0460a45dec3f033a1"
 related: []
 ---
 
 ## What happens
 
-This module approves a Kernel account's user operations and signatures only when ECDSA recovers the owner stored for that account. An owner whose account takes real code loses those (an EIP-7702 delegation keeps them), but can still call its account directly.
+This module approves a Kernel account's user operations and signed messages only when ECDSA recovers the owner stored for that account. An owner whose account takes real code loses those: the recovery runs before any code of the owner. It can still call its account directly.
 
 ## Evidence
 
@@ -190,3 +202,4 @@ Each Kernel account calls enable (lines 23-28) to store its owner in ecdsaValida
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

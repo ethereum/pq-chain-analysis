@@ -1,10 +1,11 @@
 ---
 id: game-656db34f-fixed-gas-recovery
 format: 2
-title: EtheRate Game's fixed 3,000-gas recovery stops every draw for good
+title: 'EtheRate Game: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -26,6 +27,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
+action: 'Tell players not to bet: a draw pays only if Provable answers again and warms the signer; the code cannot change.'
 evidence_level: source
 checks:
 - id: gas
@@ -35,7 +38,17 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: the precompile gets a fixed 3,000 gas
   for:
+  - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0x656db34fd512fb22ce16bbc621c58394ebb823c4'
+  file: Game.sol
+  line: 1662
+  has: require(msg.sender == oraclize_cbAddress());
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: ver
@@ -234,12 +247,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: etherate: Game.sol:3 reads \"//Official WEB-client: etherate.org\"; all 23 checks and the header facts hold on the node"
   claims: "2a37a1725890cd611ad2ba6cb7a6ccb00a78ebff8e045e047c7fa95a4467bd69"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: call(3000,1,...) at Game.sol:1175; __callback requires oraclize_cbAddress (:1662) and reverts on a failed proof (:1663); admin exits need zero bets (:1376), 5 open"
+  claims: "84f42a4516e43889ebdea15cccfc3e059fc552a98c17b210449303e28f5d0386"
 related: []
 ---
 
 ## What happens
 
-The Game's payout callback checks its Oraclize proof with a 3,000-gas recovery. Under EIP-8151 every proof fails and round 1's 0.05 ETH of bets stays locked. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+EtheRate Game's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and round 1's 0.05 ETH of bets stays. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -250,7 +269,7 @@ The Game's payout callback checks its Oraclize proof with a 3,000-gas recovery. 
 
 ### Mechanism
 
-__callback (line 1660) requires the Oraclize callback sender, then requires oraclize_randomDS_proofVerify__returnCode to return 0 (line 1663). The proof check recovers the Ledger proof's signatures through verifySig (line 1014 compares the recovered address with the key), which calls safer_ecrecover: call(3000, 1, ...) at line 1175, a constant 3,000 gas. Under EIP-8151 a recovery costs up to 6,100 gas, so the call always fails, no proof verifies and every __callback reverts. Only play(), reached from __callback, pays the round's bank to the winner (line 1604) and resets GP_amountBets to 0 (line 1612). withdrawAllWei, thisIsTheEnd and changeGameSettings carry onlyNoBets, which requires GP_amountBets == 0 (line 1376). At block 26,438,999 round 1 holds 5 bets and a bank of 0.05 ETH, the last bet placed at 1541120827 (November 2018), GP_statusGame 1. The round is dormant, not closed: any player's bets past the threshold (line 1564) or an agent's forciblyRequest_callback ask the oracle again, and the answer cannot verify under EIP-8151.
+__callback (line 1660) requires the Oraclize callback sender, then requires oraclize_randomDS_proofVerify__returnCode to return 0 (line 1663). The proof check recovers the Ledger proof's signatures through verifySig (line 1014 compares the recovered address with the key), which calls safer_ecrecover: call(3000, 1, ...) at line 1175, a constant 3,000 gas. Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, the call always fails, no proof verifies and every __callback reverts. Only play(), reached from __callback, pays the round's bank to the winner (line 1604) and resets GP_amountBets to 0 (line 1612). withdrawAllWei, thisIsTheEnd and changeGameSettings carry onlyNoBets, which requires GP_amountBets == 0 (line 1376). At block 26,438,999 round 1 holds 5 bets and a bank of 0.05 ETH, the last bet placed at 1541120827 (November 2018), GP_statusGame 1. The round is dormant, not closed: any player's bets past the threshold (line 1564) or an agent's forciblyRequest_callback ask the oracle again, and the answer verifies only if Provable's callback sender warms the signer.
 
 ### Checks
 
@@ -260,8 +279,10 @@ __callback (line 1660) requires the Oraclize callback sender, then requires orac
 - Ruled out: an update path for the gas: the contract is no proxy and the gas is a literal in safer_ecrecover; changeOraclizeAccountingSettings sets only the oracle's callback gas.
 - Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so it is covered by this card.
 - Ruled out: the path is dormant, not closed for good: the Provable connector's admin can register a callback sender again.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

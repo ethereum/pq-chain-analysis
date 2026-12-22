@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 26337
 impact: liveness
+unfixed: no-vouch
 action: Replace the verifying signer with updateVerifyingSigner before moving that key's account to real code.
 evidence_level: bytecode
 checks:
@@ -89,6 +90,11 @@ checks:
   says: the entry point that calls the paymaster
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -117,12 +123,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and the verified source (VerifyingPaymaster.sol lines 112, 221, 289, 333) show sponsorship recovers an ECDSA signature compared with the stored verifyingSigner, which the owner (a live key account) can replace with updateVerifyingSigner; that fits PQ-17, migration-notice, INFORMATIONAL, impact liveness."
   claims: "a4f48869b53c0c4ce61df6cc2aa34d169529ec4c1e58120b8c0caa9c69a91ee4"
-related: []
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored or fixed signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "d34b19271729d6cd67f9f0158216a734bc661c959249df1c60262c880c6e4aba"
+related: [entrypoint-4337084d-bundle-signer-code]
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors user operations that carry a signature of one stored verifying signer. If that signer's account takes real code, sponsorship stops until the owner sets a new signer; an EIP-7702 delegation keeps working.
+This paymaster sponsors user operations only when a stored signer signs them with ECDSA. If that signer's account takes real code, sponsoring stops until the owner sets another signer: the recovery runs before any code of the signer. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -149,3 +161,4 @@ VerifyingPaymaster, a verified implementation behind an EIP-1967 proxy; the chec
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

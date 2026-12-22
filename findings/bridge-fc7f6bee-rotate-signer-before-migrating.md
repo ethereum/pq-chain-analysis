@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Replace a peer's key with addPeerByPeer and removePeerByPeer before moving that peer's account to real code.
 evidence_level: source
 checks:
@@ -145,6 +146,32 @@ checks:
   says: the contract has no owner() function
   for:
   - notes
+- id: setter
+  source: '0xfc7f6bee0df879e8fb6ba130dd32b833e68322c6'
+  file: Bridge/Bridge.sol
+  lines:
+  - 178
+  - 190
+  has: checkSignatures(
+  says: addPeerByPeer adds a peer only when the peer quorum's signatures pass
+  for:
+  - notes
+- id: open-submit
+  source: '0xfc7f6bee0df879e8fb6ba130dd32b833e68322c6'
+  file: Bridge/Bridge.sol
+  lines:
+  - 246
+  - 255
+  has: ) external shouldBeInitialized {
+  says: receiveByEthereumAssetAddress has no caller check
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -175,12 +202,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkSignatures (Bridge.sol:282-317) needs peersCount-(peersCount-1)/3 distinct ecrecover'd peers (3 of 4); add/removePeerByPeer rotate keys; slot 0 = 1 shows the path live"
   claims: "7b1392212754ea92165fcb189c7faef3a69652e65f0442a97a4fe8ba23c0ca20"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receiveByEthereumAssetAddress is open and pays recipients on 3 of 4 peer signatures (Bridge.sol:246-316); only peer-signed addPeerByPeer or removePeerByPeer change the set"
+  claims: "dd177dcefee530a190012cb3234878086f792ae5907a7f3e596d6081d78b9860"
 related: []
 ---
 
 ## What happens
 
-This HASHI bridge pays out tokens, changes its peers and migrates only when enough peers sign with ECDSA: 3 of its 4 peers at the block. A peer whose account moves to real code stops counting; an EIP-7702 delegation keeps working. If two peers move first, those acts stop.
+This HASHI bridge pays out tokens when 3 of its 4 peers sign with ECDSA; anyone sends the payout call. A peer account with real code cannot vouch there, as its code does not run in that call. Only peer signatures change the peers, so if two peers move, recipients' payouts stop. EIP-7702 still works.
 
 ## Evidence
 
@@ -191,19 +224,19 @@ This HASHI bridge pays out tokens, changes its peers and migrates only when enou
 
 ### Mechanism
 
-receiveByEthereumAssetAddress (lines 246-272), addPeerByPeer (178-200), removePeerByPeer (211-233), prepareForMigration (91-105) and shutDownAndMigrate (117-146) each call checkSignatures (282-317). It requires peersCount - (peersCount - 1) / 3 signatures, recovers each with ecrecover over the eth_sign prefixed hash (recoverAddress, 327-331), skips addresses that are not peers or are repeated, and returns true when the distinct peers reach that number. With 4 peers at block 26,438,999 it needs 3. A peer whose account takes real code recovers nothing under EIP-8151, so with two such peers only 2 can count and no signed act passes again. Before that, 3 peers can add a new key (addPeer, 338-343) and remove the old one (removePeer, 345-349). At the block the contract is initialized and not prepared for migration (slot 0 is 1).
+receiveByEthereumAssetAddress (lines 246-272), addPeerByPeer (178-200), removePeerByPeer (211-233), prepareForMigration (91-105) and shutDownAndMigrate (117-146) each call checkSignatures (282-317). It requires peersCount - (peersCount - 1) / 3 signatures, recovers each with ecrecover over the eth_sign prefixed hash (recoverAddress, 327-331), skips addresses that are not peers or are repeated, and returns true when the distinct peers reach that number. With 4 peers at block 26,438,999 it needs 3. A peer whose account takes real code recovers nothing under EIP-8151, so with two such peers only 2 can count and no signed act passes again. Before that, 3 peers can add a new key (addPeer, 338-343) and remove the old one (removePeer, 345-349). At the block the contract is initialized and not prepared for migration (slot 0 is 1). Amended text: receiveByEthereumAssetAddress takes any caller (open-submit); the peer's code never runs there to vouch, and only peer-signed addPeerByPeer (setter) or removePeerByPeer replaces the set.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for peers with code: checkSignatures and recoverAddress have none (lines 282-331).
-- Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover builtin, which forwards the available gas; no study replays exist for this address.
+- Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover builtin, which forwards the available gas.
 - Ruled out: an owner or admin path: owner() reverts through the fallback; every state-changing function except sendERC20ToSidechain and receivePayment goes through checkSignatures.
 - Ruled out: a closed path: slot 0 shows initialized_ set and preparedForMigration_ clear, and peersCount is 4, so the signed paths are open.
-- Ruled out: holdings: the address holds 0 ETH and no priced tokens; unpriced token balances were not read (no transfer list available), so the card makes no claim that it holds nothing.
 - Ruled out: the peer addresses were not listed (they are a mapping filled in the constructor; listing them needs the creation transaction or logs), so whether any peer already has real code is not established.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

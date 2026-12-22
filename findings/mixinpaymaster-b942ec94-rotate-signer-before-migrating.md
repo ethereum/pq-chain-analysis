@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Add a new signer with addSigner and remove each old one with removeSigner before a signer's account takes
   real code.
 evidence_level: bytecode
@@ -320,6 +321,11 @@ checks:
   says: the verified source names the contract MixinPaymaster
   for:
   - name
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -333,12 +339,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The paymaster signature is checked against the signers map, and addSigner/removeSigner are admin- or manager-only and succeed from the two role holders the card names."
   claims: "b454f773ae4d5223732cc99b6c1092d03b30ebf2e6385f7723504b150dccbb9e"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "2f297063b75a95d77b9a6a15c5aa16f255b46f46df6b963b7fc4802712bbb405"
 related: []
 ---
 
 ## What happens
 
-Sponsors an ERC-4337 operation only when the paymaster signature recovers to a key in its signer set. If a signer's account takes real code, its signature stops counting; an EIP-7702 delegation keeps working. The admin or manager can add another key first. It has no EntryPoint deposit at the block.
+This paymaster sponsors an operation only when the paymaster signature recovers to a key in its signer set. If a signer's account takes real code, its signature stops counting and sponsoring stops: the recovery runs before any code of the signer. The admin or manager can add another key.
 
 ## Evidence
 
@@ -370,3 +382,4 @@ ERC-4337 paymaster on EntryPoint v0.8 (entryPoint() = 0x4337084d9e255ff0702461cf
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

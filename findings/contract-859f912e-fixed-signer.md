@@ -1,11 +1,11 @@
 ---
 id: contract-859f912e-fixed-signer
 format: 2
-title: Payment channel locks its funds if its signing key's account takes real code
+title: Payment channel counterparty loses if the fixed signator takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the holder of the signator key moves that account to real code; the key cannot be
-  replaced.
+justification: The counterparty submits the fixed signator's signatures and loses; only the signator's account can
+  vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +24,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Before the key's account takes real code, the counterparty settles its payments and the key holder withdraws the rest.
+unfixed: third-party
+action: Settle the counterparty's signed payments and withdraw the rest before the signator's account takes real code.
 evidence_level: bytecode
 checks:
 - id: sig-cmp
@@ -98,6 +99,7 @@ checks:
   says: settle and settleAndWithdraw require the caller to be the address in slot 2, the counterparty
   for:
   - action
+  - justification
   - what
 - id: counterparty
   storage: '0x859f912e02a3f44b15cdf73dc8e66722deb1a6ae'
@@ -351,12 +353,18 @@ reviews:
     2022; who funded and deployed it) are unchanged. The refuter''s answer to the first card is kept as refute-before-edit.json;
     no new agent was sent. Still open on the card: whether an unsettled signed payment exists, and who the parties
     and the project are.'
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode checks show all three exits compare the recovery with the signator in slot 1, no selector rewrites it, and settle is counterparty-only; decompiled code (lines 96,152,246) agrees"
+  claims: "95ef50d55ad92472efe4fb3e965d8a28ed2b523d29267d387ba4a1ec5b7e6cb7"
 related: []
 ---
 
 ## What happens
 
-This payment channel pays out only on messages signed by one signator key fixed at deployment. If that key's account takes real code, nothing it signed can be settled or withdrawn, and the 1 ETH held stays locked. It has paid out nothing since it was deployed on 11 August 2022.
+The counterparty settles this channel's payments by sending the signator's signatures; that key is fixed at deployment. If its account takes real code, the counterparty loses unsettled payments from the 1 ETH held: a warm signer does not help, and only the signator's own account can vouch.
 
 ## Evidence
 
@@ -379,7 +387,7 @@ Unverified code, read from opcodes; decompiled.sol was a lead only. Slot 1 holds
 - Ruled out: a pause closing the path: paused() is false, and the exits never read the flag.
 - Ruled out: breaking with nobody migrating: the recovery forwards all gas; no call in 90 days, no replay in the dossier.
 - Ruled out: unused code: slots 1-3 are set and the address holds 1 ETH.
-- Ruled out: a rated finding for signed payments (first draft; the verifier rejected it): each exit checks the signature once and a failed check only reverts, with no refund; no signed payment is known, and with the 387 days over one signed withdraw already overrides any earlier payment.
+- Ruled out: a rated finding for signed payments (first draft; the verifier rejected it): each exit checks the signature once and a failed check only reverts, with no refund.
 - Ruled out: the code's 6 other addresses: not read.
 - Ruled out: a payout since deployment (reader): slot 3 still holds the time of the deployment block 15,317,518; the pay routine rewrites it at every payout above zero, and that block has no Settle or Withdraw event.
 - Ruled out: who funded it (reader): one transaction sent the 1 ETH in block 10,719,615, before the code existed; the channel was deployed through the factory 0x9469d0b3915fe1d4175f3e2b539586d6aa16dcdc, its only pauser.
@@ -393,3 +401,4 @@ Unverified code, read from opcodes; decompiled.sol was a lead only. Slot 1 holds
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-24: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3439: kept with unfixed: third-party: the counterparty submits the fixed signator's signatures.

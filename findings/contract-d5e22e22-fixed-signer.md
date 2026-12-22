@@ -1,10 +1,10 @@
 ---
 id: contract-d5e22e22-fixed-signer
 format: 2
-title: Vault voucher signer cannot be replaced, so it must not move to real code
+title: 'Vault claimants lose payouts if its voucher signer''s account takes code'
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the signer takes real code; nothing can replace that signer afterwards.
+justification: 'Claimants submit the signer''s voucher; it cannot vouch there, and replacing it needs a token contract''s signature.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,6 +22,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Pay out the held USDC with signed claims before the signer's account takes real code; the signer cannot
   be replaced.
 evidence_level: bytecode
@@ -164,12 +165,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all checks ok: slot-1 signer ecrecover, no 1271 selectors, rotate needs 3 authorities, authority 1 is LOOT (4,255 bytes, no c913d649)"
   claims: "ed930a3fac014afb93c2dcc2e4cb41fb9fc1cf1b8f92d81a532a3d08187937e4"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
+  claims: "b54857d63266aa161b138f6827a77f8d7e65b157fea5c101ebcf69d94e301d79"
 related: []
 ---
 
 ## What happens
 
-Pays out tokens against a voucher signed by the one signer kept in storage. If that account takes real code its vouchers stop counting; an EIP-7702 delegation keeps working. Replacing that signer needs signatures from three authorities; one is a token contract, which cannot sign.
+This vault pays the caller tokens against a voucher signed by the one signer in storage. If that account takes real code, it recovers nothing in the claimant's transaction (EIP-7702 still works); replacing the signer needs three authorities' signatures, one a token contract that cannot sign.
 
 ## Evidence
 
@@ -180,7 +187,7 @@ Pays out tokens against a voucher signed by the one signer kept in storage. If t
 
 ### Mechanism
 
-Unverified code, read from the bytecode. A shared check (0x26de) loads slot 1, recovers with ecrecover and compares; the token, ETH and NFT claims and a signed router swap all call it, and no ERC-1271 selector is present. Slot 1 holds 0x2362..., a plain account that is also the owner (slot 0). The only write to slot 1 is the function with selector 0x02f78b3f (0x0548-0x084d): it needs recovered signatures equal to authorities 0, 1 and 2 (slot 4 array). Authority 1 is the LOOT token (4,255 bytes, no CALL/CREATE/SELFDESTRUCT opcode, no 0xc913d649). An authority entry changes only when that entry calls 0xc913d649 (0x1575-0x1633). So the replacement cannot pass while that entry stands. The owner also needs three authority signatures to change the owner or the pause flag. The row's note named replace functions; they exist but cannot succeed. The vault is live (slot 8 = 1). Dossier: no calls in 90 days; last recoveries in Nov 2022 (block 16,032,724).
+Unverified code, read from the bytecode. A shared check (0x26de) loads slot 1, recovers with ecrecover and compares; the token, ETH and NFT claims and a signed router swap all call it, and no ERC-1271 selector is present. Slot 1 holds 0x2362..., a plain account that is also the owner (slot 0). The only write to slot 1 is the function with selector 0x02f78b3f (0x0548-0x084d): it needs recovered signatures equal to authorities 0, 1 and 2 (slot 4 array). Authority 1 is the LOOT token (4,255 bytes, no CALL/CREATE/SELFDESTRUCT opcode, no 0xc913d649). An authority entry changes only when that entry calls 0xc913d649 (0x1575-0x1633). So the replacement cannot pass while that entry stands. The owner also needs three authority signatures to change the owner or the pause flag. The row's note named replace functions; they exist but cannot succeed. The vault is live (slot 8 = 1). Dossier: no calls in 90 days; last recoveries in Nov 2022 (block 16,032,724). Amended text: the claim pays the caller (claim), so the claimant sends; the signer's code never runs there to vouch.
 
 ### Checks
 
@@ -194,3 +201,4 @@ Unverified code, read from the bytecode. A shared check (0x26de) loads slot 1, r
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

@@ -4,8 +4,8 @@ format: 2
 title: Referral claims stop if the fixed operator key moves to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the operator account takes real code; the operator is fixed at deployment and cannot
-  be replaced.
+justification: Claimants submit the fixed operator's signature and cannot make it vouch, so claims revert if
+  it takes real code.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,8 +26,9 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Withdraw unclaimed rewards with withdraw before the operator account takes real code, since the operator
-  cannot be replaced.
+unfixed: third-party
+action: Keep the operator account free of real code, or deploy a new campaign with a new operator, before the
+  operator migrates.
 evidence_level: source
 checks:
 - id: imm
@@ -72,6 +73,19 @@ checks:
   for:
   - what
   - whose
+- id: claimopen
+  source: '0xf9a6cf1943fc9320bcda0bb09055b37f464f0b2f'
+  file: contracts/ReferralCampaign.sol
+  lines:
+  - 46
+  - 48
+  has: _verifyAndConsumeNonce(amount, signature);
+  says: claim is external and passes the claimant's signature to the verifier
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
 - id: topup
   source: '0xf9a6cf1943fc9320bcda0bb09055b37f464f0b2f'
   file: contracts/ReferralCampaign.sol
@@ -87,7 +101,7 @@ checks:
   has: function withdraw(address _token) external onlyOwner {
   says: the owner can withdraw any token
   for:
-  - action
+  - notes
 - id: token
   call: '0xf9a6cf1943fc9320bcda0bb09055b37f464f0b2f'
   fn: rewardToken()(address)
@@ -116,6 +130,7 @@ checks:
   is: empty
   says: the operator has no code at the block
   for:
+  - evidence-2
   - notes
 - id: opaddr
   call: '0xf9a6cf1943fc9320bcda0bb09055b37f464f0b2f'
@@ -123,6 +138,7 @@ checks:
   is: '0x28a24e5c432d5b828259ef2b1cc1bcd326996252'
   says: the operator address
   for:
+  - evidence-2
   - notes
 sources:
 - study: eip-8151-impact
@@ -153,22 +169,29 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim/claimBatch require ECDSA.recover == immutable operator (ReferralCampaign.sol:15,39,109-112) with no setter or 1271 path; node confirms operator EOA, 0 USDC"
   claims: "de800745043f22c6843791f5d176227321ab0026e8c562ddf0a53c9211514add"
+- who: "skylenet:T-01a29b08-e0dc-7230-87c3-ce5d4d9b1d7a, Amazon Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17's owner ruling covers users who submit a fixed key's claim signature: the claimant sends claim and cannot make the immutable operator vouch; all checks re-run at the block hold."
+  claims: "033cffffcec39b0e88c8cc8fb54dbf34aa6758cccc3f3d47249852efebb89c25"
 related: []
 ---
 
 ## What happens
 
-This referral campaign pays USDC rewards to users who present a claim signed by one operator key, fixed at deployment. If that operator account takes real code, every claim reverts; an EIP-7702 delegation keeps working. It holds no USDC at this block, so claims wait until the owner funds it.
+This referral campaign pays USDC rewards to users who send a claim signed by one operator key, fixed at deployment. Claimants send the claim and cannot make the operator's account vouch, so if it takes real code, every claim reverts. It holds no USDC at this block, so claims revert until funded.
 
 ## Evidence
 
 - [_verifyAndConsumeNonce](https://etherscan.io/address/0xf9a6cf1943fc9320bcda0bb09055b37f464f0b2f#code) recovers the claim signature with ECDSA and reverts unless it is the immutable operator.
+- [claim](https://etherscan.io/address/0xf9a6cf1943fc9320bcda0bb09055b37f464f0b2f#code) is open to the claimant, who sends the operator's signature and is paid as msg.sender; the operator has no code at the block.
 
 ## Reviewer notes
 
 ### Mechanism
 
-claim (lines 46-51) and claimBatch (lines 60-80) call _verifyAndConsumeNonce (lines 104-114), which builds an EIP-712 Claim hash for msg.sender, amount and nonce, recovers it with OpenZeppelin ECDSA.recover (Solidity ecrecover, all gas forwarded) and reverts unless the signer equals operator, an immutable set in the constructor (line 39) with no setter. _validateAndTransfer then sends rewardToken (USDC). The owner (an EOA, nonce 30) can withdraw any token or ETH with withdraw (lines 86-97). At the block the contract holds 0 USDC and the operator 0x28a24e5c432d5b828259ef2b1cc1bcd326996252 is an EOA with no code (nonce 3).
+claim (lines 46-51) and claimBatch (lines 60-80) call _verifyAndConsumeNonce (lines 104-114), which builds an EIP-712 Claim hash for msg.sender, amount and nonce, recovers it with OpenZeppelin ECDSA.recover (line 109) and reverts unless the signer equals operator, an immutable set in the constructor (line 39) with no setter. _validateAndTransfer sends rewardToken (USDC) to msg.sender (line 129). The owner (an EOA, nonce 30) can withdraw any token or ETH with withdraw (lines 86-97). Under the amended EIP-8151 the claimant sends claim, so the operator's account would have to vouch for the signature; the claimant cannot make it. At the block the contract holds 0 USDC and the operator 0x28a24e5c432d5b828259ef2b1cc1bcd326996252 is an EOA with no code (nonce 3).
 
 ### Checks
 
@@ -176,9 +199,11 @@ claim (lines 46-51) and claimBatch (lines 60-80) call _verifyAndConsumeNonce (li
 - Ruled out: an ERC-1271 path for an operator with code: none, the recovered address is compared directly (line 111).
 - Ruled out: a fixed gas amount: ECDSA.recover uses Solidity ecrecover (ECDSA.sol line 139), which forwards all gas.
 - Ruled out: a direct path without the operator's signature: claim and claimBatch both require it; only the owner's withdraw moves tokens out, to the owner.
-- Ruled out: operator unset or already a contract: operator() is an EOA with no code at the block.
+- Ruled out: the operator being the zero address or already having code: operator() is an account with no code at the block (nonce 3).
+- Who sends the checking call: the claimant. claim and claimBatch are external and pay msg.sender (lines 46, 60, 129), so the operator's account would have to vouch in the claimant's transaction.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: moved back to findings/ with unfixed: third-party: claimants submit the fixed operator's signature and cannot make that account vouch (#4368).

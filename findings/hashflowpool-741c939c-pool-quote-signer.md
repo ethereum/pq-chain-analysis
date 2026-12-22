@@ -21,7 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d: 54280
@@ -86,6 +86,26 @@ checks:
   - action
   - evidence-3
   - justification
+- id: ops-only
+  source: "0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1"
+  file: "contracts/pools/HashflowPool.sol"
+  line: 97
+  has: "_msgSender() == operations,"
+  says: only the pool's operations account withdraws or changes the signer
+  for: [whose, notes]
+- id: withdraw
+  source: "0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1"
+  file: "contracts/pools/HashflowPool.sol"
+  line: 385
+  has: ") external override authorizedOperations {"
+  says: removeLiquidity is limited to the operations account
+  for: [whose, notes]
+- id: operations
+  call: "0x741c939c644576433ca03c368ade3352e3252b35"
+  fn: operations()(address)
+  is: "0xe8736af1926e9d8f5a6602fbbb0893b26436d710"
+  says: the market maker's operations account for this pool
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -106,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: tradeRFQT pays the trader from the quote's external account., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "ae0525dc2ef44d64e651bac029a852cdc95a735a076c4ec7545768a6eb7a0378"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose operator holds: removeLiquidity and updateSigner are authorizedOperations (operations only) and operations() names the maker's account; no deposit path for others."
+  claims: "03f6d68d7087a4a3151c61cf4827b6a055466568a7f8ece52b061687eb2f79c8"
 related: []
 ---
 
@@ -129,9 +155,11 @@ tradeRFQT (line 131), tradeRFQM (176), tradeXChainRFQT (229) and tradeXChainRFQM
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The pool itself holds about $0; exposure for this pool is via its signer/operations EOA's approvals.
+- whose: operator. The pool takes no deposits from others: only its operations account (the market maker) withdraws (removeLiquidity) or changes the signer, and an external account pays only when it approved the pool. The pool holds $0 at the block.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-17: whose set to operator for #3362 by casparschwa's agent, from the operations-only withdrawal and the pool's operations() read.

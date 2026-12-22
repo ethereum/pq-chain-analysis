@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 3
 impact: liveness
+unfixed: no-vouch
 action: Sign with a Lamport key, or commit new key roots with commitKeys, before moving an ECDSA key's account to
   real code.
 evidence_level: source
@@ -120,6 +121,11 @@ checks:
   says: the wallet holds about 0.0228 ETH
   for:
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -146,12 +152,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkRedeemer (LambAccount.sol:83-116) requires ECDSA.recover to equal a key committed in a POSTED root; Lamport path and commitKeys (141-148) remain; keyRootCount is 28"
   claims: "d3853a36d1b35d06a8ea21509b0ae5d60c700df48b055bbd59515f730db32fdd"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "44fef7521b5f808b4d969638f7386e9822eac40f659aed3dd8bf7b36a021759a"
 related: []
 ---
 
 ## What happens
 
-This smart wallet accepts an operation signed by a Lamport key or an ECDSA key committed in one of its 28 posted key roots. If an ECDSA key's account moves to real code, that key no longer signs; an EIP-7702 delegation keeps working.
+This smart wallet accepts an operation signed by a Lamport key or an ECDSA key committed in one of its 28 posted key roots. If an ECDSA key's account moves to real code, that key no longer signs: the recovery runs before any code of the the key. The Lamport keys still sign.
 
 ## Evidence
 
@@ -176,3 +188,4 @@ validateUserOp (lines 121-128, EntryPoint 0x5FF1...2789 only) passes the signatu
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

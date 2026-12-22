@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 7389
 impact: liveness
+unfixed: no-vouch
 action: Replace a guardian with renew, called by the account, before that guardian's account moves to real code.
 evidence_level: source
 checks:
@@ -120,6 +121,11 @@ checks:
   says: guardian 0x880c…8cba has weight 100 for that account
   for:
   - evidence-3
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -150,12 +156,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Every claim settled: source checks sig1271/weight1271/opsig/opguard/approve/renew and node reads acct/acctguard confirm the ECDSA guardian set replaceable by renew."
   claims: "8e1d08dd6a97e41c54cae774d55a150130319e75e3691779305fb1db5ec39c1e"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "6647401477c06db008185ea045ad209c50373fa290aaf224bb65e74d3ef16dbb"
 related: [weightedecdsavalidator-ed892441-signed-shortcut-lost]
 ---
 
 ## What happens
 
-This module lets a Kernel smart account sign messages and send operations when guardians with enough weight sign with ECDSA. A guardian whose account takes real code stops counting; it can still vote by a direct call, and an EIP-7702 delegation keeps working.
+This module lets a Kernel smart account sign messages and send operations when guardians with enough weight sign with ECDSA. A guardian whose account takes real code stops counting, and can still vote by a direct call: the recovery runs before any code of the guardian.
 
 ## Evidence
 
@@ -182,3 +194,4 @@ Each Kernel account (msg.sender) keeps its own guardian list, weights, threshold
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

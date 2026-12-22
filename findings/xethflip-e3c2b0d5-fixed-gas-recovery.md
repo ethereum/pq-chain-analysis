@@ -1,10 +1,11 @@
 ---
 id: xethflip-e3c2b0d5-fixed-gas-recovery
 format: 2
-title: Coin-flip game can never pay a winning bet once EIP-8151 is live
+title: 'xETHFlip: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: Every randomness proof fails at the new price, so winners go unpaid, and the code cannot be changed.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,7 +26,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Retire this game and do not fund its bank again; once EIP-8151 is live no bet it takes can be paid out.
+unfixed: third-party
+action: 'Retire this game and do not fund its bank again: a win is paid only if Provable answers and warms the signer.'
 evidence_level: source
 checks:
 - id: gas-src
@@ -35,7 +37,17 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: safer_ecrecover gives the ecrecover precompile a constant 3,000 gas
   for:
+  - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0xe3c2b0d598e699a0201ad2e83048352d3362ae6c'
+  file: flip.sol
+  line: 155
+  has: require(msg.sender == provable_cbAddress());
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: gas-bc
@@ -128,6 +140,18 @@ checks:
   says: the owner is set
   for:
   - action
+- id: ownercode
+  code: '0x55baf506ef0486078ae31c5d0960cc46cf7e2e42'
+  is: empty
+  says: the owner is an account with no code
+  for:
+  - notes
+- id: ownernonce
+  nonce: '0x55baf506ef0486078ae31c5d0960cc46cf7e2e42'
+  is: 66
+  says: the owner has sent 66 transactions
+  for:
+  - notes
 - id: balance
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -190,6 +214,22 @@ checks:
   says: unchanged at the block
   for:
   - what
+- id: unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x26588a9301b0428d95e6fc3a5024fce8bec12d51'
+  is: '0x0000000000000000000000000000000000000000'
+  says: Provable's historical callback sender is not a registered callback address at the block
+  for:
+  - notes
+- id: s2unreg
+  call: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  fn: cbAddress()(address)
+  from: '0x000042425e06b0b1e8e20a811c91d6864608324b'
+  is: '0x0000000000000000000000000000000000000000'
+  says: the second known sender is not registered either
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -220,12 +260,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: source line 1268 gives ecrecover a fixed call(3000,...) (bytecode 610bb8f1); payout only in __callback's proof-passed branch; no proxy, upgrade or setter touches the check"
   claims: "0c8eac85f77f2c5213ff99d59cdf090a0006138d17a5ff8e41f23b3c82f14565"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by gas-src (line 1268), gas-bc, cb-sender (line 155), verify-cmp, step5, cb-pay, ownercode, ownernonce (66) and unreg/s2unreg: the bettor loses; only Provable could warm."
+  claims: "20549d1ac0f45b362d69da57470aad11edf094249f41d377b2a1897940f0c657"
 related: []
 ---
 
 ## What happens
 
-This coin-flip game pays a winner only after checking the oracle's randomness proof, which recovers signatures with a fixed 3,000 gas. Under EIP-8151 every check fails and wins go unpaid. Its bank is empty and the oracle's known senders have sent nothing since January 2022.
+xETHFlip's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and wins go unpaid. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -236,7 +282,7 @@ This coin-flip game pays a winner only after checking the oracle's randomness pr
 
 ### Mechanism
 
-receive() takes a bet (capped at a tenth of the contract's balance, line 106) and asks Provable for random bytes with a Ledger proof. __callback (flip.sol 147-180) requires the connector's callback address, then calls provable_randomDS_proofVerify__returnCode; on a non-zero code it does nothing, otherwise it pays twice the stake when the result is below odds. The proof check (provableAPI_0.6.sol 1192-1228) always runs step 5, verifySig on sig1 with the session key, and on a new session key also steps 6-7. verifySig (1118-1140) calls safer_ecrecover, which gives the ecrecover precompile a constant 3,000 gas (line 1268, PUSH2 0x0bb8 CALL in the runtime code) and ignores the success flag, comparing the address read from the reused input buffer with the key hash. Under EIP-8151 recovery costs more than 3,000 gas, the call fails, the buffer still holds the hash, the comparison fails, the proof returns code 2 and every bet is silently left unpaid; the stake stays in the bank, which only the owner can withdraw (withdrawBank, to itself). No setter touches the verification, and the address is not a proxy and has no upgrade function, so nothing can fix it.
+receive() takes a bet (capped at a tenth of the contract's balance, line 106) and asks Provable for random bytes with a Ledger proof. __callback (flip.sol 147-180) requires the connector's callback address, then calls provable_randomDS_proofVerify__returnCode; on a non-zero code it does nothing, otherwise it pays twice the stake when the result is below odds. The proof check (provableAPI_0.6.sol 1192-1228) always runs step 5, verifySig on sig1 with the session key, and on a new session key also steps 6-7. verifySig (1118-1140) calls safer_ecrecover, which gives the ecrecover precompile a constant 3,000 gas (line 1268, PUSH2 0x0bb8 CALL in the runtime code) and ignores the success flag, comparing the address read from the reused input buffer with the key hash. Under the amended EIP-8151, unless the callback's sender warms the signer, the call fails, the buffer still holds the hash, the comparison fails, the proof returns code 2 and every bet is silently left unpaid; the stake stays in the bank, which only the owner can withdraw (withdrawBank, to itself). No setter touches the verification, and the address is not a proxy and has no upgrade function, so nothing can fix it.
 
 ### Checks
 
@@ -246,8 +292,10 @@ receive() takes a bet (capped at a tenth of the contract's balance, line 106) an
 - Ruled out: a closed path: the bank is empty at the block so every bet reverts today, but receiveBank is public and payable, so anyone can refill it, and the owner is an EOA with nonce 66.
 - Ruled out: the callback sender: the connector's cbAddress() called from the two known oracle senders returns the zero address at the block; without logs I cannot tell whether another sender is registered, so the card does not claim callbacks can or cannot arrive.
 - Ruled out: an ERC-1271 or second path: the signer is a fixed Ledger key or a session key from the proof, never asked another way.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

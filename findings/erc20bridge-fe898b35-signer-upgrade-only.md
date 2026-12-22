@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Upgrade the bridge to code that can replace the signer before the signer's account takes real code.
 evidence_level: source
 checks:
@@ -224,6 +225,22 @@ checks:
   says: the admin role can withdraw the supported token with withdrawSupportedToken
   for:
   - notes
+- id: open-submit
+  source: '0xaadee68a53c4be84012bf76cc5f69ab18c872923'
+  file: contracts/bridge/BridgeErc20.sol
+  lines:
+  - 132
+  - 135
+  has: ') external nonReentrant {'
+  says: 'release has no caller check, only a reentrancy guard'
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -253,12 +270,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release recovers ECDSA signer and compares; signer set only in initialize (spent), change needs UUPS upgrade by DEFAULT_ADMIN_ROLE; signer code-less; holds 428,541.8955 NGL"
   claims: "3245df5a238a30734012c44b32efdd3ed4a5801f5712c7c6e4b5b600ddc8ccad"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: open-submit (release, any caller) pays NGL to the request recipient on the stored signer's ECDSA signature; signer set only in initializer (init-again reverts), else an upgrade"
+  claims: "ceb6b3f60b331585047a99be3098236959267e3f9c521050c29431ae2c7e8029"
 related: []
 ---
 
 ## What happens
 
-Users deposit NGL; the bridge releases NGL when an ECDSA signature recovers the stored signer. The release path is live at the block: the signer is set, and changing it takes an upgrade by the admin role. If the signer's account takes real code, releases fail; an EIP-7702 delegation still works.
+Users deposit NGL; anyone may call release, which pays NGL when an ECDSA signature recovers the stored signer. A signer whose account takes real code cannot vouch, as its code does not run in that transaction; EIP-7702 still works. Only an admin upgrade replaces the signer, so releases stop.
 
 ## Evidence
 
@@ -270,7 +293,7 @@ Users deposit NGL; the bridge releases NGL when an ECDSA signature recovers the 
 
 ### Mechanism
 
-verifyReleaseRequest (BridgeErc20.sol lines 154-172) hashes the EIP-712 ReleaseRequest and calls ECDSAUpgradeable.recover; release (lines 132-152) requires the recovered address to equal the stored signer (line 171) and transfers supportedToken to the request recipient. The signer is assigned at line 93 inside __Erc20Bridge_init, called by initialize (lines 62-76, initializer); the proxy's initializer slot is 1, so initialize reverts on a second call. Reading every function in BridgeErc20.sol (lines 62-218) and the inherited OpenZeppelin contracts, no other function assigns signer. _authorizeUpgrade (lines 216-218) is gated by onlyRole(DEFAULT_ADMIN_ROLE) and upgradeToAndCall (UUPSUpgradeable lines 85-88) replaces the implementation, so an upgrade by an admin-role holder is the way to change the signer. ECDSAUpgradeable.tryRecover calls ecrecover at line 152; under EIP-8151 that returns nothing once the recovered account has real code, so recover throws and release fails.
+verifyReleaseRequest (BridgeErc20.sol lines 154-172) hashes the EIP-712 ReleaseRequest and calls ECDSAUpgradeable.recover; release (lines 132-152) requires the recovered address to equal the stored signer (line 171) and transfers supportedToken to the request recipient. The signer is assigned at line 93 inside __Erc20Bridge_init, called by initialize (lines 62-76, initializer); the proxy's initializer slot is 1, so initialize reverts on a second call. Reading every function in BridgeErc20.sol (lines 62-218) and the inherited OpenZeppelin contracts, no other function assigns signer. _authorizeUpgrade (lines 216-218) is gated by onlyRole(DEFAULT_ADMIN_ROLE) and upgradeToAndCall (UUPSUpgradeable lines 85-88) replaces the implementation, so an upgrade by an admin-role holder is the way to change the signer. ECDSAUpgradeable.tryRecover calls ecrecover at line 152; under EIP-8151 that returns nothing once the recovered account has real code, so recover throws and release fails. Amended text: release takes any caller (open-submit); the signer's code never runs there to vouch, and only an upgrade by the admin role (init, init-again, upgrade) replaces the signer.
 
 ### Checks
 
@@ -285,3 +308,4 @@ verifyReleaseRequest (BridgeErc20.sol lines 154-172) hashes the EIP-712 ReleaseR
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

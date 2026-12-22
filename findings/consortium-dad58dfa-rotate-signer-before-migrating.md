@@ -28,6 +28,7 @@ value:
 activity:
   txs_90d: 1729
 impact: liveness
+unfixed: third-party
 action: Install a new validator set with setNextValidatorSet before any validator's account takes real code.
 evidence_level: source
 checks:
@@ -155,6 +156,32 @@ checks:
   says: the ProxyAdmin's owner is a contract, not a zero or dead address
   for:
   - what
+- id: setter
+  source: '0xed43b662a6a69d3b2cdd651763435507e920ebe5'
+  file: contracts/consortium/Consortium.sol
+  lines:
+  - 91
+  - 107
+  has: 'checkProof(payloadHash, proof);'
+  says: 'setNextValidatorSet installs the next set only after checkProof passes on the current set''s signatures'
+  for:
+  - notes
+- id: open-submit
+  source: '0xed43b662a6a69d3b2cdd651763435507e920ebe5'
+  file: contracts/consortium/Consortium.sol
+  lines:
+  - 84
+  - 87
+  has: ') public view override {'
+  says: 'checkProof has no caller check: anyone may submit a proof'
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -187,12 +214,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Consortium _checkProof tryRecover, skips mismatches, weight threshold (lines 165-242); setNextValidatorSet needs current set's proof"
   claims: "1d230e1c49955b95ad8719eac16c88bdf84e765fd928e5c44c8647b262ea40d3"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkProof and setNextValidatorSet take any caller (Consortium.sol:84-118); epoch 22 has 14 validators, threshold 10; setInitialValidatorSet is closed (66-68)"
+  claims: "16f8df59d487419d4fc205d626adfa8e9b1733be51a2fe0c583e504e4f45a5bd"
 related: []
 ---
 
 ## What happens
 
-A proof here needs valid ECDSA signatures from 10 of its 14 current validators. A validator whose account takes real code no longer counts; an EIP-7702 delegation keeps working. If five move unprepared, proofs and set changes fail until the proxy is upgraded.
+Anyone may submit a proof here; it needs ECDSA signatures from 10 of the 14 validators. A validator whose account takes real code cannot vouch, as its code does not run in that transaction. Only the current set's proof, or a proxy upgrade, replaces the set, so users' proofs fail.
 
 ## Evidence
 
@@ -203,18 +236,17 @@ A proof here needs valid ECDSA signatures from 10 of its 14 current validators. 
 
 ### Mechanism
 
-The proxy runs Consortium. _checkProof (lines 165-242) reads the current epoch's validator set, decodes one 64-byte signature per validator, recovers it with ECDSA.tryRecover with v=27 then v=28, skips it when the recovered address is not the stored validator (lines 216-229), adds that validator's weight otherwise, and reverts with NotEnoughSignatures below weightThreshold (line 239). At block 26,438,999 the epoch is 22 with 14 validators of weight 1 and a threshold of 10, so five validators that stop counting halt every proof. setNextValidatorSet (lines 91-118) installs epoch+1 only through checkProof, so it fails too once the quorum is lost. setInitialValidatorSet, the owner's path, reverts once an epoch is set (lines 66-68). What remains is an upgrade of the proxy by its ProxyAdmin 0x1629ae77cc70daac95ec479caaea23ece77c67c5, whose owner is the contract 0x055e84e7fe8955e2781010b866f10ef6e1e77e59.
+The proxy runs Consortium. _checkProof (lines 165-242) reads the current epoch's validator set, decodes one 64-byte signature per validator, recovers it with ECDSA.tryRecover with v=27 then v=28, skips it when the recovered address is not the stored validator (lines 216-229), adds that validator's weight otherwise, and reverts with NotEnoughSignatures below weightThreshold (line 239). At block 26,438,999 the epoch is 22 with 14 validators of weight 1 and a threshold of 10, so five validators that stop counting halt every proof. setNextValidatorSet (lines 91-118) installs epoch+1 only through checkProof, so it fails too once the quorum is lost. setInitialValidatorSet, the owner's path, reverts once an epoch is set (lines 66-68). What remains is an upgrade of the proxy by its ProxyAdmin 0x1629ae77cc70daac95ec479caaea23ece77c67c5, whose owner is the contract 0x055e84e7fe8955e2781010b866f10ef6e1e77e59. Amended text: checkProof takes any caller (open-submit); the validator's code never runs there to vouch, and only setNextValidatorSet (setter) or a ProxyAdmin upgrade (admin) replaces the set.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for validators with code: _checkProof has none (lines 165-242), only ECDSA.tryRecover.
 - Ruled out: an owner path that replaces the set directly: setInitialValidatorSet reverts once the epoch is not zero (lines 66-68), and the epoch is 22.
-- Ruled out: a fixed gas amount: the recovery goes through Solidity's ecrecover, and the scanner found no constant gas.
-- Ruled out: breaks by itself: replay 0x14f852a842ea010319cb0e734934fa1966e8efff989a1143f25ae7440f607200 fails under EIP-8151 alone, but it is a mint sent to the LBTC token 0x8236a87084f8b84306f72007f36f2618a5634494 at its sender's gas limit; that belongs to the token's card, not this notice. Replay 0x80bc6f9b… (batchMintWithFee on 0x9ece5fb1ab62d9075c4ec814b321e24d8ea021ac) passes under EIP-8151 and reverts with code at validator 0xf449…bce6; not cited, because the code at 0x9ece… was not read.
-- Ruled out: a second copy of this code exists in the study's family; this card is this address's own state.
+- Ruled out: a fixed gas amount: the recovery goes through Solidity's ecrecover.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
