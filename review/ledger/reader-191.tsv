@@ -221,3 +221,9 @@ at	key	who	step	outcome	detail
 2026-12-22T05:52:06Z	fixed-signer|0x2e97117e359caa6a841ff586294ed84dd7f80284	reader-191	file	removed	
 2026-12-22T05:52:06Z	fixed-signer|0x2e9f20212756e4cf9d94c54f7c219b835bd7c5cc	reader-191	file	kept	findings/hunnybunnynft-2e9f2021-fixed-signer.md
 2026-12-22T05:52:06Z	fixed-signer|0x2fc04781b8afe45f122f86ff0f862d65995ef004	reader-191	file	kept	findings/nonkiclaim-2fc04781-fixed-signer.md
+2026-12-22T07:14:29Z	fixed-signer|0xf4ca93c70a00032856e6d942be2eb1cea54b4aa5	reader-191	take		
+2026-12-22T07:17:20Z	fixed-signer|0xf4ca93c70a00032856e6d942be2eb1cea54b4aa5	reader-191	author	finding	confirmed INFORMATIONAL PQ-17 as trustedsignerpriceoracle-f4ca93c7-fixed-signer
+2026-12-22T07:20:51Z	fixed-signer|0xf4ca93c70a00032856e6d942be2eb1cea54b4aa5	r-f4ca93c7	refuter	disagree	action: it starts with 'If' instead of a verb and has the team wait until the key has moved; it should say what to do before, for example: 'Replace this source in the checked price oracle before Coinbase's signing key moves to real code.'
+2026-12-22T07:21:24Z	fixed-signer|0xf4ca93c70a00032856e6d942be2eb1cea54b4aa5	reader-191	author	finding	confirmed INFORMATIONAL PQ-17 as trustedsignerpriceoracle-f4ca93c7-fixed-signer
+2026-12-22T07:21:25Z	fixed-signer|0xf4ca93c70a00032856e6d942be2eb1cea54b4aa5	reader-191	reader	kept	Refuter disagreed on the action's wording only; corrected
+2026-12-22T07:24:41Z	fixed-signer|0xf4ca93c70a00032856e6d942be2eb1cea54b4aa5	reader-191	file	kept	findings/trustedsignerpriceoracle-f4ca93c7-fixed-signer.md
