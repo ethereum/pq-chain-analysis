@@ -2,9 +2,9 @@
 id: jackpot-5650109f-stipend-locked-payout
 format: 2
 title: 'Jackpot pays its winners only by a transfer in the oracle''s callback'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Only the oracle''s callback pays, by transfer, and it runs once; a coded winner''s prize is lost to the pot.'
+justification: 'Only the oracle''s callback pays, by transfer, once; a coded winner''s prize stays for later winners.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: funds-loss
 action: 'Keep the account you play with free of code that can''t take 2,300 gas until you are paid; no function lets you claim.'
 evidence_level: source
 checks:
@@ -103,18 +103,31 @@ checks:
   is: 756900000000000000
   says: 'the contract holds 0.7569 ETH'
   for: [evidence-2, whose, notes]
+- id: from-balance
+  source: '0x5650109f079bfd6bbf13c638045e864b51c39d44'
+  file: contracts/Jackpot.sol
+  line: 96
+  has: 'winAmount = address(this).balance / 2;'
+  says: 'later prizes are paid from the balance, up to half of it'
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the VRF callback pays, by transfer (104), and it is not retried; a refused prize stays in the balance later prizes come from (96): funds-loss per the ruling"
+  claims: "3af10409a3171b083897bacca13d07dfed9e12a3256bf2d5e7706d05e0da9f0c"
 related: []
 ---
 
 ## What happens
 
-Players of Jackpot pass one token around for ETH, and Chainlink's callback pays the token's holder when it wins, with transfer. If that account has code that can't take the 2,300-gas stipend, the callback fails, Chainlink does not repeat it, and the prize stays in the contract.
+Players of Jackpot pass one token around for ETH, and Chainlink's callback pays the token's holder when it wins, with transfer. If that account has code that can't take the 2,300-gas stipend, the callback fails, Chainlink does not repeat it, and the prize stays in the balance for later winners.
 
 ## Evidence
 
@@ -125,7 +138,7 @@ Players of Jackpot pass one token around for ETH, and Chainlink's callback pays 
 
 ### Mechanism
 
-transferFrom, open to anyone who pays the price, asks Chainlink VRF v2 for a number and stores the holder for that request (line 71). The coordinator later calls fulfillRandomWords, which works out a prize of 1 to 10 times the price, or half the balance, and pays it (line 104). The coordinator deletes the request first and only records whether the callback succeeded, so a refused prize is never paid.
+transferFrom, open to anyone who pays the price, asks Chainlink VRF v2 for a number and stores the holder for that request (line 71). The coordinator later calls fulfillRandomWords, which works out a prize of 1 to 10 times the price, or half the balance, and pays it (line 104). The coordinator deletes the request first and only records whether the callback succeeded, so a refused prize is never paid. It stays in the balance, which pays later prizes (one of them half the balance, line 96), so it goes to other players.
 
 The owner's path: withdraw(), only the owner 0x6e4668ea, sends the whole balance to the owner. Nothing obliges the owner, so this does not take the contract out (the lead on #4338, 2026-12-22).
 
@@ -138,11 +151,9 @@ At the block: balance 0.7569 ETH, price 0.03 ETH, subscription 122 holds 13.46 L
 - Executed as a read-only call on the state before a real payout (block 14,817,860), with a stand-in at its sender's address: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the winner can make: none.
 
-### Questions
-
-- A prize the callback can't pay stays in the balance, which later prizes are drawn from (up to half of it). Is that funds-loss (it goes to later winners), or does funds-locked stand because it stays in the contract?
-
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: re-rated funds-loss on the lead's ruling (08:29 on #4469): a prize a coded winner can't take goes to other players.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
