@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Use execute directly, or upgrade to logic with another signer, before the owner's account takes real code.
 evidence_level: bytecode
 checks:
@@ -215,6 +216,11 @@ checks:
   says: the wallet itself can call upgradeToAndCall
   for:
   - evidence-2
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -243,12 +249,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the replayed user operation passing with the owner's signature and failing with one byte changed, the owner having no code, and the owner, EntryPoint and self caller checks on execute and upgradeToAndCall. PQ-19 at INFORMATIONAL fits; the card stays a candidate on bytecode evidence."
   claims: "c7ad5e609dd3cb56d0dc5177ca22e532459c63600429e6024ea76405610b9066"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "6d490dab2a5b1843354eda849d01fa8ee385c851ed48be4eea0edff56e9c0d86"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 wallet runs user operations only when its owner, a plain address, signs them with ECDSA; the owner can also call execute or upgrade the wallet directly. If the owner's account takes real code, its user operations stop; an EIP-7702 delegation keeps working.
+This ERC-4337 wallet runs user operations only when its owner, a plain address, signs them with ECDSA; the owner can also call execute or upgrade the wallet directly. If the owner's account takes real code, its user operations stop; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -274,3 +286,4 @@ The address is an ERC-1967 proxy of unverified code 0x5453...ce78, an ERC-4337 a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

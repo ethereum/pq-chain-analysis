@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Deploy a new paymaster with another signer and withdraw the deposit before the signer's account takes real
   code.
 evidence_level: bytecode
@@ -116,6 +117,18 @@ checks:
   for:
   - what
   - whose
+- id: validate-sel
+  bytecode: '0xc34ff143eba068773e44130b781c96471fe2a3ce'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -139,12 +152,18 @@ reviews:
     no ETH; its EntryPoint deposit is 0.00002 ETH. Deploy a new paymaster with another signer and withdraw the deposit
     before the signer''s account takes real INFORMATIONAL PQ-17 (candidate), moved from the old INFORMATIONAL entry.
     Refuter agreed.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "94e7ee54a04d1b8d44fba380e07633da41be39b1ae46df7d1185e43bdd6f6d8d"
 related: []
 ---
 
 ## What happens
 
-This paymaster checks an ECDSA signature from a verifying signer fixed at deployment before it sponsors user operations. If that signer's account takes real code, sponsoring stops for good; today it holds an EIP-7702 delegation, which works. It holds no ETH; its EntryPoint deposit is 0.00002 ETH.
+This paymaster checks an ECDSA signature from a verifying signer fixed at deployment before it sponsors user operations. If that signer's account takes real code, sponsoring stops for good; no vouch can be set in the bundler's validation. It holds no ETH; its EntryPoint deposit is 0.00002 ETH.
 
 ## Evidence
 
@@ -166,3 +185,4 @@ The code is unverified. Its dispatch table holds validatePaymasterUserOp, getHas
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
