@@ -2,7 +2,7 @@
 id: yoobaico-5b7e1eb8-stipend-locked-payout
 format: 2
 title: 'YoobaICO refunds buyers only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner refunds a buyer, by transfer; a coded buyer''s refund reverts, and nothing obliges the owner to pay.'
 category: migration-notice
@@ -101,7 +101,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refund is owner-only and pays stored buyers by transfer; push pays 0.1 ETH and coded buyer reverts; sale ended, owner can withdrawTo; 0.13 ETH held."
+  claims: "5dae46087ad62bcef5141da343680abbb76022f5ca5cb379288e638498257ed6"
 related: []
 ---
 

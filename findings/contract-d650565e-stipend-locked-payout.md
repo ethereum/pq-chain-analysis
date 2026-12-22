@@ -2,7 +2,7 @@
 id: contract-d650565e-stipend-locked-payout
 format: 2
 title: 'Dice game pays bettors only by a send its settler makes'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A coded bettor''s win or refund fails and stays with the house; the owner needn''t pay it by hand.'
 category: migration-notice
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settleBet is settler-only and pays the stored bettor by unchecked send; push pays 0.0198 ETH and coded bettor gets nothing; owner can withdrawFunds; 0.6641 ETH held."
+  claims: "2bbd08b13ea44cae8017d666d1e8be755b82b3e5db12123eb347dbbf04c9b436"
 related: []
 ---
 
@@ -107,7 +113,7 @@ This dice game stores each bettor, and only its settler can reveal the seed and 
 ## Evidence
 
 - [settleBet](https://etherscan.io/address/0xd650565ee286f84c2cfe6369491e84abaf67a0b4#code) is for the settler alone; it pays the stored bettor, ignores a failure and marks the bet as settled.
-- [The contract](https://etherscan.io/address/0xd650565ee286f84c2cfe6369491e84abaf67a0b4#code) holds 0.6641 ETH, and anyone can place a bet. The owner, 0x9ad8b0ca, can send free ETH to any address.
+- [The contract](https://etherscan.io/address/0xd650565ee286f84c2cfe6369491e84abaf67a0b4#code) holds 0.6641 ETH, and any account can place a bet. The owner, 0x9ad8b0ca, can send free ETH to any address.
 
 ## Reviewer notes
 

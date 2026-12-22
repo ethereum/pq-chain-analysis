@@ -2,7 +2,7 @@
 id: bebtreasure-383098f6-stipend-locked-payout
 format: 2
 title: 'BebTreasure pays its winner only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner draws and pays, by transfer; a coded winner makes the draw revert and can''t claim the prize.'
 category: migration-notice
@@ -95,7 +95,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: openTreasure is owner-only and pays the stored winner 1 ETH by transfer; push pays, coded winner reverts; balance 0.1 ETH is the owner's prize pool; last draw 8,610,470."
+  claims: "9cb9ec559824e9adcffe14e9134353e46603d59da13e6006d5b873ac63253344"
 related: []
 ---
 

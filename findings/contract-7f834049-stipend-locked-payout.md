@@ -2,7 +2,7 @@
 id: contract-7f834049-stipend-locked-payout
 format: 2
 title: 'Escrow pays a deal out only by a transfer that its other parties send'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the payer or the arbiter can release a deal to its payee, by transfer; a coded payee''s release reverts.'
 category: migration-notice
@@ -74,7 +74,31 @@ checks:
   call: '0x7f83404916beadc9e85a5f3ee280700ce96f3e47'
   data: '0x3d4dff7b53e458f7f07181f2fb2f97683118606b9291a0269e74b2de1160ddb9c1a9a8cc'
   is: '0x00000000000000000000000000000000000000000000000001d044c4833f8000000000000000000000000000f80f3e4e138ac1831db3e7262ead1c353d256f2d000000000000000000000000a78235cc3d3c2d606fd4202209826986f155a454'
-  says: 'the deal holds 0.13068 ETH between 0xf80f3e4e and 0xa78235cc'
+  says: 'the largest open deal holds 0.13068 ETH between 0xf80f3e4e and 0xa78235cc'
+  for: [evidence-2, whose, notes]
+- id: deal-1
+  call: '0x7f83404916beadc9e85a5f3ee280700ce96f3e47'
+  data: '0x3d4dff7b0e40aa4968b47e8ac5ae1f67f55ffd4fbf8411e09eb3293f9f67be84f152b0fb'
+  is: '0x00000000000000000000000000000000000000000000000000b17ac09f238200000000000000000000000000fe514d4e396c4d9aa8dbe93756ce82e86c552be4000000000000000000000000be827f88a153b856aed71583ecf70a01585123b7'
+  says: 'a second open deal holds 0.049956 ETH between 0xfe514d4e and 0xbe827f88'
+  for: [evidence-2, whose, notes]
+- id: deal-2
+  call: '0x7f83404916beadc9e85a5f3ee280700ce96f3e47'
+  data: '0x3d4dff7b20d686a0245a5c49a7d0885b319cfed441b16e44771e966ffbf43671a2943942'
+  is: '0x00000000000000000000000000000000000000000000000000470de4df82000000000000000000000000000012a98c740e01d89b78c2a4c87e8402894850c705000000000000000000000000bfc0b8099fe7ac65fcfaa5bc709f9107cc20836f'
+  says: 'a third open deal holds 0.02 ETH between 0x12a98c74 and 0xbfc0b809'
+  for: [evidence-2, whose, notes]
+- id: deal-3
+  call: '0x7f83404916beadc9e85a5f3ee280700ce96f3e47'
+  data: '0x3d4dff7b3a92f63ef86d53c2645127c6e9fb864882883503554400862b62b6f4c149932d'
+  is: '0x000000000000000000000000000000000000000000000000000e35fa931a0000000000000000000000000000bfc0b8099fe7ac65fcfaa5bc709f9107cc20836f00000000000000000000000012a98c740e01d89b78c2a4c87e8402894850c705'
+  says: 'a fourth open deal holds 0.004 ETH between 0xbfc0b809 and 0x12a98c74'
+  for: [evidence-2, whose, notes]
+- id: deal-4
+  call: '0x7f83404916beadc9e85a5f3ee280700ce96f3e47'
+  data: '0x3d4dff7bce797d077d2b2c1e8777ce2b79f0f3d8aae1e35bbe42292bc566fe8cce51272e'
+  is: '0x00000000000000000000000000000000000000000000000000470de4df82000000000000000000000000000012a98c740e01d89b78c2a4c87e8402894850c705000000000000000000000000bfc0b8099fe7ac65fcfaa5bc709f9107cc20836f'
+  says: 'a fifth open deal holds 0.02 ETH between 0x12a98c74 and 0xbfc0b809'
   for: [evidence-2, whose, notes]
 - id: owner
   storage: '0x7f83404916beadc9e85a5f3ee280700ce96f3e47'
@@ -99,7 +123,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five open deals sum to 0.224636 ETH; deal getters return 0.13068, 0.049956, 0.02, 0.004 and 0.02 ETH; arbiter release pays the payee, coded payee reverts; owner can destroy."
+  claims: "aa80087c68c79bd2fd573cd809e2629f42d07d5909b5fa43086d22f782d1aba5"
 related: []
 ---
 
@@ -120,7 +150,7 @@ This escrow holds a payer's ETH for a named payee, and only the payer or the arb
 
 The owner's path: 0x83197ef0 and 0xf5074f41, only the owner 0xab7bee56, destroy the contract and send its whole balance to the owner or to an address it names. Nothing obliges the owner, so this does not take the contract out (the lead on #4338, 2026-12-22).
 
-At the block: balance 0.2246 ETH, five open deals (0.02, 0.004, 0.02, 0.1307 and 0.05 ETH). The payee of the largest is 0xa78235cc (no code).
+At the block: balance 0.2246 ETH, five open deals (0.02, 0.004, 0.02, 0.13068 and 0.049956 ETH) whose amounts sum to it. The payee of the largest is 0xa78235cc (no code).
 
 ### Checks
 

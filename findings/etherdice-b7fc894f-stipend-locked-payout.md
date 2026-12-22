@@ -1,8 +1,8 @@
 ---
 id: etherdice-b7fc894f-stipend-locked-payout
 format: 2
-title: 'EtherDice pays bettors only by a transfer its croupier sends'
-status: candidate
+title: 'EtherDice pays bettors by transfers its croupier or a refund sends'
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A coded bettor''s payout or refund reverts and its stake stays locked in the house; the owner needn''t pay it.'
 category: migration-notice
@@ -113,7 +113,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settleBet is croupier-only and refundBet open, both pay by transfer; push pays and coded bettor reverts; lockedInBets 0, balance 0.5971 ETH is the house's."
+  claims: "ecc99e0923876fe2cbb49c9fd1a39b8fd2e4c09897256cd81dc09b965d36bd34"
 related: []
 ---
 

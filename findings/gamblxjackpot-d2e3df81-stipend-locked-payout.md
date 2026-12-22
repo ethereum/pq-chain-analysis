@@ -2,7 +2,7 @@
 id: gamblxjackpot-d2e3df81-stipend-locked-payout
 format: 2
 title: 'GamblxJackpot pays its winner only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner''s call pays the winner, by transfer; a coded winner makes it revert and the jackpot stays inside.'
 category: migration-notice
@@ -108,7 +108,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: start is owner-only and pays the drawn winner by transfer; push pays 1.1136 ETH and coded winner reverts; game 92 open with no tickets, 0.6434 ETH held."
+  claims: "a70869d56afd93cbf71a13d9c542db6a3ca9a43be90a089e74936f613aa82347"
 related: []
 ---
 
@@ -119,7 +125,7 @@ GamblxJackpot sells tickets, and its owner's start call draws the winner and sen
 ## Evidence
 
 - [start](https://etherscan.io/address/0xd2e3df81ecd72a935897831cb6f4a819c90c5e66#code) is for the owner alone; it draws a ticket and pays the winner's stored address with transfer, so a refusal reverts the draw.
-- [The contract](https://etherscan.io/address/0xd2e3df81ecd72a935897831cb6f4a819c90c5e66#code) holds 0.6434 ETH. The open game has no tickets yet at the block, and anyone can enter it.
+- [The contract](https://etherscan.io/address/0xd2e3df81ecd72a935897831cb6f4a819c90c5e66#code) holds 0.6434 ETH. The open game has no tickets yet at the block, and any account can enter it.
 
 ## Reviewer notes
 

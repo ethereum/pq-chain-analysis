@@ -2,7 +2,7 @@
 id: etherdrop-5a017952-stipend-locked-payout
 format: 2
 title: 'EtherDrop pays its winner only by a transfer inside the next entry'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The next entrant''s call pays the winner by transfer; a coded winner makes every new entry revert.'
 category: migration-notice
@@ -113,7 +113,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: next entry pays the round winner 90% by transfer; push pays 1.008 ETH, coded winner reverts; price 0.112, 10 per round, 3 entries, 0.224 ETH held, no round locked."
+  claims: "6b84ca9c1ac897b61093e411660b3716b25cd70c77cee60f177f30a30ca392a9"
 related: []
 ---
 
@@ -124,7 +130,7 @@ EtherDrop is a lottery: once a round is full, the next entry draws the winner an
 ## Evidence
 
 - [The fallback](https://etherscan.io/address/0x5a01795212695629e3cc71521363e57ca537d41e#code) pays the last round's winner with transfer inside the next entrant's transaction, so a refusal reverts the entry.
-- [The contract](https://etherscan.io/address/0x5a01795212695629e3cc71521363e57ca537d41e#code) holds 0.224 ETH. Its round has 3 of 10 entries of 0.112 ETH, and anyone can enter.
+- [The contract](https://etherscan.io/address/0x5a01795212695629e3cc71521363e57ca537d41e#code) holds 0.224 ETH. Its round has 3 of 10 entries of 0.112 ETH, and any account can enter.
 
 ## Reviewer notes
 

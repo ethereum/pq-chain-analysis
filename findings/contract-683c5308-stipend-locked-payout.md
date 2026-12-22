@@ -1,8 +1,8 @@
 ---
 id: contract-683c5308-stipend-locked-payout
 format: 2
-title: 'MicroDAO returns expired funds only by a send that anyone can trigger'
-status: candidate
+title: 'MicroDAO returns expired funds only by a send any account can trigger'
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone may return expired funds and loses nothing if it fails; a coded funder''s shares are cleared unpaid.'
 category: migration-notice
@@ -100,13 +100,19 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkExpiredfunds clears the funder's shares and pays by unchecked send; push returns 0.122 ETH, coded funder gets nothing; three funders hold no shares; 0.3003 ETH held."
+  claims: "777f284fa73d0c026a2fa6f39d315dcb434e0469bc9273a47123adc6bf4430d2"
 related: []
 ---
 
 ## What happens
 
-MicroDAO takes ETH from funders, who can set a date on which their funds expire. After it, anyone can call checkExpiredfunds, which clears the funder's shares and returns the ETH with send. If its account has code that can't take the 2,300-gas stipend, the shares are gone and the ETH stays.
+MicroDAO takes ETH from funders, who can set a date on which their funds expire. After it, any account can call checkExpiredfunds, which clears the funder's shares and returns the ETH with send. If its account has code that can't take the 2,300-gas stipend, the shares are gone and the ETH stays.
 
 ## Evidence
 

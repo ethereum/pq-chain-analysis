@@ -2,7 +2,7 @@
 id: contract-e9f5e74f-stipend-locked-payout
 format: 2
 title: 'Dice game pays bettors only by a send its croupier or a refund makes'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A coded bettor''s win or refund fails and stays with the house; the owner needn''t pay it by hand.'
 category: migration-notice
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settleBet is croupier-only and pays by unchecked send; refundBet pays the same way; push pays 0.01 ETH and coded bettor gets nothing; 0.122 ETH held is the house's."
+  claims: "97b7aeac3b077ed3ef4e6c7d76b9557ad8ca216f9d0b9bf459614bf8a1706917"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-b7348bc4-stipend-locked-payout
 format: 2
 title: 'Sale contract pays sellers only by a transfer its operator sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the operator pays a seller, by transfer; a coded seller''s payment reverts and the ETH stays here.'
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0x2857c3aa17fd7f3c4d52090c790110499db655e4"
 value:
   usd: 180
-  whose: mixed
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -90,6 +90,12 @@ checks:
   is: '0x0000000000000000000000002857c3aa17fd7f3c4d52090c790110499db655e4'
   says: 'the owner is 0x2857c3aa'
   for: [notes]
+- id: fees
+  storage: '0xb7348bc41e0079313d3bcfb1c6f8f3ed6b144ccf'
+  slot: '0x2'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: 'the counted fees the owner can withdraw are 0'
+  for: [evidence-2, whose, notes]
 - id: balance
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -102,7 +108,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sendTo is operator-only and pays the stored seller by transfer; push pays 0.2997 ETH and coded seller reverts; slot 2 fees are 0, so the 0.12 ETH belongs to users."
+  claims: "a7ac0c06d5ce421bab4fb232db40013b11474017dee3688ed7652daad3e01454"
 related: []
 ---
 
@@ -119,9 +131,9 @@ Buyers pay ETH into this contract for numbered items, and its operator's sendTo 
 
 ### Mechanism
 
-0xfa8588fd(id, seller, price) takes a buyer's ETH and stores it under the item's number with the seller. sendTo(id, to), only for the operator, requires that `to` is the stored seller, sends it the payment less the fee with a CALL that carries the 2,300-gas stipend, and marks the item as sent; a failure reverts all of it. The owner's withdraw() pays the owner the counted fees.
+0xfa8588fd(id, seller, price) takes a buyer's ETH and stores it under the item's number with the seller. sendTo(id, to), only for the operator, requires that `to` is the stored seller, sends it the payment less the fee with a CALL that carries the 2,300-gas stipend, and marks the item as sent; a failure reverts all of it. The owner's withdraw() sends the owner the counted fees in slot 2.
 
-At the block: balance 0.12 ETH, operator 0x5081d488, owner 0x2857c3aa. The replayed payment was in block 7,164,362 (February 2019). All 498 purchases in the contract's transaction list have been passed on, so nothing is known to be owed. Dormant: a new purchase and the operator's call bring the next payment.
+At the block: balance 0.12 ETH, operator 0x5081d488, owner 0x2857c3aa; slot 2, the fees the owner can withdraw, is 0, so the 0.12 ETH is not the owner's fees. The replayed payment was in block 7,164,362 (February 2019). Dormant: a new purchase and the operator's call bring the next payment.
 
 ### Checks
 
@@ -130,10 +142,6 @@ At the block: balance 0.12 ETH, operator 0x5081d488, owner 0x2857c3aa. The repla
 - Executed as a read-only call on the state before a real payout (block 7,164,362), with a stand-in at its sender's address: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the seller can make: none.
 - Ruled out: an owner rescue by hand: withdraw takes the counted fees alone.
-
-### Questions
-
-- Is the 0.12 ETH the owner's fees? No counter that shows it was identified in the bytecode.
 
 ### History
 

@@ -1,8 +1,8 @@
 ---
 id: lotto-539f2912-stipend-locked-payout
 format: 2
-title: 'Lotto pays its winners only by a send that anyone can trigger'
-status: candidate
+title: 'Lotto pays its winners only by a send any account can trigger'
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone may cash a round for its winner and loses nothing if it fails; a coded winner''s prize is marked paid.'
 category: migration-notice
@@ -100,13 +100,19 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cash is open to any account and pays the round winner by unchecked send; push pays and coded winner gets nothing; 0.1 ETH held; no owner."
+  claims: "d106f78fd5e58caa51a649682935dcac7142ef4ae2eb0479cbd307de4a979d2b"
 related: []
 ---
 
 ## What happens
 
-This 2015 lottery sells tickets for rounds of 6,800 blocks. After a round anyone can call cash, which works out the winner and pays it with send. If the winner's account has code that can't take the 2,300-gas stipend, the prize is marked as cashed and stays in the contract.
+This 2015 lottery sells tickets for rounds of 6,800 blocks. After a round, any account can call cash, which works out the winner and pays it with send. If the winner's account has code that can't take the 2,300-gas stipend, the prize is marked as cashed and stays in the contract.
 
 ## Evidence
 

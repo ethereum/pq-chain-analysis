@@ -2,7 +2,7 @@
 id: contract-6e5c6d25-stipend-locked-payout
 format: 2
 title: 'Second spot game pays commissions only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner pays commissions, by transfer; a coded participant can''t be paid, and nothing obliges the owner to.'
 category: migration-notice
@@ -91,7 +91,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner-only 0xd37c5755 pays stored participants by transfer; push pays 0.008 ETH and coded participant reverts; owner can withdraw; 0.368 ETH held."
+  claims: "96f79fb16dc50a3521fce6f43730b1111b2c06d2f0461d2774df1d01eea4367e"
 related: []
 ---
 

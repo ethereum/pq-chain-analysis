@@ -1,8 +1,8 @@
 ---
 id: halfroulette-4c4d56ea-stipend-locked-payout
 format: 2
-title: 'HalfRoulette pays bettors only by a transfer its operator sends'
-status: candidate
+title: 'HalfRoulette pays bettors by transfers its croupier or a refund sends'
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A coded bettor''s payout or refund reverts and its stake stays locked in the house; the owner needn''t pay it.'
 category: migration-notice
@@ -101,7 +101,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settleBet is croupier-only and refundBet open, both pay by transfer; push pays and coded bettor reverts; lockedInBets 0, 0.5646 ETH held is the house's."
+  claims: "3d45621c87f1a00333476eefcb41c604440b0f9e81e3e4b2f9440d7f2b47bc83"
 related: []
 ---
 

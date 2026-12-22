@@ -2,7 +2,7 @@
 id: contract-dc0ca4bc-stipend-locked-payout
 format: 2
 title: 'Match betting pays winners only by a transfer its operator sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the operator pays the winners, by transfer; one coded winner reverts the run for the others in it as well.'
 category: migration-notice
@@ -91,7 +91,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: operator-only payout pays stored winners by transfer; push pays 1 ETH and coded winner reverts the run; operator can pay around it; 0.1427 ETH held."
+  claims: "a84e4df849991f7816974c89a4537758bb23cfb2b1473fb2b90674a3c8963de7"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contagion-ebbe139a-stipend-locked-payout
 format: 2
 title: 'Contagion pays its participants only by a send its owner makes'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner pays the participants, by unchecked send; a coded one is passed over and its share stays.'
 category: migration-notice
@@ -105,7 +105,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a299f8-900e-7222-82be-9159206f648c, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Count is owner-only and pays each stored participant 3.3% by unchecked send; push pays 0.0011 ETH and a coded payee gets nothing; counter 19, 19 payments pending, 0.3845 ETH held."
+  claims: "a8f4f9c3bfc8d1630d4c2e4148b1c2459d14b31d315018bc43ef67d1a4aa03c8"
 related: []
 ---
 
