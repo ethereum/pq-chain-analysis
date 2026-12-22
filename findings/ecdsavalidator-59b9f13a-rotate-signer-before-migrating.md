@@ -2,7 +2,7 @@
 id: ecdsavalidator-59b9f13a-rotate-signer-before-migrating
 format: 2
 title: A Kernel-style owner key stops validating once its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only when the stored owner's account takes real code; the account can install a
   new owner first.
@@ -38,11 +38,24 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
+  claims: "2997180d8033e390e433e072ef061fc0cbe9507e6397324361a60f3ac9e50ad9"
 related:
 - ecdsavalidator-8475a584-rotate-signer-before-migrating
 unfixed: no-vouch
 checks:
+- id: installed
+  call: "0x24ca01a120bb6a81bb859d7f26583e7d835792bb"
+  fn: isModuleInstalled(uint256,address,bytes)(bool)
+  args: [1, "0x59b9f13a38833d8765b18bb95bfb8e962699f29f", "0x"]
+  is: true
+  says: account 0x24ca…92bb has this module installed as a validator at the block
+  for: [notes]
 - id: recover
   source: '0x59b9f13a38833d8765b18bb95bfb8e962699f29f'
   file: ECDSAValidator.sol
@@ -123,3 +136,4 @@ the same comparison. The check runs where the owner's code cannot have run first
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 1 account by the block,
   XATU logs).
+- 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0x24ca01a120bb6a81bb859d7f26583e7d835792bb (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.

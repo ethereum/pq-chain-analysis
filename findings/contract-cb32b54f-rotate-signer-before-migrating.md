@@ -2,7 +2,7 @@
 id: contract-cb32b54f-rotate-signer-before-migrating
 format: 2
 title: A two-step owner validator stops validating once its owner's account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only when the stored owner's account takes real code; the owner can hand over first.
 category: migration-notice
@@ -37,10 +37,23 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
+  claims: "33f560ce53ced779a194d73ab80b35f4e5ce2864b13f01698c1104382d4bea17"
 related: []
 unfixed: no-vouch
 checks:
+- id: installed
+  call: "0x5c295c94f9e9c879536cd1fd9aa9f681eee58490"
+  fn: isModuleInstalled(uint256,address,bytes)(bool)
+  args: [1, "0xcb32b54f5e88d4188ec3a2a0521ddc177992d997", "0x"]
+  is: true
+  says: account 0x5c29…8490 has this module installed as a validator at the block
+  for: [notes]
 - id: recover
   bytecode: '0xcb32b54f5e88d4188ec3a2a0521ddc177992d997'
   has: 60015afa
@@ -114,3 +127,4 @@ runtime bytes and is carded separately (contract-e7f8264a).
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 18 accounts by the block,
   XATU logs).
+- 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0x5c295c94f9e9c879536cd1fd9aa9f681eee58490 (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.

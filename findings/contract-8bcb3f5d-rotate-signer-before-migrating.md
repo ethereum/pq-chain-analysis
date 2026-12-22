@@ -2,7 +2,7 @@
 id: contract-8bcb3f5d-rotate-signer-before-migrating
 format: 2
 title: A policy session key stops validating once that key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only when the session key's account takes real code; the account can set a new key
   first.
@@ -38,10 +38,23 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
+  claims: "10980187c03b3d4ea6fd4289920db79eb748dcf9fb236f45eecd8f1b7e8b567d"
 related: []
 unfixed: no-vouch
 checks:
+- id: installed
+  call: "0xe4cd29455d6a684658e5e5471a9a98950e2b8d3c"
+  fn: isModuleInstalled(uint256,address,bytes)(bool)
+  args: [1, "0x8bcb3f5d855f5b2a1f1398690daaa7866992bde7", "0x"]
+  is: true
+  says: account 0xe4cd…8d3c has this module installed as a validator at the block
+  for: [notes]
 - id: recover
   bytecode: '0x8bcb3f5d855f5b2a1f1398690daaa7866992bde7'
   has: 600160805f825afa
@@ -104,3 +117,4 @@ address is on the public sites, so the name is not established.
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 4 accounts by the block,
   XATU logs).
+- 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0xe4cd29455d6a684658e5e5471a9a98950e2b8d3c (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.

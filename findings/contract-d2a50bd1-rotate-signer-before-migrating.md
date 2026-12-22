@@ -2,7 +2,7 @@
 id: contract-d2a50bd1-rotate-signer-before-migrating
 format: 2
 title: A minimal owner validator stops validating once its owner's account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only when the stored owner's account takes real code; the account can install a
   new owner first.
@@ -38,10 +38,29 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
+  claims: "7d8cacd06c598d6b88789bdbd96e75ded856fee383cba1a5c004d8710c711a03"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (installed); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); the account can uninstall it and install it again with a new key (reinstall, uninstall), which backs the action; every check re-ran ok; INFORMATIONAL migration notice"
+  claims: "54c0c0955696a943cf204aa8a77439ff0696c7a9d1db91544a8cad2081daabe5"
 related: []
 unfixed: no-vouch
 checks:
+- id: installed
+  call: "0xcc271c421761664a3ba3afa63a7faf2668f7c852"
+  fn: isModuleInstalled(uint256,address,bytes)(bool)
+  args: [1, "0xd2a50bd133a8cc66f383788eb83045efe76dc25f", "0x"]
+  is: true
+  says: account 0xcc27…c852 has this module installed as a validator at the block
+  for: [notes]
 - id: recover
   bytecode: '0xd2a50bd133a8cc66f383788eb83045efe76dc25f'
   has: 60015afa
@@ -65,6 +84,18 @@ checks:
   for:
   - what
   - notes
+- id: reinstall
+  selector: '0xd2a50bd133a8cc66f383788eb83045efe76dc25f'
+  fn: onInstall(bytes)
+  says: the validator takes a new owner key when an account installs it again (onInstall)
+  for:
+  - action
+- id: uninstall
+  selector: '0xd2a50bd133a8cc66f383788eb83045efe76dc25f'
+  fn: onUninstall(bytes)
+  says: an account can uninstall the validator to clear its old key (onUninstall)
+  for:
+  - action
 ---
 ## What happens
 
@@ -101,3 +132,4 @@ check runs where the owner's code cannot have run first, so no vouch helps (`unf
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 3 accounts by the block,
   XATU logs).
+- 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0xcc271c421761664a3ba3afa63a7faf2668f7c852 (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.

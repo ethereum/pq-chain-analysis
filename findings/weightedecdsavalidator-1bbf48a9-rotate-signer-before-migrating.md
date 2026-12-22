@@ -2,7 +2,7 @@
 id: weightedecdsavalidator-1bbf48a9-rotate-signer-before-migrating
 format: 2
 title: A weighted wallet's guardian key stops counting once its account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only when a guardian's account takes real code; the wallet can renew the whole set
   first.
@@ -39,10 +39,23 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
+  claims: "d50edabb36ae91320014a8a390782a9a115533aea8fc0ff032d60ca5b9e3e2f1"
 related: []
 unfixed: no-vouch
 checks:
+- id: installed
+  call: "0x012eaa673076b563f9e3518ae4c4e7af6823b156"
+  fn: isModuleInstalled(uint256,address,bytes)(bool)
+  args: [1, "0x1bbf48a9e979145be158d8ee624de28f6a285dd8", "0x"]
+  is: true
+  says: account 0x012e…b156 has this module installed as a validator at the block
+  for: [notes]
 - id: recover-last-sig
   source: '0x1bbf48a9e979145be158d8ee624de28f6a285dd8'
   file: WeightedECDSAValidator.sol
@@ -122,3 +135,4 @@ family is decompiled and carded separately (0xc79df9d5).
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 9 accounts by the block,
   XATU logs).
+- 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0x012eaa673076b563f9e3518ae4c4e7af6823b156 (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.
