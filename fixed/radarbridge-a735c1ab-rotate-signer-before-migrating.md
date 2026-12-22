@@ -26,7 +26,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: third-party
 action: Rotate each token's router key with changeTokenRouter before its account takes real code; the owner can
   re-add the token or upgrade.
 evidence_level: source
@@ -413,6 +412,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: claimTokens recovers the claim signature with ecrecover and requires it to equal the token's stored router key; changeTokenRouter accepts only the current router's signature, and the owner can re-add the token or upgrade; users submit the claims and cannot make the router vouch, so unfixed third-party fits; no other card covers this contract."
   claims: "bbdb7af0de2f513b3152a2a1fea108e6b739076cefffe4bcfcc27a0add92af21"
+- who: "siriusthemaster, non-Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: independent non-Claude check of RadarBridge.sol (0x82963cea61fa4eec54c923056cd1654c2980af38) lines 85-121 and archive state at block 26,438,999 confirms the owner (getOwner() = 0x5a43993587dD57d58c16bbEbdf23b9F6D279176f, code-less EOA, nonce 93) can replace any token router key by two direct onlyOwner calls with no signature: removeSupportedToken (102-121, simulated ok for both RADAR and HYVE) clears idToRouter, and addSupportedToken (85-100) sets a new router under the same tokenId (#3442 ruling 2; #4284; #4391)."
 related: []
 ---
 
@@ -447,3 +451,4 @@ Proxy 0xa735…6732a delegates through the EIP-1967 slot to RadarBridge at 0x829
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: #4455: independently verified RadarBridge.sol lines 85-121 and getOwner() at block 26,438,999 (non-Claude); moved to fixed/ because the owner replaces a token's router by direct removeSupportedToken and addSupportedToken calls with no signature.
