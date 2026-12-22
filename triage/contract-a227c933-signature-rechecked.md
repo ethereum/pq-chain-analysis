@@ -213,7 +213,4 @@ The runtime code implements a chequebook. cashChequeBeneficiary (0x0d5f2659) and
 - 2026-12-20: #3999 (reader of another family): re-patterned from PQ-15 CRITICAL to the PQ-17 notice, since the issuer can
   withdraw the whole balance without migrating (check issuer-withdraws).
 - 2026-12-20: #4007: skylenet, the finder, agreed with PQ-17.
-
-### Questions
-
-- A hard deposit the issuer adds later cannot be withdrawn before its decrease timeout, and a cheque against it would be PQ-15 again. None exists at the block, and the contract has seen one transaction; is a PQ-15 card wanted for that case?
+- 2026-12-22: #4544: the question of a PQ-15 card for a later hard deposit dropped on the lead's ruling: none exists at the block, so the card stays the PQ-17 notice.
