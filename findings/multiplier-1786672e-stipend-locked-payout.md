@@ -2,7 +2,7 @@
 id: multiplier-1786672e-stipend-locked-payout
 format: 2
 title: 'Multiplier pays its queue only by sends that later depositors trigger'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded one is passed over and its payout goes to those behind it.'
 category: migration-notice
@@ -91,7 +91,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29dd2-117d-7322-92a0-00fc0653b705, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pay sends to the queue head unchecked and deletes it, and the next call shares out the balance, so a coded head's 4 wei goes to later depositors (funds-loss)."
+  claims: "8ad05f5920168806a5ba77c38280e669930f0dd35f7cfb2e2d89bbdf1bf7cd7f"
 related: []
 ---
 

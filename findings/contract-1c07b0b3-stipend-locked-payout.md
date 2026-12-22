@@ -2,7 +2,7 @@
 id: contract-1c07b0b3-stipend-locked-payout
 format: 2
 title: 'Copy of the first auction pays bidders only by its manager''s transfers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the manager refunds and pays bidders; a coded bidder''s payment fails, and it can''t claim it.'
 category: migration-notice
@@ -37,7 +37,7 @@ checks:
   bytecode: '0x1c07b0b3ba981f89c3dc2fd71f31ca9c93371de1'
   has: '0x63876d9940'
   says: 'the manager''s refund function 0x876d9940'
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, action]
 - id: fn-3f0ebdcd
   bytecode: '0x1c07b0b3ba981f89c3dc2fd71f31ca9c93371de1'
   has: '0x633f0ebdcd'
@@ -113,7 +113,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29dd2-117d-7322-92a0-00fc0653b705, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The code matches 0x0add7771 by size and a 32-byte run; 28 stored bidders at 0.024 ETH in an undrawn round match the 0.672 ETH balance exactly."
+  claims: "d408fc0f362e5c903b052efdb1e3a3e038fd64904f762d94dcfed49dee29c694"
 related: []
 ---
 

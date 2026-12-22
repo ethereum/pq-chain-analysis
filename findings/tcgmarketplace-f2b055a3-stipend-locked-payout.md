@@ -2,7 +2,7 @@
 id: tcgmarketplace-f2b055a3-stipend-locked-payout
 format: 2
 title: 'One bidder''s code keeps a TCGMarketplace seller from closing its auction'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Closing or cancelling an auction refunds all losing bidders by transfer; one coded bidder makes it revert.'
 category: migration-notice
@@ -91,7 +91,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29dd2-117d-7322-92a0-00fc0653b705, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified _refundBiddersExcept pays every losing ETH bidder by transfer in one loop, so one coded bidder reverts the close; an ETH auction exists and none had a bid."
+  claims: "61fed8226208f3e15035781ca096597f441b5b987b32d855bf4a6ab35ab07c0a"
 related: []
 ---
 
