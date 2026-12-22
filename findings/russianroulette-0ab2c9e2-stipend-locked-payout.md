@@ -2,9 +2,9 @@
 id: russianroulette-0ab2c9e2-stipend-locked-payout
 format: 2
 title: 'RussianRoulette pays winners only by sends that later players trigger'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'A later player''s call pays the winners by unchecked send; a coded winner''s prize is added to the jackpot.'
+justification: 'A later player''s call pays winners by unchecked send; a coded winner''s prize joins the jackpot others win.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: funds-loss
 action: 'Keep the account you play with free of code that can''t take 2,300 gas until you are paid; no function lets you claim.'
 evidence_level: source
 checks:
@@ -84,18 +84,38 @@ checks:
   is: 216000000000000000
   says: 'the contract holds 0.216 ETH'
   for: [evidence-2, whose, notes]
+- id: to-jackpot
+  source: '0x0ab2c9e20aa31fd3a3728a86f2526cca06a2b76d'
+  file: RussianRoulette.sol
+  line: 129
+  has: 'jackAmount += reward;'
+  says: 'a prize that can''t be sent is added to the jackpot'
+  for: [what, evidence-1, justification, notes]
+- id: jackpot-won
+  source: '0x0ab2c9e20aa31fd3a3728a86f2526cca06a2b76d'
+  file: RussianRoulette.sol
+  line: 136
+  has: 'if(win.depositor.send(jackWon))'
+  says: 'a round''s unlucky player is sent the jackpot it wins'
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: finishGames pays winners by unchecked send (128); a refused prize joins the jackpot (129), which a later unlucky player wins (136): funds-loss per the ruling"
+  claims: "ae272703db1a7ba6e295049f316d4936b4cf8a94c973abdde6490296448de885"
 related: []
 ---
 
 ## What happens
 
-Five players put equal bets into a round of RussianRoulette, and a later call pays four of them 1.2 times their bet with send. If a winner's account has code that can't take the 2,300-gas stipend, its prize is added to the jackpot for other players, and it can't claim it.
+Five players put equal bets into a round of RussianRoulette, and a later call pays four of them 1.2 times their bet with send. If a winner's account has code that can't take the 2,300-gas stipend, its prize is added to the jackpot, which another player wins, and it can't claim it.
 
 ## Evidence
 
@@ -106,7 +126,7 @@ Five players put equal bets into a round of RussianRoulette, and a later call pa
 
 ### Mechanism
 
-The fallback stores msg.sender in the open round for the bet's size (line 103). Once five have entered, the next call (a bet, or an empty call by anyone) runs finishGames, which pays the four lucky players by send (line 128). When a send fails, the code adds the prize to the round's jackpot, on purpose: its comment says the receiver may be a malicious contract.
+The fallback stores msg.sender in the open round for the bet's size (line 103). Once five have entered, the next call (a bet, or an empty call by anyone) runs finishGames, which pays the four lucky players by send (line 128). When a send fails, the code adds the prize to the round's jackpot (line 129), on purpose: its comment says the receiver may be a malicious contract. A later round's unlucky player can win that jackpot (line 136), so the prize goes to another player.
 
 A player can take its bet back before its round is full, but not a prize. At the block: balance 0.216 ETH. Entry is open to anyone and there is no owner.
 
@@ -118,11 +138,9 @@ A player can take its bet back before its round is full, but not a prize. At the
 - Ruled out: a claim only the winner can make: it can make the call that finishes the round itself, but anyone else can make it first.
 - Ruled out: an owner rescue: the contract has no owner.
 
-### Questions
-
-- A prize a coded winner can't take is added to the round's jackpot (line 128-129), which another player later wins. Is that funds-loss (it goes to others), or does funds-locked stand because it stays in the contract until then?
-
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: re-rated funds-loss on the lead's ruling (08:29 on #4469): a prize a coded winner can't take goes to other players.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
