@@ -123,6 +123,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass; the implementation has the ecrecover signed mint and the owner is a code-less key that can transferOwnership; INFORMATIONAL PQ-17 with funds-locked follows the 2,300-gas withdraw rule (ProxyAdmin owned by the same key)."
   claims: "93d2368b2183a86b66263d3def99abb35198022e0f77ccfa7664aed82e235acd"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: withdraw (0x3ccfd60b) succeeds in eth_call from owner 0x90ee54a5 and reverts from any other caller at block 26438999, so only the owner sends the push of its own mint proceeds to itself (the owner''s ruling on #3455); the mint signer is owner(), which transferOwnership replaces by a direct call behind a plain Ownable check (reverts for others), so the key is replaceable (the owner''s ruling on #3442).'
 related: []
 ---
 
