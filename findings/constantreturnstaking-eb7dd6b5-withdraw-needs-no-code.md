@@ -2,7 +2,7 @@
 id: constantreturnstaking-eb7dd6b5-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their DYP back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin: "0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f"
 value:
   usd: 0
@@ -159,12 +159,69 @@ checks:
   for:
   - whose
   - notes
+- id: owner-rescue
+  source: '0xeb7dd6b50db34f7ff14898d0be57a99a9f158c4d'
+  file: ConstantReturnStaking.sol
+  line: 832
+  has: function transferAnyERC20Token(address tokenAddress, address recipient, uint amount) external onlyOwner {
+  says: the owner can move tokens out with transferAnyERC20Token
+  for:
+  - notes
+- id: rescue-time
+  source: '0xeb7dd6b50db34f7ff14898d0be57a99a9f158c4d'
+  file: ConstantReturnStaking.sol
+  line: 833
+  has: require (now > adminClaimableTime, "Contract not expired yet!");
+  says: the owner's rescue waits until adminClaimableTime
+  for:
+  - notes
+- id: no-upgradeto
+  selector: '0xeb7dd6b50db34f7ff14898d0be57a99a9f158c4d'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for:
+  - upgradeable
+- id: no-upgradetoandcall
+  selector: '0xeb7dd6b50db34f7ff14898d0be57a99a9f158c4d'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall function
+  for:
+  - upgradeable
+- id: no-upgrade
+  selector: '0xeb7dd6b50db34f7ff14898d0be57a99a9f158c4d'
+  fn: upgrade(address,address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - upgradeable
+- id: no-impl-slot
+  storage: '0xeb7dd6b50db34f7ff14898d0be57a99a9f158c4d'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0'
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - upgradeable
+- id: f4-in-metadata
+  bytecode: '0xeb7dd6b50db34f7ff14898d0be57a99a9f158c4d'
+  has: 'a264697066735822122080a21edb1bc0fa0c30b5c2be8db8df4efe91e0d3df23411b81e09b0dbaf49ff464736f6c634300060b0033'
+  says: the code ends in the compiler's metadata, which holds the one 0xf4 byte the scaffold read as a DELEGATECALL
+  for:
+  - upgradeable
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake and emergencyUnstake, the delegated staker's refusal, the 0.480496 DYP held, every holder's code and the empty upgrade slots re-run at the block."
+  claims: "8b001bb178f148194c6d4123aaa719907430695c78f0079f3c927b89a62319e1"
 related: []
 ---
 
@@ -191,10 +248,6 @@ At the block, 11 accounts have a stake, 7,514.59 DYP in all; 1 of them has code,
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0x4ddde166, which has no code, can call unstake, and is refused once it has one byte of code. 0x5626a105 is refused as it is.
 - Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
-
-### Questions
-
-- Is the contract upgradeable? The scaffold left it open because a DELEGATECALL byte (0xf4) appears at offset 10,197. It sits inside the compiler metadata, which starts at offset 10,158 and is never executed, so the answer looks like no.
 
 ### History
 

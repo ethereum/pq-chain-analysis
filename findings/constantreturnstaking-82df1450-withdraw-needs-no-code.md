@@ -2,7 +2,7 @@
 id: constantreturnstaking-82df1450-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their DYP back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 4 accounts with a stake already have some.'
 category: migration-notice
@@ -159,12 +159,79 @@ checks:
   for:
   - whose
   - notes
+- id: their-stake-2
+  call: '0x82df1450efd6b504ee069f5e4548f2d5cb229880'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0x15528847097eaf5af6c34f13ba655821939a6204'
+  is: 100000000000000000000
+  says: another holder with a stake has 100 DYP
+  for:
+  - notes
+- id: their-code-2
+  code: '0x15528847097eaf5af6c34f13ba655821939a6204'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-3
+  call: '0x82df1450efd6b504ee069f5e4548f2d5cb229880'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0x8f33f665727c9d12a476b34aef85da9b53ce63f1'
+  is: 51577623838348155744
+  says: another holder with a stake has 51.5776 DYP
+  for:
+  - notes
+- id: their-code-3
+  code: '0x8f33f665727c9d12a476b34aef85da9b53ce63f1'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-4
+  call: '0x82df1450efd6b504ee069f5e4548f2d5cb229880'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0xe27ecfe4cbfef2b52e2bcbbee9c17e08a66d1983'
+  is: 124681080614607444725
+  says: another holder with a stake has 124.681 DYP
+  for:
+  - notes
+- id: their-code-4
+  code: '0xe27ecfe4cbfef2b52e2bcbbee9c17e08a66d1983'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: owner-rescue
+  source: '0x82df1450efd6b504ee069f5e4548f2d5cb229880'
+  file: ConstantReturnStaking.sol
+  line: 783
+  has: function transferAnyERC20Token(address tokenAddress, address recipient, uint amount) external onlyOwner {
+  says: the owner can move tokens out with transferAnyERC20Token
+  for:
+  - notes
+- id: rescue-time
+  source: '0x82df1450efd6b504ee069f5e4548f2d5cb229880'
+  file: ConstantReturnStaking.sol
+  line: 784
+  has: require (tokenAddress != TRUSTED_TOKEN_ADDRESS || now > contractStartTime.add(ADMIN_CAN_CLAIM_AFTER), "Cannot Transfer Out main tokens!");
+  says: the owner's rescue waits until the waiting time is over
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake and emergencyUnstake, the four delegated stakers' refusal, the 0.738932 DYP held and every holder's code re-run at the block."
+  claims: "216630ef246661d3175f80452011c0ce1ca67378e31f8411f454b906e8e623e1"
 related: []
 ---
 

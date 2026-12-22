@@ -2,7 +2,7 @@
 id: ordinalstake-b7e833f2-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their Opepe back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 7 accounts with a stake already have some.'
 category: migration-notice
@@ -159,12 +159,124 @@ checks:
   for:
   - whose
   - notes
+- id: their-stake-2
+  call: '0xb7e833f2beaf4599205e2ef744e0a92b6f87003e'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x41fe0a638e233429981b7ef60aed7da64b7ba49a'
+  is: 1000000000000000000
+  says: another holder with a stake has 1 Opepe
+  for:
+  - notes
+- id: their-code-2
+  code: '0x41fe0a638e233429981b7ef60aed7da64b7ba49a'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-3
+  call: '0xb7e833f2beaf4599205e2ef744e0a92b6f87003e'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x449b9ac3271f9e8370da93645344e1ccdf193464'
+  is: 15429107946912302000000000000
+  says: another holder with a stake has 15,429,107,946.91 Opepe
+  for:
+  - notes
+- id: their-code-3
+  code: '0x449b9ac3271f9e8370da93645344e1ccdf193464'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-4
+  call: '0xb7e833f2beaf4599205e2ef744e0a92b6f87003e'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x52270c7c87073cef04a8fdb38765394a29969ae8'
+  is: 1000000000000000000
+  says: another holder with a stake has 1 Opepe
+  for:
+  - notes
+- id: their-code-4
+  code: '0x52270c7c87073cef04a8fdb38765394a29969ae8'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-5
+  call: '0xb7e833f2beaf4599205e2ef744e0a92b6f87003e'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xb7012d498346216ee9df4d45a995542963e212f3'
+  is: 1000000000000000000
+  says: another holder with a stake has 1 Opepe
+  for:
+  - notes
+- id: their-code-5
+  code: '0xb7012d498346216ee9df4d45a995542963e212f3'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-6
+  call: '0xb7e833f2beaf4599205e2ef744e0a92b6f87003e'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xbef244b96f861a3b15b498d03631423ed80991a7'
+  is: 1000000000000000000
+  says: another holder with a stake has 1 Opepe
+  for:
+  - notes
+- id: their-code-6
+  code: '0xbef244b96f861a3b15b498d03631423ed80991a7'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-7
+  call: '0xb7e833f2beaf4599205e2ef744e0a92b6f87003e'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xe437f9ab338a670186d256ff0c32b552b0c9b20c'
+  is: 50241156440321440000000000000
+  says: another holder with a stake has 50,241,156,440.32 Opepe
+  for:
+  - notes
+- id: their-code-7
+  code: '0xe437f9ab338a670186d256ff0c32b552b0c9b20c'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: owner-rescue
+  source: '0xb7e833f2beaf4599205e2ef744e0a92b6f87003e'
+  file: ordinalStake.sol
+  line: 735
+  has: function recoverERC20(address tokenAddress, uint256 tokenAmount)
+  says: the owner can move tokens out with recoverERC20
+  for:
+  - notes
+- id: rescue-time
+  source: '0xb7e833f2beaf4599205e2ef744e0a92b6f87003e'
+  file: ordinalStake.sol
+  line: 739
+  has: require(block.timestamp >= periodFinish + 2 hours, "Lock Time is not over");
+  says: the owner's rescue waits until two hours after the reward period
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the seven delegated stakers' refusal, the 0.811345 Opepe held and every holder's code re-run at the block; no other exit pays the stake."
+  claims: "dd4d7a42bab0ab3440088d10593a48747138343924de57a4932368173bb188bf"
 related: []
 ---
 

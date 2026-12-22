@@ -2,7 +2,7 @@
 id: constantreturnstaking-036e336e-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their DYP back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -159,12 +159,34 @@ checks:
   for:
   - whose
   - notes
+- id: owner-rescue
+  source: '0x036e336ea3ac2e255124cf775c4fdab94b2c42e4'
+  file: ConstantReturnStaking.sol
+  line: 783
+  has: function transferAnyERC20Token(address tokenAddress, address recipient, uint amount) external onlyOwner {
+  says: the owner can move tokens out with transferAnyERC20Token
+  for:
+  - notes
+- id: rescue-time
+  source: '0x036e336ea3ac2e255124cf775c4fdab94b2c42e4'
+  file: ConstantReturnStaking.sol
+  line: 784
+  has: require (tokenAddress != TRUSTED_TOKEN_ADDRESS || now > contractStartTime.add(ADMIN_CAN_CLAIM_AFTER), "Cannot Transfer Out main tokens!");
+  says: the owner's rescue waits until the waiting time is over
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake and emergencyUnstake, the delegated staker's refusal, the 0.450868 DYP held and every holder's code re-run at the block."
+  claims: "5e32c3328044c794e7f2b9349c71d958d0193ced057288537d2d3d658ae1b5e2"
 related: []
 ---
 

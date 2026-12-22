@@ -2,7 +2,7 @@
 id: farmprorata-16caad63-withdraw-needs-no-code
 format: 2
 title: 'Farmers whose account has code cannot get their LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -159,12 +159,26 @@ checks:
   for:
   - whose
   - notes
+- id: owner-rescue
+  source: '0x16caad63bdfc3ec4a2850336b28efe17e802b896'
+  file: staking3.sol
+  line: 1190
+  has: require(_tokenAddr != trustedDepositTokenAddress, "Admin cannot transfer out deposit tokens from this vault!");
+  says: the owner's rescue refuses the deposit token
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the delegated farmer's refusal, the 67.4575 LP tokens held and every holder's code re-run at the block."
+  claims: "4d62a6ce0df73d29be6c64ce55a6f01226e6b7b07701b07493fc2744e700f515"
 related: []
 ---
 

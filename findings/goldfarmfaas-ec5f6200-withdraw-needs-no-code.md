@@ -2,7 +2,7 @@
 id: goldfarmfaas-ec5f6200-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their FEAST back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -103,12 +103,52 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: holder-1
+  code: '0x64addb9c7af295f6f736c52c2daa0bc9913efb30'
+  is: empty
+  says: one of the three stakers has no code
+  for:
+  - notes
+- id: holder-2
+  code: '0x80227ce226a7bac9f57977818b256558e0a94659'
+  is: empty
+  says: one of the three stakers has no code
+  for:
+  - notes
+- id: holder-3
+  code: '0xe3980fc8220fa08a7c2e4ba1951ac6fd647353dd'
+  is: empty
+  says: one of the three stakers has no code
+  for:
+  - notes
+- id: owner-rescue
+  source: '0xec5f62003080808fdf5e91149aa36828a0aaa9b7'
+  file: GoldFarmFaaS.sol
+  line: 709
+  has: function recoverLostTokensAfterFarmExpired(IERC20 _token, uint256 amount) external onlyOwner {
+  says: the owner can move tokens out with recoverLostTokensAfterFarmExpired
+  for:
+  - notes
+- id: rescue-time
+  source: '0xec5f62003080808fdf5e91149aa36828a0aaa9b7'
+  file: GoldFarmFaaS.sol
+  line: 711
+  has: require(duration < block.timestamp, "Cannot use if farm is live");
+  says: the owner's rescue waits until the farm's duration has passed
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, the owner's timed rescue, the 336,059,988,193.28 FEAST held and the three holders' code re-run at the block; no other exit pays the stake."
+  claims: "0448eb55459a9cd9bd9c3cdd8efa496d0abd1631479295467ef4b3c4cc45de85"
 related: []
 ---
 

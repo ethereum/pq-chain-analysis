@@ -2,7 +2,7 @@
 id: farmprorata-d17402d8-withdraw-needs-no-code
 format: 2
 title: 'The farmer in this LP farm cannot leave once its account has code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless the farmer moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -115,12 +115,40 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: holder-1
+  code: '0x0c61c4a43a4389e63439f179d7ceea59226713e4'
+  is: empty
+  says: the only farmer has no code
+  for:
+  - notes
+- id: owner-rescue
+  source: '0xd17402d83646c94bd3b7c70225f49d8deaa726d0'
+  file: FarmProRata.sol
+  line: 1610
+  has: function claimAnyToken(address token, address recipient, uint amount) external onlyOwner {
+  says: the owner can move tokens out with claimAnyToken
+  for:
+  - notes
+- id: rescue-time
+  source: '0xd17402d83646c94bd3b7c70225f49d8deaa726d0'
+  file: FarmProRata.sol
+  line: 1612
+  has: require(now > adminClaimableTime, "Contract not expired yet!");
+  says: the owner's rescue waits until adminClaimableTime
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, the owner's timed claimAnyToken, the 2,187.94 LP tokens held and the farmer's code re-run at the block; no other function returns the stake."
+  claims: "d523cdb0ff81e54894afb1dea3a686dd8d9c5f47072311668d3e97f19854bb55"
 related: []
 ---
 
