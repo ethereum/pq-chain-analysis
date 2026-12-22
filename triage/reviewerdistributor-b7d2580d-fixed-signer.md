@@ -1,12 +1,12 @@
 ---
-id: reviewerdistributor-b7d2580d-signature-rechecked
+id: reviewerdistributor-b7d2580d-fixed-signer
 format: 2
-title: "Reviewer rewards lock once the TEE signer's account takes real code"
+title: "Reviewers are not paid if the fixed TEE signer's account takes real code"
 status: candidate
-severity: HIGH
-justification: "No update path: once the TEE signer has real code, payout cannot recover its signature and funded tokens stay locked."
-category: voided-by-migration
-pattern: PQ-15
+severity: INFORMATIONAL
+justification: "Breaks only if the TEE signer's account takes real code; the signer can be set once and never replaced."
+category: migration-notice
+pattern: PQ-17
 study:
 as_of: 2026-11-18
 block: 26438999
@@ -24,12 +24,13 @@ contract:
   admin: "0x6b46fee7daa0611c20fd454850178b59320b99fa"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-locked
+unfixed: third-party
 action: "Set the TEE signer only on an EOA account, or deploy a distributor whose payout check accepts ERC-1271."
 evidence_level: source
 checks:
@@ -316,7 +317,7 @@ related: []
 
 ## What happens
 
-The owner sets a TEE signer once. Reviewers register with its signature, and payout later recovers that signer's accept or reject signature to send each registered reviewer one token. If the signer's account takes real code, recovery fails and the funded tokens stay locked.
+Reviewers register with a signature from one trusted key, which the owner can set only once; later that key signs whether the paper was accepted, and each reviewer gets a token. The key is not set yet. If its account takes real code, both steps fail, and reviewers cannot make it vouch.
 
 ## Evidence
 
@@ -328,7 +329,7 @@ The owner sets a TEE signer once. Reviewers register with its signature, and pay
 
 ### Mechanism
 
-ReviewerDistributor (ERC1155Holder, EIP712, ReentrancyGuard) distributes reward tokens to paper reviewers. The constructor (51-75) sets immutable collection, owner, N and the windows and creates recipients of length N. initializeTeeSigner (77-85) lets the owner set teeSigner once (teeSigner must be zero at 80; zero rejected at 81). register (129-145) requires not distributed, a TEE signer, before registrationEnd, isFullyFunded (216-221), slotIndex < N, not already registered, then ECDSA.tryRecover(registrationDigest(msg.sender), r, vs) at 136-137 and requires err == NoError and signer == teeSigner at 138; it adds msg.sender to recipients (141-143). acceptDigest (92-101) and rejectDigest (103-112) hash the two Payout messages. isAccepted (114-119) and isRejected (121-126) call ECDSA.tryRecover and require NoError and signer == teeSigner. payout (148-190) requires not distributed, a TEE signer, the payout window and isFullyFunded (157); if payoutTokenId == 0 it picks 1 for isAccepted, 2 for isRejected, and reverts InvalidSignature otherwise (159-166); then sets distributed = true and sends one token to each registered recipient with collection.safeTransferFrom (171-187). ECDSA.tryRecover (ECDSA.sol 122-147) calls ecrecover at 142 only; no ERC-1271. With real code at teeSigner, tryRecover fails, isAccepted and isRejected return false, payout reverts InvalidSignature at 165, and register reverts InvalidSignature at 138-139. No rescue, upgrade or setter after initializeTeeSigner (18-23). At the block teeSigner() is the zero address, the owner can set it once, and the contract holds no tokens.
+The constructor (51-75) sets immutable collection, owner, N and the windows and creates recipients of length N. initializeTeeSigner (77-85) lets the owner set teeSigner once (teeSigner must be zero at 80; zero rejected at 81). register (129-145) requires not distributed, a TEE signer, before registrationEnd, isFullyFunded (216-221), slotIndex < N, not already registered, then ECDSA.tryRecover(registrationDigest(msg.sender), r, vs) at 136-137 and requires err == NoError and signer == teeSigner at 138; it adds msg.sender to recipients (141-143). isAccepted (114-119) and isRejected (121-126) call ECDSA.tryRecover and require NoError and signer == teeSigner. payout (148-190) requires not distributed, a TEE signer, the payout window and isFullyFunded (157); if payoutTokenId == 0 it picks 1 for isAccepted, 2 for isRejected, and reverts InvalidSignature otherwise (159-166); then sets distributed = true and sends one token to each registered recipient with collection.safeTransferFrom (171-187). With real code at teeSigner, tryRecover fails, isAccepted and isRejected return false, payout reverts InvalidSignature at 165, and register reverts InvalidSignature at 138-139. No rescue, upgrade or setter after initializeTeeSigner (18-23). At the block teeSigner() is the zero address, the owner can set it once, and the contract holds no tokens.
 
 ### Checks
 
@@ -337,10 +338,11 @@ ReviewerDistributor (ERC1155Holder, EIP712, ReentrancyGuard) distributes reward 
 - Held: collection.balanceOf(this, 1) = 0 and collection.balanceOf(this, 2) = 0 at the block.
 - Ruled out: ERC-1271; ECDSA.tryRecover calls ecrecover only.
 - Ruled out: update path; no rescue or upgrade, only initializeTeeSigner once, immutable collection and windows.
-- Ruled out: signer can take back without migrating; the TEE signer cannot move the tokens, only sign or withhold the payout message, and migrating voids a signed payout after reviewers registered.
+- Ruled out: PQ-15, as first filed: payout and register each check a signature in the call that uses it, and reviewers hold no payout signature before it is published. A signer that migrates does no more than one that never signs, so this is a notice about a fixed key.
 - Ruled out: fixed gas; tryRecover forwards all gas.
-- Related: reviewerdistributor-d58db8d9-signature-rechecked is the same distributor without the isFullyFunded check in payout; its teeSigner() is 0xfd718d7f94db102fff0056733ead3280c42dbd6c and it holds five of each token.
+- Related: reviewerdistributor-d58db8d9-fixed-signer is the same distributor without the isFullyFunded check in payout; its teeSigner() is 0xfd718d7f94db102fff0056733ead3280c42dbd6c and it holds five of each token.
 
 ### History
 
 - 2026-12-22: reported for #4355 by the escrow-shape scan; scaffolded at block 26438999.
+- 2026-12-22: #4393: re-patterned from PQ-15 (HIGH) to PQ-17: no party relies on a payout signature before the call that checks it.
