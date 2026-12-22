@@ -2,7 +2,7 @@
 id: contract-3fb287d2-claim-needs-no-code
 format: 2
 title: "Buyers who move their account to code cannot claim their presale tokens"
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a buyer moves its account to code; then claimToken refuses it, and only the owner can pay it."
 category: migration-notice
@@ -12,10 +12,10 @@ as_of: 2026-12-21
 block: 26679000
 contract:
   address: "0x3fb287d2b9a433c4cda02cd1622c48032a1eba90"
-  name: "PresaleFixedV8"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x3fb287d2b9a433c4cda02cd1622c48032a1eba90#code
   proxy_of:
   copies: 1
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: liveness
 action: "Tell buyers to claim their HABE tokens before they move their accounts to code; the owner can pay the rest."
 evidence_level: onchain
 checks:
@@ -131,7 +131,6 @@ checks:
   reverts_with: "Only EOA"
   says: "claimToken called from an address with code reverts at the code-size check"
   for:
-  - action
   - what
   - evidence-2
   - justification
@@ -186,7 +185,6 @@ checks:
   is: "0x"
   says: "the owner can move the contract's token balance to the buyer with withdrawToken"
   for:
-  - action
   - justification
   - notes
 - id: owner-sweep-habe
@@ -223,19 +221,7 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check re-runs at block 26,679,000 and the header facts match the tool. claimToken refuses a caller with code ('Only EOA') and is the only path that pays a buyer's recorded HABE; the owner's withdrawToken can pay one after funding it, which under the lead's 12-20 ruling keeps impact funds-locked. The claim is not open and no HABE is held, but the owner can fund and open it, so the path is dormant, not closed. Corrected in this reading: impact liveness to funds-locked; name PresaleFixedV8 and code verified, as the tool now reads them."
-  claims: "a7c2bee254bea9a6226c4d491c1f10db0a0041244feb3355957b83983a1ecb5b"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check re-runs at block 26,679,000 and the header facts match the tool. claimToken refuses a caller with code ('Only EOA') and is the only path that pays a buyer's recorded HABE; the owner's withdrawToken can pay one after funding it, which under the lead's 12-20 ruling keeps impact funds-locked. The claim is dormant, not closed. Corrected in this reading: impact liveness to funds-locked; name PresaleFixedV8 and code verified, as the tool now reads them; the action is backed by the code-size refusal and the owner's withdrawToken checks."
-  claims: "ce0e7e10ca5365bd8885046c2a2ebfc980ee76da62d33f65b2c0b77f009e08f9"
+reviews: []
 related: []
 ---
 
@@ -253,7 +239,7 @@ This presale recorded buyers' HABE claims and pays them in claimToken, which ref
 
 ### Mechanism
 
-The code was read from its decompilation and its runtime bytecode; Etherscan has since verified it as PresaleFixedV8. The dispatcher has a claimToken 0x4451d89f, buy functions 0x94dc9cf3 and 0x4ff53cdc, an owner token sweep 0x3aeac4e1 (withdrawToken), an owner ETH sweep 0x690d8320, and the owner's migration setters. The code reads CALLER EXTCODESIZE in claimToken and the buy functions and reverts "Only EOA" when the caller has code. claimToken then requires claimStatus and pays mapBuyInfo[msg.sender] tokenFromBuy, tokenFromReward and tokenFromAirdrop minus tokenClaimed with the HABE token 0x1757cd0b3e7d8c3c8e7c02613960a52a5c2554ff. startClaim 0xecbfc077 is onlyOwner and reverts "Insufficient tokens" while the contract holds no HABE. withdrawToken 0x3aeac4e1 and withdrawETH 0x690d8320 are onlyOwner and send the contract's token balance or ETH to any address, so the owner can pay a coded buyer after funding the contract. No other function transfers HABE to a buyer. An account that adopts code under EIP-8298 keeps it for good; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
+The code is unverified; it was read from its decompilation and its runtime bytecode. The dispatcher has a claimToken 0x4451d89f, buy functions 0x94dc9cf3 and 0x4ff53cdc, an owner token sweep 0x3aeac4e1 (withdrawToken), an owner ETH sweep 0x690d8320, and the owner's migration setters. The code reads CALLER EXTCODESIZE in claimToken and the buy functions and reverts "Only EOA" when the caller has code. claimToken then requires claimStatus and pays mapBuyInfo[msg.sender] tokenFromBuy, tokenFromReward and tokenFromAirdrop minus tokenClaimed with the HABE token 0x1757cd0b3e7d8c3c8e7c02613960a52a5c2554ff. startClaim 0xecbfc077 is onlyOwner and reverts "Insufficient tokens" while the contract holds no HABE. withdrawToken 0x3aeac4e1 and withdrawETH 0x690d8320 are onlyOwner and send the contract's token balance or ETH to any address, so the owner can pay a coded buyer after funding the contract. No other function transfers HABE to a buyer. An account that adopts code under EIP-8298 keeps it for good; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
@@ -265,4 +251,3 @@ The code was read from its decompilation and its runtime bytecode; Etherscan has
 ### History
 
 - 2026-12-21: filed from #4208's ranking of #3514's inactive matches (PQ-26), read at block 26,679,000.
-- 2026-12-21: second reading (#4295): impact liveness to funds-locked (the contract keeps the buyers' recorded claims; PQ-26 stays funds-locked even when the owner can pay out, the lead's ruling of 12-20); name and code updated to the tool's reading (verified on Etherscan since filing).
