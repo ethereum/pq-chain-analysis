@@ -2,9 +2,9 @@
 id: fegexv2-42fdd09f-withdraw-needs-no-code
 format: 2
 title: 'Users whose account has code cannot get their INU back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its balance refuses it.'
+justification: 'Only the user can take its balance out, and the call refuses an account with code unless the controller lists it.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -103,12 +103,94 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: whitelist
+  source: '0x42fdd09fca12359f32e3d36f1700e480ff6ebb49'
+  file: 'fegex 2.sol'
+  line: 661
+  has: 'if(IsWhiteListContract(account)) {  return false; }'
+  says: the check lets an account on the controller's list pass
+  for:
+  - notes
+- id: whitelist-set
+  source: '0x42fdd09fca12359f32e3d36f1700e480ff6ebb49'
+  file: 'fegex 2.sol'
+  lines:
+  - 668
+  - 669
+  has: 'require(msg.sender == _controller);'
+  says: only the controller can add an account to that list
+  for:
+  - notes
+- id: exit-withdrawwrap
+  source: '0x42fdd09fca12359f32e3d36f1700e480ff6ebb49'
+  file: 'fegex 2.sol'
+  line: 885
+  has: 'function withdrawWrap(uint256 amt) external noContract nonReentrant'
+  says: withdrawWrap, the wrap balance's exit, carries the same check
+  for:
+  - notes
+- id: gate-paytoken
+  source: '0x42fdd09fca12359f32e3d36f1700e480ff6ebb49'
+  file: 'fegex 2.sol'
+  lines:
+  - 1324
+  - 1325
+  has: 'external noContract nonReentrant'
+  says: PayToken, which moves a balance to a payee, carries the same check
+  for:
+  - notes
+- id: gate-sellsmart
+  source: '0x42fdd09fca12359f32e3d36f1700e480ff6ebb49'
+  file: 'fegex 2.sol'
+  lines:
+  - 1144
+  - 1147
+  has: 'noContract nonReentrant'
+  says: SELLSmart, which moves a balance, carries the same check
+  for:
+  - notes
+- id: gate-addliquidity
+  source: '0x42fdd09fca12359f32e3d36f1700e480ff6ebb49'
+  file: 'fegex 2.sol'
+  lines:
+  - 895
+  - 896
+  has: 'noContract nonReentrant'
+  says: addBothLiquidity, which moves a balance, carries the same check
+  for:
+  - notes
+- id: gate-removeliquidity
+  source: '0x42fdd09fca12359f32e3d36f1700e480ff6ebb49'
+  file: 'fegex 2.sol'
+  lines:
+  - 923
+  - 924
+  has: 'noContract nonReentrant'
+  says: removeBothLiquidity, which moves a balance, carries the same check
+  for:
+  - notes
+- id: held-wrap
+  call: '0xf786c34106762ab4eeb45a51b42a62470e9d5332'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x42fdd09fca12359f32e3d36f1700e480ff6ebb49'
+  is: 212014496916490752
+  says: the contract holds 212.01 Wrap
+  for:
+  - whose
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f89-b152-75ad-822a-5dce49778d0e, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdrawToken and the other balance moves, the whitelist controller can set, and the INU and Wrap balances re-run at the block."
+  claims: "8f2f36369ffac4bf01ca19ada3854274125153bc455871714655f04187f723a2"
 related: []
 ---
 
@@ -118,23 +200,23 @@ FEGexV2 keeps the INU that users put in and gives it back only to the user itsel
 
 ## Evidence
 
-- [withdrawToken](https://etherscan.io/address/0x42fdd09fca12359f32e3d36f1700e480ff6ebb49#code) refuses any caller that has code. No other function returns a balance to its owner.
+- [withdrawToken](https://etherscan.io/address/0x42fdd09fca12359f32e3d36f1700e480ff6ebb49#code) refuses a caller that has code. The other functions that move a balance carry the same check.
 - [The contract](https://etherscan.io/address/0x42fdd09fca12359f32e3d36f1700e480ff6ebb49#code) holds 170,862.89 INU. 0x3be891a5 can take out 33,252.5 INU today, but not once its account has code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdrawToken carries a check that reads the caller's code size, and pays only the caller. PayToken, SELLSmart and the liquidity functions, which could also move the balance, carry the same check. No whitelist lets an account past it.
+withdrawToken carries a check that reads the caller's code size, and pays only the caller. Every function that moves a balance, including withdrawWrap, PayToken, SELLSmart and the liquidity functions, carries the same check. The controller can put an account on a list that the check lets pass (addWhiteListContract), so it can let a refused user out; nothing obliges it to.
 
-At the block, 3 accounts have a balance, 33,252.5 INU in all; none of them has code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
+At the block, 3 accounts have 33,252.5 INU and 5 accounts have 136.73 Wrap; none of them has code. The contract holds 170,862.89 INU and 212.01 Wrap. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0x3be891a5, which has no code, can call withdrawToken, and is refused once it has one byte of code.
-- Every account that ever sent the contract a transaction or moved a token with it was listed, and its balance and code read at the block.
+- Every account that ever sent the contract a transaction or moved an INU or Wrap token with it was listed, and its balance and code read at the block.
 
 ### History
 

@@ -2,7 +2,7 @@
 id: earlybirds-staking-8e9a7f84-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their EBG NFTs back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a staked NFT refuses an account with code; 17 accounts with a stake already have some.'
 category: migration-notice
@@ -67,7 +67,7 @@ checks:
 - id: pay
   source: '0x8e9a7f848eaf0dee5d89ba9d22f6eed56f778e53'
   file: EarlyBirds_Staking.sol
-  line: 426
+  line: 449
   has: EB_Contract.transferFrom(
   says: unstake transfers the token out
   for:
@@ -181,7 +181,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f89-b152-75ad-822a-5dce49778d0e, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the 231 stakers and 775 EBG NFTs held re-run at the block; no other function returns a staked NFT."
+  claims: "2ad8b827d622a185d68227b5ab0fd9b56e5c8f3e6794a96b51a5c222df815809"
 related: []
 ---
 
@@ -191,7 +197,7 @@ This pool keeps EBG NFTs that users stake and gives them back only to the staker
 
 ## Evidence
 
-- [unstake](https://etherscan.io/address/0x8e9a7f848eaf0dee5d89ba9d22f6eed56f778e53#code) refuses any caller that has code. No other function returns a staked NFT.
+- [unstake](https://etherscan.io/address/0x8e9a7f848eaf0dee5d89ba9d22f6eed56f778e53#code) refuses a caller that has code. No other function returns a staked NFT.
 - [A staker](https://etherscan.io/address/0x6224b227401255bc24345206cde957fc9e6970cf) with 8 NFTs in the pool already has code, a delegation. Its call is refused today.
 
 ## Reviewer notes
@@ -207,7 +213,7 @@ At the block, 231 accounts have 775 EBG NFTs staked, and 17 of those accounts ha
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0xbc2bdce0, which has no code, can call unstake, and is refused once it has one byte of code. 0x6224b227 is refused as it is.
-- Every token ever moved to the pool was listed, and its staker, that staker's code and the pool's ownership read at the block.
+- Every token id's stakedTokens record and owner were read at the block, and each staker's code and the pool's token balance read.
 
 ### History
 

@@ -2,7 +2,7 @@
 id: staker-1de0aef4-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their Occult NFTs back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a staked NFT refuses an account with code; 19 accounts with a stake already have some.'
 category: migration-notice
@@ -147,7 +147,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f89-b152-75ad-822a-5dce49778d0e, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, the 125 stakers and 977 Occult NFTs held re-run at the block; no other function returns a staked NFT."
+  claims: "471f673fe71a9e4b9871c3b63d0e04d9c7bb05350a1c97bc3dd564e73a6c2742"
 related: []
 ---
 
@@ -157,7 +163,7 @@ This pool keeps Occult NFTs that users stake and gives them back only to the sta
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0x1de0aef4d0135a561ffeaa84f74dd00eb747a489#code) refuses any caller that has code. No other function returns a staked NFT.
+- [withdraw](https://etherscan.io/address/0x1de0aef4d0135a561ffeaa84f74dd00eb747a489#code) refuses a caller that has code. No other function returns a staked NFT.
 - [A staker](https://etherscan.io/address/0x96bf033fc331b6341e10ce23fec919ce6faa2344) with 50 NFTs in the pool already has code, a delegation. Its call is refused today.
 
 ## Reviewer notes
@@ -173,7 +179,7 @@ At the block, 125 accounts have 977 Occult NFTs staked, and 19 of those accounts
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0xdd4e7734, which has no code, can call withdraw, and is refused once it has one byte of code. 0x96bf033f is refused as it is.
-- Every account that ever sent the pool a transaction was listed, and its staked tokens and code read at the block.
+- Every account that ever sent the pool a transaction or moved an Occult token with it was listed, and its staked tokens and code read at the block.
 
 ### History
 

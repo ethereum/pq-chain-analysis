@@ -2,7 +2,7 @@
 id: pond-3827594c-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their FGame NFTs back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a staked NFT refuses an account with code; 12 accounts with a stake already have some.'
 category: migration-notice
@@ -149,7 +149,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f89-b152-75ad-822a-5dce49778d0e, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on claimAll, the 101 stakers and 620 FGame NFTs re-run at the block; no other function returns a staked NFT."
+  claims: "a4898da623d8679ef3ce9e0c66d8dbc15189402b4e3a6a665af45d0fb3b597bd"
 related: []
 ---
 
@@ -159,7 +165,7 @@ This pool keeps FGame NFTs that users stake and gives them back only to the stak
 
 ## Evidence
 
-- [claimAll](https://etherscan.io/address/0x3827594c747f97967f79987617d1fac664de569f#code) refuses any caller that has code, and so do claimByIds and evacuate. No other function returns a staked NFT.
+- [claimAll](https://etherscan.io/address/0x3827594c747f97967f79987617d1fac664de569f#code) refuses a caller that has code, and so do claimByIds and evacuate. No other function returns a staked NFT.
 - [A staker](https://etherscan.io/address/0x563153823d702516f92fc24edd9358d6973f60f9) with 20 NFTs in the pool already has code, a delegation. Its call is refused today.
 
 ## Reviewer notes
@@ -175,7 +181,7 @@ At the block, 101 accounts have 620 FGame NFTs staked, and 12 of those accounts 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0xbda46bec, which has no code, can call claimAll, and is refused once it has one byte of code. 0x56315382 is refused as it is.
-- Every account that ever sent the pool a transaction was listed, and its staked tokens and code read at the block.
+- Every account that ever sent the pool a transaction or moved a FGame token with it was listed, and its staked tokens and code read at the block.
 
 ### History
 
