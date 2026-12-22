@@ -2,7 +2,7 @@
 id: contract-bf96042d-stipend-locked-payout
 format: 2
 title: 'Dice game refunds an open bet only by a 2,300-gas transfer the COO sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the COO refunds an open bet, by transfer to the stored gambler; a gambler''s code that can''t take it blocks it.'
 category: migration-notice
@@ -171,12 +171,91 @@ checks:
   reverts_with: 'All bets should be processed (settled or refunded) before self-destruct.'
   says: 'the CEO''s shutdown, which pays the CFO, is refused while bets are open'
   for: [notes]
+- id: ceo
+  call: '0xbf96042d61937b1686b81557c3a92806f1727ecf'
+  fn: ceoAddress()(address)
+  is: '0x0001bc50d7dacc2877c7d027c9386145fad772d2'
+  says: 'the CEO is 0x0001bc50d7dacc2877c7d027c9386145fad772d2'
+  for: [notes]
+- id: cfo
+  call: '0xbf96042d61937b1686b81557c3a92806f1727ecf'
+  fn: cfoAddress()(address)
+  is: '0xd5e03675d872ea6c11f1a705d167856ea9f0187b'
+  says: 'the CFO is 0xd5e03675d872ea6c11f1a705d167856ea9f0187b'
+  for: [notes]
+- id: setcoo-sel
+  selector: '0xbf96042d61937b1686b81557c3a92806f1727ecf'
+  fn: setCOO(address)
+  says: 'setCOO is in the dispatcher'
+  for: [notes]
+- id: setcoo-ceo
+  call: '0xbf96042d61937b1686b81557c3a92806f1727ecf'
+  fn: 'setCOO(address)()'
+  args: ['0x000000000000000000000000000000000000beef']
+  from: '0x0001bc50d7dacc2877c7d027c9386145fad772d2'
+  is: '0x'
+  says: 'the CEO can set a new COO'
+  for: [notes]
+- id: setcoo-other
+  call: '0xbf96042d61937b1686b81557c3a92806f1727ecf'
+  fn: 'setCOO(address)()'
+  args: ['0x000000000000000000000000000000000000beef']
+  from: '0x000000000000000000000000000000000000beef'
+  reverts_with: 'sender must be ceo'
+  says: 'nobody else can set the COO'
+  for: [notes]
+- id: pause-sel
+  selector: '0xbf96042d61937b1686b81557c3a92806f1727ecf'
+  fn: pause()
+  says: 'pause is in the dispatcher'
+  for: [notes]
+- id: unpause-sel
+  selector: '0xbf96042d61937b1686b81557c3a92806f1727ecf'
+  fn: unpause()
+  says: 'unpause is in the dispatcher'
+  for: [notes]
+- id: pause-cfo
+  call: '0xbf96042d61937b1686b81557c3a92806f1727ecf'
+  data: '0x8456cb59'
+  from: '0xd5e03675d872ea6c11f1a705d167856ea9f0187b'
+  is: '0x'
+  says: 'the CFO can pause the game'
+  for: [notes]
+- id: unpause-ok
+  call: '0xbf96042d61937b1686b81557c3a92806f1727ecf'
+  data: '0x3f4ba83a'
+  from: '0x0001bc50d7dacc2877c7d027c9386145fad772d2'
+  override:
+    '0xbf96042d61937b1686b81557c3a92806f1727ecf':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x00000000000000000000000159cbaaf0b854f75304a171d44882dabcec14f1f1'
+  is: '0x'
+  says: 'with the pause bit set, the CEO can unpause'
+  for: [notes]
+- id: unpause-other
+  call: '0xbf96042d61937b1686b81557c3a92806f1727ecf'
+  data: '0x3f4ba83a'
+  from: '0x000000000000000000000000000000000000beef'
+  override:
+    '0xbf96042d61937b1686b81557c3a92806f1727ecf':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x00000000000000000000000159cbaaf0b854f75304a171d44882dabcec14f1f1'
+  reverts_with: 'sender must be ceo'
+  says: 'nobody else can unpause'
+  for: [notes]
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "reader-179, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refundBet is COO-only and pays the stored gambler by 2,300-gas transfer; the COO is live, the gambler is no code; with revert-only code at the gambler it reverts; 14.32 ETH held."
+  claims: "89d5c5cce1753887e1072e4f5add87be0c1ce2baf62bd3aa9cd08f424c1381b1"
 related:
 - contract-bf96042d-rotate-signer-before-migrating
 ---
@@ -198,13 +277,15 @@ Unverified Dice2Win-style code, read from the disassembly and the decompiled cod
 
 At block 26,660,000 the game holds 14.318324298891615972 ETH: 14.192244584106369819 ETH reserved for open bets and a 0.126 ETH jackpot. The open bets' stakes belong to the gamblers, the rest to the house: the balance is mixed. Bet 0x659c0ce7e04cc19969d283c7d10d9acb8e11b611c2c6632641b010ff8e52a715 holds 0.5 ETH, staked at block 9,700,269, for 0x09a709df9f5e5487ccea493e79638f1296b88a59, an account with no code. The COO 0x59cbaaf0b854f75304a171d44882dabcec14f1f1 is an account with no code whose nonce has been 860 since block 13,737,979 (December 2021): the path is dormant, but a quiet key is presumed live and can still refund.
 
+Reopening conditions: the CEO 0x0001bc50d7dacc2877c7d027c9386145fad772d2 can set a new COO with setCOO(address) (selector 0x2ba73c15) and unpause the game with unpause() (0x3f4ba83a); the CFO 0xd5e03675d872ea6c11f1a705d167856ea9f0187b can pause it with pause() (0x8456cb59). The game is not paused at the block.
+
 ### Checks
 
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - refundBet of bet 0x659c0ce7... from the COO returns; with revert-only code at its gambler it reverts; from the gambler or the CEO it reverts.
 - The 797 Commit events of this address (blocks 8,689,105 to 9,800,000) were each read in the bets mapping at the block: 34 bets are open, with stakes of 6.91 ETH in all.
 - Ruled out: another exit for a stake (see Mechanism).
-- Ruled out: PQ-16/17/19: the COO's signature is checked on placeBet, not refundBet; a separate card.
+- Ruled out: PQ-16/17/19/26: no signature and no code-size check on the path; the COO's signature is checked on placeBet, not refundBet (a separate card).
 
 ### History
 

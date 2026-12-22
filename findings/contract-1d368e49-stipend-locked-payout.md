@@ -2,7 +2,7 @@
 id: contract-1d368e49-stipend-locked-payout
 format: 2
 title: 'Unverified game pays a player''s balance only by a 2,300-gas transfer'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner settles a player, by transfer to the player''s address; a player whose code can''t take it is not paid.'
 category: migration-notice
@@ -198,12 +198,35 @@ checks:
   reverts: true
   says: 'it also pays the player in its first argument, and reverts with revert-only code there'
   for: [notes]
+- id: transfer-owner-ok
+  call: '0x1d368e49de35b515ab8a8c15d38d3a1d391a1c0d'
+  fn: 'transferOwnership(address)()'
+  args: ['0x000000000000000000000000000000000000beef']
+  from: '0x802be31b3c9f28e2e95b3f49e4abc463c847ea26'
+  is: '0x'
+  says: 'the owner can transfer ownership'
+  for: [notes]
+- id: transfer-owner-other
+  call: '0x1d368e49de35b515ab8a8c15d38d3a1d391a1c0d'
+  fn: 'transferOwnership(address)()'
+  args: ['0x000000000000000000000000000000000000beef']
+  from: '0x000000000000000000000000000000000000beef'
+  reverts_with: 'Ownable: caller is not contract owner'
+  says: 'nobody else can transfer ownership'
+  for: [notes]
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "reader-179, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settle 0x3831534b is owner-only and pays the player by a 2,300-gas call; the owner is live, the player is no code; with revert-only code or a storage write at the player it reverts."
+  claims: "62e7dc53905ed16362d174b68327845d5a83b4428ea2a9bb8a7e2ed0f93bcf2e"
 related: []
 ---
 
@@ -220,7 +243,7 @@ This unverified game keeps each player's ETH balance under the player's address.
 
 ### Mechanism
 
-Read from bytecode and a decompilation. A payable join (0xa8590321) books msg.value under players[msg.sender] with a name and an active flag. Settle 0x3831534b(address player, uint256 cut) is owner-only: it pays the player its balance less the cut and a tenth, by a CALL with the 2,300-gas stipend to the player's address, books the rest as _fees and clears the player; a failed call reverts the whole settle. The cut plus a tenth may not exceed the balance. 0x940ca730(address,address,uint256) is also owner-only and pays the player in its first argument the same way. The other CALLs are pullFees (owner, _fees only) and 0x1c17a56b, which pays the caller its referral rewards; the player has none. 0xb7d565d0 (owner) moves a player's balance to _fees. There is no player withdrawal, and the payout address is the player's key, not one the owner chooses. Not a proxy.
+Read from bytecode and a decompilation. A payable join (0xa8590321) books msg.value under players[msg.sender] with a name and an active flag. Settle 0x3831534b(address player, uint256 cut) is owner-only: it pays the player its balance less the cut and a tenth, by a CALL with the 2,300-gas stipend to the player's address, books the rest as _fees and clears the player; a failed call reverts the whole settle. The cut plus a tenth may not exceed the balance. 0x940ca730(address,address,uint256) is also owner-only and pays the player in its first argument the same way. The other CALLs are pullFees (owner, _fees only) and 0x1c17a56b, which pays the caller its referral rewards; the player has none. 0xb7d565d0 (owner) moves a player's balance to _fees. There is no player withdrawal, and the payout address is the player's key, not one the owner chooses. Not a proxy. The owner can transfer ownership with transferOwnership(address); no other setting gates settle.
 
 At block 26,660,000 the contract holds 1.292698538 ETH. Player 0xba2bde80e2880b924fd4495ae50a3b32ccc7385b (no code) is active with 0.5 ETH and _fees is 0.129021442 ETH, so the balance is mixed. The owner 0x802be31b3c9f28e2e95b3f49e4abc463c847ea26 has no code and last sent a transaction in block 11,373,575 (December 2020): the path is dormant, but a quiet key is presumed live and can still settle.
 
@@ -230,7 +253,7 @@ At block 26,660,000 the contract holds 1.292698538 ETH. Player 0xba2bde80e2880b9
 - Settle of the 0.5 ETH player with no cut from the owner returns; with revert-only code at the player, or code that writes one storage slot, it reverts; with code that only stops it returns; from another caller it reverts with the Ownable message. A cut of 0.45 ETH passes, 1 wei more reverts. 0x940ca730 for two active players returns from the owner, reverts with revert-only code at the first, and reverts from another caller.
 - The 39 joins logged up to block 11,380,000 name 31 players; read with players(address) at the block, 21 are active with balances of 1.12064 ETH in total, and about 0.043 ETH is booked to neither players nor fees.
 - Ruled out: an own exit (0x1c17a56b from the player reverts; no other CALL pays a player); no upgrade path.
-- Ruled out: PQ-16/17/19: no signature is checked on the path.
+- Ruled out: PQ-16/17/19/26: no signature and no code-size check on the path.
 
 ### History
 
