@@ -355,7 +355,7 @@ def verdict_tables(body: str | None) -> list[list[str]]:
     tables, i = [], 0
     while i + 1 < len(lines):
         head = table_cells(lines[i]) if lines[i].lstrip().startswith("|") else []
-        cols = [k for k, c in enumerate(head) if re.fullmatch(r"verdicts?", c, re.I)]
+        cols = [k for k, c in enumerate(head) if re.search(r"\bverdicts?\b", c, re.I)]
         if not cols or not TABLE_RULE.match(lines[i + 1]):
             i += 1
             continue
@@ -1329,6 +1329,8 @@ def selftest() -> int:
     assert verdict_of("Verdict on #4088 (head 9c7bd16fc): agree on all four cards.") is True and \
         verdict_of("| Card | Verdict |\n|---|---|\n| a-1-x | agree |\n| b-2-x | accept (one wording fix) |") is True, \
         "a plain full agreement, in prose or in a verdict table, still reads as agreed (#4160)"
+    assert verdict_of("Verdict on #1: agree on three cards, see the table.\n\n| Card | Reader verdict |\n|---|---|\n| a | agree |\n| b | disagree |") is False, \
+        "a verdict column named other than exactly Verdict is still read per card (casparschwa on #4162)"
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "findings").mkdir()
         card = lambda name, extra="": (Path(tmp) / "findings" / name).write_text(f"---\nid: {name[:-3]}\n{extra}status: confirmed\n---\n\n## What happens\n\nunfixed: no\n")
