@@ -2,7 +2,7 @@
 id: dynamicpyramid-79c039d0-stipend-locked-payout
 format: 2
 title: 'DynamicPyramid pays queued participants only by sends later entrants trigger'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 406
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -102,6 +102,12 @@ checks:
   is: empty
   says: 'that account has no code at the block'
   for: [notes]
+- id: fees
+  storage: '0x79c039d075bc3b86a7df63ebbe55fbc642b5220f'
+  slot: '0x1'
+  is: '0x00000000000000000000000000000000000000000000000000470de4df820000'
+  says: 'the creator''s collected fees are 0.02 ETH'
+  for: [whose, notes]
 - id: balance
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -114,7 +120,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fallback pays the queue head by unchecked send; pot 0.251 ETH plus 0.02 ETH creator fees; checks pass at block 26,660,000."
+  claims: "c1d243b27a0b7de4ba640c4dacc2b6eb16b23a6fb76eb475b4af929f66d16ee0"
 related: []
 ---
 

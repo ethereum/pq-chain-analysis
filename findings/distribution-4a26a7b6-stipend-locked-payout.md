@@ -2,7 +2,7 @@
 id: distribution-4a26a7b6-stipend-locked-payout
 format: 2
 title: 'Queue pays depositors only by a transfer its distributor sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the distributor pays the queue, by transfer; a coded depositor can''t be paid and blocks everyone behind it.'
 category: migration-notice
@@ -119,7 +119,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the distributor's distribute pays the queue by transfer, so a coded depositor's refusal reverts the whole call; checks pass at block 26,660,000."
+  claims: "332377ac613608a6b613c1e6570c4ee3b5ce579aa0335ca66fe3e92665708776"
 related: []
 ---
 
@@ -138,7 +144,7 @@ This queue lines each deposit up for 1.1 times what it paid, and only the operat
 
 The fallback stores msg.sender and the amount (line 215). distribute(numIterations), only for distributorWallet, pays the wallets their fees and then, while the balance exceeds the next payout, pays deposits in order by transfer (line 237). If the depositor's code needs more than 2,300 gas the call reverts and currentPaymentIndex stays, so nobody behind it is paid either. The owner can change the wallets and limits, not the queue.
 
-At the block: 4 deposits, currentPaymentIndex 1; the next is 0x1a837264 (no code), 1 ETH in, 1.1 ETH owed; balance 0.979 ETH. Dormant: a deposit of about 0.13 ETH, which anyone can make, lets the distributor pay it. The distributor and owner is 0xaf9c025c.
+At the block: 4 deposits, currentPaymentIndex 1; the next is 0x1a837264 (no code), 1 ETH in, 1.1 ETH owed; balance 0.979 ETH. Dormant: a deposit of about 0.13 ETH, open to any account, lets the distributor pay it. The distributor and owner is 0xaf9c025c.
 
 ### Checks
 

@@ -1,8 +1,8 @@
 ---
 id: fastlap-cbfb33b0-stipend-locked-payout
 format: 2
-title: 'FastLap pays queued depositors only by sends anyone can trigger'
-status: candidate
+title: 'FastLap pays queued depositors only by sends anyone triggers'
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone''s call pays the queue head by unchecked send; a coded depositor is passed over and its payout stays.'
 category: migration-notice
@@ -114,7 +114,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: an empty call at 3 ETH pays the queue by unchecked send, advancing either way; the 3 ETH minimum has no setter; checks pass at block 26,660,000."
+  claims: "7d6e98b8e028a3c80822073872ded7197692e4b49804ca1ceab2b299b9b216d1"
 related: []
 ---
 

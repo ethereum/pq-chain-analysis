@@ -2,7 +2,7 @@
 id: kingofthehill-14e2ac9b-stipend-locked-payout
 format: 2
 title: 'KingOfTheHill pays its winner only by a transfer in the next entry'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The next entry pays the last king by transfer; a coded king can''t be paid, and it stops the game with the pot inside.'
 category: migration-notice
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fallback pays the last king the pot by transfer, so a coded king reverts every later entry; checks pass at block 26,660,000."
+  claims: "aa9bf38bf367733991bd88c74bbbda2122c6e35faec3cae786316a89caa246c7"
 related: []
 ---
 
