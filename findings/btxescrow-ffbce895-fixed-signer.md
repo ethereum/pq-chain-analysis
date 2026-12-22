@@ -2,7 +2,7 @@
 id: btxescrow-ffbce895-fixed-signer
 format: 2
 title: "BTX escrow locks deposits if its fixed funding or oracle keys take real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks until a funding or oracle key takes real code; no function can replace those keys."
 category: migration-notice
@@ -266,7 +266,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Funding authorizer and oracles are set only in the constructor; users' deposits and payouts need their signatures, which users cannot make vouch; third-party."
+  claims: "912b73b2323a15ee3308bf535b031fee9b471bb6f213f4cbd0f6e8102320a683"
 related:
 - btxescrow-cef18daf-fixed-signer
 - btxescrow-516198f6-fixed-signer
@@ -300,3 +306,4 @@ _recoverUnprefixed (710-724) calls ecrecover. fundingAuthorizer is immutable (10
 ### History
 
 - 2026-12-22: found for #4480 among the deployments of the account that deployed btxescrow-cef18daf; scaffolded by tools/new_finding.py at block 26684592.
+- 2026-12-22: #4511: confirmed by a session other than its finder, on the lead's ruling that an INFORMATIONAL entry needs no other model family. Buyers and sellers lose when a fixed key cannot vouch, not the key's holder: third-party.

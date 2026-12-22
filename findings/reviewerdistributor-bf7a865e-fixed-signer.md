@@ -2,7 +2,7 @@
 id: reviewerdistributor-bf7a865e-fixed-signer
 format: 2
 title: "New reviewers cannot register if the fixed TEE signer's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the TEE signer's account takes real code; the signer can be set once and never replaced."
 category: migration-notice
@@ -180,7 +180,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Registration needs the TEE signer's ECDSA signature, set once and not yet set; reviewers lose when it cannot vouch and tokens stay locked; third-party."
+  claims: "88e5fa39d9c5d3dee555df2e7461a662cf9c0d0de1eaf395a8d4f4b59f7575e6"
 related:
 - reviewerdistributor-d58db8d9-fixed-signer
 - reviewerdistributor-b7d2580d-fixed-signer
@@ -210,13 +216,12 @@ The constructor (54-79) sets immutable collection, owner, N and the registration
 - Ruled out: PQ-15: no reviewer holds a payout signature before ping; registration and challenge each check a signature in the call that uses it.
 - Ruled out: ERC-1271; ECDSA.tryRecover calls ecrecover only. Fixed gas: tryRecover forwards all gas.
 - Use: Xatu shows no transaction to it since its deployment at block 26,399,367.
-- Same owner and team as reviewerdistributor-d58db8d9 and -b7d2580d, which pay by the TEE signer's accept or reject signature; this earlier version pays by ping and takes the signer only for registration and challenges. The owner also deployed ERC1155 collections 0x7b833459 and 0xf168670e, which check no signature.
-
-### Questions
-
-- Who holds the TEE signer key once set: if the owner's team, the same party that funds the round could vouch for registrations, and the reviewers' loss depends on that team.
+- Same owner and team as reviewerdistributor-d58db8d9 and -b7d2580d, which pay by the TEE signer's accept or reject signature; this earlier version pays by ping and takes the signer only for registration and challenges.
+- Who holds the TEE key does not decide the reason: the reviewers lose by a failed registration, and the key's holder loses nothing (third-party).
+- Not shown to be retired: the owner funded this round, registration is open until 2027-02-12, and no contract state points to a successor.
 
 ### History
 
 - 2026-12-22: found for #4480 among the deployments of the owner of reviewerdistributor-d58db8d9; scaffolded by tools/new_finding.py at block 26684592.
-- 2026-12-22: #4511: corrected: the TEE signer is not set yet at the block, so the action is about choosing it. Not confirmed: that waits for a reader of another model family than the finder's.
+- 2026-12-22: #4511: corrected: the TEE signer is not set yet at the block, so the action is about choosing it.
+- 2026-12-22: #4511: confirmed by a session other than its finder (the lead's ruling); the question on who holds the key is answered.
