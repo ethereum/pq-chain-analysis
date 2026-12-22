@@ -153,7 +153,28 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-e5aa6c15, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-202, the reader who settled the row
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: HerPreSale (verified, not a proxy): preSale recovers an ECDSA signature over msg.sender and compares
+    it with signerAddress set only in the constructor (lines 25, 37); the owner''s only functions are withdraw and
+    setPrice; no setter, no upgrade, no ERC-1271. At the block the signer 0x1c2b has no code and nonce 0, 13 buyers
+    and 26 units, 0 ETH. Buyers submit vouchers and cannot make the signer vouch: unfixed third-party, INFORMATIONAL,
+    impact liveness. Refuter agreed; settled kept.'
+- who: "reader-202"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: preSale recovers an ECDSA signature over msg.sender and compares it with signerAddress set only in the constructor, with no setter; buyers submit vouchers and cannot make the signer vouch, so unfixed: third-party is right; 13 buyers, 26 units, 0 ETH at the block."
+  claims: "b1467142810b5a725489c26cfe03215226bdb1c958a9447432d4416a3fbe4902"
 related: []
 ---
 
