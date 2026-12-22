@@ -2,7 +2,7 @@
 id: constantreturnstaking-92a84052-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their DYP back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -116,12 +116,52 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: holder-1
+  code: '0x0a1ec6206fa3d082b776894092be941dd3a31ff3'
+  is: empty
+  says: one of the three stakers has no code
+  for:
+  - notes
+- id: holder-2
+  code: '0x65c3d0f9438644945df5bf321c9f0fcf333302b8'
+  is: empty
+  says: one of the three stakers has no code
+  for:
+  - notes
+- id: holder-3
+  code: '0xbf8bc0660f96b1068e21e0f28614148dfa758cec'
+  is: empty
+  says: one of the three stakers has no code
+  for:
+  - notes
+- id: owner-rescue
+  source: '0x92a84052fe6945949a295af14a7506e3dc085492'
+  file: ConstantReturnStaking.sol
+  line: 827
+  has: function transferAnyERC20Token(address tokenAddress, address recipient, uint amount) external onlyOwner {
+  says: the owner can move tokens out with transferAnyERC20Token
+  for:
+  - notes
+- id: rescue-time
+  source: '0x92a84052fe6945949a295af14a7506e3dc085492'
+  file: ConstantReturnStaking.sol
+  line: 828
+  has: require (now > adminClaimableTime, "Contract not expired yet!");
+  says: the owner's rescue waits until adminClaimableTime
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake and emergencyUnstake, the owner's timed rescue, the 6,245.74 DYP held and the three holders' code re-run at the block."
+  claims: "c2d6f667c6c642b2a31b697cd5a9564036be6852b6becba839fa3b08509a9151"
 related: []
 ---
 

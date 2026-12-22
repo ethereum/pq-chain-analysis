@@ -2,7 +2,7 @@
 id: farmprorata-a7d6f5fa-withdraw-needs-no-code
 format: 2
 title: 'Farmers whose account has code cannot get their LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 5 accounts with a stake already have some.'
 category: migration-notice
@@ -159,12 +159,86 @@ checks:
   for:
   - whose
   - notes
+- id: their-stake-2
+  call: '0xa7d6f5fa9b0be0e98b3b40e6ac884e53f2f9460e'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0x2389b162e4d22ad91b8820da0652f6cf115f33d5'
+  is: 4098388264757549095
+  says: another holder with a stake has 4.09839 LP tokens
+  for:
+  - notes
+- id: their-code-2
+  code: '0x2389b162e4d22ad91b8820da0652f6cf115f33d5'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-3
+  call: '0xa7d6f5fa9b0be0e98b3b40e6ac884e53f2f9460e'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0x45a05044bd538e8fe8f09e674d77fcc3baab2afa'
+  is: 659253502869026251
+  says: another holder with a stake has 6.59254e-1 LP tokens
+  for:
+  - notes
+- id: their-code-3
+  code: '0x45a05044bd538e8fe8f09e674d77fcc3baab2afa'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-4
+  call: '0xa7d6f5fa9b0be0e98b3b40e6ac884e53f2f9460e'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0x5d48bbae07644efbdf837a1881e645353a0e2d8f'
+  is: 1103109191914960796
+  says: another holder with a stake has 1.10311 LP tokens
+  for:
+  - notes
+- id: their-code-4
+  code: '0x5d48bbae07644efbdf837a1881e645353a0e2d8f'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-5
+  call: '0xa7d6f5fa9b0be0e98b3b40e6ac884e53f2f9460e'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0xe1a16274d48bfded0db57ff6534caa270ff1f637'
+  is: 827769950239022162
+  says: another holder with a stake has 8.27770e-1 LP tokens
+  for:
+  - notes
+- id: their-code-5
+  code: '0xe1a16274d48bfded0db57ff6534caa270ff1f637'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: owner-rescue
+  source: '0xa7d6f5fa9b0be0e98b3b40e6ac884e53f2f9460e'
+  file: staking1.sol
+  line: 1190
+  has: require(_tokenAddr != trustedDepositTokenAddress, "Admin cannot transfer out deposit tokens from this vault!");
+  says: the owner's rescue refuses the deposit token
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the five delegated farmers' refusal, the 130 LP tokens held and every holder's code re-run at the block."
+  claims: "069758e99771a5feb2ada692c71eaf4b38c731f91135b1dfd481ad416d956109"
 related: []
 ---
 

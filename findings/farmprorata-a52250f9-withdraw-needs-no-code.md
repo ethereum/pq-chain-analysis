@@ -2,7 +2,7 @@
 id: farmprorata-a52250f9-withdraw-needs-no-code
 format: 2
 title: 'Farmers whose account has code cannot get their LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -116,12 +116,62 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: holder-1
+  code: '0x1b927f5f8680b660be3f545a36bffca62628d762'
+  is: empty
+  says: one of the six farmers has no code
+  for:
+  - notes
+- id: holder-2
+  code: '0x7e2ac9710df5a3fa4833d753f103312c5296f617'
+  is: empty
+  says: one of the six farmers has no code
+  for:
+  - notes
+- id: holder-3
+  code: '0x8dcfe2ce4805b7a648a818b92c654eaf3956ec20'
+  is: empty
+  says: one of the six farmers has no code
+  for:
+  - notes
+- id: holder-4
+  code: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  is: empty
+  says: one of the six farmers has no code
+  for:
+  - notes
+- id: holder-5
+  code: '0x9d7d0ed0834df24d26a6968d0925c635ab7eff7b'
+  is: empty
+  says: one of the six farmers has no code
+  for:
+  - notes
+- id: holder-6
+  code: '0xf809f2f3a2e3f028aad26a809b6acb79584b0734'
+  is: empty
+  says: one of the six farmers has no code
+  for:
+  - notes
+- id: owner-rescue
+  source: '0xa52250f98293c17c894d58cf4f78c925dc8955d0'
+  file: staking10.sol
+  line: 1190
+  has: require(_tokenAddr != trustedDepositTokenAddress, "Admin cannot transfer out deposit tokens from this vault!");
+  says: the owner's rescue refuses the deposit token
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the 0.00199878 LP tokens held and the six farmers' code re-run at the block; the owner's rescue refuses the deposit token."
+  claims: "b7a65cb4c5294da9bd8268f5eb7c4d432692b3d00d9a63a2db6bbe5b98b57a45"
 related: []
 ---
 

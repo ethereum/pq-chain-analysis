@@ -2,7 +2,7 @@
 id: luchowvault-55b54b0b-withdraw-needs-no-code
 format: 2
 title: 'Depositors whose account has code cannot get their LUCHOW back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its deposit refuses it.'
 category: migration-notice
@@ -105,12 +105,40 @@ checks:
   reverts_with: contract not allowed
   says: the same call is refused once that account has one byte of code
   for: *id001
+- id: held
+  call: '0x55b54b0bc97595e09aaa40d6462856de6fbb8517'
+  fn: balanceOf()(uint256)
+  is: 1659092404831784037144206115
+  says: the vault counts 1,659,092,404.83 LUCHOW for depositors
+  for:
+  - whose
+  - notes
+- id: holder-1
+  code: '0x9bc24a2cc7786fce90dc72d473f42fba797d5a81'
+  is: empty
+  says: the only depositor has no code
+  for:
+  - notes
+- id: owner-rescue
+  source: '0x55b54b0bc97595e09aaa40d6462856de6fbb8517'
+  file: LuchowVault.sol
+  line: 1034
+  has: require(_token != address(token), "Token cannot be same as deposit token");
+  says: the admin's rescue refuses the deposit token
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and withdrawAll, the depositor's refusal with code, the vault's 1.659 billion LUCHOW and the depositor's code re-run at the block; the admin rescue refuses the deposit token."
+  claims: "04fd384105b15da94eda63b85eb5c8b0d3dd400571581166e06fc07d75defa99"
 related: []
 ---
 

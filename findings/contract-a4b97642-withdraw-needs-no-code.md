@@ -2,7 +2,7 @@
 id: contract-a4b97642-withdraw-needs-no-code
 format: 2
 title: 'Depositors whose account has code cannot get their CRYPT back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a deposit refuses an account with code; one account with a deposit already has some.'
 category: migration-notice
@@ -135,12 +135,34 @@ checks:
   for:
   - action
   - notes
+- id: held
+  call: '0xa4b9764227c55857d23be9bc7dce67cb42740b37'
+  fn: balanceOf()(uint256)
+  is: 2117355561044135273511696844
+  says: the vault counts 2,117,355,561.04 CRYPT for depositors
+  for:
+  - whose
+  - notes
+- id: owner-rescue
+  call: '0xa4b9764227c55857d23be9bc7dce67cb42740b37'
+  data: '0xdef68a9c00000000000000000000000033d40a6876ef79eb93ab78957a47227738a4f5a1'
+  from: '0xf7431b299ae82902ef8d39cc7042e2d0f837f1a4'
+  reverts_with: Token cannot be same as deposit token
+  says: the admin's rescue refuses the deposit token
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and withdrawAll, the delegated depositor's refusal, the 2,117,355,561.04 CRYPT held and every holder's code re-run at the block; the admin rescue refuses the deposit token."
+  claims: "708a06178c0a8757850f378a022dc00535588c70e57f9c7f38562df99ac07515"
 related: []
 ---
 
@@ -157,7 +179,7 @@ This vault stakes the CRYPT that users put in and gives it back only to the user
 
 ### Mechanism
 
-The source is not verified. withdraw and withdrawAll carry a check that reads the caller's code size, and pay only the caller. Whether the owner can move the tokens by hand was not read.
+The source is not verified. withdraw and withdrawAll carry a check that reads the caller's code size, and pay only the caller. The admin's rescue function, inCaseTokensGetStuck, refuses the deposited token.
 
 At the block, 14 accounts have a deposit, 839,903,981.82 vault shares in all; 1 of them has code, all of it EIP-7702 delegations, with 10,788,277.11 vault shares. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. Shares are recorded per account.
 

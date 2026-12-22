@@ -2,7 +2,7 @@
 id: cakevault-a909b4a6-withdraw-needs-no-code
 format: 2
 title: 'Depositors whose account has code cannot get their EHX back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a deposit refuses an account with code; one account with a deposit already has some.'
 category: migration-notice
@@ -149,12 +149,34 @@ checks:
   for:
   - action
   - notes
+- id: held
+  call: '0xa909b4a6089a857d10a474657f8252b26c7a0e04'
+  fn: balanceOf()(uint256)
+  is: 28604659999999999572041374
+  says: the vault counts 28,604,660 EHX for depositors
+  for:
+  - whose
+  - notes
+- id: owner-rescue
+  source: '0xa909b4a6089a857d10a474657f8252b26c7a0e04'
+  file: autocompound.sol
+  line: 1217
+  has: function rescueToken(
+  says: the owner can move tokens out with rescueToken
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and withdrawAll, the delegated depositor's refusal, the 28,604,660 EHX the vault counts and every holder's code re-run at the block; the owner's rescueToken can move tokens out."
+  claims: "4622cf3fac3efefcd570f7ebded8d9b6a3f0bf7b5fe48485f80912c804b9bc41"
 related: []
 ---
 
