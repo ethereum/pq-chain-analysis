@@ -2,7 +2,7 @@
 id: contract-1e3d400b-claim-needs-no-code
 format: 2
 title: "Lottery winners who move their account to code cannot claim their WETH"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a winner moves its account to code; then claimTickets, the only payout, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0xe1fce28a6b277d2d302f3e7e01313f0cbc5d130e"
 value:
   usd: 60
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -179,12 +179,56 @@ checks:
   says: "the code has no withdrawBank function"
   for:
   - notes
+- id: lot1
+  call: "0x1e3d400b9dfc445ce0d51fe10723638ac92bcbec"
+  fn: "viewLottery(uint256)(uint8,uint256,uint256,uint256,uint256,uint256[6],uint256,uint256[6],uint256[6],uint256,uint256,uint256,uint32)"
+  args:
+  - 1
+  is:
+  - 3
+  - 1690026371
+  - 1690026371
+  - 0
+  - 0
+  - [250, 375, 625, 1250, 2500, 5000]
+  - 2000
+  - [0, 0, 0, 0, 0, 0]
+  - [0, 0, 0, 0, 0, 0]
+  - 0
+  - 0
+  - 0
+  - 1000000
+  says: "lottery 1 collected nothing, so lottery 2 started with no seed"
+  for:
+  - whose
+  - notes
+- id: lot2-owner
+  call: "0x1e3d400b9dfc445ce0d51fe10723638ac92bcbec"
+  data: "0x05531eeb000000000000000000000000e1fce28a6b277d2d302f3e7e01313f0cbc5d130e000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000ffa52000000000000000000000000000000000000000000000000000000000018379700000000000000000000000000000000000000000000000000000000001458550000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "the owner holds tickets 0, 1 and 2, all of lottery 2's tickets"
+  for:
+  - whose
+  - notes
+- id: injector
+  call: "0x1e3d400b9dfc445ce0d51fe10723638ac92bcbec"
+  fn: "injectorAddress()(address)"
+  is: "0xe1fce28a6b277d2d302f3e7e01313f0cbc5d130e"
+  says: "the injector is the owner"
+  for:
+  - whose
 sources:
 - who: "skylenet:T-01a2990b-a4fd-7170-99d9-50b6c3a65a1e, DeepSeek"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2928c-d8d3-756a-8dd2-ccfc38726bc7, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimTickets (0xc914914f) is gated and the only payout; whose operator: the owner holds all of lottery 2's tickets and is its injector, with no seed from lottery 1 (lot1, lot2-owner, injector)"
+  claims: "d4cbc37c96493b0face4cd1c2c0b8a54b72cd68e06191e888c03e49c6ecbb0ca"
 related: []
 ---
 
@@ -202,7 +246,7 @@ This unverified lottery holds players' ticket money in WETH and pays winners in 
 
 ### Mechanism
 
-The code is unverified (18,510 bytes), the same code as 0x36a96d039cf0b6b8472cf4b970ef3b314a2d637c. claimTickets(uint256,uint256[],uint32[]) has selector 0xc914914f. Its entry reads CALLER EXTCODESIZE and reverts "Contract not allowed" when the caller has code (gate at 0x2a35; the same gate is at 0x179f in buyTickets), then requires msg.sender == tx.origin and reverts "Proxy contract not allowed". Each ticket is checked against msg.sender as owner, and the total is paid with a token transfer (selector a9059cbb, helper at 0x3854) in the token at storage slot 0x0b, which cakeToken() answers as WETH (0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2). At the block, currentTicketId is 3 and lottery 2 is Open past its end with 0.04 WETH collected, exactly the contract's WETH balance; Until the operator, the owner and a live account, closes and draws lottery 2, no ticket can claim: the claim path is dormant, and after the draw its winners claim WETH only through claimTickets. No other function pays a ticket holder; recoverWrongTokens is onlyOwner and pays the owner.
+The code is unverified (18,510 bytes), the same code as 0x36a96d039cf0b6b8472cf4b970ef3b314a2d637c. claimTickets(uint256,uint256[],uint32[]) has selector 0xc914914f. Its entry reads CALLER EXTCODESIZE and reverts "Contract not allowed" when the caller has code (gate at 0x2a35; the same gate is at 0x179f in buyTickets), then requires msg.sender == tx.origin and reverts "Proxy contract not allowed". Each ticket is checked against msg.sender as owner, and the total is paid with a token transfer (selector a9059cbb, helper at 0x3854) in the token at storage slot 0x0b, which cakeToken() answers as WETH (0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2). At the block, currentTicketId is 3 and lottery 2 is Open past its end with 0.04 WETH collected, exactly the contract's WETH balance. Until the operator, the owner and a live account, closes and draws lottery 2, no ticket can claim: the claim path is dormant, and after the draw its winners claim WETH only through claimTickets. No other function pays a ticket holder; recoverWrongTokens is onlyOwner and pays the owner. Where the WETH came from: lottery 2 started with no seed, the owner holds all three of its tickets (currentTicketId 3), and the rest of its 0.04 WETH (above three tickets at 0.01 WETH) can only be injectFunds from the owner or its injector, which is the owner: all of it is the operator's own, `whose` operator.
 
 ### Checks
 
@@ -211,11 +255,8 @@ The code is unverified (18,510 bytes), the same code as 0x36a96d039cf0b6b8472cf4
 - The code runs at two addresses: 0x36a96d039cf0b6b8472cf4b970ef3b314a2d637c and 0x1e3d400b9dfc445ce0d51fe10723638ac92bcbec; both hold WETH at the block.
 - eth_getCode at block 26,660,000: 18,510 bytes; not a proxy; owner() is 0xe1fce28a6b277d2d302f3e7e01313f0cbc5d130e.
 
-### Questions
-
-- Whose is the WETH held? It is lottery 2's ticket money, of which the treasury takes its fee at the draw; who bought the tickets is not read (their purchases lie outside any narrow window).
-
 ### History
 
 - 2026-12-21: filed from the token-holder scan of #3514's CALLER EXTCODESIZE matches on #4207.
 - 2026-12-21: checked on task #4252: the operator is live, the claim path is dormant until a draw, and `whose` emptied with the question.
+- 2026-12-21: on task #4329: `whose` set to operator: the owner holds every ticket and is the injector.

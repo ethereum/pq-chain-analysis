@@ -99,6 +99,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeTransaction (RelayContract.sol:88-112) moves funds only via ecrecover == stored controller (55,60); setController (117) sets it once; no ERC-1271, owner or timed exit exists."
   claims: "9b3110bee0f71f8e43f22eb69c8a09ce5edbe6e67e02213ff59449776eef6452"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the wallet''s WETH is its controller''s, the only key it trusts (RelayContract.sol:55,60); executeTransaction is open to any caller (88-112), so the migrated controller sends the transaction itself, its own wallet vouches first, and the call (104) moves WETH with all gas; relayers sent past calls, and nothing else gates the exit.'
 related: []
 ---
 
