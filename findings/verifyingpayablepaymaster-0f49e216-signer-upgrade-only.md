@@ -25,7 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Upgrade the proxy to code that can replace the signer before the signer's account takes real code.
 evidence_level: source
 checks:
@@ -298,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. moved to signer-upgrade-only (same pattern): a VerifyingPaymaster proxy whose signer is written only in initialize, so only an upgrade replaces it. PQ-"
   claims: "1c1ca2f41eb7b88c769ddf9a5cb7dbc9912a7f378472863d2208a639f4a346f1"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unfixed third-party: the signer loses nothing, users lose the sponsorship (lead, #4423). Checks and header facts re-ran ok."
+  claims: "0104deea4b10dac982f964fe91e4cbb5a6ba876f0b050dc6f4439bee499193ed"
 related: []
 ---
 
@@ -315,7 +321,7 @@ This paymaster pays gas for user operations that one stored key signs. If that k
 
 ### Mechanism
 
-The address is a transparent proxy. A bundler, or any other account, calls handleOps on the EntryPoint 0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789, which calls validatePaymasterUserOp. That function (lines 177-199) compares verifyingSigner with the ECDSA-recovered address (line 192). For a signer with real code ecrecover returns nothing, OpenZeppelin's recover reverts and the EntryPoint rejects the operation (AA33). The reason for no-vouch is a bundler's validation of a signer that is not the sender: in the simulation no code of the signer has run. handleOps has no caller gate, so a sender that calls the signer's wallet first could still pass; bundlers do not do that. verifyingSigner (0xea11...f6fa, no code, nonce 0) is written in initialize (line 60), which now reverts; no other line writes it. The ProxyAdmin's owner 0x0376...5385 (no code, nonce 9) also owns the paymaster; its simulated upgrade succeeds. State: the signed path is open (no pause, EntryPoint set, 0.0214 ETH deposit, 0.1001 ETH stake) but looks dormant: the deposit reads the same at blocks 20,527,228, 25,790,999 and 26,438,999, though equal reads do not prove that nothing happened between them. The owner withdraws the deposit by a direct call, so nothing is locked.
+The address is a transparent proxy. A bundler, or any other account, calls handleOps on the EntryPoint 0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789, which calls validatePaymasterUserOp. That function (lines 177-199) compares verifyingSigner with the ECDSA-recovered address (line 192). For a signer with real code ecrecover returns nothing, OpenZeppelin's recover reverts and the EntryPoint rejects the operation (AA33). The reason is third-party: the key's holder loses nothing when it does not vouch, and users lose the sponsorship. In a bundler's simulation no code of the signer has run either. handleOps has no caller gate, so a sender that calls the signer's wallet first could still pass; bundlers do not do that. verifyingSigner (0xea11...f6fa, no code, nonce 0) is written in initialize (line 60), which now reverts; no other line writes it. The ProxyAdmin's owner 0x0376...5385 (no code, nonce 9) also owns the paymaster; its simulated upgrade succeeds. State: the signed path is open (no pause, EntryPoint set, 0.0214 ETH deposit, 0.1001 ETH stake) but looks dormant: the deposit reads the same at blocks 20,527,228, 25,790,999 and 26,438,999, though equal reads do not prove that nothing happened between them. The owner withdraws the deposit by a direct call, so nothing is locked.
 
 ### Checks
 
@@ -330,3 +336,4 @@ The address is a transparent proxy. A bundler, or any other account, calls handl
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: unfixed no-vouch to third-party, as the lead ruled for paymasters (#4423): users lose by the failed check, not the signer.

@@ -1,0 +1,181 @@
+---
+id: escrow-956c8581-stipend-locked-payout
+format: 2
+title: 'An escrow party whose code refuses the stipend loses its share'
+status: candidate
+severity: INFORMATIONAL
+justification: 'Each party is paid only by transfer; if its receive can''t take the stipend even warm, its share can''t leave.'
+category: migration-notice
+pattern: PQ-40
+study:
+as_of: 2026-12-18
+block: 26660000
+contract:
+  address: "0x956c85816373367b808bd18c0c1abda5215080c5"
+  name: "Escrow"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x956c85816373367b808bd18c0c1abda5215080c5#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-locked
+action: 'Agree and pay out before either party''s account takes code that refuses 2,300 gas; the parties can''t be changed.'
+evidence_level: source
+checks:
+- id: record
+  source: '0x956c85816373367b808bd18c0c1abda5215080c5'
+  file: Escrow.sol
+  line: 53
+  has: address public party_a;
+  says: the parties are fixed at deployment
+  for:
+  - what
+  - evidence-1
+  - whose
+- id: push
+  source: '0x956c85816373367b808bd18c0c1abda5215080c5'
+  file: Escrow.sol
+  line: 105
+  has: party_a.transfer(party_a_gets);
+  says: the payout is a transfer, which reverts on failure
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
+- id: party-a
+  call: '0x956c85816373367b808bd18c0c1abda5215080c5'
+  fn: party_a()(address)
+  is: '0x2d36a756a3c9f4d9ecbb759c8e3861394f62b42b'
+  says: party A is 0x2d36a756
+  for:
+  - evidence-2
+  - whose
+  - notes
+- id: party-b
+  call: '0x956c85816373367b808bd18c0c1abda5215080c5'
+  fn: party_b()(address)
+  is: '0x9a3771f3592ebb04b59db34121f016bb6386c1ef'
+  says: party B is 0x9a3771f3
+  for:
+  - evidence-2
+  - whose
+  - notes
+- id: voter
+  call: '0x956c85816373367b808bd18c0c1abda5215080c5'
+  fn: withdrawal_last_voter()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: nobody has asked for a payout
+  for:
+  - evidence-2
+  - notes
+- id: party-a-code
+  code: '0x2d36a756a3c9f4d9ecbb759c8e3861394f62b42b'
+  is: empty
+  says: that account has no code at the block
+  for:
+  - notes
+- id: party-b-code
+  code: '0x9a3771f3592ebb04b59db34121f016bb6386c1ef'
+  is: empty
+  says: that account has no code at the block
+  for:
+  - notes
+- id: balance
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x956c85816373367b808bd18c0c1abda5215080c5'
+  is: 118800000000000
+  says: the contract holds 0.0001 ETH
+  for:
+  - evidence-2
+  - whose
+  - notes
+- id: zero-skip
+  source: '0x956c85816373367b808bd18c0c1abda5215080c5'
+  file: Escrow.sol
+  line: 104
+  has: if (party_a_gets > 0) {
+  says: a share of 0 is not sent, so a split can pay one party alone
+  for:
+  - what
+  - justification
+- id: push-plain
+  call: '0x47c8f28e6056374aba3df0854306c2556b104601'
+  data: '0x00000000'
+  override:
+    '0x47c8f28e6056374aba3df0854306c2556b104601':
+      code: '0x732d36a756a3c9f4d9ecbb759c8e3861394f62b42b31611fe0527f2dddf3e100000000000000000000000000000000000000000000000000001b03610000527f11f3280000000000000000000000000000000000000000000000000000001b03610020527f11f3280000000000000000000000000000000000000000000000000000000000610040525f5f6100445f7f000000000000000000000000000000000000000000000000000000000000000073956c85816373367b808bd18c0c1abda5215080c55af161200052611fe051732d36a756a3c9f4d9ecbb759c8e3861394f62b42b3103612020526040612000f3'
+    '0x956c85816373367b808bd18c0c1abda5215080c5':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x00000000000000000000000000000000000000000000000000001b0311f32800'
+        '0x0000000000000000000000000000000000000000000000000000000000000003': '0x00000000000000000000000000000000000000000000000000001b0311f32800'
+        '0x0000000000000000000000000000000000000000000000000000000000000004': '0x0000000000000000000000002d36a756a3c9f4d9ecbb759c8e3861394f62b42b'
+  is: '0x000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000001b0311f32800'
+  says: 'with party A''s request in storage, the operator''s approval pays party A 0 ETH'
+  for: [evidence-1, justification, what, action]
+- id: push-coded
+  call: '0x47c8f28e6056374aba3df0854306c2556b104601'
+  data: '0x00000000'
+  override:
+    '0x47c8f28e6056374aba3df0854306c2556b104601':
+      code: '0x732d36a756a3c9f4d9ecbb759c8e3861394f62b42b31611fe0527f2dddf3e100000000000000000000000000000000000000000000000000001b03610000527f11f3280000000000000000000000000000000000000000000000000000001b03610020527f11f3280000000000000000000000000000000000000000000000000000000000610040525f5f6100445f7f000000000000000000000000000000000000000000000000000000000000000073956c85816373367b808bd18c0c1abda5215080c55af161200052611fe051732d36a756a3c9f4d9ecbb759c8e3861394f62b42b3103612020526040612000f3'
+    '0x956c85816373367b808bd18c0c1abda5215080c5':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x00000000000000000000000000000000000000000000000000001b0311f32800'
+        '0x0000000000000000000000000000000000000000000000000000000000000003': '0x00000000000000000000000000000000000000000000000000001b0311f32800'
+        '0x0000000000000000000000000000000000000000000000000000000000000004': '0x0000000000000000000000002d36a756a3c9f4d9ecbb759c8e3861394f62b42b'
+    '0x2d36a756a3c9f4d9ecbb759c8e3861394f62b42b':
+      code: '0x5f545f555f5ff3'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: 'the same with code at that account that needs more than 2,300 gas: the call fails and nothing reaches it'
+  for: [evidence-1, justification, what, action]
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This escrow pays its two parties by transfer once two of three approvers agree on a split. If a party's account has code whose receive can't take the 2,300-gas stipend even warm, any split paying it reverts and its share stays. A split giving it nothing still pays the other party.
+
+## Evidence
+
+- [request_withdrawal](https://etherscan.io/address/0x956c85816373367b808bd18c0c1abda5215080c5#code) pays both stored parties with transfer in the second approver's call, so one refusal reverts both.
+- [The contract](https://etherscan.io/address/0x956c85816373367b808bd18c0c1abda5215080c5#code) holds 0.0001 ETH for 0x2d36a756 and 0x9a3771f3. No split has been asked for at the block.
+
+## Reviewer notes
+
+### Mechanism
+
+party_a (line 53) and party_b are fixed at deployment. request_withdrawal(a, b), for the two parties and the operator's wallet, records a split; a second approver who asks for the same one triggers both payments (line 105 and the next). A refusal reverts the call. A share of 0 is skipped, so two approvers can still agree to pay the plain party alone; the coded party's own share then stays. The payee can still send the payout itself as long as its account's code takes a 2,300-gas transfer once warm; code that refuses it even warm, such as a receive that writes storage, fails whoever sends it. It needs a second approver for that in any case. The contract was read for #4209 or the 1 to 10 ETH tier and left out because anyone can send the payout; the ruling of 2026-12-22 04:48 on #4338 puts it back in.
+
+At the block: balance 0.0001 ETH, no request stored. party_a 0x2d36a756: no code; party_b 0x9a3771f3: no code.
+
+### Checks
+
+- Header facts: this address alone, at block 26,660,000.
+- Source: Sourcify's copy of the verified source.
+- Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
+- Ruled out: an owner rescue: the operator's wallet has one vote and no withdrawal of its own.
+
+### History
+
+- 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
