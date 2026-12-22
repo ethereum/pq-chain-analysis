@@ -205,6 +205,21 @@ checks:
   says: the team's own repository publishes this contract's source, with the settlement function at the same line
   for:
   - project
+- id: project-protocol
+  call: '0xf7fedf4a250157010807e6ea60258e3b768149ff'
+  fn: protocol()(address)
+  is: '0xe7f59e0d589142dfa1b7cc1f160e0015a5fe57c6'
+  says: the vault names its protocol contract
+  for:
+  - project
+- id: project-source
+  source: '0xe7f59e0d589142dfa1b7cc1f160e0015a5fe57c6'
+  file: contracts/asset-chain/OptimexProtocol.sol
+  line: 10
+  has: contract OptimexProtocol is AccessControlDefaultAdminRules, OptimexDomain {
+  says: that protocol contract's verified source is Optimex's OptimexProtocol
+  for:
+  - project
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -237,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Settlement's double re-check after the payee's delivery stage, the hash-bound signers and the signature-free refund path settle every claim; the vault is immutable."
   claims: "b5a60f2845491bfe4c25aaa5012ac8331e6dd05815af13e1e9f539dc5f24d2f9"
+- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the settlement and signature checks re-run ok, and the project claim (optimex) is now backed by two re-run checks: the vault names its protocol contract, whose verified source is Optimex's own OptimexProtocol, replacing the prior ref-only backing."
+  claims: "4a1c3c26dc7af35199d634f151270c0ff152bb65aa2c419473fd2ddbf4110369"
 related: []
 ---
 
@@ -270,3 +291,4 @@ deposit requires the caller to be the trade's user address, locks its payment an
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: team name backed by a re-run check (#4199).

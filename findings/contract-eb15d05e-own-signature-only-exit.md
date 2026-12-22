@@ -13,7 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xeb15d05e72dd120d6bade287f818efbe16abdf6b'
-  project: localcryptos
+  project:
   code: bytecode
   code_url: https://etherscan.io/address/0xeb15d05e72dd120d6bade287f818efbe16abdf6b#code
   copies: 1
@@ -229,12 +229,6 @@ checks:
   for:
   - justification
   - what
-- id: project
-  ref: https://github.com/LocalCryptos/LocalCryptosWalletBackupExplorer/blob/92ca06dd553d6887738c3621e974ee68f4d0ad12/README.md
-  says: the team's own repository names LocalCryptos and its non-custodial escrow contracts, which users can settle
-    without the marketplace's UI
-  for:
-  - project
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -269,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The arbitrator gate, the party-signature check and the direct release and cancel paths settle the card; the recovery forwards all gas with no ERC-1271 path."
   claims: "bd0338e0a32930570b42929b0a694efa7426242f4b1a2fbad896516e0c6ee1d6"
+- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim about the mechanism still holds (unchanged, all re-run ok). The team name localcryptos rested only on a `ref` to the team's GitHub repository, never re-run; the runtime bytecode is unverified on Sourcify and Routescan and carries no identifying string, so nothing re-runnable names a team. contract.project is emptied and the open question is recorded; the card stays a candidate."
+  claims: "40d81f86b9e55667b6de71d462a639f4d95e9f94619705e7d610a77529dbc86b"
 related: []
 ---
 
@@ -291,15 +291,16 @@ The escrow keeps one packed word per trade (exists, sellerCanCancelAfter, totalG
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: An ERC-1271 path: the final isValidSignature selector is absent from the code (the legacy magic was searched too).
-- Ruled out: A fixed gas on the recovery: the helper forwards all remaining gas, so the amended price fits a code-less signer and nothing fails by gas on activation day.
+- Ruled out: ERC-1271: no isValidSignature selector in the code (legacy magic checked too).
+- Ruled out: Fixed gas: the recovery helper forwards all remaining gas, so the amended price does not fail it.
 - Ruled out: The escrow-creation invitation compares with the stored relayer, which the owner (the same account) can replace: a rotate-before-migrating notice of its own, not this row's issue.
 - Ruled out: The relayer's batchRelay entry broadcasts party-signed instructions beside the direct functions: a signed-shortcut path of its own, not this row's issue.
-- Ruled out: An owner sweep of the escrowed ETH: the fee withdrawal is capped by the recorded fees, which are zero at the block.
-- Ruled out: Ruling, release and cancel payouts are 2,300-gas transfers the submitter sends: a second lock for receivers whose code cannot take the stipend, not rated here.
+- Ruled out: An owner sweep of escrowed ETH: the fee withdrawal is capped by recorded fees, zero at the block.
+- Ruled out: Payouts are 2,300-gas transfers the submitter sends: a second lock for code-recipients, not rated here.
 
 ### Questions
 
+- which team runs it; bytecode unverified, no identifying string; the repo match is a `ref`, not re-run (#4199).
 - Whether any trade is still open at the block was not read: open escrows are keyed by a hash only the service's records hold, and event logs were not scanned.
 - The census that flagged this row last counted a recovery of this code at block 8,681,377; nothing later was checked.
 
@@ -307,3 +308,4 @@ The escrow keeps one packed word per trade (exists, sellerCanCancelAfter, totalG
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: project name removed, nothing re-runnable (#4199).

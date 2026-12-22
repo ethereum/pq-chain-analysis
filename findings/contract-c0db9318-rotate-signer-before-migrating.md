@@ -4,8 +4,7 @@ format: 2
 title: Kernel account's owner key stops counting if its account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the owner moves to code that never vouches; it can vouch and submit itself, or rotate
-  first.
+justification: Breaks only if the owner's account takes real code; setting a new owner first avoids it.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,7 +22,8 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-action: Before the owner's account takes real code, set a new owner with a signed operation, or use code that vouches.
+unfixed: no-vouch
+action: Before the owner's account takes real code, set a new owner or move the ETH out with an operation it signs.
 evidence_level: bytecode
 checks:
 - id: owner
@@ -103,6 +103,7 @@ checks:
   is: 0x
   says: the same execute call succeeds from the EntryPoint, so only a validated user operation runs the account
   for:
+  - action
   - evidence-2
 - id: rotate
   call: '0xc0db9318fe28bfff80e5049f28f0177e30eaf143'
@@ -171,8 +172,7 @@ checks:
   says: 'Multicall3, which has code, submits this owner-signed operation to EntryPoint v0.6 handleOps and it runs:
     no caller gate'
   for:
-  - action
-  - justification
+  - notes
   - what
 sources:
 - study: ecrecover-caller-census
@@ -208,12 +208,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Override calls show validation and isValidSignature pass only for the stored owner (sig-other/owner, op-other/owner); direct execute and setDefaultValidator are refused; Multicall3 can submit to EntryPoint v0.6 handleOps (self-bundle)."
   claims: "7838724e13f96eb281fa78b7d967198f6470eb9d820a3739cb3ad1e4dd24a51b"
+- who: "CPerezz:lead-01a252b1.Fix4253, Claude Opus 5.5"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner/validator/sig/op checks confirm only the stored owner's ECDSA passes, direct-owner and rotate-direct revert, self-bundle shows Multicall3 can submit the owner-signed op; unfixed: no-vouch matches #3673's open ruling."
+  claims: "e3e44674f08140dd25188b8b523ab5fe9467db7ec484d289c927f27b8453a418"
 related: []
 ---
 
 ## What happens
 
-This Kernel account holds 0.001 ETH and accepts operations only when ECDSA recovers its stored owner. An owner with real code can still vouch and submit the operation itself: anyone may call the EntryPoint. Code that never vouches leaves the ETH locked; direct calls are refused.
+This Kernel account holds 0.001 ETH and recovers its stored owner's ECDSA key only when the EntryPoint validates an operation; the owner's direct calls are refused. If the owner's account takes real code, the ETH stays locked unless the owner may bundle its own operation, which is not yet settled.
 
 ## Evidence
 
@@ -231,6 +237,7 @@ The address is an EIP-1967 proxy whose implementation 0x19f41475... (unverified;
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for an owner with code: the validator code has no isValidSignature selector and only one STATICCALL (the recovery).
 - Ruled out: A direct path for the owner: execute and setDefaultValidator from 0xf6efd02a... revert at the block.
+- Unfixed (no-vouch): the owner's key is recovered only in validateUserOp, which a bundler runs. An owner with code could vouch and send handleOps itself, as Multicall3 does (check self-bundle); whether that self-bundling counts as covered waits on the owner's ruling (#3673, #209). If he adopts it, the card is covered as written.
 - Ruled out: A plugin path (mode 1): getExecution for execute, setDefaultValidator and upgradeTo is empty and getDisabledMode is 0x00000000; enabling a plugin (mode 2) needs the default validator's ECDSA signature too.
 - Ruled out: A break with nobody migrating: the owner's account has no code at the block, and validation forwards all gas to the validator; no fixed gas amount was seen.
 - Ruled out: Unpriced tokens: not read; the card speaks only of the 0.001 ETH it holds.
@@ -239,3 +246,4 @@ The address is an EIP-1967 proxy whose implementation 0x19f41475... (unverified;
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: corrected after casparschwa's second reading on #4253

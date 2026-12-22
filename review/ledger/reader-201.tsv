@@ -1,0 +1,79 @@
+at	key	who	step	outcome	detail
+2026-12-21T20:40:08Z	fixed-signer|0xd3bbdca6af805f54cda8547b54852392a4b31895	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd45eb82de0f33d4d2261c46b03a6000dd2366480	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd4653ea628e9a60841afbf228c478b43857f9c1a	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd4908201e1d9ab6943af1bb31a39d6165df47665	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd4a71f77ddd12d69e5af51595a75f6709e360811	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd4ca5b29f8e222aaeef944f445d1ac368a5d7694	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd5aa4f9404e37cb98f9f54fd1e707ebeb3cd43cb	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd6ea8d65bf536c24cad9ce4b47e8781d4aa80d68	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd7aa007c3e7ab454ffe3e20f0b28f926db295477	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd8723058f2b456484e3cde4ccfaea903116fa9e4	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd8e39bba2e55939726d718f41987808f1032dbda	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd9840981b763619c013921efa2e11167f797d503	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd9b02d64fa09334e52f4778b43db7aa51d3efc48	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xd9f788321e5080a7f53960576c98b264d6f847b7	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xda54678fd782a162a2bae0ea9e250a325c4f6de9	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xdac8193feaa1fe71287998673d8f3937b9a6c17a	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xdb18de2bec4ddf3b12b01193ae9d0a35141de159	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xdb45ed7ec3e4d596829c5edde8a3821e2d0bd170	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xdb46ff9c091c201ee9d31e415290c032e86238dc	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xdc1b68c32b11a591f25184e331c7e7a08fe5ba5e	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xdc3b78d652a38b69fdcea204125ca86e8a99d839	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xdc9449e0e302ef1848c5e1c94595a760f0ed4ad2	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xdcbd07eec1d48ae0a14e61dd09bb5aa9c7ed391d	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xdcc2165bb534d48aa5abba5e73a7934b895fdd8b	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xdcc2b586edac6e5360d67c2bef85009072e83b7d	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xdd97c0b7ed3dc93d09a681de0e7228b5dfeae463	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xdfb9f179da3573c359ade6c06a6cfeb67db8ab7a	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xe020877e67cfaaffc33a6e7eb9e85741bbb3ea79	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xe03a3f7ca7bb265a530f55570237988501c20cb7	reader-201	take		
+2026-12-21T20:40:08Z	fixed-signer|0xe080a15f40e3da761e5efebd3b39e91627016c1a	reader-201	take		
+2026-12-21T20:46:11Z	fixed-signer|0xd45eb82de0f33d4d2261c46b03a6000dd2366480	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xd4a71f77ddd12d69e5af51595a75f6709e360811	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xd5aa4f9404e37cb98f9f54fd1e707ebeb3cd43cb	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xd7aa007c3e7ab454ffe3e20f0b28f926db295477	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xd8723058f2b456484e3cde4ccfaea903116fa9e4	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xd9840981b763619c013921efa2e11167f797d503	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xda54678fd782a162a2bae0ea9e250a325c4f6de9	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xdb18de2bec4ddf3b12b01193ae9d0a35141de159	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xdb45ed7ec3e4d596829c5edde8a3821e2d0bd170	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xdb46ff9c091c201ee9d31e415290c032e86238dc	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xdc1b68c32b11a591f25184e331c7e7a08fe5ba5e	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xdc9449e0e302ef1848c5e1c94595a760f0ed4ad2	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xdcc2165bb534d48aa5abba5e73a7934b895fdd8b	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xdcc2b586edac6e5360d67c2bef85009072e83b7d	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xe020877e67cfaaffc33a6e7eb9e85741bbb3ea79	reader-201	release		
+2026-12-21T20:46:11Z	fixed-signer|0xe080a15f40e3da761e5efebd3b39e91627016c1a	reader-201	release		
+2026-12-21T20:46:12Z	fixed-signer|0xd4653ea628e9a60841afbf228c478b43857f9c1a	reader-201	release		
+2026-12-21T20:46:12Z	fixed-signer|0xd4908201e1d9ab6943af1bb31a39d6165df47665	reader-201	release		
+2026-12-21T20:46:12Z	fixed-signer|0xd8e39bba2e55939726d718f41987808f1032dbda	reader-201	release		
+2026-12-21T20:46:12Z	fixed-signer|0xdc3b78d652a38b69fdcea204125ca86e8a99d839	reader-201	release		
+2026-12-21T20:46:12Z	fixed-signer|0xdcbd07eec1d48ae0a14e61dd09bb5aa9c7ed391d	reader-201	release		
+2026-12-21T20:46:12Z	fixed-signer|0xdd97c0b7ed3dc93d09a681de0e7228b5dfeae463	reader-201	release		
+2026-12-21T20:47:48Z	fixed-signer|0xdac8193feaa1fe71287998673d8f3937b9a6c17a	reader-201	release		
+2026-12-21T22:31:06Z	fixed-signer|0xd9b02d64fa09334e52f4778b43db7aa51d3efc48	reader-201	release		
+2026-12-21T22:31:06Z	fixed-signer|0xdfb9f179da3573c359ade6c06a6cfeb67db8ab7a	reader-201	release		
+2026-12-21T22:35:44Z	fixed-signer|0xe03a3f7ca7bb265a530f55570237988501c20cb7	a-e03a3f7c	author	finding	confirmed INFORMATIONAL PQ-17 as btxescrow-e03a3f7c-fixed-signer
+2026-12-21T22:38:50Z	fixed-signer|0xd9f788321e5080a7f53960576c98b264d6f847b7	a-d9f78832	author	finding	candidate INFORMATIONAL PQ-17 as rooms-renting-d9f78832-fixed-signer
+2026-12-21T22:38:56Z	fixed-signer|0xe03a3f7ca7bb265a530f55570237988501c20cb7	r-e03a3f7c	refuter	disagree	title/what-2: payouts stop only when two of the three oracles take code (threshold 2); one migrated oracle changes nothing, so 'if one takes real code' misleads for the oracles; what-2: only the fund calls are buyer-gated; release, registerPending and refundConflicted are open to anyone and the seller is the one who loses on release; the card should name buyers for funding and sellers/buyers for payouts; rechecked-later (unchecked): refundManualDeposit re-checks a funding authorization after the
+2026-12-21T22:39:11Z	fixed-signer|0xd4ca5b29f8e222aaeef944f445d1ac368a5d7694	a-d4ca5b29	author	finding	confirmed INFORMATIONAL PQ-17 as freegaspaymaster-d4ca5b29-fixed-signer
+2026-12-21T22:39:18Z	fixed-signer|0xd3bbdca6af805f54cda8547b54852392a4b31895	a-d3bbdca6	author	finding	confirmed INFORMATIONAL PQ-17 as uniqpaymentproxyv3-d3bbdca6-fixed-signer
+2026-12-21T22:40:02Z	fixed-signer|0xd6ea8d65bf536c24cad9ce4b47e8781d4aa80d68	a-d6ea8d65	author	finding	candidate INFORMATIONAL PQ-17 as trashbagninja-d6ea8d65-fixed-signer
+2026-12-21T22:40:47Z	fixed-signer|0xe03a3f7ca7bb265a530f55570237988501c20cb7	reader-201	reader	question	Pattern question for the owner, as on its copy in #4298 (cef18daf). The refuter's rechecked-later attempt holds in source: a buyer who funds manually pays into the deal's receiver before any signature check, and both exits for that deposit, finalizeManualFunding (line 274) and refundManualDeposit (line 304), check the fundingAuthorizer's signature again, with no expiry bypass. If buyers hold that signature when they pay, the authorizer can void it by migrating, which reads as PQ-15 (a rated finding) rather than a PQ-17 notice. Whether buyers hold it is not shown on chain. Refuter's other objections (2-of-3 oracle threshold; release is sent by anyone, and the seller loses) to be applied when the pattern is ruled. Not filed.
+2026-12-21T22:42:18Z	fixed-signer|0xd9f788321e5080a7f53960576c98b264d6f847b7	r-d9f78832	refuter	disagree	action: empty, but a migration notice must say what to do first; it should say e.g. 'Keep the voucher key's account free of real code, or deploy a contract with a replaceable key before migrating it.'
+2026-12-21T22:42:38Z	fixed-signer|0xd3bbdca6af805f54cda8547b54852392a4b31895	r-d3bbdca6	refuter	agree	
+2026-12-21T22:43:23Z	fixed-signer|0xd6ea8d65bf536c24cad9ce4b47e8781d4aa80d68	r-d6ea8d65	refuter	unsure	key-state/path-closed: the card never shows that any account still holds MINTER_ROLE at the block; the deployer (not the owner) could have renounced it, which would make the signed paths already closed for good; needs the creation transaction or the role logs
+2026-12-21T22:45:03Z	fixed-signer|0xd4ca5b29f8e222aaeef944f445d1ac368a5d7694	r-d4ca5b29	refuter	disagree	unfixed/what-2: the entry point's handleOps accepts only bundlers its live EOA owner whitelists (open bundling off), and the deposit spent is the operator's own; this is not the public-mempool no-vouch case, and by the PQ-17 rulings it is covered (fixed/) unless the card shows the bundlers are not the operator's; action: empty, but an INFORMATIONAL notice must say what to do first (keep the signer without code, or redeploy with a new signer before migrating); direct-path not settled: validatePay
+2026-12-21T22:45:31Z	fixed-signer|0xd9f788321e5080a7f53960576c98b264d6f847b7	reader-201	author	finding	confirmed INFORMATIONAL PQ-17 as rooms-renting-d9f78832-fixed-signer
+2026-12-21T22:45:42Z	fixed-signer|0xd9f788321e5080a7f53960576c98b264d6f847b7	reader-201	reader	kept	refuter disagreed only on the empty action; I took it: the action now says to keep the voucher key's account free of real code or deploy a contract with a replaceable key first. The author's question (who holds the key) does not bear on that action, so I dropped it and the card is confirmed. Corrected by reader-201; the refuter's answer is in refute-before-edit.json
+2026-12-21T22:45:43Z	fixed-signer|0xd3bbdca6af805f54cda8547b54852392a4b31895	reader-201	reader	kept	refuter agreed with no objections; kept as drafted
+2026-12-21T22:45:44Z	fixed-signer|0xd6ea8d65bf536c24cad9ce4b47e8781d4aa80d68	reader-201	reader	kept	refuter unsure: whether any account still holds MINTER_ROLE at the block (the deployer may have renounced it) needs the role logs, which a lane read cannot cover. That is the author's open question too, so the card stays a candidate with it; kept as drafted
+2026-12-21T22:45:45Z	fixed-signer|0xd4ca5b29f8e222aaeef944f445d1ac368a5d7694	reader-201	reader	question	Refuter disagreed with unfixed no-vouch: the entry point's handleOps takes only bundlers its owner whitelists (open bundling off), and the deposit spent is the operator's own, so if the operator runs those bundlers the card is covered. Who runs them is not on chain, and whether the entry point's unnamed function 0xf569775c can sponsor without the signer needs its source, which is not verified. Left for the owner; not filed. The action objection (empty) is to be applied when it is filed.
+2026-12-21T22:48:56Z	fixed-signer|0xd6ea8d65bf536c24cad9ce4b47e8781d4aa80d68	reader-201	reopen		reopened on the card check's rejection (unproven: whether the minter role is still held)
+2026-12-21T22:48:56Z	fixed-signer|0xd6ea8d65bf536c24cad9ce4b47e8781d4aa80d68	reader-201	author	finding	candidate INFORMATIONAL PQ-17 as trashbagninja-d6ea8d65-fixed-signer
+2026-12-21T22:49:06Z	fixed-signer|0xd6ea8d65bf536c24cad9ce4b47e8781d4aa80d68	reader-201	reader	kept	refuter unsure (is MINTER_ROLE still held?); the card check rejected what-2 as unproven for the same reason. I made what-2 and the justification conditional on the deployer still holding the role, and kept the question; the card stays a candidate. Corrected by reader-201
+2026-12-21T22:49:49Z	fixed-signer|0xd6ea8d65bf536c24cad9ce4b47e8781d4aa80d68	reader-201	reopen		card check rejected twice (unproven)
+2026-12-21T22:49:49Z	fixed-signer|0xd6ea8d65bf536c24cad9ce4b47e8781d4aa80d68	reader-201	reader	question	The card check rejected the card twice as unproven: whether any account holds MINTER_ROLE at the block decides whether the voucher path is live or closed for good, and only the contract's RoleGranted/RoleRevoked logs, or the deployer's identity, can show it; the lane's reads allow neither. Left for the owner; not filed.
+2026-12-21T22:50:02Z	fixed-signer|0xd3bbdca6af805f54cda8547b54852392a4b31895	reader-201	file	kept	findings/uniqpaymentproxyv3-d3bbdca6-fixed-signer.md
+2026-12-21T22:50:02Z	fixed-signer|0xd9f788321e5080a7f53960576c98b264d6f847b7	reader-201	file	kept	findings/rooms-renting-d9f78832-fixed-signer.md
