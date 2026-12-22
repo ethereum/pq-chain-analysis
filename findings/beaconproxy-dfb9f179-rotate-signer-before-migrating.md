@@ -15,7 +15,8 @@ contract:
   address: '0xdfb9f179da3573c359ade6c06a6cfeb67db8ab7a'
   name: BeaconProxy
   code: verified
-  code_url: https://etherscan.io/address/0xdfb9f179da3573c359ade6c06a6cfeb67db8ab7a#code
+  code_url: https://etherscan.io/address/0x1bee35414de2691454bd7090db64ececfb65581f#code
+  proxy_of: '0x1bee35414de2691454bd7090db64ececfb65581f'
   copies: 1
   upgradeable: 'yes'
   admin: '0x369d7114ab316cb37826c0871520bdb2c58d410e'
@@ -28,13 +29,22 @@ action: Name a delegate without real code through setDelegate before the signer'
   vault is ever revived.
 evidence_level: source
 checks:
+- id: clone
+  bytecode: '0xdfb9f179da3573c359ade6c06a6cfeb67db8ab7a'
+  has: 731bee35414de2691454bd7090db64ececfb65581f5af4
+  says: the vault's code delegates every call to 0x1bee3541, whose verified source is BeaconProxy
+  for:
+  - proxy_of
+  - name
 - id: proxy
-  source: '0xdfb9f179da3573c359ade6c06a6cfeb67db8ab7a'
+  source: '0x1bee35414de2691454bd7090db64ececfb65581f'
   file: src/BeaconProxy.sol
   line: 62
   has: _delegate(_getBeacon().getImpl(_getArgUint8(20)));
   says: the vault runs whatever implementation its router returns for its type
   for:
+  - name
+  - what
   - upgradeable
 - id: args
   bytecode: '0xdfb9f179da3573c359ade6c06a6cfeb67db8ab7a'
@@ -434,6 +444,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Dormant under the lead's ruling on #4299 (2026-12-22): moved to rotate-signer-before-migrating, PQ-17, covered. The refuter asked for the reserve in Wh"
   claims: "1802c09a4544705493c17ef8013a7b5146bb6e72c70016937be6aa74cbb4e6d3"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: a clone of BeaconProxy whose router now serves a sweep code; two Safes and a WETH reserve can reopen the lending path, and setDelegate replaces the signer by a direct call, so c"
+  claims: "10687be4f5379d0077aedf33e4911ec700f29939c657c03eb2ec7b73da2ca75a"
 related: []
 ---
 
