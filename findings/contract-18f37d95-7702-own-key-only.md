@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 12
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or register a non-ECDSA validator with setValidatorStatus, before taking real
   code.
 evidence_level: bytecode
@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: no ValidatorStatusUpdated and no ValidatorAdded log from the account since its delegation (block 25,659,237) (vstat, vadd); the own-key compare and the validator gate hold. All 20 checks re-ran ok on the node at block 26,438,999."
   claims: "f60bce98e9a0e99e59f9ac370ed419b8fbbe8363452a88cb2d352d426b01494b"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (18 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "28a24b35552928ae6723189cae6b611384b53953fd16725f4973321942614921"
 related: []
 ---
 
@@ -248,3 +254,4 @@ The address is an EOA (nonce 14) whose code is the EIP-7702 indicator to unverif
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: the account's ValidatorStatusUpdated and ValidatorAdded logs from its delegation (block 25,659,237) to the block are none (vstat, vadd): no validator is registered, so its funds lock.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

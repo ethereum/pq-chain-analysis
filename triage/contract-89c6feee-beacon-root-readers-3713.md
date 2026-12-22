@@ -77,8 +77,6 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews: []
-related:
-- beaconstate-29719e8e-beacon-root-readers-3713
 ---
 
 ## What happens

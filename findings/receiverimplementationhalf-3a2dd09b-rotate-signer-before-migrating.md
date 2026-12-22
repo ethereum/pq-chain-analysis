@@ -111,6 +111,21 @@ checks:
   says: the companion contract's implementation carries the receiver's parseAndVerifyVM selector too
   for:
   - what
+- id: project-impl
+  storage: "0x14b9932cc9ac8ee03301665a8644a753f46d8552"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000e15357fb7ab31e091583b9c4b4135bb2f176f38e"
+  says: the companion price contract's EIP-1967 slot names this implementation
+  for:
+  - project
+- id: project-source
+  source: "0xe15357fb7ab31e091583b9c4b4135bb2f176f38e"
+  file: contracts/pyth/PythUpgradable.sol
+  line: 16
+  has: contract PythUpgradable is
+  says: that implementation's verified source is Pyth's own PythUpgradable contract, which takes its updates from this receiver
+  for:
+  - project
 - id: rotate
   source: "0x8d289cdd60e7f73f352f42c8524a06ef1ad746f8"
   file: contracts/wormhole-receiver/ReceiverGovernance.sol
@@ -215,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,669,000: verifySignature accepts only ecrecover matching the guardian at its index (ReceiverMessages.sol 267) with a quorum of half plus one, three of set 1's five guardians, none with code; submitNewGuardianSet takes only a message the current set signed (ReceiverGovernance.sol 32, 68-70), and the receiver has no upgrade function; both Pyth contracts name it as their verifier and have no owner, so no other path replaces it. Price updates are submitted by anyone, so the guardians cannot vouch for those who rely on the prices: unfixed third-party holds, and the INFORMATIONAL migration notice fits PQ-17. The PQ-5 card on this address covers forgery, a different issue."
   claims: "0d8b8e8c8054a14ec3fb36852cea19aa7b53ed098784194d2b8ce198f319ea5a"
+- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the guardian-quorum and governance checks re-run ok. The project claim (pyth) is now backed by two re-run checks: the companion price contract's EIP-1967 slot names an implementation whose verified source is Pyth's own PythUpgradable contract, replacing the prior ref-only backing. No other finding here covers this issue."
+  claims: "705d9f983c4fb6df856f8aad4cf9691e979cb3fc5b71fb3373b35a5b1ed2261f"
 related:
 - receiverimplementationhalf-3a2dd09b-wormhole-receiver
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -253,3 +274,4 @@ Pyth Core (0x4305fb66) and its companion contract (0x14b9932c) name this receive
 - 2026-12-20: filed for the operator-networks discovery task (#3890), as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-20: confirmed by a second reader (#3928): anyone submits price updates, the guardian set and both Pyth
   contracts change only through this receiver's quorum, and the source is verified on Routescan only.
+- 2026-12-22: team name backed by a re-run check (#4199).

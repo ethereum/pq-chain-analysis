@@ -1,0 +1,118 @@
+---
+id: contract-68ce3424-stipend-locked-payout
+format: 2
+title: 'Pool pays all its contributors by sends that any one of them triggers'
+status: candidate
+severity: INFORMATIONAL
+justification: 'Any contributor''s call pays everyone by unchecked send; a coded one gets nothing and its share is split again.'
+category: migration-notice
+pattern: PQ-40
+study:
+as_of: 2026-12-18
+block: 26660000
+contract:
+  address: "0x68ce34241670071eb18daa687bccd2f285f7b726"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x68ce34241670071eb18daa687bccd2f285f7b726#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 1057
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-locked
+action: 'Keep a contributor''s account free of code that can''t take 2,300 gas until the pool has paid out; a missed share is not kept for it.'
+evidence_level: bytecode
+checks:
+- id: fn-b73c6ce9
+  bytecode: '0x68ce34241670071eb18daa687bccd2f285f7b726'
+  has: '0x63b73c6ce9'
+  says: 'the payout function withdrawEarnings()'
+  for: [what, evidence-1, justification]
+- id: fn-ca8cfce9
+  bytecode: '0x68ce34241670071eb18daa687bccd2f285f7b726'
+  has: '0x63ca8cfce9'
+  says: 'the contribution function 0xca8cfce9'
+  for: [what, notes]
+- id: push-plain
+  call: '0x6c4ad3393769ad2d8208657ffe4e93f857a02f51'
+  data: '0x00000000'
+  from: '0x6c4ad3393769ad2d8208657ffe4e93f857a02f51'
+  override:
+    '0x6c4ad3393769ad2d8208657ffe4e93f857a02f51':
+      code: '0x3415600657005b7337df2fe37cbdf79a130950f6a37ee8b6a6055ab731611fe0527fb73c6ce900000000000000000000000000000000000000000000000000000000610000526000600061000460007f00000000000000000000000000000000000000000000000000000000000000007368ce34241670071eb18daa687bccd2f285f7b7265af161200052611fe0517337df2fe37cbdf79a130950f6a37ee8b6a6055ab73103612020526040612000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000009e85e243a952a5'
+  says: 'one contributor''s withdrawEarnings pays another 0.0446 ETH'
+  for: [evidence-1, justification, what, action]
+- id: push-coded
+  call: '0x6c4ad3393769ad2d8208657ffe4e93f857a02f51'
+  data: '0x00000000'
+  from: '0x6c4ad3393769ad2d8208657ffe4e93f857a02f51'
+  override:
+    '0x6c4ad3393769ad2d8208657ffe4e93f857a02f51':
+      code: '0x3415600657005b7337df2fe37cbdf79a130950f6a37ee8b6a6055ab731611fe0527fb73c6ce900000000000000000000000000000000000000000000000000000000610000526000600061000460007f00000000000000000000000000000000000000000000000000000000000000007368ce34241670071eb18daa687bccd2f285f7b7265af161200052611fe0517337df2fe37cbdf79a130950f6a37ee8b6a6055ab73103612020526040612000f3'
+    '0x37df2fe37cbdf79a130950f6a37ee8b6a6055ab7':
+      code: '0x60005460005560006000f3'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
+  says: 'the same with code at that account that needs more than 2,300 gas: the call still succeeds and nothing reaches it'
+  for: [evidence-1, justification, what, action]
+- id: payee-code
+  code: '0x37df2fe37cbdf79a130950f6a37ee8b6a6055ab7'
+  is: empty
+  says: 'that account has no code at the block'
+  for: [notes]
+- id: balance
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x68ce34241670071eb18daa687bccd2f285f7b726']
+  is: 705000000000000077
+  says: 'the contract holds 0.705 ETH'
+  for: [evidence-2, whose, notes]
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This pool shares its ETH among all contributors in one call that any of them can make, each with send. If one contributor's account has code that can't take the 2,300-gas stipend, the call goes on without it, and its share stays in the pool to be split among all of them again.
+
+## Evidence
+
+- [withdrawEarnings](https://etherscan.io/address/0x68ce34241670071eb18daa687bccd2f285f7b726#code) pays every stored contributor with an unchecked send in one call that any contributor can make.
+- [The contract](https://etherscan.io/address/0x68ce34241670071eb18daa687bccd2f285f7b726#code) holds 0.705 ETH, which such a call would pay out now.
+
+## Reviewer notes
+
+### Mechanism
+
+0xca8cfce9(shares) stores msg.sender as a contributor. withdrawEarnings() (0xb73c6ce9), for the owner and the contributors, goes through the list and sends each a part of the balance with a CALL that carries the 2,300-gas stipend. The decompiled code does not check the result, and in the simulated call the others were still paid when one refused. So a refusal does not stop the others here, unlike the other contracts of the same ruling; the coded contributor alone loses, and no record of its share is left.
+
+The contributor can make the call itself as long as its account's code takes a 2,300-gas transfer once warm, but any other contributor can make it first.
+
+At the block: balance 0.705 ETH, 12 contributors by the transaction list. The simulated payee is 0x37df2fe3 (no code).
+
+### Checks
+
+- Header facts: this address alone, at block 26,660,000.
+- Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
+- Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
+- Ruled out: a claim that pays the contributor its own share alone: none in the code.
+
+### History
+
+- 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.

@@ -136,7 +136,7 @@ This unverified lottery takes ETH for tickets and pays a winning ticket's prize 
 
 ### Mechanism
 
-The code is an unverified ticket game; it was read from its decompilation. The buy entry (selector 0xc7b82e46) takes ETH and carries an "Order Amount Error" check. The claim (selector 0xc129ff32, named ticket by the ABI match) requires the caller's code size to be zero, reverting with "sorry humans only" otherwise, checks the claim against the game's phase, and transfers the ticket's prize to msg.sender. Two view functions that report a caller's prize and locked balance carry the same gate. An account that adopts code under EIP-8298 keeps it for good, so what the game owes the holder stays here; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
+The code is an unverified ticket game; it was read from its decompilation. The buy entry (selector 0xc7b82e46) takes ETH and carries an "Order Amount Error" check. The claim (selector 0xc129ff32, named ticket by the ABI match) requires the caller's code size to be zero, reverting with "sorry humans only" otherwise, checks the claim against the game's phase, and transfers the ticket's prize to msg.sender. Two view functions that report a caller's prize and locked balance carry the same gate. The gate reads the caller's own code size (CALLER, EXTCODESIZE), never ORIGIN, and the claim's transfer to the caller is at 0x1199. The only other ETH exit is kill (selector 0x41c0e1b5), which sends the whole balance to the owner stored in slot 2 behind the same gate; no other path pays a holder. An account that adopts code under EIP-8298 keeps it for good, so what the game owes the holder stays here; an EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
@@ -149,3 +149,4 @@ The code is an unverified ticket game; it was read from its decompilation. The b
 ### History
 
 - 2026-12-20: read from its decompilation and filed from #3691's left-over holders.
+- 2026-12-20: #3976: the payout path read again from the runtime bytecode at block 26,664,000: the gate reads the caller's code size, and only the claim pays a holder; which tickets remain claimable stays open.
