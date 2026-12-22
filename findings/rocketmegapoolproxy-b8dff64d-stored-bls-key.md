@@ -2,7 +2,7 @@
 id: rocketmegapoolproxy-b8dff64d-stored-bls-key
 format: 2
 title: Rocket Pool megapool cannot stake or settle its validators after the fork
-status: candidate
+status: confirmed
 severity: LOW
 justification: "No proof matches a stored BLS key after the fork; Rocket Pool can deploy a new delegate, manager and verifier."
 category: breaks-at-activation
@@ -227,6 +227,38 @@ checks:
   is: [1792656215, 32000, 4000, 1000, 0, false, false, true, false, false, false, false, false]
   says: "validator 0 is not staked: it was assigned its funds on 2026-10-22"
   for: [notes]
+- id: lock-gate
+  source: "0xf2ccd522ba5ffeda28fe0389963845d61f342034"
+  file: contracts/contract/megapool/RocketMegapoolManager.sol
+  line: 208
+  has: 'function challengeExit(ExitChallenge[] calldata _challenges) override external onlyTrustedNode(msg.sender) {'
+  says: "a trusted node can challenge a validator, with no proof"
+  for: [notes]
+- id: lock-send
+  source: "0xf2ccd522ba5ffeda28fe0389963845d61f342034"
+  file: contracts/contract/megapool/RocketMegapoolManager.sol
+  line: 218
+  has: '_challenges[i].megapool.challengeExit(_challenges[i].validatorIds[j]);'
+  says: "the manager passes each challenge to the megapool"
+  for: [notes]
+- id: lock-set
+  source: "0xca3dd4bee7c174903dbf66c3897c27e9adaaebdd"
+  file: contracts/contract/megapool/RocketMegapoolDelegate.sol
+  lines: [584, 586]
+  has: 'numLockedValidators += 1;'
+  says: "a challenge locks the megapool"
+  for: [notes]
+- id: lock-holds
+  source: "0xca3dd4bee7c174903dbf66c3897c27e9adaaebdd"
+  file: contracts/contract/megapool/RocketMegapoolDelegate.sol
+  line: 478
+  has: 'require(numLockedValidators == 0, "Megapool locked");'
+  says: "a locked megapool cannot share out its balance as rewards"
+  for: [notes]
+- id: rpip72
+  ref: "https://github.com/rocket-pool/RPIPs/blob/a7a533334b4faeffc42814174bb0aea36e3e942c/RPIPs/RPIP-72.md"
+  says: "Rocket Pool's design: a challenge holds distribution up without a proof, so a failure of proofs causes a delay but no loss of funds"
+  for: [notes]
 - id: validator-count
   call: "0xb8dff64ddccfd6cb8032f4d8ca930a36bdc3c47d"
   fn: "getValidatorCount()(uint32)"
@@ -340,7 +372,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stake, exit and final-balance proofs must name the stored BLS key, which no validator has after the fork; a trusted node's lock holds distribution without a proof, so liveness."
+  claims: "3fb281be3d424a6491cf73eb851bd613bd858f30bd07bb4f05b1b1d08ff347e8"
 related: [beaconstateverifier-e9a114c5-bls-validator-format]
 ---
 
@@ -366,6 +404,7 @@ The network's registered contracts set the delegate, manager and verifier (Rocke
 
 ### Checks
 
+- Impact: liveness, on the lead's ruling of 2026-12-22 (#4544). Rocket Pool lists as a known issue (https://rocketpool.net/protocol/security) that an exit nobody reports or challenges has its principal shared out as rewards, and after the fork nobody can report one. But a trusted node can still challenge without a proof (manager 208-223, delegate 577-586), which stops the megapool's distribution (478). RPIP-72 chose this so that a failure of proofs causes a delay and no loss (`rpip72`, `lock-gate`, `lock-holds`).
 - Copies: the factory's nonce is 393 at the block and was 1 at its deployment, so it made 392 contracts, one clone each. The manager's 5,755 validators belong to 392 megapools, the same set.
 - Of the 392, a scan at the block found 277 with a live validator, 214 holding ETH, and 21 validators in prestake in 5 megapools; 375 do not follow new delegates by themselves.
 - Read at block 26,670,009: EIP-1167 clone of 0x1b389d76, current delegate 0xca3dd4be (not deprecated), 9 validators, 279 ETH held, node bond 36 ETH, user capital 252 ETH.
@@ -375,7 +414,4 @@ The network's registered contracts set the delegate, manager and verifier (Rocke
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009; judgment written for issue #3917.
 - 2026-12-20: #3983: who sets the delegate answered; the copies question stays.
 - 2026-12-22: #4544: copies answered by the factory's nonce. Corrected: the 31 ETH step cannot fund an exited validator, it fails; exits and final balances added; the fix needs a new manager and verifier too.
-
-### Questions
-
-- Is the impact liveness or funds-loss? Rocket Pool lists as a known issue, by design (https://rocketpool.net/protocol/security), that an exit nobody reports or challenges has its principal shared out as rewards. After the fork nobody can report one. Trusted nodes can still challenge without a proof, which holds a megapool's distribution (https://rpips.rocketpool.net/RPIPs/RPIP-72; manager 208-223, delegate 477-478). That speaks for liveness; the lead decides.
+- 2026-12-22: #4544: the lead ruled the impact liveness; the checks on a trusted node's lock and on RPIP-72 added, and confirmed by an agent other than its finder.
