@@ -1,11 +1,10 @@
 ---
 id: zeedexexchange-1412bee3-entry-by-own-signature-only
 format: 2
-title: Zeedex traders can vouch as their own relayer after taking real code
+title: Zeedex traders can't trade through a relayer once their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The trader signs the relayer address, so it can call matchOrders itself and vouch; the amended text
-  covers it.
+justification: The relayer sends the match, so a trader can't vouch in it; naming itself as relayer matches only orders that do too.
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -24,8 +23,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Tell traders whose accounts take real code to sign orders naming their own account as relayer and call matchOrders
-  themselves.
+unfixed: no-vouch
+action: Tell traders to trade from an account without real code; one with an EIP-7702 delegation can still sign orders here.
 evidence_level: source
 checks:
 - id: matchfn
@@ -96,14 +95,33 @@ checks:
   says: an order is accepted only while it is fillable
   for:
   - notes
+- id: taker-set
+  source: '0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233'
+  file: ZeedexExchange.sol
+  line: 785
+  has: OrderInfo memory takerOrderInfo = getOrderInfo(takerOrderParam, orderAddressSet);
+  says: the taker's order is checked with the match's one address set
+  for:
+  - evidence-2
+  - what
+  - justification
+- id: maker-set
+  source: '0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233'
+  file: ZeedexExchange.sol
+  line: 795
+  has: OrderInfo memory makerOrderInfo = getOrderInfo(makerOrderParams[i], orderAddressSet);
+  says: every maker's order is checked with that same address set
+  for:
+  - evidence-2
+  - what
+  - justification
 - id: relayer-field
   source: '0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233'
   file: ZeedexExchange.sol
   line: 894
   has: order.relayer = orderAddressSet.relayer;
-  says: the relayer comes from the order address set into the hashed order
+  says: the relayer in each hashed order is the address set's relayer
   for:
-  - action
   - evidence-2
   - justification
   - what
@@ -116,17 +134,71 @@ checks:
   for:
   - evidence-2
   - what
-- id: relayer-cmp
-  source: '0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233'
-  file: ZeedexExchange.sol
-  line: 424
-  has: return msg.sender == relayer || relayerDelegates[relayer][msg.sender] == true;
-  says: the relayer itself can call matchOrders
+- id: run-relayer
+  call: '0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233'
+  data: '0x884dad2e0000000000000000000000002315df904996f61dbb7d2d2f7da447ddcd9aff5a0000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000006c6b935b8bbd400000000000000000000000000000000000000000000000000000000000000000000002010000ee6b28000000000000000000000000000001000000000000000000001c01000000000000000000000000000000000000000000000000000000000000bd7694d7fa9e27ac76329133dd3c5be569a9b9ba7ef4152e59ffed3dd1b1ce6b35d1d8ab4ec62057a477d540ae2d0656224c1b7b37b8437da6888d39b00dfbf900000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000002c0000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000006b175474e89094c44da98b954eedeac495271d0f000000000000000000000000bf4f53fbd5874048f9df9e7ded5fb30a3796167c00000000000000000000000000000000000000000000000000000000000000010000000000000000000000006d613ec17a97a89928f73a41e90a8d43c0ecf8500000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000006c6b935b8bbd400000000000000000000000000000000000000000000000000000000000000000000002000000ee6b28000000000000000000000000000002000000000000000000001b010000000000000000000000000000000000000000000000000000000000009c3933bdc75eb3d84caa46d965f5b5c135c888c9abb79d88fd72763ff55dde545863540d543f7f1304803b96059a9ae7588d5e0c7d194e6f75a6f357bd38e38300000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000de0b6b3a7640000'
+  from: '0xbf4f53fbd5874048f9df9e7ded5fb30a3796167c'
+  override:
+    '0xa6780e55fb644e0d0225eef7dce4f5f9cc126f17':
+      code: '0x00'
+  is: '0x'
+  says: 'the relayer sends a match of two test orders that both name it: it passes (the token proxy is replaced by code that accepts every transfer)'
   for:
-  - action
-  - evidence-1
+  - evidence-3
+  - what
+- id: run-trader
+  call: '0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233'
+  data: '0x884dad2e0000000000000000000000002315df904996f61dbb7d2d2f7da447ddcd9aff5a0000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000006c6b935b8bbd400000000000000000000000000000000000000000000000000000000000000000000002010000ee6b28000000000000000000000000000001000000000000000000001c01000000000000000000000000000000000000000000000000000000000000bd7694d7fa9e27ac76329133dd3c5be569a9b9ba7ef4152e59ffed3dd1b1ce6b35d1d8ab4ec62057a477d540ae2d0656224c1b7b37b8437da6888d39b00dfbf900000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000002c0000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000006b175474e89094c44da98b954eedeac495271d0f000000000000000000000000bf4f53fbd5874048f9df9e7ded5fb30a3796167c00000000000000000000000000000000000000000000000000000000000000010000000000000000000000006d613ec17a97a89928f73a41e90a8d43c0ecf8500000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000006c6b935b8bbd400000000000000000000000000000000000000000000000000000000000000000000002000000ee6b28000000000000000000000000000002000000000000000000001b010000000000000000000000000000000000000000000000000000000000009c3933bdc75eb3d84caa46d965f5b5c135c888c9abb79d88fd72763ff55dde545863540d543f7f1304803b96059a9ae7588d5e0c7d194e6f75a6f357bd38e38300000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000de0b6b3a7640000'
+  from: '0x2315df904996f61dbb7d2d2f7da447ddcd9aff5a'
+  override:
+    '0xa6780e55fb644e0d0225eef7dce4f5f9cc126f17':
+      code: '0x00'
+  reverts_with: INVALID_SENDER
+  says: 'a trader sends the same match: refused, because it is not the relayer'
+  for:
   - evidence-3
   - justification
+  - what
+- id: run-self-one
+  call: '0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233'
+  data: '0x884dad2e0000000000000000000000002315df904996f61dbb7d2d2f7da447ddcd9aff5a0000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000006c6b935b8bbd400000000000000000000000000000000000000000000000000000000000000000000002010000ee6b28000000000000000000000000000001000000000000000000001b010000000000000000000000000000000000000000000000000000000000004a438d6853681100e27c7db1edc5cd3af148cf8aea5798cd08fc44419b32c3ca76d7b173558f5e5d1de4ed22c4b5c6790a15e1c1a1a1847eae28c41e6f39482a00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000002c0000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000006b175474e89094c44da98b954eedeac495271d0f0000000000000000000000002315df904996f61dbb7d2d2f7da447ddcd9aff5a00000000000000000000000000000000000000000000000000000000000000010000000000000000000000006d613ec17a97a89928f73a41e90a8d43c0ecf8500000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000006c6b935b8bbd400000000000000000000000000000000000000000000000000000000000000000000002000000ee6b28000000000000000000000000000002000000000000000000001b010000000000000000000000000000000000000000000000000000000000009c3933bdc75eb3d84caa46d965f5b5c135c888c9abb79d88fd72763ff55dde545863540d543f7f1304803b96059a9ae7588d5e0c7d194e6f75a6f357bd38e38300000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000de0b6b3a7640000'
+  from: '0x2315df904996f61dbb7d2d2f7da447ddcd9aff5a'
+  override:
+    '0xa6780e55fb644e0d0225eef7dce4f5f9cc126f17':
+      code: '0x00'
+  reverts_with: INVALID_ORDER_SIGNATURE
+  says: 'a trader sends as its own relayer, but the other order names the usual one: refused, because that order no longer recovers to its trader'
+  for:
+  - evidence-3
+  - justification
+  - what
+- id: run-self-both
+  call: '0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233'
+  data: '0x884dad2e0000000000000000000000002315df904996f61dbb7d2d2f7da447ddcd9aff5a0000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000006c6b935b8bbd400000000000000000000000000000000000000000000000000000000000000000000002010000ee6b28000000000000000000000000000001000000000000000000001b010000000000000000000000000000000000000000000000000000000000004a438d6853681100e27c7db1edc5cd3af148cf8aea5798cd08fc44419b32c3ca76d7b173558f5e5d1de4ed22c4b5c6790a15e1c1a1a1847eae28c41e6f39482a00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000002c0000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000006b175474e89094c44da98b954eedeac495271d0f0000000000000000000000002315df904996f61dbb7d2d2f7da447ddcd9aff5a00000000000000000000000000000000000000000000000000000000000000010000000000000000000000006d613ec17a97a89928f73a41e90a8d43c0ecf8500000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000006c6b935b8bbd400000000000000000000000000000000000000000000000000000000000000000000002000000ee6b28000000000000000000000000000002000000000000000000001b01000000000000000000000000000000000000000000000000000000000000ba14615925053279e046baf1fd3da412b471b9c17ca895337d1f2d171335ac0d3e7b618572fb4ba7b4cb75c02d8000887181912f70d69ed39886b815a9ce579d00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000de0b6b3a7640000'
+  from: '0x2315df904996f61dbb7d2d2f7da447ddcd9aff5a'
+  override:
+    '0xa6780e55fb644e0d0225eef7dce4f5f9cc126f17':
+      code: '0x00'
+  is: '0x'
+  says: 'it passes only when the other trader also signed the first trader as relayer'
+  for:
+  - justification
+  - notes
+  - what
+- id: proxy-lists
+  call: '0xa6780e55fb644e0d0225eef7dce4f5f9cc126f17'
+  fn: whitelist(address)(bool)
+  args:
+  - '0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233'
+  is: true
+  says: the token proxy still accepts transfers from this exchange at the block
+  for:
+  - notes
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code that has not vouched, and still recovers one with an EIP-7702 delegation
+  for:
+  - action
   - what
 sources:
 - study: ecrecover-caller-census
@@ -164,34 +236,49 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: matchOrders requires the caller to be the signed relayer; relayer is in the order hash, so a trader can name itself and vouch after taking real code."
   claims: "ea1520dbd78771f477fde5c32af1ec3ac7fcb7a0c809059e43e526cd942e6c52"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lines 780-795, 868 and 894 and the four test matches show relayer-sent orders need the trader's ecrecover, self-relay needs both orders to name it, and the proxy lists the exchange."
+  claims: "194c04ee7946ae86c7c05d6daf0c14c4c8cbcd360ee8fc03818312f16ce32eee"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lines 780-795, 868 and 894 and the four test matches show relayer-sent orders need the trader's ecrecover, self-relay needs both orders to name it, and the proxy lists the exchange."
+  claims: "f143ee5441cf749c31b859b43bc1f683ead77fde2f4855e3684031633b267637"
 related: []
 ---
 
 ## What happens
 
-Traders sign off-chain orders that a relayer matches through matchOrders. The relayer is part of the signed order, so a trader can name its own account as relayer and call matchOrders itself. An account with real code then runs its code first and can vouch, so the amended text covers the card.
+Zeedex matches orders that traders sign, and only the relayer named in both orders, or its delegate, sends the match. A trader whose account takes real code can't vouch in the relayer's call, so its orders fail there. As its own relayer it can trade only if the other side names it too.
 
 ## Evidence
 
-- [matchOrders](https://etherscan.io/address/0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233#code) recovers each order's trader with ecrecover and requires the caller to be the signed relayer.
-- [getOrderFromOrderParam](https://etherscan.io/address/0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233#code) sets order.relayer from the order address set, and hashOrder hashes the relayer inside the order hash.
-- [canMatchOrdersFrom](https://etherscan.io/address/0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233#code) returns true when msg.sender is the relayer, so the trader can send matchOrders itself.
+- [matchOrders](https://etherscan.io/address/0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233#code) recovers each order's trader with ecrecover and takes calls only from the orders' relayer or its delegate.
+- [One relayer address](https://etherscan.io/address/0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233#code) is hashed into the taker's order and every maker's order, so all of them must have signed the same relayer.
+- In test calls at the block, a trader's own [match](https://etherscan.io/address/0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233#code) is refused, even as its own relayer, when the other order names the usual one.
 
 ## Reviewer notes
 
 ### Mechanism
 
-matchOrders requires canMatchOrdersFrom(orderAddressSet.relayer), which holds for the relayer itself or its approved delegate. getOrderInfo builds the Order from OrderParam and OrderAddressSet (order.relayer = orderAddressSet.relayer), hashes the EIP-712 order over the 8-word Order struct including relayer, and requires isValidSignature(orderHash, orderParam.trader, signature), which recovers with ecrecover and returns signerAddress == recovered. Because the relayer is signed, a trader can name its own account as relayer and call matchOrders itself; its account's code runs first, so under the amended text it can vouch and the recovery passes. A trader that names another relayer cannot vouch in that relayer's transaction, but the act stays open by naming itself. cancelOrder requires msg.sender to be the trader and only cancels.
+matchOrders requires canMatchOrdersFrom(orderAddressSet.relayer) (line 780): the caller is that relayer or a delegate it approved (424). It checks the taker's order (785) and every maker's order (795) with the same orderAddressSet; getOrderFromOrderParam copies its relayer into each order (894), hashOrder hashes it (326), and isValidSignature requires ecrecover to return the order's trader (156, 161, 868). A trader with real code recovers as nothing, and in the relayer's transaction its own code has not run first, so it can't vouch: `unfixed: no-vouch`.
+
+A trader could name itself as relayer, send the match and vouch, but only against an order whose trader also signed it as relayer; an order that names the usual relayer fails with INVALID_ORDER_SIGNATURE. That depends on the other side, so it is not the signer sending the check itself (the interim ruling of 2026-12-21 on #209, and the lead's reading of ShakaDeal on #4196). cancelOrder is the trader's own call and only cancels.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: ERC-1271 path: isValidSignature calls ecrecover directly; the trader can vouch instead by naming itself as relayer.
-- Ruled out: A direct call without a signature: none; orders are signed off-chain.
-- Ruled out: The trader cannot vouch in a third party's matchOrders call, but nothing forces a third-party relayer: the relayer address is in the order the trader signs.
-- Ruled out: State at the block: getOrderInfo rejects filled, expired and cancelled orders; a fresh order with a future expiry is fillable.
+- The four calls use orders signed by throwaway keys at the card's block. The token proxy is replaced by code that accepts every transfer, so they test the sender and signature checks, not the payment.
+- Ruled out: an ERC-1271 path: isValidSignature calls ecrecover directly.
+- Ruled out: a direct call that trades without a signature: none; orders are signed off-chain.
+- Ruled out: a closed path: the token proxy 0xa6780e55 still lists this exchange, a fresh order with a future expiry is fillable, and getOrderInfo rejects only filled, expired and cancelled orders.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: #4470: corrected after two readings on #4330 (casparschwa, parithosh). The card said a trader can always vouch as its own relayer; the other order has to name it too. Now `unfixed: no-vouch`.
