@@ -2,7 +2,7 @@
 id: contract-5ab66d9a-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their PEPEKING back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -102,12 +102,46 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: holder-1
+  code: '0x237ffcd3babb5273e111c8f59f6d75fdaf82f7d6'
+  is: empty
+  says: one of the two stakers has no code
+  for:
+  - notes
+- id: holder-2
+  code: '0xde079ea51b5256a713b0c79eff88a411e1f47a27'
+  is: empty
+  says: one of the two stakers has no code
+  for:
+  - notes
+- id: owner-rescue
+  call: '0x5ab66d9ad0d4bac517901dac7c33471d99a14a2e'
+  data: '0x1e10eeaf00000000000000000000000070585a7dad1afd8ab66dbd894b7e1ff9cca39cfd0000000000000000000000000000000000000000000000000000000000000001'
+  from: '0x237ffcd3babb5273e111c8f59f6d75fdaf82f7d6'
+  is: 0x
+  says: the owner can move tokens out with removeTokens
+  for:
+  - notes
+- id: owner-only
+  call: '0x5ab66d9ad0d4bac517901dac7c33471d99a14a2e'
+  data: '0x1e10eeaf00000000000000000000000070585a7dad1afd8ab66dbd894b7e1ff9cca39cfd0000000000000000000000000000000000000000000000000000000000000001'
+  from: '0x0000000000000000000000000000000000000001'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: removeTokens is the owner's alone
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the 3.694 trillion PEPEKING held and the two holders' code re-run at the block; the owner's removeTokens can move tokens out."
+  claims: "a55c71dd005640b8bdd3ca796e6c39ec1940cfa71d8d6791e39fd52c7cc9cb74"
 related: []
 ---
 
@@ -124,7 +158,7 @@ This PEPEKING staking pool keeps the PEPEKING that users put in and gives it bac
 
 ### Mechanism
 
-The source is not verified. withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. Whether the owner can move the tokens by hand was not read.
+The source is not verified. withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can move tokens out with removeTokens, so it could repay a refused user by hand; nothing obliges it to.
 
 At the block, 2 accounts have a stake, 172,431.4 PEPEKING in all; none of them has code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
 

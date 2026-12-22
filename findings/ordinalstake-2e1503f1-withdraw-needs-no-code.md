@@ -2,7 +2,7 @@
 id: ordinalstake-2e1503f1-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their Opepe back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 2 accounts with a stake already have some.'
 category: migration-notice
@@ -159,12 +159,49 @@ checks:
   for:
   - whose
   - notes
+- id: their-stake-2
+  call: '0x2e1503f188acc2f8af807238488708c01ec18e0d'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3aef8c8c3bcfb75708a69aa9219917030e302cce'
+  is: 1000000000000000000
+  says: another holder with a stake has 1 Opepe
+  for:
+  - notes
+- id: their-code-2
+  code: '0x3aef8c8c3bcfb75708a69aa9219917030e302cce'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: owner-rescue
+  source: '0x2e1503f188acc2f8af807238488708c01ec18e0d'
+  file: ordinalStake.sol
+  line: 735
+  has: function recoverERC20(address tokenAddress, uint256 tokenAmount)
+  says: the owner can move tokens out with recoverERC20
+  for:
+  - notes
+- id: rescue-time
+  source: '0x2e1503f188acc2f8af807238488708c01ec18e0d'
+  file: ordinalStake.sol
+  line: 739
+  has: require(block.timestamp >= periodFinish + 2 hours, "Lock Time is not over");
+  says: the owner's rescue waits until two hours after the reward period
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the two delegated stakers' refusal, the 0.228974 Opepe held and every holder's code re-run at the block; no other exit pays the stake."
+  claims: "4912e9f3881ea5f16f389c2548ffbfdfa58175cc1ca480b0927d8f8e8dbd511f"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: dextokenvault-4c11221d-withdraw-needs-no-code
 format: 2
 title: 'Depositors whose account has code cannot get their MARCO back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its deposit refuses it.'
 category: migration-notice
@@ -105,12 +105,46 @@ checks:
   reverts_with: contract not allowed
   says: the same call is refused once that account has one byte of code
   for: *id001
+- id: held
+  call: '0x4c11221d39fce56d12e46dec799f73029859b974'
+  fn: balanceOf()(uint256)
+  is: 9671673694406895581602500
+  says: the vault counts 9,671,673.69 MARCO for depositors
+  for:
+  - whose
+  - notes
+- id: holder-1
+  code: '0xb6eeb3ab9695979f5b2ef6df4112e63212e33ee0'
+  is: empty
+  says: one of the two depositors has no code
+  for:
+  - notes
+- id: holder-2
+  code: '0xe669b954c0685646193f94d565c407704eb72471'
+  is: empty
+  says: one of the two depositors has no code
+  for:
+  - notes
+- id: owner-rescue
+  source: '0x4c11221d39fce56d12e46dec799f73029859b974'
+  file: cakeVault.sol
+  line: 1039
+  has: require(_token != address(token), "Token cannot be same as deposit token");
+  says: the admin's rescue refuses the deposit token
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and withdrawAll, the vault's 9,671,673.69 MARCO and the two depositors' code re-run at the block; the admin rescue refuses the deposit token."
+  claims: "682b40e76e2dbf311a23e4970f786e803c24cc9a905390566486d6d5b920230d"
 related: []
 ---
 

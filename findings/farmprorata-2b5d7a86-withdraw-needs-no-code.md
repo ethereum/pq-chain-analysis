@@ -2,7 +2,7 @@
 id: farmprorata-2b5d7a86-withdraw-needs-no-code
 format: 2
 title: 'Farmers whose account has code cannot get their LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -116,12 +116,56 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: holder-1
+  code: '0x06aaa5bf005a913298066d9d48a625a82bda9562'
+  is: empty
+  says: one of the five farmers has no code
+  for:
+  - notes
+- id: holder-2
+  code: '0x507b0ca2cf7f8a6369be80b748ccc30f47b673c8'
+  is: empty
+  says: one of the five farmers has no code
+  for:
+  - notes
+- id: holder-3
+  code: '0x50d0d93f9bbc464a189bff73b376d5388c877b6e'
+  is: empty
+  says: one of the five farmers has no code
+  for:
+  - notes
+- id: holder-4
+  code: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  is: empty
+  says: one of the five farmers has no code
+  for:
+  - notes
+- id: holder-5
+  code: '0xc7527528abccebb6eb34a6090135816e4020f34d'
+  is: empty
+  says: one of the five farmers has no code
+  for:
+  - notes
+- id: owner-rescue
+  source: '0x2b5d7a865a3888836d15d69dccbad682663dcdbb'
+  file: staking9.sol
+  line: 1190
+  has: require(_tokenAddr != trustedDepositTokenAddress, "Admin cannot transfer out deposit tokens from this vault!");
+  says: the owner's rescue refuses the deposit token
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the 0.000377573 LP tokens held and the five farmers' code re-run at the block; the owner's rescue refuses the deposit token."
+  claims: "84cca187e03b2c9b4022f96e325cb0df94e478aa1baf170aef9d4bcb2d528e45"
 related: []
 ---
 

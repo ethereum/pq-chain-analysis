@@ -2,7 +2,7 @@
 id: constantreturnstaking-510bca78-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their VEN back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 5 accounts with a stake already have some.'
 category: migration-notice
@@ -159,12 +159,94 @@ checks:
   for:
   - whose
   - notes
+- id: their-stake-2
+  call: '0x510bca78bf7d68d2420357847bd3547c1b55f74c'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0x25cf64beb03949c6283e719a67434ec64a564534'
+  is: 909111099615550972627
+  says: another holder with a stake has 909.111 VEN
+  for:
+  - notes
+- id: their-code-2
+  code: '0x25cf64beb03949c6283e719a67434ec64a564534'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-3
+  call: '0x510bca78bf7d68d2420357847bd3547c1b55f74c'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0x42d6fcd0adb387baae94de142c11ef64508955bd'
+  is: 402821000975346
+  says: another holder with a stake has 4.02821e-4 VEN
+  for:
+  - notes
+- id: their-code-3
+  code: '0x42d6fcd0adb387baae94de142c11ef64508955bd'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-4
+  call: '0x510bca78bf7d68d2420357847bd3547c1b55f74c'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0x8b3f14f0582fbf275be87d265c931b4dfd5f13b7'
+  is: 103712881443339452334
+  says: another holder with a stake has 103.713 VEN
+  for:
+  - notes
+- id: their-code-4
+  code: '0x8b3f14f0582fbf275be87d265c931b4dfd5f13b7'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-5
+  call: '0x510bca78bf7d68d2420357847bd3547c1b55f74c'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0xd534f238d2cf8738c9acb0b1be770c171e1a400d'
+  is: 499294524601980
+  says: another holder with a stake has 4.99295e-4 VEN
+  for:
+  - notes
+- id: their-code-5
+  code: '0xd534f238d2cf8738c9acb0b1be770c171e1a400d'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: owner-rescue
+  source: '0x510bca78bf7d68d2420357847bd3547c1b55f74c'
+  file: staking.sol
+  line: 737
+  has: function transferAnyERC20Token(address tokenAddress, address recipient, uint amount) external onlyOwner {
+  says: the owner can move tokens out with transferAnyERC20Token
+  for:
+  - notes
+- id: rescue-time
+  source: '0x510bca78bf7d68d2420357847bd3547c1b55f74c'
+  file: staking.sol
+  line: 738
+  has: require (tokenAddress != TRUSTED_TOKEN_ADDRESS || now > contractStartTime.add(ADMIN_CAN_CLAIM_AFTER), "Cannot Transfer Out main tokens!");
+  says: the owner's rescue waits until the waiting time is over
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the five delegated stakers' refusal, the 85,675.21 VEN held and every holder's code re-run at the block."
+  claims: "7bd1c83b17679b291e7e3f888fcf2d715dd063e9d65031eafc55ad0dce8462eb"
 related: []
 ---
 

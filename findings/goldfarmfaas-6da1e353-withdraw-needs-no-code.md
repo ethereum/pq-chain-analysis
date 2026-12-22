@@ -2,7 +2,7 @@
 id: goldfarmfaas-6da1e353-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their GOLD back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -103,12 +103,86 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: holder-1
+  code: '0x29c05a3641f7349c77f3eadb3bc2370477961db6'
+  is: empty
+  says: one of the ten stakers has no code
+  for:
+  - notes
+- id: holder-2
+  code: '0x29c831bf9a129671a7215ad78e6932dd31d0eb31'
+  is: empty
+  says: one of the ten stakers has no code
+  for:
+  - notes
+- id: holder-3
+  code: '0x2b7c4af43fe373ca9d4fbef3a0c9299b23dfe758'
+  is: empty
+  says: one of the ten stakers has no code
+  for:
+  - notes
+- id: holder-4
+  code: '0x37be2e5302022c0574b3d088d3f1fd250af050ee'
+  is: empty
+  says: one of the ten stakers has no code
+  for:
+  - notes
+- id: holder-5
+  code: '0x39928f6e3683aabd5bcd677ccc004664c49509c9'
+  is: empty
+  says: one of the ten stakers has no code
+  for:
+  - notes
+- id: holder-6
+  code: '0x97b4945fbd0ebdfba328e284d1877fdc0e41e6d4'
+  is: empty
+  says: one of the ten stakers has no code
+  for:
+  - notes
+- id: holder-7
+  code: '0xa01728ea82cc8fc7c8d622bf58c18c0e4cf5c192'
+  is: empty
+  says: one of the ten stakers has no code
+  for:
+  - notes
+- id: holder-8
+  code: '0xb32232eb2d1c7034b2adbc7c211aa436b0babfb6'
+  is: empty
+  says: one of the ten stakers has no code
+  for:
+  - notes
+- id: holder-9
+  code: '0xb9eff387ee527a2eb925286a3f0efcda703b81c9'
+  is: empty
+  says: one of the ten stakers has no code
+  for:
+  - notes
+- id: holder-10
+  code: '0xe41056eebf24283717b540fde7b3fcd2d53f27be'
+  is: empty
+  says: one of the ten stakers has no code
+  for:
+  - notes
+- id: owner-rescue
+  source: '0x6da1e353773be93aa1c1c3d7dc3323939117f268'
+  file: StakeEvergrape.sol
+  line: 896
+  has: function emergencySaveLostTokens(address _token) external onlyOwner {
+  says: the owner can move tokens out with emergencySaveLostTokens
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, the owner's rescue, the 16.0403 $GOLD held and the ten holders' code re-run at the block; no other exit pays the stake."
+  claims: "15c7446b5ca5dc37a1d78591e24105387619de68d1b1b5ac041d3bb0ff81ee97"
 related: []
 ---
 

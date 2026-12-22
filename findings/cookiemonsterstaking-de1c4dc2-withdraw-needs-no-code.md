@@ -2,7 +2,7 @@
 id: cookiemonsterstaking-de1c4dc2-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their COOKIE back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -159,12 +159,34 @@ checks:
   for:
   - whose
   - notes
+- id: owner-rescue
+  source: '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  file: CookieMonsterStaking.sol
+  line: 729
+  has: function recoverERC20(address tokenAddress, uint256 tokenAmount)
+  says: the owner can move tokens out with recoverERC20
+  for:
+  - notes
+- id: rescue-time
+  source: '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  file: CookieMonsterStaking.sol
+  line: 733
+  has: require(block.timestamp >= periodFinish + 2 hours, "Lock Time is not over");
+  says: the owner's rescue waits until two hours after the reward period
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the delegated staker's refusal, the 42,560,612,638.7 COOKIE held and every holder's code re-run at the block."
+  claims: "dd5061c665bcdd3713e8480803523901d3465c91bbda61bd9d9996acf3ae20dc"
 related: []
 ---
 

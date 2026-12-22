@@ -2,7 +2,7 @@
 id: ordinalstake-98f15d3c-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their Opepe back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 4 accounts with a stake already have some.'
 category: migration-notice
@@ -159,12 +159,79 @@ checks:
   for:
   - whose
   - notes
+- id: their-stake-2
+  call: '0x98f15d3c7f63d7da6bf3f138d7d2628307a9c3b7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x52270c7c87073cef04a8fdb38765394a29969ae8'
+  is: 1000000000000000000
+  says: another holder with a stake has 1 Opepe
+  for:
+  - notes
+- id: their-code-2
+  code: '0x52270c7c87073cef04a8fdb38765394a29969ae8'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-3
+  call: '0x98f15d3c7f63d7da6bf3f138d7d2628307a9c3b7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x6b551c74df750baee5407e61d0f7b47ccb1fef6e'
+  is: 1000000000000000000
+  says: another holder with a stake has 1 Opepe
+  for:
+  - notes
+- id: their-code-3
+  code: '0x6b551c74df750baee5407e61d0f7b47ccb1fef6e'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-4
+  call: '0x98f15d3c7f63d7da6bf3f138d7d2628307a9c3b7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xb7012d498346216ee9df4d45a995542963e212f3'
+  is: 1000050000000000000
+  says: another holder with a stake has 1.00005 Opepe
+  for:
+  - notes
+- id: their-code-4
+  code: '0xb7012d498346216ee9df4d45a995542963e212f3'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: owner-rescue
+  source: '0x98f15d3c7f63d7da6bf3f138d7d2628307a9c3b7'
+  file: ordinalStake.sol
+  line: 735
+  has: function recoverERC20(address tokenAddress, uint256 tokenAmount)
+  says: the owner can move tokens out with recoverERC20
+  for:
+  - notes
+- id: rescue-time
+  source: '0x98f15d3c7f63d7da6bf3f138d7d2628307a9c3b7'
+  file: ordinalStake.sol
+  line: 739
+  has: require(block.timestamp >= periodFinish + 2 hours, "Lock Time is not over");
+  says: the owner's rescue waits until two hours after the reward period
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the four delegated stakers' refusal, the 1.413 trillion Opepe held and every holder's code re-run at the block; no other exit pays the stake."
+  claims: "824ec853baf47f74a0f8e785a844e30f66725c096728aae9bf63e6e2056a4fc1"
 related: []
 ---
 

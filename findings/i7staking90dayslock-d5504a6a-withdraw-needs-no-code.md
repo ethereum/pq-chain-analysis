@@ -2,7 +2,7 @@
 id: i7staking90dayslock-d5504a6a-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their i7 back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 4 accounts with a stake already have some.'
 category: migration-notice
@@ -159,12 +159,79 @@ checks:
   for:
   - whose
   - notes
+- id: their-stake-2
+  call: '0xd5504a6a3509aa59b6514ad2af3aba811c6c4f30'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0x16c9181eae8f357258a9daa82383b303a17bca6c'
+  is: 245288395000000000000
+  says: another holder with a stake has 245.288 i7
+  for:
+  - notes
+- id: their-code-2
+  code: '0x16c9181eae8f357258a9daa82383b303a17bca6c'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-3
+  call: '0xd5504a6a3509aa59b6514ad2af3aba811c6c4f30'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0xa7be39acb8125bcb5a1b372de0ed0a40ecec871a'
+  is: 625000000000000
+  says: another holder with a stake has 6.25000e-4 i7
+  for:
+  - notes
+- id: their-code-3
+  code: '0xa7be39acb8125bcb5a1b372de0ed0a40ecec871a'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: their-stake-4
+  call: '0xd5504a6a3509aa59b6514ad2af3aba811c6c4f30'
+  fn: depositedTokens(address)(uint256)
+  args:
+  - '0xd534f238d2cf8738c9acb0b1be770c171e1a400d'
+  is: 85000000000000
+  says: another holder with a stake has 8.50000e-5 i7
+  for:
+  - notes
+- id: their-code-4
+  code: '0xd534f238d2cf8738c9acb0b1be770c171e1a400d'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - notes
+- id: owner-rescue
+  source: '0xd5504a6a3509aa59b6514ad2af3aba811c6c4f30'
+  file: VenStaking.sol
+  line: 741
+  has: function transferAnyERC20Token(address tokenAddress, address recipient, uint amount) external onlyOwner {
+  says: the owner can move tokens out with transferAnyERC20Token
+  for:
+  - notes
+- id: rescue-time
+  source: '0xd5504a6a3509aa59b6514ad2af3aba811c6c4f30'
+  file: VenStaking.sol
+  line: 742
+  has: require (tokenAddress != TRUSTED_TOKEN_ADDRESS || now > contractStartTime.add(ADMIN_CAN_CLAIM_AFTER), "Cannot Transfer Out main tokens!");
+  says: the owner's rescue waits until the waiting time is over
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-6a3b-72e4-8114-b9406c0a56f0, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the four delegated stakers' refusal, the 84,134.07 i7 held and every holder's code re-run at the block; the owner's rescue waits out its time lock."
+  claims: "12464145950ca6a4d9fb51043b0f017efd0de642d3e1af13f09d047b3cbc5e36"
 related: []
 ---
 
