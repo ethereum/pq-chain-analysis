@@ -2,7 +2,7 @@
 id: coinflip-8fe62396-stipend-locked-payout
 format: 2
 title: 'CoinFlip pays wins only by a send in the oracle''s callback'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the oracle''s callback pays a win, and it needs the send to succeed; a coded winner loses its win and its stake.'
 category: migration-notice
@@ -45,7 +45,7 @@ checks:
   file: CoinFlip.sol
   line: 521
   has: 'require(payable(obj.playerAddress).send( (obj.betAmount * 2) - betCommission ));'
-  says: 'the payout is a transfer, which reverts on failure'
+  says: 'the payout is a send inside a require, which reverts on failure'
   for: [what, evidence-1, justification, action]
 - id: real
   tx: '0x0ae4511c94c0a4d6d99c5de521298b171d0fa13b95dd04e2b5358ded60235303'
@@ -103,12 +103,32 @@ checks:
   is: 400000000000000
   says: 'the contract holds 0.0004 ETH'
   for: [evidence-2, whose, notes]
+- id: minbet-src
+  source: '0x8fe623962f78d21647d6b21d171b6192edf04e93'
+  file: CoinFlip.sol
+  line: 442
+  has: 'uint private minBetAmount = 0.01 ether;'
+  says: 'the smallest bet is 0.01 ETH'
+  for: [notes]
+- id: set-sub
+  source: '0x8fe623962f78d21647d6b21d171b6192edf04e93'
+  file: CoinFlip.sol
+  line: 548
+  has: 'subscriptionId = _subscriptionId;'
+  says: 'the owner''s setContractSettings sets the subscription'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e26-699c-76e3-beaf-c64f7d5f23fa, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the checked send pays the stored player and reverts once it has code; subscription 595 is gone, the least bet is 0.01 ETH (line 442), and the owner can set a subscription."
+  claims: "cb35765e124b7fccb3dd31681e5aef7cb20d00a50d1367a39afc58539037ccd9"
 related: []
 ---
 
@@ -125,11 +145,11 @@ CoinFlip takes bets in ETH and pays a winner almost double. Only Chainlink's cal
 
 ### Mechanism
 
-bet, open to anyone, asks Chainlink VRF v2 for a number and stores the player and its choice (line 490). The callback pays a win (line 521) inside a require. The coordinator only records whether the callback succeeded, so a refused win is never paid.
+bet, open to any account, asks Chainlink VRF v2 for a number and stores the player and its choice (line 490). The callback pays a win (line 521) inside a require. The coordinator only records whether the callback succeeded, so a refused win is never paid.
 
 The owner's path: withdraw sends any amount to the owner. Nothing obliges the owner, so this does not take the contract out (the lead on #4338, 2026-12-22).
 
-At the block: balance 0.0004 ETH. Dormant: subscription 595 no longer exists, and a bet needs a balance of twice its size (the least bet is 0.05 ETH). The owner 0x7ad29662 can set a new subscription with setContractSettings, and anyone can fund the contract.
+At the block: balance 0.0004 ETH. The VRF v2 coordinator still answers (its last fulfilment was in block 26,428,818). Dormant: subscription 595 no longer exists, and a bet needs a balance of twice its size (the least bet is 0.01 ETH). The owner 0x7ad29662 can set a new subscription with setContractSettings (line 548), and the contract can be funded by any account.
 
 ### Checks
 

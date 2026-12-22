@@ -2,7 +2,7 @@
 id: coinflip-4ba7b630-stipend-locked-payout
 format: 2
 title: 'Coinflip pays wins only by a transfer in the oracle''s callback'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the oracle''s callback pays a win, by transfer, and it runs once; a coded winner loses its win and its stake.'
 category: migration-notice
@@ -114,7 +114,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e26-699c-76e3-beaf-c64f7d5f23fa, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the VRF v2 callback pays the stored player 4.7328 ETH by transfer and pays nothing once it has code; subscription 242 is funded and the coordinator still answers."
+  claims: "fb40e835ef9743f671c6b95736ebb86adb834b83b6a0165a75fbd184d0268fd5"
 related: []
 ---
 
@@ -133,7 +139,7 @@ Coinflip takes bets in ETH and doubles a winning one. Only Chainlink's callback 
 
 requestCoinflip, open to anyone while the game is active, asks Chainlink VRF v2 for a number and stores the player, the bet and its side (line 78). The callback pays a win (line 92), then a fee to VAULT, clears the bet and frees the player for the next one. The coordinator only records whether the callback succeeded, so after a refusal the bet stays stored for good, coinFlipsInProgress keeps the player out, and pendingPayouts keeps the win reserved.
 
-The code has no withdrawal for the owner, so nothing else moves the ETH. At the block: balance 0.0997 ETH, game active, subscription 242 funded. The replayed win was in block 15,341,505; its player is also the VAULT account, so the call pays it twice. Dormant: a bet brings the next payout.
+The code has no withdrawal for the owner, so nothing else moves the ETH. At the block: balance 0.0997 ETH, game active, subscription 242 funded. The VRF v2 coordinator still answers (its last fulfilment was in block 26,428,818). The replayed win was in block 15,341,505; its player is also the VAULT account, so the call pays it twice. Dormant: a bet brings the next payout.
 
 ### Checks
 

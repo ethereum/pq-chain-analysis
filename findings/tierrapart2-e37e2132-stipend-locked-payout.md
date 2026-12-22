@@ -2,7 +2,7 @@
 id: tierrapart2-e37e2132-stipend-locked-payout
 format: 2
 title: 'A prize winner whose code refuses 100 ETH loses it to the next draw'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The oracle''s callback pays the prize by transfer; a coded winner makes it revert, and a redraw can pick another.'
 category: migration-notice
@@ -38,8 +38,8 @@ checks:
   file: TierraPart2.sol
   line: 2068
   has: 'function competitionPayout() public payable onlyOwner {'
-  says: 'the payee is stored when it pays in'
-  for: [what, evidence-1, whose]
+  says: 'the owner can ask for another draw while the prize is unpaid'
+  for: [justification, notes]
 - id: push
   source: '0xe37e213204f96fc7843f81d66833dca467a52785'
   file: TierraPart2.sol
@@ -96,12 +96,30 @@ checks:
   is: 25000000000000000
   says: 'the contract holds 0.025 ETH'
   for: [evidence-2, whose, notes]
+- id: link
+  call: '0xe37e213204f96fc7843f81d66833dca467a52785'
+  fn: linkBalance()(uint256)
+  is: 3001410000000000000
+  says: 'the contract holds 3.001 LINK'
+  for: [evidence-2, notes]
+- id: oracle-fee
+  call: '0xe37e213204f96fc7843f81d66833dca467a52785'
+  fn: oracleFee()(uint256)
+  is: 2000000000000000000
+  says: 'a draw costs 2 LINK'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e26-699c-76e3-beaf-c64f7d5f23fa, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The verified source (lines 2054, 2068) shows the callback pays the drawn holder 100 ETH by transfer and reverts; competitionPayout lets the owner redraw while the prize is unpaid."
+  claims: "38fe1a8571ef732728ba26ca525c8cc339d1d8bf44f0c1cb5dba79cd13ba7747"
 related: []
 ---
 
@@ -120,7 +138,7 @@ This NFT sale promises 100 ETH to the holder of one drawn token once all 20,000 
 
 The last mint asks Chainlink VRF v1 for a number; competitionPayout, only for the owner, asks again while no prize is paid (line 2068). The callback sets isCompetitionActive to false and pays the holder of the drawn token (line 2054). A refusal reverts both, so the prize stays set aside and only the owner can draw again. withdraw leaves the 100 ETH in the contract until the prize is paid.
 
-At the block: balance 0.025 ETH, 1 token sold, sale active, price 0.025 ETH, 3 LINK for a draw that costs 2. The VRF v1 coordinator still answered in block 25,845,288. Dormant: nothing sold since October 2021, and the prize exists only once the sale has brought in 100 ETH. The holder can move its token to a plain account before a redraw.
+At the block: balance 0.025 ETH, 1 token sold, sale active, price 0.025 ETH, 3.001 LINK for a draw that costs 2. The VRF v1 coordinator still answered in block 25,845,288. Dormant: nothing sold since October 2021, and the prize is paid only once all 20,000 tokens are sold (500 ETH at the current price). The holder can move its token to a plain account before a redraw.
 
 ### Checks
 
