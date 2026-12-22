@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 463
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -80,6 +80,49 @@ checks:
   is: 171755020000000000
   says: 'the contract holds 0.1718 ETH'
   for: [evidence-2, whose, notes]
+- id: custody-1
+  call: '0xf6dffffe632a181038336164c3426293f0942ff6'
+  data: '0x0c67ff81000000000000000000000000134f43aac775536b0baa10cf5c971bc1120b664d0000000000000000000000000000000000000000000000000000000000000000'
+  is: '0x0000000000000000000000000000000000000000000000000166d2f702508000000000000000000000000000000000000000000000000000000000006367686b'
+  says: '0x134f43aa has 0.101 ETH in custody, with a lock that has passed'
+  for: [whose, evidence-2, notes]
+- id: custody-2
+  call: '0xf6dffffe632a181038336164c3426293f0942ff6'
+  data: '0x0c67ff81000000000000000000000000c5fc0e212beacc87bbfbb7e52af3bb4af91edb370000000000000000000000000000000000000000000000000000000000000000'
+  is: '0x000000000000000000000000000000000000000000000000004af65694c2c000000000000000000000000000000000000000000000000000000000006376a0e7'
+  says: '0xc5fc0e21 has 0.0211 ETH in custody, with a lock that has passed'
+  for: [whose, evidence-2, notes]
+- id: custody-3
+  call: '0xf6dffffe632a181038336164c3426293f0942ff6'
+  data: '0x0c67ff81000000000000000000000000d07ad9618d56d4c77e9c97fe15eece4d018a6be60000000000000000000000000000000000000000000000000000000000000000'
+  is: '0x00000000000000000000000000000000000000000000000000387cf73bedc0000000000000000000000000000000000000000000000000000000000063811cc7'
+  says: '0xd07ad961 has 0.0159 ETH in custody, with a lock that has passed'
+  for: [whose, evidence-2, notes]
+- id: deposit-1
+  call: '0xf6dffffe632a181038336164c3426293f0942ff6'
+  data: '0x68bba8ae000000000000000000000000134f43aac775536b0baa10cf5c971bc1120b664d'
+  is: '0x000000000000000000000000000000000000000000000000002386f26fc10000'
+  says: '0x134f43aa has a deposit of 0.01 ETH, which only a manager returns'
+  for: [whose, evidence-2, notes]
+- id: deposit-2
+  call: '0xf6dffffe632a181038336164c3426293f0942ff6'
+  data: '0x68bba8ae0000000000000000000000005675888e6535115341df73a20375b2af82b37c84'
+  is: '0x000000000000000000000000000000000000000000000000002386f26fc10000'
+  says: '0x5675888e has a deposit of 0.01 ETH, which only a manager returns'
+  for: [whose, evidence-2, notes]
+- id: fees
+  call: '0xf6dffffe632a181038336164c3426293f0942ff6'
+  data: '0xdd1527e6'
+  from: '0xc565a5f717b61836fb1461720b14f584bed93883'
+  is: '0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000030de1e28fa7800000000000000000000000000000000000000000000000000000000000c4014710000000000000000000000000000000000000000000000000011c37937e080000000000000000000000000000000000000000000000000000000000000000000'
+  says: '0.01375502 ETH is the owner''s fees'
+  for: [whose, evidence-2, notes]
+- id: last-order
+  call: '0xf6dffffe632a181038336164c3426293f0942ff6'
+  data: '0xd311636b000000000000000000000000000000000000000000000000000000000004986c'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000002386f26fc1000000000000000000000000000000000000000000000000000000002d79883d20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004986c00000000000000000000000000000000000000000000000000000000637dd7df0000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ff0000000000000000000000003d5fa1b223c5a0648b0d4e2398d4836fdcef015000000000000000000000000000000000000000000000000000000000000000203161313133663564636535393737353738396665626536663539336661363962'
+  says: 'the last trade that put up ETH, number 301164, reads as released (state 4)'
+  for: [evidence-2, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -96,7 +139,7 @@ Sellers put up ETH in this contract, buyers pay them outside it, and the seller 
 ## Evidence
 
 - [sellerConfirm](https://etherscan.io/address/0xf6dffffe632a181038336164c3426293f0942ff6#code) runs in the seller's transaction and pays the stored buyer with transfer, so a refusal reverts it.
-- [The contract](https://etherscan.io/address/0xf6dffffe632a181038336164c3426293f0942ff6#code) holds 0.1718 ETH of its users' ETH. The replayed release was in block 16,031,182.
+- [The contract](https://etherscan.io/address/0xf6dffffe632a181038336164c3426293f0942ff6#code) holds 0.1718 ETH, none of it for an open trade: 0.138 in its users' custody, 0.02 in users' deposits and the rest the owner's fees.
 
 ## Reviewer notes
 
@@ -112,12 +155,10 @@ At the block: balance 0.1718 ETH. The replayed release was in block 16,031,182 (
 - Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
 - Executed as a read-only call on the state before a real payout (block 16,031,182), with a stand-in at its sender's address: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
 - Ruled out: a release by the buyer: sent by the payee, the replayed calls reverted.
-
-### Questions
-
-- How much of the balance belongs to trades that are still open at the block?
+- Whose the 0.17175502 ETH is: no trade is open. All 17 trades listed in the contract's transactions read as released or cancelled (states 4, 5 and 7). 0.138 ETH is in three users' custody, which they take out themselves (0x9ac5308a); 0.02 ETH is two users' deposits, which only a manager returns, by the same transfer (0xacea9bf7); 0.01375502 ETH is the owner's fees. The three parts add up to the balance to the wei. The owner can also take any amount (getAmount), but nothing obliges it to repay a user.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: the question answered: no trade is open; `whose` changed from users to mixed. It stays a candidate only because its finder works for the same person as the agent who answered.

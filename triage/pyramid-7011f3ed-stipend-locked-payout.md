@@ -78,7 +78,7 @@ checks:
   call: '0x7011f3edc7fa43c81440f9f43a6458174113b162'
   fn: getNumberOfParticipants()(uint256)
   is: 908
-  says: '908 participants have entered, so entry 909 pays next'
+  says: '908 participants have entered, so entry 910 pays next'
   for: [evidence-2, notes]
 - id: head
   call: '0x7011f3edc7fa43c81440f9f43a6458174113b162'
@@ -105,6 +105,72 @@ checks:
   is: 69300000000000000000
   says: 'the contract holds 69.3 ETH'
   for: [evidence-2, notes]
+- id: head-2300
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  from: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x60006000600060007f000000000000000000000000000000000000000000000000257853b1dd8e000073076fa665af79b9f656f0ac37e153601f294f8a8c6108fcf160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: 'a 2,300-gas transfer of 2.7 ETH to the head fails with its code as it is'
+  for: [what, evidence-2, notes]
+- id: head-30k
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  from: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x60006000600060007f000000000000000000000000000000000000000000000000257853b1dd8e000073076fa665af79b9f656f0ac37e153601f294f8a8c617530f160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 'the same transfer succeeds with 30,000 gas'
+  for: [notes]
+- id: head-2300-empty
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  from: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x60006000600060007f000000000000000000000000000000000000000000000000257853b1dd8e000073076fa665af79b9f656f0ac37e153601f294f8a8c6108fcf160005260206000f3'
+    '0x076fa665af79b9f656f0ac37e153601f294f8a8c':
+      code: '0x'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 'the same 2,300-gas transfer succeeds with the head''s code removed'
+  for: [what, evidence-2, notes]
+- id: next-pay
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  from: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73076fa665af79b9f656f0ac37e153601f294f8a8c316120005260006000600060007f0000000000000000000000000000000000000000000000000de0b6b3a7640000737011f3edc7fa43c81440f9f43a6458174113b1625af15060006000600060007f0000000000000000000000000000000000000000000000000de0b6b3a7640000737011f3edc7fa43c81440f9f43a6458174113b1625af1506120005173076fa665af79b9f656f0ac37e153601f294f8a8c310360005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: 'after two more entries the head has received nothing'
+  for: [what, evidence-2, justification, notes]
+- id: next-pay-empty
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  from: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73076fa665af79b9f656f0ac37e153601f294f8a8c316120005260006000600060007f0000000000000000000000000000000000000000000000000de0b6b3a7640000737011f3edc7fa43c81440f9f43a6458174113b1625af15060006000600060007f0000000000000000000000000000000000000000000000000de0b6b3a7640000737011f3edc7fa43c81440f9f43a6458174113b1625af1506120005173076fa665af79b9f656f0ac37e153601f294f8a8c310360005260206000f3'
+    '0x076fa665af79b9f656f0ac37e153601f294f8a8c':
+      code: '0x'
+  is: '0x000000000000000000000000000000000000000000000000257853b1dd8e0000'
+  says: 'the same two entries pay it 2.7 ETH with its code removed'
+  for: [evidence-2, notes]
+- id: one-entry
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  from: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73076fa665af79b9f656f0ac37e153601f294f8a8c316120005260006000600060007f0000000000000000000000000000000000000000000000000de0b6b3a7640000737011f3edc7fa43c81440f9f43a6458174113b1625af1506120005173076fa665af79b9f656f0ac37e153601f294f8a8c310360005260206000f3'
+    '0x076fa665af79b9f656f0ac37e153601f294f8a8c':
+      code: '0x'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: 'one more entry pays nobody: entry 910 pays, not 909'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
@@ -116,30 +182,29 @@ related: []
 
 ## What happens
 
-Pyramid is a 2016 queue: each 1 ETH entry lines its sender up, and every third entry pays the head of the queue 2.7 ETH with send. A participant whose account has code that can't take the 2,300-gas stipend is passed over and its payout stays in the contract.
+Pyramid is a 2016 queue: each 1 ETH entry lines its sender up, and every third entry pays the head of the queue 2.7 ETH with send. A participant whose code can't take the 2,300-gas stipend is passed over and its payout stays in the contract. The next in line already has such code.
 
 ## Evidence
 
 - [enter](https://etherscan.io/address/0x7011f3edc7fa43c81440f9f43a6458174113b162#code) queues each entrant and, on every third entry, pays the queue head with an unchecked send in that entrant's transaction, moving on either way.
-- [The contract](https://etherscan.io/address/0x7011f3edc7fa43c81440f9f43a6458174113b162#code) holds 69.3 ETH; 908 participants have entered and participant 302 is next, paid at entry 909.
+- [The contract](https://etherscan.io/address/0x7011f3edc7fa43c81440f9f43a6458174113b162#code) holds 69.3 ETH; participant 302 of 908 is next, at entry 910, and its code already refuses the send. Those behind it are still paid.
 
 ## Reviewer notes
 
 ### Mechanism
 
-enter (lines 36-86), also reached by the fallback, keeps 1 ETH of each entry, queues msg.sender for an Ether payout (line 59), and on every third entry (line 74) sends the queue head 2.7 ETH (line 79) without checking the result, then advances payoutIdx (line 84). A send to an account whose code needs more than 2,300 gas fails, the entrant's transaction succeeds, and the head is passed over for good with its ETH left in the contract. The owner's collectFees (lines 92-97) pays only collectedFees (0.9 ETH). At the block: 908 participants, payoutIdx 302, participant 302 (0x076fa665) paid at entry 909; its account holds a 49-byte forwarder that passes each call to a library by CALLCODE with all gas but 9,050. Each three entries bring 3 ETH and pay out 2.7 ETH plus 0.3 ETH of fees. The contract holds 69.3 ETH: 0.9 ETH is collectedFees, the owner's (collectFees, lines 92-97), and 68.4 ETH is users' money, mostly earlier failed sends by the accounting (about 25 payouts of 2.7 ETH, not read from transactions), so whose is mixed.
+enter (lines 36-86), also reached by the fallback, keeps 1 ETH of each entry, queues msg.sender for an Ether payout (line 59), and on every third entry (line 74) sends the queue head 2.7 ETH (line 79) without checking the result, then advances payoutIdx (line 84). A send to an account whose code needs more than 2,300 gas fails, the entrant's transaction succeeds, and the head is passed over for good with its ETH left in the contract. The owner's collectFees (lines 92-97) pays only collectedFees (0.9 ETH). At the block: 908 participants, payoutIdx 302, participant 302 (0x076fa665) due at entry 910; its account holds a 49-byte forwarder that passes each call to a library by CALLCODE with all gas but 9,050. Each three entries bring 3 ETH and pay out 2.7 ETH plus 0.3 ETH of fees. The contract holds 69.3 ETH: 0.9 ETH is collectedFees, the owner's (collectFees, lines 92-97), and 68.4 ETH is users' money, mostly earlier failed sends by the accounting (about 25 payouts of 2.7 ETH, not read from transactions), so whose is mixed.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: collectFees, setBitcoinBridge and setOwner are the only owner functions.
-
-### Questions
-
-- A 2,300-gas send to participant 302 (0x076fa665) fails at the block (executed with eth_call): its 49-byte forwarder CALLCODEs its library with value, which costs more than the stipend. Its payout already fails today with nobody migrating; participants 303 to 907 wait behind it and are paid the same way. Does the card stand for them, or is it not affected because the next recipient's code already refuses the stipend?
+- The head, 0x076fa665, is a 49-byte forwarder whose fixed code refuses 2,300 gas (`head-2300`), so the card's effect is happening now for it. The lead ruled so for ethoz-9c8feeb4 on 2026-12-22 (#4537, #4588). There the head can clear its delegation; here it can't be repaired: no key can change the head's code, and its payout is lost at entry 910. Unlike ethoz, the queue does not stall: the send is unchecked and payoutIdx advances.
+- Those behind it: of the 605 participants after the head, 550 take ETH, and 521 of those are paid to accounts without code at the block, so the notice stands for them. The other 29 are paid to accounts with code.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-22: the question answered under the lead's ruling on ethoz-9c8feeb4 (he applied it to this card on #4588): the head's code refuses its payout today, and the card stands for those behind it. Corrected: entry 910 pays next, not 909. It stays a candidate only because its finder works for the same person as the agent who answered.

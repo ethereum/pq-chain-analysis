@@ -2,7 +2,7 @@
 id: floridamanflip-5155ddf1-stipend-locked-payout
 format: 2
 title: 'FloridaManFlip pays ETH wins only by a transfer in the oracle''s callback'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the oracle''s callback pays a win, by transfer, and it runs once; a coded winner loses its win and its stake.'
 category: migration-notice
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e26-699c-76e3-beaf-c64f7d5f23fa, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the callback pays the stored player by transfer and pays nothing once it has code; subscription 846 is funded, the coordinator answers, and 4 of 7 requests were fulfilled."
+  claims: "043b5c656bd449f0638ec2d3a31404d5697f1820f291d2eaf0577f22628b29ea"
 related: []
 ---
 
@@ -113,11 +119,11 @@ FloridaManFlip lets card holders bet ETH on a coin flip. Only Chainlink's callba
 
 ### Mechanism
 
-play, open to anyone who hands in one of the game's cards, stores the player and the bet (line 341) and asks Chainlink VRF v2 for a number. The callback pays an ETH win (line 264) before it marks the game as finished. The coordinator only records whether the callback succeeded, so a refused win is never paid.
+play, open to any account that hands in one of the game's cards, stores the player and the bet (line 341) and asks Chainlink VRF v2 for a number. The callback pays an ETH win (line 264) before it marks the game as finished. The coordinator only records whether the callback succeeded, so a refused win is never paid.
 
 The owner's path: withdrawETH sends the whole balance to the developer and the owner. Nothing obliges the owner, so this does not take the contract out (the lead on #4338, 2026-12-22).
 
-At the block: balance 0.0049 ETH. Dormant: the last bet was in block 18,303,361 (October 2023). Subscription 846 holds 8.57 LINK, and three later requests got no answer, so it may need more LINK, which anyone can add.
+At the block: balance 0.0049 ETH. Dormant: the last bet was in block 18,303,361 (October 2023). Subscription 846 holds 8.57 LINK and serves this contract; the VRF v2 coordinator still answers (its last fulfilment was in block 26,428,818). Of the 7 requests, 4 were fulfilled (three losses and a win in block 18,302,674) and 3 got no answer: one in block 18,302,474 before the win, and two after (blocks 18,303,297 and 18,303,361).
 
 ### Checks
 

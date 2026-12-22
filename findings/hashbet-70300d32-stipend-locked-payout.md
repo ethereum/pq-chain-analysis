@@ -2,9 +2,9 @@
 id: hashbet-70300d32-stipend-locked-payout
 format: 2
 title: 'HashBet pays wins and refunds only by transfers a coded player can''t take'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The oracle pays a win and anyone may trigger a refund, by transfer; a coded player gets neither, and its stake locks.'
+justification: 'The oracle pays a win and any account can refund, by transfer; a coded player gets neither and its stake locks.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -117,12 +117,43 @@ checks:
   is: 120000000000000000
   says: 'the contract holds 0.12 ETH'
   for: [evidence-2, whose, notes]
+- id: wrapper-sub
+  call: '0x5a861794b927983406fce1d062e00b9368d97df6'
+  fn: SUBSCRIPTION_ID()(uint64)
+  is: 383
+  says: 'the oracle''s wrapper uses subscription 383'
+  for: [notes]
+- id: wrapper-state
+  call: '0x5a861794b927983406fce1d062e00b9368d97df6'
+  fn: s_configured()(bool)
+  is: true
+  says: 'the oracle''s wrapper is configured'
+  for: [notes]
+- id: wrapper-enabled
+  call: '0x5a861794b927983406fce1d062e00b9368d97df6'
+  fn: s_disabled()(bool)
+  is: false
+  says: 'the oracle''s wrapper is not disabled'
+  for: [notes]
+- id: wrapper-funds
+  call: '0x271682deb8c4e0901d1a1550ad2e64d568e69909'
+  fn: getSubscription(uint64)(uint96,uint64,address,address[])
+  args: [383]
+  is: [40501935590478089160337, 1606, '0x5a861794b927983406fce1d062e00b9368d97df6', ['0x5a861794b927983406fce1d062e00b9368d97df6']]
+  says: 'the wrapper''s subscription holds 40,501.9 LINK'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e26-699c-76e3-beaf-c64f7d5f23fa, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the wrapper callback pays the stored player and reverts once it has code; refundBet uses the same transfer and withdrawFunds leaves lockedInBets."
+  claims: "f10e62ecd9989e4d26f5952162bb188c1534c06cdaacd1f08f3bc13a7c46b8cc"
 related: []
 ---
 
@@ -133,15 +164,15 @@ HashBet takes bets in ETH that Chainlink's callback settles and pays with transf
 ## Evidence
 
 - [settleBetCommon](https://etherscan.io/address/0x70300d32065534a0fa50134506bb232ab6db97e3#code) runs only in the callback from Chainlink's wrapper and pays the player stored for the bet with transfer.
-- [The contract](https://etherscan.io/address/0x70300d32065534a0fa50134506bb232ab6db97e3#code) holds 0.12 ETH and 2 LINK for the oracle, and anyone can bet. No bet has been placed yet.
+- [The contract](https://etherscan.io/address/0x70300d32065534a0fa50134506bb232ab6db97e3#code) holds 0.12 ETH and 2 LINK for the oracle, and placeBet is open to any account. No bet has been placed yet.
 
 ## Reviewer notes
 
 ### Mechanism
 
-placeBet, open to anyone, asks Chainlink VRF v2 for a number through its wrapper, stores the player (line 292) and sets the possible win aside in lockedInBets. The callback, within an hour, pays a win (line 415). A refusal reverts it, and it is not repeated. After an hour anyone can call refundBet, which returns the stake with transfer too, so it reverts as well. withdrawFunds, for the owner, leaves lockedInBets in the contract, so the stake and the win stay locked.
+placeBet, open to any account, asks Chainlink VRF v2 for a number through its wrapper, stores the player (line 292) and sets the possible win aside in lockedInBets. The callback, within an hour, pays a win (line 415). A refusal reverts it, and it is not repeated. After an hour refundBet is open to any account; it returns the stake with transfer too, so it reverts as well. withdrawFunds, for the owner, leaves lockedInBets in the contract, so the stake and the win stay locked.
 
-At the block: balance 0.12 ETH, no bet yet, owner 0x1096e520. A bet placed at the block in a simulation is accepted, so the oracle's wrapper still answers requests. The simulation stores a winning 0.01 ETH bet of a stand-in player and runs the wrapper's callback. The contract was created in September 2023 and has had no use since.
+At the block: balance 0.12 ETH, no bet yet, owner 0x1096e520. A bet placed at the block in a simulation is accepted, so the oracle's wrapper still answers requests. The wrapper uses subscription 383, which holds 40,501.9 LINK, is configured and not disabled; the VRF v2 coordinator still answers (its last fulfilment was in block 26,428,818). The simulation stores a winning 0.01 ETH bet of a stand-in player and runs the wrapper's callback. The contract was created in September 2023 and has had no use since.
 
 ### Checks
 
