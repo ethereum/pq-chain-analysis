@@ -2,9 +2,9 @@
 id: axelarcarbongateway-4ab44c7e-rotate-signer-before-migrating
 format: 2
 title: AxelarCarbonGateway withdrawals stop if Axelar's operators take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Relayers submit operator signatures; operators with code cannot vouch, and only operators or governance replace them.
+justification: Relayers send the operators' signatures, so operators with code cannot vouch; only an upgrade avoids their proof.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -21,7 +21,7 @@ contract:
   copies: 1
   family:
   upgradeable: "yes"
-  admin: "0xdf1c818d3ee61e8276653c44c8f8789d69980972"
+  admin: "0x69cfa6d0f45c02ae6a24db4a214013d0de4c6016"
 value:
   usd: 620
   whose: users
@@ -31,14 +31,20 @@ activity:
   last:
 impact: funds-locked
 unfixed: third-party
-action: Have Axelar's operators rotate their keys with a signed operatorship transfer before any operator account takes real code.
+action: Have the admin Safe upgrade the gateway to release what is still locked, before any Axelar operator account takes real code.
 evidence_level: source
 sources:
 - who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Each sentence rests on a check that re-ran: users' withdrawals need Axelar operators' signatures that relayers send; only the admin Safe's upgrade avoids them."
+  claims: "a6eaa5ca3b95345a47d11e84362d430c9da03709c7af4a0a5134e28511463501"
 related: []
 checks:
 - id: gateway
@@ -143,7 +149,47 @@ checks:
   line: 127
   has: "if (!hasRole(DEFAULT_ADMIN_ROLE, _msgSender())) {"
   says: the gateway's admin role can upgrade the gateway
+  for: [action, justification, admin, notes]
+- id: adminsafe
+  call: "0x4ab44c7e881ee37cb02bc0c98547a0bbfad9291b"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x69cfa6d0f45c02ae6a24db4a214013d0de4c6016"]
+  is: true
+  says: the Safe 0x69cfa6d0 holds the admin role at the block
+  for: [admin, action, justification, notes]
+- id: adminsafe-upgrades
+  call: "0x4ab44c7e881ee37cb02bc0c98547a0bbfad9291b"
+  fn: upgradeToAndCall(address,bytes)()
+  args: ["0x6165353fc873328316d5299b86e855b74fd83389", "0x"]
+  from: "0x69cfa6d0f45c02ae6a24db4a214013d0de4c6016"
+  reverts_with: "Cannot upgrade to the same implementation"
+  says: the Safe passes the upgrade's role check (it stops only because the code is the same)
+  for: [admin, action, justification, notes]
+- id: adminsafe-threshold
+  call: "0x69cfa6d0f45c02ae6a24db4a214013d0de4c6016"
+  fn: getThreshold()(uint256)
+  is: 3
+  says: three owners must sign for the Safe
   for: [notes]
+- id: governance
+  call: "0x4f4495243837681061c4743b74b3eedf548d56a5"
+  fn: governance()(address)
+  is: "0x7acbae6cba67d78aaf69e47000884ae00f9b2525"
+  says: Axelar's governance contract is 0x7acbae6c
+  for: [justification, evidence-3, notes]
+- id: governance-gateway
+  call: "0x7acbae6cba67d78aaf69e47000884ae00f9b2525"
+  fn: gateway()(address)
+  is: "0x4f4495243837681061c4743b74b3eedf548d56a5"
+  says: that contract takes its messages from the same gateway
+  for: [justification, evidence-3, notes]
+- id: governance-execute
+  source: "0x7acbae6cba67d78aaf69e47000884ae00f9b2525"
+  file: contracts/governance/InterchainGovernance.sol
+  lines: [128, 133]
+  has: ") internal override onlyGovernance(sourceChain, sourceAddress) {"
+  says: a governance decision reaches it only as a message
+  for: [justification, evidence-3, notes]
 - id: admin
   logs: "0x4ab44c7e881ee37cb02bc0c98547a0bbfad9291b"
   topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
@@ -151,7 +197,7 @@ checks:
   to: 21162885
   has: "df1c818d3ee61e8276653c44c8f8789d69980972"
   says: the gateway's admin role was granted at deployment to 0xdf1c818d
-  for: [admin, notes]
+  for: [notes]
 - id: live
   call: "0x4ab44c7e881ee37cb02bc0c98547a0bbfad9291b"
   fn: paused()(bool)
@@ -169,37 +215,35 @@ checks:
 
 ## What happens
 
-Users deposit assets into AxelarCarbonGateway for Carbon; Carbon's messages release them to a named receiver. A message runs only after Axelar's gateway validates it with its operators' ECDSA signatures. If operators take real code, they cannot vouch and withdrawals stop until the set is replaced.
+Users deposit assets here for Carbon; Carbon's messages release them to a named receiver. A message runs only after Axelar's gateway validates it with its operators' ECDSA signatures. If operators take real code, they cannot vouch, and withdrawals stop unless this gateway is upgraded.
 
 ## Evidence
 
 - [AxelarCarbonGateway](https://etherscan.io/address/0x4ab44c7e881ee37cb02bc0c98547a0bbfad9291b#code) locks an asset in `deposit` and pays a Withdraw message's receiver in `_withdraw`.
 - [AxelarGateway](https://etherscan.io/address/0x4f4495243837681061c4743b74b3eedf548d56a5#code) runs a message only after `validateContractCall`, which needs the operators' proof in `execute`.
-- The [auth module](https://etherscan.io/address/0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0#code) recovers operators with ECDSA; only an operatorship proof or a gateway upgrade changes the set.
+- The [auth module](https://etherscan.io/address/0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0#code) recovers operators with ECDSA; a new set, or a new decision of Axelar's governance, needs the current operators' proof.
 
 ## Reviewer notes
 
 ### Mechanism
 
-`deposit` (line 169) pulls a user's asset into the gateway and sends a payload to Carbon through Axelar's gateway. A message from Carbon reaches `execute` (AxelarCarbonExecutable line 21), which calls `gateway.validateContractCall` (line 29) before `_execute` (AxelarCarbonGateway line 408). A Withdraw payload calls `_withdraw` (line 375), which calls `_transferOut` (line 379) and transfers the asset to the receiver the message names (line 316); WithdrawAndExecute also runs a call through `CarbonGenericCaller`.
+`deposit` (line 169) takes a user's asset and sends a payload to Carbon through Axelar's gateway. A message from Carbon must pass `gateway.validateContractCall` (AxelarCarbonExecutable line 29) before `_execute` (line 408); a Withdraw payload then pays the receiver it names (lines 379, 316).
 
-Axelar's gateway approves a call only from a command batch it executed (`validateContractCall`, AxelarGateway line 240), and `execute` accepts a batch only after the auth module validates the operators' proof (line 519). AxelarAuthWeighted recovers each operator with `ECDSA.recover` (line 105) and requires the recovered weight to reach the threshold (line 113). The set changes only through the gateway's `transferOperatorship` (AxelarAuthWeighted line 51, onlyOwner; the gateway calls it from `execute` after `validateProof` returns allowOperatorshipTransfer, AxelarGateway line 725). Only Axelar's governance can upgrade the gateway (AxelarGateway lines 435-439, onlyGovernance; the proxy only forwards to that code); the holder of the Carbon gateway's DEFAULT_ADMIN_ROLE can upgrade this gateway (line 127).
+Axelar's gateway approves a call only from a command batch it executed (AxelarGateway line 240), after the auth module validates the operators' proof (line 519). AxelarAuthWeighted recovers each operator with `ECDSA.recover` (line 105) and needs their weight to reach the threshold (line 113). Under EIP-8151 an operator with real code recovers no address, and the relayer that calls `execute` cannot make it vouch.
 
-Under EIP-8151 an operator account with real code recovers no address, so its signature stops counting. The relayer that calls `execute` cannot make operators vouch. With fewer valid operators than the threshold, Carbon's messages are not validated: withdrawals and executions stop and deposits stay locked in the gateway until the operators rotate their keys or the gateway is upgraded.
+A new operator set needs the current operators' proof (AxelarGateway line 725). Only Axelar's governance upgrades Axelar's gateway (lines 435-439), and it takes each new decision as a message through the same gateway (InterchainGovernance lines 128-133), so it needs that proof too. The holder of this gateway's DEFAULT_ADMIN_ROLE can upgrade it without the operators (AxelarCarbonGateway line 127).
 
 ### Checks
 
-- Read at block 26,680,000: proxy 0x4ab44c7e (EIP-1967 implementation 0x6165353f), upgradeable yes, admin 0xdf1c818d as scaffolded, gateway 0x4f449524, auth module 0x3d3c73e9, not paused, value 0.00 ETH + 12 priced tokens = $620.
-- The gateway's admin role was granted at deployment (block 21,162,885) to 0xdf1c818d (`admin`), but hasRole(DEFAULT_ADMIN_ROLE, 0xdf1c818d) is false at the block (`adminnow`).
+- Read at block 26,680,000: proxy 0x4ab44c7e (EIP-1967 implementation 0x6165353f), upgradeable yes, gateway 0x4f449524, auth module 0x3d3c73e9, not paused, value 0.00 ETH + 12 priced tokens = $620.
+- The gateway's admin role was granted at deployment (block 21,162,885) to 0xdf1c818d (`admin`), which no longer holds it (`adminnow`); the Safe 0x69cfa6d0 (three owners must sign) does (`adminsafe`), and its upgrade call passes the role check.
+- Demex, the exchange on Carbon, is closing: it planned withdrawals on Arbitrum only, for 90 days after a 30-day review from the end of October 2026 (https://blog.dem.exchange/demex-is-sunsetting).
 - Deposits are users': `deposit` pulls the asset from the caller and only a validated Carbon message pays it out; the gateway has no fee withdrawal.
 - Value counts only ETH and priced tokens; 12 priced tokens are held, most USDC, WBTC, DAI and LINK.
-
-### Questions
-
-- Who holds DEFAULT_ADMIN_ROLE at the block? 0xdf1c818d was granted it at deployment, but hasRole is false at 26,680,000.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-22: checked by casparschwa: nothing on the Carbon gateway replaces the gateway it trusts (set only in initialize), and it has no admin withdrawal; stays a candidate on who holds its admin role.
 - 2026-12-22: casparschwa corrected the upgrade path: only Axelar's governance upgrades the gateway; the proxy has no admin upgrade.
+- 2026-12-22: #4544: the admin is the Safe 0x69cfa6d0; Axelar's governance is no way around the operators, since its decisions come through the same gateway; justification, action and evidence corrected, and confirmed.

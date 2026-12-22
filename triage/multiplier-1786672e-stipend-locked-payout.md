@@ -67,6 +67,25 @@ checks:
   has: 'uint128 money = uint128(address(this).balance - reserved);'
   says: 'each payout round shares out the balance'
   for: [what, justification, notes]
+- id: queue-length
+  call: "0x1786672e19168f99a0c78e9704e416589e3197d4"
+  fn: getQueueLength()(uint256)
+  is: 1
+  says: "one deposit waits in the queue at the block"
+  for: [notes]
+- id: queue-head
+  call: "0x1786672e19168f99a0c78e9704e416589e3197d4"
+  fn: getDeposit(uint256)(address,uint256,uint256)
+  args: [9]
+  is: ["0xb37cd34c5451a145a7f9a321cffca1e8ed322904", 10, 4]
+  says: "it is 0xb37cd34c's, who paid in 10 wei and is still owed 4 wei"
+  for: [notes]
+- id: queue-index
+  call: "0x1786672e19168f99a0c78e9704e416589e3197d4"
+  fn: currentReceiverIndex()(uint256)
+  is: 9
+  says: "the next payment goes to deposit 9"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -93,7 +112,7 @@ The fallback stores msg.sender in the queue (line 243) and calls pay, which send
 
 The contract refuses deposits from accounts with code, but one that takes code while it waits stays in the queue.
 
-At the block: balance 0 ETH. Whether anyone still waits in the queue isn't established.
+At the block: balance 4 wei, and one deposit waits in the queue: 10 wei paid in, 4 wei still owed.
 
 ### Checks
 
@@ -101,10 +120,7 @@ At the block: balance 0 ETH. Whether anyone still waits in the queue isn't estab
 - Source: Sourcify's copy of the verified source.
 - Not executed: the payout was read in the source, not run.
 - Ruled out: a claim by a queued depositor: none.
-
-### Questions
-
-- Is a depositor still waiting in the queue at the block?
+- Who still waits: one depositor, 0xb37cd34c, whose 10-wei deposit in block 26,275,856 opened the current cycle; it is owed 4 wei (`queue-length`, `queue-head`, `queue-index`). The queue takes new deposits.
 
 ### History
 
@@ -112,3 +128,4 @@ At the block: balance 0 ETH. Whether anyone still waits in the queue isn't estab
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
 - 2026-12-22: #4529: read again: left a candidate until the lead rules whether a prize that passes to other players is funds-loss (question added).
 - 2026-12-22: #4529: re-rated funds-loss on the lead's ruling (08:29 on #4469, again at 10:55): a prize a coded winner can't take goes to other players. Still a candidate on its own question.
+- 2026-12-22: #4544: the question answered: one depositor waits, for 4 wei. It stays a candidate only because its finder works for the same person as the agent who answered.

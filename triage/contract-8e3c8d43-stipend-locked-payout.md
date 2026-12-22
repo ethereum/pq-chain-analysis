@@ -24,7 +24,7 @@ contract:
   admin: "0x1601f26cea14ca8db6e5141b31f861ad0e62241d"
 value:
   usd: 673
-  whose: mixed
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -92,6 +92,38 @@ checks:
   is: 448759324330928657
   says: 'the contract holds 0.4488 ETH'
   for: [evidence-2, whose, notes]
+- id: open-rule
+  call: "0x8e3c8d4324472f473d06e5eab131386b612e2249"
+  data: "0x2751d27100000000000000000000000000000000000000000000000000000000000000650000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the one rule of payment contract 101 was never confirmed (state 0)"
+  for: [whose, evidence-2, notes]
+- id: open-status
+  call: "0x8e3c8d4324472f473d06e5eab131386b612e2249"
+  fn: getContractStatus(uint256)(uint256)
+  args: [101]
+  is: 0
+  says: "and that contract was never cancelled (state 0)"
+  for: [whose, evidence-2, notes]
+- id: open-payment
+  call: "0x8e3c8d4324472f473d06e5eab131386b612e2249"
+  data: "0xd810ff0f0000000000000000000000000000000000000000000000000000000000000065"
+  is: "0x000000000000000000000000f3bc9a6188b69d78eddd286c4bc85e520a688a520000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000005b4081796c37a3b"
+  says: "it holds 0.410962 ETH for the payee 0xf3bc9a61"
+  for: [whose, evidence-2, notes]
+- id: paid-rule
+  call: "0x8e3c8d4324472f473d06e5eab131386b612e2249"
+  data: "0x2751d271000000000000000000000000000000000000000000000000000000000000006c0000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000002"
+  says: "the rule of the replayed payment reads 2: confirmed and paid"
+  for: [notes]
+- id: cancelled-status
+  call: "0x8e3c8d4324472f473d06e5eab131386b612e2249"
+  fn: getContractStatus(uint256)(uint256)
+  args: [99]
+  is: 2
+  says: "a cancelled contract reads 2"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -108,7 +140,7 @@ Users lock ETH here for payees who are paid when a rule is met. An operator conf
 ## Evidence
 
 - [sendRuleConfirmation](https://etherscan.io/address/0x8e3c8d4324472f473d06e5eab131386b612e2249#code) is for the operator alone and pays the stored payee with transfer, so a refusal reverts the confirmation.
-- [The contract](https://etherscan.io/address/0x8e3c8d4324472f473d06e5eab131386b612e2249#code) holds 0.4488 ETH of 110 payment contracts. Its owner, 0x1601f26c, can withdraw all of it, but nothing obliges it to pay a payee.
+- [The contract](https://etherscan.io/address/0x8e3c8d4324472f473d06e5eab131386b612e2249#code) holds 0.4488 ETH, all of it for payments still open; one of them is 0.41 ETH. Its owner, 0x1601f26c, can withdraw it, but need not pay a payee.
 
 ## Reviewer notes
 
@@ -126,12 +158,10 @@ At the block: balance 0.4488 ETH, 110 payment contracts. The replayed payment wa
 - Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
 - Executed as a read-only call on the state before a real payout (block 7,345,432), with a stand-in at its sender's address: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the payee can make: none in the code.
-
-### Questions
-
-- How much of the 0.4488 ETH belongs to payments that were never confirmed or cancelled?
+- Whose the 0.4488 ETH is: a read of all 110 payment contracts at the block gives 21 payments neither confirmed (rule state 2) nor in a cancelled contract (state 2). They add up to 448,759,324,330,928,657 wei, exactly the balance. The largest is contract 101, 0.410962 ETH (`open-payment`, `open-rule`, `open-status`).
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4544: the question answered: the whole balance is for open payments, so it is users' money. It stays a candidate only because its finder works for the same person as the agent who answered.

@@ -84,6 +84,30 @@ checks:
   has: '5060405180519050600160a060020a031633600160a060020a03161415156114'
   says: 'the twin''s code has this contract''s 32 bytes at offset 5,182'
   for: [notes]
+- id: open-bidders
+  call: "0x1c07b0b3ba981f89c3dc2fd71f31ca9c93371de1"
+  data: "0xe8b51a14"
+  is: "0x000000000000000000000000000000000000000000000000000000000000001c"
+  says: "28 bidders are stored for the round now open"
+  for: [whose, evidence-2, notes]
+- id: open-bid
+  call: "0x1c07b0b3ba981f89c3dc2fd71f31ca9c93371de1"
+  data: "0xd75c7c8000000000000000000000000093c027865354e96a1e9ec69fc8253e6d49013f82"
+  is: "0x000000000000000000000000000000000000000000000000005543df729c0000"
+  says: "the last of them has a bid of 0.024 ETH in it"
+  for: [whose, evidence-2, notes]
+- id: open-state
+  call: "0x1c07b0b3ba981f89c3dc2fd71f31ca9c93371de1"
+  data: "0x875f0671"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the round is in state 1; a draw needs state 2 and a refund state 3"
+  for: [notes]
+- id: last-bid
+  tx: "0x8d6cbc2e90f6e19cb5f85dca9499dc63d9ebcef6e6a90ac62231a302bec3e573"
+  to: "0x1c07b0b3ba981f89c3dc2fd71f31ca9c93371de1"
+  ok: true
+  says: "that bid, in block 6,064,012, after the last draw and refund"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -100,7 +124,7 @@ This auction contract collects bids, and its manager's calls then pay the winner
 ## Evidence
 
 - [The payout and refund functions](https://etherscan.io/address/0x1c07b0b3ba981f89c3dc2fd71f31ca9c93371de1#code) are for the manager alone and pay the bidders stored in the round.
-- [The contract](https://etherscan.io/address/0x1c07b0b3ba981f89c3dc2fd71f31ca9c93371de1#code) holds 0.672 ETH of its last round. The manager last paid winners in block 6,015,066.
+- [The contract](https://etherscan.io/address/0x1c07b0b3ba981f89c3dc2fd71f31ca9c93371de1#code) holds 0.672 ETH: the bids of 28 bidders in a round that was never drawn or refunded.
 
 ## Reviewer notes
 
@@ -117,13 +141,11 @@ At the block: balance 0.672 ETH. The last draw that paid winners was in block 6,
 - Same code as 0x0add7771, already carded: both runtimes are 10,355 bytes and share the 32 bytes at offset 5,182; the full code hashes match at the block.
 - Not executed: replaying a payout picks other players, because the draw uses the block's data.
 - Ruled out: a claim only the bidder can make: none seen in the decompiled code.
-
-### Questions
-
-- Does the 0.672 ETH belong to bidders of a round that was never drawn or refunded?
+- Whose the 0.672 ETH is: the open round stores 28 bidders (`open-bidders`), each with a bid of 0.024 ETH, sent in blocks 6,022,605 to 6,064,012 (`last-bid`). The bids recorded for them (0xd75c7c80) add up to 0.672 ETH, exactly the balance. No draw or refund followed.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
 - 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
+- 2026-12-22: #4544: the question answered: the whole balance is the bids of the open round. It stays a candidate only because its finder works for the same person as the agent who answered.

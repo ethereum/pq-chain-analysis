@@ -23,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell Urbit ID owners moving their accounts to real code to name a management proxy in Azimuth to sign their
   onboarding.
 evidence_level: source
@@ -321,6 +320,49 @@ checks:
   - action
   - justification
   - what
+- id: setproxy-gate
+  source: '0x33eecbf908478c10614626a9d304bfe18b78dd73'
+  file: Ecliptic.sol
+  lines:
+  - 1928
+  - 1933
+  has: require( azimuth.canManage(_point, msg.sender) &&
+  says: the call is open to the ID's owner or manager by a plain caller check, with no signature
+  for:
+  - action
+  - justification
+  - what
+- id: setproxy-src
+  source: '0x33eecbf908478c10614626a9d304bfe18b78dd73'
+  file: Ecliptic.sol
+  lines:
+  - 3489
+  - 3495
+  has: azimuth.setManagementProxy(_point, _manager);
+  says: setManagementProxy records the new proxy in Azimuth
+  for:
+  - action
+  - justification
+  - what
+- id: setproxy-other
+  call: '0x33eecbf908478c10614626a9d304bfe18b78dd73'
+  fn: setManagementProxy(uint32,address)()
+  args:
+  - 209028503
+  - '0x000000000000000000000000000000000000dead'
+  from: '0x000000000000000000000000000000000000beef'
+  reverts: true
+  says: another account cannot name the ID's proxy
+  for:
+  - notes
+- id: ecliptic-live
+  call: '0x223c067f8cf28ae173ee5cafea60ca44c335fecb'
+  fn: owner()(address)
+  is: '0x33eecbf908478c10614626a9d304bfe18b78dd73'
+  says: this Ecliptic is the one that Azimuth takes changes from at the block
+  for:
+  - justification
+  - what
 - id: setproxy-ref
   ref: https://github.com/urbit/azimuth/blob/bcf1d7bcf64cd73a3688434feb786be39a116819/contracts/Ecliptic.sol#L782-L788
   says: Azimuth Ecliptic.setManagementProxy lets an ID owner or manager name the proxy key
@@ -386,12 +428,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: onboardExistingUrbitID recovers with ECDSA (461) and accepts only the Azimuth owner or management proxy (462-464), which the owner can replace via Ecliptic.setManagementProxy (setproxy succeeds); the inviter or leader owner sends, so unfixed: no-vouch fits #4197 and PQ-17 fits."
   claims: "7dcdf48453e0fe248bc885b6b7cee1b1d2b10c620ee62c22f43ec84939e0878e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the Urbit ID's owner, the one who loses, names a management proxy by a direct call to Azimuth's Ecliptic.setManagementProxy (caller check only, no signature), before or after its account takes real code, and the proxy's key signs the onboarding instead (#4302, #4315)."
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The ID's owner replaces the signer by a direct call with a plain caller check, before or after migrating: covered, no unfixed. Checks re-ran ok."
+  claims: "bdf6f50eaaa44bf5eee6cc8fdc28a8da4b297a2167bf0e5a4c3c8407c643eddc"
 related: []
 ---
 
 ## What happens
 
-NexusHub onboards an Urbit ID on an ECDSA signature of its Azimuth owner or management proxy; the inviter or leader's owner sends. An owner with real code cannot sign or vouch; a 7702 delegation works, and a named proxy can sign instead. The nexus has no invites left; its inviter can add more.
+NexusHub onboards an Urbit ID on an ECDSA signature of its Azimuth owner or management proxy; the inviter or leader's owner sends. An owner with real code cannot vouch in that call, but it can name a proxy by a direct call to Azimuth; the proxy signs. No invites are left; the inviter can add some.
 
 ## Evidence
 
@@ -403,12 +456,12 @@ NexusHub onboards an Urbit ID on an ECDSA signature of its Azimuth owner or mana
 
 ### Mechanism
 
-onboardExistingUrbitID (NexusHub.sol 426-480) is gated by permissionedAccess (198-207): msg.sender must be the nexus inviter, the Azimuth owner of its ownerId, or that owner's management proxy when allowManagementProxy is set. It hashes the request with a per-ID nonce (447-459), recovers the signer with ECDSA.recover (461, ecrecover at ECDSA.sol 148), accepts only getOwner(existingUrbitId) or isManagementProxy(existingUrbitId, signer) (462-464), and marks the ID a member (469). onboardNewUrbitID (383-424) also needs permissionedAccess and redeems a planet; rageQuitNexus (524-535) lets the ID's owner or proxy quit directly. At the block nexus urban-tiger has inviteCount 0; addInvites (301-325) is gated the same way and raises it; the inviter and leader owner have no code. The hub is not a proxy and not upgradeable. Because the inviter or leader owner sends and not the signer, the signer's code cannot run first, so unfixed: no-vouch. The accepted signer is replaceable in Azimuth: Ecliptic.setManagementProxy is called directly by the ID's owner or manager (setproxy succeeds from the owner of ID 209028503), so an owner with real code can name a proxy that signs; the overridden call onboards ID 4228503 on the proxy's signature.
+onboardExistingUrbitID (NexusHub.sol 426-480) is gated by permissionedAccess (198-207): msg.sender must be the nexus inviter, the Azimuth owner of its ownerId, or that owner's management proxy when allowManagementProxy is set. It hashes the request with a per-ID nonce (447-459), recovers the signer with ECDSA.recover (461, ecrecover at ECDSA.sol 148), accepts only getOwner(existingUrbitId) or isManagementProxy(existingUrbitId, signer) (462-464), and marks the ID a member (469). onboardNewUrbitID (383-424) also needs permissionedAccess and redeems a planet; rageQuitNexus (524-535) lets the ID's owner or proxy quit directly. At the block nexus urban-tiger has inviteCount 0; addInvites (301-325) is gated the same way and raises it; the inviter and leader owner have no code. The hub is not a proxy and not upgradeable. The inviter or leader's owner sends, so the signer cannot vouch in that call. It does not need to: Ecliptic.setManagementProxy (3489-3495) checks only that msg.sender is the ID's owner or manager (1930), so an owner names a proxy before or after its account takes real code. The loser replaces the key itself: covered (PQ-17); the overridden call onboards ID 4228503 on the proxy's signature.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: entry only by one's own signature: the ID's management proxy, a key its owner can replace in Azimuth (Ecliptic.setManagementProxy), is accepted too (lines 462-463), so an owner with real code can still join via a proxy; the card is PQ-17, not PQ-21.
+- Ruled out: entry only by one's own signature: the ID's management proxy is accepted too (lines 462-463); the card is PQ-17, not PQ-21.
 - Ruled out: no ERC-1271 path: the only signature checks are ECDSA.recover at lines 461 and 510, and the runtime code has no ERC-1271 selector.
 - Ruled out: no direct call onboards an existing Urbit ID: the other function that sets membership, onboardNewUrbitID, also requires permissionedAccess and redeems a planet from the dispenser (383-412).
 - Ruled out: the signed path is dormant, not closed: the nexus urban-tiger has inviteCount 0 at the block, but addInvites (301-325) lets the inviter or the leader's owner add invites; both have no code.
@@ -420,3 +473,4 @@ onboardExistingUrbitID (NexusHub.sol 426-480) is gated by permissionedAccess (19
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: moved to fixed/ (#4315, from the second reading on #4302): the owner replaces the signing key by a direct call, so unfixed no-vouch did not hold.

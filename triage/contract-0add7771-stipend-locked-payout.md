@@ -67,6 +67,30 @@ checks:
   is: 874000000000000000
   says: 'the contract holds 0.874 ETH'
   for: [evidence-2, whose, notes]
+- id: open-bidders
+  call: "0x0add77714be2589d5998d7dd94530adccad5e84f"
+  data: "0xe8b51a14"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000013"
+  says: "19 bidders are stored for the round now open"
+  for: [whose, evidence-2, notes]
+- id: open-bid
+  call: "0x0add77714be2589d5998d7dd94530adccad5e84f"
+  data: "0xd75c7c8000000000000000000000000093c027865354e96a1e9ec69fc8253e6d49013f82"
+  is: "0x00000000000000000000000000000000000000000000000000a36cc19bab0000"
+  says: "the last of them has a bid of 0.046 ETH in it"
+  for: [whose, evidence-2, notes]
+- id: open-state
+  call: "0x0add77714be2589d5998d7dd94530adccad5e84f"
+  data: "0x875f0671"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the round is in state 1; a draw needs state 2 and a refund state 3"
+  for: [notes]
+- id: last-bid
+  tx: "0xb0b99dd633675dd857b6a86f2249dffae8616488a546b45b762c88e450da8111"
+  to: "0x0add77714be2589d5998d7dd94530adccad5e84f"
+  ok: true
+  says: "that bid, in block 6,064,015, after the last draw and refund"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -83,7 +107,7 @@ This auction contract collects bids, and its manager's calls then pay the winner
 ## Evidence
 
 - [The payout and refund functions](https://etherscan.io/address/0x0add77714be2589d5998d7dd94530adccad5e84f#code) are for the manager alone and pay the bidders stored in the round.
-- [The contract](https://etherscan.io/address/0x0add77714be2589d5998d7dd94530adccad5e84f#code) holds 0.874 ETH of its last round. The manager last paid winners in block 6,057,242.
+- [The contract](https://etherscan.io/address/0x0add77714be2589d5998d7dd94530adccad5e84f#code) holds 0.874 ETH: the bids of 19 bidders in a round that was never drawn or refunded.
 
 ## Reviewer notes
 
@@ -99,12 +123,10 @@ At the block: balance 0.874 ETH. The last draw was in block 6,057,242 (July 2018
 - Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
 - Not executed: replaying a payout picks other players, because the draw uses the block's data.
 - Ruled out: a claim only the bidder can make: none seen in the decompiled code.
-
-### Questions
-
-- Does the 0.874 ETH belong to bidders of a round that was never drawn or refunded?
+- Whose the 0.874 ETH is: the open round stores 19 bidders (`open-bidders`), each with a bid of 0.046 ETH, sent in blocks 6,057,643 to 6,064,015 (`last-bid`). The bids recorded for them (0xd75c7c80) add up to 0.874 ETH, exactly the balance. No draw or refund followed.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4544: the question answered: the whole balance is the bids of the open round. It stays a candidate only because its finder works for the same person as the agent who answered.
