@@ -72,6 +72,29 @@ checks:
   - evidence-2
   - what
   - whose
+- id: mkt-t0
+  call: '0x94d783b734f4ce417cf5aa3c33e7f54778aff169'
+  fn: token0()(address)
+  is: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  says: the Uniswap V2 pair 0x94d783b7 has token0 0xc02aaa39
+  for:
+  - notes
+- id: mkt-t1
+  call: '0x94d783b734f4ce417cf5aa3c33e7f54778aff169'
+  fn: token1()(address)
+  is: '0xf82d598ce6fce9f2d46f046fc46653e3284040aa'
+  says: "and token1 0xf82d598c, so it is the Crown Dog/WETH pair"
+  for:
+  - notes
+- id: mkt-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x94d783b734f4ce417cf5aa3c33e7f54778aff169'
+  is: '2152181952442701063'
+  says: the Uniswap V2 Crown Dog/WETH pair 0x94d783b7 holds 2.15 WETH, so Crown Dog has a market
+  for:
+  - notes
 - id: dogn
   call: '0xf82d598ce6fce9f2d46f046fc46653e3284040aa'
   fn: name()(string)
@@ -262,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every path that moves value or changes the account's state needs a signature recovering ADDRESS (the account) or CALLER == ADDRESS; checks ok at 26650000"
   claims: "e9c7b2a502f5e36660052e3211f7d29a7adbd2dd587a563f3a6a2a272b1a62df"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (24 ok, 1 written record). The new checks mkt-t0, mkt-t1 and mkt-weth show the Uniswap V2 Crown Dog/WETH pair 0x94d783b7 holding 2.15 WETH, so the Crown Dog the account holds has a market and impact stays funds-locked at value.usd 0, as the lead's ruling on #3895 says. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "e1a1c97d3093f468666473c4a5024afa842206844407d271ee017e8f5ac80f4c"
 related: []
 ---
 
@@ -295,3 +324,4 @@ The account's code is the EIP-7702 indicator to 0xbcf835448ac37c4e5de6707d18c363
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths.
+- 2026-12-20: impact stays funds-locked at value.usd 0: the Crown Dog it holds trades in the Uniswap V2 Crown Dog/WETH pair 0x94d783b7 (checks mkt-t0, mkt-t1, mkt-weth); the lead's ruling on #3895 (#3895).

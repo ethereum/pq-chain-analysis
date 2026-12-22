@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic that accepts another key, before this account takes
   real code.
 evidence_level: bytecode
@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading: corrected the digest note: the code builds an EIP-712 digest itself (struct hash over the call's fields, domain over CHAINID and the account's address, 0x1901 prefix), so the signature binds the arguments and is not a caller-supplied digest; own-key compare holds. All 11 checks re-ran ok on the node at block 26,438,999."
   claims: "42ba01b2e5c885c2174e84e0674b79a5d19168c9d81b55c3688b90368df50cd9"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Its two open questions (key holder, earlier delegate) stay open and do not bear on impact."
+  claims: "2bdcd9d5e8d33eb28c7f51cedc4fb309a709a5fc7f27ad00589b9f9213cbee82"
 related: []
 ---
 
@@ -191,3 +197,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 4,147 bytes of unv
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact liveness (#3895).

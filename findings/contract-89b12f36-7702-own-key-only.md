@@ -126,6 +126,29 @@ checks:
   for:
   - action
   - evidence-3
+- id: mkt-t0
+  call: '0x55d5c232d921b9eaa6b37b5845e439acd04b4dba'
+  fn: token0()(address)
+  is: '0x2b591e99afe9f32eaa6214f7b7629768c40eeb39'
+  says: the Uniswap V2 pair 0x55d5c232 has token0 0x2b591e99
+  for:
+  - notes
+- id: mkt-t1
+  call: '0x55d5c232d921b9eaa6b37b5845e439acd04b4dba'
+  fn: token1()(address)
+  is: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  says: "and token1 0xc02aaa39, so it is the HEX/WETH pair"
+  for:
+  - notes
+- id: mkt-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x55d5c232d921b9eaa6b37b5845e439acd04b4dba'
+  is: '75912299547095709335'
+  says: the Uniswap V2 HEX/WETH pair 0x55d5c232 holds 75.91 WETH, so HEX has a market
+  for:
+  - notes
 - id: t1
   call: '0x68e7e90d4884c923011023b2472998f840723a03'
   fn: balanceOf(address)(uint256)
@@ -246,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: sweeps signed by another key revert BadSig, unsigned ones refuse other callers, the relayed sweep succeeded and held-token balances were read; no other finding filed."
   claims: "9f1ff532437195c056665cb1c8efe9781a9f4a8752db96628a6292cbb492653d"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (24 ok, 2 written records). The hex check reads 1 HEX held. The new checks mkt-t0, mkt-t1 and mkt-weth show the Uniswap V2 HEX/WETH pair 0x55d5c232 holding 75.91 WETH, so HEX has a market and impact stays funds-locked at value.usd 0, as the lead's ruling on #3895 says. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "134a420d0112404adc048084e520291693982ad42c78ec3b5346a0a69cf102c3"
 related: []
 ---
 
@@ -277,3 +306,4 @@ The address is an EOA (nonce 38) whose code is an EIP-7702 delegation to unverif
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact stays funds-locked at value.usd 0: the HEX it holds trades in the Uniswap V2 HEX/WETH pair 0x55d5c232 (checks mkt-t0, mkt-t1, mkt-weth); the lead's ruling on #3895 (#3895).
