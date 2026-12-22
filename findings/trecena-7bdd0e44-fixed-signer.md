@@ -1,11 +1,11 @@
 ---
 id: trecena-7bdd0e44-fixed-signer
 format: 2
-title: Trecena stops approving players if its fixed signer key takes real code
+title: Trecena's approval key cannot be replaced if its account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the fixed approval key takes real code; players who submit its signatures cannot make
-  it vouch.
+justification: Breaks only if the fixed approval key's account takes real code; that account can vouch in each approval
+  transaction.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,8 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: third-party
-action: Deploy a new contract with a replaceable signer if the approval key's account is to take real code.
+action: Plan for the approval key's account to vouch in every approval transaction before it takes real code.
 evidence_level: source
 checks:
 - id: immutable
@@ -105,10 +104,22 @@ checks:
   file: contracts/Trecena.sol
   lines:
   - 346
-  - 349
+  - 351
   has: msg.sender,
-  says: the signed message names the caller, and no check limits who the caller is
+  says: the signed message names the caller and the player separately, and no check limits who the caller is
   for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: nogate
+  source: '0x7bdd0e44f9e8ac6a620da5968c11d244d0a241bb'
+  file: contracts/Trecena.sol
+  line: 343
+  has: ) external blockNotExpired(expiryBlock) onlyCurrentCycle(trecenaCycleId) {
+  says: ReadyObsidianKnife guards only expiry and the current cycle before the signature
+  for:
+  - action
   - justification
   - what
 - id: ozzero
@@ -154,11 +165,9 @@ checks:
 - id: mayornonce
   nonce: '0x3602f5bc9a6eeafbc7d0a09a434042c25ce4fd97'
   is: 0
-  says: the approval key's account has never sent a transaction, so others submit its signatures
+  says: the approval key's account has never sent a transaction
   for:
   - evidence-2
-  - justification
-  - what
 - id: usdc
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
@@ -204,16 +213,22 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Each claim rests on a passing check: immutable TemploMayor in all three approval functions, no caller gate, ReceiveRewards pays without signature, 19.8 USDC as read."
   claims: "121919241006a7b92795108d47f4e5a2f8788121406e1f3f303a143512d86a05"
+- who: "skylenet:T-01a29a8c-956f-719f-90a6-30171f003b69, Amazon Ergo"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed message binds the caller and the player separately and the approval functions guard only expiry and the current cycle, so the Mayor key's own account can send each approval and vouch for it; the covered reading holds and no claim is contradicted."
+  claims: "5e9dc1fdea39fd555c80f2330b49c40cdf381e2f83e7da0e493cda7d54baf34c"
 related: []
 ---
 
 ## What happens
 
-Only approved players can offer USDC, and only a signature of one key fixed at deployment approves, disarms or rearms a player. If that key's account takes real code, its signatures stop counting; an EIP-7702 delegation keeps working. Players submit its signatures and cannot make it vouch.
+Only approved players can offer USDC, and one fixed key signs every approval, disarm and rearm. If that key's account takes real code, an approval counts only in a transaction where that account vouches for it; an EIP-7702 delegation keeps working. Past offerings stay claimable without a signature.
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0x7bdd0e44f9e8ac6a620da5968c11d244d0a241bb#code) compares the recovered signer with the immutable TemploMayor in all three approval functions.
+- The [verified source](https://etherscan.io/address/0x7bdd0e44f9e8ac6a620da5968c11d244d0a241bb#code) recovers each approval with ECDSA, binds the caller and player separately, and reverts unless the signer is the immutable TemploMayor.
 - The [approval key](https://etherscan.io/address/0x3602f5bc9a6eeafbc7d0a09a434042c25ce4fd97) has no code and has sent no transaction; the contract holds 19.8 USDC of offerings.
 - [ReceiveRewards](https://etherscan.io/address/0x7bdd0e44f9e8ac6a620da5968c11d244d0a241bb#code) pays a player's offerings back to the caller with no signature.
 
@@ -221,7 +236,7 @@ Only approved players can offer USDC, and only a signature of one key fixed at d
 
 ### Mechanism
 
-ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (lines 338-437) hash an EIP-712 message naming msg.sender as caller, the player, the cycle and an expiry block, recover it with OpenZeppelin ECDSA.recover and revert unless the signer equals the immutable TemploMayor, set once in the constructor (lines 31, 142). Ready and Rearm set isApproved for 13 cycles; Disarm clears it and sets isRevoked. SunOffering and MoonOffering (via _executeOffering, line 466) require isApproved for the current cycle. No other function writes isApproved or isRevoked, and the contract has no owner, setter or upgrade path. ReceiveRewards (lines 508-548) pays msg.sender its offering or winnings after the cycle ends, with no signature. Under EIP-8151, once TemploMayor's account has real code, ecrecover returns nothing, ECDSA.recover reverts on the zero address (ECDSA.sol line 149), and no new approval, disarm or rearm passes. At block 26,438,999 TemploMayor is 0x3602...fd97, an account with no code and nonce 0; the current cycle is 390; the contract holds 19,800,000 USDC units, equal to totalHistoricalVolume, so offerings were made and are unclaimed.
+ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (lines 338-437) hash an EIP-712 message naming msg.sender as caller, the player, the cycle and an expiry block, recover it with OpenZeppelin ECDSA.recover and revert unless the signer equals the immutable TemploMayor, set once in the constructor (lines 31, 142). Ready and Rearm set isApproved for 13 cycles; Disarm clears it and sets isRevoked. SunOffering and MoonOffering (via _executeOffering, line 466) require isApproved for the current cycle. No other function writes isApproved or isRevoked, and the contract has no owner, setter or upgrade path. ReceiveRewards (lines 508-548) pays msg.sender its offering or winnings after the cycle ends, with no signature. Under EIP-8151, once TemploMayor's account has real code, ecrecover returns nothing and ECDSA.recover reverts on the zero address (ECDSA.sol line 149), so an approval sent by anyone else stops counting. The signed message names msg.sender and the player separately (lines 346-351, 379-384, 413-418), and the functions guard only expiry and the current cycle (lines 343, 376, 409), so the key's own account can send each call itself, naming any player, and vouch for its signature in that transaction; approvals then continue. At block 26,438,999 TemploMayor is 0x3602...fd97, an account with no code and nonce 0; the current cycle is 390; the contract holds 19,800,000 USDC units, equal to totalHistoricalVolume, so offerings were made and are unclaimed.
 
 ### Checks
 
@@ -231,9 +246,10 @@ ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (lines 338-437) h
 - Ruled out: a fixed gas amount: ECDSA.recover uses Solidity's ecrecover, which forwards the available gas, so nothing breaks with nobody migrating.
 - Ruled out: locked funds: ReceiveRewards returns offerings to the player's own call without any signature (lines 522, 545), so only new approvals and revocations stop.
 - Ruled out: a way to replace the key: TemploMayor is immutable and the source has no owner, setter or upgrade function; the tool read no proxy slot and no owner().
-- Ruled out: covered by the vouch: nothing gates who sends an approval, and the key's account has nonce 0, so players send them; the key holder could send an approval itself naming its own address as caller and vouch, but the card follows the ruling for users who submit a fixed key's signatures (third-party).
+- Covered by the vouch: the signed message names the caller and the player separately (lines 346-351), and the functions guard only expiry and the current cycle (lines 343, 376, 409), so the key's own account can send each approval itself and vouch for its signature in that transaction.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: re-read against the other Trecena cards: the Mayor key's own account can send its approvals and vouch, so the amended EIP-8151 covers it; `unfixed` dropped.
