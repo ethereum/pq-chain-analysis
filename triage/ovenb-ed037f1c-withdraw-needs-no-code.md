@@ -116,6 +116,57 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: total
+  call: '0xed037f1c609a7ba4bd12ef317ce599923203c0e9'
+  fn: 'totalSupplyFriesTokens()(uint256)'
+  is: 1000000000000000000
+  says: 'the pool records 1 fUSD staked in all'
+  for:
+  - notes
+  - whose
+- id: their-code
+  code: '0x7b933624adb126ce3b0526f29b7d64f1e872d6a1'
+  is: empty
+  says: 'the sole staker has no code at the block'
+  for:
+  - notes
+  - evidence-2
+- id: claim
+  source: '0xed037f1c609a7ba4bd12ef317ce599923203c0e9'
+  file: 'contracts/OvenB.sol'
+  line: 261
+  has: 'function claim() public noContractAllowed {'
+  says: 'claim carries the same check'
+  for:
+  - notes
+- id: force-source
+  source: '0xed037f1c609a7ba4bd12ef317ce599923203c0e9'
+  file: 'contracts/OvenB.sol'
+  line: 365
+  has: 'function forceExchange(address toTransmute)'
+  says: 'forceExchange pays an overfilled account its deposit in the base token'
+  for:
+  - notes
+- id: force
+  call: '0xed037f1c609a7ba4bd12ef317ce599923203c0e9'
+  data: '0x6ba478d20000000000000000000000007b933624adb126ce3b0526f29b7d64f1e872d6a1'
+  from: '0x5a0145065e7bc66d36a4722ad159c1305c8e42cd'
+  is: '0x'
+  says: 'a no-code caller can forceExchange the sole staker'
+  for:
+  - notes
+- id: force-code
+  call: '0xed037f1c609a7ba4bd12ef317ce599923203c0e9'
+  data: '0x6ba478d20000000000000000000000007b933624adb126ce3b0526f29b7d64f1e872d6a1'
+  from: '0x5a0145065e7bc66d36a4722ad159c1305c8e42cd'
+  override:
+    '0x7b933624adb126ce3b0526f29b7d64f1e872d6a1':
+      code: '0x00'
+  is: '0x'
+  says: 'the same call succeeds when the staker''s account has one byte of code'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -131,14 +182,14 @@ This Oven keeps the fUSD that users put in and gives it back only to the user it
 
 ## Evidence
 
-- [unstake and exit](https://etherscan.io/address/0xed037f1c609a7ba4bd12ef317ce599923203c0e9#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [unstake and exit](https://etherscan.io/address/0xed037f1c609a7ba4bd12ef317ce599923203c0e9#code) refuse a caller that has code. forceExchange can pay an overfilled staker its deposit in the base token.
 - [The contract](https://etherscan.io/address/0xed037f1c609a7ba4bd12ef317ce599923203c0e9#code) holds 1 fUSD. 0x7b933624 can take out 1 fUSD today, but not once its account has code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-unstake and exit carry a check that reads the caller's code size, and pay only the caller. claim, which pays out what a stake has been exchanged into, carries the check too. No admin function pays one account's stake for it.
+unstake and exit carry a check that reads the caller's code size, and pay only the caller. claim, which pays out what a stake has been exchanged into, carries the check too. No admin function pays one account's stake for it. forceExchange(toTransmute) has the same check on its caller and pays the stake to toTransmute: it succeeds for the sole staker at the block, paying the deposited amount in USDC to the staker and the excess yield to the caller.
 
 At the block, 1 account has a stake, 1 fUSD in all; it has no code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
 
@@ -148,6 +199,10 @@ At the block, 1 account has a stake, 1 fUSD in all; it has no code. Code adopted
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0x7b933624, which has no code, can call unstake, and is refused once it has one byte of code.
 - Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
+
+### Questions
+
+- Is this entry affected? forceExchange pays the sole staker its 1 fUSD stake as 1 USDC when its pending yield exceeds the stake, and succeeds even when the staker's account has code. If that reaches the same balance, the entry is not affected.
 
 ### History
 

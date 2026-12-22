@@ -2,7 +2,7 @@
 id: sphynxvault-2cce5904-withdraw-needs-no-code
 format: 2
 title: 'Depositors whose account has code cannot get their ERA back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a deposit refuses an account with code; 3 accounts with a deposit already have some.'
 category: migration-notice
@@ -149,12 +149,90 @@ checks:
   for:
   - action
   - notes
+- id: total
+  call: '0x2cce59044b444dc76ae1981cc6171d9766896c58'
+  fn: 'totalShares()(uint256)'
+  is: 43707060417206447502270
+  says: 'the vault records 43,707.06 shares in all'
+  for:
+  - notes
+  - whose
+- id: assets
+  call: '0x2cce59044b444dc76ae1981cc6171d9766896c58'
+  fn: 'balanceOf()(uint256)'
+  is: 40173911926889225926128313
+  says: 'the vault holds 40,173,911.93 ERA in all'
+  for:
+  - notes
+- id: available
+  call: '0x2cce59044b444dc76ae1981cc6171d9766896c58'
+  fn: 'available()(uint256)'
+  is: 410513216286043502019029
+  says: '410,513.22 ERA is available locally'
+  for:
+  - notes
+- id: full
+  call: '0x2cce59044b444dc76ae1981cc6171d9766896c58'
+  data: '0x2e1a7d4d0000000000000000000000000000000000000000000000476b723c81589c8e79'
+  from: '0x9be6010695d651b10e72f2490256c215c36673cf'
+  override:
+    '0x9be6010695d651b10e72f2490256c215c36673cf':
+      code: '0x'
+  reverts_with: 'SafeMath: subtraction overflow'
+  says: 'the vault cannot pay a full withdrawal now'
+  for:
+  - notes
+- id: in-case
+  source: '0x2cce59044b444dc76ae1981cc6171d9766896c58'
+  file: 'SphynxVault.sol'
+  line: 1081
+  has: 'require(_token != address(token), "Token cannot be same as deposit token");'
+  says: 'inCaseTokensGetStuck refuses the deposit token'
+  for:
+  - notes
+- id: code-2
+  code: '0x20ad21f9d4b4ff13a562a6f5123e65127ff23c0b'
+  is: delegation
+  says: 'one of the three depositors with code has a delegation'
+  for:
+  - notes
+- id: stake-2
+  call: '0x2cce59044b444dc76ae1981cc6171d9766896c58'
+  fn: 'userInfo(address)(uint256)'
+  args:
+  - '0x20ad21f9d4b4ff13a562a6f5123e65127ff23c0b'
+  is: 308024949033280394274
+  says: '0x20ad21f9 has 308.025 vault shares in it'
+  for:
+  - notes
+- id: code-3
+  code: '0x248d8cbf0c7854f285c2c1c4e601a2bbc687138b'
+  is: delegation
+  says: 'one of the three depositors with code has a delegation'
+  for:
+  - notes
+- id: stake-3
+  call: '0x2cce59044b444dc76ae1981cc6171d9766896c58'
+  fn: 'userInfo(address)(uint256)'
+  args:
+  - '0x248d8cbf0c7854f285c2c1c4e601a2bbc687138b'
+  is: 31043906252918407
+  says: '0x248d8cbf has 0.0310439 vault shares in it'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and withdrawAll carry notContract reading extcodesize(msg.sender), pay only msg.sender, and revert with 'contract not allowed' once the caller has code. The vault records 43,707.06 shares and holds 40,173,911.93 ERA with 410,513.22 ERA available; 3 depositors have EIP-7702 delegations holding 1,317.46, 308.025 and 0.0310439 shares, their withdrawal is refused today and passes once the delegation is cleared; a full withdrawal of the largest stake reverts because the vault cannot pay it now, and inCaseTokensGetStuck refuses the deposit token. No other card covers this address."
+  claims: "4d425feca06383d141b9c1ecd3df8a6ba63a28fa5aa855bb27c7ad76d48d7518"
 related: []
 ---
 

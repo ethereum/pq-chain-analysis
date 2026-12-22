@@ -2,7 +2,7 @@
 id: coinflip-6607eb51-stipend-locked-payout
 format: 2
 title: 'Coinflip pays wins only by a transfer in the oracle''s callback'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the oracle''s callback pays a win, by transfer, and it runs once; a coded winner loses its win and its stake.'
 category: migration-notice
@@ -138,12 +138,68 @@ checks:
   is: contract
   says: 'the coordinator''s owner is a contract'
   for: [notes]
+- id: owner-target
+  call: '0x463219821e151c0c44364c27833e39386c48e64f'
+  fn: getVRFCoordinator()(address)
+  is: '0x271682deb8c4e0901d1a1550ad2e64d568e69909'
+  says: 'the owner wrapper points at this coordinator'
+  for: [notes]
+- id: owner-owner
+  call: '0x463219821e151c0c44364c27833e39386c48e64f'
+  fn: owner()(address)
+  is: '0xcc4b5b07316be81ed6edb44ca61e4cab28a1950d'
+  says: 'the wrapper''s owner is a Gnosis Safe'
+  for: [notes]
+- id: safe-mastercopy
+  call: '0xcc4b5b07316be81ed6edb44ca61e4cab28a1950d'
+  fn: masterCopy()(address)
+  is: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  says: 'the owner is a Gnosis Safe proxy'
+  for: [notes]
+- id: safe-owners
+  call: '0xcc4b5b07316be81ed6edb44ca61e4cab28a1950d'
+  fn: getOwners()(address[])
+  is: ['0x1a2c8cb633c4768cae363b175b3d9bd7414f02f1', '0x582b97365b846f59bcaec80753d0756f66d2e12a', '0x1a9afaea5a3d20f7a20082c6f1da655f73be96fc', '0xb65b6d224351cd61f856c227b2d5cfc611e9b2d8', '0x4cd248bc8ce09ed1c0c0688c75c38902ac761967', '0x236bff6a0239066d6586bd6f44021ae9a2d850b0', '0xab70e084de1da8289079c0acc1b40bb05cd7b8eb', '0x09afdcde1a87ad9ace7d965f580eff05ee1c7dc3', '0x9ea1f784ae2c14dd39667031a4df4553d5690c80', '0x44713da18a0dd5c64ea7231651c16d177d09fbb5', '0x7c704eb7c6454d9c2cd3f460386a21adda71a8a7', '0x99b5c70f7cf97a44491466483439b630e875d773']
+  says: 'twelve signers can act for it'
+  for: [notes]
+- id: safe-threshold
+  call: '0xcc4b5b07316be81ed6edb44ca61e4cab28a1950d'
+  fn: getThreshold()(uint256)
+  is: 4
+  says: 'four of them must sign'
+  for: [notes]
+- id: safe-nonce
+  call: '0xcc4b5b07316be81ed6edb44ca61e4cab28a1950d'
+  fn: nonce()(uint256)
+  is: 184
+  says: 'the Safe has executed 184 transactions'
+  for: [notes]
+- id: register-path
+  call: '0x463219821e151c0c44364c27833e39386c48e64f'
+  data: '0x6f64f03f000000000000000000000000c7939725901002c25e66ac11a170385b484d342c00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002'
+  from: '0xcc4b5b07316be81ed6edb44ca61e4cab28a1950d'
+  is: '0x'
+  says: 'a call from the Safe registers a fresh proving key through the wrapper at the coordinator'
+  for: [notes]
+- id: register-gated
+  call: '0x463219821e151c0c44364c27833e39386c48e64f'
+  data: '0x6f64f03f000000000000000000000000c7939725901002c25e66ac11a170385b484d342c00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'Only callable by owner'
+  says: 'only the wrapper''s owner can register a key'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f98-065a-7390-8563-d9f4ca88c3fc, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Coinflip pays wins only by the coordinator's callback transfer; the VRF owner wrapper's 4-of-12 Safe can register a proving key through to the coordinator, so the missing key is not a closed path."
+  claims: "0f3e87f6b4ab8e504d425fa35fa4ef02511028ac0ca62f44dc8ee97b8c90c664"
 related: []
 ---
 
@@ -162,13 +218,14 @@ Coinflip takes bets in ETH and doubles a winning one. Only Chainlink's callback 
 
 requestCoinflip, open to any account while the game is active, asks Chainlink VRF v2 for a number and stores the player, the bet and its side (line 79). The callback pays a win (line 93), then a fee to VAULT, clears the bet and frees the player for the next one. The coordinator only records whether the callback succeeded, so after a refusal the bet stays stored for good, coinFlipsInProgress keeps the player out, and pendingPayouts keeps the win reserved.
 
-The code has no withdrawal for the owner, so nothing else moves the ETH. At the block: balance 0.313 ETH, game active, subscription 242 funded. The key hash 0xd89b2bf1 this contract was built with is not one the coordinator has registered (getRequestConfig lists four others), so the one bet of 0.103 ETH from block 15,194,395 is still unfulfilled (its commitment is set); the simulation runs the callback it would get, a win. The coordinator's owner 0x46321982 (a contract) is the only account that can call registerProvingKey. Dormant: the coordinator cannot answer this contract until a proving key matches its key hash (see Questions).
+The code has no withdrawal for the owner, so nothing else moves the ETH. At the block: balance 0.313 ETH, game active, subscription 242 funded. The key hash 0xd89b2bf1 this contract was built with is not one the coordinator has registered (getRequestConfig lists four others), so the one bet of 0.103 ETH from block 15,194,395 is still unfulfilled (its commitment is set); the simulation runs the callback it would get, a win. The coordinator's owner 0x46321982 is Chainlink's VRF owner wrapper: its registerProvingKey forwards to the coordinator, and its owner is a Gnosis Safe (0xcc4b5b07, 4 of 12 signers, 184 transactions executed). A registerProvingKey call from that Safe with a fresh key succeeds through the wrapper at the coordinator, and a call from any other address reverts. The path is open, not closed for good: the missing key is a state Chainlink can change, and whether it holds the key for 0xd89b2bf1 is off-chain. The bet stays unfulfilled until it does.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
+- The owner path: 0x46321982 is Chainlink's VRF owner wrapper (getVRFCoordinator is the coordinator), and its owner is the Gnosis Safe 0xcc4b5b07 (masterCopy 0xd9db270c, 12 owners, threshold 4, nonce 184). A registerProvingKey call with a fresh key from the Safe succeeds through the wrapper at the coordinator; from any other address it reverts `Only callable by owner`.
 - Ruled out: a claim or refund by the player: none.
 - Ruled out: an owner rescue: the owner can only change settings.
 
@@ -177,7 +234,4 @@ The code has no withdrawal for the owner, so nothing else moves the ETH. At the 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4547: filed as a candidate under PQ-40 from a scan of games whose payout runs only in an oracle's callback.
 - 2026-12-22: #4575: corrected: the coordinator has no proving key for the contract's key hash, so its one bet is still unfulfilled; stays a candidate with its question.
-
-### Questions
-
-- The coordinator's owner 0x46321982 is the only account that can call registerProvingKey for the key hash 0xd89b2bf1 this contract was built with, and the coordinator cannot answer its one request until one is registered. Can that owner register it, or is the path closed for good?
+- 2026-12-22: #4639: answered: the coordinator's owner is a VRF owner wrapper whose owner is a live Gnosis Safe, and a registerProvingKey call from it reaches the coordinator; the path is open, not closed for good. Confirmed.

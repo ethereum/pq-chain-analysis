@@ -2,7 +2,7 @@
 id: staking-ba7953ff-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their OBTC back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -116,12 +116,103 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: total
+  call: '0xba7953ff38cf19a77c2b894ae5e2d8690433e0aa'
+  fn: 'totalSupply()(uint256)'
+  is: 1807712724975934960000
+  says: 'the pool records 1,807.71 OBTC staked in all'
+  for:
+  - notes
+  - whose
+- id: owner-take
+  source: '0xba7953ff38cf19a77c2b894ae5e2d8690433e0aa'
+  file: 'Staking.sol'
+  lines:
+  - 893
+  - 896
+  has: 'block.timestamp >= periodFinish + 2 hours, "Lock Time is not over"'
+  says: 'the owner can take tokens out after the reward period'
+  for:
+  - notes
+- id: holder-1
+  code: '0x9b88ac57ff1f334e695ac59356306b036e92858a'
+  is: empty
+  says: 'one of the eleven stakers has no code'
+  for:
+  - notes
+- id: holder-2
+  code: '0xbbe24e13023836637c7a34598f759dd54e481aa8'
+  is: empty
+  says: 'one of the eleven stakers has no code'
+  for:
+  - notes
+- id: holder-3
+  code: '0xee8f98efd131c4227506556da9d889a116764266'
+  is: empty
+  says: 'one of the eleven stakers has no code'
+  for:
+  - notes
+- id: holder-4
+  code: '0xc1f20d024b5fc73815b140a4847cb544dc66ca80'
+  is: empty
+  says: 'one of the eleven stakers has no code'
+  for:
+  - notes
+- id: holder-5
+  code: '0xbf7ca85e081441ea676f5d8721a7ab9853508aad'
+  is: empty
+  says: 'one of the eleven stakers has no code'
+  for:
+  - notes
+- id: holder-6
+  code: '0xdd815fa5e30c8ef95fee09a62f8d74576a5a9eb5'
+  is: empty
+  says: 'one of the eleven stakers has no code'
+  for:
+  - notes
+- id: holder-7
+  code: '0xb3c46744304e2563c2969477e4863e347bb08950'
+  is: empty
+  says: 'one of the eleven stakers has no code'
+  for:
+  - notes
+- id: holder-8
+  code: '0xfae0dee509498f98fd912d021f0c3ba89344a83c'
+  is: empty
+  says: 'one of the eleven stakers has no code'
+  for:
+  - notes
+- id: holder-9
+  code: '0xfa265a98732ad5267a1d9db8da434aabc4ba18c0'
+  is: empty
+  says: 'one of the eleven stakers has no code'
+  for:
+  - notes
+- id: holder-10
+  code: '0x223f30d57066eb1e953809432c6282f019b93e6f'
+  is: empty
+  says: 'one of the eleven stakers has no code'
+  for:
+  - notes
+- id: holder-11
+  code: '0xb4a95506ac100d0b822f5ac285bdb60cb2eb30e7'
+  is: empty
+  says: 'one of the eleven stakers has no code'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and emergencyWithdraw carry notContract reading extcodesize(msg.sender), pay only msg.sender, and revert with 'contract not allowed' once the caller has code; a no-code caller takes 900 OBTC today. The pool holds 4,484.89 OBTC and records 1,807.71 staked for 11 stakers, all with no code; the owner's removeTokens is locked until two hours after the reward period. No other card covers this address."
+  claims: "0825168b09b098b70e3a25c8c9bab0a47d97266df05784c4eab130fed961a606"
 related: []
 ---
 

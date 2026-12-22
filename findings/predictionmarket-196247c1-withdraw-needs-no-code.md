@@ -2,7 +2,7 @@
 id: predictionmarket-196247c1-withdraw-needs-no-code
 format: 2
 title: 'Winners whose account has code cannot claim their HILO winnings'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only payout of a winning bet refuses an account with code; 2 accounts with open winnings already have some.'
 category: migration-notice
@@ -149,12 +149,70 @@ checks:
   for:
   - whose
   - notes
+- id: their-ledger
+  call: '0x196247c168f1b94d969cf24f044c1fba9d394b48'
+  fn: 'ledger(uint256,address)(uint8,uint256,bool)'
+  args:
+  - 197
+  - '0xfc8433e78f40b0dab7ce2e026c79837aa1818e97'
+  is:
+  - 1
+  - 12500000000000000000000
+  - false
+  says: '0xfc8433e7 has a 12,500 HILO bear bet on round 197, unclaimed'
+  for:
+  - evidence-2
+  - notes
+- id: their2-code
+  code: '0x786f1476582fa1aa66bbb7a64e77ee677d75990d'
+  is: delegation
+  says: 'the second winner with code has a delegation'
+  for:
+  - notes
+- id: their2-open
+  call: '0x196247c168f1b94d969cf24f044c1fba9d394b48'
+  fn: 'claimable(uint256,address)(bool)'
+  args:
+  - 100
+  - '0x786f1476582fa1aa66bbb7a64e77ee677d75990d'
+  is: true
+  says: '0x786f1476 can still claim its winnings of round 100'
+  for:
+  - notes
+- id: their2-ledger
+  call: '0x196247c168f1b94d969cf24f044c1fba9d394b48'
+  fn: 'ledger(uint256,address)(uint8,uint256,bool)'
+  args:
+  - 100
+  - '0x786f1476582fa1aa66bbb7a64e77ee677d75990d'
+  is:
+  - 1
+  - 2000000000000000000000
+  - false
+  says: '0x786f1476 has a 2,000 HILO bear bet on round 100, unclaimed'
+  for:
+  - notes
+- id: recover-token
+  source: '0x196247c168f1b94d969cf24f044c1fba9d394b48'
+  file: 'contracts/PredictionMarket.sol'
+  line: 385
+  has: 'require(_token != address(token), "Cannot be prediction token address");'
+  says: 'the owner cannot recover the bet token'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: claim(uint256[]) carries notContract reading account.code.length, pays msg.sender its bets and winnings, and reverts with 'Contract not allowed' once the caller has code. The contract holds 391,841.09 HILO; two winners have EIP-7702 delegations, 0xfc8433e7 (12,500 HILO bear bet on round 197) and 0x786f1476 (2,000 HILO bear bet on round 100), both claimable today and refused for their coded account, passing once the delegation is cleared; recoverToken refuses the bet token. No other card covers this address."
+  claims: "98cc46d42e8d09207c99a7be95d7232c052382c6b3262cb4df51aff2f5801102"
 related: []
 ---
 
@@ -173,7 +231,7 @@ In this betting market users bet HILO on a price going up or down. A winner has 
 
 claim(uint256[]) carries notContract, which reads the caller's code size, and pays the caller its bets and winnings of the rounds it names. betBull and betBear carry the check too. The owner can't move the bet token: recoverToken refuses it.
 
-At the block, 14 accounts have open winning bets, 219,969.85 HILO staked on them; 2 of these accounts have code, both EIP-7702 delegations. The contract holds 391,841.09 HILO. A delegated account can clear its delegation with its key and then claim; code adopted in place under EIP-8298 would stay.
+At the block, 14 accounts have open winning bets, 219,969.85 HILO staked on them; 2 of these accounts have code, both EIP-7702 delegations: 0xfc8433e7 (12,500 HILO on round 197) and 0x786f1476 (2,000 HILO on round 100). The contract holds 391,841.09 HILO. A delegated account can clear its delegation with its key and then claim; code adopted in place under EIP-8298 would stay.
 
 ### Checks
 

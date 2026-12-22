@@ -2,7 +2,7 @@
 id: staking-0b51d8c2-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their OBTC back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -116,12 +116,79 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: total
+  call: '0x0b51d8c24f05f34c0fa1b2058860423d0ced10a7'
+  fn: 'totalSupply()(uint256)'
+  is: 1652515270450377800000
+  says: 'the pool records 1,652.52 OBTC staked in all'
+  for:
+  - notes
+  - whose
+- id: owner-take
+  source: '0x0b51d8c24f05f34c0fa1b2058860423d0ced10a7'
+  file: 'Staking.sol'
+  lines:
+  - 893
+  - 896
+  has: 'block.timestamp >= periodFinish + 2 hours, "Lock Time is not over"'
+  says: 'the owner can take tokens out after the reward period'
+  for:
+  - notes
+- id: holder-1
+  code: '0x4f5fff35ec6fcf5ddb70aa2079a78d19e94d57c3'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+- id: holder-2
+  code: '0x5b7bba5d0da508279365b80dae4220701dd13ea1'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+- id: holder-3
+  code: '0xdc42a7787e569d2b8012dfd2357160d8375b8d73'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+- id: holder-4
+  code: '0x8388e0f597e5671d658f88232193f98da0599f34'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+- id: holder-5
+  code: '0x95d10e627890d33ed8711f9b879d04d1244f3e70'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+- id: holder-6
+  code: '0xdd815fa5e30c8ef95fee09a62f8d74576a5a9eb5'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+- id: holder-7
+  code: '0xfae0dee509498f98fd912d021f0c3ba89344a83c'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and emergencyWithdraw carry notContract reading extcodesize(msg.sender), pay only msg.sender, and revert with 'contract not allowed' once the caller has code; a no-code caller takes 717.81 OBTC today. The pool holds 5,981.69 OBTC and records 1,652.52 staked for 7 stakers, all with no code; the owner's removeTokens is locked until two hours after the reward period. No other card covers this address."
+  claims: "3114a48f92f6e63c708d95d29327268a1dc18af79a767626603cd4d1a126153d"
 related: []
 ---
 

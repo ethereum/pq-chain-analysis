@@ -2,7 +2,7 @@
 id: staker-f9fa02cc-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their POOF back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 4 accounts with a stake already have some.'
 category: migration-notice
@@ -159,12 +159,80 @@ checks:
   for:
   - whose
   - notes
+- id: total
+  call: '0xf9fa02cc165dbd70ff34d27b5ac9e0ae6d74d756'
+  fn: 'totalSupply()(uint256)'
+  is: 3925777000000000000000000
+  says: 'the pool records 3,925,777 POOF staked in all'
+  for:
+  - notes
+  - whose
+- id: owner-take
+  source: '0xf9fa02cc165dbd70ff34d27b5ac9e0ae6d74d756'
+  file: 'contracts/Staker.sol'
+  line: 351
+  has: 'IERC20(tokenAddress).safeTransfer(msg.sender, tokenAmount);'
+  says: 'the owner can transfer any token out with recoverERC20'
+  for:
+  - notes
+- id: code-2
+  code: '0x08756d96ecca6bb6ff52f7a3d27696a7ee50e2c8'
+  is: delegation
+  says: 'one of the four stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-2
+  call: '0xf9fa02cc165dbd70ff34d27b5ac9e0ae6d74d756'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0x08756d96ecca6bb6ff52f7a3d27696a7ee50e2c8'
+  is: 100000000000000000000
+  says: '0x08756d96 has 100 POOF in it'
+  for:
+  - notes
+- id: code-3
+  code: '0x5853ed4f26a3fcea565b3fbc698bb19cdf6deb85'
+  is: delegation
+  says: 'one of the four stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-3
+  call: '0xf9fa02cc165dbd70ff34d27b5ac9e0ae6d74d756'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0x5853ed4f26a3fcea565b3fbc698bb19cdf6deb85'
+  is: 1000000000000000000
+  says: '0x5853ed4f has 1 POOF in it'
+  for:
+  - notes
+- id: code-4
+  code: '0xcf10b967a9e422753812004cd59990f62e360760'
+  is: delegation
+  says: 'one of the four stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-4
+  call: '0xf9fa02cc165dbd70ff34d27b5ac9e0ae6d74d756'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0xcf10b967a9e422753812004cd59990f62e360760'
+  is: 103000000000000000000
+  says: '0xcf10b967 has 103 POOF in it'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and emergencyWithdraw carry notContract reading extcodesize(msg.sender), pay only msg.sender, and revert with 'contract not allowed' once the caller has code. The pool holds 5,419,240.89 POOF and records 3,925,777 staked; 4 stakers have EIP-7702 delegations holding 105, 100, 1 and 103 POOF, their withdrawal is refused today and passes once the delegation is cleared; the owner's recoverERC20 can move tokens out. No other card covers this address."
+  claims: "171fe9945e185eaf2fb5038bf90be75e0cd2d70db702e91b6ea7b800bbc3b508"
 related: []
 ---
 

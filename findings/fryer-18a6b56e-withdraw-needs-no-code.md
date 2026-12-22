@@ -2,7 +2,7 @@
 id: fryer-18a6b56e-withdraw-needs-no-code
 format: 2
 title: 'Depositors whose account has code cannot get their DAI back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its deposit refuses it.'
 category: migration-notice
@@ -94,12 +94,99 @@ checks:
   reverts_with: Sorry we do not accept contract!
   says: the same call is refused once that account has one byte of code
   for: *id001
+- id: token
+  call: '0x18a6b56eef252abf858b0f1b4209846d5bb1ff0f'
+  fn: 'token()(address)'
+  is: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  says: 'the deposit token is DAI'
+  for:
+  - notes
+  - what
+- id: held
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0x18a6b56eef252abf858b0f1b4209846d5bb1ff0f'
+  is: 158000181428571428529
+  says: 'the contract holds 158 DAI'
+  for:
+  - whose
+  - notes
+- id: total
+  call: '0x18a6b56eef252abf858b0f1b4209846d5bb1ff0f'
+  fn: 'totalDeposited()(uint256)'
+  is: 158000181428571428400
+  says: 'the contract records 158 DAI for depositors'
+  for:
+  - notes
+  - whose
+- id: impl-admin
+  source: '0x18a6b56eef252abf858b0f1b4209846d5bb1ff0f'
+  file: 'tests/Fryer.sol'
+  line: 756
+  has: 'require(msg.sender == impl, "FORBIDDEN");'
+  says: 'the implementation address can change settings'
+  for:
+  - notes
+- id: setter
+  source: '0x18a6b56eef252abf858b0f1b4209846d5bb1ff0f'
+  file: 'tests/Fryer.sol'
+  line: 1763
+  has: 'function setEmergencyExit(bool _emergencyExit) external requireImpl {'
+  says: 'a settings setter is gated to the implementation address'
+  for:
+  - notes
+- id: repay
+  source: '0x18a6b56eef252abf858b0f1b4209846d5bb1ff0f'
+  file: 'tests/Fryer.sol'
+  lines:
+  - 1956
+  - 1962
+  has: 'noContractAllowed'
+  says: 'repay carries the same check'
+  for:
+  - notes
+- id: liquidate
+  source: '0x18a6b56eef252abf858b0f1b4209846d5bb1ff0f'
+  file: 'tests/Fryer.sol'
+  lines:
+  - 1988
+  - 1994
+  has: 'noContractAllowed'
+  says: 'liquidate carries the same check'
+  for:
+  - notes
+- id: holder-1
+  code: '0x02a2109e967e4f7374cb19bc64d2b822fdfadbd8'
+  is: empty
+  says: 'one of the three depositors has no code'
+  for:
+  - notes
+- id: holder-2
+  code: '0xd95be34213b53e3ec51091a0c5de07641fc1728e'
+  is: empty
+  says: 'one of the three depositors has no code'
+  for:
+  - notes
+- id: holder-3
+  code: '0x2380cf674acefbc515891f1e47339f4179dcd163'
+  is: empty
+  says: 'one of the three depositors has no code'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw carries noContractAllowed on extcodesize(msg.sender), pays only msg.sender, and reverts with 'Sorry we do not accept contract!' once the caller has code; a no-code caller takes 150 DAI today. The contract holds 158 DAI for 158 DAI recorded, the three depositor addresses have no code, and no upgrade selector exists. No other card covers this address."
+  claims: "cad19ef8e478dac9414a55df425e4175c3e2cf0a1210f59d9a6159bde2f040d1"
 related: []
 ---
 

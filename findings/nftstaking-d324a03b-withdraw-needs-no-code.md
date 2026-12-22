@@ -2,7 +2,7 @@
 id: nftstaking-d324a03b-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their CAWS and WOD NFTs back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a staker moves its account to code; then the only calls that return its NFTs refuse it.'
 category: migration-notice
@@ -139,12 +139,118 @@ checks:
   - evidence-2
   - whose
   - notes
+- id: stake-wod
+  call: '0xd324a03bf17eee8d34a8843d094a76ff8f561e38'
+  fn: 'depositsOfWoD(address)(uint256[])'
+  args:
+  - '0xe0d7030a317bc24ca8fcbd6e2e07a3eee40f8959'
+  is:
+  - 628
+  - 627
+  - 626
+  - 625
+  - 624
+  - 623
+  - 622
+  - 621
+  - 620
+  - 619
+  - 618
+  - 617
+  - 616
+  - 615
+  - 614
+  says: '0xe0d7030a has 15 WOD tokens staked'
+  for:
+  - evidence-2
+  - notes
+- id: withdraw-fails
+  call: '0xd324a03bf17eee8d34a8843d094a76ff8f561e38'
+  data: '0x81c197ed000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000079d00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000274'
+  from: '0xe0d7030a317bc24ca8fcbd6e2e07a3eee40f8959'
+  reverts: true
+  says: 'withdraw reverts for 0xe0d7030a while its reward is unpaid'
+  for:
+  - notes
+- id: withdraw-reward
+  source: '0xd324a03bf17eee8d34a8843d094a76ff8f561e38'
+  file: 'NftStaking.sol'
+  line: 1578
+  has: 'require(IERC20(erc20Address).transfer(msg.sender, reward), "Could not transfer Reward Token!");'
+  says: 'withdraw pays the reward token in updateAccount'
+  for:
+  - notes
+- id: owner-reward
+  source: '0xd324a03bf17eee8d34a8843d094a76ff8f561e38'
+  file: 'NftStaking.sol'
+  line: 1687
+  has: 'function withdrawTokens() external onlyOwner {'
+  says: 'the owner can withdraw only the reward token, not staked NFTs'
+  for:
+  - notes
+- id: owner-reward-token
+  source: '0xd324a03bf17eee8d34a8843d094a76ff8f561e38'
+  file: 'NftStaking.sol'
+  line: 1688
+  has: 'uint256 tokenSupply = IERC20(erc20Address).balanceOf(address(this));'
+  says: 'withdrawTokens moves the reward token only'
+  for:
+  - notes
+- id: holder-1
+  code: '0xe0d7030a317bc24ca8fcbd6e2e07a3eee40f8959'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+- id: holder-2
+  code: '0x65c3d0f9438644945df5bf321c9f0fcf333302b8'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+- id: holder-3
+  code: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+- id: holder-4
+  code: '0x0048869eb21f9d5a9a9fd11db907894526ca77c0'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+- id: holder-5
+  code: '0x43a5737914574d10a9e6628d890f3a5b5c9c5e6b'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+- id: holder-6
+  code: '0xa44adcfed2b09cd13b97134bc37dcc3fe6964e5e'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+- id: holder-7
+  code: '0xadd785b5127235bdc2309ce370fbd02107f59849'
+  is: empty
+  says: 'one of the seven stakers has no code'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and emergencyWithdraw carry noContractsAllowed reading account.code.length, pay only the caller, and revert with 'No Contracts Allowed!' once the caller has code; a no-code staker takes a CAWS and a WOD token back today. The pool holds 23 CAWS and 23 WOD tokens for 7 stakers with no code, 0xe0d7030a has 15 of each staked, and the owner's withdrawTokens moves only the reward token. No other card covers this address."
+  claims: "e277c655c35d045c71c5e806ca7f7972df09c9fbac6667510fb6580f3dc70867"
 related: []
 ---
 
