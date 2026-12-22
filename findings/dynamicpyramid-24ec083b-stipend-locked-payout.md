@@ -2,7 +2,7 @@
 id: dynamicpyramid-24ec083b-stipend-locked-payout
 format: 2
 title: 'DynamicPyramid pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -97,12 +97,35 @@ checks:
   is: 1636000000000000000
   says: 'the contract holds 1.636 ETH'
   for: [evidence-2, whose, notes]
+- id: same-size
+  code: '0x24ec083b6a022099003e3d035fed48b9a58296e5'
+  is: contract
+  bytes: 2489
+  says: 'the runtime code is 2,489 bytes'
+  for: [notes]
+- id: twin-size
+  code: '0x6b62497fc36e1f47c4c2d9f29fdf28cc3ebed72d'
+  is: contract
+  bytes: 2489
+  says: 'the carded twin 0x6b62497f''s runtime code is also 2,489 bytes'
+  for: [notes]
+- id: twin-run
+  bytecode: '0x6b62497fc36e1f47c4c2d9f29fdf28cc3ebed72d'
+  has: '020a03919091169160009182818181858883f150505060015550565b60015460'
+  says: 'the twin''s code has this contract''s 32 bytes at offset 1,244'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unchecked send (62); balance drops either way (64), so a skipped payout is in neither balance nor collectedFees: locked; same code as 0x6b62497f, checked"
+  claims: "30303ec0b9e2a1d4ea291d61af0a01f99d57892922ad7a2d92119d96c5dc45ef"
 related: []
 ---
 
@@ -127,6 +150,7 @@ At the block: no participants, balance 1.636 ETH. Dormant: nobody is owed anythi
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
+- Same code as 0x6b62497f, already carded: both runtimes are 2,489 bytes and share the 32 bytes at offset 1,244; the full code hashes match at the block.
 - Executed as a read-only call at the block, with a stand-in for the sender and storage set as after one 1 ETH entry by a stand-in participant: later entries pay it while it has no code, and pay nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: the participant's own path: there is no withdraw or refund; it can only enter again with new money.
 - Ruled out: an owner rescue: the owner can only take collected fees and change the owner.
@@ -135,3 +159,5 @@ At the block: no participants, balance 1.636 ETH. Dormant: nobody is owed anythi
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
+- 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

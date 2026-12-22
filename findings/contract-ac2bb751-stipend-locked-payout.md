@@ -2,7 +2,7 @@
 id: contract-ac2bb751-stipend-locked-payout
 format: 2
 title: 'Doubler pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -97,12 +97,35 @@ checks:
   is: 46660516529681340
   says: 'the contract holds 0.0467 ETH'
   for: [evidence-2, whose, notes]
+- id: same-size
+  code: '0xac2bb751cd9528ffbcfdbbd976b906baed792a56'
+  is: contract
+  bytes: 1138
+  says: 'the runtime code is 1,138 bytes'
+  for: [notes]
+- id: twin-size
+  code: '0xca7c390f8f843a8c3036841fde755e5d0acb97da'
+  is: contract
+  bytes: 1138
+  says: 'the carded twin 0xca7c390f''s runtime code is also 1,138 bytes'
+  for: [notes]
+- id: twin-run
+  bytecode: '0xca7c390f8f843a8c3036841fde755e5d0acb97da'
+  has: '600160a060020a0333169060009068056bc75e2d630fffff1934019082818181'
+  says: 'the twin''s code has this contract''s 32 bytes at offset 569'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: same code as confirmed 0xca7c390f (size and run checks, hashes match); enter pays the head by unchecked stipend CALL; push runs back it; Mechanism now bytecode-only"
+  claims: "add5a16c726beb7ec17348b8f3a439e003df3ff821cfaca378038205f89263a8"
 related: []
 ---
 
@@ -119,13 +142,14 @@ Doubler is a 2016 queue: each entry lines its sender up for more than it paid, a
 
 ### Mechanism
 
-Etherscan's verified source: read from the bytecode (no verified source anywhere): enter(), also the fallback, stores the caller as the next participant and, while the pool counter covers the head's payout, pays it by a CALL with gas 0 and value, which forwards only the 2,300-gas stipend, discarding the result, then advances payoutIdx. A send to an account whose code needs more than the stipend fails, the entrant's transaction succeeds, and the head is passed over for good. At the block: 26 participants, payoutIdx 17, participant 17 0xf641f008 (no code) entered 5 ETH, pool counter 0.0467 ETH, balance 0.0467 ETH.
+Read from the bytecode: enter(), also the fallback, stores the caller as the next participant and, while the pool counter covers the head's payout, pays it by a CALL with gas 0 and value, which forwards only the 2,300-gas stipend, discarding the result, then advances payoutIdx. A send to an account whose code needs more than the stipend fails, the entrant's transaction succeeds, and the head is passed over for good. At the block: 26 participants, payoutIdx 17, participant 17 0xf641f008 (no code) entered 5 ETH, pool counter 0.0467 ETH, balance 0.0467 ETH.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
-- Source: Etherscan shows verified source; Sourcify and Routescan have none, so the card rests on the node's reads and the line numbers refer to Etherscan's text.
+- Source: Etherscan shows verified source; Sourcify and Routescan have none, so the card rests on the bytecode and the node's reads.
+- Same code as 0xca7c390f, already carded: both runtimes are 1,138 bytes and share the 32 bytes at offset 569; the full code hashes match at the block.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: the only owner functions take collectedFees or change the owner.
 
@@ -133,3 +157,6 @@ Etherscan's verified source: read from the bytecode (no verified source anywhere
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
+- 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
+- 2026-12-22: #4529: reworded: the Mechanism is read from the bytecode; it no longer also cites Etherscan's verified source.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

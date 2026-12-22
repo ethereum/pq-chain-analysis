@@ -2,7 +2,7 @@
 id: escrow-1532c227-stipend-locked-payout
 format: 2
 title: 'An escrow party whose code refuses the stipend loses its share'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Each party is paid only by transfer; if its receive can''t take the stipend even warm, its share can''t leave.'
 category: migration-notice
@@ -142,12 +142,35 @@ checks:
   is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
   says: 'the same with code at that account that needs more than 2,300 gas: the call fails and nothing reaches it'
   for: [evidence-1, justification, what, action]
+- id: same-size
+  code: '0x1532c2278bcdd036d60f06f06767dc6c089d0887'
+  is: contract
+  bytes: 2014
+  says: 'the runtime code is 2,014 bytes'
+  for: [notes]
+- id: twin-size
+  code: '0x26a868a88a558b0cdf7094cd9b84b03ad551a7d4'
+  is: contract
+  bytes: 2014
+  says: 'the carded twin 0x26a868a8''s runtime code is also 2,014 bytes'
+  for: [notes]
+- id: twin-run
+  bytecode: '0x26a868a88a558b0cdf7094cd9b84b03ad551a7d4'
+  has: '405180830381600087803b15801561040557600080fd5b505af1158015610419'
+  says: 'the twin''s code has this contract''s 32 bytes at offset 1,007'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: same code as confirmed escrow 0x26a868a8 (checked); party payouts by transfer (105, 108), zero share skipped; copied #4209 sentence dropped"
+  claims: "df5c99c35ab6dfacb1c68864ff24598e30006ae786d4fd68f446d93293cbbf6b"
 related: []
 ---
 
@@ -164,7 +187,7 @@ This escrow pays its two parties by transfer once two of three approvers agree o
 
 ### Mechanism
 
-party_a (line 53) and party_b are fixed at deployment. request_withdrawal(a, b), for the two parties and the operator's wallet, records a split; a second approver who asks for the same one triggers both payments (line 105 and the next). A refusal reverts the call. A share of 0 is skipped, so two approvers can still agree to pay the plain party alone; the coded party's own share then stays. The payee can still send the payout itself as long as its account's code takes a 2,300-gas transfer once warm; code that refuses it even warm, such as a receive that writes storage, fails whoever sends it. It needs a second approver for that in any case. The contract was read for #4209 or the 1 to 10 ETH tier and left out because anyone can send the payout; the ruling of 2026-12-22 04:48 on #4338 puts it back in.
+party_a (line 53) and party_b are fixed at deployment. request_withdrawal(a, b), for the two parties and the operator's wallet, records a split; a second approver who asks for the same one triggers both payments (line 105 and the next). A refusal reverts the call. A share of 0 is skipped, so two approvers can still agree to pay the plain party alone; the coded party's own share then stays. The payee can still send the payout itself as long as its account's code takes a 2,300-gas transfer once warm; code that refuses it even warm, such as a receive that writes storage, fails whoever sends it. It needs a second approver for that in any case.
 
 At the block: balance 0.01 ETH, no request stored. party_a 0x67d80b18: no code; party_b 0x9a3771f3: no code.
 
@@ -172,6 +195,7 @@ At the block: balance 0.01 ETH, no request stored. party_a 0x67d80b18: no code; 
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
+- Same code as 0x26a868a8, already carded: both runtimes are 2,014 bytes and share the 32 bytes at offset 1,007; the full code hashes match at the block.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
 - Ruled out: an owner rescue: the operator's wallet has one vote and no withdrawal of its own.
 
@@ -179,3 +203,6 @@ At the block: balance 0.01 ETH, no request stored. party_a 0x67d80b18: no code; 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
+- 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
+- 2026-12-22: #4529: reworded: dropped a sentence carried over from 0x26a868a8's card (read for #4209's 1 to 10 ETH tier); this contract holds less than 0.1 ETH.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

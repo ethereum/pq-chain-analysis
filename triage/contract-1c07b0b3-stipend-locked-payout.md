@@ -67,6 +67,23 @@ checks:
   is: 672000000000000000
   says: 'the contract holds 0.672 ETH'
   for: [evidence-2, whose, notes]
+- id: same-size
+  code: '0x1c07b0b3ba981f89c3dc2fd71f31ca9c93371de1'
+  is: contract
+  bytes: 10355
+  says: 'the runtime code is 10,355 bytes'
+  for: [notes]
+- id: twin-size
+  code: '0x0add77714be2589d5998d7dd94530adccad5e84f'
+  is: contract
+  bytes: 10355
+  says: 'the carded twin 0x0add7771''s runtime code is also 10,355 bytes'
+  for: [notes]
+- id: twin-run
+  bytecode: '0x0add77714be2589d5998d7dd94530adccad5e84f'
+  has: '5060405180519050600160a060020a031633600160a060020a03161415156114'
+  says: 'the twin''s code has this contract''s 32 bytes at offset 5,182'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -97,6 +114,7 @@ At the block: balance 0.672 ETH. The last draw that paid winners was in block 6,
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
+- Same code as 0x0add7771, already carded: both runtimes are 10,355 bytes and share the 32 bytes at offset 5,182; the full code hashes match at the block.
 - Not executed: replaying a payout picks other players, because the draw uses the block's data.
 - Ruled out: a claim only the bidder can make: none seen in the decompiled code.
 
@@ -108,3 +126,4 @@ At the block: balance 0.672 ETH. The last draw that paid winners was in block 6,
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
+- 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.

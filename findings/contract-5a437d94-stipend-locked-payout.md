@@ -2,7 +2,7 @@
 id: contract-5a437d94-stipend-locked-payout
 format: 2
 title: 'thesimplegame pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -97,12 +97,35 @@ checks:
   is: 65000000000000000
   says: 'the contract holds 0.065 ETH'
   for: [evidence-2, whose, notes]
+- id: same-size
+  code: '0x5a437d94843541d5cb83221a4a4b253de30b97b7'
+  is: contract
+  bytes: 1072
+  says: 'the runtime code is 1,072 bytes'
+  for: [notes]
+- id: twin-size
+  code: '0x7894ccf2997c8c89a80b86faa012d09d53ed48b9'
+  is: contract
+  bytes: 1072
+  says: 'the carded twin 0x7894ccf2''s runtime code is also 1,072 bytes'
+  for: [notes]
+- id: twin-run
+  bytecode: '0x7894ccf2997c8c89a80b86faa012d09d53ed48b9'
+  has: '01808355909350908184801582901161026b5760020281600202836000526020'
+  says: 'the twin''s code has this contract''s 32 bytes at offset 536'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: same code as confirmed 0x7894ccf2 (size and run checks, hashes match); push runs: a later entry pays the head while plain, nothing once coded; no withdraw"
+  claims: "319754529a6d9d09d29dc70b7c1390b4c9bec14cce3e74fe80237d3bfc06e35e"
 related: []
 ---
 
@@ -126,6 +149,7 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 - Header facts: this address alone, at block 26,660,000.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Source: Etherscan shows verified source; Sourcify and Routescan have none, so the card rests on the node's reads and the line numbers refer to Etherscan's text.
+- Same code as 0x7894ccf2, already carded: both runtimes are 1,072 bytes and share the 32 bytes at offset 536; the full code hashes match at the block.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: the owner can only take collectedFees and change the owner.
 
@@ -133,3 +157,5 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
+- 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

@@ -90,6 +90,23 @@ checks:
   is: 10000000000000000
   says: 'the contract holds 0.01 ETH'
   for: [evidence-2, whose, notes]
+- id: same-size
+  code: '0x717bc206b352db68c53f91aa38510b4cc3af0a2a'
+  is: contract
+  bytes: 2368
+  says: 'the runtime code is 2,368 bytes'
+  for: [notes]
+- id: twin-size
+  code: '0x33a683a7af55942220e4efec514da11b5dc47996'
+  is: contract
+  bytes: 2368
+  says: 'the carded twin 0x33a683a7''s runtime code is also 2,368 bytes'
+  for: [notes]
+- id: twin-run
+  bytecode: '0x33a683a7af55942220e4efec514da11b5dc47996'
+  has: '5481565b6104f5600a54600160a060020a031681565b6104e3600e5481565b61'
+  says: 'the twin''s code has this contract''s 32 bytes at offset 1,184'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -119,10 +136,17 @@ Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks h
 - Header facts: this address alone, at block 26,660,000.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Source: Etherscan shows verified source; Sourcify and Routescan have none, so the card rests on the node's reads and the line numbers refer to Etherscan's text.
+- Same code as 0x33a683a7, already carded: both runtimes are 2,368 bytes and share the 32 bytes at offset 1,184; the full code hashes match at the block.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: the owner can only set fees and lottery addresses.
+
+### Questions
+
+- An unpaid jackpot becomes the next round's jackpot (lines 83-85), which a later buyer wins. Is that funds-loss (it goes to another player), or does funds-locked stand because it stays in the contract until then?
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
+- 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
+- 2026-12-22: #4529: read again: left a candidate until the lead rules whether a jackpot that rolls to the next round is funds-loss (question added).
