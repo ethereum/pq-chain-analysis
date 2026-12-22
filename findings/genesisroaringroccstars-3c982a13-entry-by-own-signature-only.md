@@ -302,7 +302,31 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-3c982a13, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-183, the reader who settled the row
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: GenesisRoaringRocStars: breedUsingMarketplace requires the renter''s ECDSA listing signature, and
+    another token owner sends the call, so a renter whose account takes real code cannot vouch; no ERC-1271 selectors
+    and no direct rental path; the path is dormant at the block: breedingIsActive is false and totalSupply is at
+    maxTokenSupply, and the owner 0x2060...1c30 is a code-less EOA (nonce 1452) that can reopen via flipBreedingState
+    and setVariables. PQ-21, INFORMATIONAL, liveness. Kept in findings/ with unfixed: no-vouch, by the lead''s ruling
+    of 2026-12-21 15:00 on #4194: the signer loses, and another party (the token owner) sends the checking call,
+    which the card''s check names; until the owner rules, such rows do not move to fixed/. The refuter agreed with
+    no objection.'
+- who: "reader-183"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: GenesisRoaringRoccstars.sol 123-146: breedUsingMarketplace requires the renter's ECDSA listing signature and another token owner sends the call; no ERC-1271 selectors or direct rental path; breedingIsActive false and totalSupply at maxTokenSupply (100), owner 0x20601758 (code-less, nonce 1452) can reopen via flipBreedingState/setVariables; holds 0 ETH; PQ-21 INFORMATIONAL, unfixed no-vouch per the 2026-12-21 ruling (owner sends, renter cannot vouch)."
+  claims: "5ee32b8cd7ee29a3fbd3d4c0706c2d6a1167c1c5920369d037070d0949c8a86b"
 related: []
 ---
 

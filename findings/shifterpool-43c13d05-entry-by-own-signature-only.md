@@ -232,13 +232,20 @@ reviews:
   note: 'kept: ShifterPool: executeBorrow (keeper gate at ShifterPool.sol line 140) recovers the borrower''s ECDSA
     signature and requires it to equal request.borrower (validateSignature); only a keeper sends, so a borrower
     whose account takes real code cannot vouch; no ERC-1271 or direct unsigned loan path (executeShiftSansBorrow
-    mints a shift, not a loan); the pool holds 0 ETH. The path is dormant: slot 4 (shifterRegistry) holds no address
-    at the block, so the lookup reverts, and the owner 0xeb4c1fe541e5361340f10b5c712d82aa6e441319 (a code-less EOA
-    with nonce 410) can call setup() to set it. PQ-21, INFORMATIONAL, liveness. Kept in findings/ with unfixed:
-    no-vouch, by the lead''s ruling of 2026-12-21 15:00 on #4194: the signer loses, and another party (a keeper)
-    sends the checking call, which the card''s check names; until the owner rules, such rows do not move to fixed/.
-    The refuter agreed with no objection. Corrected by the reader after the refuter: wording only in What happens
-    and a check id, and What happens trimmed to 300 characters; verify_card re-accepted the card.'
+    mints a shift, not a loan); the pool holds 0 ETH. The path is dormant: the owner has not configured the shifter
+    registry (slot 4 is zero), so the lookup reverts, and the owner 0xeb4c1fe541e5361340f10b5c712d82aa6e441319 (a
+    code-less EOA with nonce 410) can call setup() to set it. PQ-21, INFORMATIONAL, liveness. Kept in findings/
+    with unfixed: no-vouch, by the lead''s ruling of 2026-12-21 15:00 on #4194: the signer loses, and another party
+    (a keeper) sends the checking call, which the card''s check names; until the owner rules, such rows do not move
+    to fixed/. The refuter agreed with no objection. Reworded after the refuter at the lead''s request on #4430
+    (the owner has not configured the shifter registry (slot 4 is zero); check id registry-not-configured); verify_card
+    re-accepted the card.'
+- who: "reader-183"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ShifterPool.sol 133-149: executeBorrow requires isKeeper[msg.sender] (line 140) and _executeBorrow validates the borrower's ECDSA signature against request.borrower; no ERC-1271 or unsigned loan path; slot 4 shifterRegistry is zero (owner 0xeb4c1fe5, code-less, nonce 410, can call setup); holds 0 ETH; PQ-21 INFORMATIONAL, unfixed no-vouch per the 2026-12-21 ruling (keeper sends, borrower cannot vouch)."
+  claims: "d8b3070b24d833492e082d909efda6aa6d84307e6c01ab0048db53e0bbabf1a3"
 related: []
 ---
 
