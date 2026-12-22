@@ -2,7 +2,7 @@
 id: pancakeswaplottery-05373d43-claim-needs-no-code
 format: 2
 title: "Lottery winners who move their account to code cannot claim their WETH"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a winner moves its account to code; then claimTickets, the only payout, refuses it."
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0x70bf63bbb47032c767dbab5505b02a3a69545395"
 value:
   usd: 19
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -208,12 +208,129 @@ checks:
   says: "the operator has sent 45 transactions, so it is live"
   for:
   - notes
+- id: seed-start
+  source: "0x05373d439429817478f641fc3d3f9f8bd2695f5e"
+  file: "PancakeSwapLottery.sol"
+  line: 1070
+  has: "amountCollectedInCake: pendingInjectionNextLottery,"
+  says: "a new lottery starts with the previous lottery's carried-over share"
+  for:
+  - whose
+- id: tickets-add
+  source: "0x05373d439429817478f641fc3d3f9f8bd2695f5e"
+  file: "PancakeSwapLottery.sol"
+  line: 805
+  has: "_lotteries[_lotteryId].amountCollectedInCake += amountCakeToTransfer;"
+  says: "ticket purchases add the buyers' WETH to the pot"
+  for:
+  - whose
+- id: inject-add
+  source: "0x05373d439429817478f641fc3d3f9f8bd2695f5e"
+  file: "PancakeSwapLottery.sol"
+  lines:
+  - 1003
+  - 1007
+  has: "onlyOwnerOrInjector"
+  says: "injectFunds adds WETH only from the owner or the injector the owner sets"
+  for:
+  - whose
+- id: lot1
+  call: "0x05373d439429817478f641fc3d3f9f8bd2695f5e"
+  fn: "viewLottery(uint256)(uint8,uint256,uint256,uint256,uint256,uint256[6],uint256,uint256[6],uint256[6],uint256,uint256,uint256,uint32)"
+  args:
+  - 1
+  is:
+  - 3
+  - 1694106779
+  - 1694106779
+  - 0
+  - 0
+  - [250, 375, 625, 1250, 2500, 5000]
+  - 2000
+  - [0, 0, 0, 0, 0, 0]
+  - [0, 0, 0, 0, 0, 0]
+  - 0
+  - 0
+  - 0
+  - 1000000
+  says: "lottery 1 collected nothing, so lottery 2 started with no seed"
+  for:
+  - whose
+  - notes
+- id: lot2
+  call: "0x05373d439429817478f641fc3d3f9f8bd2695f5e"
+  fn: "viewLottery(uint256)(uint8,uint256,uint256,uint256,uint256,uint256[6],uint256,uint256[6],uint256[6],uint256,uint256,uint256,uint32)"
+  args:
+  - 2
+  is:
+  - 3
+  - 1694107871
+  - 1694134800
+  - 3000000000000000
+  - 2000
+  - [2000, 3000, 5000, 0, 0, 0]
+  - 1800
+  - [221121090666666666, 0, 0, 0, 0, 0]
+  - [3, 0, 0, 0, 0, 0]
+  - 0
+  - 15
+  - 4044898000000000000
+  - 1983558
+  says: "lottery 2 collected 4.044898 WETH from 15 tickets at 0.003 WETH, so at least 3.999 WETH was injected"
+  for:
+  - whose
+  - notes
+- id: lot2-owner
+  call: "0x05373d439429817478f641fc3d3f9f8bd2695f5e"
+  data: "0x05531eeb00000000000000000000000070bf63bbb47032c767dbab5505b02a3a69545395000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064"
+  is: "0x000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "the owner holds none of lottery 2's tickets"
+  for:
+  - whose
+  - notes
+- id: lot3
+  call: "0x05373d439429817478f641fc3d3f9f8bd2695f5e"
+  fn: "viewLottery(uint256)(uint8,uint256,uint256,uint256,uint256,uint256[6],uint256,uint256[6],uint256[6],uint256,uint256,uint256,uint32)"
+  args:
+  - 3
+  is:
+  - 3
+  - 1694148959
+  - 1694149380
+  - 10000000000000
+  - 2000
+  - [9900, 50, 50, 0, 0, 0]
+  - 200
+  - [0, 0, 0, 0, 0, 0]
+  - [0, 0, 0, 0, 0, 0]
+  - 15
+  - 15
+  - 2653453088000000000
+  - 1711048
+  says: "lottery 3 sold no ticket; its pot is lottery 2's carry-over"
+  for:
+  - whose
+  - notes
+- id: lot4-owner
+  call: "0x05373d439429817478f641fc3d3f9f8bd2695f5e"
+  data: "0x05531eeb00000000000000000000000070bf63bbb47032c767dbab5505b02a3a69545395000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064"
+  is: "0x000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "the owner holds none of lottery 4's 50 tickets"
+  for:
+  - whose
+  - notes
 sources:
 - who: "skylenet:T-01a2990b-a4fd-7170-99d9-50b6c3a65a1e, DeepSeek"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a2928c-d8d3-756a-8dd2-ccfc38726bc7, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimTickets is the only payout and carries notContract; whose mixed: lottery 2's pot was >=3.999 WETH injection by the operator side, with tickets none the owner's (lot2, lot2-owner, lot4-owner)"
+  claims: "0c1c71c6a1c98a0102cf4c91a37ae57f92b46a3819179cd429146759b4575172"
 related: []
 ---
 
@@ -231,20 +348,16 @@ This lottery holds players' ticket money and prizes in WETH and pays winning tic
 
 ### Mechanism
 
-The verified source (PancakeSwapLottery.sol) defines notContract at lines 690-694: require(!_isContract(msg.sender), "Contract not allowed") and require(msg.sender == tx.origin, "Proxy contract not allowed"). _isContract (lines 1362-1368) reads extcodesize. claimTickets(uint256,uint256[],uint32[]) at lines 838-883 carries notContract and nonReentrant, checks that msg.sender owns each ticket (line 858), and pays the total with cakeToken.safeTransfer(msg.sender, rewardInCakeToTransfer) (line 880). At the block cakeToken() is WETH (0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2), and lottery 4, the current one, is Claimable; all six of its winning tickets are claimed. The WETH held equals pendingInjectionNextLottery, the unwon share auto-injected into the next lottery (lines 978-981), so at the block it is owed to no ticket holder. Claims are live: the owner, also the operator and live, can start the next lottery, whose winners claim only through claimTickets. recoverWrongTokens and withdrawBank are onlyOwner and pay the owner, so no other function pays a ticket holder. An account that adopts code under EIP-8298 keeps it; an EIP-7702 delegation also reads as code.
+notContract (lines 690-694) refuses a caller with code (_isContract reads extcodesize, 1362-1368) and one that is not tx.origin. claimTickets(uint256,uint256[],uint32[]) at lines 838-883 carries notContract and nonReentrant, checks that msg.sender owns each ticket (line 858), and pays the total with cakeToken.safeTransfer(msg.sender, rewardInCakeToTransfer) (line 880). At the block cakeToken() is WETH, and lottery 4, the current one, is Claimable; all six of its winning tickets are claimed. The WETH held equals pendingInjectionNextLottery, the unwon share auto-injected into the next lottery (lines 978-981), so at the block it is owed to no ticket holder. Claims are live: the owner, also the operator and live, can start the next lottery, whose winners claim only through claimTickets. recoverWrongTokens and withdrawBank are onlyOwner and pay the owner, so no other function pays a ticket holder. Where the WETH came from: a lottery's pot has three sources only, the previous lottery's carry-over (line 1070), ticket purchases (805) and injectFunds from the owner or injector (1003-1007). Lottery 1 collected nothing; lottery 2 collected 4.044898 WETH from 15 tickets priced 0.003 WETH, none the owner's, so at least 3.999 WETH was injected by the operator side; lottery 3 sold no ticket and carried that pot; lottery 4 added 50 tickets at 0.00001 WETH, none the owner's. The 0.0127 WETH held, lottery 4's unwon share, is about 99% operator injection and 1% outside buyers' ticket money, kept as the next lottery's prize: `whose` mixed.
 
 ### Checks
 
-- Source lines 690-694, 838-842, 880 and 1362-1368.
-- At block 26,660,000: claimTickets(4, [], []) from WETH reverts "Contract not allowed"; from 0x0000000000000000000000000000000000000001 (no code) it passes the gate and reverts "Length must be >0". cakeToken() returns WETH; WETH.balanceOf(contract) is 12,744,271,703,576,002 wei (0.012744271703576002 WETH). viewLottery(4) is Claimable with countWinnersPerBracket [5, 1, 0, 0, 0, 0]; tickets 18, 21, 33, 45, 50 and 64 match its final number 1808440 and are all claimed; pendingInjectionNextLottery equals the balance. All 50 tickets of lottery 4 were bought in one transaction by 0xe056f908432a411d60c0af604b0af1cc2c092cf4, not the owner (TicketsPurchase logs, blocks 18,089,450 to 18,089,610).
-- The code runs at three addresses: 0x05373d439429817478f641fc3d3f9f8bd2695f5e, 0x094970376e18725ceadeb0e00a1ff9d46f2f3112 and 0x7971ec518c7fc18ef02f23f8fb656f5658a03265; only this one holds a priced token at the block.
+- At block 26,660,000: claimTickets(4, [], []) from WETH reverts "Contract not allowed"; from 0x…01 (no code) it passes the gate and reverts "Length must be >0". cakeToken() returns WETH; WETH.balanceOf(contract) is 12,744,271,703,576,002 wei (0.012744271703576002 WETH). viewLottery(4) is Claimable with countWinnersPerBracket [5, 1, 0, 0, 0, 0]; tickets 18, 21, 33, 45, 50 and 64 match its final number 1808440 and are all claimed; pendingInjectionNextLottery equals the balance. None of lottery 4's 50 tickets is the owner's (lot4-owner).
+- The code runs at three addresses (also 0x09497037 and 0x7971ec51); only this one holds a priced token at the block.
 - eth_getCode at block 26,660,000: 20,187 bytes; not a proxy; owner() is 0x70bf63bbb47032c767dbab5505b02a3a69545395.
-
-### Questions
-
-- Whose is the WETH held? It is the next lottery's seed, carried over from lottery 4's unwon share; the pots it came from were funded by ticket buyers, and a narrow read does not settle whose it is.
 
 ### History
 
 - 2026-12-21: filed from the token-holder scan of #3514's CALLER EXTCODESIZE matches on #4207.
 - 2026-12-21: checked on task #4252: no prize is unclaimed at the block (all six winners claimed); the balance is the next lottery's seed; `whose` emptied with the question.
+- 2026-12-21: on task #4329: `whose` set to mixed from each lottery's collected amount, its tickets and whose they are (state reads).
