@@ -220,7 +220,12 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29b61-21f2-777b-89f7-d98bee8a6efe, Amazon Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: no round exists yet; the company's only registered officer 0x3324ef7a4b6f7f2b09c09548f47bffdbe2e62be1 holds role 200 (the owner role is 99), so it can send createRound itself and its own account runs first and vouches for its signature."
 related:
 - roundmanager-b97480f8-entry-by-own-signature-only
 - roundmanager-19a3d6e1-entry-by-own-signature-only
@@ -254,3 +259,4 @@ Officer by officer: no round names an officer yet (no RoundCreated event). The c
 ### History
 
 - 2026-12-21: #4277: filed as a copy of roundmanager-b97480f8-entry-by-own-signature-only (the same proxy code and implementation), with this address's own officers and roles read at the block.
+- 2026-12-22: #4384: read officer by officer at the block; no round exists and the company's only registered officer holds the owner role and can send createRound itself, so the amended EIP-8151 covers this copy; moved to fixed/.
