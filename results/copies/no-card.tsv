@@ -41170,6 +41170,11 @@ family	address	why
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffbb187211eb4c0b00827adcd10223ae4fb4da46	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffda855a9d3c3bfea57f94f5e53de468fbbdb814	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffde9c8ee4d8393918d86d2eab527b853afa3711	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0x104740c7c66ad653826f139a15a6279669258bac	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
+0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0x5376a158031269b57e0d908e47e7ccdffc1d9dfd	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
+0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0xa085a408a17624ac4a769c9e5914fd005f93c737	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
+0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0xd8fc9cf15a5fa56dd258fc78f8bd79da2a0bb47c	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
+0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0xfe87cffbde7cdf7d46ebc0b5a50b32c03405f027	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x00000a821407fe92f83d2dc70f6e4bde00046e0b	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x0003762101aaf2050fe72e50eb3930930ace6d84	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x000389ac330155208683e36d7824ad79656c0394	no copy card yet: tools/copies.py has not asked this copy the card's checks
