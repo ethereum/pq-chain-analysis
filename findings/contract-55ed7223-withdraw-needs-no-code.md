@@ -2,7 +2,7 @@
 id: contract-55ed7223-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their NERD back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The calls that return a stake refuse an account with code; 13 accounts with a stake already have some.'
 category: migration-notice
@@ -51,8 +51,8 @@ checks:
   - evidence-1
 - id: size
   bytecode: '0x55ed722399c4f602b610c5d5e1ec4d5c62f0580b'
-  has: 3b
-  says: the code reads an account's code size (EXTCODESIZE)
+  has: 3b15159056
+  says: the code reads the caller's code size (EXTCODESIZE)
   for:
   - notes
 - id: plain-stake
@@ -136,12 +136,32 @@ checks:
   for:
   - whose
   - notes
+- id: emergency
+  selector: '0x55ed722399c4f602b610c5d5e1ec4d5c62f0580b'
+  fn: emergency(address)
+  says: the code has emergency(address)
+  for:
+  - notes
+- id: emergency-owner
+  call: '0x55ed722399c4f602b610c5d5e1ec4d5c62f0580b'
+  data: '0x45941ee0000000000000000000000000ed1273928ba97eed7b49e82c2f39d512d7591112'
+  from: '0xb777aee78f9711d8618458b3e12855d6a5cc3b95'
+  is: 0x
+  says: the owner can call emergency(NERD)
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f89-b152-75ad-822a-5dce49778d0e, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The bytecode gate on withdraw, withdrawAll and claim, the delegated staker's refusal and the NERD balance re-run at the block; no other call returns a stake."
+  claims: "817fdf8361e303975132423723090f7e2a563df7b33b0d98c69f656ab70a5bae"
 related: []
 ---
 
@@ -151,14 +171,14 @@ This pool keeps the NERD that users stake and gives it back only to the staker i
 
 ## Evidence
 
-- [withdraw and withdrawAll](https://etherscan.io/address/0x55ed722399c4f602b610c5d5e1ec4d5c62f0580b#code) refuse any caller that has code. The decompiled code shows no other call that returns a stake to its owner.
+- [withdraw and withdrawAll](https://etherscan.io/address/0x55ed722399c4f602b610c5d5e1ec4d5c62f0580b#code) refuse a caller that has code. The decompiled code shows no other call that returns a stake to its owner.
 - [A staker](https://etherscan.io/address/0xa2068d327bec74fe935ffb0f387ee0bed27d03b7) with 6,986 NERD in one position already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The source is not verified. withdraw(uint256) takes the number of one of the caller's positions, withdrawAll() all of them; both require that the caller has no code ("Not contract") and pay only the caller. The view 0x6a911f57(address,uint256) returns a position. Whether the owner can move the tokens by hand was not read.
+The source is not verified. withdraw(uint256) takes the number of one of the caller's positions, withdrawAll() all of them; both require that the caller has no code ("Not contract") and pay only the caller. The view 0x6a911f57(address,uint256) returns a position. The owner has an emergency(address) call (only the owner) that the decompiled code shows moving a token's balance to the owner, so it could repay a refused user by hand; nothing obliges it to.
 
 At the block, 83 accounts have 1,141,193 NERD staked; 13 of them have code, all of it EIP-7702 delegations, with 179,718 NERD. The contract holds 1,141,193 NERD. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
@@ -167,7 +187,7 @@ At the block, 83 accounts have 1,141,193 NERD staked; 13 of them have code, all 
 - Header facts: this address alone, at block 26,660,000.
 - Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
 - Executed as read-only calls at the block: 0x778bef27, which has no code, can withdraw a position, and is refused once it has one byte of code. 0xa2068d32 is refused as it is.
-- Every account that ever sent the contract a transaction or moved a token with it was listed, and its first eight positions and its code read at the block.
+- Every account that ever sent the contract a transaction or moved a token with it was listed, and all its positions and its code read at the block.
 
 ### History
 

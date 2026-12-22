@@ -2,7 +2,7 @@
 id: constantreturnstaking-buyback-dcbb5b21-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their iDYP back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -153,7 +153,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f89-b152-75ad-822a-5dce49778d0e, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the delegated staker's refusal and the iDYP balance re-run at the block; no other function returns a stake."
+  claims: "ad3cade54d4c0700b08f00b524fb7cb93d149387889fe2ed2a1409918b8a21b9"
 related: []
 ---
 
@@ -163,7 +169,7 @@ This iDYP staking pool keeps the iDYP that users put in and gives it back only t
 
 ## Evidence
 
-- [unstake](https://etherscan.io/address/0xdcbb5b2148f0cf1abd7757ba04a5821fead80587#code) refuses any caller that has code. No other function returns a stake to its owner.
+- [unstake](https://etherscan.io/address/0xdcbb5b2148f0cf1abd7757ba04a5821fead80587#code) refuses a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x07ebeb4187493edbf794ea1816d14765cdc318e8) with 25,424.18 iDYP in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes
@@ -179,7 +185,7 @@ At the block, 3 accounts have a stake, 25,485.33 iDYP in all; 1 of them has code
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0xa44adcfe, which has no code, can call unstake, and is refused once it has one byte of code. 0x07ebeb41 is refused as it is.
-- Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
+- The contract's holder list was read at the block, and each holder's stake and code read.
 
 ### History
 

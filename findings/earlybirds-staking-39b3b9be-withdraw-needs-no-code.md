@@ -2,7 +2,7 @@
 id: earlybirds-staking-39b3b9be-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their EBG NFTs back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a staked NFT refuses an account with code; 20 accounts with a stake already have some.'
 category: migration-notice
@@ -67,7 +67,7 @@ checks:
 - id: pay
   source: '0x39b3b9bea1af40812b238e72f2bf6448f019cf76'
   file: EarlyBirds_Staking.sol
-  line: 515
+  line: 535
   has: EB_Contract.transferFrom(
   says: unstake transfers the token out
   for:
@@ -181,7 +181,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f89-b152-75ad-822a-5dce49778d0e, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the 239 stakers and 588 EBG NFTs held re-run at the block; no other function returns a staked NFT."
+  claims: "7dec3184c6b560e44dfea63ee376d9aafd4fa0372dff5487d2d6958a89d78be9"
 related: []
 ---
 
@@ -191,7 +197,7 @@ This pool keeps EBG NFTs that users stake and gives them back only to the staker
 
 ## Evidence
 
-- [unstake](https://etherscan.io/address/0x39b3b9bea1af40812b238e72f2bf6448f019cf76#code) refuses any caller that has code. No other function returns a staked NFT.
+- [unstake](https://etherscan.io/address/0x39b3b9bea1af40812b238e72f2bf6448f019cf76#code) refuses a caller that has code. No other function returns a staked NFT.
 - [A staker](https://etherscan.io/address/0xed86d2803a1b2e578622777683b7160173cd0524) with 5 NFTs in the pool already has code, a delegation. Its call is refused today.
 
 ## Reviewer notes
@@ -200,14 +206,14 @@ This pool keeps EBG NFTs that users stake and gives them back only to the staker
 
 unstake(uint256[]) carries notContract, which reads the caller's code size, and returns a token only to its recorded staker. It skips a token whose lock is still running without an error; the locks of the tokens tested have run out (stake date plus the tier's lock). Until it calls disableEditing, the owner can rename a token's staker (changeStakersAddresses), so it could move a refused stake to another account; nothing obliges it to.
 
-At the block, 239 accounts have 587 EBG NFTs staked, and 20 of those accounts have code, all of it EIP-7702 delegations, with 29 NFTs. The pool holds 588. A delegated account can clear its delegation with its key and then unstake; code adopted in place under EIP-8298 would stay.
+At the block, 239 accounts have 588 EBG NFTs staked, and 20 of those accounts have code, all of it EIP-7702 delegations, with 30 NFTs. The pool holds 588. A delegated account can clear its delegation with its key and then unstake; code adopted in place under EIP-8298 would stay.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0x927ce84e, which has no code, can call unstake, and is refused once it has one byte of code. 0xed86d280 is refused as it is.
-- Every token ever moved to the pool was listed, and its staker, that staker's code and the pool's ownership read at the block.
+- Every token id's stakedTokens record and owner were read at the block, and each staker's code and the pool's token balance read.
 
 ### History
 

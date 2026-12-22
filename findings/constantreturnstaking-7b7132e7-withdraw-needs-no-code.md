@@ -1,8 +1,8 @@
 ---
-id: constantreturnstaking-buyback-dc65c427-withdraw-needs-no-code
+id: constantreturnstaking-7b7132e7-withdraw-needs-no-code
 format: 2
-title: 'Stakers whose account has code cannot get their iDYP back'
-status: candidate
+title: 'Stakers whose account has code cannot get their DYP back'
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-18
 block: 26660000
 contract:
-  address: "0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b"
-  name: "ConstantReturnStaking_BuyBack"
+  address: "0x7b7132e7bf4e754855191a978f3979e1e3c8617b"
+  name: "ConstantReturnStaking"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b#code
+  code_url: https://etherscan.io/address/0x7b7132e7bf4e754855191a978f3979e1e3c8617b#code
   proxy_of:
   copies: 1
   family:
@@ -34,9 +34,9 @@ action: 'Withdraw the stake before the account moves to code; a delegated accoun
 evidence_level: onchain
 checks:
 - id: gate
-  source: '0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b'
-  file: buyback_new.sol
-  line: 847
+  source: '0x7b7132e7bf4e754855191a978f3979e1e3c8617b'
+  file: staking_new.sol
+  line: 857
   has: require(!(address(msg.sender).isContract()) && tx.origin == msg.sender, "No Contracts Allowed!");
   says: the check refuses a caller that has code
   for:
@@ -45,8 +45,8 @@ checks:
   - justification
   - action
 - id: size
-  source: '0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b'
-  file: buyback_new.sol
+  source: '0x7b7132e7bf4e754855191a978f3979e1e3c8617b'
+  file: staking_new.sol
   line: 188
   has: assembly { size := extcodesize(account) }
   says: isContract reads the account's code
@@ -54,38 +54,37 @@ checks:
   - what
   - evidence-1
 - id: exit-unstake
-  source: '0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b'
-  file: buyback_new.sol
+  source: '0x7b7132e7bf4e754855191a978f3979e1e3c8617b'
+  file: staking_new.sol
   lines:
-  - 1135
-  - 1135
+  - 1177
+  - 1177
   has: noContractsAllowed
   says: unstake carries that check
   for:
   - what
   - evidence-1
 - id: pay
-  source: '0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b'
-  file: buyback_new.sol
-  line: 1150
-  has: IERC20(TRUSTED_PLATFORM_TOKEN_ADDRESS).safeTransfer(msg.sender, amountToTransfer);
+  source: '0x7b7132e7bf4e754855191a978f3979e1e3c8617b'
+  file: staking_new.sol
+  line: 1189
+  has: IERC20(TRUSTED_DEPOSIT_TOKEN_ADDRESS).safeTransfer(msg.sender, amountAfterFee);
   says: the stake is paid to the caller
   for:
   - what
   - notes
 - id: plain
-  call: '0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b'
+  call: '0x7b7132e7bf4e754855191a978f3979e1e3c8617b'
   data: '0xbd97b375000000000000000000000000000000000000000000000000016345785d8a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000'
   from: '0xa44adcfed2b09cd13b97134bc37dcc3fe6964e5e'
   is: 0x
-  says: an account without code can call unstake for 0.1 iDYP
-  for:
+  says: an account without code can call unstake for 0.1 DYP
+  for: &id001
   - what
   - justification
   - action
-  - notes
 - id: coded
-  call: '0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b'
+  call: '0x7b7132e7bf4e754855191a978f3979e1e3c8617b'
   data: '0xbd97b375000000000000000000000000000000000000000000000000016345785d8a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000'
   from: '0xa44adcfed2b09cd13b97134bc37dcc3fe6964e5e'
   override:
@@ -93,18 +92,14 @@ checks:
       code: '0x00'
   reverts_with: No Contracts Allowed!
   says: the same call is refused once that account has one byte of code
-  for:
-  - what
-  - justification
-  - action
-  - notes
+  for: *id001
 - id: their-stake
-  call: '0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b'
+  call: '0x7b7132e7bf4e754855191a978f3979e1e3c8617b'
   fn: depositedTokens(address)(uint256)
   args:
   - '0xc376ecff7b4b82c8b0a53a3043a0bc0b94c61ac3'
-  is: 113930637216954061027596
-  says: 0xc376ecff has 113,930.64 iDYP in it
+  is: 1684569068934135371844
+  says: 0xc376ecff has 1,684.57 DYP in it
   for:
   - evidence-2
   - notes
@@ -116,7 +111,7 @@ checks:
   - evidence-2
   - notes
 - id: refused
-  call: '0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b'
+  call: '0x7b7132e7bf4e754855191a978f3979e1e3c8617b'
   data: '0xbd97b375000000000000000000000000000000000000000000000000016345785d8a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000'
   from: '0xc376ecff7b4b82c8b0a53a3043a0bc0b94c61ac3'
   reverts_with: No Contracts Allowed!
@@ -127,7 +122,7 @@ checks:
   - justification
   - action
 - id: cleared
-  call: '0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b'
+  call: '0x7b7132e7bf4e754855191a978f3979e1e3c8617b'
   data: '0xbd97b375000000000000000000000000000000000000000000000000016345785d8a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000'
   from: '0xc376ecff7b4b82c8b0a53a3043a0bc0b94c61ac3'
   override:
@@ -139,12 +134,12 @@ checks:
   - action
   - notes
 - id: held
-  call: '0xbd100d061e120b2c67a24453cf6368e63f1be056'
+  call: '0x961c8c0b1aad0c0b10a51fef6a867e3091bcef17'
   fn: balanceOf(address)(uint256)
   args:
-  - '0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b'
-  is: 963392120603995375
-  says: the contract holds 0.963392 iDYP
+  - '0x7b7132e7bf4e754855191a978f3979e1e3c8617b'
+  is: 677414005635879862
+  says: the contract holds 0.677414 DYP
   for:
   - whose
   - notes
@@ -153,33 +148,39 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f89-b152-75ad-822a-5dce49778d0e, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the holder list's 2 stakers and one delegated refusal re-run at the block; no other function returns a stake."
+  claims: "e89998fc7abac196e97b5ca44e59059d75ee485f7f7488eab0f4a47cbf50953a"
 related: []
 ---
 
 ## What happens
 
-This iDYP staking pool keeps the iDYP that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its iDYP back. One account with a stake already has code.
+This DYP staking pool keeps the DYP that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its DYP back. One account with a stake already has code.
 
 ## Evidence
 
-- [unstake](https://etherscan.io/address/0xdc65c4277d626d6a29c9dc42eb396d354fa5e85b#code) refuses any caller that has code. No other function returns a stake to its owner.
-- [An account](https://etherscan.io/address/0xc376ecff7b4b82c8b0a53a3043a0bc0b94c61ac3) with 113,930.64 iDYP in it already has code, a delegation. Its withdrawal is refused today.
+- [unstake](https://etherscan.io/address/0x7b7132e7bf4e754855191a978f3979e1e3c8617b#code) refuses a caller that has code. No other function returns a stake to its owner.
+- [An account](https://etherscan.io/address/0xc376ecff7b4b82c8b0a53a3043a0bc0b94c61ac3) with 1,684.57 DYP in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes
 
 ### Mechanism
 
-unstake carries a check that reads the caller's code size, and pays only the caller. The owner can move tokens out with claimAnyToken once a waiting time is over, so it could repay a refused user by hand; nothing obliges it to. unstake swaps the stake into another token before it pays it out.
+unstake carries a check that reads the caller's code size, and pays only the caller. The owner can move tokens out with claimAnyToken once a waiting time is over, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 2 accounts have a stake, 113,932.62 iDYP in all; 1 of them has code, all of it EIP-7702 delegations, with 113,930.64 iDYP. The contract holds 0.963392 iDYP, less than the recorded total, so whoever withdraws first is paid first. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. The executed calls take out 0.1 iDYP, because the pool holds too little for a full withdrawal.
+At the block, 2 accounts have a stake, 1,686.68 DYP in all; 1 of them has code, an EIP-7702 delegation, with 1,684.57 DYP. The contract holds 0.677414 DYP, less than the recorded total, so whoever withdraws first is paid first. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. The executed calls take out 0.1 DYP, because the pool holds too little for a full withdrawal.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
-- Executed as read-only calls at the block: 0xa44adcfe, which has no code, can call unstake, and is refused once it has one byte of code. 0xc376ecff is refused as it is.
-- Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
+- Executed as read-only calls at the block: 0xa44adcfe, which has no code, can call unstake, and is refused once it has one byte of code.
+- The contract's holder list was read at the block, and each holder's stake and code read.
 
 ### History
 
