@@ -183,6 +183,15 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. TIFDAO index fund Main: buy and sell need a signature from BACKEND_ADDRESS, a constant (Validate.sol 13, 179, 220; ecrecover only), and sell burns and pays the caller. PQ-17 INFORMATIONAL migration notice. Correction by the reader on the refuter's objection: the backend key itself holds 13,249.3695447 of the 13,249.3695485 TIFDAO shares at the block, so the money is the operator's own and the key sends its own sales and can vouch: covered under the owner's PQ-17 ruling of 2026-12-19 (no unfixed), whose operator; title, what-2 and action rewritten, the refuter's backend-bal check added. Users hold 0.0000038 shares."
   claims: "deb3ae8c9815d28440fc50a8119848d2363f8e9d81ab69b264da00a7d2024af8"
+- who: "skylenet:T-01a29a1f-06b7-72ef-9659-472d25d024ea, Amazon Ergo"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the backend key holds all but 0.0000038 of the TIFDAO supply, so the money at stake is its own. sell
+    is external and checks the backend signature over msg.sender, burns the caller''s TIFDAO and pays the caller
+    (sell-sender, burn, payout), so the key sends its own sale and its account can vouch for that signature in the
+    same transaction. BACKEND_ADDRESS is a private constant with no setter, so vouching or selling first is the
+    only path.'
 related: []
 ---
 
@@ -214,3 +223,5 @@ buy, sell, sellRemovedToken and reinvestFundEther each run a modifier that calls
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: sorted to fixed/: the backend key holds nearly the whole TIFDAO supply and sends its own sales,
+  so its account can vouch in that transaction.
