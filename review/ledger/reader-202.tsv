@@ -179,3 +179,7 @@ at	key	who	step	outcome	detail
 2026-12-22T22:11:12Z	fixed-signer|0xeca76835d848c45c9d05d262eeeee3851bce44b3	reader-202	file	kept	findings/nextdaofriends-eca76835-fixed-signer.md
 2026-12-22T22:11:12Z	fixed-signer|0xef9ad4bd204eace9d2b2a0f53326c7e83e8c49f9	reader-202	file	kept	findings/winnerensclaimregistrar-ef9ad4bd-fixed-signer.md
 2026-12-22T22:11:12Z	fixed-signer|0xf46349a32ca70c0b9ffbd19937fb1623e7f3db19	reader-202	file	moved	findings/posalightclient-f46349a3-rotate-signer-before-migrating.md
+2026-12-22T22:43:33Z	fixed-signer|0xe317e195493a5fee488929b3ec7a9ac05ee1800e	reader-202	file	kept	findings/goldenkeysociety-e317e195-fixed-signer.md
+2026-12-22T22:43:33Z	fixed-signer|0xe5aa6c1501f61fc381bdb91c9c147a92a35ad8e0	reader-202	file	kept	findings/herpresale-e5aa6c15-fixed-signer.md
+2026-12-22T22:43:33Z	fixed-signer|0xe94a93e43551513d46197c649bfba9f9d6d73f59	reader-202	file	kept	findings/rc-kyc-e94a93e4-fixed-signer.md
+2026-12-22T22:43:33Z	fixed-signer|0xea35cb8754dd25b1dfaa7b0707f6ee78ced2293a	reader-202	file	kept	findings/eatreapaymentsplitter-ea35cb87-fixed-signer.md

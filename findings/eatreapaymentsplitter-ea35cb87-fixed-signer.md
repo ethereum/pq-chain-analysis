@@ -188,10 +188,11 @@ reviews:
   by: ai-assisted
   verdict: refuted
   note: 'disagree: what-3: ''pay() pays out after the check'' is not the reason the holder cannot vouch. The card
-    should say that pay() accepts a signed order from any account (line 62, the call is not restricted by caller), so the holder cannot make
-    its own code run first in the payer''s transaction.; unfixed: third-party rests on what-3. As written it does
-    not show why the holder, whose account could vouch and who is also a loser, is not covered by the amended text.
-    The lead should decide coverage on the corrected reason; the card should n (the card was edited after this answer)'
+    should say that pay() accepts a signed order from any account (line 62, the call is not restricted by caller),
+    so the holder cannot make its own code run first in the payer''s transaction.; unfixed: third-party rests on
+    what-3. As written it does not show why the holder, whose account could vouch and who is also a loser, is not
+    covered by the amended text. The lead should decide coverage on the corrected reason; the card should n (the
+    card was edited after this answer)'
 - who: reader-202, the reader who settled the row (also its author)
   date: 2026-12-22
   by: ai-assisted
@@ -205,6 +206,12 @@ reviews:
     objected to the what-3 reason and to third-party; reader corrected what-3 to ''pay() calls nothing on the signer'',
     added the 7702 delegation and new-deployment route to action, re-verified, and kept third-party under the lead
     rule (no-vouch only when the signer loses and someone else sends).'
+- who: "reader-202"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: pay() recovers an ECDSA order signature against immutable orderSigner set only in the constructor, with no setter, upgrade, pause or ERC-1271; pay() is open to all callers and calls nothing on the signer, so the payer loses and cannot make the signer vouch: unfixed: third-party is right."
+  claims: "031eb887f046b9458a7ebcb5f35e2c5829bf241a54f7b1b3ca6379af0e7e58fb"
 related: []
 ---
 

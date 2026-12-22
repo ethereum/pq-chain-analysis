@@ -216,8 +216,9 @@ reviews:
   verdict: confirmed
   note: 'agree: evidence_level: ''source'' understates the evidence. The header facts rest on on-chain reads at
     the block (the signer slot, the owner, pause and both sales), which rank above source in the header''s own order,
-    so ''onchain'' is the stronger label. Non-blocking: every sentence of the card holds either way.'
-- who: reader-202, the reader who settled the row
+    so ''onchain'' is the stronger label. Non-blocking: every sentence of the card holds either way. (the card was
+    edited after this answer)'
+- who: reader-202, the reader who settled the row (also its author)
   date: 2026-12-22
   by: ai-assisted
   verdict: confirmed
@@ -226,7 +227,14 @@ reviews:
     only in the constructor (lines 1184, 1225, 1231); no setter, no upgrade, no ERC-1271. At the block signer 0x15f2
     has no code and nonce 0, owner 0x0084 is an EOA with nonce 294, pause is true, whitelist and public sales are
     false, and the contract holds no ETH or priced tokens. Minters submit vouchers and cannot make the key vouch:
-    unfixed third-party, INFORMATIONAL, impact liveness. Refuter agreed with non-blocking notes; settled kept unchanged.'
+    unfixed third-party, INFORMATIONAL, impact liveness. Reopened to reword reviewer notes; re-verified and settled
+    kept.'
+- who: "reader-202"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: mint checks an ECDSA signature against signerAddress set only in the constructor, with no setter, upgrade or ERC-1271; minters submit vouchers and cannot make the key vouch, so unfixed: third-party is right; the key and owner are EOAs at the block."
+  claims: "2253b3c5e4cacb77bacf488d9893c31429ad8a509e91a8ce17f228659a24d044"
 related: []
 ---
 
