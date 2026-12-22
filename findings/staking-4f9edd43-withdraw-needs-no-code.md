@@ -2,9 +2,9 @@
 id: staking-4f9edd43-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their MANYU back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
+justification: 'The only call that returns a stake refuses an account with code; an account with a stake already has some.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -119,6 +119,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: their-code
   code: '0xebe46544c6a926cab9d8df770a5e0013a1785fc0'
   is: delegation
@@ -126,6 +128,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: refused
   call: '0x4f9edd43dc262b79d22e3746e3820c4536f9c689'
   data: '0x2e1a7d4d0000000000000000000000000000000000000000000000003782dace9d900000'
@@ -164,17 +168,23 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the delegated staker's refusal and the MANYU balance re-run at the block; no other function returns the stake."
+  claims: "7c2426f6872c9a1648c1cf16e2235f0fecca43d431ad269da9ae4d90a9fc84cd"
 related: []
 ---
 
 ## What happens
 
-This MANYU staking pool keeps the MANYU that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its MANYU back. One account with a stake already has code.
+This MANYU staking pool keeps the MANYU that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its MANYU back. An account with a stake already has code.
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x4f9edd43dc262b79d22e3746e3820c4536f9c689#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x4f9edd43dc262b79d22e3746e3820c4536f9c689#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0xebe46544c6a926cab9d8df770a5e0013a1785fc0) with 4,000,000,000 MANYU in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes

@@ -2,7 +2,7 @@
 id: fegexv2-f1e4712c-withdraw-needs-no-code
 format: 2
 title: 'Users whose account has code cannot get their FEG back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the user can take its balance out, and the call refuses an account with code unless the controller lists it.'
 category: migration-notice
@@ -108,6 +108,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: their-code
   code: '0xb7319f02a88186bf13dd00be20255c7786a612e2'
   is: delegation
@@ -115,6 +117,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: refused
   call: '0xf1e4712c44b24d5633972a6b0edca99b967d989e'
   data: '0x50baa6220000000000000000000000000000000000000000000000006bb0ca11f01fe67a'
@@ -148,31 +152,84 @@ checks:
   for:
   - whose
   - notes
+- id: exit-withdrawwrap
+  source: '0xf1e4712c44b24d5633972a6b0edca99b967d989e'
+  file: 'fegex 2.sol'
+  line: 878
+  has: 'function withdrawWrap(uint256 amt) external noContract nonReentrant'
+  says: withdrawWrap, the wrap balance's exit, carries the same check
+  for:
+  - notes
+- id: gate-paytoken
+  source: '0xf1e4712c44b24d5633972a6b0edca99b967d989e'
+  file: 'fegex 2.sol'
+  line: 1318
+  has: 'external noContract nonReentrant'
+  says: PayToken, which moves a balance to a payee, carries the same check
+  for:
+  - notes
+- id: gate-sellsmart
+  source: '0xf1e4712c44b24d5633972a6b0edca99b967d989e'
+  file: 'fegex 2.sol'
+  lines:
+  - 1137
+  - 1140
+  has: 'noContract nonReentrant'
+  says: SELLSmart, which moves a balance, carries the same check
+  for:
+  - notes
+- id: gate-addliquidity
+  source: '0xf1e4712c44b24d5633972a6b0edca99b967d989e'
+  file: 'fegex 2.sol'
+  lines:
+  - 888
+  - 889
+  has: 'noContract nonReentrant'
+  says: addBothLiquidity, which moves a balance, carries the same check
+  for:
+  - notes
+- id: gate-removeliquidity
+  source: '0xf1e4712c44b24d5633972a6b0edca99b967d989e'
+  file: 'fegex 2.sol'
+  lines:
+  - 916
+  - 917
+  has: 'noContract nonReentrant'
+  says: removeBothLiquidity, which moves a balance, carries the same check
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdrawToken and the other balance moves, the delegated user's refusal and the FEG balance re-run at the block; the holder counts match totalSupply1."
+  claims: "e55ebab44c947989ee7bcf3a3a612649cb419e100f45ce70b6d99152569b647f"
 related: []
 ---
 
 ## What happens
 
-FEGexV2 keeps the FEG that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its FEG back. 5 accounts with a balance already have code.
+FEGexV2 keeps the FEG that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its FEG back. Some accounts with a balance already have code.
 
 ## Evidence
 
-- [withdrawToken](https://etherscan.io/address/0xf1e4712c44b24d5633972a6b0edca99b967d989e#code) refuses any caller that has code. No other function returns a balance to its owner.
+- [withdrawToken](https://etherscan.io/address/0xf1e4712c44b24d5633972a6b0edca99b967d989e#code) refuses a caller that has code. The other functions that move a balance carry the same check.
 - [An account](https://etherscan.io/address/0xb7319f02a88186bf13dd00be20255c7786a612e2) with 7,759,924,336.35 FEG in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdrawToken carries a check that reads the caller's code size, and pays only the caller. PayToken, SELLSmart and the liquidity functions, which could also move the balance, carry the same check. The controller can put an account on a list that the check lets pass (addWhiteListContract), so it can let a refused user out; nothing obliges it to.
+withdrawToken carries a check that reads the caller's code size, and pays only the caller. Every function that moves a balance, including withdrawWrap, PayToken, SELLSmart and the liquidity functions, carries the same check. The controller can put an account on a list that the check lets pass (addWhiteListContract), so it can let a refused user out; nothing obliges it to.
 
-At the block, 65 accounts have a balance, 532,812,417,579.11 FEG in all; 5 of them have code, all of it EIP-7702 delegations, with 7,913,153,889.15 FEG. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 111 accounts have a balance, 1,773,634,855,551.36 FEG in all; 9 of them have code, all of it EIP-7702 delegations, with 7,913,153,889.56 FEG. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
 ### Checks
 

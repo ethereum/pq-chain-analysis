@@ -2,9 +2,9 @@
 id: goldfarmfaas-73b2b6f6-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their FEAST back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The only call that returns a stake refuses an account with code; 6 accounts with a stake already have some.'
+justification: 'The only call that returns a stake refuses an account with code; some accounts with a stake already have some.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -106,6 +106,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: their-code
   code: '0x132db8234171cc9d8a65853cf03d5c0f46c8867e'
   is: delegation
@@ -113,6 +115,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: refused
   call: '0x73b2b6f6ca421353bf19560d29b218d57974a58b'
   data: '0x2e1a7d4d0000000000000000000000000000000000000000000000000000000021c8570c'
@@ -151,17 +155,23 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and exit, the delegated staker's refusal and the FEAST balance re-run at the block; no other function returns the stake."
+  claims: "ad881a48034bd31ee9f286f21e72b628d9c8a95251fd862e40c84183953b8907"
 related: []
 ---
 
 ## What happens
 
-This FEAST farm keeps the FEAST that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its FEAST back. 6 accounts with a stake already have code.
+This FEAST farm keeps the FEAST that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its FEAST back. Some accounts with a stake already have code.
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0x73b2b6f6ca421353bf19560d29b218d57974a58b#code) refuses any caller that has code. No other function returns a stake to its owner.
+- [withdraw](https://etherscan.io/address/0x73b2b6f6ca421353bf19560d29b218d57974a58b#code) refuses a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x132db8234171cc9d8a65853cf03d5c0f46c8867e) with 0.566778 FEAST in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes

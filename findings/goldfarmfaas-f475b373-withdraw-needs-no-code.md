@@ -2,9 +2,9 @@
 id: goldfarmfaas-f475b373-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their DIREWOLF back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The only call that returns a stake refuses an account with code; 2 accounts with a stake already have some.'
+justification: 'The only call that returns a stake refuses an account with code; some accounts with a stake already have some.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -106,6 +106,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: their-code
   code: '0xdac269fc700c2c9ec831949afd1863c593c6832a'
   is: delegation
@@ -113,6 +115,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: refused
   call: '0xf475b3738d4809406f1865d6cfec9ff0d42c4816'
   data: '0x2e1a7d4d0000000000000000000000000000000000000000000000000000a3672697244a'
@@ -151,17 +155,23 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and exit, the delegated staker's refusal and the DIREWOLF balance re-run at the block; no other function returns the stake."
+  claims: "3aa65b97705ae7c86dcebf05329d32b5a0ab397bfc90eb9f1790e292d9958237"
 related: []
 ---
 
 ## What happens
 
-This DIREWOLF farm keeps the DIREWOLF that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its DIREWOLF back. 2 accounts with a stake already have code.
+This DIREWOLF farm keeps the DIREWOLF that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its DIREWOLF back. Some accounts with a stake already have code.
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0xf475b3738d4809406f1865d6cfec9ff0d42c4816#code) refuses any caller that has code. No other function returns a stake to its owner.
+- [withdraw](https://etherscan.io/address/0xf475b3738d4809406f1865d6cfec9ff0d42c4816#code) refuses a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0xdac269fc700c2c9ec831949afd1863c593c6832a) with 1.797 trillion DIREWOLF in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes

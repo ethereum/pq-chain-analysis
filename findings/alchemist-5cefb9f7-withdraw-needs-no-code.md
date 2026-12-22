@@ -2,9 +2,9 @@
 id: alchemist-5cefb9f7-withdraw-needs-no-code
 format: 2
 title: 'Depositors whose account has code cannot get their DAI back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The only call that returns a deposit refuses an account with code; 4 accounts with a deposit already have some.'
+justification: 'The only call that returns a deposit refuses an account with code; some accounts with a deposit already have some.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -106,6 +106,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: their-code
   code: '0x79230bb65942d075c5e9496277db39da175a5b71'
   is: delegation
@@ -113,6 +115,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: refused
   call: '0x5cefb9f7c53a1b0c78e239b2445ddd2d362b7076'
   data: '0x415f124000000000000000000000000000000000000000000000000000038d7ea4c68000'
@@ -136,22 +140,37 @@ checks:
   for:
   - action
   - notes
+- id: held
+  call: '0x5cefb9f7c53a1b0c78e239b2445ddd2d362b7076'
+  fn: totalDeposited()(uint256)
+  is: 15124060236081683383532
+  says: the vault records 15,124.06 DAI for depositors
+  for:
+  - whose
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and liquidate, the delegated depositor's refusal and the vault's recorded deposits re-run at the block; no other function pays a depositor."
+  claims: "6b3c183a2864943fae11f058a0015819dee8301602825b14413957ad6bda16f5"
 related: []
 ---
 
 ## What happens
 
-This DAI vault keeps the DAI that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its DAI back. 4 accounts with a deposit already have code.
+This DAI vault keeps the DAI that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its DAI back. Some accounts with a deposit already have code.
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0x5cefb9f7c53a1b0c78e239b2445ddd2d362b7076#code) refuses any caller that has code. No other function returns a deposit to its owner.
+- [withdraw](https://etherscan.io/address/0x5cefb9f7c53a1b0c78e239b2445ddd2d362b7076#code) refuses a caller that has code. No other function returns a deposit to its owner.
 - [An account](https://etherscan.io/address/0x79230bb65942d075c5e9496277db39da175a5b71) with 80.3735 DAI in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes

@@ -2,9 +2,9 @@
 id: farmprorata-c0c135d2-withdraw-needs-no-code
 format: 2
 title: 'Farmers whose account has code cannot get their LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The only call that returns a stake refuses an account with code; 2 accounts with a stake already have some.'
+justification: 'The only call that returns a stake refuses an account with code; some accounts with a stake already have some.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -115,6 +115,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: their-code
   code: '0x8b3f14f0582fbf275be87d265c931b4dfd5f13b7'
   is: delegation
@@ -122,6 +124,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: refused
   call: '0xc0c135d29ba6bb1ca5f88571a0c45807c3015c64'
   data: '0x2e1a7d4d000000000000000000000000000000000000000000000000019e7dba2cc6d30d'
@@ -160,17 +164,23 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the delegated farmer's refusal and the LP balance re-run at the block; no other function returns the stake."
+  claims: "b8bcb87296b210037e11f50f3ebfecd6884d9775b6bb181cb1892f29f0817e7b"
 related: []
 ---
 
 ## What happens
 
-This Yf-DAI farm keeps the LP tokens that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its LP tokens back. 2 accounts with a stake already have code.
+This Yf-DAI farm keeps the LP tokens that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its LP tokens back. Some accounts with a stake already have code.
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xc0c135d29ba6bb1ca5f88571a0c45807c3015c64#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xc0c135d29ba6bb1ca5f88571a0c45807c3015c64#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x8b3f14f0582fbf275be87d265c931b4dfd5f13b7) with 0.116669 LP tokens in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes
