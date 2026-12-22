@@ -251,3 +251,4 @@ at	key	who	step	outcome	detail
 2026-12-22T21:02:02Z	signed-shortcut-lost|0xa8a48c202af4e73ad19513d37158a872a4ac79cb	reader-204	file	kept	findings/orderprocessor-a8a48c20-signed-shortcut-lost.md
 2026-12-22T21:02:02Z	signed-shortcut-lost|0xc48603bfef67c9b5e1180be25c501ec77986f2d1	reader-204	file	kept	findings/gasstation-c48603bf-signed-shortcut-lost.md
 2026-12-22T21:02:02Z	signed-shortcut-lost|0xee1abb02129bcf77b165e0d8679239aa4225ebd2	reader-204	file	kept	findings/evacurrency-ee1abb02-signed-shortcut-lost.md
+2026-12-22T21:26:55Z	signed-shortcut-lost|0x382d923d11652205b40ae3c1e2ec4c30c9dcb6ab	reader-204	add		The third Plasma gas station, which the router 0x26e48044 trusts. XATU shows no call to it from block 15.5M to 26,438,999. The lead asked for the row (#4594).
