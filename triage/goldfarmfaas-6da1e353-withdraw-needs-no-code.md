@@ -1,7 +1,7 @@
 ---
 id: goldfarmfaas-6da1e353-withdraw-needs-no-code
 format: 2
-title: 'Stakers whose account has code cannot get their $GOLD back'
+title: 'Stakers whose account has code cannot get their GOLD back'
 status: candidate
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
