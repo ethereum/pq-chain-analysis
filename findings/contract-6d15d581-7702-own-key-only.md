@@ -1,7 +1,7 @@
 ---
 id: contract-6d15d581-7702-own-key-only
 format: 2
-title: Account's funds lock if it takes DeBox logic as real code
+title: Account's signatures stop working if it takes DeBox logic as real code
 status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
@@ -58,6 +58,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "341262eb8a24c774a68fa3c19d5c66af14c9280bffbb268b305f007ba2451a6a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own/other and the exec-* calls show only the account's own signature or call works; the bytecode has no other acting entry; USDT is priced and value.usd is 0, so liveness holds."
+  claims: "4085c3c5add7c1e00ba4e86dcdd86bebd27be2cddcbe3cbc8711eb2c76dcae27"
 related: []
 checks:
 - id: logiccode
@@ -291,7 +297,7 @@ checks:
 ---
 ## What happens
 
-This account delegates to unverified DeBox logic at 0x5875d41c through EIP-7702, which keeps working. Its ERC-1271 answer accepts a signature only when it recovers to the account itself. As real code the account's own signature recovers nothing, and it cannot send transactions, so its funds lock.
+This account delegates to unverified DeBox logic at 0x5875d41c through EIP-7702, which keeps working. Its ERC-1271 answer accepts a signature only when it recovers to the account itself. As real code the account's own signature recovers nothing, and it cannot send transactions, so it can no longer act.
 
 ## Evidence
 
@@ -302,7 +308,7 @@ This account delegates to unverified DeBox logic at 0x5875d41c through EIP-7702,
 
 ### Mechanism
 
-The account's code is the EIP-7702 delegation to 0x5875d41c1261002786005199dab0cbfc396c680f, unverified DeBox7702Account v0.4.0 (5,002 bytes). Its isValidSignature(bytes32,bytes) entry (selector 0x1626ba7e) returns the ERC-1271 magic value when the signature recovers address(this) and 0xffffffff for another key; the call checks own and other differ only in the signing key. Its execute entry also takes a call from a submitter other than the account only when that submitter is a relayer listed at the logic (bytecode 0x645, 0xc16), and the signature must still recover address(this) (0xcde): the relayer list narrows who may submit, not who signs. The relayer path is live at the block: a listed relayer exists. As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; as real code the account's own signature would recover nothing, and EIP-3607 stops it sending, so the account's 0.305089 USDT locks.
+The account's code is the EIP-7702 delegation to 0x5875d41c1261002786005199dab0cbfc396c680f, unverified DeBox7702Account v0.4.0 (5,002 bytes). Its isValidSignature(bytes32,bytes) entry (selector 0x1626ba7e) returns the ERC-1271 magic value when the signature recovers address(this) and 0xffffffff for another key; the call checks own and other differ only in the signing key. Its execute entry also takes a call from a submitter other than the account only when that submitter is a relayer listed at the logic (bytecode 0x645, 0xc16), and the signature must still recover address(this) (0xcde): the relayer list narrows who may submit, not who signs. The relayer path is live at the block: a listed relayer exists. As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; as real code the account's own signature would recover nothing, and EIP-3607 stops it sending, so the account can no longer act. The 0.305089 USDT it holds rounds to $0, so the impact is liveness (the lead's ruling on #3785).
 
 ### Checks
 
@@ -315,3 +321,4 @@ Header facts read at block 26,650,000 by tools/new_finding.py: the account's cod
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: re-filed on this delegating account from the delegate-logic card (task #3490); scaffolded at block 26,650,000.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-22: #3530: the title and text follow that impact: they no longer say that funds lock.

@@ -58,6 +58,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (6 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "9360adca4f90a371dc7349b8667a26067b18f76b222f0892d9a18a2c4452d858"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own/other show the signed entry takes only the account's key; deleg, no1271, bal and nonce pass; title, text and liveness agree that signed requests stop."
+  claims: "2e5f7622597385dce8c9ad9eda38c01d7b72c2b0d1b3ffee16300ac28292b782"
 related: []
 checks:
 - id: own
