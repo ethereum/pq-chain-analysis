@@ -2,7 +2,7 @@
 id: credibleaccountmodule-6c32cc10-rotate-signer-before-migrating
 format: 2
 title: A resource-lock session key stops validating once its account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only when a session key's account takes real code; the wallet can enable a new key
   first.
@@ -38,23 +38,10 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
-  claims: "a29ab4436621cc3c5a38b862b805ebe532849e915686a54af9a7c3b0c87ab322"
+reviews: []
 related: []
 unfixed: no-vouch
 checks:
-- id: installed
-  call: "0x19635c3d0e42b9c968966e9f17135ea1cfa151a7"
-  fn: isModuleInstalled(uint256,address,bytes)(bool)
-  args: [1, "0x6c32cc106de33bc97acdca72897d26eb30edada4", "0x"]
-  is: true
-  says: account 0x1963…51a7 has this module installed as a validator at the block
-  for: [notes]
 - id: recover
   source: '0x6c32cc106de33bc97acdca72897d26eb30edada4'
   file: CredibleAccountModuleEstimation.sol
@@ -125,4 +112,3 @@ is carded on its own.
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 2 accounts by the block,
   XATU logs).
-- 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0x19635c3d0e42b9c968966e9f17135ea1cfa151a7 (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.
