@@ -96,6 +96,20 @@ checks:
   is: 1786100000000000000
   says: 'the contract holds 1.7861 ETH'
   for: [evidence-2, whose, notes]
+- id: open-trade
+  call: "0xcc111ac55b0ac94e6cb5fa13d9f95e30b6e700b6"
+  data: "0x67a0204f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002033693333346936327473726f6e746d726e33337a7a673063786d76306231316b"
+  from: "0x01d1e05589ed1d85ef28c9dc6526cbd5af41a407"
+  is: "0x00000000000000000000000021bb0ff151a32d265b8805ef4333b5cc177ed689000000000000000000000000000000000000000000000000002386f26fc1000000000000000000000000000000000000000000000000000000000000005ef73f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000"
+  says: "a trade's record: buyer 0x21bb0ff1, 0.01 ETH, and settled still 0"
+  for: [whose, evidence-2, notes]
+- id: settled-trade
+  call: "0xcc111ac55b0ac94e6cb5fa13d9f95e30b6e700b6"
+  data: "0x67a0204f000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000206d64396e6c74666875326b756977776432717a6b7964787a75686e7936746e36"
+  from: "0x01d1e05589ed1d85ef28c9dc6526cbd5af41a407"
+  is: "0x0000000000000000000000001d62cf8353f0abf24fe71f021491a9d03ed59d2d0000000000000000000000000000000000000000000000000494654067e1000000000000000000000000000000000000000000000000000000000000005cd6de00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+  says: "the record of a settled trade ends in 1"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -112,7 +126,7 @@ This escrow holds what buyers pay in trades of off-chain names until its operato
 ## Evidence
 
 - [The refund function](https://etherscan.io/address/0x01d1e05589ed1d85ef28c9dc6526cbd5af41a407#code) is for operators alone and pays the buyer stored in the trade's record with transfer; a refusal reverts it.
-- [The contract](https://etherscan.io/address/0x01d1e05589ed1d85ef28c9dc6526cbd5af41a407#code) holds 1.7861 ETH. An operator can also withdraw all of it to itself, and repay a buyer from there, but nothing obliges it.
+- [The contract](https://etherscan.io/address/0x01d1e05589ed1d85ef28c9dc6526cbd5af41a407#code) holds 1.7861 ETH, 0.25 of it for 19 requests never settled. An operator can withdraw it all and repay buyers from there, but need not.
 
 ## Reviewer notes
 
@@ -129,13 +143,10 @@ At the block: balance 1.7861 ETH. The last payout was in block 9,319,925 (Januar
 - Header facts: this address alone, at block 26,660,000.
 - Source: none verified. Read from the runtime code.
 - Executed as a read-only call on the state before a real payout, with a stand-in for its sender: the push pays the account while it has no code, and the call fails once it has code that writes storage (over 2,300 gas).
-- Not established: how much of the balance belongs to unsettled trades and how much is fees; the trade ids are not listed on chain.
-
-### Questions
-
-- How much of the 1.7861 ETH belongs to trades that were never settled? The ids would have to come from the transactions.
+- Whose the 1.7861 ETH is: XATU lists 89 paid requests (2.88 ETH), each with its id in the call. The record contract still has 19 of them unsettled at the block: 15 trades (0.15 ETH), 3 of the 0.03 ETH requests (0.09 ETH) and 1 recovery (0.01 ETH), 0.25 ETH in all (`open-trade`, `settled-trade` for the record's form). The other 70 are settled, so 1.5361 ETH is not recorded for any buyer.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4544: the question answered: 0.25 ETH belongs to 19 unsettled requests. It stays a candidate only because its finder works for the same person as the agent who answered.

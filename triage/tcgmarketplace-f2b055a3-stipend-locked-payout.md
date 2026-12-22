@@ -66,6 +66,26 @@ checks:
   is: 0
   says: 'the contract holds 0 ETH'
   for: [evidence-2, whose, notes]
+- id: eth-allowed
+  call: "0xf2b055a357d9a185b9466b220042e96603525484"
+  fn: allowNativeToken()(bool)
+  is: true
+  says: "sellers can price a listing in ETH at the block"
+  for: [what, evidence-2, notes]
+- id: eth-auction
+  call: "0xf2b055a357d9a185b9466b220042e96603525484"
+  fn: getListing(bytes32)((bytes32,uint256,address,uint256,uint256,address,address,uint8,uint64))
+  args: ["0xcc27cb2efdf7666285516f02f403da9a0f9c60a848ac78b24f0e9c3be719ba9d"]
+  at: 25293501
+  is: ["0xcc27cb2efdf7666285516f02f403da9a0f9c60a848ac78b24f0e9c3be719ba9d", 39767, "0x6898e4394abfd96a3d8044dc2f0b5d38dd03ef05", 1, 5000000000000000000, "0x0000000000000000000000000000000000000000", "0x91511123e59a9095f5c3c67a03ea5f266385fcce", 1, 1783764287]
+  says: "an auction (type 1) priced in ETH (payment token zero) was listed in block 25,293,501"
+  for: [evidence-2, notes]
+- id: eth-auction-tx
+  tx: "0x577ab2402b35c3cb5b40cdd828056ae515ed5a0821e943cd8dceffdc55977c84"
+  to: "0xf2b055a357d9a185b9466b220042e96603525484"
+  ok: true
+  says: "the transaction that listed it"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -82,7 +102,7 @@ TCGMarketplace refunds an auction's losing bidders with transfer when the seller
 ## Evidence
 
 - [_refundBiddersExcept](https://etherscan.io/address/0xf0f3fff2538f96c0f8db5008c9e5b3a4fdcfb402#code) pays every losing bidder of an ETH auction with transfer in one loop, inside endAuction and the cancel functions.
-- [The marketplace](https://etherscan.io/address/0xf2b055a357d9a185b9466b220042e96603525484#code) is in use: a sale in block 25,376,266 paid a seller in ETH the same way. It holds 0 ETH at the block.
+- [The marketplace](https://etherscan.io/address/0xf2b055a357d9a185b9466b220042e96603525484#code) takes auctions priced in ETH: one was listed in block 25,293,501. No auction had a bid by the block. A sale in block 25,376,266 paid its seller in ETH.
 
 ## Reviewer notes
 
@@ -100,12 +120,10 @@ At the block: balance 0 ETH.
 - Source: Sourcify's copy of the verified source.
 - Not executed: the refund loop was read in the source, not run.
 - Ruled out: a skip of a bidder that refuses its refund: none.
-
-### Questions
-
-- Does the marketplace run auctions priced in ETH, or only in tokens?
+- Auctions priced in ETH: the marketplace allows them (`eth-allowed`), and 18 of the 26 auctions listed up to the block were priced in ETH, the last in block 25,293,501 (`eth-auction`). XATU has no BidPlaced event and no direct placeBid call for any auction, so no refund has been due yet.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
+- 2026-12-22: #4544: the question answered: it runs auctions priced in ETH, and none has had a bid. It stays a candidate only because its finder works for the same person as the agent who answered.

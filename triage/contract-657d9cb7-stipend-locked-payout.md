@@ -86,6 +86,42 @@ checks:
   is: 177680000000000001
   says: 'the contract holds 0.1777 ETH'
   for: [evidence-2, whose, notes]
+- id: commission
+  call: "0x657d9cb70e17785c34c4a831b56b5613fed975fc"
+  data: "0x30af6bea"
+  is: "0x00000000000000000000000000000000000000000000000001a21556252b0000"
+  says: "the contract counts 0.11768 ETH of the balance as the operator's commission"
+  for: [whose, notes]
+- id: open-event-pool
+  call: "0x657d9cb70e17785c34c4a831b56b5613fed975fc"
+  data: "0x14de074c1d21a385da0ab70a4ada6195090b6447ee9cd620be5690d896b306d2c1749f74"
+  is: "0x00000000000000000000000000000000000000000000000000d529ae9e860000"
+  says: "0.06 ETH is bet on event 0x1d21a385"
+  for: [evidence-2, whose, notes]
+- id: open-event-bets
+  call: "0x657d9cb70e17785c34c4a831b56b5613fed975fc"
+  data: "0xc5aabf3a1d21a385da0ab70a4ada6195090b6447ee9cd620be5690d896b306d2c1749f74"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000002"
+  says: "that event has two bets"
+  for: [evidence-2, notes]
+- id: open-event-unsettled
+  call: "0x657d9cb70e17785c34c4a831b56b5613fed975fc"
+  data: "0x4e72d4ad1d21a385da0ab70a4ada6195090b6447ee9cd620be5690d896b306d2c1749f74"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "its result was never recorded"
+  for: [evidence-2, whose, notes]
+- id: settled-event
+  call: "0x657d9cb70e17785c34c4a831b56b5613fed975fc"
+  data: "0x4e72d4ad84c3403a1aa88150f7632b7c0af731865c4d5dcc2af9b4a6c8e77f0b9a6ff934"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the event of the last payout reads as settled, by the same getter"
+  for: [notes]
+- id: last-bet
+  tx: "0x7f80417f7a0d53f31f6a24bf4d702f04abaa1448bf79cf2a4d651cdd1934d1da"
+  to: "0x657d9cb70e17785c34c4a831b56b5613fed975fc"
+  ok: true
+  says: "the second bet on it, in block 5,866,801, after the last payout"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -102,7 +138,7 @@ Users bet on events in this contract, and its operator's settlement call pays al
 ## Evidence
 
 - [The settlement function](https://etherscan.io/address/0x657d9cb70e17785c34c4a831b56b5613fed975fc#code) is for the operator alone; it pays each stored winner and ignores a failed send.
-- [The contract](https://etherscan.io/address/0x657d9cb70e17785c34c4a831b56b5613fed975fc#code) holds 0.1777 ETH. Its operator, 0x86f09b4a, settled 37 events; the last payout was in block 5,853,625.
+- [The contract](https://etherscan.io/address/0x657d9cb70e17785c34c4a831b56b5613fed975fc#code) holds 0.1777 ETH. Its operator, 0x86f09b4a, settled 37 events; 0.06 ETH of it is two bets on an event it never settled.
 
 ## Reviewer notes
 
@@ -118,12 +154,10 @@ At the block: balance 0.1777 ETH, operator 0x86f09b4a (packed in slot 0). The la
 - Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
 - Executed as a read-only call on the state before a real payout (block 5,853,625), with a stand-in at its sender's address: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the winner can make: none in the code.
-
-### Questions
-
-- How much of the 0.1777 ETH is fees and how much is missed wins?
+- Whose the 0.1777 ETH is: 0.11768 ETH is the operator's commission by the contract's own counter (`commission`), and 0.06 ETH is two bets on event 0x1d21a385, which was never settled. The two add up to the balance to one wei, so no missed win is left in it.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4544: the question on fees and wins answered with checks. It stays a candidate only because its finder works for the same person as the agent who answered.
