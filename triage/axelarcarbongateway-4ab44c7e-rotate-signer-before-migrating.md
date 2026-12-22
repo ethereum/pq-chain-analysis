@@ -131,11 +131,11 @@ checks:
   says: the gateway replaces the operator set only after its own execute proof
   for: [action, justification, evidence-3]
 - id: gatewayupgrade
-  source: "0x4f4495243837681061c4743b74b3eedf548d56a5"
-  file: AxelarGatewayProxyMultisig.sol
-  line: 1066
-  has: "function upgrade(address newImplementation, bytes calldata setupParams) external override onlyAdmin {"
-  says: the gateway's admin can upgrade the gateway
+  source: "0x16c22cbdd77350b1ac88adda344f691c12f41960"
+  file: contracts/AxelarGateway.sol
+  lines: [435, 439]
+  has: "onlyGovernance"
+  says: only Axelar's governance can upgrade the gateway
   for: [action, notes]
 - id: upgrade
   source: "0x6165353fc873328316d5299b86e855b74fd83389"
@@ -158,6 +158,13 @@ checks:
   is: false
   says: the gateway is not paused, so the path is live
   for: [what]
+- id: adminnow
+  call: "0x4ab44c7e881ee37cb02bc0c98547a0bbfad9291b"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0xdf1c818d3ee61e8276653c44c8f8789d69980972"]
+  is: false
+  says: 0xdf1c818d does not hold the default admin role at the block
+  for: [notes]
 ---
 
 ## What happens
@@ -176,17 +183,23 @@ Users deposit assets into AxelarCarbonGateway for Carbon; Carbon's messages rele
 
 `deposit` (line 169) pulls a user's asset into the gateway and sends a payload to Carbon through Axelar's gateway. A message from Carbon reaches `execute` (AxelarCarbonExecutable line 21), which calls `gateway.validateContractCall` (line 29) before `_execute` (AxelarCarbonGateway line 408). A Withdraw payload calls `_withdraw` (line 375), which calls `_transferOut` (line 379) and transfers the asset to the receiver the message names (line 316); WithdrawAndExecute also runs a call through `CarbonGenericCaller`.
 
-Axelar's gateway approves a call only from a command batch it executed (`validateContractCall`, AxelarGateway line 240), and `execute` accepts a batch only after the auth module validates the operators' proof (line 519). AxelarAuthWeighted recovers each operator with `ECDSA.recover` (line 105) and requires the recovered weight to reach the threshold (line 113). The set changes only through the gateway's `transferOperatorship` (AxelarAuthWeighted line 51, onlyOwner; the gateway calls it from `execute` after `validateProof` returns allowOperatorshipTransfer, AxelarGateway line 725). Axelar's governance can upgrade the gateway (AxelarGateway line 435); the gateway proxy's admin can upgrade it too (AxelarGatewayProxyMultisig line 1066); the Carbon gateway's DEFAULT_ADMIN_ROLE (0xdf1c818d) can upgrade this gateway (line 127).
+Axelar's gateway approves a call only from a command batch it executed (`validateContractCall`, AxelarGateway line 240), and `execute` accepts a batch only after the auth module validates the operators' proof (line 519). AxelarAuthWeighted recovers each operator with `ECDSA.recover` (line 105) and requires the recovered weight to reach the threshold (line 113). The set changes only through the gateway's `transferOperatorship` (AxelarAuthWeighted line 51, onlyOwner; the gateway calls it from `execute` after `validateProof` returns allowOperatorshipTransfer, AxelarGateway line 725). Only Axelar's governance can upgrade the gateway (AxelarGateway lines 435-439, onlyGovernance; the proxy only forwards to that code); the holder of the Carbon gateway's DEFAULT_ADMIN_ROLE can upgrade this gateway (line 127).
 
 Under EIP-8151 an operator account with real code recovers no address, so its signature stops counting. The relayer that calls `execute` cannot make operators vouch. With fewer valid operators than the threshold, Carbon's messages are not validated: withdrawals and executions stop and deposits stay locked in the gateway until the operators rotate their keys or the gateway is upgraded.
 
 ### Checks
 
-- Read at block 26,680,000: proxy 0x4ab44c7e (EIP-1967 implementation 0x6165353f), upgradeable yes, admin 0xdf1c818d (an EOA, nonce 15), gateway 0x4f449524, auth module 0x3d3c73e9, not paused, value 0.00 ETH + 12 priced tokens = $620.
-- The gateway's admin role was granted at deployment (block 21,162,885) to 0xdf1c818d (`admin`).
+- Read at block 26,680,000: proxy 0x4ab44c7e (EIP-1967 implementation 0x6165353f), upgradeable yes, admin 0xdf1c818d as scaffolded, gateway 0x4f449524, auth module 0x3d3c73e9, not paused, value 0.00 ETH + 12 priced tokens = $620.
+- The gateway's admin role was granted at deployment (block 21,162,885) to 0xdf1c818d (`admin`), but hasRole(DEFAULT_ADMIN_ROLE, 0xdf1c818d) is false at the block (`adminnow`).
 - Deposits are users': `deposit` pulls the asset from the caller and only a validated Carbon message pays it out; the gateway has no fee withdrawal.
 - Value counts only ETH and priced tokens; 12 priced tokens are held, most USDC, WBTC, DAI and LINK.
+
+### Questions
+
+- Who holds DEFAULT_ADMIN_ROLE at the block? 0xdf1c818d was granted it at deployment, but hasRole is false at 26,680,000.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26680000.
+- 2026-12-22: checked by casparschwa: nothing on the Carbon gateway replaces the gateway it trusts (set only in initialize), and it has no admin withdrawal; stays a candidate on who holds its admin role.
+- 2026-12-22: casparschwa corrected the upgrade path: only Axelar's governance upgrades the gateway; the proxy has no admin upgrade.
