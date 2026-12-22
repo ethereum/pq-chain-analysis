@@ -1,0 +1,1052 @@
+{
+ "cold_read": {
+  "what_is_wrong": "Whitelist mints check one signer key fixed at deployment. If the key's account takes real code, its signatures stop counting unless the account vouches, so a failed signature loses the mint while the public sale is shut, and the contract cannot change its key.",
+  "how_bad": "INFORMATIONAL: a migration notice. Nothing is taken; mints from the key's signatures simply fail once the key's account has code.",
+  "whose_money": "None: the card says $0 is held, and a failed mint pays nothing.",
+  "what_can_the_team_do": "Deploy a successor contract with a new signer key before the key's account takes real code, since this contract cannot change its key."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "Source line 1184 is the only assignment to signerAddress (1163 declares it, 1225 and 1231 only read it). mint() takes the whitelist branch only when isValidData (1205, 1223-1225) returns true, that is when ecrecover gives signerAddress; otherwise the public branch needs publicSale (1213). So whitelist mints need a signature from that one key.",
+   "checks": [
+    "ctor-line",
+    "read-line",
+    "mint-branch",
+    "slot-signer"
+   ]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "The amended text (ethereum/EIPs aa898f9d, Account Code Check and Vouched Signatures): recovery returns the address only when the recovered account's raw code is empty or exactly the 0xef0100 delegation indicator; otherwise it returns empty output unless the account vouches with its own transient storage. So a signer that takes real code fails unless it vouches, and a 7702 delegation still recovers. Today the key is an EOA (signer-code).",
+   "checks": [
+    "eip-spec",
+    "signer-code"
+   ]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "A failed recovery returns zero, which is not signerAddress, so mint() takes the public branch and reverts at line 1213 while publicSale is false: the minter loses the mint and pays only gas. 'They cannot make the key vouch' holds for a key fixed in the code: a vouch exists only where that account's code has run first in the transaction (spec, Security Considerations), a minter's mint transaction does not run the key's account, and the owner ruling of 2026-12-19 (#3442) says users who submit a fixed key's signatures cannot make it vouch. The key's account has no code today, so this rests on that ruling.",
+   "checks": [
+    "mint-branch",
+    "pub-gate",
+    "pub-off",
+    "eip-spec"
+   ]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "Source line 1184 is the constructor assignment of the signer and line 1225 is the comparison with the recovered address, as the card says.",
+   "checks": [
+    "ctor-line",
+    "read-line"
+   ]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "The owner 0x0084b4fe is an externally owned account (owner-code empty) that has sent 294 transactions (owner-nonce), so it is live. At 26438999 pause() is true and both sales are false. togglePause, toggleWhiteListSale and togglePublicSale are onlyOwner (lines 1296-1306), so the owner can reopen them.",
+   "checks": [
+    "owner-code",
+    "owner-nonce",
+    "owner",
+    "paused",
+    "wl-off",
+    "pub-off",
+    "toggle-pause",
+    "toggle-wl",
+    "toggle-pub"
+   ]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "The amended EIP-8151 text says an account with real code returns no address unless it vouches for the call (ecRecover steps 6-8, and Account Code Check). The card's wording matches.",
+   "checks": [
+    "eip-spec"
+   ]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "71 characters, says what is wrong (the whitelist mint fails when the signer takes real code) and for whom (the mint's users and the team); no amount, address or pattern code.",
+   "checks": []
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Says why it is an issue (mints fail once the signer's account has code) and why at this level (the key is fixed in the constructor and cannot be replaced). Within 120 characters.",
+   "checks": [
+    "ctor-line",
+    "no-setter",
+    "no-upgrade"
+   ]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "PQ-17 is in the migration-notice category, and a migration notice is always INFORMATIONAL (AGENTS.md, 'Categories of a protocol change').",
+   "checks": []
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-17 fits: the recovered address is compared with a key stored once, in the constructor. Not PQ-15 (the signature is checked in the same call that uses it), not PQ-16 or PQ-21 (the compared key is the stored signer, not the user), not PQ-19 (no direct path while publicSale is false at the block).",
+   "checks": [
+    "ctor-line",
+    "read-line",
+    "mint-branch",
+    "pub-off"
+   ]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "The contract cannot change its key: no setSigner or upgradeTo selector, the implementation slot is empty, and the signer is written only in the constructor. So the only team action is a successor deployment with a new signer, as the card says.",
+   "checks": [
+    "no-setter",
+    "no-upgrade",
+    "impl-slot",
+    "ctor-line"
+   ]
+  },
+  {
+   "part": "whose",
+   "holds": true,
+   "why": "The card names no whose. Its only money figure is $0 (ETH and the 54 priced tokens), so there is nothing to attribute.",
+   "checks": [
+    "eth-balance"
+   ]
+  },
+  {
+   "part": "unfixed",
+   "holds": true,
+   "why": "third-party: the key is fixed in the code (no setter, not upgradeable). The one who loses is the minter who sends the mint, not the signer, and the minter cannot make the key's account vouch in its own transaction (spec: a vouch exists only where that account's code has run first). Owner ruling 2026-12-19 (#3442) says such a card is unfixed: third-party.",
+   "checks": [
+    "no-setter",
+    "no-upgrade",
+    "eip-spec"
+   ]
+  },
+  {
+   "part": "facts",
+   "holds": true,
+   "why": "Upgradeable no (no-upgrade, impl-slot empty, not a proxy); $0 held (eth-balance and the 54 token checks); the owner is the EOA read by owner. The verified-code status rests on the tool's Sourcify read; I did not re-read Sourcify.",
+   "checks": [
+    "no-upgrade",
+    "impl-slot",
+    "eth-balance",
+    "owner"
+   ]
+  },
+  {
+   "part": "impact",
+   "holds": true,
+   "why": "liveness: if the holder migrates unprepared, the key's signatures fail and mints revert. Nothing is taken or locked, since a reverted mint pays nothing and value is $0.",
+   "checks": [
+    "pub-off",
+    "eth-balance"
+   ]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "isValidData (1223-1225) calls only ecrecover and compares it with signerAddress. The verified source has no isValidSignature call, and its selector is absent from the code. A key with code gets no second path, so its signature fails.",
+   "checks": [
+    "no-1271"
+   ]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The signer is set in the constructor (1182-1184), there is no initializer, and the contract is not a proxy: the EIP-1967 implementation slot is empty and the dossier's implementation is null. The only delegatecall in the source is OpenZeppelin's functionDelegateCall in the Address library, which the contract never calls.",
+   "checks": [
+    "impl-slot"
+   ]
+  },
+  "key-state": {
+   "result": "tried-holds",
+   "note": "The key the card names is the one the code checks: slot 10 is signerAddress (ERC721A's eight slots, Ownable's owner, ReentrancyGuard's status, then the signer), and it holds 0x15f2...89a at 26438999. That address has empty code and has sent no transactions, so it is a live key, not a contract.",
+   "checks": [
+    "slot-signer",
+    "signer-code",
+    "signer-nonce"
+   ]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "No function writes signerAddress except the constructor: the verified source assigns it once (1184) and only reads it (1225, 1231). No setSigner or upgradeTo selector is in the code and the implementation slot is empty. The card's 'cannot change its key' holds.",
+   "checks": [
+    "no-setter",
+    "no-upgrade",
+    "impl-slot",
+    "slot-signer"
+   ]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The path is not closed for good: togglePause, toggleWhiteListSale and togglePublicSale (1296-1306) are onlyOwner, and the owner is an EOA (empty code) that has sent 294 transactions. The owner can reopen the sales, as the card says.",
+   "checks": [
+    "paused",
+    "wl-off",
+    "pub-off",
+    "toggle-pause",
+    "toggle-wl",
+    "toggle-pub",
+    "owner-code",
+    "owner-nonce"
+   ]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "A minter whose signature fails takes the public branch and reverts at 1213, because publicSale is false at the block. The card's 'while public sale is shut' is the condition for that loss; with the sale open the same minter mints publicly, and the card does not say otherwise.",
+   "checks": [
+    "pub-gate",
+    "pub-off",
+    "mint-branch"
+   ]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked inside mint() in the same call that uses it (1205). No other party holds it and acts on it before the check, so this is not a voucher or a stored result."
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is not a rated signature finding: the signature is checked in the same call that uses it, so no other party relies on it before the check."
+  },
+  "wrong-code": {
+   "result": "tried-holds",
+   "note": "The verified source's mint(uint256,bytes) selector and the ecrecover STATICCALL pattern are in the code, and the signature lines read as the card says. I did not recompile the source, so the match to the code rests on the tool's Sourcify verification and these checks. The card describes this contract's own code, not a template or a library.",
+   "checks": [
+    "mint-sel",
+    "gas-call",
+    "recover-line",
+    "mint-branch"
+   ]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The contract holds 0 ETH (Multicall3 getEthBalance at 26438999), and balanceOf is 0 for each of the 54 priced tokens in tools/tokens.json at the same block. The card's $0 holds and no copy's money is counted.",
+   "checks": [
+    "eth-balance",
+    "tok-01",
+    "tok-02",
+    "tok-03",
+    "tok-04",
+    "tok-05",
+    "tok-06",
+    "tok-07",
+    "tok-08",
+    "tok-09",
+    "tok-10",
+    "tok-11",
+    "tok-12",
+    "tok-13",
+    "tok-14",
+    "tok-15",
+    "tok-16",
+    "tok-17",
+    "tok-18",
+    "tok-19",
+    "tok-20",
+    "tok-21",
+    "tok-22",
+    "tok-23",
+    "tok-24",
+    "tok-25",
+    "tok-26",
+    "tok-27",
+    "tok-28",
+    "tok-29",
+    "tok-30",
+    "tok-31",
+    "tok-32",
+    "tok-33",
+    "tok-34",
+    "tok-35",
+    "tok-36",
+    "tok-37",
+    "tok-38",
+    "tok-39",
+    "tok-40",
+    "tok-41",
+    "tok-42",
+    "tok-43",
+    "tok-44",
+    "tok-45",
+    "tok-46",
+    "tok-47",
+    "tok-48",
+    "tok-49",
+    "tok-50",
+    "tok-51",
+    "tok-52",
+    "tok-53",
+    "tok-54"
+   ]
+  },
+  "children": {
+   "result": "tried-holds",
+   "note": "The signature path makes no call to another contract: isValidData and recoverSigner call only the ecrecover precompile (1224-1231), and mint() requires tx.origin == msg.sender (1196), so the minter is an account and no other contract checks the signature.",
+   "checks": [
+    "mint-sender",
+    "read-line",
+    "recover-line"
+   ]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "The recovery is a STATICCALL that forwards the gas left (GAS before STATICCALL), not a constant. A failed recovery returns address zero, which fails the comparison and takes the public branch, so no fixed gas amount is involved.",
+   "checks": [
+    "gas-call"
+   ]
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "With nobody migrating, a valid signature still recovers: the key has empty code, so the recovered address is returned as today, and the call forwards all remaining gas, so the 5,900 cold cost cannot starve it. The dossier holds no replay for this address (scan is empty), so this rests on the code and the price, not on a run.",
+   "checks": [
+    "gas-call",
+    "signer-code",
+    "slot-signer"
+   ]
+  }
+ },
+ "verdict": "agree",
+ "objections": [
+  "evidence_level: 'source' understates the evidence. The header facts rest on on-chain reads at the block (the signer slot, the owner, pause and both sales), which rank above source in the header's own order, so 'onchain' is the stronger label. Non-blocking: every sentence of the card holds either way."
+ ],
+ "checks": [
+  {
+   "id": "slot-signer",
+   "storage": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "slot": 10,
+   "is": "0x00000000000000000000000015f267001c5d5a2b092833695521839e86fff89a",
+   "says": "the signer key is stored in slot 10 (signerAddress)"
+  },
+  {
+   "id": "ctor-line",
+   "source": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "file": "GoldenKeySociety.sol",
+   "line": 1184,
+   "has": "signerAddress = _signerAddress;",
+   "says": "the constructor sets the signer, the only assignment to it"
+  },
+  {
+   "id": "read-line",
+   "source": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "file": "GoldenKeySociety.sol",
+   "line": 1225,
+   "has": "return (recoverSigner(message, sig) == signerAddress);",
+   "says": "the signature check compares the recovered address with the signer"
+  },
+  {
+   "id": "recover-line",
+   "source": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "file": "GoldenKeySociety.sol",
+   "line": 1231,
+   "has": "return ecrecover(message, v, r, s);",
+   "says": "the recovery is an ecrecover call"
+  },
+  {
+   "id": "mint-sender",
+   "source": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "file": "GoldenKeySociety.sol",
+   "line": 1196,
+   "has": "require(tx.origin == msg.sender,",
+   "says": "the minter is an account that sends the transaction itself"
+  },
+  {
+   "id": "mint-branch",
+   "source": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "file": "GoldenKeySociety.sol",
+   "line": 1205,
+   "has": "if(isValidData(msg.sender, sig) == true) {",
+   "says": "a valid signature takes the whitelist branch"
+  },
+  {
+   "id": "pub-gate",
+   "source": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "file": "GoldenKeySociety.sol",
+   "line": 1213,
+   "has": "require(publicSale,",
+   "says": "the other branch needs the public sale open"
+  },
+  {
+   "id": "toggle-pause",
+   "source": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "file": "GoldenKeySociety.sol",
+   "line": 1296,
+   "has": "function togglePause() public onlyOwner {",
+   "says": "only the owner toggles the pause"
+  },
+  {
+   "id": "toggle-wl",
+   "source": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "file": "GoldenKeySociety.sol",
+   "line": 1301,
+   "has": "function toggleWhiteListSale() public onlyOwner {",
+   "says": "only the owner toggles the whitelist sale"
+  },
+  {
+   "id": "toggle-pub",
+   "source": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "file": "GoldenKeySociety.sol",
+   "line": 1306,
+   "has": "function togglePublicSale() public onlyOwner {",
+   "says": "only the owner toggles the public sale"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "no ERC-1271 path in the code"
+  },
+  {
+   "id": "no-setter",
+   "selector": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "fn": "setSigner(address)",
+   "absent": true,
+   "says": "no function replaces the signer"
+  },
+  {
+   "id": "no-upgrade",
+   "selector": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "fn": "upgradeTo(address)",
+   "absent": true,
+   "says": "no upgrade function"
+  },
+  {
+   "id": "mint-sel",
+   "selector": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "fn": "mint(uint256,bytes)",
+   "absent": false,
+   "says": "the mint function is in the code"
+  },
+  {
+   "id": "gas-call",
+   "bytecode": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "has": "6020604051602081039080840390855afa15",
+   "absent": false,
+   "says": "the ecrecover STATICCALL forwards the gas left (GAS before STATICCALL)"
+  },
+  {
+   "id": "impl-slot",
+   "storage": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "slot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+   "is": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "says": "the EIP-1967 implementation slot is empty"
+  },
+  {
+   "id": "signer-code",
+   "code": "0x15f267001c5d5a2b092833695521839e86fff89a",
+   "is": "empty",
+   "says": "the signer key holds no code at the block"
+  },
+  {
+   "id": "signer-nonce",
+   "nonce": "0x15f267001c5d5a2b092833695521839e86fff89a",
+   "is": 0,
+   "says": "the signer key has sent no transactions at the block"
+  },
+  {
+   "id": "owner-code",
+   "code": "0x0084b4fe8c84fc8971607338c8aad1f56a6e4eaa",
+   "is": "empty",
+   "says": "the owner is an externally owned account"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0x0084b4fe8c84fc8971607338c8aad1f56a6e4eaa",
+   "is": 294,
+   "says": "the owner has sent 294 transactions by the block"
+  },
+  {
+   "id": "owner",
+   "call": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "fn": "owner()(address)",
+   "is": "0x0084b4fe8c84fc8971607338c8aad1f56a6e4eaa",
+   "says": "the owner is 0x0084b4fe"
+  },
+  {
+   "id": "paused",
+   "call": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "fn": "pause()(bool)",
+   "is": true,
+   "says": "the mint is paused at the block"
+  },
+  {
+   "id": "wl-off",
+   "call": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "fn": "whiteListSale()(bool)",
+   "is": false,
+   "says": "the whitelist sale is shut at the block"
+  },
+  {
+   "id": "pub-off",
+   "call": "0xe317e195493a5fee488929b3ec7a9ac05ee1800e",
+   "fn": "publicSale()(bool)",
+   "is": false,
+   "says": "the public sale is shut at the block"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "the contract holds 0 ETH at the block (Multicall3)"
+  },
+  {
+   "id": "eip-spec",
+   "ref": "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md",
+   "says": "amended text: real code returns no address unless it vouches; the 7702 delegation indicator is exempt; a vouch is the account's own transient storage"
+  },
+  {
+   "id": "tok-01",
+   "call": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "USDT balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-02",
+   "call": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "USDC balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-03",
+   "call": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "WETH balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-04",
+   "call": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "stETH balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-05",
+   "call": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "wstETH balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-06",
+   "call": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "WBTC balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-07",
+   "call": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "DAI balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-08",
+   "call": "0xdC035D45d973E3EC169d2276DDab16f1e407384F",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "USDS balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-09",
+   "call": "0x4c9EDD5852cd905f086C759E8383e09bff1E68B3",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "USDe balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-10",
+   "call": "0x9D39A5DE30e57443BfF2A8307A4256c8797A3497",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "sUSDe balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-11",
+   "call": "0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "weETH balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-12",
+   "call": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "cbBTC balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-13",
+   "call": "0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "sUSDS balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-14",
+   "call": "0x83F20F44975D03b1b09e64809B757c47f942BEeA",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "sDAI balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-15",
+   "call": "0xae78736Cd615f374D3085123A210448E74Fc6393",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "rETH balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-16",
+   "call": "0xBe9895146f7AF43049ca1c1AE358B0541Ea49704",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "cbETH balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-17",
+   "call": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "LINK balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-18",
+   "call": "0x6c3ea9036406852006290770BEdFcAbA0e23A0e8",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "PYUSD balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-19",
+   "call": "0xc5f0f7b66764F6ec8C8Dff7BA683102295E16409",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "FDUSD balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-20",
+   "call": "0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "USD1 balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-21",
+   "call": "0xC139190F447e929f090Edeb554D95AbB8b18aC1C",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "USDtb balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-22",
+   "call": "0x18084fbA666a33d37592fA2633fD49a74DD93a88",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "tBTC balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-23",
+   "call": "0x8236a87084f8B84306f72007F36F2618A5634494",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "LBTC balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-24",
+   "call": "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "UNI balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-25",
+   "call": "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "AAVE balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-26",
+   "call": "0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "MKR balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-27",
+   "call": "0x56072C95FAA701256059aa122697B133aDEd9279",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "SKY balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-28",
+   "call": "0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "LDO balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-29",
+   "call": "0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "SHIB balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-30",
+   "call": "0xD533a949740bb3306d119CC777fa900bA034cd52",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "CRV balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-31",
+   "call": "0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "crvUSD balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-32",
+   "call": "0x40D16FC0246aD3160Ccc09B8D0D3A2cD28aE6C2f",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "GHO balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-33",
+   "call": "0x853d955aCEf822Db058eb8505911ED77F175b99e",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "FRAX balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-34",
+   "call": "0x5f98805A4E8be255a32880FDeC7F6728C6568bA0",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "LUSD balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-35",
+   "call": "0x0000000000085d4780B73119b644AE5ecd22b376",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "TUSD balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-36",
+   "call": "0x8E870D67F660D95d5be530380D0eC0bd388289E1",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "USDP balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-37",
+   "call": "0xbf5495Efe5DB9ce00f80364C8B423567e58d2110",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "ezETH balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-38",
+   "call": "0xd5F7838F5C461fefF7FE49ea5ebaF7728bB0ADfa",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "mETH balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-39",
+   "call": "0x45804880De22913dAFE09f4980848ECE6EcbAf78",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "PAXG balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-40",
+   "call": "0x68749665FF8D2d112Fa859AA293F07A622782F38",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "XAUt balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-41",
+   "call": "0x8292Bb45bf1Ee4d140127049757C2E0fF06317eD",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "RLUSD balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-42",
+   "call": "0x73A15FeD60Bf67631dC6cd7Bc5B6e8da8190aCF5",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "USD0 balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-43",
+   "call": "0xc00e94Cb662C3520282E6f5717214004A7f26888",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "COMP balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-44",
+   "call": "0xC011a73ee8576Fb46F5E1c5751cA3B9Fe0af2a6F",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "SNX balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-45",
+   "call": "0x111111111117dC0aa78b770fA6A738034120C302",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "1INCH balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-46",
+   "call": "0xc944E90C64B2c07662A292be6244BDf05Cda44a7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "GRT balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-47",
+   "call": "0x4d224452801ACEd8B2F0aebE155379bb5D594381",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "APE balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-48",
+   "call": "0xB50721BCf8d664c30412Cfbc6cf7a15145234ad1",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "ARB balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-49",
+   "call": "0xB8c77482e45F1F44dE1745F52C74426C631bDD52",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "BNB balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-50",
+   "call": "0xdA5e1988097297dCdc1f90D4dFE7909e847CBeF6",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "WLFI balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-51",
+   "call": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "rsETH balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-52",
+   "call": "0x98a878b1cd98131b271883b390f68d2c90674665",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "apxUSD balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-53",
+   "call": "0x38eeb52f0771140d10c4e9a9a72349a329fe8a6a",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "apyUSD balance of the contract is 0 at the block"
+  },
+  {
+   "id": "tok-54",
+   "call": "0xfa2b947eec368f42195f24f36d2af29f7c24cec2",
+   "fn": "balanceOf(address)(uint256)",
+   "args": [
+    "0xe317e195493a5fee488929b3ec7a9ac05ee1800e"
+   ],
+   "is": 0,
+   "says": "USDf balance of the contract is 0 at the block"
+  }
+ ]
+}

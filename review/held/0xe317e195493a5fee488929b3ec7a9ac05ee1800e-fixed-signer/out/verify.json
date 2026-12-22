@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Claims hold: mint checks an ECDSA signature against signerAddress set only in the constructor, with no setter, upgrade or ERC-1271; minters submit vouchers and cannot make the key vouch, so unfixed: third-party is right; the key and owner are EOAs at the block.",
+ "notes": [],
+ "claims": "2253b3c5e4cacb77bacf488d9893c31429ad8a509e91a8ce17f228659a24d044",
+ "model": "another model, from --prepare",
+ "at": "2026-12-22T22:07:31Z"
+}

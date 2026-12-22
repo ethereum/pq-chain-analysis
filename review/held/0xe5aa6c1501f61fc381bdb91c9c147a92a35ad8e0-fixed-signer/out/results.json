@@ -1,0 +1,80 @@
+[
+ {
+  "id": "sig",
+  "says": "the purchase recovers the buyer's signature and compares it with the stored signer address",
+  "status": "ok",
+  "found": "contracts/her/HerPreSale.sol lines 37-37 (the run's source cache): keccak256(abi.encodePacked(user)).toEthSignedMessageHash().recover(v, r, s) == signerAddress,"
+ },
+ {
+  "id": "ctor",
+  "says": "the signer address is written in the constructor",
+  "status": "ok",
+  "found": "contracts/her/HerPreSale.sol lines 25-25 (the run's source cache): signerAddress = signer_;"
+ },
+ {
+  "id": "withdraw",
+  "says": "the owner's withdrawal function",
+  "status": "ok",
+  "found": "contracts/her/HerPreSale.sol lines 52-52 (the run's source cache): function withdraw(uint256 amount, address receiver) external onlyOwner {"
+ },
+ {
+  "id": "setprice",
+  "says": "the owner's price function changes only the price",
+  "status": "ok",
+  "found": "contracts/her/HerPreSale.sol lines 57-59 (the run's source cache): function setPrice(uint256 price) external onlyOwner { wlPrice = price; }"
+ },
+ {
+  "id": "signer-view",
+  "says": "the stored signer address at the block is 0x1c2bfa53ae78433a443e6aaf460a066d14b2e730",
+  "status": "ok",
+  "found": "0x1c2bfa53ae78433a443e6aaf460a066d14b2e730"
+ },
+ {
+  "id": "recover-path",
+  "says": "the recover overload reverts when tryRecover reports an error",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 189-190 (the run's source cache): (address recovered, RecoverError error) = tryRecover(hash, v, r, s); _throwError(error);"
+ },
+ {
+  "id": "no-signer-result",
+  "says": "a recovery that returns no address is reported as an invalid signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 171-174 (the run's source cache): address signer = ecrecover(hash, v, r, s); if (signer == address(0)) { return (address(0), RecoverError.InvalidSignature"
+ },
+ {
+  "id": "revert-msg",
+  "says": "the invalid-signature error reverts with ECDSA: invalid signature",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 26-27 (the run's source cache): } else if (error == RecoverError.InvalidSignature) { revert(\"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer's account has sent no transaction at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "sale-units",
+  "says": "the sale has sold 26 units at the block (preSaleCounter)",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000001a"
+ },
+ {
+  "id": "sale-buyers",
+  "says": "13 addresses have bought at the block (preSaleAddress)",
+  "status": "ok",
+  "found": "0x000000000000000000000000000000000000000000000000000000000000000d"
+ },
+ {
+  "id": "balance",
+  "says": "the contract holds 0 ETH at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]
