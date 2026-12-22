@@ -2,7 +2,7 @@
 id: contract-657d9cb7-stipend-locked-payout
 format: 2
 title: 'Betting contract pays winners only by sends its operator makes'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the operator pays the winners, by unchecked send; a coded winner is passed over and its win stays.'
 category: migration-notice
@@ -127,7 +127,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29dd2-117d-7322-92a0-00fc0653b705, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The settlement's unchecked send pays a plain winner and skips a coded one; the commission counter and the open event's pool account for the whole balance."
+  claims: "a8283aa234949c9ae89d3a379d8065e952e830b4b8d57f64c54a7829afb14a5d"
 related: []
 ---
 

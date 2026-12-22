@@ -2,7 +2,7 @@
 id: contract-8e3c8d43-stipend-locked-payout
 format: 2
 title: 'Rule-based payment contract pays only by a transfer its operator sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the operator confirms a payment, by transfer; a coded payee''s payment reverts, and the payee can''t claim it.'
 category: migration-notice
@@ -129,7 +129,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29dd2-117d-7322-92a0-00fc0653b705, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sendRuleConfirmation pays by transfer and reverts for a coded payee; the open rule, status and payment checks back the all-open-payments balance."
+  claims: "b18810f16b3a4d2d1ef8a14509ac71b45c348152f5464a3c673f4e6aa68da77e"
 related: []
 ---
 

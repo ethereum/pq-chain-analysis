@@ -2,7 +2,7 @@
 id: contract-01d1e055-stipend-locked-payout
 format: 2
 title: 'Name-trading escrow refunds buyers only by a transfer its operator sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only an operator can refund a buyer, by transfer; a coded buyer''s refund fails, and nothing obliges the operator.'
 category: migration-notice
@@ -115,7 +115,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29dd2-117d-7322-92a0-00fc0653b705, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the operator-only refund fails for a coded buyer; open-trade/settled-trade show the record form behind the 0.25 ETH of 19 open requests."
+  claims: "1da855ce12fa08f3d53bf113d15143bb9181a165d5b816bc9016c8d971e5e17d"
 related: []
 ---
 

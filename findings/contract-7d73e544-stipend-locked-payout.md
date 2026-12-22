@@ -2,7 +2,7 @@
 id: contract-7d73e544-stipend-locked-payout
 format: 2
 title: 'Auction refunds bidders only by a send its manager makes'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the manager refunds and pays bidders; a coded bidder''s payment fails, and it can''t claim it.'
 category: migration-notice
@@ -126,7 +126,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29dd2-117d-7322-92a0-00fc0653b705, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The manager-only refund skips a coded bidder; the 16 stored bidders' open round matches the 0.6598 ETH balance, and the last draw is dated March 2019."
+  claims: "18e7710cd221df0acb7d41835f935af6be9bfa5397586dc67c34ce259070e789"
 related: []
 ---
 
