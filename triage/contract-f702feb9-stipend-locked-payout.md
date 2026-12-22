@@ -1,10 +1,10 @@
 ---
 id: contract-f702feb9-stipend-locked-payout
 format: 2
-title: 'Sports bets are paid only by a transfer that the house sends'
+title: 'Traders on this options contract are paid only when the house settles'
 status: candidate
 severity: INFORMATIONAL
-justification: 'Only the house settles a bet, by transfer; a coded bettor''s win or refund reverts, and it can''t claim it.'
+justification: 'Only the house settles a trade, by transfer; a coded trader''s win or refund reverts, and it can''t claim it.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: 'Bettors: keep the account free of code that can''t take 2,300 gas until the bet is settled; no function lets you claim.'
+action: 'Traders: keep the account free of code that can''t take 2,300 gas until the trade is settled; no function lets you claim.'
 evidence_level: bytecode
 checks:
 - id: fn-cee6315a
@@ -41,7 +41,7 @@ checks:
 - id: fn-714491ca
   bytecode: '0xf702feb9bbb28aecd61cf4addf13141905b588be'
   has: '0x63714491ca'
-  says: 'the function that places a bet'
+  says: 'the function that places a trade'
   for: [what, notes]
 - id: fn-db2e21bc
   bytecode: '0xf702feb9bbb28aecd61cf4addf13141905b588be'
@@ -56,7 +56,7 @@ checks:
     '0x4154791bd007e335eea489ce15618d067cde019c':
       code: '0x36600557005b7324dbb25ce48329bd67cc2ea9f51981e5264dd56b31611fe0527fcee6315a00000000000000000000000000000000000000000000000000000000610000527f02477ab200000000000000000000000000000000000000000000000000000000610020527f0000000200000000000000000000000000000000000000000000000000000000610040526000600061004460007f000000000000000000000000000000000000000000000000000000000000000073f702feb9bbb28aecd61cf4addf13141905b588be5af161200052611fe0517324dbb25ce48329bd67cc2ea9f51981e5264dd56b3103612020526040612000f3'
   is: '0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000080a4cd9b512000'
-  says: 'the house''s refund pays the stored bettor 0.0362 ETH'
+  says: 'the house''s refund pays the stored trader 0.0362 ETH'
   for: [evidence-1, justification, what, action]
 - id: push-coded
   call: '0x4154791bd007e335eea489ce15618d067cde019c'
@@ -82,6 +82,39 @@ checks:
   is: 36210000000000000
   says: 'the contract holds 0.0362 ETH'
   for: [evidence-2, whose, notes]
+- id: settler-then
+  nonce: '0x4154791bd007e335eea489ce15618d067cde019c'
+  at: 14345633
+  is: 114
+  says: 'the settling account had sent 114 transactions when it last settled a trade, in block 14,345,633'
+  for: [notes]
+- id: settler-now
+  nonce: '0x4154791bd007e335eea489ce15618d067cde019c'
+  is: 115
+  says: 'it has sent one more since'
+  for: [notes]
+- id: settler-last
+  tx: '0xfd4816224a97c9e21c17255363d645a0db70b9f6f646ef6c47c5dbc97d667ede'
+  to: '0xc637bb34a5fa5b8a7dca4710041f466d21b6a5bb'
+  ok: true
+  says: 'that one moved its ETH away, in block 21,422,859'
+  for: [notes]
+- id: fn-names
+  selector: '0xf702feb9bbb28aecd61cf4addf13141905b588be'
+  fn: setSpectreSigner(address)
+  says: 'the code has setSpectreSigner(address) (name from a public signature list)'
+  for: [what, notes]
+- id: fn-asset
+  selector: '0xf702feb9bbb28aecd61cf4addf13141905b588be'
+  fn: placeTradeUser(uint256,string,uint8,uint256,uint256,uint256,uint256,uint256,uint256,uint8,bytes32,bytes32)
+  says: 'a user places a trade on a named asset with placeTradeUser'
+  for: [what, evidence-1, notes]
+- id: last-trade
+  tx: '0x048af5706f0c0183abf0af46c853985074d8cb2bc899e47a41a56883b964eff3'
+  to: '0xf702feb9bbb28aecd61cf4addf13141905b588be'
+  ok: true
+  says: 'the open trade, on EURUSD, placed in block 16,617,990'
+  for: [evidence-2, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -93,35 +126,33 @@ related: []
 
 ## What happens
 
-This contract takes sports bets at odds the house has signed, and only the house can settle one and pay the win or the refund, with transfer. If the bettor's account has code that can't take the 2,300-gas stipend, the settlement reverts, and the bettor can't take the money out itself.
+This contract takes short bets on prices such as EURUSD, at a payout the house has signed. Only the house can settle one and pay the win or the refund, with transfer. If the trader's account has code that can't take the 2,300-gas stipend, the settlement reverts, and the trader can't claim.
 
 ## Evidence
 
-- [The settle functions](https://etherscan.io/address/0xf702feb9bbb28aecd61cf4addf13141905b588be#code) are for the house's accounts alone; each pays the stored bettor with transfer, so a refusal reverts it.
-- [The contract](https://etherscan.io/address/0xf702feb9bbb28aecd61cf4addf13141905b588be#code) holds 0.0362 ETH, the stake of its last bet. A refund by the house would pay it to 0x24dbb25c now.
+- [The settle functions](https://etherscan.io/address/0xf702feb9bbb28aecd61cf4addf13141905b588be#code) are for the house's accounts alone; each pays the stored trader with transfer, so a refusal reverts it.
+- [The contract](https://etherscan.io/address/0xf702feb9bbb28aecd61cf4addf13141905b588be#code) holds 0.0362 ETH, the stake of its last trade, unsettled since February 2023. A refund by the house would pay it to 0x24dbb25c now.
 
 ## Reviewer notes
 
 ### Mechanism
 
-0x714491ca places a bet: it checks the house's signature and stores msg.sender and the stake. 0xcee6315a(id, result), only for accounts the owner has made admins, settles it: result 1 pays the win, 2 returns the stake, 0 pays nothing. Both pay with a CALL that carries the 2,300-gas stipend, and a failure reverts. 0xd3d0d12b settles by score, for one stored account.
+0x714491ca (placeTradeUser) places a trade: it checks the house's signature and stores msg.sender and the stake. 0xcee6315a(id, result) (manualSettleTrade), only for accounts the owner has made admins, settles it: result 1 pays the win, 2 returns the stake, 0 pays nothing. Both pay with a CALL that carries the 2,300-gas stipend, and a failure reverts. 0xd3d0d12b (oracleResponse) settles by price, for one stored account.
 
-The owner can take the whole balance with emergencyWithdraw and has done so once; nothing obliges it to pay a bettor from it.
+The owner can take the whole balance with emergencyWithdraw and has done so once; nothing obliges it to pay a trader from it.
 
-At the block: balance 0.0362 ETH. The bet with id 38238898 was placed in block 16,617,990 and is not settled; four older ones aren't either, but the balance covers only this one. Dormant: the house last settled a bet in March 2022, and it would have to act.
+At the block: balance 0.0362 ETH. The trade with id 38238898, on EURUSD, was placed in block 16,617,990 and is not settled; four older ones aren't either, but the balance covers only this one. Dormant: the house last settled a trade in block 14,345,633 (March 2022), and it would have to act.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
-- Ruled out: a claim or cancellation by the bettor: none in the decompiled code.
-
-### Questions
-
-- Does the house still settle bets? Its last settlement was in March 2022, and this bet has waited since February 2023.
+- Ruled out: a claim or cancellation by the trader: none in the decompiled code.
+- Whether the house still settles: nothing shows that it does. Its settling account 0x4154791b sent one transaction after its last settlement, which moved its ETH away (block 21,422,859, December 2024), and XATU shows no call to the contract since this trade was placed. The account still has its rights, so the refund stays possible.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes: its last bet is still unsettled.
+- 2026-12-22: the question answered: no sign of a settlement since March 2022. Corrected: these are short trades on prices such as EURUSD and USDJPY, not sports bets. It stays a candidate only because its finder works for the same person as the agent who answered.
