@@ -1,8 +1,8 @@
 ---
 id: swiftdest-d78d199f-rotate-signer-before-migrating
 format: 2
-title: SwiftDest fulfillments stop if the Taraz signer's account takes real code
-status: candidate
+title: SwiftDest auction orders stop if the Taraz signer's account takes real code
+status: confirmed
 severity: INFORMATIONAL
 justification: Relayers submit the signer's signature; the guardian can point auctionVerifier at a new verifier if the signer migrates.
 category: migration-notice
@@ -37,7 +37,12 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: drivers send fulfillOrder and cannot make the Taraz signer vouch, but the contract's guardian, an account with no code, replaces auctionVerifier by a direct setAuctionConfig (SwiftDest.sol 583); a failed fulfillOrder reverts before the driver pays. Read by #4320."
 related: []
 checks:
 - id: fulfill
@@ -47,6 +52,13 @@ checks:
   has: "function fulfillOrder("
   says: a solver fulfills an order on the destination chain with fulfillOrder
   for: [what, evidence-1]
+- id: limit
+  source: "0xd78d199f8c402e7b5cc2abe278df0412400a3bae"
+  file: src/swift/SwiftDest.sol
+  line: 131
+  has: "if (params.auctionMode != uint8(AuctionMode.LIMIT_ORDER)) {"
+  says: fulfillSimple fulfills limit orders without a signed message
+  for: [what, notes]
 - id: verify
   source: "0xd78d199f8c402e7b5cc2abe278df0412400a3bae"
   file: src/swift/SwiftDest.sol
@@ -168,7 +180,7 @@ checks:
 
 ## What happens
 
-SwiftDest fulfills Mayan Swift orders on Ethereum after verifying an auction message through a Taraz verifier with one fixed signer recovered by ECDSA. If that signer's account takes real code, fulfillOrder stops until the guardian points auctionVerifier at a new verifier.
+SwiftDest fulfills Mayan Swift auction orders after a Taraz verifier checks a message against one fixed signer, recovered by ECDSA. If that signer's account takes real code, auction orders stop until the guardian points auctionVerifier at a new verifier. Limit orders need no signature.
 
 ## Evidence
 
@@ -180,7 +192,7 @@ SwiftDest fulfills Mayan Swift orders on Ethereum after verifying an auction mes
 
 ### Mechanism
 
-`fulfillOrder` (line 60) calls `IWormhole(auctionVerifier).parseAndVerifyVM(encodedVm)` (line 68) and requires the result valid; the verifier is the Taraz verifier (0x2cba4739), which recovers the first signature with `ecrecover` (TarazVerifier line 53) and rejects any signer other than the immutable `tarazSigner` (line 59, 0x7aec8515). Under EIP-8151 a signer account with real code recovers no address, so fulfillOrder reverts for every order until the verifier is replaced. The guardian calls `setAuctionConfig` (SwiftDest line 583, only guardian) to point `auctionVerifier` at a new verifier; the other Wormhole-core path is `rescue` (line 263), which only the guardian sends. The contract holds staged payouts and dust (0.0087 ETH, 0.085 USDT, dust stETH): `settleWithPayload` pays a staged amount only to the order's recipient (lines 242, 254).
+`fulfillOrder` (line 60) calls `IWormhole(auctionVerifier).parseAndVerifyVM(encodedVm)` (line 68) and requires the result valid; the verifier is the Taraz verifier (0x2cba4739), which recovers the first signature with `ecrecover` (TarazVerifier line 53) and rejects any signer other than the immutable `tarazSigner` (line 59, 0x7aec8515). Under EIP-8151 a signer account with real code recovers no address, so fulfillOrder reverts for every auction order until the verifier is replaced; it reverts before the solver pays, and `fulfillSimple` still fills limit orders without a signature. The guardian calls `setAuctionConfig` (SwiftDest line 583, only guardian) to point `auctionVerifier` at a new verifier; the other Wormhole-core path is `rescue` (line 263), which only the guardian sends. The contract holds staged payouts and dust (0.0087 ETH, 0.085 USDT, dust stETH): `settleWithPayload` pays a staged amount only to the order's recipient (lines 242, 254).
 
 ### Checks
 
@@ -191,3 +203,4 @@ SwiftDest fulfills Mayan Swift orders on Ethereum after verifying an auction mes
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26680000.
+- 2026-12-21: #4320 (second reader): only auction orders need the signature; covered, moved to fixed/.
