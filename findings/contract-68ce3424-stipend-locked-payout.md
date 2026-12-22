@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x68ce34241670071eb18daa687bccd2f285f7b726#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 9
+  family: "0xe85e611d780592443654092ef82a15b9961f936247fed7fe253c4848b44b38d2"
   upgradeable: "no"
   admin:
 value:
@@ -89,6 +89,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the stipend send at 0x81c skips on failure; push runs pay a plain contributor and pay nothing once coded; its share is split again, nothing kept for it"
   claims: "5a23fe2a75e518c8f5cc92d7649e55b083dcfe20be4596f9aa4e29208043e48a"
+- who: "skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block and the header facts match the node: withdrawEarnings() pays contributors by unchecked send; a contributor's call pays another 0.0446 ETH, and with code that needs more than 2,300 gas the call still succeeds and nothing reaches it; the payee has no code at the block; the contract holds 0.705 ETH. The only change is the header copies 1 -> 9 with family 0xe85e611d and the matching Reviewer-notes line and History entry."
+  claims: "2116702ab583834c4d13d6a514c71f0c2cdf16179f260008cfe8bd79946ecd45"
 related: []
 ---
 
@@ -113,13 +119,16 @@ At the block: balance 0.705 ETH, 12 contributors by the transaction list. The si
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000; 9 addresses run this code.
 - Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim that pays the contributor its own share alone: none in the code.
+
+- Copies (#4478): 9 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 1, was the card's own address.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
 - 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-22: copies 1 -> 9, the in-use accounts, with their list (#4478, skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b).
