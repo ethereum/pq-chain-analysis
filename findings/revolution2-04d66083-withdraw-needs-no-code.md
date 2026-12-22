@@ -2,7 +2,7 @@
 id: revolution2-04d66083-withdraw-needs-no-code
 format: 2
 title: 'Investors whose account has code can no longer take their dividends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless an investor moves its account to code; then the only payout of its dividends refuses it.'
 category: migration-notice
@@ -103,12 +103,102 @@ checks:
   - evidence-2
   - whose
   - notes
+- id: holder-1
+  code: '0x3c14569f9409fc7f79877225e3fc33837123b8e5'
+  is: empty
+  says: one of the three accounts that used the contract has no code
+  for:
+  - notes
+- id: holder-2
+  code: '0x623ca132350a4ec23fae718ad8735a9ada9639a6'
+  is: empty
+  says: one of the three accounts that used the contract has no code
+  for:
+  - notes
+- id: holder-3
+  code: '0xa3e3b80cb0c617a823be61fc545dc8866f85a511'
+  is: empty
+  says: one of the three accounts that used the contract has no code
+  for:
+  - notes
+- id: div-zero-1
+  call: '0x04d660832910ff492e940daff9ec7b3497e886ac'
+  fn: investorDividendsAtNow(address)(uint256)
+  args:
+  - '0x3c14569f9409fc7f79877225e3fc33837123b8e5'
+  is: 0
+  says: that account without code has no dividends
+  for:
+  - notes
+- id: div-revert-2
+  call: '0x04d660832910ff492e940daff9ec7b3497e886ac'
+  fn: investorDividendsAtNow(address)(uint256)
+  args:
+  - '0xa3e3b80cb0c617a823be61fc545dc8866f85a511'
+  reverts: true
+  says: that account's dividend calculation reverts, so it cannot take dividends
+  for:
+  - notes
+- id: doinvest
+  source: '0x04d660832910ff492e940daff9ec7b3497e886ac'
+  file: Revolution2.sol
+  line: 418
+  has: function doInvest(address referrerAddr) public payable notFromContract balanceChanged {
+  says: doInvest carries the check too
+  for:
+  - notes
+- id: fallback
+  source: '0x04d660832910ff492e940daff9ec7b3497e886ac'
+  file: Revolution2.sol
+  line: 351
+  has: getMyDividends();
+  says: a plain ETH transfer to the contract reaches getMyDividends
+  for:
+  - notes
+- id: wave
+  source: '0x04d660832910ff492e940daff9ec7b3497e886ac'
+  file: Revolution2.sol
+  line: 409
+  has: if (address(this).balance <= dividends) {
+  says: when the dividends exceed the balance, the contract starts a new round
+  for:
+  - notes
+- id: wave-new
+  source: '0x04d660832910ff492e940daff9ec7b3497e886ac'
+  file: Revolution2.sol
+  line: 491
+  has: m_investors = new InvestorsStorage();
+  says: a new round replaces the investor store
+  for:
+  - notes
+- id: owner-sweep
+  source: '0x04d660832910ff492e940daff9ec7b3497e886ac'
+  file: Revolution2.sol
+  line: 366
+  has: function testWithdraw(address addr) public onlyOwner {
+  says: the owner can send the balance to an address of its choice
+  for:
+  - notes
+- id: owner-sweep-send
+  source: '0x04d660832910ff492e940daff9ec7b3497e886ac'
+  file: Revolution2.sol
+  line: 367
+  has: addr.transfer(address(this).balance);
+  says: testWithdraw sends the whole balance
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on getMyDividends and doInvest, the balance and dividends of all three accounts, and the owner's sweep re-run at the block."
+  claims: "2f9b14d502b3ee14f55b43e7ea1727444b5f7c1123c5ed7778bad39d2b36878a"
 related: []
 ---
 
@@ -118,7 +208,7 @@ Revolution2 pays its investors daily dividends out of the ETH it holds, only whe
 
 ## Evidence
 
-- [getMyDividends](https://etherscan.io/address/0x04d660832910ff492e940daff9ec7b3497e886ac#code) refuses any caller that has code. It is the only way to the dividends.
+- [getMyDividends](https://etherscan.io/address/0x04d660832910ff492e940daff9ec7b3497e886ac#code) refuses a caller that has code. It is the only way to the dividends.
 - [The contract](https://etherscan.io/address/0x04d660832910ff492e940daff9ec7b3497e886ac#code) holds 0.0187125 ETH. 0x623ca132 can take its dividends now, but not once its account has code.
 
 ## Reviewer notes
@@ -127,7 +217,7 @@ Revolution2 pays its investors daily dividends out of the ETH it holds, only whe
 
 getMyDividends requires that the caller has no code, works out its dividends since its last payout and sends them; a plain ETH transfer to the contract reaches the same function. doInvest carries the check too. When the dividends are larger than the balance, the contract sends what it has and starts a new round, which forgets all earlier investments.
 
-At the block: balance 0.0187125 ETH, far less than the dividends recorded, so the first to ask takes it. Of 3 accounts that ever used the contract, 1 without code can take dividends now, and none with code is owed any. The owner can also send the balance to an address of its choice (testWithdraw); nothing obliges it to pay an investor.
+At the block: balance 0.0187125 ETH; 0x623ca132 can take 0.00013125 ETH now. Of 3 accounts that ever used the contract, none has code; 0x3c14569f has no dividends and 0xa3e3b80c's dividend calculation reverts. The owner can also send the balance to an address of its choice (testWithdraw); nothing obliges it to pay an investor.
 
 ### Checks
 

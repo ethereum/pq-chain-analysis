@@ -2,9 +2,9 @@
 id: yumidlevault-894ccdbe-withdraw-needs-no-code
 format: 2
 title: 'Depositors whose account has code cannot get their DAI back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The only call that returns a deposit refuses an account with code; one account with a deposit already has some.'
+justification: 'The only call that returns a deposit refuses an account with code; an account with a deposit already has some.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -106,6 +106,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: their-code
   code: '0x79230bb65942d075c5e9496277db39da175a5b71'
   is: delegation
@@ -113,6 +115,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: refused
   call: '0x894ccdbed28e294482fecf10eac5962148bf4e15'
   data: '0x2e1a7d4d000000000000000000000000000000000000000000000000ae2a74a28a770a7b'
@@ -136,22 +140,37 @@ checks:
   for:
   - action
   - notes
+- id: held
+  call: '0x894ccdbed28e294482fecf10eac5962148bf4e15'
+  fn: totalDeposited()(uint256)
+  is: 11208474284356280169557
+  says: the vault records 11,208.47 DAI for depositors
+  for:
+  - whose
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, the delegated depositor's refusal and the vault's recorded deposits re-run at the block; no other function pays a deposit."
+  claims: "f9dab5e08ad16a6c1bfd3e7f5373b7692da7b64d9b20f20db19b2458df1d6ed5"
 related: []
 ---
 
 ## What happens
 
-YumIdleVault keeps the DAI that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its DAI back. One account with a deposit already has code.
+YumIdleVault keeps the DAI that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its DAI back. An account with a deposit already has code.
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0x894ccdbed28e294482fecf10eac5962148bf4e15#code) refuses any caller that has code. No other function returns a deposit to its owner.
+- [withdraw](https://etherscan.io/address/0x894ccdbed28e294482fecf10eac5962148bf4e15#code) refuses a caller that has code. No other function returns a deposit to its owner.
 - [An account](https://etherscan.io/address/0x79230bb65942d075c5e9496277db39da175a5b71) with 25.0999 DAI in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes

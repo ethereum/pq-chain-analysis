@@ -2,9 +2,9 @@
 id: contract-8386954c-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The call that returns a stake refuses an account with code; 7 accounts with a stake already have some.'
+justification: 'The call that returns a stake refuses an account with code; some accounts with a stake already have some.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -88,6 +88,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: their-code
   code: '0x779677c15162419b30ec8220236ad7151b872411'
   is: delegation
@@ -95,6 +97,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: refused
   call: '0x8386954c44e9d72aa7a5433a7af64b6f8b740f59'
   data: '0xc2a672e0000000000000000000000000aeaf0c8f9b6b281a1f552f3bda1958091c762de30000000000000000000000000000000000000000000000009b3ca7bbe9850000'
@@ -128,22 +132,39 @@ checks:
   for:
   - whose
   - notes
+- id: exit-migrate
+  call: '0x8386954c44e9d72aa7a5433a7af64b6f8b740f59'
+  data: '0xce5494bb000000000000000000000000aeaf0c8f9b6b281a1f552f3bda1958091c762de3'
+  from: '0x779677c15162419b30ec8220236ad7151b872411'
+  reverts_with: Please use your individual account
+  says: migrate(address), the move to a follow-up contract, refuses that account too
+  for:
+  - what
+  - evidence-1
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The bytecode gate on unstake and migrate, the delegated staker's refusal and the LP balance re-run at the block; no other call returns a stake."
+  claims: "8d5c198b73e36fa71162a2485453bed5e92f84771d756adc9a417e95d4648d2a"
 related: []
 ---
 
 ## What happens
 
-This pool keeps the LP tokens that users stake and gives them back only to the staker itself. That call refuses an account that has code. A staker whose account moves to code can no longer get its LP tokens back. 7 accounts with a stake already have code.
+This pool keeps the LP tokens that users stake and gives them back only to the staker itself. That call refuses an account that has code. A staker whose account moves to code can no longer get its LP tokens back. Some accounts with a stake already have code.
 
 ## Evidence
 
-- [unstake](https://etherscan.io/address/0x8386954c44e9d72aa7a5433a7af64b6f8b740f59#code) refuses any caller that has code. The decompiled code shows no other call that returns a stake to its owner.
+- [unstake](https://etherscan.io/address/0x8386954c44e9d72aa7a5433a7af64b6f8b740f59#code) refuses a caller that has code. The decompiled code shows no other call that returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x779677c15162419b30ec8220236ad7151b872411) with 11.186 LP tokens in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes
@@ -152,7 +173,7 @@ This pool keeps the LP tokens that users stake and gives them back only to the s
 
 The source is not verified. unstake(address,uint256) (0xc2a672e0) requires that the caller has no code ("Please use your individual account") and pays the caller's recorded stake. migrate(address), which moves a stake to a follow-up contract, carries the same check. stake(address,uint256) does not, so an account with code can put tokens in and not take them out.
 
-At the block, 35 accounts have a stake, 195.948 LP tokens of 0xaeaf0c8f in all; 7 of them have code, all of it EIP-7702 delegations, with 24.13. The contract holds 195.948. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 35 accounts have a stake, 195.948 LP tokens of 0xaeaf0c8f in all; 7 of them have code, all of it EIP-7702 delegations, with 24.13 LP tokens. The contract holds 195.948 LP tokens. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
 ### Checks
 

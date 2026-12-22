@@ -2,9 +2,9 @@
 id: constantreturnstaking-c9075092-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their DYP back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The only call that returns a stake refuses an account with code; 4 accounts with a stake already have some.'
+justification: 'The only call that returns a stake refuses an account with code; some accounts with a stake already have some.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -115,6 +115,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: their-code
   code: '0x291d9f4e6760602e7326beefef8497bdd48afdc4'
   is: delegation
@@ -122,6 +124,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: refused
   call: '0xc9075092cc46e176b1f3c0d0eb8223f1e46555b0'
   data: '0x2e17de7800000000000000000000000000000000000000000000000000038d7ea4c68000'
@@ -160,17 +164,23 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake and emergencyUnstake, the delegated staker's refusal and the DYP balance re-run at the block; no other function returns the stake."
+  claims: "3710e98107dc77abfa40004d3fdb9cc30e6abe00cf873991fb3d70e7c90fe88e"
 related: []
 ---
 
 ## What happens
 
-This DYP staking pool keeps the DYP that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its DYP back. 4 accounts with a stake already have code.
+This DYP staking pool keeps the DYP that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its DYP back. Some accounts with a stake already have code.
 
 ## Evidence
 
-- [unstake and emergencyUnstake](https://etherscan.io/address/0xc9075092cc46e176b1f3c0d0eb8223f1e46555b0#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [unstake and emergencyUnstake](https://etherscan.io/address/0xc9075092cc46e176b1f3c0d0eb8223f1e46555b0#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x291d9f4e6760602e7326beefef8497bdd48afdc4) with 5,835.01 DYP in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes

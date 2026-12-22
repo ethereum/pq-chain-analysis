@@ -2,7 +2,7 @@
 id: constantreturnstaking-fdd3cff2-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their DYP back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -112,12 +112,46 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: holder-1
+  code: '0x65c3d0f9438644945df5bf321c9f0fcf333302b8'
+  is: empty
+  says: one of the two stakers has no code
+  for:
+  - notes
+- id: holder-2
+  code: '0xbf8bc0660f96b1068e21e0f28614148dfa758cec'
+  is: empty
+  says: one of the two stakers has no code
+  for:
+  - notes
+- id: owner-rescue
+  source: '0xfdd3cff22cf846208e3b37b47bc36b2c61d2ca8b'
+  file: ConstantReturnStaking.sol
+  line: 827
+  has: function transferAnyERC20Token(address tokenAddress, address recipient, uint amount) external onlyOwner {
+  says: the owner can move tokens out with transferAnyERC20Token
+  for:
+  - notes
+- id: rescue-time
+  source: '0xfdd3cff22cf846208e3b37b47bc36b2c61d2ca8b'
+  file: ConstantReturnStaking.sol
+  line: 828
+  has: require (now > adminClaimableTime, "Contract not expired yet!");
+  says: the owner's rescue waits until adminClaimableTime
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake and emergencyUnstake, the owner's timed rescue, the held DYP and every holder's code re-run at the block; the holder count matches the recorded stakes."
+  claims: "3d4a08798f750b1a126939ab6585f122360b6186cb35eafa72826947b0f16e2c"
 related: []
 ---
 
@@ -127,7 +161,7 @@ This DYP staking pool keeps the DYP that users put in and gives it back only to 
 
 ## Evidence
 
-- [unstake and emergencyUnstake](https://etherscan.io/address/0xfdd3cff22cf846208e3b37b47bc36b2c61d2ca8b#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [unstake and emergencyUnstake](https://etherscan.io/address/0xfdd3cff22cf846208e3b37b47bc36b2c61d2ca8b#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [The contract](https://etherscan.io/address/0xfdd3cff22cf846208e3b37b47bc36b2c61d2ca8b#code) holds 10,887.11 DYP. 0x65c3d0f9 can take out 10,100 DYP today, but not once its account has code.
 
 ## Reviewer notes

@@ -2,9 +2,9 @@
 id: goldfarmfaasforone-9ac22f8e-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their SHINJA back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The only call that returns a stake refuses an account with code; 30 accounts with a stake already have some.'
+justification: 'The only call that returns a stake refuses an account with code; some accounts with a stake already have some.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -106,6 +106,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: their-code
   code: '0xb192775ac0ea4ba6f46d1be97c81b153538bac29'
   is: delegation
@@ -113,6 +115,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: refused
   call: '0x9ac22f8e5a70f57a40b5890338be8ba771183dfe'
   data: '0x2e1a7d4d00000000000000000000000000000000000000000060689251a6a162d3628100'
@@ -151,17 +155,23 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and exit, the delegated staker's refusal and the SHINJA balance re-run at the block; the holder counts match totalSupply."
+  claims: "bb933623dc80a26009350e51bcd0227c48bdbc8b783e369542a49a5644765ea2"
 related: []
 ---
 
 ## What happens
 
-This SHINJA farm keeps the SHINJA that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its SHINJA back. 30 accounts with a stake already have code.
+This SHINJA farm keeps the SHINJA that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its SHINJA back. Some accounts with a stake already have code.
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0x9ac22f8e5a70f57a40b5890338be8ba771183dfe#code) refuses any caller that has code. No other function returns a stake to its owner.
+- [withdraw](https://etherscan.io/address/0x9ac22f8e5a70f57a40b5890338be8ba771183dfe#code) refuses a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0xb192775ac0ea4ba6f46d1be97c81b153538bac29) with 116,551 trillion SHINJA in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes
@@ -170,7 +180,7 @@ This SHINJA farm keeps the SHINJA that users put in and gives it back only to th
 
 withdraw carries a check that reads the caller's code size, and pays only the caller. exit calls withdraw, so it is refused too. The owner can take tokens out with emergencySaveLostTokens, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 471 accounts have a stake, 20,851,293 trillion SHINJA in all; 30 of them have code, all of it EIP-7702 delegations, with 222,514 trillion SHINJA. The contract holds 14,361,358 trillion SHINJA, less than the recorded total, so whoever withdraws first is paid first. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 770 accounts have a stake, 36,321,648 trillion SHINJA in all; 52 of them have code, all of it EIP-7702 delegations, with 709,381 trillion SHINJA. The contract holds 14,361,358 trillion SHINJA, less than the recorded total, so whoever withdraws first is paid first. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
 ### Checks
 

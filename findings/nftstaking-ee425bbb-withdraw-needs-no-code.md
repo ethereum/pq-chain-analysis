@@ -2,9 +2,9 @@
 id: nftstaking-ee425bbb-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their CAWS NFTs back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The calls that return a staked NFT refuse an account with code; 8 accounts with a stake already have some.'
+justification: 'The calls that return a staked NFT refuse an account with code; some accounts with a stake already have some.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin: "0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f"
 value:
   usd: 3
@@ -103,6 +103,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: their-stake
   call: '0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a'
   fn: depositsOf(address)(uint256[])
@@ -142,6 +144,8 @@ checks:
   for:
   - evidence-2
   - notes
+  - what
+  - justification
 - id: refused
   call: '0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a'
   data: '0xd1941b060000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000007aa'
@@ -175,22 +179,64 @@ checks:
   for:
   - whose
   - notes
+- id: no-upgradeto
+  selector: '0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo function
+  for:
+  - upgradeable
+- id: no-upgradetoandcall
+  selector: '0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall function
+  for:
+  - upgradeable
+- id: no-upgrade
+  selector: '0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a'
+  fn: upgrade(address,address)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - upgradeable
+- id: no-impl-slot
+  storage: '0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0'
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - upgradeable
+- id: f4-in-data
+  bytecode: '0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a'
+  has: '00fdfea2646970667358221220cc81ebf4329f02385aa11b4e69988fc812a1e5'
+  says: the metadata's IPFS hash holds the 0xf4 byte the scaffold read as a DELEGATECALL
+  for:
+  - upgradeable
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e60-2bc9-75cb-99fd-2d11b440a26b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the delegated staker's refusal and the 233 CAWS NFTs held re-run at the block; no other function returns a staked NFT."
+  claims: "78fc4868fa7fcfa7c9b03bf73a55d78dc0bc3fd0ab6087e08f42813f48605363"
 related: []
 ---
 
 ## What happens
 
-This pool keeps CAWS NFTs that users stake and gives them back only to the staker itself. The calls that do so refuse an account that has code. A staker whose account moves to code can no longer get its NFTs back. 8 stakers' accounts already have code.
+This pool keeps CAWS NFTs that users stake and gives them back only to the staker itself. The calls that do so refuse an account that has code. A staker whose account moves to code can no longer get its NFTs back. Some stakers' accounts already have code.
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a#code) refuse any caller that has code. No other function returns a staked NFT.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a#code) refuse a caller that has code. No other function returns a staked NFT.
 - [A staker](https://etherscan.io/address/0x07ebeb4187493edbf794ea1816d14765cdc318e8) with 29 NFTs in the pool already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes
@@ -199,10 +245,11 @@ This pool keeps CAWS NFTs that users stake and gives them back only to the stake
 
 withdraw and emergencyWithdraw carry noContractsAllowed, which reads the caller's code size, and pay only the caller. The owner has no function that moves a staked NFT.
 
-At the block, 101 accounts have 225 NFTs staked, and 8 of those accounts have code, with 40 NFTs. The pool holds 233. withdraw fails for everyone tried, because it also pays rewards; emergencyWithdraw, which gives them up, still works. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 108 accounts have 233 NFTs staked, and 8 of those accounts have code, with 40 NFTs. The pool holds 233. withdraw fails for everyone tried, because it also pays rewards; emergencyWithdraw, which gives them up, still works. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
 ### Checks
 
+- Upgradeability: the scaffold left it open because a 0xf4 byte appears outside push data; that byte sits in the compiler metadata's IPFS hash, not in code. The code has no upgrade selector, and the EIP-1967 implementation slot is empty.
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0x03ee3efc, which has no code, can call emergencyWithdraw, and is refused once it has one byte of code. 0x07ebeb41 is refused as it is.
