@@ -2,7 +2,7 @@
 id: klerosgovernor-327a29fc-stipend-locked-payout
 format: 2
 title: 'Kleros governor returns deposits by a send that anyone can trigger'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone may run the payout and loses nothing if it fails; a coded submitter''s deposit stays with the governor.'
 category: migration-notice
@@ -112,7 +112,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSubmissions and executeRuling pay the submitter by unchecked send (570, 738) in anyone's call; unchecked sentence on another governor dropped"
+  claims: "8b94cf5afd296cb567ddb529b76301dc2d1f9d0cd1b0f76fda04b16cf36f10d9"
 related: []
 ---
 
@@ -131,7 +137,7 @@ This Kleros governor takes a deposit of over 4 ETH with each list of transaction
 
 submitList stores msg.sender with its deposit (line 489). executeSubmissions pays the only submitter of a session and executeRuling the winner of a dispute (line 738); withdrawFeesAndRewards pays appeal rewards to any beneficiary. Each clears the record first and does not check the send, so a refused amount becomes ETH the governor can spend. A payee can send some of these calls itself, but anyone may send them first.
 
-At the block: balance 0 ETH, session 26, no deposit reserved, base deposit 4.1 ETH. The next submitted list brings a new deposit. The governor at 0xe5bcea6f has the same functions and a card of its own.
+At the block: balance 0 ETH, session 26, no deposit reserved, base deposit 4.1 ETH. The next submitted list brings a new deposit.
 
 ### Checks
 
@@ -144,3 +150,5 @@ At the block: balance 0 ETH, session 26, no deposit reserved, base deposit 4.1 E
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
+- 2026-12-22: #4529: reworded: dropped an unchecked sentence about the governor at 0xe5bcea6f.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

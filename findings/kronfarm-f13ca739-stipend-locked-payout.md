@@ -2,7 +2,7 @@
 id: kronfarm-f13ca739-stipend-locked-payout
 format: 2
 title: 'One staker''s code stops KronFarm''s rewards for every staker'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Each reward round pays all stakers by transfer in one call; one coded staker makes every round revert.'
 category: migration-notice
@@ -96,7 +96,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: issueRewards pays every staker by transfer in one loop (1369); unstake and issueRewards refuse coded callers (1307, 1341); no other ETH exit; push runs back it"
+  claims: "3685b2871f8a5bbc5c2ba9f59ba3a18409fc2e73b06a02d44db9e4a6728ced85"
 related: []
 ---
 
@@ -129,3 +135,4 @@ At the block: balance 0.0021 ETH, seven stakers stored.
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes in the 90 days to the block and hold less than 0.1 ETH.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

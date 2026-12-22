@@ -2,7 +2,7 @@
 id: contract-b928d39e-stipend-locked-payout
 format: 2
 title: 'Service escrow pays sellers only by transfers others send'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the buyer or the admin releases a payment, by transfer; a coded seller blocks it and can''t claim.'
 category: migration-notice
@@ -95,7 +95,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only two CALLs, both 0x08fc stipend with revert: releaseFunds (status 2, buyer) and 0x31dd328d (slot-0 admin); no other function pays; push runs back it"
+  claims: "682ba11b92d4474aa57e4ba9c6e6d1d2c64f154abf33f3398e8fda88d2dab5b3"
 related: []
 ---
 
@@ -127,3 +133,4 @@ At the block: balance 0 ETH; the replayed settlement was in block 26,227,894. Do
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes in the 90 days to the block and hold less than 0.1 ETH.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

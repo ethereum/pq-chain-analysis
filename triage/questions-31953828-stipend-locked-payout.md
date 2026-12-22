@@ -84,6 +84,13 @@ checks:
   is: 6000000000000000
   says: 'the contract holds 0.006 ETH'
   for: [evidence-2, whose, notes]
+- id: to-creator
+  source: '0x3195382801e388e1c58210bd7612182fbc9bf3e6'
+  file: Questions.sol
+  line: 206
+  has: 'questions[questionId].creator.transfer(questions[questionId].paymentForAnswer);'
+  says: 'a fifth vote with a rating of zero or below pays the question''s creator'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -106,7 +113,7 @@ Questions pays people who answer. An answer's author is paid with transfer in th
 
 ### Mechanism
 
-placeAnswer stores msg.sender as the author. voteForAnswer pays each voter its part and, on the fifth vote, pays the author with transfer when the rating is positive (line 201), or returns the ETH to the question's creator the same way. A refusal reverts the fifth vote, so the answer stays one vote short, and its payment stays in the contract. The owner's withdrawEther takes only its own fees.
+placeAnswer stores msg.sender as the author. voteForAnswer pays each voter its part and, on the fifth vote, pays the author with transfer when the rating is positive (line 201), or returns the ETH to the question's creator the same way. A refusal reverts the fifth vote, so while the rating stays positive the answer stays one vote short and its payment stays in the contract; a fifth vote that brings the rating to zero or below pays the question's creator instead (line 206). The owner's withdrawEther takes only its own fees.
 
 At the block: balance 0.006 ETH; the replayed payment was in block 26,539,163.
 
@@ -117,7 +124,12 @@ At the block: balance 0.006 ETH; the replayed payment was in block 26,539,163.
 - Executed as a read-only call on the state before a real payout (block 26,539,163), with a stand-in at its sender's address: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the author can make: none, and an author can't vote for its own answer.
 
+### Questions
+
+- A fifth voter who marks the answer as spam, when that brings its rating to zero or below, sends a coded author's payment to the question's creator (line 206). Is that funds-loss (it goes to someone else), or does funds-locked stand because it stays in the contract until then?
+
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes in the 90 days to the block and hold less than 0.1 ETH.
+- 2026-12-22: #4529: read again: left a candidate; a spam vote can send a coded author's payment to the question's creator (line 206), a question on impact for the lead.

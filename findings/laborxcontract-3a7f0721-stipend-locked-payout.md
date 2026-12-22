@@ -2,7 +2,7 @@
 id: laborxcontract-3a7f0721-stipend-locked-payout
 format: 2
 title: 'LaborX pays freelancers in ETH only by transfers the customer sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the customer''s or the arbiter''s call pays the freelancer, by transfer; a coded one can''t be paid or claim.'
 category: migration-notice
@@ -94,7 +94,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payToFreelancer (customer) and distributionForPartials (arbiter) pay by transfer (127, 218-221); the freelancer's own functions refund the customer"
+  claims: "e8826b2cabc69cca842359e06d9792a7c9073c54c55441d6b7fb3897692bf0a1"
 related: []
 ---
 
@@ -128,3 +134,4 @@ At the block: balance 0 ETH; the replayed payout was in block 26,589,157.
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes in the 90 days to the block and hold less than 0.1 ETH.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

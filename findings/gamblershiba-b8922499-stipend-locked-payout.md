@@ -2,7 +2,7 @@
 id: gamblershiba-b8922499-stipend-locked-payout
 format: 2
 title: 'GamblerShiba''s sales can stop when a drawn winner''s account refuses ETH'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Token sales pay four drawn holders by transfer; while a coded one is a winner, such sales revert.'
 category: migration-notice
@@ -70,7 +70,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sendETHTodev pays four stored winners by transfer (1458-1461) inside a token transfer; a redraw when the fee total allows; nothing held: liveness"
+  claims: "95c262770cb5405f50bea74efc9441b5f6450b1612a830e33fd832ed3b3f8926"
 related: []
 ---
 
@@ -104,3 +110,4 @@ At the block: balance 0 ETH; nothing is held for the winners between payments.
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes in the 90 days to the block and hold less than 0.1 ETH.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

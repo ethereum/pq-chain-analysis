@@ -1,10 +1,10 @@
 ---
 id: hbys-b7ed5a7f-stipend-locked-payout
 format: 2
-title: 'Ticket game pays a drawn holder only by a transfer its owner sends'
-status: candidate
+title: 'Ticket game''s draw reverts when the drawn holder refuses ETH'
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Only the owner''s draw pays, by transfer; a coded ticket holder''s prize reverts, and it can''t claim it.'
+justification: 'Only the owner''s draw pays, by transfer; a coded holder makes that draw revert, and the owner draws again.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
-action: 'Keep the account that holds your tickets free of code that can''t take 2,300 gas; no function lets you claim.'
+impact: liveness
+action: 'Pay the drawn holder with call; a holder should keep its account free of code that can''t take 2,300 gas.'
 evidence_level: source
 checks:
 - id: record
@@ -94,13 +94,19 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: share is onlyowner and pays the drawn holder 1/50 by transfer (62); the owner can redraw with any number; nothing held for the holder: liveness, per the ruling"
+  claims: "e3460f7abcff0de1f440b3d147ac1f796c9f6e41e40892bb1a9d83a8a3ea1aad"
 related: []
 ---
 
 ## What happens
 
-People buy numbered tickets from this contract, and its owner then draws one at a time and sends its holder 2 percent of the balance with transfer. If the holder's account has code that can't take the 2,300-gas stipend, the draw reverts, and the holder gets nothing and can't claim it.
+People buy numbered tickets from this contract, and its owner then draws one at a time and sends its holder 2 percent of the balance with transfer. If the holder's account has code that can't take the 2,300-gas stipend, the draw reverts; the owner can draw again with another number.
 
 ## Evidence
 
@@ -121,9 +127,12 @@ At the block: balance 0.0201 ETH; the replayed draw was in block 26,578,311.
 - Source: Sourcify's copy of the verified source.
 - Executed as a read-only call on the state before a real payout (block 26,578,311), with a stand-in at its sender's address: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the holder can make: none.
+- Ruled out: held ETH that locks: none for a drawn holder; its share stays in the balance and the owner draws again, so the impact is liveness.
 - Ruled out: an owner withdrawal: none; the owner's own tickets can be drawn too.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes in the 90 days to the block and hold less than 0.1 ETH.
+- 2026-12-22: #4529: re-rated liveness: a refused draw holds nothing for the holder and the owner draws again, as for decentral-art (the lead, 07:08 on #4460).
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

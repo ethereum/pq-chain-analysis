@@ -2,7 +2,7 @@
 id: revolution-3f4c235e-stipend-locked-payout
 format: 2
 title: 'Second Revolution fund pays investors only by sends its admin triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only an admin key pays dividends, by unchecked send; a coded investor''s dividend is skipped and not owed later.'
 category: migration-notice
@@ -127,12 +127,35 @@ checks:
   is: 24900000000000000
   says: 'the contract holds 0.0249 ETH'
   for: [evidence-2, whose, notes]
+- id: same-size
+  code: '0x3f4c235e368205e6faf631aa93f325f38ef05b58'
+  is: contract
+  bytes: 12435
+  says: 'the runtime code is 12,435 bytes'
+  for: [notes]
+- id: twin-size
+  code: '0x311f71389e3de68f7b2097ad02c6ad7b2dde4c71'
+  is: contract
+  bytes: 12435
+  says: 'the carded twin 0x311f7138''s runtime code is also 12,435 bytes'
+  for: [notes]
+- id: twin-run
+  bytecode: '0x311f71389e3de68f7b2097ad02c6ad7b2dde4c71'
+  has: '900360840190fd5b426001555b60025460048054604080517f949d225d000000'
+  says: 'the twin''s code has this contract''s 32 bytes at offset 6,217'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: same code as confirmed Revolution 0x311f7138 (checked); payout needs an admin rank and pays by unchecked send (581); own claim only in pull mode"
+  claims: "47d03ed50c475fdc3f15f37331219e187aafa736704fce117c855c0cce13a3cb"
 related: []
 ---
 
@@ -157,6 +180,7 @@ At the block: push mode, no payout yet, balance 0.0249 ETH. The admin 0x4c1e7c2a
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
+- Same code as 0x311f7138, already carded: both runtimes are 12,435 bytes and share the 32 bytes at offset 6,217; the full code hashes match at the block.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: an investor's own claim: it reverts in push mode.
 
@@ -164,3 +188,5 @@ At the block: push mode, no payout yet, balance 0.0249 ETH. The admin 0x4c1e7c2a
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
+- 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
