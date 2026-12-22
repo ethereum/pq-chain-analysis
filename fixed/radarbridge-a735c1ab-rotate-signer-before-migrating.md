@@ -26,7 +26,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: third-party
 action: Rotate each token's router key with changeTokenRouter before its account takes real code; the owner can
   re-add the token or upgrade.
 evidence_level: source
@@ -413,6 +412,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: claimTokens recovers the claim signature with ecrecover and requires it to equal the token's stored router key; changeTokenRouter accepts only the current router's signature, and the owner can re-add the token or upgrade; users submit the claims and cannot make the router vouch, so unfixed third-party fits; no other card covers this contract."
   claims: "bbdb7af0de2f513b3152a2a1fea108e6b739076cefffe4bcfcc27a0add92af21"
+- who: "siriusthemaster, non-Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: independent non-Claude check of RadarBridge.sol (0x82963cea61fa4eec54c923056cd1654c2980af38) lines 85-121 and archive state at block 26,438,999 confirms the owner (getOwner() = 0x5a43993587dD57d58c16bbEbdf23b9F6D279176f, code-less EOA, nonce 93) can replace any token router key by two direct onlyOwner calls with no signature: removeSupportedToken (102-121, simulated ok for both RADAR and HYVE) clears idToRouter, and addSupportedToken (85-100) sets a new router under the same tokenId (#3442 ruling 2; #4284; #4391)."
 related: []
 ---
 
@@ -430,20 +434,21 @@ RadarBridge pays bridged tokens on a claim signed with ECDSA by the token's stor
 
 ### Mechanism
 
-Proxy 0xa735…6732a delegates through the EIP-1967 slot to RadarBridge at 0x8296…af38. claimTokens hashes the claim fields, requires destChain == CHAIN (ETH), an unused message and nonce, and SignatureLibrary.verify(message, signature, idToRouter[tokenId]); verify calls ecrecover and compares it with the stored router key (SignatureLibrary.sol 24-40). On success it marks both protections and transfers the tokens to destAddress. changeTokenRouter verifies a PASS OWNERSHIP signature (tokenId, newRouter, CHAIN) against idToRouter[tokenId] and sets the new router (RadarBridge.sol 123-132). At block 26,438,999: owner 0x5a43…176f (no code, nonce 93); RADAR (id 0x5241…) and HYVE (id 0x4859…), both transfer handler; router keys 0x9cc7…6a8c and 0x453a…c88d (no code, nonce 0); bridge holds 9.44M RADAR and 8.34M HYVE. Under EIP-8151 ecrecover returns empty for an account with real code (an EIP-7702 delegation still recovers) unless its own code vouches in that transaction; claimTokens runs on the bridge, so the router's code does not run there to vouch. The router can rotate with changeTokenRouter before migrating; the owner can replace it by removeSupportedToken then addSupportedToken for the same token ID, or upgrade(address) (onlyOwner). Users submit the voucher and cannot make the router vouch; changeTokenRouter checks the current router's signature, so unfixed: third-party.
+Proxy 0xa735…6732a delegates via the EIP-1967 slot to RadarBridge at 0x8296…af38. claimTokens hashes claim fields, requires destChain == CHAIN (ETH), unused message and nonce, and SignatureLibrary.verify(message, signature, idToRouter[tokenId]); verify calls ecrecover and compares against the stored router key (SignatureLibrary.sol 24-40). On success it marks both protections and transfers tokens to destAddress. changeTokenRouter verifies a PASS OWNERSHIP signature (tokenId, newRouter, CHAIN) against idToRouter[tokenId] and sets the new router (RadarBridge.sol 123-132). At block 26,438,999: owner 0x5a43…176f (no code, nonce 93); RADAR (id 0x5241…) and HYVE (id 0x4859…), both transfer handler; router keys 0x9cc7…6a8c and 0x453a…c88d (no code, nonce 0); bridge holds 9.44M RADAR and 8.34M HYVE. Under EIP-8151 ecrecover returns empty for an account with real code (an EIP-7702 delegation still recovers) unless its own code vouches in that transaction; claimTokens runs on the bridge, so the router's code does not run to vouch. The router can rotate via changeTokenRouter before migrating; the owner can replace it via removeSupportedToken then addSupportedToken for the same token ID, or upgrade(address) (onlyOwner).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: An ERC-1271 path: claimTokens compares the ecrecover result directly and the implementation has no isValidSignature selector (0x1626ba7e absent).
-- Ruled out: A fixed gas amount for ecrecover: SignatureLibrary calls the precompile with all gas; no PQ-14.
-- Ruled out: PQ-15: the router can void a claim voucher without migrating by rotating its key with changeTokenRouter, so migrating adds nothing; this is the rotation notice.
-- Ruled out: Funds locked for good: the owner can removeSupportedToken then addSupportedToken with a new router, or upgrade(address); owner 0x5a43…176f has no code and nonce 93. Impact liveness.
-- Ruled out: The implementation 0x8296…af38 is not in use alone (its own owner is the zero address and it has no supported tokens; its earlier row was removed); this card is the proxy 0xa735…6732a, which has an owner, two tokens and the balances.
-- Ruled out: A direct-call rotation by the router key: changeTokenRouter checks a signature against idToRouter[tokenId], not msg.sender == router; the key is replaced by the signature of the key it replaces, or by the owner's re-add or upgrade.
-- Ruled out: Claim and router-change guards: a junk claim signature reverts 'Router Signature Invalid'; a junk router-change signature reverts 'Invalid Signature'.
+- Ruled out: ERC-1271 path: claimTokens compares ecrecover directly; implementation lacks isValidSignature (0x1626ba7e absent).
+- Ruled out: Fixed gas for ecrecover: SignatureLibrary forwards all gas; no PQ-14.
+- Ruled out: PQ-15: router can void a claim voucher without migrating via changeTokenRouter, so migrating adds nothing; this is the rotation notice.
+- Ruled out: Funds locked for good: owner can removeSupportedToken then addSupportedToken with a new router, or upgrade(address); owner 0x5a43…176f has no code and nonce 93. Impact liveness.
+- Ruled out: Standalone implementation 0x8296…af38 (owner is zero address, no supported tokens; earlier row removed); this card is proxy 0xa735…6732a, which holds the owner, two tokens and balances.
+- Ruled out: Direct-call rotation by router key: changeTokenRouter checks a signature against idToRouter[tokenId], not msg.sender == router; replaced by current router's signature or owner re-add/upgrade.
+- Ruled out: Claim and router-change guards: junk claim signature reverts 'Router Signature Invalid'; junk router-change signature reverts 'Invalid Signature'.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: #4455: independently verified RadarBridge.sol lines 85-121 and getOwner() at block 26,438,999 (non-Claude); moved to fixed/ because the owner replaces a token's router by direct removeSupportedToken and addSupportedToken calls with no signature.
