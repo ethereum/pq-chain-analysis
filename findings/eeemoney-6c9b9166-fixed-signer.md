@@ -195,7 +195,33 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-6c9b9166, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-194, the reader who settled the row
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: kept: EEEMoney (verified, not a proxy): shareWithdraw (EEEMoney.sol 239-303) requires ecrecover(_mrs[0],
+    _v, _mrs[1], _mrs[2]) == signature (lines 242-245) and a registered caller, users[msg.sender].isExist || syncIsExist(msg.sender)
+    (line 247). signature is written only in the constructor (line 87); no function writes it and the runtime code
+    has no PUSH1 2 SSTORE sequence. The key 0x979330F7aaFd4e757066a70c4DbFAAC8423cF8b0 has no code at the block
+    and is not a registered user in this contract or the predecessor 0xE90606828f08FA31e97fC594EC549e6749732a90,
+    so a registered user sends the call and the key cannot vouch in that transaction: PQ-17 INFORMATIONAL migration
+    notice, impact liveness, unfixed no-vouch. The contract is locked and holds no ETH at the block; ownerWallet
+    0xCc24BCc6d6139224a9Bff8D8832091074ffE2716 is a live EOA registered user that can unlock and call failSafe.
+    No ERC-1271 selector; action left empty because who holds the signing key is not shown. Refuter r-6c9b9166 agreed;
+    no correction.'
+- who: "reader-194"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PQ-17 card holds: shareWithdraw compares ecrecover with the constructor-set key and requires a registered caller, so the key cannot vouch; key has no code, contract locked, owner EOA can unlock."
+  claims: "c5aea2e8f7d6dfbfd3487e9e77223ef3f94ff2bd41a7e0579c8a96fb082cda40"
 related: []
 ---
 
