@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: 'Keep a queued participant''s account free of code that can''t take 2,300 gas until it is paid; the owner can't move its ETH.'
+action: 'Keep a queued participant''s account free of code that can''t take 2,300 gas until it is paid; the owner can''t move its ETH.'
 evidence_level: bytecode
 checks:
 - id: push-plain
