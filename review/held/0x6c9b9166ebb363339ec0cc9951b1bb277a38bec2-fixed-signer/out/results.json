@@ -1,0 +1,116 @@
+[
+ {
+  "id": "ecrecover",
+  "says": "shareWithdraw recovers the signature and compares it with the stored key",
+  "status": "ok",
+  "found": "EEEMoney.sol lines 242-245 (the run's source cache): require( ecrecover(_mrs[0], _v, _mrs[1], _mrs[2]) == signature, \"signature verification failed\" );"
+ },
+ {
+  "id": "ctor",
+  "says": "the signing key is set in the constructor",
+  "status": "ok",
+  "found": "EEEMoney.sol lines 87-87 (the run's source cache): signature = _signature;"
+ },
+ {
+  "id": "caller",
+  "says": "the withdrawal call requires the sender to be a registered user",
+  "status": "ok",
+  "found": "EEEMoney.sol lines 247-247 (the run's source cache): require(users[msg.sender].isExist || syncIsExist(msg.sender),\"User not exist\");"
+ },
+ {
+  "id": "sigcall",
+  "says": "the stored signing key at the block is 0x979330f7aafd4e757066a70c4dbfaac8423cf8b0",
+  "status": "ok",
+  "found": "0x979330f7aafd4e757066a70c4dbfaac8423cf8b0"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signing key's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nouser",
+  "says": "the signing key is not a registered user in this contract",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "signer-sync",
+  "says": "the signing key is not a registered user in the predecessor contract",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "lock",
+  "says": "the contract is locked at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the owner wallet at the block is 0xcc24bcc6d6139224a9bff8d8832091074ffe2716",
+  "status": "ok",
+  "found": "0xcc24bcc6d6139224a9bff8d8832091074ffe2716"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner wallet is an EOA at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner wallet has sent transactions",
+  "status": "ok",
+  "found": "15"
+ },
+ {
+  "id": "owner-user",
+  "says": "the owner wallet is a registered user",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "unlock",
+  "says": "the owner can lock and unlock the contract",
+  "status": "ok",
+  "found": "EEEMoney.sol lines 325-325 (the run's source cache): require(msg.sender == ownerWallet, \"Invalid ownerWallet\");"
+ },
+ {
+  "id": "failsafe",
+  "says": "the owner can withdraw the contract's ETH",
+  "status": "ok",
+  "found": "EEEMoney.sol lines 312-312 (the run's source cache): require(msg.sender == ownerWallet, \"Only Owner Wallet\");"
+ },
+ {
+  "id": "nosetter",
+  "says": "the runtime code has no PUSH1 2 SSTORE sequence",
+  "status": "ok",
+  "found": "absent in 9,367 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "no ERC-1271 signature check in the runtime code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "pool",
+  "says": "poolMoney accounting is 2.875 ETH at the block",
+  "status": "ok",
+  "found": "2875000000000000000"
+ },
+ {
+  "id": "curr",
+  "says": "389 user ids are assigned at the block",
+  "status": "ok",
+  "found": "389"
+ }
+]

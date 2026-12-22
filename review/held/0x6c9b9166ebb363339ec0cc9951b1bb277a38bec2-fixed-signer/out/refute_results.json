@@ -1,0 +1,158 @@
+[
+ {
+  "id": "src-ecrecover",
+  "says": "shareWithdraw compares ecrecover with the stored signature",
+  "status": "ok",
+  "found": "EEEMoney.sol lines 242-245 (the run's source cache): require( ecrecover(_mrs[0], _v, _mrs[1], _mrs[2]) == signature, \"signature verification failed\" );"
+ },
+ {
+  "id": "src-ctor",
+  "says": "the signing key is set in the constructor",
+  "status": "ok",
+  "found": "EEEMoney.sol lines 87-87 (the run's source cache): signature = _signature;"
+ },
+ {
+  "id": "src-caller",
+  "says": "shareWithdraw requires a registered caller",
+  "status": "ok",
+  "found": "EEEMoney.sol lines 247-247 (the run's source cache): require(users[msg.sender].isExist || syncIsExist(msg.sender),\"User not exist\");"
+ },
+ {
+  "id": "src-failsafe",
+  "says": "failSafe is restricted to ownerWallet",
+  "status": "ok",
+  "found": "EEEMoney.sol lines 312-312 (the run's source cache): require(msg.sender == ownerWallet, \"Only Owner Wallet\");"
+ },
+ {
+  "id": "src-unlock",
+  "says": "contractLock is restricted to ownerWallet",
+  "status": "ok",
+  "found": "EEEMoney.sol lines 325-325 (the run's source cache): require(msg.sender == ownerWallet, \"Invalid ownerWallet\");"
+ },
+ {
+  "id": "payable-fallback",
+  "says": "the contract has a payable fallback",
+  "status": "ok",
+  "found": "EEEMoney.sol lines 113-113 (the run's source cache): function () external payable {"
+ },
+ {
+  "id": "sigcall",
+  "says": "the stored signing key is 0x979330f7...",
+  "status": "ok",
+  "found": "0x979330f7aafd4e757066a70c4dbfaac8423cf8b0"
+ },
+ {
+  "id": "slot2",
+  "says": "storage slot 2 holds the stored signing key",
+  "status": "ok",
+  "found": "0x000000000000000000000000979330f7aafd4e757066a70c4dbfaac8423cf8b0"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signing key's account has no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signing key has sent transactions",
+  "status": "ok",
+  "found": "10"
+ },
+ {
+  "id": "signer-nouser",
+  "says": "the signing key is not a registered user here",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "signer-sync",
+  "says": "the signing key is not a registered user in oldEEEMoney",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "lock",
+  "says": "the contract's lockStatus is true at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "owner",
+  "says": "the owner wallet is 0xcc24bcc6...",
+  "status": "ok",
+  "found": "0xcc24bcc6d6139224a9bff8d8832091074ffe2716"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner wallet is an EOA at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner wallet has sent transactions",
+  "status": "ok",
+  "found": "15"
+ },
+ {
+  "id": "owner-user",
+  "says": "the owner wallet is a registered user",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "unlock-call",
+  "says": "the owner can call contractLock(false) successfully",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "unlock-other",
+  "says": "another sender cannot call contractLock",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid ownerWallet', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200)"
+ },
+ {
+  "id": "share-lock",
+  "says": "shareWithdraw is not gated by lockStatus and fails on the signature check",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: signature verification failed', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "nosetter",
+  "says": "the runtime code has no PUSH1 2 SSTORE sequence",
+  "status": "ok",
+  "found": "absent in 9,367 bytes"
+ },
+ {
+  "id": "no1271",
+  "says": "the ERC-1271 selector is absent from the runtime code",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "share-selector",
+  "says": "the shareWithdraw selector is present in the runtime code",
+  "status": "ok",
+  "found": "present in 9,367 bytes"
+ },
+ {
+  "id": "code-size",
+  "says": "the address holds 9,367 bytes of contract code",
+  "status": "ok",
+  "found": "contract, 9,367 bytes"
+ },
+ {
+  "id": "eip1967",
+  "says": "the EIP-1967 implementation slot is empty",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
+ }
+]
