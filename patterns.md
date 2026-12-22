@@ -912,7 +912,7 @@ code succeeds.
 
 **Category:** migration-notice
 
-**In words:** Pays the previous holder by a 2,300-gas transfer inside the next holder's call; once the previous holder's account has code that refuses it, nobody can take over.
+**In words:** Pays the old holder by a 2,300-gas transfer inside the next holder's call; once the old holder's account has code that refuses it, nobody can take over.
 
 A contract records who holds a position (the registrant of an NFT, the owner of a card, a captain's seat). When
 someone takes the position over, the same call pays the previous holder with `transfer`, which forwards the 2,300-gas
