@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the tokens to an account with another key, before this account takes
   real code.
 evidence_level: source
@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeWithSignature and isValidSignature accept only a signature recovering to the account (rec, erc1271); the account is delegated (deleg)"
   claims: "1051f60febcc799d335bf75a7c8384f5eb66cb85c037c6b78dd5116eedd755b8"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "e5b075d6696e0b0e9e0d501f3ae734d6103c2dedc45ea663e7ed22efb96fc351"
 related: []
 ---
 
@@ -199,3 +205,4 @@ The account's code is an EIP-7702 delegation to UGTPAccount (verified). executeW
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

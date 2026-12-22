@@ -123,6 +123,12 @@ checks:
   for:
   - action
   - what
+- id: owner-gate
+  bytecode: '0xb786684e16d60b1e8bb7789810098dab833fe91f'
+  has: '336108ac7f9016d09d72d40fdae2fd8ceac6b6234c7706214fd39c1cd1e609a0528c199300'
+  says: the guard at 0x87a compares the caller with the owner in the ERC-7201 owner slot; it recovers no signature
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -151,6 +157,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The own/other override pair on slot 2 backs the signer differential; signer code/nonce and set-admin/set-stranger/setter-body back the rest."
   claims: "c4c2f328ba806b65f43df0e0c6e8aa7dd5c107d76e1fc7d427950ceecf23ccc5"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner 0xe9e5...9fe6 (owner-is-admin) calls 0x8459a93d directly; the function passes a plain caller check against the owner slot and writes the new signer into slot 2 without any signature being recovered (dispatch, setter-body, owner-gate, set-admin, set-stranger). No check shows that the owner is live; this rests on the presumption that an admin is unable to act only when that is shown."
 related: []
 ---
 
@@ -182,3 +193,4 @@ own and other: one call at the block with the stored account replaced by a throw
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3781: kept in fixed/: 0x8459a93d replaces the key by a direct caller-checked call.

@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d: null
   last: null
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real code.
 evidence_level: source
 checks:
@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _checkSignature is ECDSA.recover == address(this) (7702eip.sol:47) for userOps and ERC-1271; execute only self or EntryPoint (52-53); node facts ok"
   claims: "6ae0dd7f10815ca6bf6229c2dcea48be95e6bc9984142ad6b2268eed3f93a1e5"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (13 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "8a21a46999b7842c41d1ff0b9b40ce2ad1cdb10d30763d766d797b998ad7eeaa"
 related: []
 ---
 
@@ -212,3 +218,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Simple7702Account 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 75 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): the EntryPoint path validates with the own key only, and the nonce moved in the 90 days.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
