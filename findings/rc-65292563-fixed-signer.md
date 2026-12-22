@@ -312,6 +312,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Buyers submit the KYC signer's authorization and lose the purchase; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
   claims: "6578bb0b738e2c5a0ed19562876890679ee152cbb4b0236e4616bd2416ab6763"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok. The buyer must be the caller (checks sender, buyfor, buytokens, signer-send), so neither KYC signer can send: third-party holds."
+  claims: "07510aff1591ddc179665ab392369672b12079b722e5673267a5fc09b58e1328"
 related: []
 ---
 
@@ -333,7 +339,7 @@ Eidoo ICO engine for the MasterXriba (XRA) token sale. buyTokens and buyTokensFo
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: block 26,438,999.
 - Ruled out: ERC-1271: buyImplementation checks only isKycSigner[ecrecover(...)] (lines 153-157); the runtime code has no 1626ba7e selector and nothing calls the signer account.
 - Ruled out: setter: isKycSigner is assigned only in the constructor (line 123) and read at line 156; RC.sol has no other assignment, RC is not a proxy and has no owner.
 - Ruled out: closed for good: the sale ended on 2018-05-22, but RC.setTime (lines 222-230) lets tokenSaleContract.owner() (0xa24c…96d0, EOA, nonce 327) set a new end time (succeeds from that address, reverts from another): dormant, not closed.
@@ -347,3 +353,4 @@ Eidoo ICO engine for the MasterXriba (XRA) token sale. buyTokens and buyTokensFo
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: no-vouch to third-party (lead, #4232).
