@@ -2,7 +2,7 @@
 id: contract-a83c4a6d-stipend-locked-payout
 format: 2
 title: 'fairandeasy pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -102,7 +102,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29d7f-8f16-773c-95ea-6350136da2ff, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the push pays entrant 19 0.627 ETH with no code and nothing once its code writes storage; payoutIdx 19 and 0.0101 ETH at the block."
+  claims: "f55647b8e34eb024bb5e2b71081ae88a2e0bc99d9575cd4d4cd607093a945273"
 related: []
 ---
 
@@ -133,3 +139,4 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
+- 2026-12-22: #4537: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

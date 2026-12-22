@@ -2,7 +2,7 @@
 id: protectthecastle-a9fa83d3-stipend-locked-payout
 format: 2
 title: 'ProtectTheCastle pays its last players by sends a later player triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The next payment ends the round and pays the last three by unchecked send; a coded one''s share stays.'
 category: migration-notice
@@ -43,10 +43,16 @@ checks:
 - id: push
   source: '0xa9fa83d31ff1cfd14b7f9d17f02e48dcfd9cb0cb'
   file: ProtectTheCastle.sol
-  line: 75
-  has: 'citizensAddresses[citizensAddresses.length - 1].send(piggyBank);'
+  lines: [82, 84]
+  has: 'citizensAddresses[citizensAddresses.length - 1].send(piggyBank * 55 / 100);'
   says: 'the payout is a send whose result is not checked'
   for: [what, evidence-1, justification, action]
+- id: citizens
+  call: '0xa9fa83d31ff1cfd14b7f9d17f02e48dcfd9cb0cb'
+  fn: totalCitizens()(uint32)
+  is: 15
+  says: '15 citizens have joined, so the pot is split three ways'
+  for: [what, notes]
 - id: push-plain
   call: '0x00000000219ab540356cbb839cbe05303d7705fa'
   data: '0x00000000'
@@ -98,7 +104,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29d7f-8f16-773c-95ea-6350136da2ff, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: repairTheCastle pays the last three 0.01 ETH by unchecked send after six hours; 15 citizens and a 0.01 ETH pot at the block."
+  claims: "05b4b6b1c152f8da3fd1ec2160279fa57a4b96db2714635d9742c88dba079b84"
 related: []
 ---
 
@@ -130,3 +142,4 @@ At the block: balance 0.0141 ETH, 15 places taken so far, the last three by 0x8a
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
+- 2026-12-22: #4537: push check pointed at the three-way split (lines 82-84); totalCitizens check added; confirmed by a second reader: every check re-run on the node at the block.

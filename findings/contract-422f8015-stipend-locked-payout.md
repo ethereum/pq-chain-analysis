@@ -2,7 +2,7 @@
 id: contract-422f8015-stipend-locked-payout
 format: 2
 title: 'fresh pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -102,7 +102,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29d7f-8f16-773c-95ea-6350136da2ff, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the push pays entrant 10 4.52 ETH with no code and nothing once its code writes storage; payoutIdx 10 and 0.0174 ETH at the block."
+  claims: "71e9cb4219074ee7b9e7cd07a6ee5a13ff4575586f57030e4ee555ecb9378c50"
 related: []
 ---
 
@@ -133,3 +139,4 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
+- 2026-12-22: #4537: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

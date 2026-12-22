@@ -2,7 +2,7 @@
 id: kronfarm-f13ca739-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their KRON back from KronFarm'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Unstaking is the only way to the staked KRON, and it refuses an account with code; one staker already has some.'
 category: migration-notice
@@ -47,8 +47,8 @@ checks:
 - id: pay
   source: '0xf13ca7396a844929b34ecf6ff8555fef1c1efb62'
   file: KronFarm.sol
-  line: 1333
-  has: kronToken.mint(address(this), _amount);
+  lines: [1333, 1334]
+  has: kronToken.transfer(msg.sender, _amount);
   says: unstakeTokens mints the staked KRON back and sends it to the caller
   for:
   - what
@@ -70,6 +70,58 @@ checks:
   for:
   - evidence-2
   - notes
+- id: staker1-code
+  code: '0x7fcca0ed4cb22aacc6928df1fdba93cf11f4a3ff'
+  is: empty
+  says: staker 0x7fcca0ed has no code at the block
+  for: [notes]
+- id: staker1-stake
+  call: '0xf13ca7396a844929b34ecf6ff8555fef1c1efb62'
+  fn: stakingBalance(address)(uint256)
+  args:
+  - '0x7fcca0ed4cb22aacc6928df1fdba93cf11f4a3ff'
+  is: 109173028000000000290707717
+  says: 0x7fcca0ed has 109,173,028 KRON staked
+  for: [notes]
+- id: staker2-code
+  code: '0xc0eeeba200dcb2eb9ed92277e96fc00f5ac5e020'
+  is: empty
+  says: staker 0xc0eeeba2 has no code at the block
+  for: [notes]
+- id: staker2-stake
+  call: '0xf13ca7396a844929b34ecf6ff8555fef1c1efb62'
+  fn: stakingBalance(address)(uint256)
+  args:
+  - '0xc0eeeba200dcb2eb9ed92277e96fc00f5ac5e020'
+  is: 3953366830000000000000000
+  says: 0xc0eeeba2 has 3,953,366.83 KRON staked
+  for: [notes]
+- id: staker3-code
+  code: '0x88bc50e257287f2e9a57722c5aae005d9bb71257'
+  is: empty
+  says: staker 0x88bc50e2 has no code at the block
+  for: [notes]
+- id: staker3-stake
+  call: '0xf13ca7396a844929b34ecf6ff8555fef1c1efb62'
+  fn: stakingBalance(address)(uint256)
+  args:
+  - '0x88bc50e257287f2e9a57722c5aae005d9bb71257'
+  is: 1835179000000000000000000
+  says: 0x88bc50e2 has 1,835,179 KRON staked
+  for: [notes]
+- id: staker4-code
+  code: '0x5149e991a4953af45d81b8c5b1cffaeb73dd8e64'
+  is: empty
+  says: staker 0x5149e991 has no code at the block
+  for: [notes]
+- id: staker4-stake
+  call: '0xf13ca7396a844929b34ecf6ff8555fef1c1efb62'
+  fn: stakingBalance(address)(uint256)
+  args:
+  - '0x5149e991a4953af45d81b8c5b1cffaeb73dd8e64'
+  is: 2000000000000000000
+  says: 0x5149e991 has 2 KRON staked
+  for: [notes]
 - id: refused
   call: '0xf13ca7396a844929b34ecf6ff8555fef1c1efb62'
   data: '0x608e4dd00000000000000000000000000000000000000000000c18f6d6b0751352a00000'
@@ -119,7 +171,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29d7f-8f16-773c-95ea-6350136da2ff, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unstakeTokens refuses a caller with code and is the only way to staked KRON; 0x221bc159's delegation is refused today."
+  claims: "7441debdd76f6c8f7748358dab566e1362299fda3121807135b77130eabbef5e"
 related: []
 ---
 
@@ -155,3 +213,4 @@ The reward rounds, which also stop when a staker's code refuses a small transfer
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: found while reading contracts that pay by 2,300-gas transfer; filed as a PQ-26 candidate on the lead's word.
+- 2026-12-22: #4537: pay check widened to lines 1333-1334; checks added for the other four stakers' stakes and code; confirmed by a second reader: every check re-run on the node at the block.

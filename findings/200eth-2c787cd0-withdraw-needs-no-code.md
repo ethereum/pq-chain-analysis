@@ -2,7 +2,7 @@
 id: 200eth-2c787cd0-withdraw-needs-no-code
 format: 2
 title: 'Investors who move their account to code can no longer take their dividends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless an investor moves its account to code; then the only payout of its dividends refuses it.'
 category: migration-notice
@@ -146,7 +146,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29d7f-8f16-773c-95ea-6350136da2ff, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getMyDividends and the fallback refuse a caller with code; five investors, none with code, and 0.024 ETH free for dividends at the block."
+  claims: "0b75dc3d0d28d54d9d1453aa5c9f1d0d8f909b85266b11c95ebbc18116065ecb"
 related: []
 ---
 
@@ -156,7 +162,7 @@ _200eth pays each investor daily dividends out of the ETH it holds, only when th
 
 ## Evidence
 
-- [getMyDividends](https://etherscan.io/address/0x2c787cd0b4b342b5d4606e4fca61a9d85fd6d32f#code) checks the caller's code size and refuses any account that has code. It is the only way to the dividends.
+- [getMyDividends](https://etherscan.io/address/0x2c787cd0b4b342b5d4606e4fca61a9d85fd6d32f#code) checks the caller's code size and refuses any account that has code; the fallback and doInvest make the same check.
 - [The contract](https://etherscan.io/address/0x2c787cd0b4b342b5d4606e4fca61a9d85fd6d32f#code) has 0.024 ETH free for dividends and five investors, none with code today. 0xb37cd34c can take its share now, but not once it has code.
 
 ## Reviewer notes
@@ -180,3 +186,4 @@ The balance is 0.0255 ETH, of which 0.0015 ETH is set aside for the last investo
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: found while reading contracts that pay by 2,300-gas transfer; filed as a PQ-26 candidate on the lead's word.
+- 2026-12-22: #4537: Evidence 1 reworded to name the fallback and doInvest; confirmed by a second reader: every check re-run on the node at the block.

@@ -2,9 +2,9 @@
 id: lineoftransfers-1f313e10-stipend-locked-payout
 format: 2
 title: 'One payee''s code stops LineOfTransfers'' queue of payments for good'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Anyone can pay the queue, one entry after another, by transfer; a coded payee at its head makes every call revert.'
+justification: 'The queue pays one entry after another by transfer on any call; a coded payee at its head makes every call revert.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -98,13 +98,19 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29d7f-8f16-773c-95ea-6350136da2ff, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: makeTransfer pays the head 0.0115 ETH with no code and reverts once its code writes storage; pointer 53 and 0.0157 ETH at the block."
+  claims: "7645fc4f48d77f014ead3ee19ad33e1081dc7503c6058dd5026ef177f169fe80"
 related: []
 ---
 
 ## What happens
 
-LineOfTransfers lines up payments and pays them one after another, by transfer, when anyone calls makeTransfer. If the payee at the head has code that can't take the 2,300-gas stipend, the call reverts, the queue never moves on, and nobody behind that payee can be paid either.
+LineOfTransfers lines up payments and pays them one after another, by transfer, when any account calls makeTransfer. If the payee at the head has code that can't take the 2,300-gas stipend, the call reverts, the queue never moves on, and nobody behind that payee can be paid either.
 
 ## Evidence
 
@@ -119,6 +125,8 @@ Payments are stored with their payee and amount (line 60). makeTransfer pays ent
 
 The payee can send the payout itself as long as its account's code takes a 2,300-gas transfer once warm.
 
+The owner can add entries with addData and destroy the contract to itself with terminate; neither pays a queued entry out of turn.
+
 At the block: balance 0.0157 ETH, 54 entries, pointer 53. The simulated payee is 0xeab4c5e4 (no code).
 
 ### Checks
@@ -132,3 +140,4 @@ At the block: balance 0.0157 ETH, 54 entries, pointer 53. The simulated payee is
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
+- 2026-12-22: #4537: justification reworded; the owner's addData and terminate noted; confirmed by a second reader: every check re-run on the node at the block.

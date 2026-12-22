@@ -2,7 +2,7 @@
 id: contract-02b21019-stipend-locked-payout
 format: 2
 title: 'thewhalegame pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -102,7 +102,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29d7f-8f16-773c-95ea-6350136da2ff, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the push pays the head 42.06 ETH with its current code and pays nothing once its code writes storage; payoutIdx 8 and 0.0211 ETH at the block."
+  claims: "c6ffe767a87a8b3df65e386ad7d8da31674c0a9f411ccf155e1bd9016ccad951"
 related: []
 ---
 
@@ -119,12 +125,12 @@ thewhalegame is a 2016 queue: each entry lines its sender up for more than it pa
 
 ### Mechanism
 
-Etherscan's verified source: enter() (also the fallback) stores msg.sender as the next entrant (line 46), adds the entry to the pool counter less a fee, and while the counter covers the head's payout sends it (line 63) without checking the result, then reduces the counter and advances payoutIdx. A send to an account whose code needs more than 2,300 gas fails, the entrant's transaction succeeds, and the head is passed over for good with its ETH left in the contract. At the block: 15 entrants, payoutIdx 8, entrant 8 (0xc9af3448, 6546 bytes of code) entered 21.03 ETH, pool counter 0.0211 ETH, balance 0.0211 ETH.
+Etherscan's verified source: enter() (also the fallback) stores msg.sender as the next entrant (line 46), adds the entry to the pool counter less a fee, and while the counter covers the head's payout sends it (line 63) without checking the result, then reduces the counter and advances payoutIdx. A send to an account whose code needs more than 2,300 gas fails, the entrant's transaction succeeds, and the head is passed over for good with its ETH left in the contract. At the block: 15 entrants, payoutIdx 8, entrant 8 (0xc9af3448, 6546 bytes of code) entered 21.03 ETH, pool counter 0.0211 ETH, balance 0.0211 ETH. Its current code takes the stipend: the push run pays it.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
-- Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
+- Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account with its current code, and pays nothing once its code writes storage (over 2,300 gas).
 - Source: Etherscan shows verified source; Sourcify and Routescan have none, so the card rests on the node's reads and the line numbers refer to Etherscan's text.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: the owner can only take collectedFees and change the owner.
@@ -133,3 +139,4 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
+- 2026-12-22: #4537: checks reworded: the push pays the head with its current code; confirmed by a second reader: every check re-run on the node at the block.

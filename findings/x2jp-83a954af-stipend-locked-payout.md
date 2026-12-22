@@ -2,7 +2,7 @@
 id: x2jp-83a954af-stipend-locked-payout
 format: 2
 title: 'x2jp''s jackpot goes to its owner when the winner''s account refuses it'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone''s call pays the last depositor by unchecked send, then sweeps the rest to the owner; a coded winner loses it.'
 category: migration-notice
@@ -47,6 +47,13 @@ checks:
   has: 'deposits[deposits.length - 1].depositor.send(val);'
   says: 'the payout is a send whose result is not checked'
   for: [what, evidence-1, justification, action]
+- id: sweep
+  source: '0x83a954afa081bc306588f76bef55d4696cdd00e1'
+  file: x2jp.sol
+  line: 205
+  has: 'owner.transfer(address(this).balance - msg.value);'
+  says: 'the same call sends the rest of the balance to the owner'
+  for: [what, evidence-1, justification, notes]
 - id: push-plain
   call: '0x742d35cc6634c0532925a3b844bc454e4438f44e'
   data: '0x00000000'
@@ -92,7 +99,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29d7f-8f16-773c-95ea-6350136da2ff, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payout pays the last depositor by unchecked send and sends the rest to the owner; the empty call pays 0xab2cd477 0.0045 ETH at the block."
+  claims: "3f44b5849889a5a1ee080f523e176e30e7bf92b72cba7c762357237f1a662dc9"
 related: []
 ---
 
@@ -126,3 +139,4 @@ At the block: balance 0.0145 ETH, 351 deposits, the last by 0xab2cd477 (no code)
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
+- 2026-12-22: #4537: sweep check added for line 205; confirmed by a second reader: every check re-run on the node at the block.

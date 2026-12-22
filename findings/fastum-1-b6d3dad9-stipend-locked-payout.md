@@ -2,7 +2,7 @@
 id: fastum-1-b6d3dad9-stipend-locked-payout
 format: 2
 title: 'One depositor''s code at the head of fastum_1''s queue stops all deposits'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Each deposit pays the queue head by transfer; a coded head makes every deposit revert, so nobody behind it is paid.'
 category: migration-notice
@@ -98,7 +98,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29d7f-8f16-773c-95ea-6350136da2ff, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a 0.05 ETH deposit pays the head 0.0145 ETH with no code and reverts once its code writes storage; index 76 and 0.012 ETH at the block."
+  claims: "1ce34ece05cdd1efe3e5c6afbfbbc445292f45990f50b96f8cb32c54c1bfd19a"
 related: []
 ---
 
@@ -131,3 +137,4 @@ At the block: balance 0.012 ETH, 151 entries, index 76, whose entry is 0x70678b7
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
+- 2026-12-22: #4537: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
