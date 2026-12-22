@@ -2,7 +2,7 @@
 id: farmprorata-924becc8-withdraw-needs-no-code
 format: 2
 title: 'Farmers whose account has code cannot get their LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -116,12 +116,79 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: holders
+  call: '0x924becc8f4059987e4bc4b741b7c354ff52c25e4'
+  fn: 'getNumberOfHolders()(uint256)'
+  is: 6
+  says: 'six accounts have a stake'
+  for:
+  - notes
+  - evidence-2
+- id: total
+  call: '0x924becc8f4059987e4bc4b741b7c354ff52c25e4'
+  fn: 'totalTokens()(uint256)'
+  is: 362587361098276
+  says: 'the farm records 0.000362587 LP tokens staked in all'
+  for:
+  - notes
+  - whose
+- id: transfer-any
+  source: '0x924becc8f4059987e4bc4b741b7c354ff52c25e4'
+  file: 'browser/staking11.sol'
+  line: 1190
+  has: 'require(_tokenAddr != trustedDepositTokenAddress, "Admin cannot transfer out deposit tokens from this vault!");'
+  says: 'the owner cannot transfer out the deposited LP token'
+  for:
+  - notes
+- id: holder-1
+  code: '0xaa048f0d476bfc1961e4153a278d7513623844d9'
+  is: empty
+  says: 'one of the six farmers has no code'
+  for:
+  - notes
+- id: holder-2
+  code: '0x5daa079f8a299b7c0a4c5c27be3b932f6a8fdeb9'
+  is: empty
+  says: 'one of the six farmers has no code'
+  for:
+  - notes
+- id: holder-3
+  code: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  is: empty
+  says: 'one of the six farmers has no code'
+  for:
+  - notes
+- id: holder-4
+  code: '0xe1e2d66daccd72fe7cd3fb1c656c29f0aa080e4b'
+  is: empty
+  says: 'one of the six farmers has no code'
+  for:
+  - notes
+- id: holder-5
+  code: '0x6a33b68894c643a92b94a95b6d950add64b2a179'
+  is: empty
+  says: 'one of the six farmers has no code'
+  for:
+  - notes
+- id: holder-6
+  code: '0xc4ff293174198e9aeb8f655673100eeedcbbfb1a'
+  is: empty
+  says: 'one of the six farmers has no code'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw carries noContractsAllowed on extcodesize(msg.sender), pays only msg.sender, and reverts with 'No Contracts Allowed!' once the caller has code; a no-code caller takes its LP stake today. The farm holds and records 0.000362587 LP tokens for 6 stakers with no code, and transferAnyERC20Token refuses the deposited token. No other card covers this address."
+  claims: "4d0cef75e7b6514610935c9c854795d2c8039db7b90a4810d5f785573ff261eb"
 related: []
 ---
 

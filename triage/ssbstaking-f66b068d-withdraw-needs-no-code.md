@@ -122,6 +122,97 @@ checks:
   for:
   - whose
   - notes
+- id: total
+  call: '0xf66b068d708a8853cffefe42521b32cd2c7858e2'
+  fn: 'totalStaked()(uint256)'
+  is: 2096118261464673313469021202935
+  says: 'the pool records 2.096 trillion SSB staked in all'
+  for:
+  - notes
+  - whose
+- id: emergency-admin
+  source: '0xf66b068d708a8853cffefe42521b32cd2c7858e2'
+  file: 'contracts/SSBStaking.sol'
+  line: 275
+  has: 'function emergencyAdminWithdraw() public onlyOwner {'
+  says: 'the owner can take the staked tokens out with emergencyAdminWithdraw'
+  for:
+  - notes
+- id: recover-wrong
+  source: '0xf66b068d708a8853cffefe42521b32cd2c7858e2'
+  file: 'contracts/SSBStaking.sol'
+  line: 293
+  has: 'function recoverWrongTokens(address _tokenAddress, uint256 _tokenAmount)'
+  says: 'the owner can take tokens out with recoverWrongTokens after the reward period'
+  for:
+  - notes
+- id: code-2
+  code: '0x8b037dd8da22df1f9a6029089ecb4f9571119cbc'
+  is: delegation
+  says: 'one of the two stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-2
+  call: '0xf66b068d708a8853cffefe42521b32cd2c7858e2'
+  fn: 'userInfo(address)(uint256)'
+  args:
+  - '0x8b037dd8da22df1f9a6029089ecb4f9571119cbc'
+  is: 7847024589439842918040813147
+  says: '0x8b037dd8 has 7,847,024,589.44 SSB in it'
+  for:
+  - notes
+- id: token-paused
+  call: '0xcb781689de60d5c48037065a2cf5f837805ff133'
+  fn: 'paused()(bool)'
+  is: true
+  says: 'the SSB token is paused at the block'
+  for:
+  - notes
+  - what
+- id: token-owner
+  call: '0xcb781689de60d5c48037065a2cf5f837805ff133'
+  fn: 'owner()(address)'
+  is: '0x4e8ea8458faafb176220ccd2d17a4da516d94521'
+  says: 'the token owner is also the pool owner'
+  for:
+  - notes
+- id: token-transfer
+  source: '0xcb781689de60d5c48037065a2cf5f837805ff133'
+  file: 'contracts/SatoshiStreetBets.sol'
+  line: 135
+  has: 'if (paused() && !whitelist[sender]) { revert ContractPaused(); }'
+  says: 'the token refuses transfers while paused unless the sender is whitelisted'
+  for:
+  - notes
+- id: token-unpause
+  source: '0xcb781689de60d5c48037065a2cf5f837805ff133'
+  file: 'contracts/SatoshiStreetBets.sol'
+  line: 111
+  has: 'function unpause() external onlyOwner {'
+  says: 'the token owner can unpause the token'
+  for:
+  - notes
+- id: cleared
+  call: '0xf66b068d708a8853cffefe42521b32cd2c7858e2'
+  data: '0x3ccfd60b'
+  from: '0x2e71ead5c3aaf642526d898c55ac570c079fd8ae'
+  override:
+    '0x2e71ead5c3aaf642526d898c55ac570c079fd8ae':
+      code: '0x'
+  reverts_with: '0xab35696f'
+  says: 'with its delegation cleared, withdraw still reverts because the SSB token is paused'
+  for:
+  - notes
+  - action
+- id: plain
+  call: '0xf66b068d708a8853cffefe42521b32cd2c7858e2'
+  data: '0x3ccfd60b'
+  from: '0xd2da55fce79b425898ed0eb2d1f74db36d18ee5f'
+  reverts_with: '0xab35696f'
+  says: 'a staker without code cannot withdraw either while the token is paused'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -133,7 +224,7 @@ related: []
 
 ## What happens
 
-This SSB staking pool keeps the SSB that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its SSB back. 2 accounts with a stake already have code.
+This SSB staking pool keeps the SSB that users put in and gives it back only to the user itself. That call refuses an account that has code. The SSB token is paused, so withdraw reverts for all callers today; once unpaused, a coded account is refused. 2 accounts with a stake already have code.
 
 ## Evidence
 
@@ -146,14 +237,18 @@ This SSB staking pool keeps the SSB that users put in and gives it back only to 
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can take the staked tokens out with emergencyAdminWithdraw, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 29 accounts have a stake, 2.096 trillion SSB in all; 2 of them have code, all of it EIP-7702 delegations, with 53,553,163,944.44 SSB. The contract holds 303,297,133,267.12 SSB, less than the recorded total, so whoever withdraws first is paid first. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 29 accounts have a stake, 2.096 trillion SSB in all; 2 of them have code, all of it EIP-7702 delegations, with 53,553,163,944.44 SSB. The contract holds 303,297,133,267.12 SSB, less than the recorded total, so whoever withdraws first is paid first. A delegated account can clear its delegation with its key, but the SSB token is paused at the block, so withdraw still reverts with ContractPaused for all callers; the owner of the token and of the pool (0x4e8ea845) can unpause the token or whitelist the pool. Code adopted in place under EIP-8298 would stay.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
-- Executed as read-only calls at the block: withdraw goes through once the account's delegation is cleared. 0x2e71ead5 is refused as it is.
+- Executed as read-only calls at the block: 0x2e71ead5 is refused as it is; with its delegation cleared, withdraw still reverts because the SSB token is paused. A staker without code also cannot withdraw while the token is paused.
 - Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
+
+### Questions
+
+- Is this entry affected while the SSB token is paused? withdraw reverts with ContractPaused for all callers, with or without code, until the owner unpauses the token or whitelists the pool; the same owner runs the token and the pool. Once unpaused, the code gate refuses a coded account.
 
 ### History
 

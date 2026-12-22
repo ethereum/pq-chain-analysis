@@ -2,7 +2,7 @@
 id: staking-df361fbf-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their BONES back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -159,12 +159,35 @@ checks:
   for:
   - whose
   - notes
+- id: total
+  call: '0xdf361fbfd69d63248795febb6b7075179e0c40c1'
+  fn: 'totalSupply()(uint256)'
+  is: 1250034000000000060000000
+  says: 'the pool records 1,250,034 BONES staked in all'
+  for:
+  - notes
+  - whose
+- id: owner-take
+  source: '0xdf361fbfd69d63248795febb6b7075179e0c40c1'
+  file: 'Staking.sol'
+  line: 779
+  has: 'require(block.timestamp >= periodFinish + 2 hours, "Lock Time is not over");'
+  says: 'the owner can take tokens out after the reward period'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and emergencyWithdraw carry notContract reading extcodesize(msg.sender), pay only msg.sender, and revert with 'contract not allowed' once the caller has code. The pool holds 1,537,562.22 BONES and records 1,250,034 staked; staker 0x3be2a072 holds 1 BONES with an EIP-7702 delegation, its withdrawal is refused today and passes once the delegation is cleared; the owner's removeTokens is locked until two hours after the reward period. No other card covers this address."
+  claims: "a4ffc6f99ccd073e55794815c900b1a720f5ca9cbfb013bee3e1dcdb5976a2eb"
 related: []
 ---
 

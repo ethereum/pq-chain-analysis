@@ -134,6 +134,52 @@ checks:
   for:
   - whose
   - notes
+- id: total
+  call: '0xee69bd81bd056339368c97c4b2837b4dc4b796e7'
+  fn: 'totalSupplyAltokens()(uint256)'
+  is: 4966099164957869761
+  says: 'the pool records 4.9661 alUSD staked in all'
+  for:
+  - notes
+  - whose
+- id: claim
+  source: '0xee69bd81bd056339368c97c4b2837b4dc4b796e7'
+  file: 'contracts/TransmuterB.sol'
+  lines:
+  - 347
+  - 349
+  has: 'noContractAllowed()'
+  says: 'claim carries the same check'
+  for:
+  - notes
+- id: force-source
+  source: '0xee69bd81bd056339368c97c4b2837b4dc4b796e7'
+  file: 'contracts/TransmuterB.sol'
+  line: 451
+  has: 'function forceTransmute(address toTransmute)'
+  says: 'forceTransmute pays an overfilled account its deposit in DAI'
+  for:
+  - notes
+- id: force
+  call: '0xee69bd81bd056339368c97c4b2837b4dc4b796e7'
+  data: '0xbff170b90000000000000000000000003b15cec2d922ab0ef74688bcc1056461049f89cb'
+  from: '0x5a0145065e7bc66d36a4722ad159c1305c8e42cd'
+  is: '0x'
+  says: 'a no-code caller can forceTransmute the sole staker'
+  for:
+  - notes
+- id: force-code
+  call: '0xee69bd81bd056339368c97c4b2837b4dc4b796e7'
+  data: '0xbff170b90000000000000000000000003b15cec2d922ab0ef74688bcc1056461049f89cb'
+  from: '0x5a0145065e7bc66d36a4722ad159c1305c8e42cd'
+  override:
+    '0x3b15cec2d922ab0ef74688bcc1056461049f89cb':
+      code: '0x00'
+  is: '0x'
+  says: 'the same call succeeds when the staker''s account has one byte of code'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -149,14 +195,14 @@ This Transmuter keeps the alUSD that users put in and gives it back only to the 
 
 ## Evidence
 
-- [unstake and exit](https://etherscan.io/address/0xee69bd81bd056339368c97c4b2837b4dc4b796e7#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [unstake and exit](https://etherscan.io/address/0xee69bd81bd056339368c97c4b2837b4dc4b796e7#code) refuse a caller that has code. forceTransmute can pay an overfilled staker its deposit in DAI.
 - [An account](https://etherscan.io/address/0x3b15cec2d922ab0ef74688bcc1056461049f89cb) with 4.9661 alUSD in it already has code, a delegation. Its withdrawal is refused today.
 
 ## Reviewer notes
 
 ### Mechanism
 
-unstake and exit carry a check that reads the caller's code size, and pay only the caller. claim, which pays out what a stake has been exchanged into, carries the check too. No admin function pays one account's stake for it.
+unstake and exit carry a check that reads the caller's code size, and pay only the caller. claim, which pays out what a stake has been exchanged into, carries the check too. No admin function pays one account's stake for it. forceTransmute(toTransmute) has the same check on its caller and pays the stake to toTransmute: it succeeds for the sole staker at the block, paying the deposited amount in DAI to the staker and the excess yield to the caller.
 
 At the block, 1 account has a stake, 4.9661 alUSD in all; 1 of them has code, all of it EIP-7702 delegations, with 4.9661 alUSD. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
@@ -166,6 +212,10 @@ At the block, 1 account has a stake, 4.9661 alUSD in all; 1 of them has code, al
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: unstake goes through once the account's delegation is cleared. 0x3b15cec2 is refused as it is.
 - Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
+
+### Questions
+
+- Is this entry affected? forceTransmute pays the sole staker its 4.9661 alUSD as 4.9661 DAI when its pending yield exceeds the stake, and succeeds even when the staker's account has code. If that reaches the same balance, the entry is not affected.
 
 ### History
 

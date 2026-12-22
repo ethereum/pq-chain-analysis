@@ -2,7 +2,7 @@
 id: lpfarming-3eed6415-withdraw-needs-no-code
 format: 2
 title: 'Farm stakers whose account has code cannot get their JPEG back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only exit refuses an account with code unless the owner lists it; 11 accounts with a stake already have code.'
 category: migration-notice
@@ -207,12 +207,220 @@ checks:
   for:
   - whose
   - notes
+- id: owners
+  call: '0x51c2cef9efa48e08557a361b52db34061c025a1b'
+  fn: 'getOwners()(address[])'
+  is:
+  - '0x4702d39c499236a43654c54783c3f24830e247dc'
+  - '0x60ad50e7d5dbb92da6e01f933a4f913e4d9a4535'
+  - '0x7a271674b5fae043f42f183092f48fb06d6d551b'
+  - '0x23d2ddae7a638ef8f07a482e31a7f08ba57c1277'
+  - '0x870d73bae0d17e683c7c7eb2da85229cfd26c56b'
+  says: 'the owner Safe has five owners'
+  for:
+  - notes
+  - what
+- id: owner-rewards
+  source: '0x3eed641562ac83526d7941e4326559e7b607556b'
+  file: 'contracts/farming/LPFarming.sol'
+  line: 126
+  has: 'jpeg.safeTransfer(msg.sender, remainingRewards - newRewards);'
+  says: 'the owner''s transfer in newEpoch returns JPEG rewards, not a stake'
+  for:
+  - notes
+- id: code-2
+  code: '0x641d99580f6cf034e1734287a9e8dae4356641ca'
+  is: delegation
+  says: 'one of the 11 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-2
+  call: '0x3eed641562ac83526d7941e4326559e7b607556b'
+  fn: 'userInfo(uint256,address)(uint256,uint256)'
+  args:
+  - 1
+  - '0x641d99580f6cf034e1734287a9e8dae4356641ca'
+  is:
+  - 3828221916197090590189837
+  - 3335341345307141505579522122213808
+  says: 'one of the 11 coded stakers has its JPEG stake in pool 1'
+  for:
+  - notes
+- id: code-3
+  code: '0x90c414725306020d26f305c0df1fc3e6d71f5e2d'
+  is: delegation
+  says: 'one of the 11 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-3
+  call: '0x3eed641562ac83526d7941e4326559e7b607556b'
+  fn: 'userInfo(uint256,address)(uint256,uint256)'
+  args:
+  - 1
+  - '0x90c414725306020d26f305c0df1fc3e6d71f5e2d'
+  is:
+  - 445487937763568821427507
+  - 3667043861780135809852691990941089
+  says: 'one of the 11 coded stakers has its JPEG stake in pool 1'
+  for:
+  - notes
+- id: code-4
+  code: '0x587c632db714654ece0476d0c21957c724a2c233'
+  is: delegation
+  says: 'one of the 11 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-4
+  call: '0x3eed641562ac83526d7941e4326559e7b607556b'
+  fn: 'userInfo(uint256,address)(uint256,uint256)'
+  args:
+  - 1
+  - '0x587c632db714654ece0476d0c21957c724a2c233'
+  is:
+  - 343259955908366702754915
+  - 238166204738237270313491206493996
+  says: 'one of the 11 coded stakers has its JPEG stake in pool 1'
+  for:
+  - notes
+- id: code-5
+  code: '0x20288c00bff0a616a1ec9e7d351948f1ef77b974'
+  is: delegation
+  says: 'one of the 11 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-5
+  call: '0x3eed641562ac83526d7941e4326559e7b607556b'
+  fn: 'userInfo(uint256,address)(uint256,uint256)'
+  args:
+  - 1
+  - '0x20288c00bff0a616a1ec9e7d351948f1ef77b974'
+  is:
+  - 287580793983954558806394
+  - 23878519788005070432467119761428
+  says: 'one of the 11 coded stakers has its JPEG stake in pool 1'
+  for:
+  - notes
+- id: code-6
+  code: '0x7801e3fb9b49032213f604323ce41c001fa4c664'
+  is: delegation
+  says: 'one of the 11 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-6
+  call: '0x3eed641562ac83526d7941e4326559e7b607556b'
+  fn: 'userInfo(uint256,address)(uint256,uint256)'
+  args:
+  - 1
+  - '0x7801e3fb9b49032213f604323ce41c001fa4c664'
+  is:
+  - 147763533124558407807314
+  - 220448073373181541465406719637305
+  says: 'one of the 11 coded stakers has its JPEG stake in pool 1'
+  for:
+  - notes
+- id: code-7
+  code: '0xb03f5438f9a243de5c3b830b7841ec315034cd5f'
+  is: delegation
+  says: 'one of the 11 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-7
+  call: '0x3eed641562ac83526d7941e4326559e7b607556b'
+  fn: 'userInfo(uint256,address)(uint256,uint256)'
+  args:
+  - 1
+  - '0xb03f5438f9a243de5c3b830b7841ec315034cd5f'
+  is:
+  - 84436304642604804461322
+  - 0
+  says: 'one of the 11 coded stakers has its JPEG stake in pool 1'
+  for:
+  - notes
+- id: code-8
+  code: '0x87438f604ef68bfcd7ae26f296f62098d8bb1051'
+  is: delegation
+  says: 'one of the 11 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-8
+  call: '0x3eed641562ac83526d7941e4326559e7b607556b'
+  fn: 'userInfo(uint256,address)(uint256,uint256)'
+  args:
+  - 1
+  - '0x87438f604ef68bfcd7ae26f296f62098d8bb1051'
+  is:
+  - 42218152321302402230661
+  - 294823083663735118365288583551818
+  says: 'one of the 11 coded stakers has its JPEG stake in pool 1'
+  for:
+  - notes
+- id: code-9
+  code: '0xab59ef8dafbb38eccf5195c23c6a17be228a3064'
+  is: delegation
+  says: 'one of the 11 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-9
+  call: '0x3eed641562ac83526d7941e4326559e7b607556b'
+  fn: 'userInfo(uint256,address)(uint256,uint256)'
+  args:
+  - 1
+  - '0xab59ef8dafbb38eccf5195c23c6a17be228a3064'
+  is:
+  - 35028452006489242958240
+  - 12789554953216933244941551032980110
+  says: 'one of the 11 coded stakers has its JPEG stake in pool 1'
+  for:
+  - notes
+- id: code-10
+  code: '0xbdfc087a5c32f6b6e425697c1a19a10e378136ee'
+  is: delegation
+  says: 'one of the 11 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-10
+  call: '0x3eed641562ac83526d7941e4326559e7b607556b'
+  fn: 'userInfo(uint256,address)(uint256,uint256)'
+  args:
+  - 1
+  - '0xbdfc087a5c32f6b6e425697c1a19a10e378136ee'
+  is:
+  - 32143511220506954222735
+  - 14421441138104019812550643421478597
+  says: 'one of the 11 coded stakers has its JPEG stake in pool 1'
+  for:
+  - notes
+- id: code-11
+  code: '0x1ba070217eefcd3983e206ad214977d59704a388'
+  is: delegation
+  says: 'one of the 11 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-11
+  call: '0x3eed641562ac83526d7941e4326559e7b607556b'
+  fn: 'userInfo(uint256,address)(uint256,uint256)'
+  args:
+  - 1
+  - '0x1ba070217eefcd3983e206ad214977d59704a388'
+  is:
+  - 119393144664884278467
+  - 9203031088079547673821291844445422
+  says: 'one of the 11 coded stakers has its JPEG stake in pool 1'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw, claim and claimAll carry the noContract gate on extcodesize(msg.sender) with an owner-controlled whitelist; withdraw pays only msg.sender and no owner function moves a stake; 207 JPEG stakers (158,594,404.63 JPEG, 11 with 7702 code holding 9,198,802.85 JPEG) and 22 LP stakers (9,051.05 LP, none with code) stand at the block, and a coded staker's withdrawal reverts today while it passes after clearing the delegation or whitelisting. No other card covers this address."
+  claims: "8bf6952ed6bc647ff81681f840d643fe0014205a522185c7c687a863c9002678"
 related: []
 ---
 
