@@ -2,7 +2,7 @@
 id: contract-0d42e238-fixed-signer
 format: 2
 title: Voucher holders cannot redeem ETH if the deployer's signing key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the deployer's account takes real code; the key is set only at deployment and voucher holders go unpaid.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -170,6 +170,7 @@ checks:
   ok: true
   says: 0xcc233e89, not the signer, deposited 0.01 ETH
   for:
+  - whose
   - notes
 - id: deposit-2
   tx: "0xe5465b88ee727a43aec9c99e159c29d6aa02edb3a4ede55c8febb3427d5d5cae"
@@ -177,6 +178,7 @@ checks:
   ok: true
   says: 0xcb46219b, not the signer, deposited 0.005 ETH
   for:
+  - whose
   - notes
 - id: depositor-redeems
   call: "0x0d42e2386878ca1b57485eea289678ca892af118"
@@ -186,6 +188,7 @@ checks:
   is: 0x
   says: the second depositor's own voucher call passes with the stored signer, one block before it was mined
   for:
+  - whose
   - what
   - notes
 - id: signer-idle
@@ -194,6 +197,7 @@ checks:
   at: 9432300
   says: the signer sent nothing between the deployment and the last redemption, so neither deposit is its own
   for:
+  - whose
   - notes
 - id: earlier
   tx: "0x9b582f40adb35134f4f8a6b049e169c1ddf829883203461fdce953af88e2ced4"
@@ -215,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One storage write, the nonce; slot 0 unchanged since deployment, so no function replaces the key. Holders submit vouchers and lose, the signer does not: third-party. Open: whose the ETH is."
   claims: "7494639b9f3bed1a20baa90594e4120bc841de1d2fc7d3e7ceee63bd95255fbf"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One storage write, the nonce; no function replaces the key. Holders submit vouchers and lose, the signer does not: third-party. The ETH left is users' deposits, taken back by voucher."
+  claims: "fc634ddce5efecb1a9ee720203fb798f0ed34643b935df59b78cece370210695"
 related: []
 ---
 
@@ -244,13 +254,11 @@ verify(nonce, amount, v, r, s) (selector 0x2a5bb563) requires nonce to equal nex
 - Ruled out: A fault usable today: a voucher must be signed for the current nonce, and every published one is spent.
 - The payout is a 2,300-gas transfer to the caller, who chooses the account that receives it.
 - Where the ETH came from: 0xcc233e89 deposited 0.01 ETH and 0xcb46219b 0.005 ETH in February 2020; neither is the signer. Six vouchers paid out 0.0135 ETH.
-
-### Questions
-
-- Whose is the 0.0015 ETH left, the users' or the team's? Both depositors submitted vouchers themselves, as users do. But 0xcc233e89 had also put 0.1 ETH into the contract the same deployer made just before (0xce8499a5), so it may be the team's own account. The chain does not say.
+- Whose: users. A depositor takes its deposit back by voucher, whoever it is (the lead, #4661). 0xcc233e89 had also put 0.1 ETH into the contract the same deployer made just before (0xce8499a5), so it may be the team's own account; that does not change what a deposit here is.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-22: judged for task #4548 from the disassembly, the state at the block and calls with overrides.
 - 2026-12-22: checked again for #4617. The fixed key and `third-party` hold; the question is narrowed to whether the first depositor is the team.
+- 2026-12-22: #4661: the ETH left is users' deposits, by the lead's reading; confirmed.

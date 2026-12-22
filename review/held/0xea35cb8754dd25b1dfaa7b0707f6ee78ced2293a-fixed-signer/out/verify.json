@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "Claims hold: pay() recovers an ECDSA order signature against immutable orderSigner set only in the constructor, with no setter, upgrade, pause or ERC-1271; pay() is open to all callers and calls nothing on the signer, so the payer loses and cannot make the signer vouch: unfixed: third-party is right.",
- "notes": [],
- "claims": "031eb887f046b9458a7ebcb5f35e2c5829bf241a54f7b1b3ca6379af0e7e58fb",
- "model": "another model, from --prepare",
- "at": "2026-12-22T22:08:10Z"
-}

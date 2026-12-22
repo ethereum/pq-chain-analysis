@@ -134,6 +134,26 @@ checks:
   - justification
   - action
   - notes
+- id: total-stake
+  call: '0x19eb6536777713acdaca8dd9a3ad9843d74e9e3b'
+  fn: totalSupply()(uint256)
+  args: []
+  is: 25024812
+  says: the pool records 25.024812 USDC of stake in all
+  for:
+  - what
+  - notes
+- id: held
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x19eb6536777713acdaca8dd9a3ad9843d74e9e3b'
+  is: 25024812
+  says: the pool holds 25.024812 USDC, the same amount
+  for:
+  - what
+  - whose
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -145,7 +165,7 @@ related: []
 
 ## What happens
 
-This staking pool pays each staker's onETH rewards only when the staker's account has no code. A staker whose account moves to code can still take its stake out, but not its rewards, until the pool's governor allows it.
+This staking pool pays each staker's onETH rewards only when the staker's account has no code. A staker whose account moves to code can still take its stake out, but not its rewards, until the pool's governor allows it. The USDC it holds is that stake, not rewards.
 
 ## Evidence
 
@@ -171,3 +191,4 @@ At the block, 2 accounts have 0.0166932 onETH of rewards that a claim would pay 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
+- 2026-12-22: said that the tokens held are the stake, as the lead asked on #4605.

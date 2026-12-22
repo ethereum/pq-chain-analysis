@@ -255,7 +255,35 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: r-e94a93e4, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-2: ''The sale ended in 2018, but its owner can reopen it; then a key that takes real code
+    stops the claims it signs.'' The claim path has no time check (buyImplementation lines 120-134, giveToken lines
+    264-275), so the claims stop whether or not the sale is reopened. The card should say: ''The sale ended in 2018,
+    but its owner can reopen it. A key that takes real code stops the claims it signs, reopened or not.'' Severity,
+    category, pattern and unfixed are unchanged by this.; Not blocking, for  (the card was edited after this answer)'
+- who: reader-202, the reader who settled the row (also its author)
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: RC_KYC (verified, not a proxy): buyTokens passes the caller''s KYC signature to buyImplementation
+    (lines 120-134), which recovers the signer with ecrecover (line 123) and requires isKycSigner[signer] (line
+    125); two keys set only in the constructor (lines 99-101); no setter, no upgrade, no ERC-1271. The claim path
+    reads no start or end time. The sale ended in 2018 (endTime 1,541,026,800) but the sale owner 0x644a (EOA, live)
+    can reopen it with setTime; at the block both keys are EOAs with nonce 0 and the contract holds no ETH. Buyers
+    submit signatures and the contract calls nothing on the key, so they cannot make it vouch: unfixed third-party,
+    INFORMATIONAL, impact liveness. Refuter objected that what-2 made reopening the trigger; reader reworded it
+    to say claims stop reopened or not, added the claim-path check, re-verified and settled kept.'
+- who: "reader-202"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: buyTokens checks an ECDSA KYC signature against two keys set only in the constructor, with no setter, upgrade or ERC-1271; the claim path reads no time gate and buyers submit signatures while the contract calls nothing on the key, so unfixed: third-party is right; the ended sale can be reopened by the sale owner."
+  claims: "fb1990cf56b4fd3979337f08689f0e2483413a4fe59739e78bbc4feef00dbaf4"
 related: []
 ---
 

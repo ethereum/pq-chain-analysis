@@ -2,7 +2,7 @@
 id: contract-fc5b37ee-fixed-signer
 format: 2
 title: Players cannot withdraw game credits if the game signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the game signer's account takes real code; the key is fixed in the code and players lose their payouts.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0x11dfecb2152a0def7a796afa964ea3180474b09f"
 value:
   usd: 2
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d: 16
@@ -107,6 +107,7 @@ checks:
   is: "31000000000000000"
   says: players deposited 0.031 ETH in all
   for:
+  - whose
   - evidence-3
 - id: withdrawn
   call: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
@@ -114,6 +115,7 @@ checks:
   is: "10388000000000000"
   says: players withdrew 0.010388 ETH in all
   for:
+  - whose
   - evidence-3
 - id: house
   call: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
@@ -121,6 +123,7 @@ checks:
   is: "219575000000000000"
   says: the owner withdrew 0.219575 ETH from the house
   for:
+  - whose
   - notes
 - id: player
   call: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
@@ -133,6 +136,7 @@ checks:
   - 0
   says: one player deposited 0.001 ETH and has withdrawn nothing
   for:
+  - whose
   - notes
 - id: live
   call: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
@@ -180,6 +184,30 @@ checks:
   - action
   - justification
   - what
+- id: fund-house
+  tx: "0x593eb56ae260780d5e41a1fcc2abfcf3ba1ad58a2edd5b262e211c269746b3d7"
+  to: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
+  ok: true
+  says: the owner funded the house with 0.2 ETH
+  for:
+  - whose
+  - notes
+- id: player-deposit
+  tx: "0x358e4e6472ca58781892012d117cdab9438f7f224aaf63a47782803aa3e2b67e"
+  to: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
+  ok: true
+  says: 0x866b3c49, a player, deposited 0.001 ETH
+  for:
+  - whose
+  - notes
+- id: player-deposit-2
+  tx: "0x6187787d5f6f98fd6f2388dddcf22e3eb437259f856639ff4c16266aae591bed"
+  to: "0xfc5b37eeb3fd22aa79265cd9d48d870987beb206"
+  ok: true
+  says: 0xdc9707ac, another player, deposited 0.01 ETH
+  for:
+  - whose
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: "skylenet:T-01a29d9b-e3c6-7012-a70e-8d764642a0f5"
@@ -193,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: runtime matches the live override but for the two signer pushes; its only CALL is withdraw's payout after the fixed-signer compare; house-floor backs the close() sentence"
   claims: "12f3f13ec07748605c65d7713c1a1ab24f1982dfb3fd0a0f5d7324cba89dd966"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signer is immutable and every ETH exit needs its voucher; players submit and lose, the signer does not: third-party. The balance mixes house funding and players' deposits."
+  claims: "0d97d2ebf4bb60bcd5418c67ad012cd9443c48ff3a688105043940908a8c35b3"
 related: []
 ---
 
@@ -214,20 +248,17 @@ withdraw (selector 0x465ba678) requires msg.sender to be the voucher's player, a
 
 ### Checks
 
-- Header facts: this address alone, at block 26,680,000. Etherscan shows verified source (EtherDigCredits); the tools read it as bytecode.
+- Header facts: this address alone, at block 26,680,000. Etherscan shows verified source (EtherDigCredits); the tools read it as bytecode, because Sourcify and Routescan hold none.
 - The signer is pushed from the code at the compare (the bytecode check), and gameSigner() returns the same address.
 - The path is live after close: a player's withdrawal signed by a test key passes when the code names that key, and reverts with Unauthorized as deployed.
 - Ruled out: An ERC-1271 path: no 1626ba7e in the code, and withdraw makes no call to the signer.
 - Ruled out: A second exit: the owner's house withdrawal is the kind 1 branch of withdraw and needs the same signature.
 - Ruled out: A fixed gas amount: the payout forwards all gas.
-
-### Questions
-
-- Whose is the 0.001037 ETH left? Players deposited 0.031 ETH and withdrew 0.010388 ETH, and the owner withdrew 0.219575 ETH after funding the house with 0.2 ETH; how much players are still owed is kept off chain.
-- Etherscan lists verified source (EtherDigCredits), but Sourcify and Routescan hold none, so the tools read the code as bytecode. Can the source be published where the tools read it, so that the name and code can be set from it?
+- Whose: mixed. The balance holds what is left of the house's funding (0.2 ETH in, 0.219575 out) and of the players' deposits (0.031 ETH in, 0.010388 out); the chain can't split them, since what each player is owed is kept off chain.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-22: judged for task #4548 from the bytecode, the state at the block and calls with overrides.
 - 2026-12-22: #4577 (second reader): checks re-run and the bytecode walked at the block (one CALL, the payout; one STATICCALL, the recovery; no DELEGATECALL, CREATE or SELFDESTRUCT); the full runtime added as a check; kept a candidate with the two questions above.
+- 2026-12-22: #4661: the ETH left is mixed, by the lead's reading; the source question is a note under Checks; confirmed.
