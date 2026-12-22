@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Call execute directly from the owner account, or move the funds out, before giving that account real code.
 evidence_level: executed
 checks:
@@ -114,6 +115,11 @@ checks:
   - evidence-2
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -144,12 +150,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 v0.6 SimpleAccount-style proxy of unverified 0xf0bfad0c (bytecode): signed operations count only for the owner's ECDSA key (a valid signature from another key returns 1; no ERC-1271; no ow..."
   claims: "18e16c183313dc8b26cf9baaebbb4e48cbfda568501984265bef360b2cf3804e"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "58a30e4ca5180a093910623dddfb157a744bdbaaffd74f35a282f4dfbe6a4ce0"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account runs operations through the entry point when its owner signs them with ECDSA. If the owner's account takes real code, signed operations stop; the owner can still call execute directly, and an EIP-7702 delegation keeps working.
+This ERC-4337 smart account runs operations through the entry point when its owner signs them with ECDSA. If the owner's account takes real code, signed operations stop; the owner can still call execute directly, and validateUserOp runs before the owner's code can, so no vouch can be set.
 
 ## Evidence
 
@@ -175,3 +187,4 @@ The address is an EIP-1967 proxy (slot read at the block) to unverified code at 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

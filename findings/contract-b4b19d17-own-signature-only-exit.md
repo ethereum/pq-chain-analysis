@@ -1,11 +1,11 @@
 ---
 id: contract-b4b19d17-own-signature-only-exit
 format: 2
-title: Fund vault holders whose accounts take real code lose their only exit
+title: Fund vault holders whose accounts take real code can't deposit or withdraw
 status: candidate
 severity: INFORMATIONAL
-justification: The vault refuses the holder's own calls, and this relay takes only its ECDSA signature; migrating
-  locks the position.
+justification: Only a relayer submits the holder's signed request and the vault refuses direct calls, so a migrated
+  holder can't vouch.
 category: migration-notice
 pattern: PQ-16
 study: eip-8151-impact
@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 4
 impact: funds-locked
+unfixed: no-vouch
 action: Tell vault holders to withdraw before moving their accounts to real code, or have the vault take their calls
   directly.
 evidence_level: bytecode
@@ -78,6 +79,8 @@ checks:
   reverts_with: '0xe2517d3f'
   says: the same request from a stranger is refused by the relayer role, so only a role holder can submit it
   for:
+  - justification
+  - what
   - notes
 - id: no1271
   selector: '0xb4b19d174b3c17e7f98dc3a8c44175d2c441590f'
@@ -198,6 +201,31 @@ checks:
   says: in that transaction this contract emitted ExecutedForwardRequest naming the request's sender
   for:
   - evidence-2
+- id: usdc-in
+  logs: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - '0x000000000000000000000000c9f57d7013f129e3f91d77795b6cd6833f8281e3'
+  - '0x000000000000000000000000f3419ea4e30ef5ceb22ed48a6cbe26d297bbff69'
+  from: 26352956
+  to: 26352956
+  count: 1
+  has: 35a4e900
+  says: in that block 900 USDC (900,000,000 units) moved from the holder to the fund vault
+  for:
+  - evidence-2
+- id: nofee
+  logs: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - null
+  - '0x000000000000000000000000ed9ab917590db630c7821a2cf8e1dc2c2074fa18'
+  from: 26352956
+  to: 26352956
+  count: 0
+  says: in the block of the real forwarded deposit, no USDC went to the relayer that sent it
+  for:
+  - notes
 - id: supply
   call: '0xf3419ea4e30ef5ceb22ed48a6cbe26d297bbff69'
   fn: totalSupply()(uint256)
@@ -251,12 +279,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The forwarder recovers the request's own sender, and the vault takes deposits and redemptions only from the forwarder, so a holder whose account takes real code loses its only exit. PQ-16 and INFORMATIONAL fit; the row was moved from PQ-17 and the card is a candidate from unverified code."
   claims: "11aa5498d1a337265a5ce9bbae1b6a6090f7094afb9f98ced29a667f856e83b2"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer and gate show the forwarder recovers only the request's sender and only relayers submit; direct-dep, direct-4626, direct-redeem and via-fwd show the vault takes holders' calls only from it"
+  claims: "cc961214857beed19757df86705d357ef34fee9ef1dd3c8dc61ed83de633cad7"
 related: []
 ---
 
 ## What happens
 
-This contract relays signed requests: the signer is recovered with ECDSA and must equal the request's sender. The fund vault it serves refuses the holder's own deposit and redemption calls, so a holder whose account has real code cannot deposit or withdraw. The vault is empty and its price stale.
+This contract relays signed requests that only a relayer role may submit; the signer must equal the request's sender. The vault refuses the holder's own calls, and the holder's code never runs in the relayer's transaction, so a holder with real code can't deposit or withdraw.
 
 ## Evidence
 
@@ -268,7 +302,9 @@ This contract relays signed requests: the signer is recovered with ECDSA and mus
 
 ### Mechanism
 
-0x6839558a (execute) requires msg.value to equal the request's value and msg.sender to hold RELAYER_ROLE (a stranger reverts AccessControlUnauthorizedAccount, 0xe2517d3f). It builds the EIP-712 digest of (from, to, value, gas, deadline, data, signature, uint192 nonce), recovers the signer with the OpenZeppelin low-s check on all remaining gas, and requires the result to equal request.from: a request whose from is replaced reverts ERC2771ForwarderInvalidSigner(recovered, from), 0xc845a056, naming both. It then calls request.to with request.gas and abi.encodePacked(data, from). There is no isValidSignature call anywhere. The vault this forwarder served in both of its last requests, 0xf3419ea4 (FDUSY, on USDC), reports isTrustedForwarder(this) true and refuses deposits and redemptions that do not come from this address: at block 26,352,955 the same deposit calldata returns 900,000,000 shares from here and reverts 0xe7d0c137 from the holder, for the custom deposit 0xbc157ac1, the ERC-4626 deposit and redeem. Its share transfer reverts NotOnWhitelist (0x0f19dca3) for an address it has not whitelisted. At the block the vault holds nothing, is not paused, and its deposit reverts PriceIsStale (0x857860b6) for everyone; the forwarder itself is live, last used on 2026-11-09.
+0x6839558a (execute) requires msg.value to equal the request's value and msg.sender to hold RELAYER_ROLE (a stranger reverts AccessControlUnauthorizedAccount, 0xe2517d3f). It builds the request's EIP-712 digest, recovers the signer with the OpenZeppelin low-s check on all remaining gas, and requires the result to equal request.from: a request whose from is replaced reverts ERC2771ForwarderInvalidSigner(recovered, from), 0xc845a056, naming both. It then calls request.to with request.gas and abi.encodePacked(data, from). There is no isValidSignature call anywhere. The vault, 0xf3419ea4 (on USDC), reports isTrustedForwarder(this) true and refuses deposits and redemptions that do not come from this address: at block 26,352,955 the same deposit calldata returns 900,000,000 shares from here and reverts 0xe7d0c137 from the holder, for the custom deposit 0xbc157ac1, the ERC-4626 deposit and redeem. Its share transfer reverts NotOnWhitelist (0x0f19dca3) for an address it has not whitelisted. At the block the vault reports no shares or assets, and its deposit reverts PriceIsStale (0x857860b6) for everyone.
+
+Amended text: only the relayer sends the checking call (a stranger reverts 0xe2517d3f) and the vault refuses direct calls, so the holder's code cannot run first to vouch.
 
 ### Checks
 
@@ -278,11 +314,16 @@ This contract relays signed requests: the signer is recovered with ECDSA and mus
 - Ruled out: a direct call as the same exit: the vault refuses it (0xe7d0c137) for the custom deposit, the ERC-4626 deposit and redeem, and takes the same calls only from this address.
 - Ruled out: moving the shares to a fresh address: the vault's transfer reverts NotOnWhitelist (0x0f19dca3) for an address it has not whitelisted.
 - Ruled out: a gas amount fixed in the code: the only call to the recovery precompile is given all remaining gas (60015afa), so this is not a fixed-gas finding.
-- Ruled out: the separate gas issue on this address: a real forwarded transaction fails under EIP-8151 alone at its sender's gas limit, which is the filed sender-gas-limits card for this address; this card does not rest on it.
-- Ruled out: the vault's own permit notice: the filed card for 0xf3419ea4 covers permit and approve, not this forwarder-only gate.
-- Ruled out: a holder who is still an account without real code, or one holding an EIP-7702 delegation: both still recover, so the path works for them at the block.
+- Not relied on: the sender-gas-limits card filed for this address.
+- Relayer pay: the real forwarded deposit paid the relayer no USDC; nothing on chain shows it earns on success.
+- A holder without real code, or with an EIP-7702 delegation, still recovers.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: #4386: unfixed no-vouch under the 2026-12-21 interim, pending the owner's sender ruling (#209).
+
+### Questions
+
+- Does the vault's owner or admin have a function that moves holders' assets out without the forwarder? Not read.

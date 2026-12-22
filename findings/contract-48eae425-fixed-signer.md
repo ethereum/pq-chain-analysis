@@ -1,10 +1,10 @@
 ---
 id: contract-48eae425-fixed-signer
 format: 2
-title: Deposit contract locks its funds if its signing key moves to real code
+title: Depositors' funds lock if this contract's fixed signing key takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks unless the key's account takes real code; then no function replaces the key.
+justification: Depositors submit the fixed key's signatures; its code cannot vouch in their transactions, and nothing replaces it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +23,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: 'Withdraw the funds with the stored key before its account takes real code: changePubKey does not replace
+unfixed: third-party
+action: 'Pay out every deposit with the stored key before its account takes real code: changePubKey does not replace
   the key withdrawals check.'
 evidence_level: bytecode
 checks:
@@ -131,7 +132,44 @@ checks:
   has: 7f00000000000000000000000096996f233c8449246c1f744d34f3e323bc5d87f3
   says: the owner is an immutable address in the code
   for:
+  - evidence-3
   - notes
+- id: anyone
+  call: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  data: '0x11bd16210000000000000000000000000000000000000000000000000011c37937e080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a3b808fc638f11357e1ee6232d1fdfabfca54d0000000000000000000000000000000000000000000000000000000000000000019f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a0800000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000417024b31b2cc6c6e04c410fe85282c4ab0d4100dd4f9b7a338c397a242e7ba68e770778772027791fa616856b408cfa78148092d9b67860bd283b52f77ae493ab1c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  at: 15801148
+  is: '0x'
+  says: the October 2022 signed withdrawal also succeeds when an unrelated account sends it, so withdraw checks no
+    caller
+  for:
+  - evidence-3
+  - justification
+  - what
+- id: dep1
+  logs: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  topic: '0x73a19dd210f1a7f902193214c0ee91dd35ee5b4d920cba8d519eca65a7b488ca'
+  from: 16621628
+  to: 16621628
+  count: 1
+  has: b1d90c74121e7bf197d2b892d3956fe5652ee14e
+  says: 0xb1d9...e14e deposits under a user ID
+  for:
+  - evidence-3
+  - justification
+  - what
+- id: dep2
+  logs: '0x48eae4259ec1498cc9092732edc6e829611d42c3'
+  topic: '0x73a19dd210f1a7f902193214c0ee91dd35ee5b4d920cba8d519eca65a7b488ca'
+  from: 16842076
+  to: 16842076
+  count: 1
+  has: 532b61a3d5c5359489943febab383197a9238ca2
+  says: 0x532b...8ca2 deposits under a user ID
+  for:
+  - evidence-3
+  - justification
+  - what
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -141,6 +179,7 @@ checks:
   says: the contract holds 0.0596 ETH
   for:
   - notes
+  - what
 - id: wbtc
   call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
   fn: balanceOf(address)(uint256)
@@ -150,6 +189,7 @@ checks:
   says: the contract holds 0.00245 WBTC
   for:
   - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -176,17 +216,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Disassembly: both withdrawals (0x398, 0xa29) reach the check comparing the signer to slot 12; slot 12 is only ever loaded, never stored; changePubKey writes slot 11; no ERC-1271"
   claims: "022600bde3c327d0589e0b644b27df53393610f71f65cc5b9df6a7ecf74aeaa4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Slot 12 is only read (no SSTORE to 0x0c); withdraw checks no caller and non-owner accounts deposited, so depositors submit a fixed key's signatures they cannot make vouch: third-party."
+  claims: "5d4bc543af2ca7d5bf112ffaa28d3868560b13570eb70496a39c2b03dc2b6dad"
 related: []
 ---
 
 ## What happens
 
-This contract pays out ETH and tokens through two withdrawal functions, each needing an ECDSA signature of one stored key. No function replaces that key, so if its account takes real code, withdrawals fail for good; an EIP-7702 delegation keeps working.
+This contract holds ETH and WBTC deposited under user IDs, also by two accounts besides its owner. Anyone may send a withdrawal; each needs an ECDSA signature of a key nothing replaces. If that key's account takes real code, it vouches only where its code runs first, which a depositor cannot cause.
 
 ## Evidence
 
 - The [code](https://etherscan.io/address/0x48eae4259ec1498cc9092732edc6e829611d42c3#code) compares the recovered address with the stored key 0x1620…7abb; changePubKey stores a key it never checks.
 - [A withdrawal of October 2022](https://etherscan.io/tx/0xb9dbfb669a28e5e9caa8386f09b0bb368bf1284e050a601c94cf02abc538a6da) was signed by that key, which has no code at the block.
+- [Deposits](https://etherscan.io/tx/0x390bb663b32277fef97f018febd76ca836e5aa0b2708dc333196ada8a0d71ec9) came from two accounts other than the owner; that withdrawal goes through whoever sends it.
 
 ## Reviewer notes
 
@@ -202,13 +249,14 @@ Unverified code, read from its disassembly. withdraw (0x11bd1621) and withdrawER
 - Ruled out: a replaceable key: changePubKey writes only slot 11; the stored 64-byte key in slot 11 hashes to the same address as slot 12 today, and no runtime code writes slot 12.
 - Ruled out: paused: slot 2 (pause start) is 0 at the block, so withdrawals are open.
 - Ruled out: the other address with this code is a copy with its own state and is not part of this card.
+- Amended text: withdraw checks no caller (the 2022 request succeeds by eth_call from 0x...dead) and both depositors, 0xb1d9...e14e and 0x532b...8ca2, are not the owner (Deposited logs). The recovery gets all gas, so a warm (3,000) or cold (5,900) price changes nothing; only the key's own code can vouch, and a depositor's transaction does not run it.
 
 ### Questions
 
 - Who holds the key 0x1620e29295b2a50ae6e008e4c1cb9a0294a77abb (it has never sent a transaction)? The owner 0x96996f...87f3 sent the October 2022 withdrawal, but that does not show it holds the key.
-- Whose money is held: deposits from users under user IDs, or the operator's own? The Deposit logs of this address would show the depositors.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.

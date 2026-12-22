@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the account's funds out, before this account takes this logic as real
   code.
 evidence_level: bytecode
@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "da6895741c9b21732b9bf37429db8f4d771b411fa81cdf4359ee40c8e28451e1"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Its open questions (last use, unpriced tokens) stay open; a check showing an unpriced token would make it funds-locked."
+  claims: "a027aa64c6964a3d84b25700efa110bb6563a659191b329e724d907572004f99"
 related: []
 ---
 
@@ -156,3 +162,4 @@ The address is an EOA (nonce 5) whose code is the EIP-7702 indicator to 0xdbb40a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

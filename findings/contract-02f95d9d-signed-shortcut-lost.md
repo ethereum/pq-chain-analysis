@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: no-vouch
 action: Use execute directly, or upgrade to logic with another signer, before the owner's account takes real code.
 evidence_level: bytecode
 checks:
@@ -100,6 +101,11 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -117,14 +123,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: a foreign user-op signature is refused, execute accepts the owner directly, the owner has no code and can upgrade."
   claims: "62dcd9af2e2a536b78b3439d976d33b754f9cb8970bc9edded2ca7769cfefcdf"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "85d07322e9992a5ec7331a3b1d6abb771fa8837c7170fa9460d755382e5602fc"
 related: []
 ---
 
 ## What happens
 
-This account runs user operations signed with ECDSA by its owner, a plain address; the owner can also call execute or
-upgrade it directly. If the owner's account takes real code, its user operations stop; an EIP-7702 delegation keeps
-working.
+This account runs user operations signed with ECDSA by its owner, a plain address; the owner can also call execute or upgrade it directly. If the owner's account takes real code, its user operations stop; validateUserOp runs before the owner's code can, so no vouch can be set.
 
 ## Evidence
 
@@ -153,3 +163,4 @@ shortcut, as on the registry's SimpleAccount cards.
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from bytecode and calls (task #554, family 14 of the post-snapshot proxy rows).
+- 2026-12-18: rewritten for the amended EIP-8151.

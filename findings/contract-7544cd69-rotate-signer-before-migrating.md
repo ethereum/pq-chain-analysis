@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Use transferOwnership to set a new owner whose account has no real code, then rotate that key before it
   takes real code.
 evidence_level: bytecode
@@ -169,6 +170,11 @@ checks:
   says: the implementation holds no upgradeToAndCall selector
   for:
   - upgradeable
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -201,12 +207,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: operations recover the owner's signature against the owner slot with no ERC-1271 path, the owner is a contract so the account is dormant, and transferOwnership can set a new owner through the owner chain."
   claims: "11aa4c94324b862bfab8944f9046d1fdfdba8933487d879befcdc923194e49aa"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the stored owner is a contract with code whose code as deployed never writes the vouch, so the recovery still returns nothing; unfixed no-vouch holds, and the other finding is a copy."
+  claims: "69a871a84ad868d139d9132cf3a8f1015d22d69c28f2eb871f6829c392f0a812"
 related: []
 ---
 
 ## What happens
 
-Operations run from the EntryPoint only for a signature that recovers to its owner. That owner is a contract with real code, so no key can sign for it and the account is dormant. The owner can set a new owner with transferOwnership; that key must rotate before its account takes real code.
+Operations run from the EntryPoint only for a signature that recovers to its owner. That owner is a contract with real code, so it cannot sign and the account is dormant; its code as deployed never writes the vouch. The owner can set a new owner with transferOwnership; that key must rotate first.
 
 ## Evidence
 
@@ -232,3 +244,4 @@ ERC-1967 proxy 0x7544cd69aca213d9eb9fcb221ce15f36c6a877b3 over unverified 0x8e35
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

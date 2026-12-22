@@ -4,7 +4,7 @@ format: 2
 title: A bundle sent to this entry point runs out of gas under EIP-8151
 status: candidate
 severity: LOW
-justification: 686 gas of spare at its inner-call gas check, under the 3,100 a cold recovery adds; the sender can
+justification: 686 gas of spare at its inner-call gas check, under the 2,900 a cold recovery adds; the sender can
   raise the limit.
 category: breaks-at-activation
 pattern: PQ-18
@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Have the bundler that sent this bundle, 0xfA0e...6072, and other bundlers re-estimate handleOps gas limits
   under EIP-8151.
 evidence_level: executed
@@ -154,6 +155,11 @@ checks:
   says: the entry point's implementation slot is empty, so it is not a proxy
   for:
   - upgradeable
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -184,12 +190,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the bundle 0xd28c2eee is sent to this EntryPoint, its 996,442 limit leaves 686 above the 995,756 the AA95 inner-call check needs, and the account's one cold recovery of a codeless owner key makes EIP-8151 add 3,100, which only the sender's limit can cover. The card is a candidate on the one open more-gas question."
   claims: "c4e6c07e560679e2b3e15735ecb309e1bf5ce444b8846dd96d8de3684436b282"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the one recovery runs cold inside the checked limits; the amended text still charges a cold recovery 5,900, and nobody can warm the signer in the bundler's validation"
+  claims: "fff1f375d9cc55d2625b54ee8f3f625cdcf17dc26375c733529520df5f49bb45"
+- who: "skylenet:T-01a29b68-1c7a-7552-a560-73446af9be3d, Amazon Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 686 spare against a 2,900 cold-recovery surcharge; the account loses and only the bundler can warm its owner key, so third-party holds."
+  claims: "94094db42b76f1b6ce191f70dbf70e1ae224ccdf0250c8bc989733ac7c49a75c"
 related: []
 ---
 
 ## What happens
 
-The entry point reverts a bundle when 63/64 of the gas left cannot cover the call limit, paymaster post-op limit and 10,000; this one had 686 to spare. Its account validates by a cold recovery of a key with no code; EIP-8151 adds 3,100, so the bundle fails, and more gas from its sender fixes it.
+The account loses this bundle's operation: it validates by a cold recovery of its owner key, and the amended text still charges a cold recovery 5,900 at the 63/64 check that had 686 to spare. Only the bundler sending the transaction can warm that key with an access list.
 
 ## Evidence
 
@@ -201,7 +219,7 @@ The entry point reverts a bundle when 63/64 of the gas left cannot cover the cal
 
 ### Mechanism
 
-handleOps validates the operation first: Nexus.validateUserOp takes the validator from the nonce (line 138), which for a zero validator is the immutable default; getDefaultValidator() answers K1MeeValidator, whose validateUserOp reads the owner (line 169) and recovers the hash with tryRecover (EcdsaHelperLib line 34). _executeUserOp then calls innerHandleOp with all the gas left (line 109); innerHandleOp requires gasleft()*63/64 to cover the signed callGasLimit, the paymaster's postOpGasLimit and 10,000 (lines 327-330), else reverts the INNER_OUT_OF_GAS marker and _executeUserOp reverts the bundle with AA95 (line 126). This bundle carries one operation: verificationGasLimit 82,500, callGasLimit 771,675, paymasterPostOpGasLimit 50,000, so 831,675 must be covered. An eth_call bisect at block 26,343,434 gives 995,756 as the least limit that passes and 995,755 reverting AA95, so the 996,442 sent left 686. The account's validateUserOp costs about 27,500 of its 82,500, so 3,100 more fits inside it, and the paymaster's code never calls the precompile. EIP-8151's 3,100 on the cold recovery raises the least limit to 998,856, 2,414 above what was sent.
+handleOps validates the operation first: Nexus.validateUserOp takes the validator from the nonce (line 138), which for a zero validator is the immutable default; getDefaultValidator() answers K1MeeValidator, whose validateUserOp reads the owner (line 169) and recovers the hash with tryRecover (EcdsaHelperLib line 34). _executeUserOp then calls innerHandleOp with all the gas left (line 109); innerHandleOp requires gasleft()*63/64 to cover the signed callGasLimit, the paymaster's postOpGasLimit and 10,000 (lines 327-330), else reverts the INNER_OUT_OF_GAS marker and _executeUserOp reverts the bundle with AA95 (line 126). This bundle carries one operation: verificationGasLimit 82,500, callGasLimit 771,675, paymasterPostOpGasLimit 50,000, so 831,675 must be covered. An eth_call bisect at block 26,343,434 gives 995,756 as the least limit that passes and 995,755 reverting AA95, so the 996,442 sent left 686. The account's validateUserOp costs about 27,500 of its 82,500, so 3,100 more fits inside it, and the paymaster's code never calls the precompile. The surcharge on the cold recovery (3,100 under the study text, 2,900 under the amended text) raises the least limit to at least 998,656, above what was sent.
 
 ### Checks
 
@@ -222,3 +240,4 @@ handleOps validates the operation first: Nexus.validateUserOp takes the validato
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

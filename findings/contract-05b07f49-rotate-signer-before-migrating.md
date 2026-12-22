@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: no-vouch
 action: Set and rotate the signer through the delayed proposal before its account takes code, or give that code an ERC-1271 answer.
 evidence_level: bytecode
 checks:
@@ -91,6 +92,18 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: validate-sel
+  bytecode: '0x05b07f492dc2f2f98ebbd7e7817afe5256d3976f'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -109,12 +122,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp reads the stored signer; the order bytes show ECDSA against it first, ERC-1271 only on a mismatch; signer() and pendingSigner() zero make it dormant"
   claims: "a9941d8fe27019f242a7b2e1dfd68960e3b1d58da89e20525fbe2dd390e526aa"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers against a stored signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; the signed path is dormant at the block."
+  claims: "bfc70cc0ae4d2481cd3407901e6688480ae94efae960fde1e1de6225c86e2067"
 related: []
 ---
 
 ## What happens
 
-An unverified ERC-4337 paymaster (EntryPoint v0.7) sponsors operations whose validation recovers a signature and compares it with the signer it stores. No signer is set and no rotation is pending at the block, so the signed path is dormant; the owner can set a signer through a delayed proposal.
+An unverified ERC-4337 paymaster sponsors operations whose validation recovers a signature against the signer it stores. No signer is set and no rotation is pending, so the signed path is dormant; the owner can set one through a delayed proposal. No vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -139,3 +158,4 @@ validatePaymasterUserOp reads the stored signer (slot 4) and checks the paymaste
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
 - 2026-12-11: confirmed on #1553; the signed function and the ECDSA-then-ERC-1271 order decoded from bytecode, the path called dormant (not closed), and withdrawTo, absent from the code, dropped from the evidence; rating stands.
+- 2026-12-18: rewritten for the amended EIP-8151.

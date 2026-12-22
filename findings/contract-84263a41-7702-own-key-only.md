@@ -95,6 +95,47 @@ checks:
   says: the delegate holds the fixed receiver 0x95b6b59c
   for:
   - notes
+- id: fl-disp
+  bytecode: '0x64d9de27a6d769712148e6e14118c253bbfc1633'
+  has: 636b9f96ea1461040457
+  says: the dispatcher sends selector 0x6b9f96ea, flush(), to its entry
+  for:
+  - what
+  - notes
+- id: fl-open
+  bytecode: '0x64d9de27a6d769712148e6e14118c253bbfc1633'
+  has: 5b34801561040f575f5ffd5b506101906105bd56
+  says: "flush's entry checks no caller; it only refuses attached ETH, then runs the sweep"
+  for:
+  - what
+  - notes
+- id: fl-go
+  bytecode: '0x64d9de27a6d769712148e6e14118c253bbfc1633'
+  has: 5b6105c56110bf56
+  says: the sweep starts with its ETH step
+  for:
+  - notes
+- id: fl-bal
+  bytecode: '0x64d9de27a6d769712148e6e14118c253bbfc1633'
+  has: 5b477f000000000000000000000000000000000000000000000000000000000000000081116110ea57
+  says: the ETH step reads the account's balance (SELFBALANCE) and goes on when it is above zero
+  for:
+  - what
+  - notes
+- id: fl-recv
+  bytecode: '0x64d9de27a6d769712148e6e14118c253bbfc1633'
+  has: 5b90505f6111727f00000000000000000000000095b6b59ca57825eb85ff8c37242acd3fffba5b60837f00000000000000000000000000000000000000000000000000000000000186a060405180602001604052805f81525061168d56
+  says: it hands the fixed receiver 0x95b6b59c and 100,000 gas to the send routine
+  for:
+  - what
+  - notes
+- id: fl-call
+  bytecode: '0x64d9de27a6d769712148e6e14118c253bbfc1633'
+  has: 5b5f5f5f835160208501878988f1
+  says: the send routine is a CALL with value
+  for:
+  - what
+  - notes
 - id: recv-code
   code: '0x95b6b59ca57825eb85ff8c37242acd3fffba5b60'
   is: empty
@@ -135,12 +176,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Confirmed as the checker of another model family (Zhipu GLM vs Claude finder). All checks re-ran ok at block 26590000, including the new code and nonce checks on the fixed receiver (an EOA with 130 transactions). Both open questions are closed in the Reviewer notes; INFORMATIONAL unchanged."
   claims: "119eaad33e43a55fc6e279815023cb9f20d1c0badde04017b3c39c41c2ca50e6"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (16 ok, 2 written records). The new checks fl-disp, fl-open, fl-go, fl-bal, fl-recv and fl-call back the rewritten sentences: flush (0x6b9f96ea) checks no caller and sends the account's ETH to the fixed EOA 0x95b6b59c with a CALL with value. impact stays liveness: that exit survives real code. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "ddf7d56d405b51bdf5de5df4eb89ff883d316774ddec89386a552ee0fd7997b0"
 related: []
 ---
 
 ## What happens
 
-This account runs unverified code through an EIP-7702 delegation, which keeps working. Its ERC-1271 check accepts a signature by the account's own key and refuses another key's. As real code its own key would recover nothing; its sweeps forward what it holds to a fixed address.
+This account runs unverified code through an EIP-7702 delegation, which keeps working. Its ERC-1271 check accepts a signature by the account's own key and refuses another key's. As real code its own key would recover nothing; anyone can call its sweep, which sends its ETH to a fixed address.
 
 ## Evidence
 
@@ -152,7 +199,7 @@ This account runs unverified code through an EIP-7702 delegation, which keeps wo
 
 ### Mechanism
 
-The address is an EOA whose code is the EIP-7702 indicator to 0x64d9de27a6d769712148e6e14118c253bbfc1633 (unverified). From the decompiled code: two functions (0x398f3653, 0x0c3abb81) run only when the account calls itself; sweep, flush and 0x9a1d745d, open to any caller, send the account's ETH and the token named to the fixed address 0x95b6b59ca57825eb85ff8c37242acd3fffba5b60, an EOA whose key has sent 130 transactions; isValidSignature recovers the signer. The delegate's other entry points are the three token-receiver hooks (onERC721Received, onERC1155Received, onERC1155BatchReceived) and supportsInterface, so every unsigned path either needs the account's own call or forwards to the fixed receiver. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending; its sweeps would still forward what it holds to the fixed receiver.
+The address is an EOA whose code is the EIP-7702 indicator to 0x64d9de27a6d769712148e6e14118c253bbfc1633 (unverified). From the decompiled code: two functions (0x398f3653, 0x0c3abb81) run only when the account calls itself; flush (0x6b9f96ea), open to any caller, sends the account's ETH to the fixed address 0x95b6b59ca57825eb85ff8c37242acd3fffba5b60, an EOA whose key has sent 130 transactions; isValidSignature recovers the signer. Called on the account with the hash and signature of its own EIP-7702 authorization, isValidSignature returns 0x1626ba7e; with the same hash signed by another key it returns 0xffffffff. As a delegation the account keeps recovering under EIP-8151. If it took this logic as real code, ecrecover would return nothing for it, and EIP-3607 would stop it sending; flush would still send its ETH to the fixed receiver.
 
 ### Checks
 
@@ -160,10 +207,11 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x64d9de27a6d76971
 - The own-key call uses the account's authorization in transaction 0x2ae9c351a3c0f62d5bf413e957e7318ed7f0545f48eb4913b9e697b56cca8e99: the hash keccak256(0x05 || rlp([1, delegate, 266])) and its (r, s, 27 + y_parity), which recover to the account.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - The fixed receiver is in the bytecode (check gate-in-code): anything sent to the account can be forwarded there.
-- The receiver and entry points read in full (2026-12-09, for #852): 0x95b6b59c…5b60 is an EOA with 130 transactions (checks recv-code, recv-nonce); the decompile holds ten selectors, the ones listed above. The sweeps forward ETH and, for the token named, its whole balance, always to the fixed receiver.
+- The receiver and entry points read in full (2026-12-09, for #852): 0x95b6b59c…5b60 is an EOA with 130 transactions (checks recv-code, recv-nonce). flush's path is read from the code (checks fl-disp, fl-open, fl-go, fl-bal, fl-recv, fl-call).
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 79 of the post-snapshot proxy rows of #524).
 - 2026-12-09: checked for #852 by parithosh:01a25bae-faff; closed both open questions: the fixed receiver is an EOA key with 130 transactions (who holds that key is not on chain), and every entry point of the delegate is enumerated above.
+- 2026-12-20: the sweep exit is backed by checks of flush's path in the delegate's code, and narrowed to the account's ETH, which is what those checks show (#3895).

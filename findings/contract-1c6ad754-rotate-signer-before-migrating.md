@@ -22,6 +22,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Set a new verifying signer with setVerifyingSigner before moving the current signer's account to real code.
 evidence_level: bytecode
 checks:
@@ -99,6 +100,18 @@ checks:
   says: the verifying signer has no code today
   for:
   - what
+- id: validate-sel
+  bytecode: '0x1c6ad754810b4385ec3c46b0340e2954350c3e00'
+  has: 'f465c77e'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -121,12 +134,18 @@ reviews:
     real code, sponsorship stops; an EIP-7702 delegation keeps working. Its deposit and balance are zero at the
     block. Set a new verifying signer with setVerifyingSigner before moving the current signer''s account to real
     code. INFORMATIONAL PQ-17 (candidate), moved from the old unrated entry. Refuter agreed.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "b3e646a85b29da5e4fea7b6804ec61267da953fd0278b4ca63a38679cbe2b6c6"
 related: []
 ---
 
 ## What happens
 
-This paymaster sponsors user operations that carry an ECDSA signature of its stored verifying signer. If that signer's account takes real code, sponsorship stops; an EIP-7702 delegation keeps working. Its deposit and balance are zero at the block.
+This paymaster sponsors user operations that carry an ECDSA signature of its stored verifying signer. If that signer's account takes real code, sponsorship stops; the check runs in the bundler's transaction, so no vouch can be set. Its deposit and balance are zero at the block.
 
 ## Evidence
 
@@ -149,3 +168,4 @@ Unverified code; the decompiled reading is a lead. validatePaymasterUserOp (0xf4
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

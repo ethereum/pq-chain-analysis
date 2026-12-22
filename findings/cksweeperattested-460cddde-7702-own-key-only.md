@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 1
-impact: funds-locked
+impact: liveness
 action: Keep this deposit account on its EIP-7702 delegation, or sweep it and stop using it, before giving the account
   real code.
 evidence_level: source
@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sweepErc20 and sweepEth move funds only when ecrecover returns address(this) (rec-erc20, rec-eth); no ERC-1271 (no1271); the account delegates to this logic (deleg); name backed (name)"
   claims: "87319b8d23989c453965992cbe6a733d6bfd70971e6fa62e0873a9763a65049f"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "a50a15a6ffa2df0aa909cadddf09060bf4aaf6bd94166a50abefece8167dde6a"
 related: []
 ---
 
@@ -152,3 +158,4 @@ The address holds an EIP-7702 delegation to CkSweeperAttested. sweepErc20 (lines
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

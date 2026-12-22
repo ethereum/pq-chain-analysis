@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
+unfixed: no-vouch
 action: Before the owner key's account takes real code, make sure that code can call execute here, or upgrade this
   account to a new owner.
 evidence_level: executed
@@ -149,6 +150,18 @@ checks:
   says: the account has no deposit at the entry point
   for:
   - what
+- id: validate-sel
+  bytecode: '0x2eff34eb555d45e7a855513ee6047151be4db150'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -172,12 +185,18 @@ reviews:
     an EIP-7702 delegation keeps working. The owner can still call execute directly. It holds no ETH. Before the
     owner key''s account takes real code, make sure that code can call execute here, or upgrade this INFORMATIONAL
     PQ-19 (confirmed), moved from the old entry. Refuter agree.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "b11b98b4f7dcafe72044ea18b7b799a0c036b67cc88ee54c15c25dc9f85fa1c9"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account accepts an operation signed by its stored owner key. If that key's account takes real code, such operations stop validating; an EIP-7702 delegation keeps working. The owner can still call execute directly. It holds no ETH.
+This ERC-4337 account accepts an operation signed by its stored owner key. If that key's account takes real code, such operations stop validating; the owner can still call execute directly, and no vouch can be set in the bundler's validation. It holds no ETH.
 
 ## Evidence
 
@@ -202,3 +221,4 @@ The address is an ERC-1967 proxy (implementation 0x2eff...4db150, unverified). v
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

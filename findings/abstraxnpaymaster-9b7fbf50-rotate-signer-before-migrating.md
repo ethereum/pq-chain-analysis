@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Add a new signer with addSigner and remove the old one before moving a signer's account to real code.
 evidence_level: source
 checks:
@@ -122,6 +123,18 @@ checks:
   says: the paymaster has no deposit in the EntryPoint at the block
   for:
   - what
+- id: validate-sel
+  bytecode: '0x9b7fbf505863af3a4a0103430a89ae46df28dde0'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -149,12 +162,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both modes check signers[ECDSA.recover(...)] (AbstraxnPaymaster.sol:167-169, 196-198), no ERC-1271; add/removeSigner are onlyAdminOrManager (MultiSigner.sol:43,48)"
   claims: "aec3e03b592619a4ac903537c65bf8d60f38938fdbb321375f5caa458fed5403"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer-set member in the bundler's transaction, where the signer's code cannot run first, so no vouch can be set; unfixed no-vouch holds."
+  claims: "8a69ca1491ea2cee397b092952ccfeeb636948448e7881758ed1fed45c94f148"
 related: []
 ---
 
 ## What happens
 
-This paymaster sponsors a user operation only when ECDSA recovers a key in its signers set. If that signer's account takes real code, its sponsorships are refused; an EIP-7702 delegation keeps working. The admin or a manager adds and removes signers. It has no EntryPoint deposit now.
+This paymaster sponsors a user operation only when ECDSA recovers a key in its signers set; the admin or a manager adds and removes signers. If that signer's account takes real code, its sponsorships are refused; no vouch can be set in the bundler's validation. It has no EntryPoint deposit now.
 
 ## Evidence
 
@@ -182,3 +201,4 @@ validatePaymasterUserOp (only the EntryPoint 0x0000000071727De22E5E9d8BAf0edAc6f
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

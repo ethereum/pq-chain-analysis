@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Owner 0xb3b1f3bb should call execute directly, or upgrade the account, before moving its own account to
   real code.
 evidence_level: bytecode
@@ -155,6 +156,11 @@ checks:
   says: the account holds no ETH at the block
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -181,12 +187,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode validateUserOp compares ECDSA with the owner, no 1271; owner's direct execute and upgrade succeed, others revert"
   claims: "0664b82d9b6f077b40030464c1cbe64cfacfce72854554b194a5d91d444e2161"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "82894b87e6717a88c09bdd53f161681375bb41d7f08abe8fb8aa132c3ca5b485"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account, empty at the block, runs a user operation when owner 0xb3b1f3bb signs it with ECDSA, or when the owner calls execute itself. If the owner's account takes real code, signed operations stop and direct calls still work; an EIP-7702 delegation keeps both.
+This ERC-4337 smart account, empty at the block, runs a user operation when owner 0xb3b1f3bb signs it with ECDSA, or when the owner calls execute itself. If the owner's account takes real code, signed operations stop and direct calls still work; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -211,3 +223,4 @@ The ERC-1967 proxy runs an unverified SimpleAccount-style implementation (EntryP
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
