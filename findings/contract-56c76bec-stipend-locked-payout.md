@@ -2,9 +2,9 @@
 id: contract-56c76bec-stipend-locked-payout
 format: 2
 title: 'LastIsMe pays a round''s winner only by a send the next buyer triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'The next ticket buyer pays the winner by unchecked send; a coded winner''s jackpot rolls into the next round.'
+justification: 'The next ticket buyer pays the winner by unchecked send; a coded winner''s jackpot goes to the next round''s winner.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: funds-loss
 action: 'Keep a winning account free of code that can''t take 2,300 gas until its jackpot is paid; nothing else pays it.'
 evidence_level: bytecode
 checks:
@@ -107,18 +107,35 @@ checks:
   has: '5481565b6104f5600a54600160a060020a031681565b6104e3600e5481565b61'
   says: 'the twin''s code has this contract''s 32 bytes at offset 1,184'
   for: [notes]
+- id: rollover
+  bytecode: '0x56c76becf5a6838d097d0d5e88d2e20fffc47761'
+  has: 'f15050600d8054600c8054909101905542600e55600a8054600160a060020a0319163317905543600b5530600160a060020a0316319055'
+  says: 'after the send its result is dropped, the buyer becomes the last player and the whole balance is stored in slot 13'
+  for: [what, justification, notes]
+- id: jackpot-slot
+  storage: '0x56c76becf5a6838d097d0d5e88d2e20fffc47761'
+  slot: 13
+  is: 99000000000000000
+  says: 'slot 13 holds the jackpot'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: send result dropped, buyer made lastPlayer, whole balance stored as jackpot (bytecode run, slot 13 = jackpot); push runs back it; the next round's winner takes it: funds-loss"
+  claims: "c61fada3e360ea52e0a8daab6b13d6eab0c8913d812f684932fda569d378abe8"
 related: []
 ---
 
 ## What happens
 
-LastIsMe is a 2016 lottery: the last buyer before a round runs out wins, and the next ticket buyer's transaction pays that winner the jackpot with send. If the winner's account has code that can't take the 2,300-gas stipend, the jackpot rolls into the next round instead.
+LastIsMe is a 2016 lottery: the last buyer before a round runs out wins, and the next ticket buyer's transaction pays that winner the jackpot with send. If the winner's account has code that can't take the 2,300-gas stipend, the jackpot rolls into the next round, which another player wins.
 
 ## Evidence
 
@@ -129,7 +146,7 @@ LastIsMe is a 2016 lottery: the last buyer before a round runs out wins, and the
 
 ### Mechanism
 
-Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks have run out, the next buyer's call sends the jackpot to lastPlayer (line 80) without checking the result, then makes the buyer lastPlayer and sets the jackpot to the whole balance (lines 83-85), so an unpaid jackpot rolls into the next round. A send to an account whose code needs more than 2,300 gas fails, the buyer's transaction succeeds, and the winner loses the jackpot. At the block: lastPlayer 0x6f4250b4 (no code), jackpot 0.099 ETH, remaining 0, balance 0.099 ETH.
+Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks have run out, the next buyer's call sends the jackpot to lastPlayer (line 80) without checking the result, then makes the buyer lastPlayer and sets the jackpot to the whole balance (lines 83-85), so an unpaid jackpot rolls into the next round, which another player wins. The bytecode has it: after the send at offset 0x772 its result is dropped, the buyer becomes lastPlayer and the whole balance is stored as the jackpot (slot 13). A send to an account whose code needs more than 2,300 gas fails, the buyer's transaction succeeds, and the winner loses the jackpot. At the block: lastPlayer 0x6f4250b4 (no code), jackpot 0.099 ETH, remaining 0, balance 0.099 ETH.
 
 ### Checks
 
@@ -140,13 +157,11 @@ Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks h
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: the owner can only set fees and lottery addresses.
 
-### Questions
-
-- An unpaid jackpot becomes the next round's jackpot (lines 83-85), which a later buyer wins. Is that funds-loss (it goes to another player), or does funds-locked stand because it stays in the contract until then?
-
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40; the contract runs the same code as one already carded.
 - 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
 - 2026-12-22: #4529: read again: left a candidate until the lead rules whether a jackpot that rolls to the next round is funds-loss (question added).
+- 2026-12-22: #4529: re-rated funds-loss on the lead's ruling (08:29 on #4469, again at 10:55): a prize a coded winner can't take goes to other players.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

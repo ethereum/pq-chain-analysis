@@ -2,9 +2,9 @@
 id: p3draffle-989eb962-stipend-locked-payout
 format: 2
 title: 'P3DRaffle pays winners by a transfer that works for only 256 blocks'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Another account''s call pays the winner by transfer; a coded winner''s prize lapses after 256 blocks.'
+justification: 'Another account''s call pays the winner by transfer; a coded winner''s prize lapses and stays for later raffles.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: funds-loss
 action: 'Keep the account you play with free of code that can''t take 2,300 gas until you are paid; no function lets you claim.'
 evidence_level: source
 checks:
@@ -100,18 +100,31 @@ checks:
   is: 5274264441180680
   says: 'the contract holds 0.0053 ETH'
   for: [evidence-2, whose, notes]
+- id: pot
+  source: '0x989eb9629225b8c06997ef0577cc08535fd789f9'
+  file: P3DRaffle.sol
+  line: 229
+  has: 'rafflepot = rafflepot.sub(103 finney);'
+  says: 'the raffle pot is lowered only on the branch that pays'
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateraffle pays by transfer (227); after 256 blocks it closes unpaid and the pot is lowered only when paying (229), so the prize serves later raffles: funds-loss"
+  claims: "de2adfee4696efd907c2318c87ba0e2044119b05ec61e23adb2a93664fb3d0c6"
 related: []
 ---
 
 ## What happens
 
-P3DRaffle sells tickets, and anyone can then draw the raffle, which pays the winner 0.1 ETH with transfer. If the winner's account has code that can't take the 2,300-gas stipend, the draw reverts. After 256 blocks the raffle can only be closed without a winner, and the prize stays in the pot.
+P3DRaffle sells tickets, and anyone can then draw the raffle, which pays the winner 0.1 ETH with transfer. If the winner's account has code that can't take the 2,300-gas stipend, the draw reverts. After 256 blocks the raffle can only be closed without a winner, and the prize stays for later raffles.
 
 ## Evidence
 
@@ -122,7 +135,7 @@ P3DRaffle sells tickets, and anyone can then draw the raffle, which pays the win
 
 ### Mechanism
 
-buytickets stores msg.sender for each ticket (line 166). validateraffle uses the hash of a fixed past block, so within 256 blocks it always picks the same ticket; it pays the winner 0.1 ETH (line 227) and the caller 0.003 ETH. A refusal reverts. Once the hash is out of reach the same call marks the raffle as validated and pays nobody.
+buytickets stores msg.sender for each ticket (line 166). validateraffle uses the hash of a fixed past block, so within 256 blocks it always picks the same ticket; it pays the winner 0.1 ETH (line 227) and the caller 0.003 ETH. A refusal reverts. Once the hash is out of reach the same call marks the raffle as validated and pays nobody. The raffle pot is lowered only when a raffle pays (line 229), so the prize stays for later winners.
 
 At the block: balance 0.0053 ETH; 1,014 tickets sold so far. Dormant until enough tickets are sold for the next raffle, which is open to anyone. The replayed draw was in block 7,800,355 (May 2019).
 
@@ -133,12 +146,10 @@ At the block: balance 0.0053 ETH; 1,014 tickets sold so far. Dormant until enoug
 - Executed as a read-only call on the state before a real payout (block 7,800,355), with a stand-in at its sender's address: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the winner can make: none; it can only call the draw itself.
 
-### Questions
-
-- Once the block hash is out of reach the raffle pays nobody, and the coded winner's 0.1 ETH stays in the balance that later raffles pay from. Is that funds-loss (it goes to other players), or does funds-locked stand because it stays in the contract until then?
-
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
 - 2026-12-22: #4529: read again: left a candidate until the lead rules whether a prize that passes to other players is funds-loss (question added).
+- 2026-12-22: #4529: re-rated funds-loss on the lead's ruling (08:29 on #4469, again at 10:55): a prize a coded winner can't take goes to other players.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
