@@ -2,7 +2,7 @@
 id: klerosgovernor-e5bcea6f-stipend-locked-payout
 format: 2
 title: 'Kleros governor returns deposits by a send that anyone can trigger'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone may run the payout and loses nothing if it fails; a coded submitter''s deposit stays with the governor.'
 category: migration-notice
@@ -126,7 +126,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSubmissions and withdrawFeesAndRewards are public and pay by unchecked send (509, 634); nothing reserved now, so dormant until the next list"
+  claims: "ee330e609ca8a00114aee0adddf6c5bf9f4a9ec4337883dd317018e2fa69bb3d"
 related: []
 ---
 
@@ -159,3 +165,4 @@ At the block the governor holds 2.3731 ETH, reservedETH is 0 and session 92 is o
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

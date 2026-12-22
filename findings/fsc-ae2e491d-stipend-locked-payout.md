@@ -2,7 +2,7 @@
 id: fsc-ae2e491d-stipend-locked-payout
 format: 2
 title: 'FSC pays its investors only by transfers its admins send'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Admins push each daily payout by transfer; a coded investor''s fails, and its deposit is never released.'
 category: migration-notice
@@ -158,7 +158,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: christmas is onlyWhitelistAdmin and pays by transfer (FSC.sol 518, 630); paused investors at status 1 are a dormant path an admin resumes"
+  claims: "c27b18a0d9ba70d147ea6760db20e75379a20f8a8eeb191c17ee1ec6a9577df3"
 related: []
 ---
 
@@ -191,3 +197,4 @@ At the block the three investors have status 1, which skips payout and release (
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

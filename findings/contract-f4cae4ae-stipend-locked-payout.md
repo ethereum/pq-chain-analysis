@@ -2,7 +2,7 @@
 id: contract-f4cae4ae-stipend-locked-payout
 format: 2
 title: 'EtherTopDog pays its players only by sends a later player triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay earlier players by unchecked send; a coded player is skipped and its payout stays.'
 category: migration-notice
@@ -104,7 +104,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: dogFight pays waiting underdogs by unchecked sends in a later player's call; push runs pay a plain payee and nothing once coded"
+  claims: "422a451d2a1821fcbb41356d730922e4500cd9308cff963d8c722e53e9a72862"
 related: []
 ---
 
@@ -137,3 +143,4 @@ At the block: 2 underdogs wait, both entries of 0x70df7827 (no code); the top do
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

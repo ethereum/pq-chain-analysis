@@ -2,7 +2,7 @@
 id: highlander-d361e374-stipend-locked-payout
 format: 2
 title: 'Highlander pays its winner only by a send the next entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The next entry pays the winner by unchecked send; a coded winner gets nothing and its prize stays for a later one.'
 category: migration-notice
@@ -103,7 +103,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the next 5 ETH entry sends the last entrant the pot unchecked (Highlander.sol 48); kill needs balance <= 5 wei; push runs back it"
+  claims: "0419bc4a046f16be88ce4a2fee2591c87ae9955613d406401bf91b68cbd812fe"
 related: []
 ---
 
@@ -136,3 +142,4 @@ At the block: 2 contestants; the last is 0x2ff080a7 (no code); the last entry wa
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
