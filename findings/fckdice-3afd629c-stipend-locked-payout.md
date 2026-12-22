@@ -2,9 +2,9 @@
 id: fckdice-3afd629c-stipend-locked-payout
 format: 2
 title: 'FckDice drops an expired bet''s refund when the bettor''s code refuses it'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Anyone may refund an expired bet, by unchecked send; if the bettor has code, the refund is only logged and it is lost.'
+justification: 'Anyone may refund an expired bet, by unchecked send; a coded bettor''s refund is only logged and becomes the house''s.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: funds-loss
 action: 'Bettors: refund an expired bet before the account takes code that can''t take 2,300 gas. Team: keep a failed refund owed.'
 evidence_level: source
 checks:
@@ -87,41 +87,92 @@ checks:
   bytes: 8978
   says: 'the carded FckDice contract has the same code size'
   for: [notes]
+- id: frees
+  source: '0x3afd629c1ba654674eba9fa782267cb58fe0e19d'
+  file: FckDice.sol
+  line: 461
+  has: 'lockedInBets -= uint128(diceWinAmount);'
+  says: 'a refund releases the bet''s locked amount before the send'
+  for: [what, justification, notes]
+- id: withdraw
+  source: '0x3afd629c1ba654674eba9fa782267cb58fe0e19d'
+  file: FckDice.sol
+  line: 194
+  has: 'jackpotSize + lockedInBets + withdrawAmount <= address(this).balance'
+  says: 'withdrawFunds keeps back only the jackpot and the locked bets'
+  for: [what, justification, notes]
+- id: owner1
+  call: '0x3afd629c1ba654674eba9fa782267cb58fe0e19d'
+  fn: owner1()(address)
+  is: '0x04f87645ca7ea324800bff5996361ac9060ecde8'
+  says: 'the owner1 is 0x04f87645, not the bettor'
+  for: [notes]
+- id: owner2
+  call: '0x3afd629c1ba654674eba9fa782267cb58fe0e19d'
+  fn: owner2()(address)
+  is: '0x21de9ff5d3737c0f212d3e05f8dc25fedf1f3b3a'
+  says: 'the owner2 is 0x21de9ff5, not the bettor'
+  for: [notes]
+- id: withdrawer
+  call: '0x3afd629c1ba654674eba9fa782267cb58fe0e19d'
+  fn: withdrawer()(address)
+  is: '0x64b3202ceb73cf195a48d7dc2567c6fe3ec1db52'
+  says: 'the withdrawer is 0x64b3202c, not the bettor'
+  for: [notes]
+- id: same-size
+  code: '0x3afd629c1ba654674eba9fa782267cb58fe0e19d'
+  is: contract
+  bytes: 8978
+  says: 'the runtime code is 8,978 bytes'
+  for: [notes]
+- id: twin-run
+  bytecode: '0x273567205659bc007124e228ed8505aa025bac00'
+  has: '5060405180910390fd5b600554608060020a90046001608060020a0316156111'
+  says: 'the parent''s code has this contract''s 32 bytes at offset 4,513'
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refundBet is open to anyone; it frees lockedInBets (461) and sends by unchecked send (489); withdrawFunds keeps back only jackpot and locked bets (194): funds-loss per the lead"
+  claims: "8cd38c709ed64329cce547d7ecdad3e3e74aab841f860075efb8d308b2ff75ae"
 related: [fckdice-27356720-stipend-locked-payout]
 ---
 
 ## What happens
 
-FckDice takes bets that the house settles. Once a bet has expired, anyone can call refundBet, which closes it and returns the stake with send. If the bettor's account has code that can't take the 2,300-gas stipend, the bet still closes and the stake is no longer owed.
+FckDice takes bets that the house settles. Once a bet has expired, anyone can call refundBet, which closes it and returns the stake with send. If the bettor's account has code that can't take the 2,300-gas stipend, the bet still closes, the stake is no longer owed, and the house can withdraw it.
 
 ## Evidence
 
 - [refundBet](https://etherscan.io/address/0x3afd629c1ba654674eba9fa782267cb58fe0e19d#code) is open to anyone: it clears the bet first, then sends the stake to the stored bettor, and only logs a failed send.
-- [The contract](https://etherscan.io/address/0x3afd629c1ba654674eba9fa782267cb58fe0e19d#code) holds 0.3341 ETH. 5 expired bets, 0.05 ETH in all, can be refunded now; the simulated one is 0.01 ETH to 0x076a64f4.
+- [The contract](https://etherscan.io/address/0x3afd629c1ba654674eba9fa782267cb58fe0e19d#code) holds 0.3341 ETH. An expired bet of 0.01 ETH by 0x076a64f4 can be refunded now.
 
 ## Reviewer notes
 
 ### Mechanism
 
-placeBet stores msg.sender as bet.gambler (line 338). refundBet has no check of the caller: for a bet more than 250 blocks old it sets bet.amount to 0, lowers lockedInBets and calls sendFunds, whose send (line 489) carries only the 2,300-gas stipend; on failure it emits FailedPayment and returns. Nothing keeps the debt. settleBet pays a win the same way.
+placeBet stores msg.sender as bet.gambler (line 338). refundBet has no check of the caller: for a bet more than 250 blocks old it sets bet.amount to 0, lowers lockedInBets and calls sendFunds, whose send (line 489) carries only the 2,300-gas stipend; on failure it emits FailedPayment and returns. Nothing keeps the debt. Refusing it frees the stake for the house: lockedInBets drops first (line 461), and withdrawFunds checks only the jackpot and the locked bets (line 194). settleBet pays a win the same way.
 
-At the block: balance 0.3341 ETH. The refundable bets are what is left of every bet in the contract's Commit events after the settled and refunded ones, each read with getBetInfo and refunded in a simulation at the block: 0.05 ETH in 5 bets. The simulated bet was placed in block 9,311,927 by 0x076a64f4b9625ebd8a602b457c050702362e1563 (no code). All open bets are from 0x076a64f4, which also deployed the copy 0x42055510, so they look like the makers' own tests. The contract's last transaction was in block 9,635,889: dormant, but the refund needs nobody at the house.
+At the block: balance 0.3341 ETH. The simulated bet is 0.01 ETH from 0x076a64f4b9625ebd8a602b457c050702362e1563 (no code). The bettor can make the call itself, which works if its account's code takes a 2,300-gas transfer once warm, but anyone else can make it first. The refund needs nobody at the house.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
-- Same runtime code hash as the carded FckDice contract 0x27356720, read from the node at the block, and the same verified source text.
+- Same code as 0x27356720, filed: both runtimes are 8,978 bytes and share the 32 bytes at offset 4,513; the full code hashes match at the block, and the verified source text is the same.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim after a failed refund: none.
-- Ruled out: an owner path: withdrawFunds lets the house pay any address from ETH not set aside for bets, but nothing obliges it, so this does not take the contract out (the lead on #4338, 2026-12-22).
+- Read at the block: the bettor is none of owner1 and owner2 and withdrawer, so a refused refund goes to someone else.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4546: filed as a candidate under PQ-40: a copy in use of the code of fckdice-27356720-stipend-locked-payout, with refundable bets of its own.
+- 2026-12-22: #4578: re-rated funds-loss on the lead's ruling (14:55 on #4578): a refused refund is freed for the house to withdraw (lines 461 and 194); the count of open bets is cut to the bet the push runs back.
+- 2026-12-22: #4578: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
