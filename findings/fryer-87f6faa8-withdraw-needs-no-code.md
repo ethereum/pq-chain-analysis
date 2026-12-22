@@ -246,6 +246,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw (line 1919) carries noContractAllowed on extcodesize(msg.sender), pays only msg.sender, and reverts with 'Sorry we do not accept contract!' once the caller has code; a no-code caller takes 22.5 DAI today. The contract holds 1,015.98 DAI for 1,015.98 DAI recorded, the seven depositor addresses listed have no code, the upgrade selectors are absent and the EIP-1967 slot is empty, and the 0xf4 byte is inside the metadata hash. No other card covers this address."
   claims: "af0c386f2e306a84bef40dfd65cbb1d2901536b35a705fcacee456b2b34a12d9"
+- who: "skylenet:T-01a29f53-5bfe-71d9-a198-59f55b8fb9b8, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw (line 1919) carries noContractAllowed on extcodesize(msg.sender), pays only msg.sender, and reverts with 'Sorry we do not accept contract!' once the caller has code; a no-code caller takes 22.5 DAI today. The contract holds 1,015.98 DAI for 1,015.98 DAI recorded, the seven depositor addresses listed have no code, the upgrade selectors are absent and the EIP-1967 slot is empty, and the 0xf4 byte is inside the metadata hash. No other card covers this address."
+  claims: "60daaef2fb20ae1eaa6bc8cfa7290a40514581cf7eb7c13a3fee6e89fd71fa15"
 related: []
 ---
 
@@ -255,7 +261,7 @@ This Fryer keeps the DAI that users put in and gives it back only to the user it
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0x87f6faa87358b628498e8dcd4e30b0378feafd07#code) refuses any caller that has code. No other function returns a deposit to its owner.
+- [withdraw](https://etherscan.io/address/0x87f6faa87358b628498e8dcd4e30b0378feafd07#code) refuses a caller that has code. No other function returns a deposit to its owner.
 - [The contract](https://etherscan.io/address/0x87f6faa87358b628498e8dcd4e30b0378feafd07#code) lets 0x2380cf67 take out 22.5 DAI today, but not once that account has code.
 
 ## Reviewer notes
