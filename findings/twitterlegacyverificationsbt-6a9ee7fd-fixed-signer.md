@@ -24,7 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Keep the signer's account free of real code (an EIP-7702 delegation keeps working), or deploy a new contract
   with a replaceable signer.
 evidence_level: source
@@ -308,12 +308,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint recovers the fixed signer over the caller and requires signerPublicAddress; users send mint and cannot make the signer vouch (no-vouch); no setter, ERC-1271 or proxy; no other card covers it."
   claims: "4fd0b72c206cd773726a5476f88ced7c72131fc612f9a122959cf6e4770fb234"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Users submit the voucher and lose the mint; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "6c27a9daf38623b5f12127d8e65e806ec94405d37792e588387a048864a196f7"
 related: []
 ---
 
 ## What happens
 
-Mint is live: it mints a non-transferable token when ECDSA recovers a key fixed at deployment. If that key's account takes real code, its vouchers stop working and mint reverts; an EIP-7702 delegation still works. Users call mint themselves; it never calls the signer, so the signer cannot vouch.
+Mint mints a non-transferable token when ECDSA recovers a key fixed at deployment. If that key's account takes real code, its vouchers stop working and mint reverts: users lose the mint, the signer does not lose; EIP-7702 delegations work. Users call mint, so the signer cannot vouch.
 
 ## Evidence
 
@@ -325,7 +331,7 @@ Mint is live: it mints a non-transferable token when ECDSA recovers a key fixed 
 
 ### Mechanism
 
-mint (TwitterLegacyVerificationSBT.sol 31-46) builds keccak256(abi.encodePacked(msg.sender, twitterId, twitterHandle, url)), applies toEthSignedMessageHash() and ECDSA.recover(signature), and requires the result to equal signerPublicAddress (32-36). signerPublicAddress is written in the constructor (23-25) and after deployment only by decentralize (48-51, onlyOwner), which zeroes it and renounces ownership; no function installs a new signer. ECDSA.recover calls the ecrecover builtin with all gas and turns a zero result into InvalidSignature, which reverts (ECDSA.sol 169-172, 26-27). Under EIP-8151 ecrecover returns nothing for an account with real code, so once the signer's account takes real code every mint reverts; an EIP-7702 delegation still recovers. The voucher binds msg.sender (33) and the token is minted to msg.sender (44): the user calls mint, and the function makes no call to the signer's account, so the signer's code cannot run first to vouch. At the block: signerPublicAddress 0x83B2...C7BE (no code, nonce 0), owner 0x3BCe...B621 (no code, nonce 4), totalSupply 21, no ETH held, EIP-1967 slot empty.
+mint (TwitterLegacyVerificationSBT.sol 31-46) builds keccak256(abi.encodePacked(msg.sender, twitterId, twitterHandle, url)), applies toEthSignedMessageHash() and ECDSA.recover(signature), and requires the result to equal signerPublicAddress (32-36). signerPublicAddress is written in the constructor (23-25) and after deployment only by decentralize (48-51, onlyOwner), which zeroes it and renounces ownership; no function installs a new signer. ECDSA.recover calls the ecrecover builtin with all gas and turns a zero result into InvalidSignature, which reverts (ECDSA.sol 169-172, 26-27). Under EIP-8151 ecrecover returns nothing for an account with real code, so once the signer's account takes real code every mint reverts; an EIP-7702 delegation still recovers. Users lose the mint and the signer does not lose. The voucher binds msg.sender (33) and the token is minted to msg.sender (44): the user calls mint, and the function makes no call to the signer's account, so the signer's code cannot run first to vouch. At the block: signerPublicAddress 0x83B2...C7BE (no code, nonce 0), owner 0x3BCe...B621 (no code, nonce 4), totalSupply 21, no ETH held, EIP-1967 slot empty.
 
 ### Checks
 
@@ -345,3 +351,4 @@ mint (TwitterLegacyVerificationSBT.sol 31-46) builds keccak256(abi.encodePacked(
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: unfixed no-vouch -> third-party (PQ-17 rulings #3442, #3437; #4368).

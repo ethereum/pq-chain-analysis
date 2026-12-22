@@ -25,7 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Have the admin upgrade the implementation to a new dealer key before the dealer's account takes real code.
 evidence_level: source
 checks:
@@ -302,12 +302,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: betdice recovers the dealer fixed in the implementation and the player sends it (no-vouch); the delegator admin can replace the implementation; dormant at 0 USDT, reopenable; no other card covers it."
   claims: "703bdcc8501c4bdf0b09731333570099d488e31a8b32e3daf086bd95c2334a72"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Players submit the dealer's signature and lose the bet; the dealer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "2d5d03c4b8d79b20b63d3ecb0aabe95526efccdc18ba4e6c5a792ed93b497ee8"
 related: []
 ---
 
 ## What happens
 
-The diceUSDT delegator takes bets only when ECDSA recovers the dealer key fixed in code. If the dealer's account takes real code, players cannot bet; the player sends the call, so the dealer cannot vouch. At the block it holds no USDT, so betdice reverts; only an admin upgrade replaces the key.
+The diceUSDT delegator takes bets only when ECDSA recovers the dealer key fixed in code. If the dealer's account takes real code, players lose the bet; the dealer does not lose and cannot vouch. At the block it holds no USDT, so betdice reverts; only an admin upgrade replaces the key.
 
 ## Evidence
 
@@ -319,7 +325,7 @@ The diceUSDT delegator takes bets only when ECDSA recovers the dealer key fixed 
 
 ### Mechanism
 
-betdice (DErc20Delegate.sol 1136-1192) takes amount, choose, dealerhash and a 65-byte dealerSign, splits v/r/s, normalizes v to 27 or 28, and requires recoverSigner2(dealerhash, v, r, s) == 0x12e0DBDfC5dAD8519cD69Ec2C29C1a0f8593ba90 (1164). recoverSigner2 (1271-1277) prefixes dealerhash with the Signed Message prefix and calls ecrecover (1274). On success betdice records the bet with playerAddress = msg.sender (1170), pulls amount of USDT from msg.sender (1174) and transfers diceToken when it holds enough (1188-1190); line 1181 divides by totalSupply. The dealer address is a literal in the implementation code and a constant in its runtime bytecode; no function writes it. The delegator 0x65559563a65e2c2039ba664a4b901ed76a8cfd53 delegatecalls its implementation (DErc20Delegator.sol 555-566, 572-577), and its admin-only _setImplementation (301-314) writes implementation: a code upgrade replaces the key; admin 0xF5bC663Bca33af81E2fb8f72D24Cad0D14665871 is an EOA with nonce 358. At the block it holds 0 USDT and totalSupply is 0, so getMaxBet (1238-1246, reading balanceOf(this), 1743-1746) reverts with MAX_AMOUNT_ERROR3: betdice is dormant; a USDT transfer or a mint reopens it. The dealer 0x12e0DBDfC5dAD8519cD69Ec2C29C1a0f8593ba90 is an EOA with nonce 4.
+betdice (DErc20Delegate.sol 1136-1192) takes amount, choose, dealerhash and a 65-byte dealerSign, splits v/r/s, normalizes v to 27 or 28, and requires recoverSigner2(dealerhash, v, r, s) == 0x12e0DBDfC5dAD8519cD69Ec2C29C1a0f8593ba90 (1164). recoverSigner2 (1271-1277) prefixes dealerhash with the Signed Message prefix and calls ecrecover (1274). On success betdice records the bet with playerAddress = msg.sender (1170), pulls amount of USDT from msg.sender (1174) and transfers diceToken when it holds enough (1188-1190); line 1181 divides by totalSupply. The dealer address is a literal in the implementation code and a constant in its runtime bytecode; no function writes it. The delegator 0x65559563a65e2c2039ba664a4b901ed76a8cfd53 delegatecalls its implementation (DErc20Delegator.sol 555-566, 572-577), and its admin-only _setImplementation (301-314) writes implementation: a code upgrade replaces the key; admin 0xF5bC663Bca33af81E2fb8f72D24Cad0D14665871 is an EOA with nonce 358. At the block it holds 0 USDT and totalSupply is 0, so getMaxBet (1238-1246, reading balanceOf(this), 1743-1746) reverts with MAX_AMOUNT_ERROR3: betdice is dormant; a USDT transfer or a mint reopens it. The player loses the bet and the dealer does not lose; the dealer 0x12e0DBDfC5dAD8519cD69Ec2C29C1a0f8593ba90 is an EOA with nonce 4.
 
 ### Checks
 
@@ -330,9 +336,9 @@ betdice (DErc20Delegate.sol 1136-1192) takes amount, choose, dealerhash and a 65
 - Ruled out: Fixed gas: recoverSigner2 uses Solidity's ecrecover builtin, which forwards all remaining gas.
 - Ruled out: A signature relied on before its check: it is checked in the same call that records the bet.
 - Ruled out: Path live: getCashPrior() is 0 (USDT balance 0) and totalSupply is 0, so getMaxBet reverts with MAX_AMOUNT_ERROR3 and line 1181 divides by 0; betdice is dormant, reopened by a USDT transfer or a mint; the admin key is live (nonce 358).
-- Ruled out: The old third-party reading: only the player (sender) and the dealer (signer) are affected; the player sends the checking call, so unfixed: no-vouch (lead's ruling, 2026-12-21).
+- Ruled out: the interim no-vouch reading: the player loses the bet and the dealer (signer) does not lose; third-party holds (PQ-17 rulings #3442, #3437; #4368).
 - Ruled out: The dealer account 0x12e0DBDfC5dAD8519cD69Ec2C29C1a0f8593ba90 has no code and nonce 4; an EIP-7702 delegation keeps working.
-- Ruled out: Other mainnet copies: the dossier lists none for this address.
+- Ruled out: Other copies: the dossier lists none.
 - Ruled out: Assets at the block: 0 USDT, 0 diceToken, 0 ETH, totalSupply 0.
 
 ### History

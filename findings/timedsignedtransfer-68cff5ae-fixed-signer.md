@@ -23,7 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Deploy a replacement contract with a new signer before the signer's account takes real code.
 evidence_level: source
 checks:
@@ -278,12 +278,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: transferWithPermit requires the caller to be the token wallet and recovers the fixed signer; the user sends it and the signer cannot vouch (no-vouch); no setter or upgrade; no other card covers it."
   claims: "8326e006f508b3e444e142b9287fdd1a68b60c1f4b5670e0481de9516fc6e47a"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The caller submits the signature and loses the transfer; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "c7a832930a89153e5ee9ca251a5a591e61701ae2287be714103e52e8f13aa900"
 related: []
 ---
 
 ## What happens
 
-This contract moves an allowed token for its caller on a signature from a signer fixed in the code. With real code at the signer, recovery returns nothing and the caller's transfer reverts; warming does not help. The user sends the call; the contract never calls the signer first, so it cannot vouch.
+This contract moves an allowed token for its caller on a signature from a signer fixed in the code. With real code at the signer, recovery returns nothing and the caller loses the transfer; the signer does not lose. The user sends the call, so the signer cannot vouch.
 
 ## Evidence
 
@@ -295,7 +301,7 @@ This contract moves an allowed token for its caller on a signature from a signer
 
 ### Mechanism
 
-TimedSignedTransfer declares signer as an immutable address (line 9) set only in the constructor (lines 31-32). transferWithPermit (lines 40-68) requires msg.sender == from_wallet_address (line 50), block.timestamp <= timestamp (line 51), allowedTokens[token_address] (line 52) and an unused keccak256(transaction_id) (lines 55-56, 63); hashes the chain, signer, transaction id, amount, expiry, token and both wallets (line 58), makes an eth-signed hash (line 59) and requires ECDSA.recover(ethSignedHash, signature) == signer (line 60). On a match it calls token.transferFrom(from_wallet_address, to_wallet_address, amount) (line 66). Under EIP-8151 ecrecover returns nothing when the recovered account has real code (an EIP-7702 delegation still recovers), so ECDSA.recover reverts (ECDSA.sol 148-153) and every transfer fails for that signer. The caller is the wallet whose tokens move, not the signer for a user's transfer (line 50), and the only external call is transferFrom (line 66), so nothing calls the signer first to vouch. No function replaces signer (immutable; no setter or upgrade selector); there is no owner or pause. At the block signer() is 0x5080504a395a8525a38c61ba4889768071c14cc9 (no code, nonce 1), and getAllowedTokens() lists only GXE. Activity is not established: no use leads and no log scan was run.
+TimedSignedTransfer declares signer as an immutable address (line 9) set only in the constructor (lines 31-32). transferWithPermit (lines 40-68) requires msg.sender == from_wallet_address (line 50), block.timestamp <= timestamp (line 51), allowedTokens[token_address] (line 52) and an unused keccak256(transaction_id) (lines 55-56, 63); hashes the chain, signer, transaction id, amount, expiry, token and both wallets (line 58), makes an eth-signed hash (line 59) and requires ECDSA.recover(ethSignedHash, signature) == signer (line 60). On a match it calls token.transferFrom(from_wallet_address, to_wallet_address, amount) (line 66). Under EIP-8151 ecrecover returns nothing when the recovered account has real code (an EIP-7702 delegation still recovers), so ECDSA.recover reverts (ECDSA.sol 148-153) and every transfer fails for that signer. The caller loses the transfer and the signer does not lose. The caller is the wallet whose tokens move, not the signer for a user's transfer (line 50), and the only external call is transferFrom (line 66), so nothing calls the signer first to vouch. No function replaces signer (immutable; no setter or upgrade selector); there is no owner or pause. At the block signer() is 0x5080504a395a8525a38c61ba4889768071c14cc9 (no code, nonce 1), and getAllowedTokens() lists only GXE. Activity is not established: no use leads and no log scan was run.
 
 ### Checks
 
@@ -304,11 +310,11 @@ TimedSignedTransfer declares signer as an immutable address (line 9) set only in
 - Ruled out: a setter or upgrade for signer: signer is immutable (line 9) and set only in the constructor (line 32); no setSigner or upgradeTo selector in the runtime code.
 - Ruled out: a fixed gas amount: ECDSA.recover calls ecrecover with all remaining gas (ECDSA.sol 148).
 - Ruled out: PQ-15: the signature is checked in the same call that transfers the tokens; nothing is stored for a later check.
-- Ruled out: a direct path around the signature: transferWithPermit is the only function that moves tokens (line 40); getSigner and getAllowedTokens are views (lines 71-78).
-- Ruled out: a dormant path: no pause, cap or contract-level expiry; only the per-call timestamp in the signed data (line 51). Activity is not established: no use leads or log scan.
+- Ruled out: a direct path: transferWithPermit is the only function that moves tokens (line 40); getSigner and getAllowedTokens are views (lines 71-78).
+- Ruled out: a dormant path: no pause, cap or contract-level expiry; only the per-call timestamp in the signed data (line 51).
 - Ruled out: a replay: the dossier has no replay or transaction for this address.
 - Ruled out: a signer with code today: the signer has no code and nonce 1 at the block, so the key is presumed live.
-- Ruled out: third-party: the user whose transfer fails is the sender and the other party is the signer, so unfixed is no-vouch.
+- Ruled out: the interim no-vouch reading: the user whose transfer fails loses the transfer and the signer does not lose; third-party holds (#3442, #3437; #4368).
 - Ruled out: a signer that can send the call: the caller must be from_wallet_address (line 50); the signer's call for another wallet reverts 'caller must be sender'.
 
 ### History

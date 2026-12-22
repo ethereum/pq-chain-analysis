@@ -24,7 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Deploy a replacement contract with a new signer before the signer's account takes real code; holders can
   release staked Neophytes now.
 evidence_level: source
@@ -197,12 +197,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SendtoClass recovers the fixed signer over the voucher and requires the holder to send it (no-vouch); Verify is fixed with no setter or upgrade; 149 Neophytes are staked; no other card covers it."
   claims: "8a4a5afb8ea3c74b068d0d98ba74d9dc61c22fa5094e6aaa462c2cd901d72dce"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holders submit the voucher and lose the stake path; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "983696d395547989e4ace9529b4f7b5ddcefc546695572968d92d6c839e9c3f1"
 related: []
 ---
 
 ## What happens
 
-Neophyte owners stake NFTs only with a voucher recovering to a signer fixed in code. Holders send the call, so the signer cannot vouch first; a signer with real code is refused (EIP-7702 delegations recover). The signer cannot be replaced; 149 Neophytes are staked and ReleaseNeo returns them.
+Neophyte owners stake NFTs only with a voucher recovering to a signer fixed in code. Holders lose the stake path and the signer does not lose; holders send the call, so the signer cannot vouch first, and a signer with real code is refused. 149 Neophytes are staked; ReleaseNeo returns them.
 
 ## Evidence
 
@@ -214,7 +220,7 @@ Neophyte owners stake NFTs only with a voucher recovering to a signer fixed in c
 
 ### Mechanism
 
-SendtoClass (lines 1739-1766) requires !paused, the caller approved for all its Neophytes and owning tokenIds, then requires check(id, signature) == Verify (line 1745) and voucherIds[id] == 0. check (lines 1799-1801) calls _verify (lines 1803-1806), which recovers the signer with ECDSA.recover over the EIP-712 digest of id (_hash, lines 1808-1813). Verify is the private variable declared at line 1377 as 0x1479d797B8431d0D47F2e7A18d589dD67a4b7dc4 (storage slot 12 at the block); no function writes it, and the contract has no proxy or upgrade path. On a match the voucher id is consumed and each Neophyte is transferred from msg.sender into the contract and recorded to msg.sender in tokenIdOwners (lines 1760-1762). Under EIP-8151, ecrecover returns nothing when the recovered account has real code, so ECDSA.recover reverts and SendtoClass fails for a signer with real code; an EIP-7702 delegation still recovers. Because the holder must send SendtoClass (lines 1741-1743), the signer's account is not the caller and its code cannot run first to vouch for the holder's voucher. ReleaseNeo (lines 1768-1787) transfers a holder's staked Neophytes back to msg.sender with no signature. The path is live at the block: not paused, 149 Neophytes staked.
+SendtoClass (lines 1739-1766) requires !paused, the caller approved for all its Neophytes and owning tokenIds, then requires check(id, signature) == Verify (line 1745) and voucherIds[id] == 0. check (lines 1799-1801) calls _verify (lines 1803-1806), which recovers the signer with ECDSA.recover over the EIP-712 digest of id (_hash, lines 1808-1813). Verify is the private variable declared at line 1377 as 0x1479d797B8431d0D47F2e7A18d589dD67a4b7dc4 (storage slot 12 at the block); no function writes it, and the contract has no proxy or upgrade path. On a match the voucher id is consumed and each Neophyte is transferred from msg.sender into the contract and recorded to msg.sender in tokenIdOwners (lines 1760-1762). Under EIP-8151, ecrecover returns nothing when the recovered account has real code, so ECDSA.recover reverts and SendtoClass fails for a signer with real code; an EIP-7702 delegation still recovers. Holders lose the stake path and the signer does not lose. Because the holder must send SendtoClass (lines 1741-1743), the signer's account is not the caller and its code cannot run first to vouch for the holder's voucher. ReleaseNeo (lines 1768-1787) transfers a holder's staked Neophytes back to msg.sender with no signature. The path is live at the block: not paused, 149 Neophytes staked.
 
 ### Checks
 
@@ -231,3 +237,4 @@ SendtoClass (lines 1739-1766) requires !paused, the caller approved for all its 
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: unfixed no-vouch -> third-party (PQ-17 rulings #3442, #3437; #4368).
