@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Leave it dormant; if the delegate owner calls addVersion on the delegate, tell order owners to fill orders
   before moving to real code.
 evidence_level: source
@@ -63,7 +62,36 @@ checks:
   for:
   - evidence-2
   - justification
+  - notes
   - what
+- id: ring-path
+  source: '0x4c44d51cf0d35172fce9d69e2beac728de980e9d'
+  file: LoopringProtocolImpl.sol
+  lines:
+  - 905
+  - 989
+  has: public
+  says: submitRing is public and no line of its body reads msg.sender, so the order owner can send it and vouch
+  for:
+  - notes
+- id: caller-owner
+  source: '0x4c44d51cf0d35172fce9d69e2beac728de980e9d'
+  file: LoopringProtocolImpl.sol
+  line: 117
+  has: require(msg.sender == owner);
+  says: the file's onlyOwner caller check guards ownership and the delegate's admin functions, not submitRing
+  for:
+  - notes
+- id: can-submit
+  source: '0x4c44d51cf0d35172fce9d69e2beac728de980e9d'
+  file: LoopringProtocolImpl.sol
+  lines:
+  - 529
+  - 541
+  has: submission.ringminer == address(0) ||
+  says: an unclaimed ringhash passes canSubmit, so the ring's own signer can claim it and send submitRing
+  for:
+  - notes
 - id: miner
   source: '0x4c44d51cf0d35172fce9d69e2beac728de980e9d'
   file: LoopringProtocolImpl.sol
@@ -87,6 +115,7 @@ checks:
   says: submitRing checks the ringminer's signature over the ring hash
   for:
   - evidence-2
+  - notes
   - what
 - id: settle
   source: '0x4c44d51cf0d35172fce9d69e2beac728de980e9d'
@@ -107,6 +136,7 @@ checks:
   says: cancelOrder requires the order owner to send the call
   for:
   - evidence-3
+  - notes
   - what
 - id: cancel-only
   source: '0x4c44d51cf0d35172fce9d69e2beac728de980e9d'
@@ -127,6 +157,7 @@ checks:
   says: setCutoff lets the caller invalidate its own orders by a direct call, with no signature
   for:
   - evidence-3
+  - notes
 - id: owner-nonzero
   source: '0x4c44d51cf0d35172fce9d69e2beac728de980e9d'
   file: LoopringProtocolImpl.sol
@@ -340,6 +371,7 @@ checks:
   has: isVersioned(msg.sender)
   says: getSpendable carries the isVersioned(msg.sender) modifier
   for:
+  - notes
   - what
 - id: delegate-transfer-src
   source: '0x4c44d51cf0d35172fce9d69e2beac728de980e9d'
@@ -350,6 +382,7 @@ checks:
   has: isVersioned(msg.sender)
   says: transferToken carries the isVersioned(msg.sender) modifier
   for:
+  - notes
   - what
 - id: lrc-balance
   call: '0xef68e7c694f40c8202821edf525de3782458639f'
@@ -398,6 +431,20 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: LoopringProtocolImpl.sol 905-989, 1594-1602, 1712-1729: submitRing is public, checks the ringminer signature and every order owner's ecrecover against order.owner, no ERC-1271 selector; delegate 0x3fdfd6f5 has versioned(this protocol)=0 so getSpendable/transferToken revert (dormant), and its owner 0xa6cd28ef (code-less EOA, nonce 317) can call addVersion; contract holds 0 ETH; PQ-21 INFORMATIONAL, unfixed no-vouch per the 2026-12-21 ruling."
   claims: "b678f0b2be465d1adf2610e4f91b997559ddbc647f8995568b33aa8713cce507"
+- who: skylenet:T-01a29d3b-c5a6-77fc-b182-47c17c06d64a, Ergo
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: submitRing (905-989) is public and reads no msg.sender; the file''s caller checks (117, 424, 449,
+    1036, 1072) sit off the ring path. The ringminer is an argument whose signature is checked like the orders''
+    (956-962), and an unclaimed ringhash passes canSubmit (529-541), so the order owner sends the ring itself and
+    its own wallet vouches for its order signature.'
+- who: "skylenet:T-01a29d3b-c5a6-77fc-b182-47c17c06d64a, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitRing is public and reads no msg.sender (905-989); the ringminer is a signed argument (956-962) and an unclaimed ringhash passes canSubmit (529-541), so the order owner sends it and vouches."
+  claims: "cf19c6d86f123739e15517067084a0689c09cc0356467473bf2efba86d206863"
 related: []
 ---
 
@@ -434,3 +481,5 @@ submitRing (LoopringProtocolImpl.sol 905-989) is public and takes the orders, ea
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: moved to `fixed/` after #4456: submitRing is public and reads no msg.sender, so the order owner
+  sends the ring itself and its own wallet vouches.
