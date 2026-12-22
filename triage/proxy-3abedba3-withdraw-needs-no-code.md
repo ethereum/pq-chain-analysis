@@ -96,7 +96,7 @@ checks:
   call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
   data: '0x0d1657e8000000000000000000000000000000000000000000000000000000000000031c'
   is: '0x0000000000000000000000007647e9ecb95e13596607236421705ee2c345067c0000000000000000000000000000000000000000000000000000000062f44cdb0000000000000000000000000000000000000000000000000000000000000001'
-  says: 0x7647e9ec has 14 EtherOrcs NFTs staked
+  says: 0x7647e9ec has EtherOrcs NFT 796 staked
   for:
   - notes
 - id: plain
@@ -124,6 +124,79 @@ checks:
   - justification
   - action
   - notes
+- id: game-admin
+  call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
+  fn: 'admin()(address)'
+  is: '0xdcc9a456b0fbe5f8ac6bcd61fb668991f7bbbadb'
+  says: the game's admin is 0xdcc9a456
+  for:
+  - notes
+- id: admin-live
+  nonce: '0xdcc9a456b0fbe5f8ac6bcd61fb668991f7bbbadb'
+  min: 1
+  says: that admin is an account that has sent transactions
+  for:
+  - notes
+- id: admin-plain
+  code: '0xdcc9a456b0fbe5f8ac6bcd61fb668991f7bbbadb'
+  is: empty
+  says: that admin has no code
+  for:
+  - notes
+- id: setauth
+  source: '0x25ed7235a171bf8a281aa2807a3ca6f21b80f833'
+  file: src/mainnet/EtherOrcs.sol
+  lines:
+  - 272
+  - 274
+  has: require(msg.sender == admin);
+  says: only the admin can let an account through
+  for:
+  - notes
+- id: castle
+  call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
+  fn: 'castle()(address)'
+  is: '0x2f3f840d17eb61020680c1f4b00510c3caa7df63'
+  says: the game's castle is 0x2f3f840d
+  for:
+  - notes
+- id: castle-auth
+  call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
+  fn: 'auth(address)(bool)'
+  args:
+  - '0x2f3f840d17eb61020680c1f4b00510c3caa7df63'
+  is: true
+  says: the castle is let through the code check
+  for:
+  - notes
+- id: pull
+  source: '0x25ed7235a171bf8a281aa2807a3ca6f21b80f833'
+  file: src/mainnet/EtherOrcs.sol
+  lines:
+  - 252
+  - 256
+  has: _doAction(ids[index], owner_, Actions.UNSTAKED, owner_);
+  says: pull, which only a contract the game lets through may call, unstakes a token and moves it to that contract
+  for:
+  - notes
+- id: travel
+  source: '0x44f85c712aa99aca4c00aa0b1ced4924c42b701b'
+  file: src/Castle.sol
+  lines:
+  - 42
+  - 53
+  has: _pullIds(orcs, orcIds);
+  says: the castle's travel pulls the caller's orcs to send them to Polygon, with no check of the caller's code
+  for:
+  - notes
+- id: travel-coded
+  call: '0x2f3f840d17eb61020680c1f4b00510c3caa7df63'
+  data: '0x773e19f9000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000004480000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x7c6553933a471b43ce3a76a02245c5162c82522c'
+  is: 0x
+  says: the staker with code can send its staked orc 1096 through the castle today
+  for:
+  - notes
 - id: their-code
   code: '0x7c6553933a471b43ce3a76a02245c5162c82522c'
   is: delegation
@@ -135,7 +208,7 @@ checks:
   call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
   data: '0x0d1657e80000000000000000000000000000000000000000000000000000000000000448'
   is: '0x0000000000000000000000007c6553933a471b43ce3a76a02245c5162c82522c0000000000000000000000000000000000000000000000000000000061e47df80000000000000000000000000000000000000000000000000000000000000001'
-  says: 0x7c655393 has 4 EtherOrcs NFTs staked
+  says: 0x7c655393 has EtherOrcs NFT 1096 staked
   for:
   - evidence-2
   - notes
@@ -162,6 +235,141 @@ checks:
   for:
   - action
   - notes
+- id: code-2
+  code: '0x06396502eeea082f1778ebe86efc026e8f958139'
+  is: delegation
+  says: 'one of the 10 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-2
+  call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
+  fn: 'activities(uint256)(address)'
+  args:
+  - 1996
+  is: '0x06396502eeea082f1778ebe86efc026e8f958139'
+  says: 'that staker has EtherOrcs NFT 1996 staked'
+  for:
+  - notes
+- id: code-3
+  code: '0x20335c504a4f0d8db934e9f77a67b55e6ae8e1e1'
+  is: delegation
+  says: 'one of the 10 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-3
+  call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
+  fn: 'activities(uint256)(address)'
+  args:
+  - 1867
+  is: '0x20335c504a4f0d8db934e9f77a67b55e6ae8e1e1'
+  says: 'that staker has EtherOrcs NFT 1867 staked'
+  for:
+  - notes
+- id: code-4
+  code: '0x26013b787aac632a92483f669e2de85103ad2536'
+  is: delegation
+  says: 'one of the 10 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-4
+  call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
+  fn: 'activities(uint256)(address)'
+  args:
+  - 4548
+  is: '0x26013b787aac632a92483f669e2de85103ad2536'
+  says: 'that staker has EtherOrcs NFT 4548 staked'
+  for:
+  - notes
+- id: code-5
+  code: '0x51d38938bb62b87c7c40317e7c4054a5191dd136'
+  is: delegation
+  says: 'one of the 10 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-5
+  call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
+  fn: 'activities(uint256)(address)'
+  args:
+  - 3507
+  is: '0x51d38938bb62b87c7c40317e7c4054a5191dd136'
+  says: 'that staker has EtherOrcs NFT 3507 staked'
+  for:
+  - notes
+- id: code-6
+  code: '0x65cbd6decf896eb1dc281e014f0ad3bec2811a3c'
+  is: delegation
+  says: 'one of the 10 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-6
+  call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
+  fn: 'activities(uint256)(address)'
+  args:
+  - 3201
+  is: '0x65cbd6decf896eb1dc281e014f0ad3bec2811a3c'
+  says: 'that staker has EtherOrcs NFT 3201 staked'
+  for:
+  - notes
+- id: code-7
+  code: '0x97f50652a201eb3f8fb9ddb33766c7157224c45b'
+  is: delegation
+  says: 'one of the 10 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-7
+  call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
+  fn: 'activities(uint256)(address)'
+  args:
+  - 3097
+  is: '0x97f50652a201eb3f8fb9ddb33766c7157224c45b'
+  says: 'that staker has EtherOrcs NFT 3097 staked'
+  for:
+  - notes
+- id: code-8
+  code: '0x9eb3a30117810d5a36568714eb5350480942f644'
+  is: delegation
+  says: 'one of the 10 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-8
+  call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
+  fn: 'activities(uint256)(address)'
+  args:
+  - 4975
+  is: '0x9eb3a30117810d5a36568714eb5350480942f644'
+  says: 'that staker has EtherOrcs NFT 4975 staked'
+  for:
+  - notes
+- id: code-9
+  code: '0xb188ee1daca51ce6b58ccf8a81ce4025a714bc73'
+  is: delegation
+  says: 'one of the 10 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-9
+  call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
+  fn: 'activities(uint256)(address)'
+  args:
+  - 1721
+  is: '0xb188ee1daca51ce6b58ccf8a81ce4025a714bc73'
+  says: 'that staker has EtherOrcs NFT 1721 staked'
+  for:
+  - notes
+- id: code-10
+  code: '0xe41a26bf902930b5ef6998bb4e53dc0ad7fee599'
+  is: delegation
+  says: 'one of the 10 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-10
+  call: '0x3abedba3052845ce3f57818032bfa747cded3fca'
+  fn: 'activities(uint256)(address)'
+  args:
+  - 2188
+  is: '0xe41a26bf902930b5ef6998bb4e53dc0ad7fee599'
+  says: 'that staker has EtherOrcs NFT 2188 staked'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -184,7 +392,9 @@ This game holds the EtherOrcs NFTs that users stake and releases them when the s
 
 ### Mechanism
 
-This is a proxy; it runs the code at 0x25ed7235. doAction with the action UNSTAKED returns a token to its recorded staker. It carries noCheaters, which reads the caller's code size. The game's owner can let an account through with setAuth, and the proxy's admin can replace the code; nothing obliges either to.
+This is a proxy; it runs the code at 0x25ed7235. doAction with the action UNSTAKED returns a token to its recorded staker. It carries noCheaters, which reads the caller's code size. doActionWithManyOrcs has no such check, but unstaking a token through it claims first, and the claim carries noCheaters. The game's admin, 0xdcc9a456 (no code, has sent transactions), can let an account through with setAuth, and can replace the code; nothing obliges it to.
+
+The game's castle, which the game lets through, has travel: it pulls the caller's orcs, staked ones included, and sends them to Polygon, and it does not check the caller's code. A staker with code can call it today.
 
 At the block, 87 accounts have 150 EtherOrcs NFTs staked; 10 of them have code, all of it EIP-7702 delegations, with 17 NFTs. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay.
 
@@ -193,9 +403,15 @@ At the block, 87 accounts have 150 EtherOrcs NFTs staked; 10 of them have code, 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block, through the proxy: 0x7647e9ec, which has no code, can leave, and is refused once it has one byte of code. 0x7c655393 is refused as it is.
-- Every token was listed, and its recorded staker and that staker's code read at the block.
+- Every token id from 0 to 5,050 was read with activities at the block: 150 are staked by 87 accounts. Each staker's code was read at the block; each staker with code has a check.
+- The castle's travel, run from the staker with code at the block, succeeds. The Polygon side was not read.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
+- 2026-12-22: #4649: checked; every token read again (counts unchanged). Kept a candidate: the castle's travel moves a staked orc for a staker with code.
+
+### Questions
+
+- Does the castle's bridge to Polygon still deliver, and can an orc come back? Coming back, the castle hands the orc to its owner with no code check. If both work, a staker with code has a way out, and the card overstates.
