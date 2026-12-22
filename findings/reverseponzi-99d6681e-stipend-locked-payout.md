@@ -2,7 +2,7 @@
 id: reverseponzi-99d6681e-stipend-locked-payout
 format: 2
 title: 'One leader''s code ends the ReversePonzi game and locks its whole pot'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A round is closed by paying its leader by transfer; a coded leader makes that fail, and no new round can start.'
 category: migration-notice
@@ -100,7 +100,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: receive stores the leader (50); finishGame pays it by transfer (78) before the clock resets, so a refusal ends the game; no owner rescue; push runs back it"
+  claims: "5607fb170f23b1e38e14c2ba1ea32677d968aeb0f08c8cd360c8e689f8d0683e"
 related: []
 ---
 
@@ -133,3 +139,4 @@ At the block: balance 0 ETH, leader 0x7ebedad8; the replayed round was closed in
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

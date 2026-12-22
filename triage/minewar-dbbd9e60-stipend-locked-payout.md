@@ -124,7 +124,12 @@ At the block: balance 0.0107 ETH; the replayed round was paid in block 26,369,15
 - Executed as a read-only call on the state before a real payout (block 26,369,152), with a stand-in at its sender's address: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the player can make: none.
 
+### Questions
+
+- A prize a coded player can't take stays in the balance, 90 percent of which the next round shares among its leaders (line 207). Is that funds-loss (it goes to other players), or does funds-locked stand because it stays in the contract until then?
+
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
+- 2026-12-22: #4529: read again: left a candidate until the lead rules whether a prize that passes to other players is funds-loss (question added).

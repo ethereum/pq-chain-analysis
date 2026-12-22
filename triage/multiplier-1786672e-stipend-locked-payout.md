@@ -98,8 +98,10 @@ At the block: balance 0 ETH. Whether anyone still waits in the queue isn't estab
 ### Questions
 
 - Is a depositor still waiting in the queue at the block?
+- A refused payment is deleted and its ETH stays in the balance that pays the depositors behind it (line 288). Is that funds-loss (it goes to other depositors), or does funds-locked stand because it stays in the contract until then?
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
+- 2026-12-22: #4529: read again: left a candidate until the lead rules whether a prize that passes to other players is funds-loss (question added).

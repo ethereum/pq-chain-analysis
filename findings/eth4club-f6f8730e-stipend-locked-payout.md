@@ -2,7 +2,7 @@
 id: eth4club-f6f8730e-stipend-locked-payout
 format: 2
 title: 'One staker''s code blocks ETH4CLUB''s prize for the last five stakers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone''s call pays the prize to five stakers by transfer; one coded staker makes it revert for all.'
 category: migration-notice
@@ -88,12 +88,25 @@ checks:
   is: 1200000000000001
   says: 'the contract holds 0.0012 ETH'
   for: [evidence-2, whose, notes]
+- id: human
+  source: '0xf6f8730e6aa86bc3cc8eb06c186864c4b29b814e'
+  file: ETH4CLUB.sol
+  line: 116
+  has: 'extcodesize(investor)'
+  says: 'isHuman refuses a caller with code'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: doMidnightRun pays five stakers by transfer (340-352); deposit runs it first; push runs back it; isHuman (116) also bars a coded member's own collect, now said"
+  claims: "43ff52c317852ab877fcfb82be9ae8af29372d474b2ba7fe0388f786944502bd"
 related: []
 ---
 
@@ -110,7 +123,7 @@ ETH4CLUB pays a prize to its last five stakers in one call that others can make,
 
 ### Mechanism
 
-deposit stores each staker with a stake number. doMidnightRun, once the prize time has passed, clears midnightPrize and shares it among the last five stake numbers (from line 340). A refusal reverts the call. deposit runs it first once the prize time has passed, so no new stake can push the coded one out of the last five. The members' daily payouts are separate: each collects its own.
+deposit stores each staker with a stake number. doMidnightRun, once the prize time has passed, clears midnightPrize and shares it among the last five stake numbers (from line 340). A refusal reverts the call. deposit runs it first once the prize time has passed, so no new stake can push the coded one out of the last five. The members' daily payouts are separate: each collects its own while its account has no code, since every entry point refuses a caller with code (line 116).
 
 At the block: balance 0.0012 ETH, 7 stakes, midnightPrize 0.001 ETH, prize time passed. The simulated coded staker is stake 7, 0x8eafcc06 (no code).
 
@@ -125,3 +138,5 @@ At the block: balance 0.0012 ETH, 7 stakes, midnightPrize 0.001 ETH, prize time 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
+- 2026-12-22: #4529: reworded: a member collects its own daily payout only while its account has no code (isHuman, line 116).
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

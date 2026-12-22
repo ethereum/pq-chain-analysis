@@ -133,7 +133,12 @@ At the block: balance 0.0053 ETH; 1,014 tickets sold so far. Dormant until enoug
 - Executed as a read-only call on the state before a real payout (block 7,800,355), with a stand-in at its sender's address: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the winner can make: none; it can only call the draw itself.
 
+### Questions
+
+- Once the block hash is out of reach the raffle pays nobody, and the coded winner's 0.1 ETH stays in the balance that later raffles pay from. Is that funds-loss (it goes to other players), or does funds-locked stand because it stays in the contract until then?
+
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
+- 2026-12-22: #4529: read again: left a candidate until the lead rules whether a prize that passes to other players is funds-loss (question added).
