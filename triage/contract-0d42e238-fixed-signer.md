@@ -31,7 +31,7 @@ activity:
   last: 2020-02-06
 impact: funds-locked
 unfixed: third-party
-action: Redeem the outstanding vouchers and empty the contract before the deployer's account takes real code; an EIP-7702 delegation is safe.
+action: Have outstanding vouchers redeemed and empty the contract before the deployer's account takes real code; EIP-7702 is safe.
 evidence_level: bytecode
 checks:
 - id: sel-verify
@@ -132,19 +132,95 @@ checks:
   - action
   - justification
   - what
+- id: born
+  code: "0x0d42e2386878ca1b57485eea289678ca892af118"
+  is: empty
+  at: 9431297
+  says: the contract did not exist one block before its deployment
+  for:
+  - evidence-2
+- id: slot0-start
+  storage: "0x0d42e2386878ca1b57485eea289678ca892af118"
+  slot: "0x0"
+  is: "0x000000000000000000000000ed625c9aba1245fa8e22eb1f1825881517a9dce7"
+  at: 9431298
+  says: the signer in slot 0 is the same from the deployment block on
+  for:
+  - justification
+  - what
+  - notes
+- id: deployer-before
+  nonce: "0xed625c9aba1245fa8e22eb1f1825881517a9dce7"
+  is: 3
+  at: 9431297
+  says: the signer's next transaction before that block has nonce 3, and nonce 3 of this account creates this address
+  for:
+  - evidence-2
+- id: store
+  bytecode: "0x0d42e2386878ca1b57485eea289678ca892af118"
+  has: 5b60018060008282829054906101000a90046fffffffffffffffffffffffffffffffff160192506101000a8154816fffffffffffffffffffffffffffffffff02191690836fffffffffffffffffffffffffffffffff1602179055
+  says: the code's one storage write stores the next nonce in slot 1, not the signer in slot 0
+  for:
+  - what
+  - justification
+  - notes
+- id: deposit-1
+  tx: "0xd52cf80782e978e1e5889e6aee000b282318e66c1014b78761bcc2f675d8329d"
+  to: "0x0d42e2386878ca1b57485eea289678ca892af118"
+  ok: true
+  says: 0xcc233e89, not the signer, deposited 0.01 ETH
+  for:
+  - notes
+- id: deposit-2
+  tx: "0xe5465b88ee727a43aec9c99e159c29d6aa02edb3a4ede55c8febb3427d5d5cae"
+  to: "0x0d42e2386878ca1b57485eea289678ca892af118"
+  ok: true
+  says: 0xcb46219b, not the signer, deposited 0.005 ETH
+  for:
+  - notes
+- id: depositor-redeems
+  call: "0x0d42e2386878ca1b57485eea289678ca892af118"
+  data: "0x2a5bb563000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000038d7ea4c68000000000000000000000000000000000000000000000000000000000000000001c0dbc0ab9f803ab600673d8c50c7f97a4469234775e8ecff96f176a47582104a2786f83312360609cf8d521d813d5ba3b7a7ce3bd532fee1708e4d7d8e5c0a6ff"
+  from: "0xcb46219ba114245c3a18761e4f7891f9c4bef8c0"
+  at: 9432003
+  is: 0x
+  says: the second depositor's own voucher call passes with the stored signer, one block before it was mined
+  for:
+  - what
+  - notes
+- id: signer-idle
+  nonce: "0xed625c9aba1245fa8e22eb1f1825881517a9dce7"
+  is: 4
+  at: 9432300
+  says: the signer sent nothing between the deployment and the last redemption, so neither deposit is its own
+  for:
+  - notes
+- id: earlier
+  tx: "0x9b582f40adb35134f4f8a6b049e169c1ddf829883203461fdce953af88e2ced4"
+  to: "0xce8499a59b0a9501e278fdbe5c6918741e5a71d6"
+  ok: true
+  says: 0xcc233e89 sent 0.1 ETH to the contract the same deployer made just before this one (its nonce 2)
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: "skylenet:T-01a29d9b-e3c6-7012-a70e-8d764642a0f5"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One storage write, the nonce; slot 0 unchanged since deployment, so no function replaces the key. Holders submit vouchers and lose, the signer does not: third-party. Open: whose the ETH is."
+  claims: "7494639b9f3bed1a20baa90594e4120bc841de1d2fc7d3e7ceee63bd95255fbf"
 related: []
 ---
 
 ## What happens
 
-This contract pays ETH to whoever calls verify with a voucher for the next nonce and an amount, signed by one key set at deployment. If that key's account takes real code, vouchers fail and their holders go unpaid. They cannot make the key vouch, and nothing replaces it.
+This contract pays ETH to whoever calls verify with a voucher for the next nonce, signed by one key set at deployment. That path is open. If the key's account takes real code, vouchers fail and their holders go unpaid. They cannot make the key vouch, and nothing replaces it.
 
 ## Evidence
 
@@ -156,7 +232,7 @@ This contract pays ETH to whoever calls verify with a voucher for the next nonce
 
 ### Mechanism
 
-verify(nonce, amount, v, r, s) (selector 0x2a5bb563) requires nonce to equal nextNonce and the balance to exceed amount. It hashes the prefixed packed nonce and amount, recovers the signer with ecrecover and requires it to equal the address in slot 0. It then stores nextNonce + 1 and sends amount to msg.sender with transfer. The runtime code has one SSTORE, the nonce update in slot 1, so slot 0 is written only at deployment; there is no owner, setter, DELEGATECALL or proxy slot. The only CALL with value is that transfer. The voucher names no recipient: whoever holds it and calls verify is paid. Holders send verify with vouchers they received; they lose the payout when the key does not vouch, and its holder loses nothing by that: third-party.
+verify(nonce, amount, v, r, s) (selector 0x2a5bb563) requires nonce to equal nextNonce and the balance to exceed amount. It hashes the prefixed packed nonce and amount, recovers the signer with ecrecover and requires it to equal the address in slot 0. It then stores nextNonce + 1 and sends amount to msg.sender with transfer. The runtime code has one SSTORE, the nonce update in slot 1, so slot 0 is written only at deployment; there is no owner, setter, DELEGATECALL or proxy slot. The only CALL with value is that transfer. The voucher names no recipient: whoever holds it and calls verify is paid. Holders send verify with vouchers they received; they lose the payout when the key does not vouch, and its holder loses nothing by that: third-party. The signer can still sign a voucher and redeem it from its own account, whose wallet then vouches in the same transaction; that takes the rest out but does not pay a voucher's holder, as in ethertipgateway-ac1b45f9.
 
 ### Checks
 
@@ -167,12 +243,14 @@ verify(nonce, amount, v, r, s) (selector 0x2a5bb563) requires nonce to equal nex
 - Ruled out: An ERC-1271 path: no 1626ba7e in the code, and verify makes no call to the signer.
 - Ruled out: A fault usable today: a voucher must be signed for the current nonce, and every published one is spent.
 - The payout is a 2,300-gas transfer to the caller, who chooses the account that receives it.
+- Where the ETH came from: 0xcc233e89 deposited 0.01 ETH and 0xcb46219b 0.005 ETH in February 2020; neither is the signer. Six vouchers paid out 0.0135 ETH.
 
 ### Questions
 
-- Whose is the 0.0015 ETH left? Two accounts sent 0.015 ETH in February 2020 and six vouchers paid out 0.0135 ETH; who is owed the rest is not on chain.
+- Whose is the 0.0015 ETH left, the users' or the team's? Both depositors submitted vouchers themselves, as users do. But 0xcc233e89 had also put 0.1 ETH into the contract the same deployer made just before (0xce8499a5), so it may be the team's own account. The chain does not say.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-22: judged for task #4548 from the disassembly, the state at the block and calls with overrides.
+- 2026-12-22: checked again for #4617. The fixed key and `third-party` hold; the question is narrowed to whether the first depositor is the team.
