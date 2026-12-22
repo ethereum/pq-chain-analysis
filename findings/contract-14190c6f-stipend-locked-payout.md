@@ -2,7 +2,7 @@
 id: contract-14190c6f-stipend-locked-payout
 format: 2
 title: 'Team betting game pays winners only by a transfer in a later bet'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A later bettor''s call pays the last round''s winners, by transfer; one coded winner makes every new bet revert.'
 category: migration-notice
@@ -85,7 +85,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a later bet pays the full round's winners by reverting stipend transfers; push runs back it; one coded winner blocks every new bet"
+  claims: "5def11b81dbd23c9c20bbce4be3147eeec8e6a1769ccbafb367c7e1c504f026b"
 related: []
 ---
 
@@ -117,3 +123,4 @@ At the block: balance 0.312 ETH. The replayed payout was in block 6,885,462 (Dec
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

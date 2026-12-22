@@ -2,7 +2,7 @@
 id: lottery1eth-a64ea5cf-stipend-locked-payout
 format: 2
 title: 'Lottery1ETH pays winners only by sends that a later caller triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone''s call draws and pays by unchecked send; a coded winner gets nothing and the rest goes to the owner.'
 category: migration-notice
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: funds-loss
 action: 'Keep the account you play with free of code that can''t take 2,300 gas until you are paid; no function lets you claim.'
 evidence_level: source
 checks:
@@ -78,12 +78,25 @@ checks:
   is: 190000000000000000
   says: 'the contract holds 0.19 ETH'
   for: [evidence-2, whose, notes]
+- id: fee
+  source: '0xa64ea5cf5a9f6649bfc78d695aa15ef3da757354'
+  file: Lottery1ETH.sol
+  line: 382
+  has: 'address(uint160(owner)).send(fee);'
+  says: 'what is left after the draw, a skipped prize included, goes to the owner in the same call'
+  for: [what, justification]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the draw pays winners by unchecked send (336-367) and sends the rest to the owner (382), so a skipped prize is lost to the owner: funds-loss"
+  claims: "a98104d69a2b4d1b4c523ed49fa3e3a709f8206724885cf0fa46c5e260580c1d"
 related: []
 ---
 
@@ -100,7 +113,7 @@ Lottery1ETH sells 100 tickets a round. A later call by anyone draws the winners 
 
 ### Mechanism
 
-buyTicket stores msg.sender (line 298). When 100 tickets are sold a future block is fixed, and after it any account's call runs drawing(): ten winners get 0.02 ETH, two or fewer 0.05 ETH, and one the main prize (line 367), all by send without looking at the result; the remaining balance is then sent to the owner as a fee.
+buyTicket stores msg.sender (line 298). When 100 tickets are sold a future block is fixed, and after it any account's call runs drawing(): ten winners get 0.02 ETH, two or fewer 0.05 ETH, and one the main prize (line 367), all by send without looking at the result; the remaining balance is then sent to the owner as a fee (line 382), so a prize a coded winner can't take goes to the owner. A winner that sends the drawing call itself, with its delegate warm, may still be paid; anyone else's call does not warm it, and that caller gets its gas refunded (line 378).
 
 The owner's path: withdraw(), only the owner 0x446b9bc4, sends the balance to the owner and clears the round. Nothing obliges the owner, so this does not take the contract out (the lead on #4338, 2026-12-22).
 
@@ -117,3 +130,5 @@ At the block: 19 players, not paused, balance 0.19 ETH. Dormant: 81 more tickets
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: impact funds-locked to funds-loss, by the lead's ruling of 07:08 on #4460: a prize a coded winner can't take goes to the owner in the same call (line 382).
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
