@@ -434,18 +434,18 @@ RadarBridge pays bridged tokens on a claim signed with ECDSA by the token's stor
 
 ### Mechanism
 
-Proxy 0xa735…6732a delegates through the EIP-1967 slot to RadarBridge at 0x8296…af38. claimTokens hashes the claim fields, requires destChain == CHAIN (ETH), an unused message and nonce, and SignatureLibrary.verify(message, signature, idToRouter[tokenId]); verify calls ecrecover and compares it with the stored router key (SignatureLibrary.sol 24-40). On success it marks both protections and transfers the tokens to destAddress. changeTokenRouter verifies a PASS OWNERSHIP signature (tokenId, newRouter, CHAIN) against idToRouter[tokenId] and sets the new router (RadarBridge.sol 123-132). At block 26,438,999: owner 0x5a43…176f (no code, nonce 93); RADAR (id 0x5241…) and HYVE (id 0x4859…), both transfer handler; router keys 0x9cc7…6a8c and 0x453a…c88d (no code, nonce 0); bridge holds 9.44M RADAR and 8.34M HYVE. Under EIP-8151 ecrecover returns empty for an account with real code (an EIP-7702 delegation still recovers) unless its own code vouches in that transaction; claimTokens runs on the bridge, so the router's code does not run there to vouch. The router can rotate with changeTokenRouter before migrating; the owner can replace it by removeSupportedToken then addSupportedToken for the same token ID, or upgrade(address) (onlyOwner). Users submit the voucher and cannot make the router vouch; changeTokenRouter checks the current router's signature, so unfixed: third-party.
+Proxy 0xa735…6732a delegates via the EIP-1967 slot to RadarBridge at 0x8296…af38. claimTokens hashes claim fields, requires destChain == CHAIN (ETH), unused message and nonce, and SignatureLibrary.verify(message, signature, idToRouter[tokenId]); verify calls ecrecover and compares against the stored router key (SignatureLibrary.sol 24-40). On success it marks both protections and transfers tokens to destAddress. changeTokenRouter verifies a PASS OWNERSHIP signature (tokenId, newRouter, CHAIN) against idToRouter[tokenId] and sets the new router (RadarBridge.sol 123-132). At block 26,438,999: owner 0x5a43…176f (no code, nonce 93); RADAR (id 0x5241…) and HYVE (id 0x4859…), both transfer handler; router keys 0x9cc7…6a8c and 0x453a…c88d (no code, nonce 0); bridge holds 9.44M RADAR and 8.34M HYVE. Under EIP-8151 ecrecover returns empty for an account with real code (an EIP-7702 delegation still recovers) unless its own code vouches in that transaction; claimTokens runs on the bridge, so the router's code does not run to vouch. The router can rotate via changeTokenRouter before migrating; the owner can replace it via removeSupportedToken then addSupportedToken for the same token ID, or upgrade(address) (onlyOwner).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: An ERC-1271 path: claimTokens compares the ecrecover result directly and the implementation has no isValidSignature selector (0x1626ba7e absent).
-- Ruled out: A fixed gas amount for ecrecover: SignatureLibrary calls the precompile with all gas; no PQ-14.
-- Ruled out: PQ-15: the router can void a claim voucher without migrating by rotating its key with changeTokenRouter, so migrating adds nothing; this is the rotation notice.
-- Ruled out: Funds locked for good: the owner can removeSupportedToken then addSupportedToken with a new router, or upgrade(address); owner 0x5a43…176f has no code and nonce 93. Impact liveness.
-- Ruled out: The implementation 0x8296…af38 is not in use alone (its own owner is the zero address and it has no supported tokens; its earlier row was removed); this card is the proxy 0xa735…6732a, which has an owner, two tokens and the balances.
-- Ruled out: A direct-call rotation by the router key: changeTokenRouter checks a signature against idToRouter[tokenId], not msg.sender == router; the key is replaced by the signature of the key it replaces, or by the owner's re-add or upgrade.
-- Ruled out: Claim and router-change guards: a junk claim signature reverts 'Router Signature Invalid'; a junk router-change signature reverts 'Invalid Signature'.
+- Ruled out: ERC-1271 path: claimTokens compares ecrecover directly; implementation lacks isValidSignature (0x1626ba7e absent).
+- Ruled out: Fixed gas for ecrecover: SignatureLibrary forwards all gas; no PQ-14.
+- Ruled out: PQ-15: router can void a claim voucher without migrating via changeTokenRouter, so migrating adds nothing; this is the rotation notice.
+- Ruled out: Funds locked for good: owner can removeSupportedToken then addSupportedToken with a new router, or upgrade(address); owner 0x5a43…176f has no code and nonce 93. Impact liveness.
+- Ruled out: Standalone implementation 0x8296…af38 (owner is zero address, no supported tokens; earlier row removed); this card is proxy 0xa735…6732a, which holds the owner, two tokens and balances.
+- Ruled out: Direct-call rotation by router key: changeTokenRouter checks a signature against idToRouter[tokenId], not msg.sender == router; replaced by current router's signature or owner re-add/upgrade.
+- Ruled out: Claim and router-change guards: junk claim signature reverts 'Router Signature Invalid'; junk router-change signature reverts 'Invalid Signature'.
 
 ### History
 
