@@ -25077,6 +25077,7 @@ family	address	why
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfff0729542b1442b6e46676c6dfcd13eabee406f	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfffb44affcf43aa34521803b150999a0d639ab21	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x4199d772e50ca1a7f9b3248b5849ce0d15e392abf72e815dbc237385e9c3d338	0xfffc4e9191f3e5beceb6c8583c282f34b858058c	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0x5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b	0xa63f3308aac19fa7cc2c826ff35ce31d1f897bff	no bet is open at block 26,660,000, so nothing it holds is owed to a user (the lead on #4546, 2026-12-22)
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0x00039b056b443012aa8985f024a6ee6c3277bcc7	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0x0005f526a28a7590c6c8b622a1a266b370874443	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0x000d0bf32e96bef0623326b47a39a8a3410f2d9b	no copy card yet: tools/copies.py has not asked this copy the card's checks
