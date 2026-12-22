@@ -2,7 +2,7 @@
 id: contract-3edcf371-stipend-locked-payout
 format: 2
 title: 'Mining fund, open for deposits, pays back only by sends others trigger'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone may run the payout and loses nothing if it fails; a coded contributor''s share is marked paid and stays.'
 category: migration-notice
@@ -87,7 +87,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Triger pays contributors by a stipend-only CALL whose result is dropped (bytecode check push); contributions are open (run) and none is on record: dormant until one (#4338 r5)"
+  claims: "c80e535c89cefc25fb8b3022b3cb2572caa088110d9554bc290e376ba1930d09"
 related: []
 ---
 
@@ -121,3 +127,4 @@ At the block: ContributedAmount 0, FreezedCash 0, CashForHardwareReturn 1 ETH, w
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4422 (second reader): confirmed as dormant (#4338 ruling 5): contributions are open and none is on record.

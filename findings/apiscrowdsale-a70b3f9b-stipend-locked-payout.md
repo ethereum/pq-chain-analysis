@@ -2,7 +2,7 @@
 id: apiscrowdsale-a70b3f9b-stipend-locked-payout
 format: 2
 title: 'Token sale refunds its buyers only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner can refund, by transfer; a coded buyer''s refund fails, and nothing obliges the owner to pay it by hand.'
 category: migration-notice
@@ -105,7 +105,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the owner refunds a buyer, by transfer (ApisToken.sol:1026,1033); runs: paid without code, reverts with code; the owner's withdrawalFunds is its own path (#4338 r1)"
+  claims: "708b8d86e0e37ff7c0a3515f0071dd95cfe4e7c0fac492be2ecc8bf05caff2a7"
 related: []
 ---
 
@@ -139,3 +145,4 @@ At the block: balance 1 ETH; saleStatus shows 0.8 ETH reserved; the sale ended i
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4422 (second reader): confirmed; the owner-only refund pays the buyer by transfer, and the owner's withdrawalFunds doesn't take it out (#4338 ruling 1).

@@ -2,7 +2,7 @@
 id: contract-c71d3638-stipend-locked-payout
 format: 2
 title: 'Plasma chain pays exits only by a send that others trigger'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone may run the payout and loses nothing if it fails; a coded user''s exit is cleared and unpaid. Dormant today.'
 category: migration-notice
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: 'Exiting users: keep the account free of code that can''t take 2,300 gas until paid; the admin can install a module that pays with call.'
+action: 'Exiting users: keep the account free of code that can''t take 2,300 gas until the exit is paid.'
 evidence_level: bytecode
 checks:
 - id: finalize-fn
@@ -112,12 +112,28 @@ checks:
   is: 1062500000000000000
   says: 'the contract holds 1.0625 ETH'
   for: [whose, notes]
+- id: send-exit
+  bytecode: '0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6'
+  has: '6108fc829081150290604051600060405180830381858888f1935050505050'
+  says: 'at 0x3f7b an exit is paid by a CALL with gas 2,300 if it carries value; the result is popped'
+  for: [what, evidence-1, justification, notes]
+- id: send-batch
+  bytecode: '0xc71d3638e2f14c115eb53163ae97ae76eae9d7f6'
+  has: '6108fc839081150290604051600060405180830381858888f1935050505050'
+  says: 'at 0x485a batch exits are paid the same way'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: finalizeExits has no caller check; sends at 0x3f7b/0x485a carry only the stipend, result popped; with two more exits a run pays 0xc866287f 0.06 ETH; dormant, empty queue (#4338 r5)"
+  claims: "8e275e379f76490eb43842df7422301ea4da26213c066a903a74e170fdaa84ee"
 related: []
 ---
 
@@ -134,11 +150,11 @@ This Plasma contract pays users who leave the chain with send, in a call anyone 
 
 ### Mechanism
 
-finalizeExits(uint256) (0x7bcce117) walks the priority queue 0x901b54be. For each due exit it clears the record and pays the exit's owner the amount plus the 0.05 ETH bond with a CALL at offset 0x3f7b that carries only the 2,300-gas stipend; the result is popped. A second loop at 0x485a pays batch exits the same way. The owner is the account that started the exit (0x50790907).
+finalizeExits(uint256) (0x7bcce117) walks the priority queue 0x901b54be. For each due exit it clears the record and pays the exit's owner its amount and bond with a CALL at offset 0x3f7b that carries only the 2,300-gas stipend; the result is popped. A second loop at 0x485a pays batch exits the same way. The payee is the account that started the exit.
 
-Reopening condition: other users' exits. 0xc866287f (no code) started an exit of 0.01 ETH with a 0.05 ETH bond in block 6,697,002. The finalizeExits of block 6,697,029 dropped its queue entry without paying: the record is still active and the balance did not change. The queue does not compact its array, so a stale copy in slot 2 returns to the head once two more exits are queued; anyone with a deposit can start one. Filed as dormant on the lead's ruling (#4338, 2026-12-22).
+Reopening condition: other users' exits. 0xc866287f (no code) is owed 0.06 ETH: with two more exits queued, a third party's finalizeExits pays it. The queue does not compact its array, so a stale copy in slot 2 returns to the head once two more exits are queued; anyone with a deposit can start one. Filed as dormant on the lead's ruling (#4338, 2026-12-22).
 
-At the block: 1.0625 ETH, 1 ETH of it sent by the deployer at creation, 0.06 ETH this exit. The admin 0x0ee0d3f8 can replace the module the fallback delegates to (0x17600fdf), so it could add another payout; nothing obliges it.
+At the block: 1.0625 ETH, 0.06 ETH of it this exit's. The admin is 0x0ee0d3f8 (slot 7).
 
 ### Checks
 
@@ -151,3 +167,4 @@ At the block: 1.0625 ETH, 1 ETH of it sent by the deployer at creation, 0.06 ETH
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4422 (second reader): confirmed as dormant (#4338 ruling 5); the sends at 0x3f7b and 0x485a checked in the runtime code; unbacked sentences dropped (the 2018 blocks, the deployer's 1 ETH, and two selectors read as a module and an account), and the action no longer names a module.

@@ -2,7 +2,7 @@
 id: contract-2543603e-stipend-locked-payout
 format: 2
 title: 'Dice game pays bettors only by a send its operator makes'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A failed payout to a coded bettor is only logged and the ETH stays with the house; the owner needn''t pay it by hand.'
 category: migration-notice
@@ -103,12 +103,27 @@ checks:
   is: 6519579999999999260
   says: 'the contract holds 6.5196 ETH'
   for: [evidence-2, whose, notes]
+- id: push-other
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73c56a0a50802b07eb26910bc77a92c7280c1314f931611fe0527f16fd381a273368585eb7aa73a344cc65325ad58d255dfaf36994a670eab26bc7610000527f5c3e7d4600000000000000000000000000000000000000000000000000000000610020526000600061002460007f0000000000000000000000000000000000000000000000000000000000000000732543603ef7b630508fb26123cb249aec6f1ccbc55af161200052611fe05173c56a0a50802b07eb26910bc77a92c7280c1314f93103612020526040612000f3'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: 'the same settleBet from another account fails and pays nothing: only the croupier can send it'
+  for: [what, evidence-1, justification]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settleBet pays the stored bettor by send whose failure is only logged; runs: paid without code, nothing with code, and fails from a non-croupier; owner's withdrawFunds is not an obligation"
+  claims: "ee92a561f2cd114df591af9bfff6ba2cad98ec37b3a0fd81dc746efcfe35068d"
 related: []
 ---
 
@@ -142,3 +157,4 @@ At the block: balance 6.5196 ETH, lockedInBets 0.198 ETH; the rest is the house'
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4422 (second reader): confirmed; a run from another account shows only the croupier can settle.

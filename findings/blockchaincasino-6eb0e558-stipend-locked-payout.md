@@ -2,7 +2,7 @@
 id: blockchaincasino-6eb0e558-stipend-locked-payout
 format: 2
 title: 'BlockChainCasino pays bettors only by sends that others trigger'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A failed payout to a coded bettor is only logged and the ETH stays with the house; the owner needn''t pay it by hand.'
 category: migration-notice
@@ -115,7 +115,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settleBet/refundBet need no caller and pay by send whose failure is only logged (BlockChainCasino.sol:327,452); runs back it; owner's withdrawFunds doesn't take it out (#4338)"
+  claims: "f7571626e5c1a0a6b3bb35e100e401a3f4ec9e471837e0a8621fa1ce24a84ada"
 related: []
 ---
 
@@ -150,3 +156,4 @@ At the block: balance 1.937 ETH, 0.1911 ETH locked in bets; one bet of 0.1 ETH b
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4422 (second reader): confirmed; anyone may refund or settle, and the payout send's failure is only logged; withdrawFunds is the owner's path (#4338 ruling 1).
