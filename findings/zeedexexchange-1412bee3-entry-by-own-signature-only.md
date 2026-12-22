@@ -167,7 +167,7 @@ checks:
     '0xa6780e55fb644e0d0225eef7dce4f5f9cc126f17':
       code: '0x00'
   reverts_with: INVALID_ORDER_SIGNATURE
-  says: 'a trader names itself as relayer in its own order and sends the match, and the other order names the usual relayer: refused, because that order then no longer recovers to its trader'
+  says: 'a trader sends as its own relayer, but the other order names the usual one: refused, because that order no longer recovers to its trader'
   for:
   - evidence-3
   - justification
@@ -242,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lines 780-795, 868 and 894 and the four test matches show relayer-sent orders need the trader's ecrecover, self-relay needs both orders to name it, and the proxy lists the exchange."
   claims: "194c04ee7946ae86c7c05d6daf0c14c4c8cbcd360ee8fc03818312f16ce32eee"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lines 780-795, 868 and 894 and the four test matches show relayer-sent orders need the trader's ecrecover, self-relay needs both orders to name it, and the proxy lists the exchange."
+  claims: "f143ee5441cf749c31b859b43bc1f683ead77fde2f4855e3684031633b267637"
 related: []
 ---
 
