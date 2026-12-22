@@ -2,7 +2,7 @@
 id: rafldexcryptocoins-v1-2-10dfbcfc-stipend-locked-payout
 format: 2
 title: 'A raffle winner whose code refuses the prize loses it to the next draw'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The oracle''s callback pays the ETH prize by transfer; a coded winner makes it revert, and the redraw can pick another.'
 category: migration-notice
@@ -81,7 +81,7 @@ checks:
   call: '0x10dfbcfc732467c4cb0e18c21f20f8db54efcab7'
   fn: createEnabledSubscribers()(bool)
   is: true
-  says: 'anyone can create a raffle'
+  says: 'subscriber raffles are enabled'
   for: [evidence-2, notes]
 - id: redraw
   call: '0x10dfbcfc732467c4cb0e18c21f20f8db54efcab7'
@@ -98,12 +98,32 @@ checks:
   is: 1671100000000000000
   says: 'the contract holds 1.6711 ETH'
   for: [evidence-2, whose, notes]
+- id: no-subscription
+  call: '0x271682deb8c4e0901d1a1550ad2e64d568e69909'
+  fn: getSubscription(uint64)(uint96,uint64,address,address[])
+  args: [810]
+  reverts: true
+  says: 'subscription 810 no longer exists'
+  for: [notes]
+- id: set-sub
+  source: '0x10dfbcfc732467c4cb0e18c21f20f8db54efcab7'
+  file: contracts/RafldexCryptoCoins.sol
+  line: 664
+  has: 'function ChangeSubscriptionId(uint64 _id)'
+  says: 'an operator can set a new subscription'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e26-699c-76e3-beaf-c64f7d5f23fa, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the callback pays the drawn winner by transfer and pays nothing once it has code; subscription 810 is gone and an operator redraw reverts InvalidSubscription."
+  claims: "843fddf12e17dc8a786f71b68f07f76e03ba875be8447ca8c50a2ac022a5ee2f"
 related: []
 ---
 
@@ -122,7 +142,7 @@ Rafldex runs raffles whose prize can be ETH. Chainlink's callback draws the winn
 
 buyEntry stores the entrant (line 630). After the end, an operator asks Chainlink VRF v2 for a number; the callback finds the winner and pays the prize, ETH by transfer (line 1062), then the creator with call. A refusal reverts it all, and requestRandomWordsRetry, only for operators, draws again with another number. cancelRaffle refunds every entrant with transfer in one loop, so one coded entrant blocks it for all; it works only before the end.
 
-At the block: balance 1.6711 ETH. Dormant: the subscription no longer exists, so a draw needs an operator to set a new one with ChangeSubscriptionId (0x2300ae69 is one). createEnabledSubscribers is true, so anyone can create a raffle. The raffles still open can't be drawn for another reason: raffle 16's token refuses a zero fee.
+At the block: balance 1.6711 ETH. Dormant: subscription 810 no longer exists, so a draw needs an operator to set a new one with ChangeSubscriptionId (line 664; 0x2300ae69 is one). createEnabledSubscribers is true, so subscriber raffles can still be created. The VRF v2 coordinator still answers (its last fulfilment was in block 26,428,818).
 
 ### Checks
 

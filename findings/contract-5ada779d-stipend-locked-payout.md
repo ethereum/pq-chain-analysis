@@ -2,7 +2,7 @@
 id: contract-5ada779d-stipend-locked-payout
 format: 2
 title: 'A coin-flip game pays wins only by a transfer in the oracle''s callback'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the oracle''s callback pays a win, by transfer, and it runs once; a coded winner loses its win and its stake.'
 category: migration-notice
@@ -84,12 +84,25 @@ checks:
   is: 25255599655612726
   says: 'the contract holds 0.0253 ETH'
   for: [evidence-2, whose, notes]
+- id: commitment
+  call: '0x271682deb8c4e0901d1a1550ad2e64d568e69909'
+  fn: getCommitment(uint256)(bytes32)
+  args: ['0x132dcaf51397683c3aac5b3fb684a6918d35371d557146fbb2eb99163a6880b2']
+  is: '0x4b986b94e1ac238e7027a1c64479798b9d77eb5bb89a971598ea313daef49389'
+  says: 'the last request is still unfulfilled'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e26-699c-76e3-beaf-c64f7d5f23fa, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the callback pays the stored player 0.0252 ETH by stipend transfer and pays nothing once it has code; subscription 846 is funded and the last request's commitment is set."
+  claims: "db12a1ddbc4258c9f31519a0317e3b63a110c0faa47a507032704fe3f6f39b7a"
 related: []
 ---
 
@@ -110,7 +123,7 @@ play stores the player and the bet and asks Chainlink VRF v2 for a number. rawFu
 
 The owner can withdraw the ETH (0xe086e5ec). Nothing obliges the owner, so this does not take the contract out (the lead on #4338, 2026-12-22).
 
-At the block: balance 0.0253 ETH; the contract has made 11 requests and logged no finished game. Subscription 846 holds 8.57 LINK, so it may need more LINK, which anyone can add. The simulation answers the request from block 18,370,147 with a win; its player is 0xc8d8d701 (no code). Dormant since October 2023.
+At the block: balance 0.0253 ETH; the contract has made 11 requests and none was fulfilled, the last (block 18,370,377) with its commitment still set. Subscription 846 holds 8.57 LINK and serves this contract; the VRF v2 coordinator still answers (its last fulfilment was in block 26,428,818). The simulation runs the callback for the request from block 18,370,147 with a win; its player is 0xc8d8d701 (no code). Dormant since October 2023.
 
 ### Checks
 
