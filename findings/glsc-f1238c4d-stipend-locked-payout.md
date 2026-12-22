@@ -2,7 +2,7 @@
 id: glsc-f1238c4d-stipend-locked-payout
 format: 2
 title: 'GLSC pays its investors only by transfers its admins send'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Admins push each daily payout by transfer; a coded investor''s fails, and its deposit is never released.'
 category: migration-notice
@@ -117,7 +117,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: christmas is onlyWhitelistAdmin and pays by transfer (GLSC.sol 377, 481); the owner's run reverts for a coded user; happy needs a released deposit"
+  claims: "1bbc55544b1e3d098eb142cd22e52981e499d080990b4bd90679441ae801d36f"
 related: []
 ---
 
@@ -150,3 +156,4 @@ At the block 9 investors have 1 ETH each and no completed daily step. The owner 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

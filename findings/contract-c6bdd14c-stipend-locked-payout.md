@@ -2,7 +2,7 @@
 id: contract-c6bdd14c-stipend-locked-payout
 format: 2
 title: 'Mining fund pays contributors only by sends that anyone can trigger'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone may run the payout and loses nothing if it fails; a coded contributor''s share is marked paid and stays.'
 category: migration-notice
@@ -90,7 +90,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the public payout 0x8fe58eb9 sends parts unchecked (0x608, 0x6fa, 0x7ca); contributions closed at the limit, reopened by the slot-0 operator"
+  claims: "929f668141ec08794d8129177b3d79a280f4d8315712cd4f5c7bd30bad5d661c"
 related: []
 ---
 
@@ -116,14 +122,13 @@ At the block the only contributor is the operator itself, both its contributions
 - Header facts: this address alone, at block 26,660,000.
 - Source: none verified. The offsets are of the runtime code, read from its disassembly.
 - Read from the disassembly, not executed: no payment is due at the block.
+- Guards read in the disassembly: the payout function 0x8fe58eb9 has no caller check; contributing (0x7e7307c5, 0xa9fb4385) refunds the value when the total plus it exceeds the limit in slot 5 or the stop flag in slot 2 is set; 0xeb18703f, for the account in slot 0, rewrites the limit and the flag; 0x97ca0a9f, for the account in slot 1, raises the limit.
 - Ruled out: a claim only the contributor can make: there is none; it can run the same public payout first, but anyone may.
 - Ruled out: an operator rescue: the operator can take out only the hardware pot in slot 6, now 0.
-
-### Questions
-
-- Nothing is owed to an outside contributor and the operator must reopen contributions first. Does that keep this card, as for a setting that can be put back?
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4410: the lead's ruling on #4338 (02:09 UTC) answers the open question: nothing is owed to an outside contributor and the operator must reopen contributions first; as a payout a live key can reopen, it stays a dormant notice.
+- 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

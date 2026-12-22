@@ -2,7 +2,7 @@
 id: contract-51170b18-stipend-locked-payout
 format: 2
 title: 'CrystalDoubler pays its depositor only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the first depositor by unchecked send; with code on its account the payout fails and the ETH stays.'
 category: migration-notice
@@ -94,7 +94,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter sends the first depositor twice its deposit unchecked in a later entrant's call; push runs pay it plain and nothing once coded"
+  claims: "df21098b80190bd47335b47f111c41ca0522533c6c2b46e6f89b4e24ec7deed8"
 related: []
 ---
 
@@ -127,3 +133,4 @@ At the block: 3 deposits; the first is 0xc26401dc's 0.6 ETH (no code); Balance 1
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

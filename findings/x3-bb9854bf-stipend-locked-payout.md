@@ -2,7 +2,7 @@
 id: x3-bb9854bf-stipend-locked-payout
 format: 2
 title: 'X3 pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -120,7 +120,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter (X3.sol 56) sends the head by unchecked send in a later entrant's call; push runs pay a plain head and nothing once coded"
+  claims: "82f0c8a870d8a065c68244bd2bc95a4bcb945e06d0f86b765658197ac7be73bb"
 related: []
 ---
 
@@ -153,3 +159,4 @@ At the block: 4 participants, payoutIdx 2, participant 2 (0xdd098bb9, no code) e
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

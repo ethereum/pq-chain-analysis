@@ -2,7 +2,7 @@
 id: pyramid-e31fecd1-stipend-locked-payout
 format: 2
 title: 'Pyramid pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -107,7 +107,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every third entry sends the head 2.7 ETH unchecked (Pyramid.sol 79); push runs back it; participant 1 already coded is set aside"
+  claims: "0a74e016e21bb3eeba28e6bc6125ed97ea9a8a6faf9ce10cf0c5e096e5601d89"
 related: []
 ---
 
@@ -140,3 +146,4 @@ At the block: 5 participants, payoutIdx 1. Participant 1 (0xf9214ca8) already ha
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

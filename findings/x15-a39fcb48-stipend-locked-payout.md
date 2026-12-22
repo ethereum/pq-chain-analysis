@@ -2,7 +2,7 @@
 id: x15-a39fcb48-stipend-locked-payout
 format: 2
 title: 'x15 pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -120,7 +120,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter (x15.sol 55) sends the head by unchecked send in a later entrant's call; push runs pay a plain head and nothing once coded"
+  claims: "890871771efbebf8c18554d54774a5645e79b19642cf7bd98f0281ba94725277"
 related: []
 ---
 
@@ -153,3 +159,4 @@ At the block: 22 participants, payoutIdx 8, participant 8 (0x301b088c, no code) 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

@@ -2,7 +2,7 @@
 id: contract-b6f1bc19-stipend-locked-payout
 format: 2
 title: 'Dice game pays winners only by sends its operator''s accounts make'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Two operator accounts close a round and pay winners by unchecked send; a coded winner''s prize stays in the bankroll.'
 category: migration-notice
@@ -84,7 +84,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only slot 12/13 callers reach the winners' unchecked send at 0x1967 (guards at 0x3ee, 0xc51); no bet now and the card says new bets need the owner"
+  claims: "2fedf5ee3f65fb48d3faa33ea46350a32e9f62c396f3506c22a74c8878c4ea0b"
 related: []
 ---
 
@@ -110,14 +116,13 @@ At the block no round has bets and there is no investor, so nothing is owed. An 
 - Header facts: this address alone, at block 26,660,000.
 - Source: none verified. The offsets are of the runtime code, read from its disassembly.
 - Read from the disassembly, not executed: no bet is waiting at the block.
+- Guards read in the disassembly: both functions that reach the winners' payout (selectors 0x10ec5d2c and 0xe5e123f1) first compare the caller with the addresses in slots 12 and 13 and do nothing for anyone else; emergencyFuneral (0x0fa9ced4) reaches only the investor payout, not the winners'.
 - Ruled out: the winner's own path: emergencyFuneral, open to anyone 3,600 blocks after a round ends, returns the stake but not the prize.
 - Ruled out: an owner path that pays a named player: not found among the owner's functions.
-
-### Questions
-
-- Nothing is owed now, and new bets need the owner and the two quiet accounts first. Does that keep this card, as for a setting that can be put back?
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
+- 2026-12-22: #4410: the lead's ruling on #4338 (02:09 UTC) answers the open question: the dice game owes nothing now and new bets need the owner and the two accounts first; as a payout a live key can reopen, it stays a dormant notice.
+- 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
