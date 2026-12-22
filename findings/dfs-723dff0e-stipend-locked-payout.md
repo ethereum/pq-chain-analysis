@@ -1,10 +1,10 @@
 ---
 id: dfs-723dff0e-stipend-locked-payout
 format: 2
-title: 'DFS pays its depositors only by sends that anyone can trigger'
-status: candidate
+title: 'DFS pays its depositors only by sends a caller triggers'
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Anyone can run the payouts, by unchecked send; a coded depositor''s payout is marked as paid and stays.'
+justification: 'The payouts run by unchecked send on any call to pay; a coded depositor''s payout is marked as paid and stays.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -104,13 +104,19 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29d7f-8f16-773c-95ea-6350136da2ff, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pay pays the stored depositor by unchecked send and marks it paid on failure; a 3 ETH deposit pays 0x6ce42de2 0.315 ETH at the block."
+  claims: "663530694a87d7ab0e819b0488a1e4ddff237ea2a4a0bbbc1a396f0cbb8ca95f"
 related: []
 ---
 
 ## What happens
 
-DFS is a 2016 scheme that owes its depositors a return on what they put in, and pays them with send when anyone calls pay. If a depositor's account has code that can't take the 2,300-gas stipend, the call goes on without it, and its payout is recorded as paid and stays in the contract.
+DFS is a 2016 scheme that owes its depositors a return on what they put in, and pays them with send when any account calls pay. If a depositor's account has code that can't take the 2,300-gas stipend, the call goes on without it, and its payout is recorded as paid and stays in the contract.
 
 ## Evidence
 
@@ -139,3 +145,4 @@ At the block: balance 0.08 ETH, 8 deposits, deposit 6 (0x6ce42de2, no code) is n
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
+- 2026-12-22: #4537: title and justification reworded; confirmed by a second reader: every check re-run on the node at the block.

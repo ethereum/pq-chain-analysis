@@ -2,7 +2,7 @@
 id: contract-5d9b8fa0-stipend-locked-payout
 format: 2
 title: 'LastIsMe pays a round''s winner only by a send the next buyer triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The next ticket buyer pays the winner by unchecked send; a coded winner''s jackpot rolls into the next round.'
 category: migration-notice
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
-action: 'Keep a winning account free of code that can''t take 2,300 gas until its jackpot is paid; nothing else pays it.'
+impact: funds-loss
+action: 'Keep a winning account free of code that can''t take 2,300 gas until its jackpot is paid; only the next purchase pays it.'
 evidence_level: bytecode
 checks:
 - id: push-plain
@@ -95,13 +95,19 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29d7f-8f16-773c-95ea-6350136da2ff, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyTicket pays the stored winner by unchecked send and rolls an unpaid jackpot into the next round; the push run pays 0.01 ETH at the block."
+  claims: "9ba2d6ff99f836cbf6bda38a6ad42bd706a75958142fb4a540b42d7345e1929e"
 related: []
 ---
 
 ## What happens
 
-LastIsMe is a 2016 lottery: the last buyer before a round runs out wins, and the next ticket buyer's transaction pays that winner the jackpot with send. If the winner's account has code that can't take the 2,300-gas stipend, the jackpot rolls into the next round instead.
+LastIsMe is a 2016 lottery: the last buyer before a round runs out wins, and the next ticket buyer's transaction pays that winner the jackpot with send. If the winner's account has code that can't take the 2,300-gas stipend, the jackpot rolls into the next round for another player.
 
 ## Evidence
 
@@ -112,7 +118,7 @@ LastIsMe is a 2016 lottery: the last buyer before a round runs out wins, and the
 
 ### Mechanism
 
-Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks have run out, the next buyer's call sends the jackpot to lastPlayer (line 80) without checking the result, then makes the buyer lastPlayer and sets the jackpot to the whole balance (lines 83-85), so an unpaid jackpot rolls into the next round. A send to an account whose code needs more than 2,300 gas fails, the buyer's transaction succeeds, and the winner loses the jackpot. At the block: lastPlayer 0x1fbb2d5a (no code), jackpot 0.01 ETH, remaining 0, balance 0.01 ETH.
+Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks have run out, the next buyer's call sends the jackpot to lastPlayer (line 80) without checking the result, then makes the buyer lastPlayer and sets the jackpot to the whole balance (lines 83-85), so an unpaid jackpot rolls into the next round. A send to an account whose code cannot take the 2,300-gas stipend fails, the buyer's transaction succeeds, and the jackpot stays in the balance for the next round. The winner can send the next buyTicket itself; its account is then warm, and a receive that fits the stipend once warm is paid, at the price of a new ticket. At the block: lastPlayer 0x1fbb2d5a (no code), jackpot 0.01 ETH, remaining 0, balance 0.01 ETH.
 
 ### Checks
 
@@ -126,3 +132,4 @@ Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks h
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.01 to 0.1 ETH: its queue or claim is still open.
+- 2026-12-22: #4537: impact funds-locked to funds-loss by the lead's ruling of 10:55 on #4469 (the unpaid jackpot rolls into the next round); confirmed by a second reader: every check re-run on the node at the block.
