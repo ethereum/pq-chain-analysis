@@ -2,7 +2,7 @@
 id: contract-4c45aa7b-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code cannot withdraw their ETH"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw refuses it."
 category: migration-notice
@@ -38,6 +38,7 @@ checks:
   has: "333b15"
   says: "the runtime code reads the code size of the caller (CALLER, EXTCODESIZE, ISZERO) in six places"
   for:
+  - action
   - what
   - evidence-1
 - id: gate-reason
@@ -81,6 +82,7 @@ checks:
   reverts_with: "No contract calls allowed"
   says: "the ETH withdraw called from an address with code reverts at the code-size check"
   for:
+  - action
   - what
   - evidence-2
   - justification
@@ -115,6 +117,7 @@ checks:
   reverts_with: "It is not valid rapid Cline! "
   says: "the same withdraw from a codeless account passes the code-size check and stops at the signature"
   for:
+  - action
   - what
   - evidence-2
   - justification
@@ -183,7 +186,19 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-runs at block 26,679,000 and the header facts match the tool. All three withdraw functions start with a caller code-size check ('No contract calls allowed'), and the only other value path pays a fixed sweep address, so no path pays a player with code; the 0.01 ETH held equals the two depositors' recorded balances (users). PQ-26, funds-locked, INFORMATIONAL; no correction."
+  claims: "6a3542ef7cb1d93a27ab3aaa47c39ba94619a15d2a6c518e3e3a7c00694a525d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-runs at block 26,679,000 and the header facts match the tool. All three withdraw functions start with a caller code-size check ('No contract calls allowed'), and the only other value path pays a fixed sweep address, so no path pays a player with code; the 0.01 ETH held equals the two depositors' recorded balances (users). PQ-26, funds-locked, INFORMATIONAL. No correction beyond naming the action's checks (the code-size gate and the withdraw refusal from code)."
+  claims: "0c59c72fe8a08a698bc2eb861039870cd40d70b4c1fb29e6652f7cdc628cdd24"
 related: []
 ---
 
