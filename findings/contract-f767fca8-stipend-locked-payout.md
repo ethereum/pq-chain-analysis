@@ -2,7 +2,7 @@
 id: contract-f767fca8-stipend-locked-payout
 format: 2
 title: 'LuckyDoubler pays entrants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay a waiting entrant by unchecked send; a coded one is marked paid and its payout goes to the owner.'
 category: migration-notice
@@ -94,7 +94,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fallback pays a waiting entrant by unchecked send, marks it paid and sends the rest to the owner; checks pass at block 26,660,000."
+  claims: "c89d47e57e246d4f037c6fecd0ed0d393c460a24786f0f330f06fc0468ff8c6b"
 related: []
 ---
 

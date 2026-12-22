@@ -2,7 +2,7 @@
 id: pyramid-b978a5f4-stipend-locked-payout
 format: 2
 title: 'Pyramid pays members only by a transfer inside a later member''s join'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by transfer; a coded member can''t be paid, and it blocks everyone behind it.'
 category: migration-notice
@@ -102,7 +102,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: join() pays the queue head 0.194 ETH by transfer, so a coded member reverts every join that reaches it; checks pass at block 26,660,000."
+  claims: "e425661862b85af86def8129c30e1d0d14cda3cd1c5e2b015a29d40d4b1b312f"
 related: []
 ---
 

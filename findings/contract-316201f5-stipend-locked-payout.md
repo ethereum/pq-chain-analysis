@@ -2,7 +2,7 @@
 id: contract-316201f5-stipend-locked-payout
 format: 2
 title: 'FountainOfWealth pays investors only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay earlier investors by unchecked send; a coded one is passed over and its payout stays.'
 category: migration-notice
@@ -88,7 +88,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() pays earlier investors by unchecked send in the later entrant's transaction, lowering the pot either way; checks pass at block 26,660,000."
+  claims: "a2d42fc98a1af3ff2c75f43133596331c001687d06ba5456bc3ca245868fdb49"
 related: []
 ---
 

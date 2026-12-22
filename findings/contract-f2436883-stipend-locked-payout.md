@@ -2,7 +2,7 @@
 id: contract-f2436883-stipend-locked-payout
 format: 2
 title: 'Send1Get2 pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -87,7 +87,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by unchecked send; head 0xa6e2e910 has an EIP-7702 delegation and is paid; checks pass at block 26,660,000."
+  claims: "469f1330d3c5e606d5be8a3c72662bad90257806d79ad3d7ff6ab611cb1234e2"
 related: []
 ---
 

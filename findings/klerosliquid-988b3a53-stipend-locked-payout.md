@@ -1,8 +1,8 @@
 ---
 id: klerosliquid-988b3a53-stipend-locked-payout
 format: 2
-title: 'KlerosLiquid pays jurors only by a send that anyone can trigger'
-status: candidate
+title: 'KlerosLiquid pays jurors only by a send anyone may trigger'
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone may run a dispute''s payout and loses nothing if it fails; a coded juror''s fee stays in the court.'
 category: migration-notice
@@ -38,7 +38,7 @@ checks:
   file: KlerosLiquid.sol
   line: 1636
   has: 'function execute(uint _disputeID, uint _appeal, uint _iterations) external onlyDuringPeriod(_disputeID, Period.execution) {'
-  says: 'anyone can run a ruled dispute''s payout'
+  says: 'any account can run a ruled dispute''s payout'
   for: [what, evidence-1, justification]
 - id: push
   source: '0x988b3a538b618c7a603e1c11ab82cd16dbe28069'
@@ -104,13 +104,19 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute pays each coherent juror's ETH fee by an unchecked send and advances the round; a failed send leaves the fee unclaimable, and all checks pass at block 26,660,000."
+  claims: "7ff2fd9ad211cd58df9ca89658019f8119aa00ee361fa048d64f05abd1efe531"
 related: []
 ---
 
 ## What happens
 
-KlerosLiquid is the Kleros court. Once a dispute is ruled, anyone can run its payout, which sends each coherent juror its share of the fees with send. If the juror's account has code that can't take the 2,300-gas stipend, the vote is settled without the ETH and the juror can't claim it later.
+KlerosLiquid is the Kleros court. Once a dispute is ruled, anyone may run its payout, which sends each coherent juror its share of the fees with send. If the juror's account has code that can't take the 2,300-gas stipend, the vote is settled without the ETH and the juror can't claim it later.
 
 ## Evidence
 
@@ -121,7 +127,7 @@ KlerosLiquid is the Kleros court. Once a dispute is ruled, anyone can run its pa
 
 ### Mechanism
 
-execute(disputeID, appeal, iterations) (line 1636) has no caller check beyond the dispute's period. In its second pass over a round's votes it transfers the PNK reward and sends the ETH reward to vote.account (line 1667); the source says the send is unchecked to avoid blocking. repartitionsInEachRound is then raised, so a vote is never paid twice, and no function lets a juror claim a failed fee. PNK is not affected. A juror can run execute itself, but anyone else can run it first.
+execute(disputeID, appeal, iterations) (line 1636) is open to any account while the dispute is in its execution period. In its second pass over a round's votes it transfers the PNK reward and sends the ETH reward to vote.account (line 1667); the source says the send is unchecked to avoid blocking. repartitionsInEachRound is then raised, so a vote is never paid twice, and no function lets a juror claim a failed fee. PNK is not affected. A juror can run execute itself, but another account can run it first.
 
 The governor's path: executeGovernorProposal (line 1288), only the governor 0xe5bcea6f (KlerosGovernor), can send any amount to any address. Nothing obliges it, so it does not take the contract out (the lead on #4338, 2026-12-22). The governor can also change settings and the governor, not this code.
 

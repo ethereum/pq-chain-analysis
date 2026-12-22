@@ -2,7 +2,7 @@
 id: doubler-9605373a-stipend-locked-payout
 format: 2
 title: 'Doubler pays queued participants only by transfers a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by transfer; a coded participant can''t be paid, and it blocks everyone behind it.'
 category: migration-notice
@@ -90,7 +90,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: join() pays the queue head by transfer, so a coded head reverts every later entry; checks pass at block 26,660,000."
+  claims: "3f018eb8a491372285468c17a03e089fd51ef22643299b06f4dd1b3f713db7f1"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-ba6284ca-stipend-locked-payout
 format: 2
 title: 'Ethstick pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded one is marked paid and its payout goes out as a fee.'
 category: migration-notice
@@ -94,7 +94,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the fallback pays the queue head by unchecked send, marks it paid and moves the unpaid ETH on as fees; checks pass at block 26,660,000."
+  claims: "a087e4ac472e6a0bf9d49caa9674586a4a7b38527f768366d7ca0e94a7e617f3"
 related: []
 ---
 
