@@ -24,7 +24,7 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: funds-locked
+impact: liveness
 unfixed: no-vouch
 action: Tell the team the vault's admin can reopen the claim path; users then claim from an account without code,
   or keep an EIP-7702 delegation.
@@ -169,6 +169,7 @@ checks:
   for:
   - justification
   - what
+  - notes
 - id: admin-eoa
   code: '0xcd3cc9adb7c3b76c2a69f0a0703aac77c24f6035'
   is: empty
@@ -238,13 +239,15 @@ transferInByEverBridge (selector 0xc1a2d670) requires msg.sender to equal the ad
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: No ERC-1271 path: the final isValidSignature selector (0x1626ba7e) appears nowhere in the runtime code and no code asks a signer's contract.
-- Ruled out: The recovery call forwards all remaining gas, so this is not a fixed-gas failure; warming the signer with an access list would not change the outcome.
+- Ruled out: A fixed-gas failure: the recovery forwards all remaining gas; warming the signer would not change the outcome.
 - Ruled out: The signer-mismatch comparison sits between the recovery and the replay guard, so the reverts observed with a foreign signature come from the signature comparison, not the nonce check.
 - Ruled out: The owner's token-moving functions do not pay a named user: pulling tokens from the vault reverts because the vault answers to a different admin (0xCD3cC9adB7c3B76c2a69F0A0703aaC77c24F6035), and the other owner functions only change settings or move tokens between this contract and the vault.
-- Ruled out: In the recorded claim both address arguments carried the same user, so the comparison target is that user; the payout also went to that user.
-- Ruled out: The payout path's state: the vault's admin moved off the bridge after the sampled claim of block 25877601, so the path is shut at the pinned block and a live admin can restart it; the card states the closure.
+- Ruled out: In the recorded claim both address arguments carried the same user, who was also paid.
+- Ruled out: Funds locked: the vault holds no RISE and refuses the bridge's payout at the block; impact liveness.
+- Ruled out: A live payout path: the vault's admin moved off the bridge after the claim of block 25877601, so the path is shut at the block; a live admin can restart it.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: impact set to liveness, as the reader's note said (#4623).

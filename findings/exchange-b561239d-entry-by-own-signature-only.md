@@ -1,13 +1,13 @@
 ---
 id: exchange-b561239d-entry-by-own-signature-only
 format: 2
-title: DMEX futures traders whose accounts take real code can no longer trade
+title: DMEX futures traders with real code cannot trade or close positions early
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until a maker or taker moves its account to real code; the admin submits the trade, so the
-  signer cannot vouch.
+justification: 'Breaks only for a trader with real code: an admin sends the trade, so it can''t vouch; it waits for
+  settlement or expiry.'
 category: migration-notice
-pattern: PQ-21
+pattern: PQ-16
 study: ecrecover-caller-census
 as_of: 2026-11-18
 block: 26438999
@@ -25,8 +25,7 @@ value:
 activity: {}
 impact: liveness
 unfixed: no-vouch
-action: Tell makers and takers to finish trading here before moving their accounts to real code; an EIP-7702 delegation
-  keeps working.
+action: Tell traders to close open positions before their accounts take real code; an EIP-7702 delegation keeps working.
 evidence_level: source
 checks:
 - id: maker-hash
@@ -123,6 +122,60 @@ checks:
     uint256 multiplier, uint256 fundingRate) onlyAdmin returns (bytes32)
   says: the owner or an admin can create a futures contract
   for:
+  - notes
+- id: closes-position
+  source: '0xb561239d96ba2283bab9aabc3401828c05bdc753'
+  file: Exchange.sol
+  lines:
+  - 590
+  - 591
+  has: updatePositionSize(t.makerInversePositionHash, safeSub(retrievePosition(t.makerInversePositionHash)[0], tv.qty),
+    0);
+  says: a futuresTrade against the maker's opposite position reduces or closes that open position
+  for:
+  - justification
+  - what
+  - notes
+- id: closes-taker
+  source: '0xb561239d96ba2283bab9aabc3401828c05bdc753'
+  file: Exchange.sol
+  lines:
+  - 717
+  - 718
+  has: updatePositionSize(t.takerInversePositionHash, safeSub(retrievePosition(t.takerInversePositionHash)[0], tv.qty),
+    0);
+  says: the same trade reduces or closes the taker's opposite open position
+  for:
+  - what
+  - notes
+- id: trade-before-expiry
+  source: '0xb561239d96ba2283bab9aabc3401828c05bdc753'
+  file: Exchange.sol
+  line: 394
+  has: if (block.number > futuresContracts[t.futuresContract].expirationBlock
+  says: futuresTrade fills nothing once the market has expired, closed or broken
+  for:
+  - notes
+- id: close-after-settle
+  source: '0xb561239d96ba2283bab9aabc3401828c05bdc753'
+  file: Exchange.sol
+  line: 1451
+  has: if (futuresContracts[futuresContract].closed == false && futuresContracts[futuresContract].expirationBlock != 0)
+    throw;
+  says: closeFuturesPosition reverts until the market has been settled
+  for:
+  - justification
+  - what
+  - notes
+- id: release-after-period
+  source: '0xb561239d96ba2283bab9aabc3401828c05bdc753'
+  file: Exchange.sol
+  line: 1325
+  has: DMEX_Base(exchangeContract).getInactivityReleasePeriod()) > block.number) throw;
+  says: forceReleaseReserve reverts until the inactivity period after the market's expiry has passed
+  for:
+  - justification
+  - what
   - notes
 - id: close-direct
   source: '0xb561239d96ba2283bab9aabc3401828c05bdc753'
@@ -319,7 +372,7 @@ related: []
 
 ## What happens
 
-Trades fill only when both ECDSA signatures recover to the named parties. An admin submits it: a maker or taker whose account takes real code cannot trade or vouch in that call; warming does not help. Trading is dormant since 2019; settled positions close directly, and an EIP-7702 delegation works.
+Trades fill only when both ECDSA signatures recover to the named parties, and a trade also closes an open position. An admin sends it, so a trader with real code cannot vouch, and waits for settlement or the release period after expiry. Trading is dormant since 2019; an EIP-7702 delegation works.
 
 ## Evidence
 
@@ -331,20 +384,21 @@ Trades fill only when both ECDSA signatures recover to the named parties. An adm
 
 ### Mechanism
 
-futuresTrade (Exchange.sol lines 327-334) carries the onlyAdmin modifier (line 253: msg.sender != owner && !admins[msg.sender]). makerOrderHash (line 365) hashes this contract, the futures contract, the maker, amount, price, side and nonce; takerOrderHash (line 366) the taker. Lines 401 and 408 recover each signature with ecrecover over the Ethereum-signed-message hash and return 0 with LogError(INVALID_SIGNATURE) unless it equals the maker or taker named in the call. No ERC-1271 call exists. futuresTrade never calls the maker or taker; it calls DMEX_Base at exchangeContract for balances and reserves. Under EIP-8151 a maker or taker whose account has real code recovers nothing, so the trade returns 0. The amended vouch cannot be set in the admin's transaction: the signer's code does not run before the check. closeFuturesPosition (lines 1442-1445) and forceReleaseReserve (lines 1321-1328) act on msg.sender directly, so positions need no signature. The contract is not a proxy and has no upgrade function. The census records 74 recoveries, last at block 8,407,257 (2019).
+futuresTrade (lines 327-334) is onlyAdmin (line 253). It hashes each order with this contract, the market, the party, amount, price, side and nonce (365-366), recovers each signature with ecrecover over the signed-message hash (401, 408) and returns 0 unless it equals the maker or taker named in the call. It never calls the maker or taker. Under EIP-8151 a party with real code recovers nothing, and the admin sends the call, so the party's code cannot run first to vouch: no-vouch. A trade against a party's opposite position reduces or closes it (590 and 717, twins at 843 and 966), so a trader with real code cannot close an open position before the market ends. The direct exits come later: closeFuturesPosition (1442-1451) once the market is settled, forceReleaseReserve (1321-1328) once the inactivity period after expiry has passed. No proxy, no upgrade function. The census records 74 recoveries, the last at block 8,407,257 (2019).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for signers with real code: the code calls ecrecover directly (lines 401, 408) and the runtime code holds no isValidSignature selector.
-- Ruled out: a fixed gas amount on the recovery: the two calls to the precompile at address 1 forward all remaining gas (GAS then CALL in the runtime code), so the new price alone does not stop them.
-- Ruled out: a direct path that places a trade: futuresTrade (line 334) and batchFuturesTrade (line 1139) both carry onlyAdmin, and no function places or fills an order for the caller.
-- Ruled out: funds locked by this contract's signature check: the contract holds no ETH at the block; settled positions close by a direct call (closeFuturesPosition, lines 1442-1445), forceReleaseReserve (lines 1321-1328) acts on msg.sender, and user balances sit in the DMEX base exchange at 0x1059…063d.
-- Ruled out: a closed path: the owner is an account without code with nonce 921, holds the admin role, and can set admins and create futures contracts (setAdmin lines 247-248; createFuturesContract line 148); dormant, not closed.
-- Ruled out: the amended text covering the card: the maker and taker sign and are the ones who lose, but the admin sends the transaction and futuresTrade does not call the maker or taker, so their code cannot have run first to vouch; warming changes only the recovery's price, not the empty result.
-- Ruled out: another copy of the code: the row counts one address running it, and this address holds its own owner and exchange state (owner() and exchangeContract() at the block).
+- Ruled out: an ERC-1271 path: ecrecover is called directly (401, 408) and the runtime code holds no isValidSignature selector.
+- Ruled out: a fixed gas amount: both recoveries forward all remaining gas (GAS then CALL), so the price alone does not stop them.
+- Ruled out: entry only: the signed trade also closes a position the trader holds, and before settlement no direct call does; futuresTrade and batchFuturesTrade (1139) are both onlyAdmin.
+- Ruled out: funds locked for good: the later direct exits pay, the contract holds no ETH at the block, and user balances sit in the DMEX base exchange at 0x1059…063d; impact liveness.
+- Ruled out: a closed path: the owner, an account without code with nonce 921, holds the admin role and can set admins (247-248) and create markets (148); dormant, not closed.
+- Ruled out: coverage by the amended text: the traders sign and lose, the admin sends; warming changes only the recovery's price.
+- Ruled out: another copy: this address holds its own owner and exchange state (owner() and exchangeContract() at the block).
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: moved from PQ-21 to PQ-16, like DMEX_Trading at dmex-trading-ab851380: a trade also closes a position (#4623).
