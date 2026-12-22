@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Before the owner takes real code, plan on direct execute calls, or upgrade to logic that asks an owner with
   code via ERC-1271.
 evidence_level: source
@@ -168,6 +169,11 @@ checks:
   says: the account holds no ETH at the block
   for:
   - evidence-3
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -200,12 +206,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SimpleAccount.sol:107-110 recovers only the owner with ECDSA, 1626ba7e absent; eth_calls from the owner to execute and upgradeToAndCall succeed while others are refused"
   claims: "f57cb265c732b373098d1a7e5b433254ecbcbfcd22022bfb04230f84f3ddeb89"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "818d7a8ab8e2284860c48163407cde34e1812448d7951e6280a26496f870ecfd"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account runs a user operation when its owner signs it with ECDSA, and also lets the owner call execute or upgrade it directly. If the owner's account takes real code, signed operations stop; direct calls still work, and an EIP-7702 delegation keeps both.
+This account runs a user operation when its owner signs it with ECDSA, and also lets the owner call execute directly. If the owner's account takes real code, they stop: the recovery runs before any code of the owner. Direct calls still work.
 
 ## Evidence
 
@@ -232,3 +244,4 @@ The address is an ERC-1967 proxy whose implementation slot holds PayPangeaAccoun
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

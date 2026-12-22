@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Call execute directly, or upgrade to code with another signer, before the owner's account takes real code.
 evidence_level: bytecode
 checks:
@@ -129,6 +130,11 @@ checks:
   says: nor before block 23,000,000
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -159,12 +165,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Implementation bytecode carries ECDSA errors and the eth-signed-message prefix with no 1271 selector; owner execute succeeds and others revert on the node, so only the signed userop path is lost"
   claims: "d4c123ef7538967481768ea806c0ddb3ebc76d270135a22e9bf995fc189f2cfd"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "492f1bb288abd5e28be7398f039af264d0400cfafd7259df9dbe00e6653f64c1"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account accepts user operations signed by its one owner key. If the owner's account takes real code, signed operations fail; the owner can still call execute directly. Its entry-point nonce for key 0 is still 0.
+This ERC-4337 smart account accepts user operations signed by its one owner key. If the owner's account takes real code, signed operations fail; the owner can still call execute directly, and no vouch can be set in the bundler's validation. Its entry-point nonce for key 0 is still 0.
 
 ## Evidence
 
@@ -189,3 +201,4 @@ EIP-1967 proxy to unverified implementation 0x8df6945c5b70b7c7c1a0a95fd38c26963b
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

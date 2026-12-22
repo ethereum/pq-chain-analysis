@@ -1,10 +1,11 @@
 ---
 id: contract-c94f136e-fixed-signer
 format: 2
-title: Owner check lets any caller in if the fixed owner key takes real code
+title: 'Fixed owner key: if it takes code, anyone could pass with a junk signature'
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing changes unless the owner's account takes real code; no function replaces the owner key.
+justification: Breaks only if the owner key takes code; it cannot vouch in a stranger's transaction, so a junk signature
+  would pass.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
+unfixed: third-party
 action: Retire this contract before the owner's account takes real code, since no function can replace the owner
   key.
 evidence_level: bytecode
@@ -227,12 +229,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner-stub and pass-stub pass; zeroing slot 0 (v, read only by owner() at 0x6ab) makes ecrecover return empty, the same output EIP-8151 gives for an owner with code"
   claims: "0cbab2eaf442cbfb1d5e5013a12ca5f428c30822e14155502c0c42d595f62444"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
+  claims: "b7ee393c915a9af8ed420b3990019fbf308658b3ee5791d887ea68aa236a4b5f"
 related: []
 ---
 
 ## What happens
 
-The owner's signature lets a named caller make calls from this contract or send its ETH to the owner. The path is live: the owner key is fixed, has sent transactions and its account has no code. If that account takes real code, the owner reads as zero and a signature that recovers nothing passes.
+The owner's signature lets a named caller make calls from this contract or send its ETH to the owner. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
 
 ## Evidence
 
@@ -243,7 +251,7 @@ The owner's signature lets a named caller make calls from this contract or send 
 
 ### Mechanism
 
-owner() recovers an address from a constant hash and the signature in slots 0, 2 and 1; at the block it is an account with no code that has sent transactions. Selector 0x56c91c6f takes a signature, a salt and a caller, requires the sender to be that caller, hashes chain id, this address, the caller and the salt with the signed message prefix, marks the hash used, requires the recovered address to equal owner(), and sends the whole ETH balance to owner(). The fallback, for call data of 117 bytes or more, reads a signature, a salt and a caller, requires the sender to be that caller, recovers the signer of the hashed batch and, when it equals owner(), marks the message used and makes each call of the batch from the contract with no ETH; otherwise it only logs. Under EIP-8151, an owner with real code makes owner() return zero, and a signature that recovers nothing then matches it on both paths.
+owner() recovers an address from a constant hash and the signature in slots 0, 2 and 1; at the block it is an account with no code that has sent transactions. Selector 0x56c91c6f takes a signature, a salt and a caller, requires the sender to be that caller, hashes chain id, this address, the caller and the salt with the signed message prefix, marks the hash used, requires the recovered address to equal owner(), and sends the whole ETH balance to owner(). The fallback, for call data of 117 bytes or more, reads a signature, a salt and a caller, requires the sender to be that caller, recovers the signer of the hashed batch and, when it equals owner(), marks the message used and makes each call of the batch from the contract with no ETH; otherwise it only logs. Under EIP-8151 an owner with real code makes owner() read zero, which a junk signature also recovers; the vouch would not help, as a stranger's transaction runs no owner code and the stranger would gain. Recoveries get all gas, so 5,900 gas cold would stop nothing.
 
 ### Checks
 
@@ -260,3 +268,4 @@ owner() recovers an address from a constant hash and the signature in slots 0, 2
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151.

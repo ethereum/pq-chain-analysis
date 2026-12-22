@@ -21,9 +21,11 @@ contract:
 value:
   usd: 111
   basis: held
+  whose: operator
 activity:
   txs_90d: 12982
 impact: liveness
+unfixed: no-vouch
 action: Replace the signer with transferOwnership before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -86,6 +88,29 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: validate-sel
+  bytecode: '0x8b1f6cb5d062aa2ce8d581942bbb960420d875ba'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: whose
+  call: '0x8b1f6cb5d062aa2ce8d581942bbb960420d875ba'
+  fn: withdrawTo(address,uint256)()
+  args:
+  - '0x3cfdc212769c890907bce93d3d8c2c53de6a7a89'
+  - 1
+  from: '0x3cfdc212769c890907bce93d3d8c2c53de6a7a89'
+  is: ''
+  says: the owner can withdraw the EntryPoint deposit, so what the paymaster holds is the operator's
+  for:
+  - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -93,13 +118,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers its owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "76aef5246c270ae11633227f7e4418ed85934ece89b8f9de4ffd53952a7c688e"
 related: []
 ---
 
 ## What happens
 
-CandidePaymaster07 checks an ECDSA signature in _validatePaymasterUserOp and accepts only its owner. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. transferOwnership changes the signer.
+CandidePaymaster07 checks an ECDSA signature in _validatePaymasterUserOp and accepts only its owner; transferOwnership changes the signer. If that account takes real code its signatures are refused; the check runs in the bundler's transaction, before the signer's code can, so no vouch can be set.
 
 ## Evidence
 
@@ -125,3 +156,4 @@ _validatePaymasterUserOp (contracts/CandidePaymaster07.sol, line 257) recovers a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

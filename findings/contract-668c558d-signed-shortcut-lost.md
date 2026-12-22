@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Send operations to this account directly from the owner's address, not through the entry point, once that
   address takes real code.
 evidence_level: bytecode
@@ -142,6 +143,11 @@ checks:
   says: the account code pushes no constant 3,000
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -172,12 +178,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the bytecode signature check refusing a foreign key, the owner direct execute path with other callers refused, the stored owner and the balance. PQ-19 at INFORMATIONAL fits, and the card stays a candidate because the logic is bytecode evidence."
   claims: "066cbc0b4079ed19ec510edf9d6178e8044aeaad061fbfd03254ef87ad6ca196"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "917a16f56f803e23ec583dfc2faa354e84be1869bc2de530c81c3d76609fbbe6"
 related: []
 ---
 
 ## What happens
 
-This smart account runs operations relayed by an ERC-4337 entry point only with an ECDSA signature of its owner key. If the owner's account takes real code, relayed operations stop; an EIP-7702 delegation keeps working. The owner can still call the account directly.
+This smart account runs operations relayed by an ERC-4337 entry point only with an ECDSA signature of its owner key. If the owner's account takes real code, relayed operations stop; the owner can still call the account directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -202,3 +214,4 @@ The address is an ERC-1967 proxy whose implementation 0x4cc8335e (unverified) ha
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

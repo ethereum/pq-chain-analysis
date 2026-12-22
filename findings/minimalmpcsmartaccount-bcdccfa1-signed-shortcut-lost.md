@@ -28,6 +28,7 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
+unfixed: no-vouch
 action: Keep the owner key an EOA or an EIP-7702 delegation; after giving it real code, act through direct calls
   from it.
 evidence_level: source
@@ -140,6 +141,11 @@ checks:
   says: the verified source names the ZenX Wallet team
   for:
   - project
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -178,12 +184,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: UserOps and isValidSignature compare tryRecover with mpcPublicKey (949-956, 839-848) with no ERC-1271 fallback; execute and onlyOwner take the key directly (305, 1083); only the recovery module replaces it (623)"
   claims: "c29c523b3869b5b002c5e9851dc33aed6117de0dd78c5c8e89e29852c43cbd33"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner key; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "b6d83e531041da84550d94575a2ffb120cf0d2a7d448fca5508e33190d4311fb"
 related: []
 ---
 
 ## What happens
 
-This smart account runs ERC-4337 operations and answers dapp signature checks when its stored owner key signs with ECDSA. If the owner key's account takes real code, those signatures stop counting; an EIP-7702 delegation keeps working. The owner can still call the account directly.
+This smart account runs ERC-4337 operations and answers dapp signature checks when its stored owner key signs with ECDSA. If the owner key's account takes real code, its signatures stop counting: the recovery runs before any code of the owner. The owner can still call the account directly.
 
 ## Evidence
 
@@ -208,3 +220,4 @@ The proxy delegates to MinimalMPCSmartAccount (EIP-1967 slot read). validateUser
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

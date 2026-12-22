@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Before moving the admin account to real code, plan to call execute from it directly; signed operations stop.
 evidence_level: bytecode
 checks:
@@ -81,6 +82,18 @@ checks:
   for:
   - justification
   - what
+- id: validate-sel
+  bytecode: '0x0f8705688ac8cf7829c1387331bf048e9af65c6c'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,12 +121,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that pass on the node: ECDSA recovery, validateUserOp, isValidSignature, execute open to an admin or the entry point, the v0.6 entry point and one admin with no code (getAllSigners is empty). A signed path is lost while the admin can still call execute directly, so PQ-19 as an INFORMATIONAL migration notice with impact liveness is correct."
   claims: "dfc5817a6d9cacceca52d94161f4ffb57aeb9c970102382d57a80f004a5abc15"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the admin by plain ECDSA in the bundler's transaction; the admin's code cannot run first, so no vouch can be set; unfixed no-vouch holds."
+  claims: "00c00360263228889251662c2c142d86feaabb5a3aea0c690ba5f550a6ec062b"
 related: []
 ---
 
 ## What happens
 
-This smart account accepts operations through the ERC-4337 entry point and answers signature checks for apps when an ECDSA signature recovers to its admin. If the admin's account takes real code, those signatures stop counting; the admin can still call execute directly.
+This smart account accepts entry-point operations and answers signature checks for apps when ECDSA recovers its admin. If the admin's account takes real code, those signatures stop counting; the admin can still call execute directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -135,3 +154,4 @@ Minimal clone of an unverified thirdweb-style account implementation. validateUs
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

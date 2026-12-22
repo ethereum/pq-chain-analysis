@@ -1,11 +1,11 @@
 ---
 id: dmex-base-2101e480-signed-shortcut-lost
 format: 2
-title: Exchange users with real code lose signed withdrawals; ETH comes only by send
+title: DMEX users with real code lose signed withdrawals, but can still withdraw
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only for users who move to real code; tokens still leave directly, ETH only by a 2,300-gas
-  send.
+justification: 'Breaks only for a user with real code: an admin sends signed withdrawals, so it cannot vouch; its own
+  exit still pays.'
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,8 +25,9 @@ value:
   basis: held
 activity:
   txs_90d: 2
-impact: funds-locked
-action: Withdraw your ETH before moving your account to real code; tokens can still be withdrawn directly afterwards.
+impact: liveness
+unfixed: no-vouch
+action: Tell users to exit with withdraw, which needs no signature; signed withdrawals refuse an account with real code.
 evidence_level: source
 checks:
 - id: sig
@@ -36,10 +37,10 @@ checks:
   has: if (ecrecover(keccak256("\x19Ethereum Signed Message:\n32", hash), v, r, s) != user) throw;
   says: a signed withdrawal throws unless the recovered signer is the user
   for:
-  - action
   - evidence-1
   - justification
   - what
+  - action
 - id: admin
   source: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
   file: DMEX_Base.sol
@@ -47,6 +48,8 @@ checks:
   has: ) onlyAdmin returns (bool success) {
   says: only an admin or the owner submits a signed withdrawal
   for:
+  - evidence-1
+  - justification
   - what
 - id: direct
   source: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
@@ -58,7 +61,7 @@ checks:
   says: withdraw pays the caller its own available balance with no signature
   for:
   - action
-  - evidence-1
+  - evidence-2
   - justification
   - what
   - whose
@@ -69,9 +72,7 @@ checks:
   has: if (!msg.sender.send(amount)) throw;
   says: direct ETH withdrawals use send, a 2,300-gas transfer
   for:
-  - action
-  - justification
-  - what
+  - notes
 - id: balances
   source: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
   file: DMEX_Base.sol
@@ -104,7 +105,7 @@ checks:
   has: if (!user.send(safeSub(amount, feeWithdrawal))) throw;
   says: the signed withdrawal also pays ETH by a 2,300-gas send
   for:
-  - action
+  - notes
 - id: destroy-started
   call: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
   fn: destroyBlock()(uint256)
@@ -112,6 +113,121 @@ checks:
   says: the owner called destroyContract at block 18,499,505
   for:
   - notes
+- id: gate-ptoken
+  source: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
+  file: DMEX_Base.sol
+  line: 426
+  has: onlyAdmin returns (bool success)
+  says: only an admin can send pTokenRedeemForUser
+  for:
+  - notes
+- id: gate
+  source: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
+  file: DMEX_Base.sol
+  lines:
+  - 98
+  - 101
+  has: if (msg.sender != owner && !admins[msg.sender]) throw;
+  says: an admin is the owner or an account the owner listed; anyone else is refused
+  for:
+  - what
+  - justification
+  - evidence-1
+- id: signed-sender
+  call: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
+  data: '0xdbb7dc950000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000132dc92a41a8c8000000000000000000000000009a6f377f517d7cede7331c31b0ea6354f94a43d70000000000000000000000000000000000000000000000000000017d79c998ac000000000000000000000000000000000000000000000000000000000000001cf9c5840d0f56b051bdc464b7636a422e6ce8e4a3fee7909902b4f70ecffdaff0449d3f0b0788ede09111c807aeb26b9510af8cf83761bef9bb32b7f52ff8baa500000000000000000000000000000000000000000000000000764ec77fb6c400'
+  from: '0x5d24a9d06df0cdf876132cfc445a247e4533091a'
+  at: 13725740
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the last signed withdrawal found, one block earlier, passes when its real sender sends it
+  for:
+  - notes
+  - evidence-1
+- id: signed-other
+  call: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
+  data: '0xdbb7dc950000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000132dc92a41a8c8000000000000000000000000009a6f377f517d7cede7331c31b0ea6354f94a43d70000000000000000000000000000000000000000000000000000017d79c998ac000000000000000000000000000000000000000000000000000000000000001cf9c5840d0f56b051bdc464b7636a422e6ce8e4a3fee7909902b4f70ecffdaff0449d3f0b0788ede09111c807aeb26b9510af8cf83761bef9bb32b7f52ff8baa500000000000000000000000000000000000000000000000000764ec77fb6c400'
+  from: '0x000000000000000000000000000000000000beef'
+  at: 13725740
+  reverts: true
+  says: the same call reverts when another account sends it
+  for:
+  - justification
+  - evidence-1
+  - notes
+- id: signed-tx
+  tx: '0xc9dcff379398134f6e05a6373a1d650575b230f83558a6a9a2a5cd9fe9828ea9'
+  to: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
+  ok: true
+  says: the last signed withdrawal found on chain
+  for:
+  - notes
+- id: admin-now
+  call: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
+  fn: admins(address)(bool)
+  args:
+  - '0x5d24a9d06df0cdf876132cfc445a247e4533091a'
+  is: true
+  says: the account that sent it is still an admin at the block
+  for:
+  - what
+  - notes
+- id: fee-with
+  source: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
+  file: DMEX_Base.sol
+  line: 380
+  has: addBalance(token, gasFeeAccount, feeWithdrawal);
+  says: a signed withdrawal credits its fee to gasFeeAccount
+  for:
+  - notes
+- id: fee-account
+  call: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
+  fn: gasFeeAccount()(address)
+  is: '0x95445852148540acb6fcb9e39856d15f1c416381'
+  says: gasFeeAccount is the owner, not the sending admin
+  for:
+  - notes
+- id: unreserved
+  source: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
+  file: DMEX_Base.sol
+  line: 326
+  has: if (availableBalanceOf(token, msg.sender) < amount) throw;
+  says: withdraw pays only the balance that no open position reserves, and has no wait
+  for:
+  - what
+  - evidence-2
+- id: reserve-gate
+  source: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
+  file: DMEX_Base.sol
+  line: 214
+  has: onlyFuturesContract returns (bool success)
+  says: only the trading contract sets a reserve
+  for:
+  - notes
+- id: trading
+  call: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
+  fn: fistFuturesContract()(address)
+  is: '0xab8513802ee8d1958f04d181926bc33e5030d478'
+  says: the one trading contract
+  for:
+  - notes
+- id: close
+  source: '0xab8513802ee8d1958f04d181926bc33e5030d478'
+  file: DMEX_Trading.sol
+  lines:
+  - 1208
+  - 1210
+  has: closeFuturesPositionInternal(futuresContract, side, msg.sender, poolAddress, takerFee);
+  says: a user closes its own position by a direct call, with no signature
+  for:
+  - notes
+- id: exit-used
+  tx: '0x2572fde4a1ac42b625af0277071953fc8451d87f66ff39627c502f5ffe364352'
+  to: '0x2101e480e22c953b37b9d0fe6551c1354fe705e6'
+  ok: true
+  says: a user withdrew directly
+  for:
+  - evidence-2
+  - action
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -123,62 +239,80 @@ reviews:
   date: 2026-12-09
   by: ai-assisted
   verdict: refuted
-  note: 'disagree: impact: should be funds-locked, not liveness: after migrating, the only ETH exit is withdraw''s
-    2,300-gas send (line 331) and the signed path needs the user''s signature (AGENTS.md rule).; action: should
-    say withdraw (at least ETH) before migrating, or make sure the account''s code accepts a 2,300-gas transfer;
-    ''once it has real code'' is too late for ETH.; title/justification: ''keep direct ones'' / ''can still withdraw
-    directly'' hold for tokens only, not for ETH to account code that needs more than 2 (the card was edited after
-    this answer)'
+  note: 'disagree: impact: should be funds-locked, not liveness: after migrating, the only ETH exit is withdraw''s 2,300-gas
+    send (line 331) and the signed path needs the user''s signature (AGENTS.md rule).; action: should say withdraw (at
+    least ETH) before migrating, or make sure the account''s code accepts a 2,300-gas transfer; ''once it has real code''
+    is too late for ETH.; title/justification: ''keep direct ones'' / ''can still withdraw directly'' hold for tokens
+    only, not for ETH to account code that needs more than 2 (the card was edited after this answer)'
 - who: reader-26, the reader who settled the row (also its author)
   date: 2026-12-09
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: DMEX_Base (verified): withdrawForUser and pTokenRedeemForUser (admin only) pay a user only on
-    a request whose ecrecover signer is that user, while withdraw and pTokenRedeem let the user move the same balance
-    by a direct call. A user whose account takes real code loses only the signed path: a migration notice (PQ-19),
-    re-rated from the old LOW to INFORMATIONAL. The refuter objected: ETH leaves by either path only as a 2,300-gas
-    send (lines 331, 383), so for a user whose code refuses such a send the ETH is locked (AGENTS.md: impact funds-locked);
-    the action came too late for ETH; and the card left out that the owner called destroyContract at block 18,499,505.
-    The reader agreed, set impact funds-locked and rewrote the title, justification and action (withdraw ETH before
-    migrating), and noted under ruled out that destroyContract never sets destroyed, so the exchange stays open.
-    When the signed path last ran stays an open question.'
-- who: "reader-26"
+  note: 're-rated: DMEX_Base (verified): withdrawForUser and pTokenRedeemForUser (admin only) pay a user only on a request
+    whose ecrecover signer is that user, while withdraw and pTokenRedeem let the user move the same balance by a direct
+    call. A user whose account takes real code loses only the signed path: a migration notice (PQ-19), re-rated from
+    the old LOW to INFORMATIONAL. The refuter objected: ETH leaves by either path only as a 2,300-gas send (lines 331,
+    383), so for a user whose code refuses such a send the ETH is locked (AGENTS.md: impact funds-locked); the action
+    came too late for ETH; and the card left out that the owner called destroyContract at block 18,499,505. The reader
+    agreed, set impact funds-locked and rewrote the title, justification and action (withdraw ETH before migrating),
+    and noted under ruled out that destroyContract never sets destroyed, so the exchange stays open. When the signed
+    path last ran stays an open question.'
+- who: reader-26
   date: 2026-12-09
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: withdrawForUser/pTokenRedeemForUser require ecrecover==user (line 374); withdraw/pTokenRedeem move the same balance by direct call with no signature (lines 324-334)"
-  claims: "7d427d4e42552e3abece94a7b578a0ea7d33657c8453578b5ca1409aea06cf03"
+  note: 'tools/verify_card.py, another model, from --prepare: withdrawForUser/pTokenRedeemForUser require ecrecover==user
+    (line 374); withdraw/pTokenRedeem move the same balance by direct call with no signature (lines 324-334)'
+  claims: 7d427d4e42552e3abece94a7b578a0ea7d33657c8453578b5ca1409aea06cf03
+- who: skylenet:T-01a28f1f-6d4d-70b1-a528-dfd5c5b54c1b, DeepSeek
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the user sends withdraw itself (no signature), so its code runs first and warms it for the 2,300-gas
+    send; the admin-submitted signed withdrawal is vouched by the user''s wallet when the admin calls it first.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only a set party sends the signed call; its sender passes and another account reverts. Direct exit, wait cap and fee receiver are each backed by a check. Checks and header facts re-ran ok."
+  claims: "d1f7c8f3b6682e4e4b3af6c88bb67d5860ce870a61b400599525fe3deba655b9"
 related: []
 ---
 
 ## What happens
 
-This exchange keeps users' ETH and token balances. An admin can withdraw for a user who signed the request with ECDSA. A user whose account takes real code can no longer sign one; an EIP-7702 delegation keeps working. The user can still call withdraw; ETH then comes as a 2,300-gas transfer.
+An admin sends withdrawals on users' signatures. A user with real code cannot vouch in the admin's call, so the call refuses it. It keeps its money: withdraw pays the caller at once, without a signature, all of its balance that no open futures position reserves.
 
 ## Evidence
 
-- [withdrawForUser](https://etherscan.io/address/0x2101e480e22c953b37b9d0fe6551c1354fe705e6#code) requires the recovered signer to be the user; withdraw pays the caller with no signature.
+- [withdrawForUser](https://etherscan.io/address/0x2101e480e22c953b37b9d0fe6551c1354fe705e6#code) can be sent only by an admin, and reverts unless the signature recovers to the user.
+- [withdraw](https://etherscan.io/address/0x2101e480e22c953b37b9d0fe6551c1354fe705e6#code) pays the caller its unreserved balance with no wait; [a user did so](https://etherscan.io/tx/0x2572fde4a1ac42b625af0277071953fc8451d87f66ff39627c502f5ffe364352).
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdrawForUser and pTokenRedeemForUser (onlyAdmin, lines 361-441) hash the request, recover the signer of its eth_sign digest with ecrecover and throw unless it equals the user named in the call, then debit that user and pay out. batchWithdrawForUser loops over withdrawForUser. withdraw (line 324) and pTokenRedeem (line 338) let a user move the same available balance with a direct call, no signature. withdraw sends ETH with send (2,300 gas). The contract holds 19.42 ETH at the block; destroyed is false.
+withdrawForUser (DMEX_Base.sol 361-388), batchWithdrawForUser (390-413) and pTokenRedeemForUser (416-441) are onlyAdmin (98-101) and require ecrecover to give the user (374, 430). With real code at a user's account the recovery is empty and the call reverts. The user does not send these calls and cannot make the admin run its code first: no-vouch under the lead's interim rule of 2026-12-21 (#209).
+
+The direct exit: withdraw (324-336) and pTokenRedeem (338-346) pay msg.sender from its available balance, with no wait and no signature. The reserve is the margin of open positions; only the trading contract 0xab851380 changes it (214-249), and a user closes a settled position there by its own call (DMEX_Trading.sol 1208-1211). ETH leaves by a 2,300-gas send (331) that the holder sends itself, so it is not a lock (#3455).
+
+What the sender earns: the withdrawal fee goes to gasFeeAccount (380, 436), which is the owner 0x95445852. The sending admin 0x5d24a9d0 is another account and the contract pays it nothing.
+
+Use: the last signed withdrawal found is of 2 December 2021 (block 13,725,741; a lead from XATU). Its sender is still an admin. Users still withdraw directly.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: a lock of tokens: withdraw and pTokenRedeem stay open to the user by direct call, with no inactivity wait (lines 324-345); ETH from either path comes by a 2,300-gas send (lines 331 and 383).
+- Ruled out: covered by the vouch (the earlier reading): only an admin sends the signed calls, never the user who loses them.
+- Ruled out: funds locked: withdraw needs no signature and has no wait.
 - Ruled out: an ERC-1271 path: none in the source.
 - Ruled out: upgradeability: no proxy, no upgrade function in the source.
-- Ruled out: a shutdown: the owner called destroyContract at block 18,499,505, which sets destroyBlock but never destroyed, so releaseFundsAfterDestroy cannot run and the exchange stays open (lines 159-163, 348-350).
-
-### Questions
-
-- When did an admin last run a signed withdrawal here? The study's table shows recoveries up to block 13,725,741 (December 2021); the logs after that were not read.
+- Ruled out: a shutdown: destroyContract, called at block 18,499,505, sets destroyBlock but never destroyed, so the exchange stays open (159-164, 348-350).
+- The signed orders of the trading contract are checked there, not here.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209). Impact funds-locked to liveness: the holder sends its own exit (#3455), which has no wait (#4311). The open question on the last signed withdrawal is answered.

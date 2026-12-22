@@ -20,7 +20,7 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: funds-locked
+impact: liveness
 action: Keep this account's EIP-7702 delegation, or move it to logic that accepts another key, before it takes real
   code.
 evidence_level: source
@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute (DelegateContract.sol:70,76-77) needs a self-call and a signature recovering the account itself; node reads delegation, batch nonce 10, ETH and USDC as stated"
   claims: "ddff40ab0ab793007a029e21df685a59304f9181ba932e53279505b6d908eb06"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "477b9b4ba5018c9f87dc6cfb100c31394d012e2e66c4f917d13c0c74d9673381"
 related: []
 ---
 
@@ -184,3 +190,4 @@ The address is an EOA (nonce 146) whose code is the EIP-7702 indicator to the ve
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

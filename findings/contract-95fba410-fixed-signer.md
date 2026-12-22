@@ -1,11 +1,11 @@
 ---
 id: contract-95fba410-fixed-signer
 format: 2
-title: 'Fixed owner key: if it takes real code, a junk signature passes'
+title: 'Fixed owner key: if it takes code, anyone could pass with a junk signature'
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks unless the owner key takes real code; no function replaces it, and then a junk signature
-  passes.
+justification: Breaks only if the owner key takes code; it cannot vouch in a stranger's transaction, so a junk signature
+  would pass.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
+unfixed: third-party
 action: Keep the owner key off real code (an EIP-7702 delegation is fine), or claim the ETH out first; no function
   replaces that key.
 evidence_level: bytecode
@@ -271,12 +272,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner() recovers a fixed stored signature; zero and hypo show a junk claim passes once it reads zero, and an archive call with a well-formed batch confirms the fallback calls then too; key is live"
   claims: "229f3ef28b7538f7e95a1756f0f7a7008a72c91bb0b96238df4f0a6beae21cd7"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
+  claims: "cd640a0f281b2c3436b78e385d4fbce5acc564e25b892cff12144943f0632814"
 related: []
 ---
 
 ## What happens
 
-It pays its ETH to its owner, or makes calls, only on that owner's ECDSA signature; the key is fixed at deployment. The claim is live: the key is a plain account. If it takes real code, a bad signature passes both paths: anyone can send the ETH to the zero address or make calls.
+It pays its ETH to its owner, or makes calls, only on that owner's ECDSA signature; the key is fixed at deployment. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
 
 ## Evidence
 
@@ -288,7 +295,7 @@ It pays its ETH to its owner, or makes calls, only on that owner's ECDSA signatu
 
 ### Mechanism
 
-owner() recovers an address with ECDSA from a constant digest and v, r, s kept in storage slots 0 to 2; at the block it reads the owner key. The claim function 0x56c91c6f(r, s, v, nonce, caller) refuses any sender but the named caller, then refuses any signature that does not recover to owner(), including when the owner sends it itself. With a test key's signature put in slots 0 to 2, a claim that key signs passes, and it reverts when the owner's code refuses ETH: the whole balance goes to owner(). With slot 0 zeroed, the stored signature recovers nothing, owner() reads zero, and a claim whose signature recovers nothing passes: this is what EIP-8151 does once the owner key has real code. The precompile gets all remaining gas.
+owner() recovers an address with ECDSA from a constant digest and v, r, s kept in storage slots 0 to 2; at the block it reads the owner key. The claim function 0x56c91c6f(r, s, v, nonce, caller) refuses any sender but the named caller, then refuses any signature that does not recover to owner(), including when the owner sends it itself. With a test key's signature put in slots 0 to 2, a claim that key signs passes, and it reverts when the owner's code refuses ETH: the whole balance goes to owner(). With slot 0 zeroed, the stored signature recovers nothing, owner() reads zero, and a claim whose signature recovers nothing passes: this is what EIP-8151 does once the owner key has real code. The precompile gets all remaining gas. Amended text: owner() returns the owner only where the owner's code ran first and vouched; a stranger's transaction runs none, and the stranger would gain. Recoveries get all gas, so 5,900 gas cold would stop nothing.
 
 ### Checks
 
@@ -302,3 +309,4 @@ owner() recovers an address with ECDSA from a constant digest and v, r, s kept i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151.

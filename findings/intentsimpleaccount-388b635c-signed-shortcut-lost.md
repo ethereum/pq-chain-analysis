@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Plan to call the account directly from the owner before moving the owner's account to real code; signed
   operations stop then.
 evidence_level: source
@@ -117,6 +118,11 @@ checks:
   says: no operation of this account has run on nonce key 0
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -146,12 +152,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignature (Source.sol:2841) accepts only ECDSA recovery of the owner, a code-less account, while execute/executeBatch/xCall (2671-2672, 2703) still take the owner as direct caller"
   claims: "c03509f63aea6b7c925358bbbd7f2313b84c605fcf20f2d0ce09a897cec75ba5"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "d1befd63149424dbf499d5ce2e9732b2384ef13ea1a5494bf0a1a6782621f9fc"
 related: []
 ---
 
 ## What happens
 
-This account runs ERC-4337 operations signed with ECDSA by its one owner, an account without code. If the owner's account takes real code, they fail; an EIP-7702 delegation still works, and the owner can still call the account directly. It holds no ETH and no entry-point deposit.
+This account runs ERC-4337 operations signed with ECDSA by its one owner. If the owner's account takes real code, they fail: the recovery runs before any code of the owner. The owner can still call the account directly, and an EIP-7702 delegation still works.
 
 ## Evidence
 
@@ -175,3 +187,4 @@ The proxy delegates to IntentSimpleAccount. validateUserOp (called only by the e
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

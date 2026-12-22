@@ -22,6 +22,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Keep key 0x5e028b8c off real code, or move accounts to a module with a replaceable co-signer first.
 evidence_level: bytecode
 checks:
@@ -104,6 +105,11 @@ checks:
   says: mode 0, the ECDSA check, is active
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -127,12 +133,18 @@ reviews:
     code, every account using the module fails validation. Keep key 0x5e028b8c off real code, or move accounts to
     a module with a replaceable co-signer first. INFORMATIONAL PQ-17 (candidate), re-rated from the old unrated
     entry. Refuter agreed.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the module's validateUserOp recovers the owner and asks the fixed co-signer in the bundler's transaction, before either signer's code can run, so no vouch can be set."
+  claims: "6d28a15ce5386a93332b003b35f25027f595eaa93dd17a00e8afda7bf0cb7360"
 related: []
 ---
 
 ## What happens
 
-This module validates each smart account's operations with the account owner's ECDSA signature and a fixed co-signer that trusts one ECDSA key. The co-signer's owner is renounced and the module has no setter, so if key 0x5e028b8c… takes real code, every account using the module fails validation.
+This module validates each smart account's operations with the account owner's ECDSA signature and a fixed co-signer key. The co-signer's owner is renounced and the module has no setter, so if that key takes real code, every account using it fails; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -159,3 +171,4 @@ Unverified, non-proxy module (fork of Biconomy Smart Account v2's ECDSA ownershi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

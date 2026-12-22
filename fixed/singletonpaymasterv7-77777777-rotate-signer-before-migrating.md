@@ -95,6 +95,14 @@ checks:
   says: the paymaster holds 20.68 USDC
   for:
   - what
+- id: guard
+  source: '0x777777777777aec03fd955926dbf81597e66834c'
+  file: src/base/ManagerAccessControl.sol
+  line: 21
+  has: if (!hasRole(DEFAULT_ADMIN_ROLE, msg.sender) && !hasRole(ManagerAccessControl.MANAGER_ROLE, msg.sender)) {
+  says: onlyAdminOrManager checks only that msg.sender holds the admin or manager role
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -110,6 +118,11 @@ reviews:
   note: 'kept: Pimlico SingletonPaymaster V7: sponsorship needs a signature from a stored signer that the owner
     can replace before it takes real code. INFORMATIONAL PQ-17, candidate. It holds 556 USDT and 20.68 USDC; whose
     (operator fee revenue or stray tokens) is not established and stays an open question, as the refuter noted.'
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the paymaster's admin or manager calls addSigner and removeSigner directly behind onlyAdminOrManager, a plain msg.sender role check (add, remove, guard, add-other), and installs a new signer without any signature being recovered. No check shows a live admin or manager; this rests on the presumption that an admin is unable to act only when that is shown."
 related: []
 ---
 
@@ -141,3 +154,4 @@ _validateVerifyingMode and _validateERC20Mode recover the sponsor with OpenZeppe
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3781: kept in fixed/: addSigner and removeSigner replace the key by a direct caller-checked call.

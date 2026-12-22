@@ -1,11 +1,11 @@
 ---
 id: contract-3201a7d5-fixed-signer
 format: 2
-title: If the fixed owner's account takes real code, anyone can act here
+title: 'Fixed owner key: if it takes code, anyone could pass with a junk signature'
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the owner moves its account to real code, which then lets anyone act; no function
-  replaces the owner.
+justification: Breaks only if the owner key takes code; it cannot vouch in a stranger's transaction, so a junk signature
+  would pass.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
+unfixed: third-party
 action: 'No function replaces the owner: move what it holds out and stop using it before the owner key''s account
   takes real code.'
 evidence_level: bytecode
@@ -176,6 +177,12 @@ checks:
   says: 'the code has no ERC-20 transfer: it is not a token'
   for:
   - notes
+- id: gas
+  bytecode: '0x3201a7d5183f5c7dc9e07b7af27d32cf630bf5c9'
+  has: 4051602081039080840390855afa
+  says: each recovery's STATICCALL is given all remaining gas (GAS right before STATICCALL)
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -204,12 +211,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner fixed by ecrecover over stored slots, no setter; override clearing slots 0-2 makes owner() zero and a withdrawal pass; control reverts today"
   claims: "051c52dfc8fd14e299cd95857b3593a8b8394da5d904815b8d18dc843144dc70"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
+  claims: "31e2fbdfea76de8910fd8f808b38575e1624e8e8111a6f331293a0065433df9e"
 related: []
 ---
 
 ## What happens
 
-It runs calls its owner signs with ECDSA, and sends its ETH to the owner on the owner's signature; no function replaces the owner. If the owner's account takes real code, the owner and an invalid signature both read as zero, so anyone passes.
+It runs calls its owner signs with ECDSA, and sends its ETH to the owner on the owner's signature; no function replaces the owner. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
 
 ## Evidence
 
@@ -220,7 +233,7 @@ It runs calls its owner signs with ECDSA, and sends its ETH to the owner on the 
 
 ### Mechanism
 
-owner() (0x8da5cb5b, body at 0x6ec) is not a stored address: it calls ecrecover on the fixed digest 0xa2538e6a...7f14 with v = slot 0, r = slot 2, s = slot 1, all written only by the constructor (recovering the constructor's v, r, s gives 0x3ef438c3...f0fd). The fallback, for calldata of 117 bytes or more, reads r, s, v, a nonce and an executor that must be the caller, hashes chain id, this address, nonce, executor and the call list with the eth_sign prefix, recovers it at 0x43c and compares with owner(); on a match it marks the nonce (slot-3 mapping) and runs each listed call with value 0 (0x167); on a mismatch it only logs. 0x56c91c6f(bytes32,bytes32,uint8,bytes32,address) requires the last argument to be the caller, checks the nonce, recovers the signature at 0x846, reverts BadSignature (0x5cd5d233) unless it equals owner(), then sends the whole balance to owner() with all gas (0x679). Under EIP-8151 the recovery inside owner() returns empty once 0x3ef4 has real code, so owner() is zero; any signature whose recovery is empty then matches, so anyone runs the fallback's calls and sends the balance to the zero address. An EIP-7702 delegation at the owner keeps recovering. The only SSTOREs (0x4e8, 0x7d6) write the slot-3 nonce mapping; nothing rewrites slots 0 to 2, and there is no delegatecall.
+owner() (0x8da5cb5b, body at 0x6ec) is not a stored address: it calls ecrecover on the fixed digest 0xa2538e6a...7f14 with v = slot 0, r = slot 2, s = slot 1, all written only by the constructor (recovering the constructor's v, r, s gives 0x3ef438c3...f0fd). The fallback, for calldata of 117 bytes or more, reads r, s, v, a nonce and an executor that must be the caller, hashes chain id, this address, nonce, executor and the call list with the eth_sign prefix, recovers it at 0x43c and compares with owner(); on a match it marks the nonce (slot-3 mapping) and runs each listed call with value 0 (0x167); on a mismatch it only logs. 0x56c91c6f(bytes32,bytes32,uint8,bytes32,address) requires the last argument to be the caller, checks the nonce, recovers the signature at 0x846, reverts BadSignature (0x5cd5d233) unless it equals owner(), then sends the whole balance to owner() with all gas (0x679). Under EIP-8151 an owner with real code makes owner() read zero, which a junk signature also recovers; the vouch would not help, as a stranger's transaction runs no owner code and the stranger would gain. Recoveries get all gas, so 5,900 gas cold would stop nothing. An EIP-7702 delegation at the owner keeps recovering. The only SSTOREs (0x4e8, 0x7d6) write the slot-3 nonce mapping; nothing rewrites slots 0 to 2, and there is no delegatecall.
 
 ### Checks
 
@@ -240,3 +253,4 @@ owner() (0x8da5cb5b, body at 0x6ec) is not a stored address: it calls ecrecover 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151.

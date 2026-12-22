@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 5448
 impact: liveness
+unfixed: no-vouch
 action: Replace the quote signer with setVerifyingSigner before moving that signer's account to real code.
 evidence_level: source
 checks:
@@ -114,6 +115,18 @@ checks:
   says: only the owner withdraws the deposit
   for:
   - whose
+- id: validate-sel
+  bytecode: '0x1b41ffaca6450020e0e6c757db91fcbef327dce1'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -142,12 +155,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: line 192 recovers quotes only to stored verifyingSigner, no ERC-1271 path; setVerifyingSigner (line 85, onlyOwner) is the rotation the card says; all checks ok, none filed for this address"
   claims: "0694574ed6cbf8817984b628a8f768bc56b1381417f44aa719f9452df9d6c666"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored verifying signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "3c55891be82cccb80290b4a0d6251c4bc8d24b9f003496bc8aafaa5865cbb849"
 related: []
 ---
 
 ## What happens
 
-This paymaster pays gas for user operations that carry a price quote signed by its stored verifying signer, checked with ECDSA only. If that signer's account takes real code, every quote fails and sponsorship stops until the owner sets a new signer; an EIP-7702 delegation keeps working.
+This paymaster pays gas for user operations that carry a price quote signed by its stored verifying signer, checked with ECDSA only. If that signer's account takes real code, every quote fails and sponsorship stops until the owner sets a new signer; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -171,3 +190,4 @@ _validatePaymasterUserOp (lines 176-219, whenNotPaused) parses the quote from pa
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

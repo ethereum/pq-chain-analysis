@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 2
 impact: liveness
+unfixed: no-vouch
 action: Replace the signing authority with setSigningAuthority before that key's account takes real code.
 evidence_level: bytecode
 checks:
@@ -179,6 +180,18 @@ checks:
   says: the router's owner is the paymaster's owner, who can resume it
   for:
   - what
+- id: validate-sel
+  bytecode: '0xc9a87d3df7e0ba741372558b13fc45770810af39'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -208,12 +221,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode recovery vs signing authority, no 1271; owner-only setSigningAuthority; state stated: router paused (dormant), same owner resumes it"
   claims: "940a6478376e7637e310fa6bda7310eda1a4e0c7c85d1559a40b283b56537276"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "ad4259016a0927432191f4e2b8d457596abf322a49bde668372263dd9dac5571"
 related: []
 ---
 
 ## What happens
 
-This paymaster sponsors ERC-4337 operations its stored key signed with ECDSA. It is dormant: its router is paused; their owner can resume it. If that key's account takes real code, sponsorship stops until the owner sets a new key; an EIP-7702 delegation keeps working.
+This paymaster sponsors ERC-4337 operations its stored key signed with ECDSA. It is dormant: its router is paused; their owner can resume it. If that key's account takes real code, sponsorship stops until the owner sets a new key; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -239,3 +258,4 @@ Unverified code; read from the disassembly, with a decompiler's output as a lead
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

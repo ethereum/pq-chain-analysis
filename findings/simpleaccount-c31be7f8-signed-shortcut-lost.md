@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Before the owner moves its account to real code, upgrade the wallet to ask the owner through ERC-1271, or
   keep calling execute directly.
 evidence_level: source
@@ -140,6 +141,11 @@ checks:
   says: the only write of owner, in _initialize
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -171,12 +177,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecdsa (SimpleAccount.sol:210) gates signed ops on the owner; direct/exec (116, 64-66) keep execute for the owner, the PQ-19 shape; node reads hold"
   claims: "725830c58dbe05da751362de72f1e1e8a8fb90069a8e13429903a221c43f6c0d"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "25601fb4aacfe8a9f78167780f22c55042f7c6149314ae7f924128963f70a259"
 related: []
 ---
 
 ## What happens
 
-This smart wallet runs signed operations only when the stored owner key signs them with ECDSA. It holds no ETH and has never run one. If the owner's account takes real code, those signatures stop counting. The owner can still call the wallet directly, and an EIP-7702 delegation keeps working.
+This smart wallet runs signed operations only when the stored owner key signs them with ECDSA. If the owner's account takes real code, they stop: the recovery runs before any code of the owner. The owner can still call the wallet directly.
 
 ## Evidence
 
@@ -203,3 +215,4 @@ The address is an ERC-1967 proxy to SimpleAccount (ERC-4337, EntryPoint 0x5ff137
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

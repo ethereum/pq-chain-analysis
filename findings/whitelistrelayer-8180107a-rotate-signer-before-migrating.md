@@ -26,6 +26,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Replace the platform signer with setPlatformSigner before moving that key's account to real code.
 evidence_level: source
 checks:
@@ -243,6 +244,11 @@ checks:
   says: the relayer takes plain ETH deposits, which fund its gas; no user balance is recorded for them
   for:
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -275,12 +281,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a check that re-ran ok at the block (the prefund source check renders blank in the brief but is ok in the results); whose=operator: the ETH held pays the EntryPoint gas prefund; INFORMATIONAL fits a migration notice."
   claims: "2a6c653ec54cc4ca22cdac4491a1a384d2374543e118a7094c725c15861f96f7"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "7b4b8e9b9f026380d0f488a14aed93fd148190e9769e60f95881b9a35e40314c"
 related: []
 ---
 
 ## What happens
 
-Each operation this relayer runs for its users' wallets needs an ECDSA signature from a stored platform key, and each transfer one from the sender's stored key. If such a key's account takes real code, it is refused until a manager role replaces it; an EIP-7702 delegation keeps working.
+Each operation this relayer runs for its users' wallets needs an ECDSA signature from a stored platform key, and each transfer one from the sender's stored key. If such a key's account takes real code, it is refused until a manager role replaces it: the recovery runs before any code of the key.
 
 ## Evidence
 
@@ -306,3 +318,4 @@ validateUserOp (lines 571-656) decodes the call, checks the payload signatures, 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

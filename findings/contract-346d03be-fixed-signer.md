@@ -1,10 +1,10 @@
 ---
 id: contract-346d03be-fixed-signer
 format: 2
-title: MUMUNodeStake stops paying out if its fixed signer key moves to real code
+title: 'MUMUNodeStake stakers'' MCTP locks if its fixed signer key takes code'
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks unless the signer's account takes real code, but no function can replace that key.
+justification: 'Stakers submit the signer''s signature; it cannot vouch in their transactions, and no function replaces the key.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,6 +22,7 @@ value:
 activity:
   txs_90d: 26
 impact: funds-locked
+unfixed: third-party
 action: Keep the signer key's account free of real code while stakes remain; this contract cannot replace that key.
 evidence_level: bytecode
 checks:
@@ -186,12 +187,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both signed functions SLOAD slot 18 and compare the ECDSA result to it; no SSTORE reaches slot 18 (other PUSH1 0x12 are a string length and a panic code); withdrawFunds is capped"
   claims: "88bad44770ef5c1f63a34121ea82e72d91996e77117aaa69428c9e8b71d42578"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The signing key is fixed, or replaced only by the same keys' signatures, and the affected users send the transaction themselves (the payout pays the caller, or the entry takes any caller, backed by the card's checks). Under the amended text that is the third-party case: the users who lose send, and the key's account runs no code there to vouch. It stays a migration notice at INFORMATIONAL."
+  claims: "135b52eaa0881ef05549a675dbc121127938c882b47a29f9d6142fd7e2888d4a"
 related: []
 ---
 
 ## What happens
 
-Staking and unstaking MCTP here each need an ECDSA signature from one key kept in storage. No function replaces that key. If its account takes real code, unstaking stops and 11.9 million staked MCTP stay locked; an EIP-7702 delegation keeps working.
+Staking and unstaking MCTP here each need an ECDSA signature from one key kept in storage, sent by the staker, and no function replaces that key. If its account takes real code, it recovers nothing in the staker's transaction, so unstaking stops and 11.9 million staked MCTP stay locked.
 
 ## Evidence
 
@@ -203,7 +210,7 @@ Staking and unstaking MCTP here each need an ECDSA signature from one key kept i
 
 ### Mechanism
 
-Unverified code, read from the bytecode and a decompiler. Selector 0x2ad57a10 (stake, entry 0x1208) and 0xadeccf3c (unstake, entry 0x221f) each load storage slot 18 (PUSH1 0x12 SLOAD at 0x1248 and 0x2257) and call the helper at 0x26de, which builds the eth_sign hash, recovers the signer with ECDSA (0x368b) and returns whether it equals slot 18; false reverts with 'Verify Error!'. Slot 18 holds 0xee8b45a0c599e8e6512297f99687bf5fe3359147 at the block, an account with no code and nonce 0. The four PUSH1 0x12 sites in the code are two SLOADs of slot 18 and two unrelated constants; no PUSH1 0x12 SSTORE exists, and the multisig's self-call functions (setOwner, setFeeAddress, a83a9a98) write other slots. The contract is not a proxy and has no DELEGATECALL. Unstaking transfers the staked MCTP back to the caller (tx 0xcaa7c4..., UnStake event). withdrawFunds (withdrawAddress 0x206757c3...) requires the balance after withdrawal to stay at or above the staked total, which equals the whole balance at the block.
+Unverified code, read from the bytecode and a decompiler. Selector 0x2ad57a10 (stake, entry 0x1208) and 0xadeccf3c (unstake, entry 0x221f) each load storage slot 18 (PUSH1 0x12 SLOAD at 0x1248 and 0x2257) and call the helper at 0x26de, which builds the eth_sign hash, recovers the signer with ECDSA (0x368b) and returns whether it equals slot 18; false reverts with 'Verify Error!'. Slot 18 holds 0xee8b45a0c599e8e6512297f99687bf5fe3359147 at the block, an account with no code and nonce 0. The four PUSH1 0x12 sites in the code are two SLOADs of slot 18 and two unrelated constants; no PUSH1 0x12 SSTORE exists, and the multisig's self-call functions (setOwner, setFeeAddress, a83a9a98) write other slots. The contract is not a proxy and has no DELEGATECALL. Unstaking transfers the staked MCTP back to the caller (tx 0xcaa7c4..., UnStake event). withdrawFunds (withdrawAddress 0x206757c3...) requires the balance after withdrawal to stay at or above the staked total, which equals the whole balance at the block. Amended text: unstaking pays the caller (xfer), so the staker sends; the signer's code never runs there to vouch.
 
 ### Checks
 
@@ -218,3 +225,4 @@ Unverified code, read from the bytecode and a decompiler. Selector 0x2ad57a10 (s
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

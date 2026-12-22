@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Call the account directly, not through signed entry point operations, once the owner account moves to real
   code.
 evidence_level: bytecode
@@ -101,6 +102,18 @@ checks:
   says: the account asks no signer through ERC-1271
   for:
   - notes
+- id: validate-sel
+  bytecode: '0x260c8d146d5f0f8a9af73b47c69e69340f5a45a8'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -128,12 +141,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check: validateUserOp accepts only the v0.7 entry point and an ECDSA signature from the owner in slot 4, and the owner keeps direct calls. Only the signed shortcut is lost: PQ-19 at INFORMATIONAL, candidate on bytecode evidence."
   claims: "88c73041be70e2529e19ed11c49d451e77fb8cd020561ca02158d19190b47fb3"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "bd28c13afc4b02e0a7d4797f2df33cb47e24f78cd5ac9114df3b8c8c154141d8"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account runs an operation from the entry point only if it carries an ECDSA signature of its stored owner; the owner may also call it directly. If the owner account takes real code, its signed operations fail; direct calls and an EIP-7702 delegation keep working.
+This ERC-4337 account runs an operation from the entry point only if it carries an ECDSA signature of its stored owner; the owner may also call it directly. If the owner account takes real code, its signed operations fail and direct calls still work; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -160,3 +179,4 @@ Unverified code, read from the disassembly. validateUserOp (0x19822f7c) requires
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

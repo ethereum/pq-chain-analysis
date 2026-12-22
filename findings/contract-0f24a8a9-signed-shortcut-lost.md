@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Before the owner's account takes real code, make sure that code can call this wallet, or move ownership
   with transferOwner.
 evidence_level: bytecode
@@ -143,6 +144,18 @@ checks:
   says: the wallet holds 0.003125 USDT of its owner's
   for:
   - whose
+- id: validate-sel
+  bytecode: '0xfb375e254b525633c485f7e8e89c0cb7175de22c'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -170,12 +183,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode validateUserOp compares ecrecover with the slot-0 owner, no 1271; owner's direct execute and transferOwner succeed at the block"
   claims: "40a1b3ea79716c510d039206246e44076c63941a96936468f8e20f5a815fd286"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "d4ebd3107ecaba26ab315e7e85760ffd99a55725a498dace1cff0fde81cdd320"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 wallet runs a user operation when its ECDSA signature recovers to the stored owner key. If the owner's account takes real code, that signature stops counting; the owner can still call the wallet directly. An EIP-7702 delegation keeps working.
+This ERC-4337 wallet runs a user operation when its ECDSA signature recovers to the stored owner key. If the owner's account takes real code, that signature stops counting; the owner can still call the wallet directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -202,3 +221,4 @@ The proxy delegates to an unverified ERC-4337 v0.6 account implementation (Entry
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
