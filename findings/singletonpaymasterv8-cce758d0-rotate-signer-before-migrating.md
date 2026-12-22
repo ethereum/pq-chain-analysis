@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
+unfixed: no-vouch
 action: Add a new signer with addSigner and remove the old one with removeSigner before a signer key's account moves
   to real code.
 evidence_level: source
@@ -234,6 +235,11 @@ checks:
   says: its EntryPoint deposit is 0.001 ETH
   for:
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -263,12 +269,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both modes recover ECDSA and require signers[recovered] (SingletonPaymasterV7.sol 169-173, 199-202); add/removeSigner under onlyAdminOrManager; roles and signer read true at block"
   claims: "7a0d22073b033608c3a61f8c0142892f1f7a99590c85be8b02a46aeda1efbdda"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "6487d405c2f1173ce8034ca0d7b69e70ed3e897b5a428a4616ca4bc120931918"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the deployed code names itself MixinPaymaster inheriting SingletonPaymasterV8, so the name is corrected; the recovery runs before any code of the signer, so unfixed no-vouch holds"
+  claims: "b02bd39e5855a1a27886a6c197fedd0dbe10e0410c25206bbfe542f3b0f84a2f"
+- who: "skylenet:T-01a29b68-1c7a-7552-a560-73446af9be3d, Amazon Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer before any code of that signer can vouch; an admin or manager can replace it first, so the no-vouch migration notice holds."
+  claims: "6487d405c2f1173ce8034ca0d7b69e70ed3e897b5a428a4616ca4bc120931918"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors an operation only when it is signed with ECDSA by a key in its signer list. If a signer's account takes real code, its signatures stop counting and sponsoring stops; an EIP-7702 delegation keeps working.
+This paymaster sponsors an operation only when it is signed with ECDSA by a key in its signer list. If a signer's account takes real code, sponsoring stops: the recovery runs before any code of the signer. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -295,3 +319,4 @@ validatePaymasterUserOp (SingletonPaymasterV7.sol 55-66) accepts calls from the 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
