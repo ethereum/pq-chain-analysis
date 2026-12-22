@@ -2,7 +2,7 @@
 id: aic-staking-1fdbaaf5-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their AIC NFTs back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a staked NFT refuses an account with code; 10 accounts with a stake already have some.'
 category: migration-notice
@@ -67,7 +67,7 @@ checks:
 - id: pay
   source: '0x1fdbaaf5a73c308a3d66f620201983a28b49d7f6'
   file: AIC_Staking.sol
-  line: 408
+  line: 422
   has: AIC_Contract.transferFrom(
   says: unstake transfers the token out
   for:
@@ -166,7 +166,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f89-b152-75ad-822a-5dce49778d0e, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the delegated staker's refusal, the 115 stakers and 130 AIC held re-run at the block; no other function returns a staked NFT."
+  claims: "790d009621e9ed75169be35911c95d32c5ba457d356c311a620247306142ac83"
 related: []
 ---
 
@@ -176,7 +182,7 @@ This pool keeps AIC NFTs that users stake and gives them back only to the staker
 
 ## Evidence
 
-- [unstake](https://etherscan.io/address/0x1fdbaaf5a73c308a3d66f620201983a28b49d7f6#code) refuses any caller that has code. No other function returns a staked NFT.
+- [unstake](https://etherscan.io/address/0x1fdbaaf5a73c308a3d66f620201983a28b49d7f6#code) refuses a caller that has code. No other function returns a staked NFT.
 - [A staker](https://etherscan.io/address/0xc941b6df1cb43025457c7e75d1795bbbac4e9587) with 1 NFT in the pool already has code, a delegation. Its call is refused today.
 
 ## Reviewer notes
@@ -192,7 +198,7 @@ At the block, 115 accounts have 130 AIC NFTs staked, and 10 of those accounts ha
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0x7a37410f, which has no code, can call unstake, and is refused once it has one byte of code. 0xc941b6df is refused as it is.
-- Every token ever moved to the pool was listed, and its staker, that staker's code and the pool's ownership read at the block.
+- Every token id's stakedTokens record and owner were read at the block, and each staker's code and the pool's token balance read.
 
 ### History
 

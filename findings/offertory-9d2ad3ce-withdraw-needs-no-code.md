@@ -2,7 +2,7 @@
 id: offertory-9d2ad3ce-withdraw-needs-no-code
 format: 2
 title: 'Lottery players whose account has code cannot claim their PROPHET'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its balance refuses it.'
 category: migration-notice
@@ -108,7 +108,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f89-b152-75ad-822a-5dce49778d0e, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on claim, the players' balances and the PROPHET balance re-run at the block; no other function pays a player's balance."
+  claims: "7c1f1b97453c32d21c7c4405cd26abd1a0ede8a049649768d050603de14f9a50"
 related: []
 ---
 
@@ -118,7 +124,7 @@ This lottery credits players with PROPHET and pays it out only when the player i
 
 ## Evidence
 
-- [claim](https://etherscan.io/address/0x9d2ad3ce2f670fc2d3c2af317848fe897c1cbd25#code) refuses any caller that has code. No other function returns a balance to its owner.
+- [claim](https://etherscan.io/address/0x9d2ad3ce2f670fc2d3c2af317848fe897c1cbd25#code) refuses a caller that has code. No other function returns a balance to its owner.
 - [The contract](https://etherscan.io/address/0x9d2ad3ce2f670fc2d3c2af317848fe897c1cbd25#code) holds 630.311 PROPHET. 0xe4fd4de7 can take out 388 PROPHET today, but not once its account has code.
 
 ## Reviewer notes
@@ -134,7 +140,7 @@ At the block, 3 accounts have a balance, 582 PROPHET in all; none of them has co
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0xe4fd4de7, which has no code, can call claim, and is refused once it has one byte of code.
-- Every account that ever sent the contract a transaction or moved a token with it was listed, and its balance and code read at the block.
+- Every player in the contract's player list was read at the block, and its balance and code read.
 
 ### History
 

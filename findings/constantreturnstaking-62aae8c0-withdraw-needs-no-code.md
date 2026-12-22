@@ -1,8 +1,8 @@
 ---
-id: constantreturnstaking-44bed8ea-withdraw-needs-no-code
+id: constantreturnstaking-62aae8c0-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their DYP back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-18
 block: 26660000
 contract:
-  address: "0x44bed8ea3296bda44870d0da98575520de1735d4"
+  address: "0x62aae8c0c50038236d075ac595ae0be4f201bbdd"
   name: "ConstantReturnStaking"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x44bed8ea3296bda44870d0da98575520de1735d4#code
+  code_url: https://etherscan.io/address/0x62aae8c0c50038236d075ac595ae0be4f201bbdd#code
   proxy_of:
   copies: 1
   family:
@@ -34,9 +34,9 @@ action: 'Withdraw the stake before the account moves to code; a delegated accoun
 evidence_level: onchain
 checks:
 - id: gate
-  source: '0x44bed8ea3296bda44870d0da98575520de1735d4'
-  file: ConstantReturnStaking.sol
-  line: 859
+  source: '0x62aae8c0c50038236d075ac595ae0be4f201bbdd'
+  file: staking_new.sol
+  line: 857
   has: require(!(address(msg.sender).isContract()) && tx.origin == msg.sender, "No Contracts Allowed!");
   says: the check refuses a caller that has code
   for:
@@ -45,8 +45,8 @@ checks:
   - justification
   - action
 - id: size
-  source: '0x44bed8ea3296bda44870d0da98575520de1735d4'
-  file: ConstantReturnStaking.sol
+  source: '0x62aae8c0c50038236d075ac595ae0be4f201bbdd'
+  file: staking_new.sol
   line: 188
   has: assembly { size := extcodesize(account) }
   says: isContract reads the account's code
@@ -54,42 +54,42 @@ checks:
   - what
   - evidence-1
 - id: exit-unstake
-  source: '0x44bed8ea3296bda44870d0da98575520de1735d4'
-  file: ConstantReturnStaking.sol
+  source: '0x62aae8c0c50038236d075ac595ae0be4f201bbdd'
+  file: staking_new.sol
   lines:
-  - 1184
-  - 1184
+  - 1177
+  - 1177
   has: noContractsAllowed
   says: unstake carries that check
   for:
   - what
   - evidence-1
 - id: pay
-  source: '0x44bed8ea3296bda44870d0da98575520de1735d4'
-  file: ConstantReturnStaking.sol
-  line: 1196
+  source: '0x62aae8c0c50038236d075ac595ae0be4f201bbdd'
+  file: staking_new.sol
+  line: 1189
   has: IERC20(TRUSTED_DEPOSIT_TOKEN_ADDRESS).safeTransfer(msg.sender, amountAfterFee);
   says: the stake is paid to the caller
   for:
   - what
   - notes
 - id: plain
-  call: '0x44bed8ea3296bda44870d0da98575520de1735d4'
-  data: '0xbd97b375000000000000000000000000000000000000000000000000002386f26fc1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000'
-  from: '0xb437a90e59785740a67fc5376180acc3b705edc4'
+  call: '0x62aae8c0c50038236d075ac595ae0be4f201bbdd'
+  data: '0xbd97b37500000000000000000000000000000000000000000000000114746f34a7dc9a8700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000'
+  from: '0xa44adcfed2b09cd13b97134bc37dcc3fe6964e5e'
   is: 0x
-  says: an account without code can call unstake for 0.01 DYP
+  says: an account without code can call unstake for 19.9207 DYP
   for: &id001
   - what
   - evidence-2
   - justification
   - action
 - id: coded
-  call: '0x44bed8ea3296bda44870d0da98575520de1735d4'
-  data: '0xbd97b375000000000000000000000000000000000000000000000000002386f26fc1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000'
-  from: '0xb437a90e59785740a67fc5376180acc3b705edc4'
+  call: '0x62aae8c0c50038236d075ac595ae0be4f201bbdd'
+  data: '0xbd97b37500000000000000000000000000000000000000000000000114746f34a7dc9a8700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000'
+  from: '0xa44adcfed2b09cd13b97134bc37dcc3fe6964e5e'
   override:
-    '0xb437a90e59785740a67fc5376180acc3b705edc4':
+    '0xa44adcfed2b09cd13b97134bc37dcc3fe6964e5e':
       code: '0x00'
   reverts_with: No Contracts Allowed!
   says: the same call is refused once that account has one byte of code
@@ -98,9 +98,9 @@ checks:
   call: '0x961c8c0b1aad0c0b10a51fef6a867e3091bcef17'
   fn: balanceOf(address)(uint256)
   args:
-  - '0x44bed8ea3296bda44870d0da98575520de1735d4'
-  is: 16607885877551614
-  says: the contract holds 0.0166079 DYP
+  - '0x62aae8c0c50038236d075ac595ae0be4f201bbdd'
+  is: 20311045004343334562
+  says: the contract holds 20.311 DYP
   for:
   - whose
   - notes
@@ -110,7 +110,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f89-b152-75ad-822a-5dce49778d0e, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the holder list's 14 stakers and the DYP balance re-run at the block; no other function returns a stake."
+  claims: "427e25869ccaa7a10227c60e02bd0ff5cf518c6321f608c2e0bdd398359b980b"
 related: []
 ---
 
@@ -120,8 +126,8 @@ This DYP staking pool keeps the DYP that users put in and gives it back only to 
 
 ## Evidence
 
-- [unstake](https://etherscan.io/address/0x44bed8ea3296bda44870d0da98575520de1735d4#code) refuses any caller that has code. No other function returns a stake to its owner.
-- [The contract](https://etherscan.io/address/0x44bed8ea3296bda44870d0da98575520de1735d4#code) holds 0.0166079 DYP. 0xb437a90e can take out 0.01 DYP today, but not once its account has code.
+- [unstake](https://etherscan.io/address/0x62aae8c0c50038236d075ac595ae0be4f201bbdd#code) refuses a caller that has code. No other function returns a stake to its owner.
+- [The contract](https://etherscan.io/address/0x62aae8c0c50038236d075ac595ae0be4f201bbdd#code) holds 20.311 DYP. 0xa44adcfe can take out 19.9207 DYP today, but not once its account has code.
 
 ## Reviewer notes
 
@@ -129,14 +135,14 @@ This DYP staking pool keeps the DYP that users put in and gives it back only to 
 
 unstake carries a check that reads the caller's code size, and pays only the caller. The owner can move tokens out with claimAnyToken once a waiting time is over, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 4 accounts have a stake, 1,830.02 DYP in all; none of them has code. The contract holds 0.0166079 DYP, less than the recorded total, so whoever withdraws first is paid first. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first. The executed calls take out 0.01 DYP, because the pool holds too little for a full withdrawal.
+At the block, 14 accounts have a stake, 25,972.31 DYP in all; none of them has code. The contract holds 20.311 DYP, less than the recorded total, so whoever withdraws first is paid first. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
-- Executed as read-only calls at the block: 0xb437a90e, which has no code, can call unstake, and is refused once it has one byte of code.
-- Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
+- Executed as read-only calls at the block: 0xa44adcfe, which has no code, can call unstake, and is refused once it has one byte of code.
+- The contract's holder list was read at the block, and each holder's stake and code read.
 
 ### History
 

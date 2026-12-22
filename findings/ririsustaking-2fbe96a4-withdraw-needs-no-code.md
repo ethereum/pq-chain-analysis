@@ -2,7 +2,7 @@
 id: ririsustaking-2fbe96a4-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their Ririsu NFTs back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a staked Riri refuses an account with code; 4 accounts with a stake already have some.'
 category: migration-notice
@@ -176,7 +176,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29f89-b152-75ad-822a-5dce49778d0e, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on doActionsWithRiris, the 74 stakers and 499 Riris held re-run at the block; no other function returns a staked Riri."
+  claims: "b2b6652a73de07165fbdba8907187bb759ee95543f30de61bac1ac1f5948b5e5"
 related: []
 ---
 
@@ -186,7 +192,7 @@ This game keeps Ririsu NFTs that users stake and gives them back only to the sta
 
 ## Evidence
 
-- [doActionsWithRiris](https://etherscan.io/address/0x2fbe96a414add128db33c90a81ed781f4df14885#code), which unstakes a Riri, refuses any caller that has code. No other function returns one.
+- [doActionsWithRiris](https://etherscan.io/address/0x2fbe96a414add128db33c90a81ed781f4df14885#code), which unstakes a Riri, refuses a caller that has code. No other function returns one.
 - [A staker](https://etherscan.io/address/0x6d5b39a501c70c25d106bf9e47ac0c6147cec29f) with 11 Riris in the contract already has code, a delegation. Its call is refused today.
 
 ## Reviewer notes
@@ -202,7 +208,7 @@ At the block, 74 accounts have 499 Riris staked, and 4 of those accounts have co
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0x4704f4d9, which has no code, can unstake a Riri, and is refused once it has one byte of code. 0x6d5b39a5 is refused as it is.
-- Every account that ever sent the contract a transaction was listed, and its staked Riris and code read at the block.
+- Every account that ever sent the contract a transaction or moved a Riri or Sanctum token with it was listed, and its staked Riris and code read at the block.
 
 ### History
 
