@@ -72,6 +72,13 @@ checks:
   is: 322688450000000000
   says: 'the contract holds 0.3227 ETH'
   for: [evidence-2, whose, notes]
+- id: random
+  source: '0x7c620d582a6eae9635e4ca4b9a2b1339f20ee1f2'
+  file: DECENTRAL_ART.sol
+  line: 912
+  has: 'block.difficulty, block.timestamp, salt, nonce'
+  says: 'the draw hashes the block''s data, so it changes from block to block'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -104,6 +111,10 @@ At the block: 33 tokens sold, phase 7 open with no token sold, balance 0.3227 ET
 - Source: Sourcify's copy of the verified source.
 - Not executed: replaying a draw picks other winners, because it uses the block's data. The payout was read in the source.
 - Ruled out: an owner rescue: none for the prizes.
+
+### Questions
+
+- The draw is random per block: random() (line 912) hashes block.difficulty, block.timestamp and a nonce, so a winner whose code refuses the transfer reverts only that block's purchase, and the next attempt draws again. The coded buyer loses its chance at the prize, which another buyer wins; nothing is held for it. Is that a PQ-40 funds-locked loss, or should the card describe a liveness effect instead?
 
 ### History
 

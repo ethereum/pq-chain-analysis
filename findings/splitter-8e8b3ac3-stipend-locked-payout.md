@@ -2,7 +2,7 @@
 id: splitter-8e8b3ac3-stipend-locked-payout
 format: 2
 title: 'One payee''s code locks all three shares of a splitter'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'All three shares leave in one call by transfer; if one payee''s code refuses it, nobody is paid.'
 category: migration-notice
@@ -38,7 +38,7 @@ checks:
   file: browser/contract.sol
   line: 9
   has: 'address[] recipients = [0x2D925F20FcFDB9FAfdB5D70788E12434805Ab35c,'
-  says: 'the payee is stored when it pays in'
+  says: 'the three payees are written into the code'
   for: [what, evidence-1, whose]
 - id: push
   source: '0x8e8b3ac3b3f37fee0fb0632022b197a41ec76ad8'
@@ -86,7 +86,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Payout is public and pays the three fixed recipients by transfer (41-43); push runs back it; no setter or other way out"
+  claims: "bd69bd63c5da125303501dea181c0f05c3dfaf9ab4ae9f3bb9057071abb6d4ee"
 related: []
 ---
 
@@ -120,3 +126,4 @@ At the block: balance 1.6 ETH; the simulated payee is 0x2d925f20 (no code).
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

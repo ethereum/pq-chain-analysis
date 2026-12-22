@@ -254,7 +254,12 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29b61-21f2-777b-89f7-d98bee8a6efe, Amazon Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the authority officer 0x65c20b3e50fc7575fdea5a76f99a2c4140155531 holds role 200 (the owner role is 99) and sent both createRound transactions itself, so its own account runs first and vouches for its signature."
 related:
 - roundmanager-b97480f8-entry-by-own-signature-only
 - roundmanager-8e2e02e7-entry-by-own-signature-only
@@ -288,3 +293,4 @@ Officer by officer: blocks 26,087,806 and 26,087,920 created the only two rounds
 ### History
 
 - 2026-12-21: #4277: filed as a copy of roundmanager-b97480f8-entry-by-own-signature-only (the same proxy code and implementation), with this address's own officers and roles read at the block.
+- 2026-12-22: #4384: read officer by officer at the block; the only officer holds the owner role and sent both createRound calls itself, so the amended EIP-8151 covers this copy; moved to fixed/.
