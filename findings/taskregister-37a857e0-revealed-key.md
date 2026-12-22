@@ -1,10 +1,10 @@
 ---
 id: taskregister-37a857e0-revealed-key
 format: 2
-title: "Vanity-address market reveals solvers' keys to a check anyone can void"
-status: candidate
-severity: LOW
-justification: "A solver's revealed key can be given code first, voiding its reward; the owner can move the tasks to a new version."
+title: "Vanity-address market reveals solvers' keys to a check others can void"
+status: confirmed
+severity: MEDIUM
+justification: "A solver's revealed key can be given code first, voiding its reward; only a new deployment users move to fixes it."
 category: voided-by-migration
 pattern: PQ-35
 study:
@@ -30,14 +30,20 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Move the market to a version that checks the key without ecrecover before new tasks are posted."
+action: "Deploy a version that checks the key without ecrecover, and have users move to it before new tasks are posted."
 evidence_level: source
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29d20-3986-71c2-a9bb-d7ba3bf75111, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: solveTask checks the revealed scalar through EC.publicKeyVerify, which uses ecrecover as curve arithmetic; the owner's move is a new deployment users must move to, so MEDIUM."
+  claims: "e44d3e3f9c268fe40a2b9410fc34949efc11f1c9c9b3024d550e7f112e654c36"
 related: []
 checks:
 - id: solve-check
@@ -90,8 +96,22 @@ checks:
   call: '0x37a857e007ba6ae7862bc5ab1104dd4396de7950'
   fn: owner()(address)
   is: '0x3550c1727fa664a94089140f32094de64c0e9967'
-  says: 'the owner, who can start a move to a new version'
+  says: 'the owner, who can deploy a new version'
   for: [admin, justification, action]
+- id: new-deployment
+  source: '0x37a857e007ba6ae7862bc5ab1104dd4396de7950'
+  file: TaskRegister.sol
+  lines: [324, 329]
+  has: 'IUpgradable(_prevVersion).startUpgrade();'
+  says: 'a move starts by deploying a new contract, which freezes this market and names the new one'
+  for: [justification, action, notes]
+- id: next-version
+  source: '0x37a857e007ba6ae7862bc5ab1104dd4396de7950'
+  file: TaskRegister.sol
+  lines: [335, 341]
+  has: 'upgradableState.nextVersion = msg.sender;'
+  says: 'the old market only records the new contract address; users must move to it'
+  for: [justification, action, notes]
 ---
 
 ## What happens
@@ -107,7 +127,7 @@ This market pays a solver who reveals a private key whose point, added to the re
 
 ### Mechanism
 
-solveTask (TaskRegister.sol 910-948) takes the solver's private key in calldata, requires its top bits to match the sender (against plain front-running), and checks it with EC.publicKeyVerify (920), which calls ecmulVerify (197-203): ecrecover(0, v, Gx, k*Gx) must equal the address of the supplied public key. Under EIP-8151 that recovery returns nothing once the key's address has code, so anyone who sees k in the mempool can give that address an ECDSA-disabled delegation first; the solve then reverts for good and the solver must find another key, which can be voided the same way. Requesters have no refund path, so a task stays funded and unsolvable. The owner can move the market to a new version (Upgradable, upgrade 794-844, endUpgrade sends the balance on).
+solveTask (TaskRegister.sol 910-948) takes the solver's private key in calldata, requires its top bits to match the sender (against plain front-running), and checks it with EC.publicKeyVerify (920), which calls ecmulVerify (197-203): ecrecover(0, v, Gx, k*Gx) must equal the address of the supplied public key. Under EIP-8151 that recovery returns nothing once the key's address has code, so anyone who sees k in the mempool can give that address an ECDSA-disabled delegation first; the solve then reverts for good and the solver must find another key, which can be voided the same way. Requesters have no refund path, so a task stays funded and unsolvable. The owner cannot change the EC check: ec is set only in the constructor. Moving the market means deploying a new TaskRegister with the old one as prevVersion (Upgradable 324-341, upgrade 794-844, endUpgrade sends the balance on); the old contract only records the new address, and users must post and solve at the new one.
 
 ### Checks
 
@@ -118,14 +138,13 @@ solveTask (TaskRegister.sol 910-948) takes the solver's private key in calldata,
 - Sourcify/Blockscout/Routescan for 0x37a857e007ba6ae7862bc5ab1104dd4396de7950: verified, name TaskRegister
 - value at block 26,673,000: 0.00 ETH + 0 priced tokens = $0
 - All 6 tasks ever posted are solved (allTasksCount 6, tasksCount 0); the market holds no ETH at the block.
+- Upgradable 324-341: a move is a new deployment; the old market only records nextVersion, and users must call the
+  new address; ec is set only in the constructor (668-670), with no setter.
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26673000.
 - 2026-12-20: judged for #4068: PQ-35 (a revealed scalar checked as curve arithmetic), rated LOW for the owner's
   version move.
-
-### Questions
-
-- With no open task and no balance, nothing is at stake today; the card stands for tasks posted later. Is the owner's
-  move to a new version (a new deployment it starts) the update path LOW needs, or is it MEDIUM?
+- 2026-12-22: confirmed for #4515: the owner's move is a new deployment users move to, not a setting the market's
+  users read, so MEDIUM by the lead's #4068 ruling; the question is answered.
