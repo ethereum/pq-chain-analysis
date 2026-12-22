@@ -1,10 +1,10 @@
 ---
 id: contract-04815352-signer-upgrade-only
 format: 2
-title: Wallet operations need a vouching owner once that account takes real code
+title: Wallet operations stop if the owner account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks until the owner account takes real code; the vouch route keeps the wallet usable.
+justification: Breaks only if the owner account takes real code; the check runs in a bundler's validation, where it cannot vouch.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -22,9 +22,9 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
-action: Give the owner account code that can vouch for the wallet operations, or move the funds out, before the
-  owner account takes real code.
+impact: funds-locked
+unfixed: no-vouch
+action: Keep the owner account free of real code, or move the funds out first; an EIP-7702 delegation keeps working.
 evidence_level: bytecode
 checks:
 - id: proxycode
@@ -127,13 +127,29 @@ checks:
   for:
   - evidence-2
   - what
+- id: batchrevert
+  call: '0x0481535279c2e29999d6744dcb51ba8894cadfef'
+  data: '0x47e1da2a000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000481535279c2e29999d6744dcb51ba8894cadfef00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: 'account: not from EntryPoint'
+  says: the wallet executes a batch only when the entry point calls it
+  for:
+  - evidence-2
+  - what
 - id: entrypoint
   call: '0x0481535279c2e29999d6744dcb51ba8894cadfef'
   fn: entryPoint()(address)
   is: '0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789'
-  says: operations go through the entry point whose handleOps the holder can send after its wallet vouches
+  says: the wallet's operations go through the ERC-4337 entry point 0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789
   for:
   - what
+- id: uogate
+  call: '0x0481535279c2e29999d6744dcb51ba8894cadfef'
+  data: '0x3a871cdd0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000481535279c2e29999d6744dcb51ba8894cadfef0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: 'account: not from EntryPoint'
+  says: the wallet validates an operation's signature only when the entry point calls it
+  for:
+  - what
+  - justification
 - id: uofacet
   call: '0x0481535279c2e29999d6744dcb51ba8894cadfef'
   fn: facetAddress(bytes4)(address)
@@ -203,6 +219,7 @@ checks:
   for:
   - evidence-3
   - whose
+  - justification
 - id: ownernocode
   code: '0xa3cb1021e7469756412bb2519acb68047f1d05da'
   is: empty
@@ -214,11 +231,9 @@ checks:
   file: contracts/core/EntryPoint.sol
   line: 92
   has: function handleOps(
-  says: the wallet's entry point takes bundles from any caller, so the holder can vouch and bundle its own operation
+  says: the entry point's handleOps runs each operation's validation, in which the wallet recovers the owner's signature
   for:
-  - action
-  - justification
-  - what
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -258,34 +273,40 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The facet recovery-against-owner with both simulations, the self-call facet gate and the v0.6 entry point's open handleOps settle the corrected covered card."
   claims: "eef4d902f154fa7badb2d00061d6ecd229784fb95305369de0e49ff47f3a28d4"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: uogate, eprevert and batchrevert show the entry-point gate, vosreject and no1271ask the owner recovery, and balance, cutgate and surface the ETH locked: no-vouch and funds-locked hold"
+  claims: "470e6b76d6696c9fe036eafcd6230adfe3b2fc3c1459dcb15c972932be918908"
 related: []
 ---
 
 ## What happens
 
-Operations run only through the ERC-4337 entry point, which checks each signature against the wallet stored owner. If that account takes real code, a plain submission stops verifying; a helper sender can call the owner account first, whose vouch keeps the operation working.
+Operations run only through the ERC-4337 entry point; the wallet checks each signature against its stored owner in the entry point's validation. If that account takes real code, the signature stops verifying there and its code cannot vouch, so operations stop. An EIP-7702 delegation still works.
 
 ## Evidence
 
 - [The verification facet](https://etherscan.io/address/0x81b9e3689390c7e74cf526594a105dea21a8cdd5#code) recovers each operation's signature with ECDSA and compares it with the wallet's stored owner.
 - [The wallet](https://etherscan.io/address/0x0481535279c2e29999d6744dcb51ba8894cadfef#code) executes an operation only when the entry point calls it and changes its facets only in a call to itself.
-- [The owner account](https://etherscan.io/address/0xa3cb1021e7469756412bb2519acb68047f1d05da) holds no code at the block; the wallet holds 0.0001 ETH and has executed 22 operations.
+- [The owner account](https://etherscan.io/address/0xa3cb1021e7469756412bb2519acb68047f1d05da) holds no code at the block; the wallet holds 0.0001 ETH and has used 22 operation nonces.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The wallet's fallback looks up the function called in a facet map and delegates the call there; an unlisted function reverts with 'Barz: Function does not exist'. Operations enter through the ERC-4337 entry point; the wallet's validation and signature check run in verification facet 0x81b9e3689390c7e74cf526594a105dea21a8cdd5, which recovers the signature with ECDSA over the EIP-191 form of the hash and compares the recovered address with the owner stored at slot 0x9d0217145d12a316adea26b4f622aec07fb71e6638d613bb415476f4c179eecc. A simulated call with that slot set to a test address accepted the test address's signature over the same hash and rejected it with the wallet's owner; the comparison follows the slot. Execution reverts for a caller other than the entry point, and the facet-changing function requires a call from the wallet itself, which only a signed...
+The wallet's fallback looks up the function called in a facet map and delegates the call there; an unlisted function reverts with 'Barz: Function does not exist'. Operations enter through the ERC-4337 entry point; the wallet's validation and signature check run in verification facet 0x81b9e3689390c7e74cf526594a105dea21a8cdd5, which recovers the signature with ECDSA over the EIP-191 form of the hash and compares the recovered address with the owner stored at slot 0x9d0217145d12a316adea26b4f622aec07fb71e6638d613bb415476f4c179eecc. A simulated call with that slot set to a test address accepted the test address's signature over the same hash and rejected it with the wallet's owner; the comparison follows the slot. Execution reverts for a caller other than the entry point, and the facet-changing function requires a call from the wallet itself, which only a signed operation through the entry point can make.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: A rotation function: the wallet's facet listing holds 23 selectors and none of them sets or replaces the stored owner; the two signer functions the shared facet has are not installed, and calling them on the wallet reverts with 'Barz: Function does not exist'.
-- Ruled out: A fallback that asks the owner account's own code during the check: with the stored owner set to a contract that answers the ERC-1271 magic, a signature by a different key is still rejected, so the facet compares the recovered address with the stored owner and
-- Ruled out: A fixed gas amount for the recovery: the study's replay record holds no transaction of this wallet, so no separate gas-limit finding is named here.
+- Ruled out: A fallback that asks the owner account's own code during the check: with the stored owner set to a contract that answers the ERC-1271 magic, a signature by a different key is still rejected, so the facet compares the recovered address with the stored owner and never asks the owner account's code.
+- Ruled out: A fixed gas amount for the recovery: the study's replay record holds no transaction of this wallet.
 - Ruled out: A rescue from outside the wallet: the facet-changing function reverts with 'LibDiamond: Caller not self' for a caller that is not the wallet.
-- Ruled out: A wallet nobody uses: it has executed 22 operations and holds 0.0001 ETH, and its owner account has no code today, so the notice applies to a live account.
-- Ruled out: The amended text covers the card per the 2026-12-20 ruling on the sorting batch: the recovered key is the wallet own owner key and the entry point v0.6 handleOps carries no caller gate, so a helper sender can call the owner account first and bundle the operati
+- Ruled out: A wallet nobody uses: it has used 22 operation nonces and holds 0.0001 ETH, and its owner account has no code today, so the notice applies to a live account.
+- Not covered by the amended text: the owner's signature that authorizes operations is recovered in validation (validateUserOp), which refuses any caller but the entry point, so the check runs in a bundler's validation where the owner's code cannot have run first (unfixed: no-vouch, #3471, the lead on #3437). Self-bundling is held for the owner (#3673).
 
 ### Questions
 
@@ -295,3 +316,4 @@ The wallet's fallback looks up the function called in a facet map and delegates 
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: #4411 (from the #4380 second reading): unfixed: no-vouch added with a check of the entry-point gate on validation; the covered reading that relied on self-bundling dropped; impact funds-locked.

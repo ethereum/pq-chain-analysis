@@ -1,9 +1,0 @@
-{
- "verdict": "accept",
- "class": "",
- "reason": "PQ-17 card holds: shareWithdraw compares ecrecover with the constructor-set key and requires a registered caller, so the key cannot vouch; key has no code, contract locked, owner EOA can unlock.",
- "notes": [],
- "claims": "c5aea2e8f7d6dfbfd3487e9e77223ef3f94ff2bd41a7e0579c8a96fb082cda40",
- "model": "another model, from --prepare",
- "at": "2026-12-22T01:36:25Z"
-}
