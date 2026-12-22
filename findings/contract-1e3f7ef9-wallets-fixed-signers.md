@@ -1,11 +1,11 @@
 ---
 id: contract-1e3f7ef9-wallets-fixed-signers
 format: 2
-title: Wallet with two fixed owners locks its ETH once both move to real code
+title: Executor wallet locks its ETH if both fixed owners take real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if owners move their accounts to real code; before that, one owner can sign the funds
-  out.
+justification: Breaks only if both owners take code; only a fixed executor that is not an owner sends payouts, and
+  nothing replaces it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,8 +24,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Before both owners take real code, have one owner sign and the executor send the ETH to an account that
-  accepts a 2,300-gas transfer.
+unfixed: third-party
+action: Before both owners take real code, have one owner sign and the executor send the ETH out to an account the
+  owners choose.
 evidence_level: bytecode
 checks:
 - id: dispatch
@@ -90,6 +91,20 @@ checks:
   says: 0x4e94ea3e321a1191bcb3da144bfed9469a1fb852 is a stored owner
   for:
   - action
+  - justification
+  - what
+- id: n0
+  nonce: '0x0ae5c01e5ef595906416038089471066667fde2b'
+  is: 0
+  says: owner 0 has never sent a transaction; the executor sends
+  for:
+  - justification
+  - what
+- id: n1
+  nonce: '0x4e94ea3e321a1191bcb3da144bfed9469a1fb852'
+  is: 0
+  says: owner 1 has never sent a transaction
+  for:
   - justification
   - what
 - id: c0
@@ -159,7 +174,7 @@ checks:
   has: 87156108fc02918891818181858888f1
   says: 'the payout CALL gets gas iszero(value)*2300 and no calldata: a 2,300-gas transfer'
   for:
-  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -186,12 +201,18 @@ reviews:
     the payout is a 2,300-gas transfer. Locks once both owners take real code. Re-rated HIGH to INFORMATIONAL, PQ-17.
     A refuter showed the action''s destination must accept a 2,300-gas transfer; the reader corrected the action
     with a bytecode check.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed executor (slot 4, not an owner) alone sends execute; five selectors, one SSTORE (nonce) and the ordering and isOwner checks are in the bytecode, so owners cannot replace the sender: third-party."
+  claims: "9774f964a2f7edae504e6be671369877bdb677705d572d71c983b252d716a716"
 related: []
 ---
 
 ## What happens
 
-This wallet pays out when its fixed executor calls with one ECDSA signature from either of its two fixed owners. It has never paid out. An owner whose account takes real code can no longer sign; a delegation still works. Once both owners take real code, the 0.05 ETH is locked.
+Its fixed executor, not an owner, pays out with one ECDSA signature from either of two fixed owners. An owner with real code vouches only where its code runs first, and only the executor sends; nothing replaces it. Once both owners take code, the 0.05 ETH locks unless the executor calls them first.
 
 ## Evidence
 
@@ -201,7 +222,7 @@ This wallet pays out when its fixed executor calls with one ECDSA signature from
 
 ### Mechanism
 
-Unverified SimpleMultiSig-like code, read from the disassembly and decompiler. Five functions: owners(uint256), threshold(), nonce(), executor(), execute (0xf12d394f). execute requires msg.sender to equal the stored executor (slot 4), the signature arrays to have threshold (slot 1, value 1) entries, then recovers each with the precompile (all remaining gas) and requires each address to exceed the previous one and be flagged in isOwner (slot 2). It then increments the nonce (slot 0, the only SSTORE) and pays. The owner array (slot 3) holds two owners, both flagged and both empty accounts; no function writes owners, threshold or executor. With threshold 1, the wallet keeps working while either owner has no real code; both must take real code before the ETH locks. Nonce 0: never used.
+Unverified SimpleMultiSig-like code, read from the disassembly and decompiler. Five functions: owners(uint256), threshold(), nonce(), executor(), execute (0xf12d394f). execute requires msg.sender to equal the stored executor (slot 4), the signature arrays to have threshold (slot 1, value 1) entries, then recovers each with the precompile (all remaining gas) and requires each address to exceed the previous one and be flagged in isOwner (slot 2). It then increments the nonce (slot 0, the only SSTORE) and pays. The owner array (slot 3) holds two owners, both flagged and both empty accounts; no function writes owners, threshold or executor. With threshold 1, the wallet keeps working while either owner has no real code; both must take real code before the ETH locks. Nonce 0: never used. Amended text: only the executor (slot 4), no owner and replaced by no function, sends execute; the owners' keys have never sent a transaction. A migrated owner vouches only if the executor calls its wallet first, and the owners cannot change who sends (unfixed third-party, ruling of 2026-12-19). The payout goes to the destination named in each signed call, so the 2,300-gas push locks nothing by itself. Recoveries forward all gas, so the cold price stops nothing.
 
 ### Checks
 
@@ -216,3 +237,4 @@ Unverified SimpleMultiSig-like code, read from the disassembly and decompiler. F
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.

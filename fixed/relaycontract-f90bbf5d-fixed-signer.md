@@ -105,6 +105,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeTransaction (RelayContract.sol:88-112) sends value only if ecrecover equals the stored controller (55,60); setController (117) works once; no other exit exists."
   claims: "18624bc4fd1f6d8ee4f6cdda1aa402083f7c8e87ed66b469fdfe524f45bf81db"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the wallet''s ETH is its controller''s, the only key it trusts (RelayContract.sol:55,60); executeTransaction is open to any caller (88-112), so the migrated controller sends the transaction itself, its own wallet vouches first, and the full-gas call (104) has no 2,300-gas push; relayers sent past calls, and nothing else gates the exit.'
 related: []
 ---
 
