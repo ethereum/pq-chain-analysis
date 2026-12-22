@@ -68,6 +68,15 @@ checks:
   says: the helper names this address as the registered Hinkal contract
   for:
   - notes
+  - project
+- id: project-source
+  source: '0x25e5e82f5702a27c3466fe68f14abdbbadfca826'
+  file: contracts/Hinkal.sol
+  line: 13
+  has: '///@title Hinkal Contract'
+  says: the registered contract's verified source is Hinkal's own entry point
+  for:
+  - project
 - id: allowlisted
   storage: '0xe9203a0dc8f1d57ff01db9128eb458319fa5b8da'
   slot: '0xbefb181629507e4e24cc6cd3ddd94129e0a03bbd7e482ea3263a468b537a68fe'
@@ -232,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The executed sender-gate probes and the published flow at a pinned commit settle the covered way; the recovery and gate checks settle the rest."
   claims: "a12ef30492de64e16584f439583756790b403eec7d7daa1385fe7b353caf6907"
+- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the Emporium allowlist-gate and recovery checks re-run ok, and the project claim (hinkal-protocol) is now also backed by a re-run source check: the registered Hinkal contract's verified source is Hinkal's own entry point, beside the prior ref."
+  claims: "765a13e0929f491c3a3fc78f7deeae08118ddca4b730c19bcc84e8544cdfdb98"
 related: []
 ---
 
@@ -270,3 +285,4 @@ This address is a TransparentUpgradeableProxy. Its implementation (unverified) m
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: team name backed by a re-run check (#4199).

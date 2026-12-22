@@ -1,11 +1,11 @@
 ---
 id: testpay-local-unlimit-b1b2c3fd-fixed-signer
 format: 2
-title: testpay deposits lock if its fixed signer moves to real code
+title: testpay deposits lock if its fixed signer's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks until the fixed signer moves its own account to real code; the contract has no owner,
-  setter or upgrade.
+justification: Depositors lose and cannot make the fixed signer vouch; nothing replaces the key, and the sender must
+  have no code.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,8 +24,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Withdraw the ETH with unattend before moving signer 0xc5d8f043 to real code; an EIP-7702 delegation keeps
-  working.
+unfixed: third-party
+action: Pay out the deposits with unattend before signer 0xc5d8f043 moves its account to real code; an EIP-7702
+  delegation keeps working.
 evidence_level: source
 checks:
 - id: ecr
@@ -90,6 +91,71 @@ checks:
   for:
   - action
   - what
+- id: credit
+  source: '0xb1b2c3fda82979fa5639a334f695f5ff9f46395f'
+  file: browser/CM712.sol
+  line: 28
+  has: ub[msg.sender]+=msg.value;
+  says: attend credits the deposit to its sender
+  for:
+  - what
+- id: nocode
+  source: '0xb1b2c3fda82979fa5639a334f695f5ff9f46395f'
+  file: browser/CM712.sol
+  line: 58
+  has: require(!isc(msg.sender));
+  says: unattend refuses a caller with code
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: anydepositor
+  source: '0xb1b2c3fda82979fa5639a334f695f5ff9f46395f'
+  file: browser/CM712.sol
+  line: 59
+  has: require(ub[msg.sender]>0);
+  says: unattend is open to any caller with a deposit, not only the signer
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: depositor
+  call: '0xb1b2c3fda82979fa5639a334f695f5ff9f46395f'
+  fn: getattend()(uint256)
+  from: '0x24b08178059c44993ccc9c3df5ca1420e9823980'
+  is: '1731731111000000000'
+  says: an account other than the signer has a deposit credited at the block
+  for:
+  - justification
+  - what
+- id: nodeposit
+  call: '0xb1b2c3fda82979fa5639a334f695f5ff9f46395f'
+  fn: getattend()(uint256)
+  from: '0x1111111111111111111111111111111111111111'
+  reverts: true
+  says: getattend reverts for an account with no deposit, so the call above shows a credited deposit
+  for:
+  - what
+- id: deposit-tx
+  tx: '0x187ffa42be64f00bebed8331c949f462fe0fec4d252b761c260c8403917dc905'
+  to: '0xb1b2c3fda82979fa5639a334f695f5ff9f46395f'
+  ok: true
+  says: a deposit through attend by that outside account
+  for:
+  - notes
+- id: payout-tx
+  tx: '0x13186f4e0ff8d1dfa9646b484de606060c70462cccdf6cd48e9f8992ce43bd72'
+  to: '0xb1b2c3fda82979fa5639a334f695f5ff9f46395f'
+  ok: true
+  says: an unattend payout transaction
+  for:
+  - notes
+- id: signer-nonce
+  nonce: '0xc5d8f043b6a4983c8c2ee6a1ed5ca6bd35007a83'
+  min: 1000
+  says: the signer's account has sent transactions
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -111,34 +177,41 @@ reviews:
   note: 're-rated: testpay_local_unlimit: the 1.73 ETH leave only through unattend, which needs a signature from
     the constant address 0xc5d8f043 (still active); no owner, setter or upgrade. Re-rated HIGH to INFORMATIONAL,
     PQ-17. Candidate: whose deposits these are needs the attend logs. Refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unattend (CM712.sol 58-63) pays only on a recovery equal to the constant 0xc5D8f043 and has no signer caller gate; depositor 0x24b08178 sends, so third-party holds"
+  claims: "f83ed8e1de4c156bf007a80a8af72fbc07d9d8f8657bb7c069dc784dfa0b026b"
 related: []
 ---
 
 ## What happens
 
-testpay takes ETH deposits with attend and holds 1.73 ETH. ETH leaves only through unattend, which needs an ECDSA signature from one address fixed in the code. If that address takes real code, no withdrawal passes and the ETH stays locked; an EIP-7702 delegation keeps working.
+testpay holds 1.73 ETH deposited through attend. ETH leaves only through unattend, which needs an ECDSA signature from one key fixed in the code. If that key's account takes real code, only it can vouch: a depositor who sends the payout cannot, and a warm signer does not help.
 
 ## Evidence
 
 - [unattend](https://etherscan.io/address/0xb1b2c3fda82979fa5639a334f695f5ff9f46395f#code) pays out only when the recovered address equals 0xc5D8f043, a constant.
+- [unattend](https://etherscan.io/address/0xb1b2c3fda82979fa5639a334f695f5ff9f46395f#code) is open to any caller with a deposit and refuses a caller with code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-attend (lines 24-30) credits deposits. unattend (54-65) checks a hash-lock preimage, then recovers a signature with ecrecover (decode, 68-87) and requires it to equal the constant 0xc5D8f043b6a4983C8C2EE6A1eD5ca6bd35007A83 before who.transfer(amount). receive() only accepts ETH; no other function sends ETH, and there is no owner, setter or proxy.
+attend (lines 24-30) credits deposits to callers with no code. unattend (54-65) takes any caller with no code and a deposit, checks a hash-lock preimage, recovers a signature with ecrecover (68-87) over (ucc + amount, who) and requires it to equal the constant 0xc5D8f043 before who.transfer(amount). receive() only accepts ETH; no other function sends ETH; no owner, setter or proxy.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: raw ecrecover only (line 86).
 - Ruled out: another exit: only unattend transfers ETH (line 63).
-
-### Questions
-
-- Who deposited the 1.73 ETH (the signer's operator or outside users)? The reader's attend transactions would show it.
+- Whose deposits: Etherscan's transaction list shows attend called by hundreds of distinct accounts, one of them 0x24b08178 (getattend from it passes at the block; from an account with no deposit it reverts). Every unattend in the pages read (over 2,000 calls) was sent by the signer 0xc5d8f043 itself.
+- Amended EIP-8151: a recovery costs 3,000 gas warm and 5,900 cold, so gas is not the issue; the vouch needs the signer's code to run first in the payout transaction. Depositors cannot make it. The code has no caller gate for the signer, and the money is depositors', so the signer's own vouch is not counted. Even the signer could not send it from its migrated account: unattend refuses a caller with code (line 58).
+- Ruled out: a 2,300-gas lock: who.transfer pays a recipient the signer names in what it signs.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party. The open question on whose deposits these are is answered under Checks; severity stays INFORMATIONAL (a migration notice).

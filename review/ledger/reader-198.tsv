@@ -1,0 +1,76 @@
+at	key	who	step	outcome	detail
+2026-12-21T18:28:00Z	fixed-signer|0xa684206166ae2f52df3ad17031a11e62996eb5ef	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xa684bc8bd5b130c2c32516a521ca3334951727c8	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xa751be8f281fdaceb11b9ae60c45f76f03e04c6c	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xa76aab0aa0587b52b9a57c400c9a7001f7a8472c	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xa7a6fc16e7c49b1ce28e72ea6b60c506de3bae45	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xa7d0043760b936c2416e07203ace2546f1dbc9c0	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xa81dfb716cf8d8df90e1bcd10a9a2701f61a0c9e	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xaa7cbb274787e1154e194c49ba1f2935fdbcaebc	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xaac01e44a0ea0c1159c4f20b465fdd0602fc55fb	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xaac2497174f2ec4069a98375a67d798db8a05337	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xab0b366c98ba840930084fe0210377d88b113fd3	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xac12d449223f86ea912d086e092bccd6197a12b6	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xac1b45f9ab422195b013d47c23fe13b2cd9929d3	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xacb6693625712cc47c318d5b5c0c0050b1b873e1	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xad55800116817e3a0884b514bab508afd9e95142	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xadd46a0a126e3d6c1133c48ffeaecbb3f9edbe63	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xade41b3bbbc017fe14e5296e52313d807d2a2958	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xae27619308aa2f5af83e04f061e46b4ac895f25e	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xae75944d73cef4e0078ab0e1908d7aaa5f5fea36	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xaeb36bcd1234eed847c6b4f9a243c8d47aaf121b	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xb01cc20fe02723d43822819ec57fcbadf31f1537	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xb0ce4b507d424d9e019efe7f4d00ff78501e69a4	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xb34d2dbc1a86fa1f407ba3375eaf74c044619084	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xb51cd3bb6be3a61527fa145ab55783fe1c9aba06	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xb564ac229e9d6040a9f1298b7211b9e79ee05a2c	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xb711bac062f74c5c6d4a2cb55639a270881a12ee	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xb771633b880da601df46eca513c6b7e6a377aba4	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xb804856b21c57022ca7a5b586ac35d7b06d41f65	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xb81d17a19c570e60ea25a7a7bae2aa8b27c5db5c	reader-198	take		
+2026-12-21T18:28:00Z	fixed-signer|0xb8345698d79a9e3b641e70b17abb7c6631a9a76e	reader-198	take		
+2026-12-21T18:32:01Z	fixed-signer|0xae27619308aa2f5af83e04f061e46b4ac895f25e	reader-198	release		
+2026-12-21T18:32:01Z	fixed-signer|0xaeb36bcd1234eed847c6b4f9a243c8d47aaf121b	reader-198	release		
+2026-12-21T18:32:01Z	fixed-signer|0xb01cc20fe02723d43822819ec57fcbadf31f1537	reader-198	release		
+2026-12-21T18:32:01Z	fixed-signer|0xb81d17a19c570e60ea25a7a7bae2aa8b27c5db5c	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xa684206166ae2f52df3ad17031a11e62996eb5ef	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xa684bc8bd5b130c2c32516a521ca3334951727c8	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xa7a6fc16e7c49b1ce28e72ea6b60c506de3bae45	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xa7d0043760b936c2416e07203ace2546f1dbc9c0	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xa81dfb716cf8d8df90e1bcd10a9a2701f61a0c9e	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xaa7cbb274787e1154e194c49ba1f2935fdbcaebc	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xaac2497174f2ec4069a98375a67d798db8a05337	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xab0b366c98ba840930084fe0210377d88b113fd3	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xac12d449223f86ea912d086e092bccd6197a12b6	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xac1b45f9ab422195b013d47c23fe13b2cd9929d3	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xad55800116817e3a0884b514bab508afd9e95142	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xae75944d73cef4e0078ab0e1908d7aaa5f5fea36	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xb51cd3bb6be3a61527fa145ab55783fe1c9aba06	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xb711bac062f74c5c6d4a2cb55639a270881a12ee	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xb771633b880da601df46eca513c6b7e6a377aba4	reader-198	release		
+2026-12-21T18:32:02Z	fixed-signer|0xb8345698d79a9e3b641e70b17abb7c6631a9a76e	reader-198	release		
+2026-12-21T18:32:03Z	fixed-signer|0xadd46a0a126e3d6c1133c48ffeaecbb3f9edbe63	reader-198	release		
+2026-12-21T18:32:03Z	fixed-signer|0xb34d2dbc1a86fa1f407ba3375eaf74c044619084	reader-198	release		
+2026-12-21T18:32:03Z	fixed-signer|0xb564ac229e9d6040a9f1298b7211b9e79ee05a2c	reader-198	release		
+2026-12-21T18:32:03Z	fixed-signer|0xb804856b21c57022ca7a5b586ac35d7b06d41f65	reader-198	release		
+2026-12-21T19:21:50Z	fixed-signer|0xade41b3bbbc017fe14e5296e52313d807d2a2958	reader-198	release		
+2026-12-21T19:27:33Z	fixed-signer|0xb0ce4b507d424d9e019efe7f4d00ff78501e69a4	a-b0ce4b50	author	finding	confirmed INFORMATIONAL PQ-17 as peanutv4router-b0ce4b50-fixed-signer
+2026-12-21T19:27:52Z	fixed-signer|0xaac01e44a0ea0c1159c4f20b465fdd0602fc55fb	a-aac01e44	author	finding	candidate INFORMATIONAL PQ-17 as claimablenftvault-aac01e44-fixed-signer
+2026-12-21T19:28:50Z	fixed-signer|0xa751be8f281fdaceb11b9ae60c45f76f03e04c6c	a-a751be8f	author	finding	confirmed INFORMATIONAL PQ-17 as minimacrowdsale-a751be8f-fixed-signer
+2026-12-21T19:28:58Z	fixed-signer|0xacb6693625712cc47c318d5b5c0c0050b1b873e1	a-acb66936	author	finding	confirmed INFORMATIONAL PQ-17 as sbtoken-v4-acb66936-fixed-signer
+2026-12-21T19:29:37Z	fixed-signer|0xa76aab0aa0587b52b9a57c400c9a7001f7a8472c	a-a76aab0a	author	not-affected	not-affected
+2026-12-21T19:30:18Z	fixed-signer|0xaac01e44a0ea0c1159c4f20b465fdd0602fc55fb	reader-198	release		
+2026-12-21T19:42:53Z	fixed-signer|0xa76aab0aa0587b52b9a57c400c9a7001f7a8472c	r-a76aab0a	refuter	agree	
+2026-12-21T19:43:15Z	fixed-signer|0xacb6693625712cc47c318d5b5c0c0050b1b873e1	r-acb66936	refuter	agree	
+2026-12-21T19:43:19Z	fixed-signer|0xa751be8f281fdaceb11b9ae60c45f76f03e04c6c	r-a751be8f	refuter	agree	
+2026-12-21T19:43:33Z	fixed-signer|0xb0ce4b507d424d9e019efe7f4d00ff78501e69a4	r-b0ce4b50	refuter	agree	
+2026-12-21T19:44:15Z	fixed-signer|0xa751be8f281fdaceb11b9ae60c45f76f03e04c6c	reader-198	reader	kept	MinimaCrowdsale's purchaseTokens recovers each purchase voucher with ECDSA and requires it to equal _signer, which only the constructor sets; if that account takes real code every purchase reverts. The sale is open at the block (not paused, under its USDT cap). PQ-17, INFORMATIONAL, liveness, unfixed: third-party: buyers send purchaseTokens with the signer's voucher and lose, and they cannot make a fixed key vouch (PQ-17's owner rulings #3442 and #3437; under the 15:00 interim the signer is not the one who loses). The refuter agreed with no objection; no correction by the reader.
+2026-12-21T19:44:15Z	fixed-signer|0xb0ce4b507d424d9e019efe7f4d00ff78501e69a4	reader-198	reader	kept	Not settled here; released unsettled.
+2026-12-21T19:44:16Z	fixed-signer|0xacb6693625712cc47c318d5b5c0c0050b1b873e1	reader-198	reader	kept	SBToken_V4 mints only on an EIP-712 approval signed by its owner, which only the constructor sets and nothing replaces; if the owner's account takes real code every mint reverts. Three tokens are minted at the block; burn needs no signature. PQ-17, INFORMATIONAL, liveness, unfixed: third-party: users send the mint with the owner's signature and cannot make a fixed key vouch (PQ-17's owner rulings #3442 and #3437). The refuter agreed with no objection; no correction by the reader.
+2026-12-21T19:44:46Z	fixed-signer|0xa76aab0aa0587b52b9a57c400c9a7001f7a8472c	r-a76aab0a-2	refuter	agree	
+2026-12-21T19:45:15Z	fixed-signer|0xa76aab0aa0587b52b9a57c400c9a7001f7a8472c	reader-198	reader	removed	Pigeons2's only signed path, mint_presale, checks the supply (totalSupply() + quantity < maxToken) before it recovers the whitelist voucher, and at block 26,438,999 totalSupply() and maxToken() are both 300. maxToken is set only at its declaration, the supply only grows, and there is no burn or upgrade, so the path can never run again: not affected. Both refuters agreed with the author's disproof; the census note's third-party missed the sold-out state.
+2026-12-21T19:47:50Z	fixed-signer|0xb0ce4b507d424d9e019efe7f4d00ff78501e69a4	reader-198	reopen		Not settled here; released unsettled.
+2026-12-21T19:47:50Z	fixed-signer|0xb0ce4b507d424d9e019efe7f4d00ff78501e69a4	reader-198	release		
+2026-12-21T19:48:57Z	fixed-signer|0xa76aab0aa0587b52b9a57c400c9a7001f7a8472c	reader-198	file	removed	
+2026-12-21T19:49:25Z	fixed-signer|0xa751be8f281fdaceb11b9ae60c45f76f03e04c6c	reader-198	file	kept	findings/minimacrowdsale-a751be8f-fixed-signer.md
+2026-12-21T19:49:25Z	fixed-signer|0xacb6693625712cc47c318d5b5c0c0050b1b873e1	reader-198	file	kept	findings/sbtoken-v4-acb66936-fixed-signer.md

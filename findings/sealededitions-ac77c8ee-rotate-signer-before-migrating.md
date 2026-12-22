@@ -78,6 +78,14 @@ checks:
   - evidence-2
   - justification
   - what
+- id: senderhash
+  source: '0xac77c8eea00786d6d19c4316cd4d65a861d77882'
+  file: contracts/editions/SealedEditions.sol
+  line: 98
+  has: msg.sender,
+  says: the attested offer hash binds the transaction's sender
+  for:
+  - notes
 - id: owner
   call: '0xac77c8eea00786d6d19c4316cd4d65a861d77882'
   fn: owner()(address)
@@ -182,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintNew recovers the seller (line 144) and requires a collection admin (line 95) and the stored sequencer (line 113); the onlyOwner changeAdminConfig (lines 33-35) replaces the sequencer; node reads match."
   claims: "264c6a77592f67a424ccee04afcbb4398634b15fb0cb1d0009c0787368ea0f97"
+- who: "CPerezz:lead-01a252b1.Fix4253, Claude Opus 5.5"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: offer/seller/seq confirm mintNew's two-signature gate, senderhash (line 98) shows the attested hash binds msg.sender so a seller can send mintNew itself, rotate/owner confirm the Safe replaces the sequencer."
+  claims: "591dbd19b3bb235a7fc15a136d711945730eefebe9ac435edb01fe59e9c282c7"
 related: []
 ---
 
@@ -206,10 +220,11 @@ mintNew and mintNewWithMerkle recover the seller from an EIP-712 SellOffer signa
 - Ruled out: an ERC-1271 path for a seller or sequencer with code: _verifySig only calls ecrecover (EIP712Base lines 32-37).
 - Ruled out: a rated signature-rechecked finding: the buyer pays in the same transaction that checks the signatures, so a failed check reverts and the buyer loses nothing.
 - Ruled out: a direct path for new editions: editMint and airdrop require an edition already minted (minted > 0); mint and mintWithMerkle serve only existing editions.
-- Ruled out: unfixed: the sequencer key is replaced on a direct owner call (changeAdminConfig), and a seller that migrated can vouch for its own offer or have another collection admin sign; no one but the seller and the operator loses sales.
+- Ruled out: unfixed: the sequencer key is replaced on a direct owner call (changeAdminConfig), and mintNew has no caller gate: its attested offer hash binds msg.sender (check senderhash, line 98), so a seller that migrated can send mintNew itself and vouch for its own offer; no one but the seller and the operator loses sales.
 - Ruled out: the sequencer key at the block is an account with no code and nonce 0 (it signs off chain); presumed live.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: corrected after casparschwa's second reading on #4253
