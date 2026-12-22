@@ -4,7 +4,7 @@ format: 2
 title: 'Multiplier pays its queue only by sends that later depositors trigger'
 status: candidate
 severity: INFORMATIONAL
-justification: 'Later entries pay the queue head by unchecked send; a coded one is passed over and its payout stays.'
+justification: 'Later entries pay the queue head by unchecked send; a coded one is passed over and its payout goes to those behind it.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: funds-loss
 action: 'Keep a queued account free of code that can''t take 2,300 gas until it is paid; no function lets it claim.'
 evidence_level: source
 checks:
@@ -60,6 +60,13 @@ checks:
   is: 4
   says: 'the contract holds 0 ETH'
   for: [evidence-2, whose, notes]
+- id: from-balance
+  source: '0x1786672e19168f99a0c78e9704e416589e3197d4'
+  file: Multiplier.sol
+  line: 278
+  has: 'uint128 money = uint128(address(this).balance - reserved);'
+  says: 'each payout round shares out the balance'
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -82,7 +89,7 @@ Multiplier is a queue: each deposit lines its sender up for more than it paid, a
 
 ### Mechanism
 
-The fallback stores msg.sender in the queue (line 243) and calls pay, which sends the head its expected amount (line 288), deletes the entry and moves on without checking the result; when a cycle ends without enough players, refunding does the same for its depositors. A refused payment is deleted all the same.
+The fallback stores msg.sender in the queue (line 243) and calls pay, which sends the head its expected amount (line 288), deletes the entry and moves on without checking the result; when a cycle ends without enough players, refunding does the same for its depositors. A refused payment is deleted all the same, and its ETH stays in the balance that the next call shares out to the queue (line 278).
 
 The contract refuses deposits from accounts with code, but one that takes code while it waits stays in the queue.
 
@@ -103,3 +110,5 @@ At the block: balance 0 ETH. Whether anyone still waits in the queue isn't estab
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
+- 2026-12-22: #4529: read again: left a candidate until the lead rules whether a prize that passes to other players is funds-loss (question added).
+- 2026-12-22: #4529: re-rated funds-loss on the lead's ruling (08:29 on #4469, again at 10:55): a prize a coded winner can't take goes to other players. Still a candidate on its own question.
