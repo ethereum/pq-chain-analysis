@@ -1,0 +1,198 @@
+---
+id: cookiemonsterstaking-de1c4dc2-withdraw-needs-no-code
+format: 2
+title: 'Stakers whose account has code cannot get their COOKIE back'
+status: candidate
+severity: INFORMATIONAL
+justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
+category: migration-notice
+pattern: PQ-26
+study:
+as_of: 2026-12-18
+block: 26660000
+contract:
+  address: "0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40"
+  name: "CookieMonsterStaking"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0xd2b85070dce196a315f82aa9bbad9a2013ce0e9f"
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-locked
+action: 'Withdraw the stake before the account moves to code; a delegated account can clear its delegation first and then withdraw.'
+evidence_level: onchain
+checks:
+- id: gate
+  source: '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  file: CookieMonsterStaking.sol
+  line: 516
+  has: require(!_isContract(msg.sender), "contract not allowed");
+  says: the check refuses a caller that has code
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
+- id: size
+  source: '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  file: CookieMonsterStaking.sol
+  line: 524
+  has: size := extcodesize(addr)
+  says: isContract reads the account's code
+  for:
+  - what
+  - evidence-1
+- id: exit-withdraw
+  source: '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  file: CookieMonsterStaking.sol
+  lines:
+  - 638
+  - 640
+  has: notContract
+  says: withdraw carries that check
+  for:
+  - what
+  - evidence-1
+- id: exit-emergencywithdraw
+  source: '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  file: CookieMonsterStaking.sol
+  lines:
+  - 662
+  - 664
+  has: notContract
+  says: emergencyWithdraw carries that check
+  for:
+  - what
+  - evidence-1
+- id: pay
+  source: '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  file: CookieMonsterStaking.sol
+  line: 649
+  has: stakingToken.safeTransfer(msg.sender, amount);
+  says: the stake is paid to the caller
+  for:
+  - what
+  - notes
+- id: plain
+  call: '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  data: '0x2e1a7d4d000000000000000000000000000000000000000000000000bcbce7f1b1500000'
+  from: '0xe31faa4b39a6ee928a4f30fb8ededf2fc0a9e2bd'
+  is: 0x
+  says: an account without code can call withdraw for 13,600,000,000 COOKIE
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: coded
+  call: '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  data: '0x2e1a7d4d000000000000000000000000000000000000000000000000bcbce7f1b1500000'
+  from: '0xe31faa4b39a6ee928a4f30fb8ededf2fc0a9e2bd'
+  override:
+    '0xe31faa4b39a6ee928a4f30fb8ededf2fc0a9e2bd':
+      code: '0x00'
+  reverts_with: contract not allowed
+  says: the same call is refused once that account has one byte of code
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: their-stake
+  call: '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2b97eb170a57fa2b5ea499b9f0176ef587c6f54d'
+  is: 376051001000000000
+  says: 0x2b97eb17 has 376,051,001 COOKIE in it
+  for:
+  - evidence-2
+  - notes
+- id: their-code
+  code: '0x2b97eb170a57fa2b5ea499b9f0176ef587c6f54d'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - evidence-2
+  - notes
+- id: refused
+  call: '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  data: '0x2e1a7d4d000000000000000000000000000000000000000000000000053800649c08fa00'
+  from: '0x2b97eb170a57fa2b5ea499b9f0176ef587c6f54d'
+  reverts_with: contract not allowed
+  says: that account's own call is refused today
+  for:
+  - what
+  - evidence-2
+  - justification
+  - action
+- id: cleared
+  call: '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  data: '0x2e1a7d4d000000000000000000000000000000000000000000000000053800649c08fa00'
+  from: '0x2b97eb170a57fa2b5ea499b9f0176ef587c6f54d'
+  override:
+    '0x2b97eb170a57fa2b5ea499b9f0176ef587c6f54d':
+      code: 0x
+  is: 0x
+  says: the same call goes through once its delegation is cleared
+  for:
+  - action
+  - notes
+- id: held
+  call: '0x4841b8b72d357f0fae303ad35645fcaa0e68dbaf'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40'
+  is: 42560612638697522963
+  says: the contract holds 42,560,612,638.7 COOKIE
+  for:
+  - whose
+  - notes
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This COOKIE staking pool keeps the COOKIE that users put in and gives it back only to the user itself. That call refuses an account that has code. A user whose account moves to code can no longer get its COOKIE back. One account with a stake already has code.
+
+## Evidence
+
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xde1c4dc290566dfd1a2add1f52b0c7ae327a7c40#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [An account](https://etherscan.io/address/0x2b97eb170a57fa2b5ea499b9f0176ef587c6f54d) with 376,051,001 COOKIE in it already has code, a delegation. Its withdrawal is refused today.
+
+## Reviewer notes
+
+### Mechanism
+
+withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can take any token out with recoverERC20 two hours after the reward period, so it could repay a refused user by hand; nothing obliges it to.
+
+At the block, 15 accounts have a stake, 31,655,565,814.65 COOKIE in all; 1 of them has code, all of it EIP-7702 delegations, with 376,051,001 COOKIE. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+
+### Checks
+
+- Header facts: this address alone, at block 26,660,000.
+- Source: Sourcify's copy of the verified source.
+- Executed as read-only calls at the block: 0xe31faa4b, which has no code, can call withdraw, and is refused once it has one byte of code. 0x2b97eb17 is refused as it is.
+- Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
+
+### History
+
+- 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
