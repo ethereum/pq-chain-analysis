@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures; only the migrated participant's code could vouch. No dispute open, nothing exitable; the newer-state question stays."
   claims: "d2bf39b8861c9db39335919afb52adfc33bc6f777d0f5317868718c32e5e2a21"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures; main's checks and the Connext author check all re-ran; claims are both sides' text, unchanged, after the merge."
+  claims: "d257dd6e54470ace52d2301a50ac870a7bc3a9d444b0012ec0ae99f0e58eab3e"
 related: []
 ---
 
