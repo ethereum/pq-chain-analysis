@@ -907,3 +907,31 @@ the only way a balance leaves, in code that holds ETH, where the function can be
 recipient (a keeper, an operator, a round's end) or the recipient's receive code cannot take the stipend even warm;
 confirmed by a call from a third party (or a call with code at the recipient) that fails where the recipient without
 code succeeds.
+
+## PQ-42: A payment to the previous holder that the next holder's call must make
+
+**Category:** migration-notice
+
+**In words:** Pays the previous holder by a 2,300-gas transfer inside the next holder's call; once the previous holder's account has code that refuses it, nobody can take over.
+
+A contract records who holds a position (the registrant of an NFT, the owner of a card, a captain's seat). When
+someone takes the position over, the same call pays the previous holder with `transfer`, which forwards the 2,300-gas
+stipend and reverts when it fails. If the previous holder's account has taken real code whose receive does not fit the
+stipend, the takeover reverts, and so does everyone else's: the position stays with that holder. The call usually
+brings its own payment, which returns to the caller, so no ETH is lost; what is lost is the next holder's use of the
+contract. An access list that warms the previous holder's account gets through when its receive then fits; code that
+refuses the transfer even warm blocks the position until that account changes.
+
+The holder acts first, by giving the position up before it migrates, where the contract allows it, or by moving only
+to code whose receive fits the stipend cold. The contract's team can fix it only by crediting the previous holder and
+letting it withdraw, which needs an upgrade or a new deployment.
+
+What tells it apart: under PQ-40 the payee's own ETH stays in the contract; here nothing the contract holds is locked,
+and the one shut out is a third party. When the call that fails is a payout of ETH the contract owes the previous
+holder and no other call pays it, that is PQ-40. No signature is checked on the path, unlike PQ-16, PQ-19 and PQ-21.
+Not this pattern: a payment sent with an unchecked `send` or credited to a balance, and a position whose round is over
+for good.
+
+**Detection:** a `transfer` to a stored holder, followed in the same function by an assignment of that slot to
+`msg.sender`. Confirmed by a real takeover replayed on the state before it: it succeeds, and it reverts with code at
+the previous holder's address that needs more than 2,300 gas.
