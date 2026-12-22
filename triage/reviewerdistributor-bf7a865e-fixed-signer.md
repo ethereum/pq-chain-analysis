@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-locked
 unfixed: third-party
-action: "Keep the TEE signer's account as an EOA, or deploy a distributor whose registration check accepts ERC-1271."
+action: "Before setting the TEE signer, choose an account that will stay without real code; it cannot be replaced later."
 evidence_level: source
 checks:
 - id: immutables
@@ -116,6 +116,8 @@ checks:
   is: '0x0000000000000000000000000000000000000000'
   says: the owner has not configured the TEE signer at the block; only the owner can configure it, once
   for:
+  - what
+  - action
   - notes
 - id: owner
   call: '0xbf7a865e8dbd1b8c97dc34e99efe3d779c671cf9'
@@ -186,7 +188,7 @@ related:
 
 ## What happens
 
-Reviewers register with a signature from one trusted key, which the owner can set only once; registered reviewers are later paid with no signature. If that key's account takes real code, nobody can register, and the round's tokens stay in the contract, which cannot withdraw them.
+Reviewers register with a signature from one trusted key. The owner has not set it yet and can set it only once. If that key's account then takes real code, nobody can register, and the tokens of the free places stay in the contract, which cannot withdraw them.
 
 ## Evidence
 
@@ -217,3 +219,4 @@ The constructor (54-79) sets immutable collection, owner, N and the registration
 ### History
 
 - 2026-12-22: found for #4480 among the deployments of the owner of reviewerdistributor-d58db8d9; scaffolded by tools/new_finding.py at block 26684592.
+- 2026-12-22: #4511: corrected: the TEE signer is not set yet at the block, so the action is about choosing it. Not confirmed: that waits for a reader of another model family than the finder's.
