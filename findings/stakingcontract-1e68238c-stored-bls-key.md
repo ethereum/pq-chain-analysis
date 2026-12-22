@@ -2,7 +2,7 @@
 id: stakingcontract-1e68238c-stored-bls-key
 format: 2
 title: Kiln staking proxy deposits stored BLS keys that exit after the fork
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Deposits use the stored 48-byte keys; operators can add new keys and the proxy admin can upgrade the code."
 category: breaks-at-activation
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Before the fork, have operators add each validator's new key and signature; the proxy admin can upgrade the deposit and exit logic."
+action: "At the fork, stop deposits, remove stored keys not yet funded and add the validators' new keys; or upgrade the proxy to refuse BLS keys."
 evidence_level: source
 checks:
 - id: impl-name
@@ -75,6 +75,34 @@ checks:
   has: "function addValidators("
   says: "an operator adds validator keys and signatures"
   for: [what, action]
+- id: remove-validators
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  lines: [587, 603]
+  has: "revert FundedValidatorDeletionAttempt();"
+  says: "an operator or the admin removes stored keys that are not funded yet"
+  for: [action, notes]
+- id: stop-deposits
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  line: 741
+  has: "function setDepositsStopped(bool val) external onlyAdmin {"
+  says: "the contract's admin can stop deposits"
+  for: [action, notes]
+- id: operator-limit
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  lines: [798, 803]
+  has: "newAvailableCount = uint32(cap - validatorFundingInfo.funded);"
+  says: "added keys become available for deposits only up to the operator's limit"
+  for: [notes]
+- id: funded-in-order
+  source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
+  file: src/contracts/StakingContract.sol
+  line: 834
+  has: "for (uint256 i = vfi.funded; i < vfi.funded + _validatorCount; ) {"
+  says: "keys are deposited in the order they were stored, so older unfunded keys go first"
+  for: [action, notes]
 - id: store-keys
   source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
   file: src/contracts/StakingContract.sol
@@ -153,6 +181,15 @@ checks:
   says: "operator 0 has added 25,909 keys and all are funded"
   for: [notes]
   is: ["0xfafcba8f8f4282c4c629a6bb4b98226a7c3e989f", "0xfafcba8f8f4282c4c629a6bb4b98226a7c3e989f", 25909, 25909, 25909, 0, false]
+- id: operator0-before
+  call: "0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270"
+  fn: "getOperator(uint256)(address,address,uint256,uint256,uint256,uint256,bool)"
+  args:
+  - 0
+  at: 23430009
+  says: "about 450 days earlier operator 0 had the same 25,909 keys, all funded"
+  for: [notes]
+  is: ["0xfafcba8f8f4282c4c629a6bb4b98226a7c3e989f", "0xfafcba8f8f4282c4c629a6bb4b98226a7c3e989f", 25909, 25909, 25909, 0, false]
 - id: second-proxy
   call: "0x746d8a8fcab7f829fa500504f60d89c5cc1ea973"
   fn: "getOperator(uint256)(address,address,uint256,uint256,uint256,uint256,bool)"
@@ -169,6 +206,10 @@ checks:
   ref: "https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md#modified-apply_pending_deposit"
   says: "a deposit naming a BLS key is credited to the key derived from it, and a new validator exits at once"
   for: [what, evidence-3]
+- id: spec-before-fork
+  ref: "https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/electra/beacon-chain.md#new-apply_pending_deposit"
+  says: "before the fork a deposit creates a validator only with a valid BLS signature"
+  for: [action, notes]
 - id: project
   source: "0x0a7272e8573aea8359fec143ac02aed90f822bd0"
   file: src/contracts/StakingContract.sol
@@ -268,7 +309,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source lines 827-881 deposit the stored 48-byte keys; the pinned pq spec exits a new validator with a BLS key at once; dormancy and the unchanged key count are read on the node"
+  claims: "ead5ef254ff300e34d6bf8867ed415ff541a55041009511e06c427670512331b"
 related: []
 ---
 
@@ -286,28 +333,21 @@ This Kiln staking proxy deposits each operator's stored 48-byte keys and records
 
 ### Mechanism
 
-StakingContract (impl 0x0a7272e8) stores each operator's validator keys and signatures: addValidators (StakingContract.sol 530) pushes each 48-byte key and 96-byte signature (556-557), keyed in operatorIndexPerValidator by _getPubKeyRoot(publicKey) = sha256(publicKey padded with 16 zero bytes) (775-776). _depositValidatorsOfOperator (827) reads the stored key and signature (835-836), deposits them through IDepositContract.deposit (881) and records the caller as the key's withdrawer under that root (841). requestValidatorsExit (721) looks up the withdrawer of each supplied 48-byte key by the same root (727-730) and reverts Unauthorized when the caller is not that withdrawer. Under the pq fork a deposit naming a BLS key goes to a validator that exits at once. An exit request naming the stored key passes and is only a flag and an event (732-733): exits do not stop. Operators add keys with addValidators (530); the TUPProxy admin 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8 can upgrade the implementation (TransparentUpgradeableProxy.sol 96). At the block operator 0 has added 25,909 keys and all are funded (getOperator(0)). A second proxy 0x746d8A8F shares the implementation.
+StakingContract (impl 0x0a7272e8) stores each operator's validator keys and signatures: addValidators (StakingContract.sol 530) pushes each 48-byte key and 96-byte signature (556-557), keyed in operatorIndexPerValidator by _getPubKeyRoot(publicKey) = sha256(publicKey padded with 16 zero bytes) (775-776). _depositValidatorsOfOperator (827) reads the stored key and signature (835-836), deposits them through IDepositContract.deposit (881) and records the caller as the key's withdrawer under that root (841). requestValidatorsExit (721) looks up the withdrawer of each supplied 48-byte key by the same root (727-730) and reverts Unauthorized when the caller is not that withdrawer. Under the pq fork a deposit naming a BLS key goes to a validator that exits at once. An exit request naming the stored key passes and is only a flag and an event (732-733): exits do not stop. Keys are deposited in stored order (834), so an unfunded BLS key goes before any key added later: the operator or the contract's admin has to remove it first with removeValidators (587); the admin can stop deposits meanwhile (741), and raises the operator's limit so that added keys can be used (798-803). New keys belong in the list only once the fork is active, because until then a deposit still needs a BLS signature. Operators add keys with addValidators (530); the TUPProxy admin 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8 can upgrade the implementation (TransparentUpgradeableProxy.sol 96). At the block operator 0 has added 25,909 keys and all are funded (getOperator(0)). A second proxy 0x746d8A8F shares the implementation.
 
-Dormant at the block: getAvailableValidatorCount() is 0, so deposits revert (905-908) until operators add keys, as they do routinely; keys added before the fork and funded after it exit at once. Recipients and withdrawers use the stored key's hash, computed by the contract (928-929), so existing validators are unaffected.
+Dormant at the block: getAvailableValidatorCount() is 0, so deposits revert (905-908) until an operator adds keys. Operator 0's key count was the same about 450 days earlier, so whether any will be added before the fork is unknown; keys added before the fork and funded after it exit at once. Recipients and withdrawers use the stored key's hash, computed by the contract (928-929), so an existing validator's payouts still find their recipient.
 
 ### Checks
 
 - eth_getCode at block 26,670,009: 2,561 bytes
-- EIP-1967 implementation slot at block 26,670,009: 0x0a7272e8573aea8359fec143ac02aed90f822bd0
-- EIP-1967 admin slot at block 26,670,009: 0xd235d4eb3a483743c506c8ab6ee50f4ebfdef4d8
-- Sourcify/Blockscout/Routescan for 0x1e68238ce926dec62b3fbc99ab06eb1d85ce0270: verified, name TUPProxy
-- Sourcify/Blockscout/Routescan for 0x0a7272e8573aea8359fec143ac02aed90f822bd0: verified, name StakingContract
-- value at block 26,670,009: 0.00 ETH + 0 priced tokens = $0
-- getOperator(0) at block 26,670,009: 25,909 keys, 25,909 funded, 0 available
-- admin() and implementation() read from the admin at the block
-- second proxy 0x746d8a8fcab7f829fa500504f60d89c5cc1ea973: getOperator(0) has 335 keys, all funded
+- proxy and implementation both have verified source
 - copies: 8 at block 26,670,009: three proxies on implementation 0x0a7272e8 and five direct deployments of its 23,342-byte code
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
-- 2026-12-20: #3950: second reader; the exit path does not stop (the stored key still passes and only an event is emitted), so that
-  claim is dropped; a question on whether any stored key is left to deposit.
+- 2026-12-20: #3950: second reader; dropped the claim that exits stop.
 - 2026-12-20: #3983: the nobody-acting question answered (dormant at the block).
 - 2026-12-20: copies settled to 8, each address backed by a check at the block.
+- 2026-12-22: #4241: read against the source and the pq specification, and confirmed. Action corrected: unfunded BLS keys have to be removed and new keys added at the fork, not before it. The note that operators add keys routinely is dropped.

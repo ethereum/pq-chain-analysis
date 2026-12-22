@@ -2,9 +2,9 @@
 id: ethprivvault-47fd7ac6-stored-bls-key
 format: 2
 title: StakeWise private vault cannot top up its validators once keys turn post-quantum
-status: candidate
+status: confirmed
 severity: LOW
-justification: "Top-ups need a recorded key, and none is live after the fork; an approved consolidation or an upgrade records new ones."
+justification: "No key recorded today is live after the fork; an approved consolidation or an upgrade records the new ones."
 category: breaks-at-activation
 pattern: PQ-25
 study:
@@ -54,6 +54,27 @@ checks:
   has: "validatorDeposit.publicKey = validator[:48];"
   says: "the key is the deposit's 48-byte public key field"
   for: [what]
+- id: register-v2-only
+  source: "0xd2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  file: contracts/libraries/ValidatorUtils.sol
+  lines: [162, 165]
+  has: "if (isV1Validators) {"
+  says: "only the V2 (compounding) branch of a registration records the key"
+  for: [what, justification, notes]
+- id: register-approved
+  source: "0xd2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  file: contracts/vaults/modules/VaultValidators.sol
+  line: 98
+  has: "IKeeperValidators(_keeper).approveValidators(keeperParams);"
+  says: "a registration needs the Keeper's approval"
+  for: [notes]
+- id: register-minimum
+  source: "0xd2037ca73ed58b3f97f471ade4384ac52ee7becc"
+  file: contracts/libraries/ValidatorUtils.sol
+  lines: [154, 158]
+  has: "valDeposit.depositAmount < _validatorMinEffectiveBalance"
+  says: "a registration deposits at least 32 ETH per validator"
+  for: [notes]
 - id: topup-check
   source: "0xd2037ca73ed58b3f97f471ade4384ac52ee7becc"
   file: contracts/libraries/ValidatorUtils.sol
@@ -232,13 +253,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fundValidators reverts unless v2Validators holds the key's hash (ValidatorUtils.sol:139); the pq spec sends a BLS-key deposit to an exited validator, so stored keys reach no live one."
+  claims: "c17ff724ab2c5bd3d4d60237782cc5bb6084f6be1cd3b917f15dd1eb21a2896a"
 related: []
 ---
 
 ## What happens
 
-This StakeWise private vault records each validator's 48-byte key and tops it up only if the deposit names a recorded key. At EIP-8530's fork every validator takes a new XMSS key or exits, so a top-up with the stored key funds no live validator and one with the new key is refused.
+This StakeWise private vault records the key of each compounding validator it registers and tops one up only under a recorded key. At EIP-8530's fork every validator takes a new XMSS key or exits, so a top-up with the stored key funds no live validator and one with the new key is refused.
 
 ## Evidence
 
@@ -250,7 +277,7 @@ This StakeWise private vault records each validator's 48-byte key and tops it up
 
 ### Mechanism
 
-registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Validators (VaultValidators.sol 61; key validator[:48], ValidatorUtils.sol 75, 165). fundValidators (VaultValidators.sol 121) calls getValidatorDeposits with isTopUp, reverting unless v2Validators holds keccak256 of the deposit's key (ValidatorUtils.sol 139). Under the pq fork every registered validator takes its XMSS key, every unregistered one is exited; a deposit naming a BLS key is credited to compute_legacy_xmss_pubkey(key), an exited validator or one exited at once. So the stored key reaches no live validator and the new key (16 zero bytes and the XMSS key in the 48-byte field) fails the check. consolidateValidators (VaultValidators.sol 153-173) refuses an unrecorded destination key unless the oracles approve (ConsolidationsChecker), then records it (ValidatorUtils.sol 274-275): with their signatures the manager records each new key with no upgrade. The vault's admin (admin() 0x830b0c3f0b06cb0d72f3c26c449f3317dbc230e2) can upgrade it (VaultVersion.sol 28-35). The vault accounts for 5,138.71 ETH of staked and held assets (totalAssets); deposits are the users', the operator's fee minted as shares of the same assets. Another proxy 0x663a8c9e88c5cdc565cc4bf0b2bec8d862d744a6 accounts for 8,686.40 ETH (totalAssets); 14 proxies point at it at the block.
+registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Validators (VaultValidators.sol 61; key validator[:48], ValidatorUtils.sol 75, 165). fundValidators (VaultValidators.sol 121) calls getValidatorDeposits with isTopUp, reverting unless v2Validators holds keccak256 of the deposit's key (ValidatorUtils.sol 139). Under the pq fork every registered validator takes its XMSS key, every unregistered one is exited; a deposit naming a BLS key is credited to compute_legacy_xmss_pubkey(key), an exited validator or one exited at once. So the stored key reaches no live validator and the new key (16 zero bytes and the XMSS key in the 48-byte field) fails the check. consolidateValidators (VaultValidators.sol 153-173) refuses an unrecorded destination key unless the oracles approve (ConsolidationsChecker), then records it (ValidatorUtils.sol 274-275): with their signatures the manager records each new key with no upgrade. registerValidators also records a key, with the Keeper's approval and at least 32 ETH (VaultValidators.sol 98, ValidatorUtils.sol 154-165), so a validator registered after the fork can be topped up. The vault's admin (admin() 0x830b0c3f0b06cb0d72f3c26c449f3317dbc230e2) can upgrade it (VaultVersion.sol 28-35). The vault accounts for 5,138.71 ETH of staked and held assets (totalAssets); deposits are the users', the operator's fee minted as shares of the same assets. Another proxy 0x663a8c9e88c5cdc565cc4bf0b2bec8d862d744a6 accounts for 8,686.40 ETH (totalAssets); 14 proxies point at it at the block.
 
 ### Checks
 
@@ -258,12 +285,9 @@ registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Valid
 - EIP-1967 implementation slot at block 26,670,009: 0xd2037ca73ed58b3f97f471ade4384ac52ee7becc
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,670,009: no answer
 - the verified source of 0xd2037ca73ed58b3f97f471ade4384ac52ee7becc can upgrade: _authorizeUpgrade in VaultVersion does not always revert
-- Sourcify/Blockscout/Routescan for 0x47fd7ac6c6bc73f2d419a18d0692f37df3f48034: verified, name ERC1967Proxy
-- Sourcify/Blockscout/Routescan for 0xd2037ca73ed58b3f97f471ade4384ac52ee7becc: verified, name EthPrivVault
+- both the proxy and the implementation have verified source
 - value at block 26,670,009: 0.10 ETH + 0 priced tokens = $155
-- admin() at block 26,670,009: 0x830b0c3f0b06cb0d72f3c26c449f3317dbc230e2
-- totalAssets() at block 26,670,009: 5,138.706496 ETH; validatorsManager() 0x314dc8be0272b821b9055d24c9c46914f933aefa
-- the second proxy 0x663a8c9e88c5cdc565cc4bf0b2bec8d862d744a6: implementation slot 0xd2037ca73ed58b3f97f471ade4384ac52ee7becc, totalAssets 8,686.399557 ETH
+- validatorsManager() at the block: 0x314dc8be0272b821b9055d24c9c46914f933aefa
 - copies: 14 proxies emitted Upgraded(0xd2037ca73ed58b3f97f471ade4384ac52ee7becc) by block 26,670,009 in the public Xatu execution logs; all 14 EIP-1967 implementation slots read 0xd2037ca73ed58b3f97f471ade4384ac52ee7becc at the block
 
 ### History
@@ -272,3 +296,4 @@ registerValidators marks keccak256 of each V2 validator's 48-byte key in v2Valid
 - 2026-12-20: judgment written for issue #3917.
 - 2026-12-20: #3983: checked by a second reader; kept a candidate with the copies question.
 - 2026-12-20: copies settled to 14; each of the 14 proxies that emitted Upgraded to 0xd2037ca7 still points at it, backed by a slot check.
+- 2026-12-22: #4241: read against the source and the pq specification, and confirmed. Only V2 (compounding) validators are recorded, and a later registration records its key too; the card now says so.
