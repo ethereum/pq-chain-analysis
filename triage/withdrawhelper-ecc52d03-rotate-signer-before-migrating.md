@@ -4,7 +4,7 @@ format: 2
 title: Manifest Finance withdrawals stall if LayerZero's DVN signers take real code
 status: candidate
 severity: INFORMATIONAL
-justification: Relayers submit DVN signatures; DVN signers with code cannot vouch, and the admin or its delegate sets a new DVN config.
+justification: Each DVN's admin submits its signers' signatures and can have them vouch; the admin can also set new DVNs.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: liveness
 action: Have the admin set a new LayerZero delegate or DVN config before any DVN signer account takes real code.
 evidence_level: source
 sources:
@@ -268,11 +268,67 @@ checks:
   is: false
   says: the hub is not paused, so the path is live
   for: [what]
+- id: emergency
+  source: "0x4fcc5ddc444b63029bd4d59b127e8ed58a8f3678"
+  file: contracts/helpers/base/BaseHelper.sol
+  line: 123
+  has: "function emergencyWithdraw(address token, address to, uint256 amount) external onlyRole(EMERGENCY_ROLE) {"
+  says: the emergency role moves the hub's tokens to any address with no message
+  for: [notes]
+- id: emergencyadmin
+  call: "0xecc52d03ac824bbcf6cd3d82ca2b3ede200aa8b5"
+  fn: getRoleAdmin(bytes32)(bytes32)
+  args: ["0xbf233dd2aafeb4d50879c4aa5c81e96d92f6e6945c906a58f9f2d1c1631b4b26"]
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the default admin role, which the admin Safe holds, grants the emergency role
+  for: [notes]
+- id: dvnexec1
+  source: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
+  file: contracts/uln/dvn/DVN.sol
+  line: 171
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
+- id: dvnexec2
+  source: "0x589dedbd617e0cbcb916a9223f4d1300c294236b"
+  file: contracts/uln/dvn/DVN.sol
+  line: 171
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
+- id: dvnexec3
+  source: "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  file: contracts/uln/dvn/DVN.sol
+  line: 176
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
+- id: dvnexec4
+  source: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  file: contracts/uln/dvn/DVN.sol
+  line: 171
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
+- id: usdcbal
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xecc52d03ac824bbcf6cd3d82ca2b3ede200aa8b5"]
+  is: 22033240
+  says: the hub holds 22.03 USDC
+  for: [notes]
+- id: usdebal
+  call: "0x4c9edd5852cd905f086c759e8383e09bff1e68b3"
+  fn: balanceOf(address)(uint256)
+  args: ["0xecc52d03ac824bbcf6cd3d82ca2b3ede200aa8b5"]
+  is: 963849033493825700
+  says: the hub holds 0.96 USDe
+  for: [notes]
 ---
 
 ## What happens
 
-Manifest Finance's hub WithdrawHelper registers a spoke user's USH withdrawal from a LayerZero message, then an operator pays USDC or USDe. Four required DVNs, recovered with ECDSA, verify it. If DVN signers' accounts take real code, spoke withdrawals stall until the admin sets a new config.
+Manifest Finance's hub WithdrawHelper registers a spoke user's USH withdrawal from a LayerZero message; an operator pays it. Four required DVNs, recovered with ECDSA, verify it. Each DVN's admin submits its signers' signatures, so a migrated signer can vouch; the admin can also set new DVNs.
 
 ## Evidence
 
@@ -284,19 +340,27 @@ Manifest Finance's hub WithdrawHelper registers a spoke user's USH withdrawal fr
 
 ### Mechanism
 
-On a spoke chain a user redeems USH and the spoke helper sends a LayerZero message to this hub. `_lzReceive` (line 233) decodes the withdraw id, user, input amount and output token and stores them (line 265). `completeWithdraw` (line 353, onlyRole OPERATOR_ROLE line 355) then checks the stored withdrawal, bounds the payout by the registered input amount (line 388) and transfers USDC or USDe to the user (line 397). A local hub withdrawal uses `initiateWithdraw` (line 287) and needs no message.
+A spoke helper's LayerZero message reaches `_lzReceive` (line 233), which stores the withdrawal (line 265); the operator's `completeWithdraw` (lines 353-355) bounds the payout by it (line 388) and pays USDC or USDe (line 397). A hub withdrawal (`initiateWithdraw`, line 287) needs no message.
 
-The endpoint accepts the message only after the receive library checks each required DVN's verification (ReceiveUlnBase line 98): for the spoke chain the config needs four required DVNs (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433). Each DVN recovers its quorum of signers with `ECDSA.tryRecover` (MultiSig line 91 or 104) and requires the recovered signer in its committee. Under EIP-8151 a signer with real code recovers no address, so that DVN cannot verify until its committee or the hub's DVN config is replaced. Spoke users' withdrawals then cannot be registered, and `completeWithdraw` reverts with WithdrawNotFound, until the admin sets a new delegate (line 220) or the delegate calls `setConfig` on the endpoint (EndpointV2 line 356, MessageLibManager line 307).
+The receive library needs four required DVNs (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433; ReceiveUlnBase line 98), each recovering its quorum with `ECDSA.tryRecover` (MultiSig line 91 or 104). Under EIP-8151 a signer with real code recovers no address unless its wallet vouches; each DVN's admin sends `execute`, so the signers' operator can have them vouch, and the committee or the hub's DVN config can be replaced. Spoke users' withdrawals then cannot be registered until the admin sets a new delegate (line 220) or the delegate calls `setConfig` (EndpointV2 line 356).
 
-The hub's admin role is held by the Safe 0xdf590d17 (four owners, threshold 1) and by the delegate contract 0xc107a41a, which also holds the upgrader role (BaseHelper line 146); the delegate can call `setConfig` directly. The hub holds the protocol's liquidity that pays USH redemptions: $23 in USDC at the block; users' USH is not a priced token.
+The Safe 0xdf590d17 holds the admin role; the delegate 0xc107a41a holds the upgrader role (BaseHelper line 146). The hub holds the liquidity that pays redemptions; users' USH is not priced.
 
 ### Checks
 
-- Read at block 26,680,000: proxy 0xecc52d03 (EIP-1967 implementation 0x4fcc5ddc), upgradeable yes, admin 0xdf590d17, endpoint 0x1a4407…, delegate 0xc107a41a, not paused; the receive library for the spoke chain (eid 30106) is 0xc02ab4… with four required DVNs and no optional DVN.
+- Proxy 0xecc52d03 (implementation 0x4fcc5ddc), admin 0xdf590d17, delegate 0xc107a41a, not paused; spoke eid 30106 uses 0xc02ab4… with four required DVNs.
 - Each required DVN recovers its signers with ECDSA.tryRecover; their quorums are 2 of 2, 2 of 3, 1 of 1 and 1 of 2 (`quorum1`-`quorum4`, `size1`-`size4`).
-- The admin Safe can call `setDelegate`; the delegate contract can call `setConfig` directly on the endpoint, and holds the upgrader role.
-- Value counts only ETH and priced tokens; the hub holds USDC worth $23.
+- Value counts only ETH and priced tokens; the hub holds $22 in USDC and $1 in USDe (`usdcbal`, `usdebal`).
+- Nothing held here locks: the emergency role moves the hub's USDC with `emergencyWithdraw` (BaseHelper line 123, `emergency`), and the default admin role, which the admin Safe holds (`admin`), grants that role (`emergencyadmin`), so impact is liveness.
+- Only each DVN's admin submits its signers' verification (`execute` is onlyRole(ADMIN_ROLE), `dvnexec*`), so the signers' operator sends the checking transaction and can have them vouch in it.
+
+### Questions
+
+- Which error does `completeWithdraw` raise for a spoke withdrawal that was never registered? A third check reads `UserMismatch` (line 378), raised before `_validateOutputLimit` (line 388), not WithdrawNotFound.
+- The Safe 0xdf590d17's owners and threshold, and the delegate 0xc107a41a's default admin role, have no check of their own.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26680000.
+- 2026-12-22: confirmed by casparschwa; impact corrected from funds-locked to liveness (emergencyWithdraw), and sorted into fixed/: the admin's setDelegate replaces the delegate that sets the DVN config.
+- 2026-12-22: casparschwa corrected the DVN submitter and the holdings; stays a candidate after a third check (Questions).

@@ -2,9 +2,9 @@
 id: aori-a041a8f5-rotate-signer-before-migrating
 format: 2
 title: Aori v2 settlements stop if LayerZero's DVN signers take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Relayers submit DVN signatures; DVN signers with code cannot vouch, and the owner can set a new DVN config.
+justification: Each DVN's admin submits its signers' signatures and can have them vouch; the owner can also set a new DVN config.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-loss
+impact: liveness
 action: Have the owner set a new DVN config through the LayerZero endpoint before any DVN signer account takes real code.
 evidence_level: source
 sources:
@@ -37,7 +37,24 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-read ok: five required DVNs recover signers in admin-only execute (DVN.sol:171), owner is endpoint delegate for setConfig; USDC balance 6.23 matches $6"
+  claims: "1989dff97640a3deb27b2843099ebb86f7fa214269fa65b7c84c986a5bf2b3f1"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: each required DVN''s admin sends the execute that checks its signers'' signatures and calls a migrated signer''s wallet first, whose code vouches; Aori''s owner, its endpoint delegate, can also replace the DVN set with setConfig (a plain caller check), and its emergency functions move any balance, so nothing locks'
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-read ok: five ECDSA DVNs for Base, execute is onlyRole(ADMIN_ROLE) (DVN.sol:171), owner is endpoint delegate for setConfig, emergency paths (Aori.sol:238,244)"
+  claims: "619502025926c522e19c9a9109d16b34764867ce676b4646072631f27fa78f29"
 related: []
 checks:
 - id: settle
@@ -272,11 +289,67 @@ checks:
   is: false
   says: the contract is not paused, so settlements are live
   for: [what]
+- id: emergencycancel
+  source: "0xa38fca792cd722208ad367853c8cfd7c7ac1c36e"
+  file: contracts/Aori.sol
+  line: 238
+  has: "function emergencyCancel(bytes32 orderId, address recipient) external onlyOwner"
+  says: the owner can cancel an active order and return its funds without a message
+  for: [notes]
+- id: emergencybalance
+  source: "0xa38fca792cd722208ad367853c8cfd7c7ac1c36e"
+  file: contracts/Aori.sol
+  line: 244
+  has: "function emergencyWithdrawFromBalance(address token, uint256 amount, address user, bool isLocked, address recipient) external onlyOwner"
+  says: the owner can move any user's locked or unlocked balance without a message
+  for: [notes]
+- id: ownerdelegate
+  source: "0xa38fca792cd722208ad367853c8cfd7c7ac1c36e"
+  file: node_modules/@layerzerolabs/oapp-evm-upgradeable/contracts/oapp/OAppCoreUpgradeable.sol
+  line: 101
+  has: "function setDelegate(address _delegate) public onlyOwner {"
+  says: Aori's own setDelegate lets the owner name the endpoint delegate
+  for: [action, notes]
+- id: dvnexec1
+  source: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
+  file: contracts/uln/dvn/DVN.sol
+  line: 171
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
+- id: dvnexec2
+  source: "0x589dedbd617e0cbcb916a9223f4d1300c294236b"
+  file: contracts/uln/dvn/DVN.sol
+  line: 171
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
+- id: dvnexec3
+  source: "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  file: contracts/uln/dvn/DVN.sol
+  line: 176
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
+- id: dvnexec4
+  source: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  file: contracts/uln/dvn/DVN.sol
+  line: 171
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
+- id: dvnexec5
+  source: "0xd56e4eab23cb81f43168f9f45211eb027b9ac7cc"
+  file: contracts/uln/VerifierNetwork.sol
+  line: 169
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
 ---
 
 ## What happens
 
-Aori v2 credits a filler's unlocked balance on Ethereum when a settlement message arrives through the LayerZero endpoint, verified by five required DVNs that recover signers with ECDSA. If DVN signers' accounts take real code, settlements stop until the owner sets a new DVN config.
+Aori v2 credits a filler's unlocked balance when a LayerZero settlement message arrives, verified by five required DVNs that recover signers with ECDSA. Each DVN's admin submits its signers' signatures, so a migrated signer's wallet can vouch; the owner can also set new DVNs.
 
 ## Evidence
 
@@ -288,7 +361,7 @@ Aori v2 credits a filler's unlocked balance on Ethereum when a settlement messag
 
 ### Mechanism
 
-A whitelisted solver calls `settle` (line 600, onlySolver) from the destination chain to send the fill list through LayerZero; on Ethereum the endpoint delivers it to `_lzReceive` (line 687), which calls `handleSettlement` (AoriSettleLib line 101) and `_settleOrder` (line 125), moving the offerer's locked balance to the filler's unlocked balance (line 149). `withdraw` pays the filler (line 662; AoriAdminLib line 248). The endpoint accepts the message only after the receive library checks each required DVN's verification (ReceiveUlnBase line 98): for Base the config needs five required DVNs (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433, 0xd56e4eab). Each DVN recovers its quorum of signers with `ECDSA.tryRecover` (MultiSig line 91 or 104; 0xd56e4eab line 65) and requires the recovered signer in its committee. Under EIP-8151 a signer with real code recovers no address, so that DVN cannot verify until its committee or the OApp's DVN config is replaced.
+A whitelisted solver calls `settle` (line 600, onlySolver) from the destination chain to send the fill list through LayerZero; on Ethereum the endpoint delivers it to `_lzReceive` (line 687), which calls `handleSettlement` (AoriSettleLib line 101) and `_settleOrder` (line 125), moving the offerer's locked balance to the filler's unlocked balance (line 149). `withdraw` pays the filler (line 662; AoriAdminLib line 248). The endpoint accepts the message only after the receive library checks each required DVN's verification (ReceiveUlnBase line 98): for Base the config needs five required DVNs (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433, 0xd56e4eab). Each DVN recovers its quorum of signers with `ECDSA.tryRecover` (MultiSig line 91 or 104; 0xd56e4eab line 65) and requires the recovered signer in its committee. Under EIP-8151 a signer with real code recovers no address unless its wallet vouches; each DVN's admin sends `execute`, so the signers' operator can have them vouch, and the committee or the OApp's DVN config can be replaced.
 
 Aori's owner is its endpoint delegate (`delegates(aori)` returns the owner 0x941327e2), and the endpoint lets the OApp or its delegate call `setConfig` (EndpointV2 line 356, MessageLibManager line 307) to install a new ULN config with another DVN set; the owner can also change the delegate and upgrade the contract (line 736). The contract holds offerers' locked balances; value at the block is $6 in USDC.
 
@@ -298,7 +371,11 @@ Aori's owner is its endpoint delegate (`delegates(aori)` returns the owner 0x941
 - Each required DVN recovers its signers with ECDSA.tryRecover; their quorums are 2 of 2, 2 of 3, 1 of 1, 1 of 2 and 2 of 3 (`quorum1`-`quorum5`, `size1`-`size5`).
 - The owner is the delegate, so it can call `setConfig` directly, or set a new delegate; it can also upgrade the contract.
 - The contract holds offerers' locked balances and fills' unlocked balances (users').
+- Nothing locks: the owner's emergencyCancel and emergencyWithdrawFromBalance (lines 238, 244) move an order's or a user's balance with no message, so impact is liveness (`emergencycancel`, `emergencybalance`).
+- Only each DVN's admin submits its signers' verification (`execute` is onlyRole(ADMIN_ROLE), `dvnexec*`), so the signers' operator sends the checking transaction and can have them vouch in it.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26680000.
+- 2026-12-22: confirmed by casparschwa; impact corrected from funds-loss to liveness (owner emergency paths), and sorted into fixed/: the owner, the endpoint delegate, replaces the DVN set.
+- 2026-12-22: casparschwa corrected the justification and What happens: each DVN's admin, not a relayer, submits its signers' signatures.

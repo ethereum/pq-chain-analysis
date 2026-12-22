@@ -2,9 +2,9 @@
 id: l1messagehandler-28219f03-rotate-signer-before-migrating
 format: 2
 title: Othentic L1MessageHandler payouts stop if LayerZero's DVN signers take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Relayers submit DVN signatures; DVN signers with code cannot vouch, and the delegate can set a new DVN config.
+justification: Each DVN's admin submits its signers' signatures and can have them vouch; the delegate can also set a new DVN config.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: liveness
 action: Have the delegate set a new LayerZero DVN config before any DVN signer account takes real code.
 evidence_level: source
 sources:
@@ -37,7 +37,24 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: four required DVNs recover signers via ECDSA.tryRecover in admin-only execute (DVN.sol:171); delegate 0xe77aeb1f (EOA, nonce 37) can setConfig (EndpointV2:356)"
+  claims: "c2859afa79c1461804ac75f95b02a74241eb8bbfa676ef6fab684ce018883dd0"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: each required DVN''s admin sends the execute that checks its signers'' signatures and calls a migrated signer''s wallet first, whose code vouches; the handler''s delegate can also replace the DVN set with setConfig, and the fee ETH leaves by the AVS multisig''s withdraw, so nothing locks'
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: four required DVNs check signers via ECDSA.tryRecover in admin-only execute (DVN.sol:171), and EOA delegate 0xe77aeb1f can setConfig (EndpointV2:356)"
+  claims: "f29913258c710a9ef948449849a60b8745b40f6d1a358b29f62d4e837b30722a"
 related: []
 checks:
 - id: project
@@ -253,11 +270,46 @@ checks:
   is: "0x74d9fb2b522cf886872ac333480dc4779a4bb214"
   says: the beacon owner can upgrade the implementation
   for: [admin, notes]
+- id: feewithdraw
+  source: "0x2c28ec78e4df47aeb9cca712f9e302fcf62326e7"
+  file: lib/contracts/src/NetworkManagement/Common/MessageHandler.sol
+  line: 60
+  has: "function withdraw() external onlyRole(RolesLibrary.AVS_GOVERNANCE_MULTISIG) {"
+  says: the AVS governance multisig withdraws the handler's whole ETH balance with no message
+  for: [notes]
+- id: dvnexec1
+  source: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
+  file: contracts/uln/dvn/DVN.sol
+  line: 171
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
+- id: dvnexec2
+  source: "0x589dedbd617e0cbcb916a9223f4d1300c294236b"
+  file: contracts/uln/dvn/DVN.sol
+  line: 171
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
+- id: dvnexec3
+  source: "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"
+  file: contracts/uln/dvn/DVN.sol
+  line: 176
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
+- id: dvnexec4
+  source: "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  file: contracts/uln/dvn/DVN.sol
+  line: 171
+  has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
+  says: only the DVN's admin submits the verification its signers signed
+  for: [what, justification, notes]
 ---
 
 ## What happens
 
-Othentic's L1MessageHandler pays an AVS's operators on Ethereum when a LayerZero message from its Base peer requests a batch payment or rewards submission. Four required DVNs, recovered with ECDSA, verify it. If DVN signers' accounts take real code, payouts stop until the delegate sets a new config.
+Othentic's L1MessageHandler pays an AVS's operators when a LayerZero message from its Base peer asks for it. Four required DVNs, recovered with ECDSA, verify it. Each DVN's admin submits its signers' signatures, so a migrated signer can vouch; the delegate can also set new DVNs.
 
 ## Evidence
 
@@ -269,17 +321,20 @@ Othentic's L1MessageHandler pays an AVS's operators on Ethereum when a LayerZero
 
 ### Mechanism
 
-`_lzReceive` (L1MessageHandler line 106) dispatches on the message signature. `BATCH_PAYMENT_SIG` goes to `_handleBatchPaymentRequestMessage` (line 123), which calls `avsGovernance.withdrawBatchRewards(operators, lastPayedTask, remoteId)` (lines 129-130) to pay the operators the message names; `EIGEN_REWARDS_SIG` goes to `_handleEigenRewardsRequestMessage` (line 135), which calls `avsGovernance.createOperatorDirectedAVSRewardsSubmission(...)` (line 141). The OApp's peer for Base (eid 30184) is 0x34ac93cf, the L2 message handler. The endpoint accepts a message only after the receive library checks each required DVN's verification (ReceiveUlnBase line 98): the config needs four required DVNs (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433). Each DVN recovers its quorum of signers with `ECDSA.tryRecover` (MultiSig line 91 or 104) and requires the recovered signer in its committee. Under EIP-8151 a signer with real code recovers no address, so that DVN cannot verify until its committee or the OApp's DVN config is replaced; the batch payment requests and rewards submissions then fail, and operators are not paid until the config is replaced.
+`_lzReceive` (line 106) sends a batch payment to `withdrawBatchRewards` on the AVS governance (lines 123-130) and a rewards request to `createOperatorDirectedAVSRewardsSubmission` (lines 135-141). The OApp's peer for Base (eid 30184) is 0x34ac93cf, the L2 message handler. The endpoint accepts a message only after the receive library checks each required DVN's verification (ReceiveUlnBase line 98): the config needs four required DVNs (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433). Each DVN recovers its quorum of signers with `ECDSA.tryRecover` (MultiSig line 91 or 104) and requires the recovered signer in its committee. Under EIP-8151 a signer with real code recovers no address unless its wallet vouches; each DVN's admin sends `execute`, so the signers' operator can have them vouch, and the committee or the OApp's DVN config can be replaced; otherwise payouts fail until the config is replaced.
 
-The OApp's delegate is 0xe77aeb1f (an EOA, nonce 37), which the endpoint lets call `setConfig` (EndpointV2 line 356, MessageLibManager line 307); the operations multisig and the factory hold LZ_DELEGATE_ROLE and can call `setDelegate` (OAppCore line 65; MessageHandler line 55); the beacon owner 0x74d9fb2b can upgrade the implementation. The contract holds the AVS's message-fee ETH (0.29 ETH, $435 at the block), which the AVS governance multisig can withdraw (MessageHandler line 60).
+The delegate 0xe77aeb1f (an EOA) may call `setConfig` (EndpointV2 line 356, MessageLibManager line 307); the operations multisig and the factory hold LZ_DELEGATE_ROLE and can call `setDelegate` (OAppCore line 65; MessageHandler line 55); the beacon owner 0x74d9fb2b can upgrade the implementation. The contract holds the AVS's message-fee ETH (0.29 ETH, $435 at the block), which the AVS governance multisig can withdraw (MessageHandler line 60).
 
 ### Checks
 
 - Read at block 26,680,000: beacon proxy 0x28219f03 (beacon 0x332ebf80, implementation 0x2c28ec78), beacon owner 0x74d9fb2b, endpoint 0x1a4407…, delegate 0xe77aeb1f, only Base supported (getLzEids [30184]), peer 0x34ac93cf, receive library 0xc02ab4… with four required DVNs and no optional DVN.
 - Each required DVN recovers its signers with ECDSA.tryRecover; their quorums are 2 of 2, 2 of 3, 1 of 1 and 1 of 2 (`quorum1`-`quorum4`, `size1`-`size4`).
 - The delegate can call `setConfig` directly; the operations multisig holds LZ_DELEGATE_ROLE and can set a new delegate.
-- Value counts only ETH and priced tokens; the handler holds 0.29 ETH.
+- Nothing held here locks: the AVS governance multisig takes the handler's ETH with `withdraw` (MessageHandler line 60, `feewithdraw`); the operators' rewards sit in the AVS governance contract, another address. Impact is liveness.
+- Only each DVN's admin submits its signers' verification (`execute` is onlyRole(ADMIN_ROLE), `dvnexec*`), so the signers' operator sends the checking transaction and can have them vouch in it. The path is live at the block: the Base peer is set (`peer`) and its receive config names the four DVNs (`uln`).
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26680000.
+- 2026-12-22: confirmed by casparschwa; impact corrected from funds-locked to liveness (the fee ETH leaves by withdraw), and sorted into fixed/: the handler's own setDelegate replaces the delegate that sets the DVN config.
+- 2026-12-22: casparschwa corrected the justification and What happens: each DVN's admin, not a relayer, submits its signers' signatures.
