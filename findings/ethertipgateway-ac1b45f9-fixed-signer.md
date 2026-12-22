@@ -1,11 +1,10 @@
 ---
 id: ethertipgateway-ac1b45f9-fixed-signer
 format: 2
-title: Ethertip's leftover tip balance is stuck if the validator key takes real code
+title: Ethertip users cannot withdraw tips if the validator key takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until the validator account takes real code; the key is set at deployment and no function replaces
-  it.
+justification: Works until the validator account takes real code; users lose the payouts, and no function replaces the key.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
+unfixed: third-party
 action: Have pending withdrawals claimed and the 0.005 ETH withdrawn before the validator account takes real code;
   an EIP-7702 delegation is safe.
 evidence_level: source
@@ -329,12 +329,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card holds: withdraw requires the fixed validator's ECDSA signature; the 0.005 ETH is the deployer's unspent deposit and the validator can claim it itself, so the operator's own-money case covers it."
   claims: "48356c86dc297d094d8c3f34efae054b88930281488dfcce9bc421b75fb74e52"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Users submit the fixed validator's vouchers and lose the payout; only the constructor writes the key. Checks re-ran ok."
+  claims: "a1e51f8af2afb432b0735d223a2e42a50b474884e8bb5200985d7f5a344e9c23"
 related: []
 ---
 
 ## What happens
 
-This gateway pays a tip when a user calls withdraw with a voucher signed by one validator key. The validator is set at deployment; nothing replaces it. If that account takes real code, withdrawals revert; the validator can claim the 0.005 ETH left from the deployer's deposit itself.
+This gateway pays a tip when a user calls withdraw with a voucher signed by one validator key, set at deployment. If that key's account takes real code, vouchers fail and users go unpaid. They cannot make the key vouch, and nothing replaces it. The 0.005 ETH left in it is the operator's.
 
 ## Evidence
 
@@ -346,7 +352,7 @@ This gateway pays a tip when a user calls withdraw with a voucher signed by one 
 
 ### Mechanism
 
-withdraw (lines 21-33) hashes validator, _id and _value, prefixes the hash, recovers the signer with ecrecover (line 60) and requires it to equal the stored validator (line 25). It then requires used[_id] < _value, records used[_id] = _value and pays (_value - used[_id]) * tipToEther to msg.sender (lines 26-31). validator is written only in the constructor (line 14); no function writes it again, the contract has no owner and is not a proxy. The fallback (lines 17-19) only accepts ETH, so withdraw is the only ETH exit. The only deposit is 0.1 ETH from the deployer at block 6,506,383; 950 of the 1000 units were paid out (used(id) = 950, tipToEther = 0.0001 ETH), leaving 0.005 ETH of the deployer's own unspent deposit. The validator can sign a voucher for the remaining units and call withdraw itself (msg.sender is paid, lines 28-31), so the balance is the operator's own and the validator can vouch for it in its own transaction: covered. The validator is an account with no code and nonce 10, unchanged since block 7,000,000.
+withdraw (lines 21-33) hashes validator, _id and _value, prefixes the hash, recovers the signer with ecrecover (line 60) and requires it to equal the stored validator (line 25). It then requires used[_id] < _value, records used[_id] = _value and pays (_value - used[_id]) * tipToEther to msg.sender (lines 26-31). validator is written only in the constructor (line 14); no function writes it again, the contract has no owner and is not a proxy. The fallback (lines 17-19) only accepts ETH, so withdraw is the only ETH exit. The only deposit is 0.1 ETH from the deployer at block 6,506,383; 950 of the 1000 units were paid out (used(id) = 950, tipToEther = 0.0001 ETH), leaving 0.005 ETH. The validator can sign a voucher for the remaining units and call withdraw itself (msg.sender is paid, lines 28-31), so the operator can still take its own balance out if its wallet vouches. The gateway exists to pay users, though: they send withdraw with a voucher, they lose the payout when the key does not vouch, and its holder loses nothing by that. Users cannot make the key's code run, and only the constructor writes the key, so no direct call at this address replaces it: third-party, as the lead ruled for a fixed controller key (#4284) and for paymasters, whose deposit is also the operator's (#4423). The validator is an account with no code and nonce 10, unchanged since block 7,000,000.
 
 ### Checks
 
@@ -354,12 +360,13 @@ withdraw (lines 21-33) hashes validator, _id and _value, prefixes the hash, reco
 - Ruled out: An ERC-1271 path for a validator with code: getRecoveredAddress (lines 35-63) uses ecrecover alone and withdraw makes no call to the validator account.
 - Ruled out: A second exit or owner sweep: the source has no owner, setter or sweep; the fallback (lines 17-19) only takes deposits and withdraw is the only function that sends ETH.
 - Ruled out: A key that is unset or already a contract: validator() returns 0x4070... with no code and nonce 10 at the block.
-- Ruled out: The signed path closed: withdraw is public and not paused; a withdrawal signed by a test key passes when the validator slot is overridden to that key and reverts without the override, so the path is open.
-- Ruled out: A signature another party relied on and checked later: the voucher is checked in the same call that pays it, and the validator can take a voucher back without migrating by calling withdraw with it itself (the payout goes to msg.sender) or having a larger _value withdrawn for the same id, raising used[_id] (lines 26-31).
-- Ruled out: Users' funds at stake: the only deposit is the deployer's 0.1 ETH (block 6,506,383), 950 of 1000 units were paid and the remaining 0.005 ETH is the deployer's unspent deposit; the validator can claim it itself with a voucher it signs, so the balance is the operator's own and the validator's account can vouch in its own transaction: covered.
+- Ruled out: The signed path closed: withdraw is public and not paused; a withdrawal signed by a test key passes when the validator slot is overridden to that key.
+- Ruled out: A signature another party relied on and checked later: the voucher is checked in the same call that pays it, and the validator can take a voucher back without migrating by withdrawing a larger _value for the same id, which raises used[_id] (lines 26-31).
+- Ruled out: Users' funds held: the 0.005 ETH is the rest of the deployer's own deposit. That decides whose the balance is, not who loses the payouts.
 - Ruled out: Something that breaks with nobody migrating: line 60 is a plain ecrecover and the source fixes no gas amount.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: sorted for #4522: unfixed third-party added (it was read as covered); users lose the payouts, the key's holder does not.
