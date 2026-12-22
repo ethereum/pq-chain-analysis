@@ -24,7 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Deploy a new VEXPASS contract with another signer before this signer's account takes real code.
 evidence_level: source
 checks:
@@ -261,12 +261,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 card holds: mintPreSale's onlyValidAccess compares ecrecover over msg.sender with constructor-set signerRole; buyer sends call so no-vouch holds; cap 224 reached, live owner can raise it."
   claims: "26eb54bcdd7df598e68dc46863a9ffb765d41b4b8d8ba820213a40a28a2b6684"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers submit the presale signature and lose the mint; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "e481efd7efede4ddc9b50ac56dc6b7deba910e509315c05eb428d9933d490c37"
 related: []
 ---
 
 ## What happens
 
-Presale mints need a fixed signer's signature. All 224 tokens are minted, the presale window is closed, and the live owner can raise the cap and reopen it. A public mint needs no signature, but the cap blocks it too. If the signer takes real code, presale mints fail and buyers cannot make it vouch.
+Presale mints need a fixed signer's signature. All 224 tokens are minted, the presale window is closed, and the owner can raise the cap and reopen it. A public mint needs no signature but the cap blocks it. If the signer takes real code, presale mints fail: buyers lose the mint, the signer does not.
 
 ## Evidence
 
@@ -290,8 +296,8 @@ mintPreSale (lines 1541-1546) carries mintConditions (lines 1532-1538) and onlyV
 - Ruled out: the same act by a direct call: mint() (1548-1553) needs no signature and its window is open, but the cap blocks it; it never involves the signer.
 - Ruled out: a break with nobody migrating: isValidAccessMessage calls ecrecover directly with all remaining gas; the dossier lists no replay.
 - Ruled out: a signature another party already acted on: the voucher is checked in the same call that mints.
-- Ruled out: unfixed third-party: the buyer who loses is the sender (msg.sender is hashed at line 1594); the reason is no-vouch.
-- Ruled out: unfixed no-vouch: the mint takes the signature and never calls the signer, and the hash binds msg.sender (line 1594), so the signer's code cannot run first in a buyer's call; the signer can call it only for its own address.
+- Ruled out: the interim no-vouch reading: the buyer loses the mint and the signer does not lose; third-party holds (#3442, #3437; #4368).
+- Ruled out: a vouch by the signer: the mint takes the signature and never calls the signer, and the hash binds msg.sender (line 1594), so the signer's code cannot run first in a buyer's call; the signer can call it only for its own address.
 - Ruled out: value: the contract holds no ETH at the block, and the header facts read $0 of priced tokens.
 - Ruled out: copies: none in the dossier; this address alone runs the code.
 - Ruled out: a sender gas limit: no replay in the dossier; the recovery forwards all gas.

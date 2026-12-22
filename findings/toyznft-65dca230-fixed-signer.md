@@ -25,7 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Keep the whitelist signer's account a plain key, or deploy a new contract with another signer before that
   account takes real code.
 evidence_level: source
@@ -368,12 +368,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWhitelist recovers via ECDSA to an immutable signer, minter sends the call so no-vouch holds; public mint survives and multisig owner can unpause; checks match."
   claims: "9a27ecef180daf04281ab37eb32212125f88e4dea153859644b614dd131ec76c"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Minters submit the whitelist voucher and lose the mint; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "9d3318bfb783cda8af3f00eff7486adf587fd5c5025c4007cf19a5ce870cfa8d"
 related: []
 ---
 
 ## What happens
 
-ToyzNFT's whitelist mint takes an ECDSA voucher from its fixed signer. Real code at that signer makes its vouchers recover nothing and mints revert; minters send the call, so the signer cannot vouch. The public mint sells the same tokens at the same price; paused, its multisig owner can unpause.
+ToyzNFT's whitelist mint takes an ECDSA voucher from its fixed signer. Real code at that signer makes its vouchers recover nothing and mints revert: minters lose the mint, the signer does not lose. The public mint sells the same tokens at the same price; paused, its multisig owner can unpause.
 
 ## Evidence
 
@@ -385,7 +391,7 @@ ToyzNFT's whitelist mint takes an ECDSA voucher from its fixed signer. Real code
 
 ### Mechanism
 
-mintWhitelist (ToyzNFT.sol lines 130-176) requires block.timestamp >= whitelistReleaseTime, totalSupply() + quantity <= MAX_SUPPLY (5555), maximum <= MAX_PER_ACCOUNT (3), msg.value == PRICE * quantity (0.07 ETH each) and mintBalance[msg.sender] + quantity <= maximum (lines 139-161). It recovers signer = ECDSA.recover(toEthSignedMessageHash(keccak256(abi.encode(_msgSender(), maximum))), v, r, s) (line 164), reverts InvalidWhitelistSigner unless signer == whitelistSigner (lines 167-169), and mints to _msgSender() (line 175). whitelistSigner is immutable (line 45), set only in the constructor (line 86), embedded in the runtime code; no setter, no proxy (EIP-1967 slot zero), no upgradeTo. OpenZeppelin ECDSA.tryRecover returns InvalidSignature when ecrecover yields address(0) (ECDSA.sol lines 173-176), so recover reverts. mintPublic (lines 180-207) needs no signature, charges PRICE * quantity, caps mintBalance at MAX_PER_ACCOUNT = 3, from publicReleaseTime (1650074400); both release times are in April 2022. At the block totalSupply is 1054, paused() is true, unpause() is onlyMultiSigOwner, multisigOwner is 0x57b6194F0a79f83fC13949BBb88861527541fdBc (a contract). whitelistSigner is 0x7f686f9B2740e09469a4A5A0F2eDE2d317D4aeE5, no code, nonce 8.
+mintWhitelist (ToyzNFT.sol lines 130-176) requires block.timestamp >= whitelistReleaseTime, totalSupply() + quantity <= MAX_SUPPLY (5555), maximum <= MAX_PER_ACCOUNT (3), msg.value == PRICE * quantity (0.07 ETH each) and mintBalance[msg.sender] + quantity <= maximum (lines 139-161). It recovers signer = ECDSA.recover(toEthSignedMessageHash(keccak256(abi.encode(_msgSender(), maximum))), v, r, s) (line 164), reverts InvalidWhitelistSigner unless signer == whitelistSigner (lines 167-169), and mints to _msgSender() (line 175). Minters lose the mint and the signer does not lose. whitelistSigner is immutable (line 45), set only in the constructor (line 86), embedded in the runtime code; no setter, no proxy (EIP-1967 slot zero), no upgradeTo. OpenZeppelin ECDSA.tryRecover returns InvalidSignature when ecrecover yields address(0) (ECDSA.sol lines 173-176), so recover reverts. mintPublic (lines 180-207) needs no signature, charges PRICE * quantity, caps mintBalance at MAX_PER_ACCOUNT = 3, from publicReleaseTime (1650074400); both release times are in April 2022. At the block totalSupply is 1054, paused() is true, unpause() is onlyMultiSigOwner, multisigOwner is 0x57b6194F0a79f83fC13949BBb88861527541fdBc (a contract). whitelistSigner is 0x7f686f9B2740e09469a4A5A0F2eDE2d317D4aeE5, no code, nonce 8.
 
 ### Checks
 
@@ -397,7 +403,7 @@ mintWhitelist (ToyzNFT.sol lines 130-176) requires block.timestamp >= whitelistR
 - Ruled out: a signature another party already acted on: the voucher is checked in the same call that mints (not PQ-15).
 - Ruled out: the signer sending the checking call: the hash binds _msgSender() (line 164) and the mint goes to _msgSender() (line 175), so the signer cannot send a minter's mint.
 - Ruled out: the minter's direct path: mintPublic sells the same tokens at the same price, capped at 3 per account, without a signature (lines 180-207); the alternative the card states.
-- Ruled out: coverage by the vouch: the check runs in the minter's call, not the signer's, and mintWhitelist makes no call to the signer; unfixed no-vouch.
+- Ruled out: coverage by the vouch: the check runs in the minter's call, not the signer's, and mintWhitelist makes no call to the signer; unfixed third-party.
 - Ruled out: an EIP-7702 delegation at the signer: it still recovers; only real code stops the whitelist mint.
 - Ruled out: other copies: the dossier lists none; this address alone runs the code.
 

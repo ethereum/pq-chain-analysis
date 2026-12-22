@@ -24,7 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Deploy a new contract with a new signer before the whitelist signer's account takes real code.
 evidence_level: source
 checks:
@@ -285,12 +285,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 card holds: whitelist mint compares ECDSA recovery of msg.sender with the constructor-set signer; buyer sends the call so no-vouch holds; signer has no code; paused, owner can unpause."
   claims: "f1c3c2a743240a80bad3ea6aee640986de7e2920f00cd1a82e4f29ed5261cef3"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers submit the whitelist signature and lose the mint; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "44f6eee5c6cbd5df81bd647b196da384a26035316ff60c10326678e5a34e02cc"
 related: []
 ---
 
 ## What happens
 
-ttTreasures sells NFTs; whitelist mints need an ECDSA signature from a fixed signer. If the signer's account takes real code, whitelist mints revert; an EIP-7702 delegation keeps working. The sale is paused at the block; the owner can unpause it, and buyers send the call, so the signer cannot vouch.
+ttTreasures sells NFTs; whitelist mints need a fixed signer's signature. If the signer's account takes real code, whitelist mints revert: buyers lose the mint, the signer does not lose; EIP-7702 works. The sale is paused; the owner can unpause it; buyers send the call, so the signer cannot vouch.
 
 ## Evidence
 
@@ -309,14 +315,14 @@ ttTreasures is a verified ERC-721 sale, not a proxy and with no upgrade function
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an entry-by-own-signature reading: the recovery is compared with the stored signer, not with _addr, which is only hashed.
 - Ruled out: an ERC-1271 path for the signer: the runtime code has no isValidSignature selector (0x1626ba7e), and checkSig uses only ECDSA.recover.
-- Ruled out: a function that replaces the signer: read all of ttTreasures (lines 1343-1601); signer is written only in the constructor (line 1413), and no upgradeTo selector exists.
+- Ruled out: a function that replaces the signer: signer is written only in the constructor (line 1413), and no upgradeTo selector exists.
 - Ruled out: the signer already being a contract: its account has no code at the block and nonce 0.
 - Ruled out: a closed path: paused at the block, but the owner is live (nonce 11) and pause(bool) is onlyOwner; stage 2 allows 888 with 369 minted, mintDisabled is false.
 - Ruled out: an empty answer taken as a match: OpenZeppelin's recover reverts when ecrecover returns zero (lines 1273-1275, 1131).
 - Ruled out: a rated issue beside the notice: ecrecover gets all remaining gas (no fixed amount), and the dossier holds no replay.
 - Ruled out: a signature another party already acted on: the whitelist signature is checked in the same mint call that mints the token.
 - Ruled out: a direct path that keeps the whitelist mint: the unsigned branch is capped by addrLimit (2 per address in stage 2) and does not use the signer.
-- Ruled out: a vouch in the buyer's call: the buyer sends mint, not the signer, so the signer's code has not run in that call; unfixed: no-vouch stands.
+- Ruled out: a vouch in the buyer's call: the buyer sends mint, not the signer, so the signer's code has not run in that call; buyers lose the mint and the signer does not lose; unfixed: third-party (#3442, #3437; #4368).
 
 ### History
 
