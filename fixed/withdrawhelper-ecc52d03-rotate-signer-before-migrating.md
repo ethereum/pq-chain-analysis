@@ -2,7 +2,7 @@
 id: withdrawhelper-ecc52d03-rotate-signer-before-migrating
 format: 2
 title: Manifest Finance withdrawals stall if LayerZero's DVN signers take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each DVN's admin submits its signers' signatures and can have them vouch; the admin can also set new DVNs.
 category: migration-notice
@@ -37,7 +37,18 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: only each required DVN's admin sends the execute that checks its signers' signatures, so their operator can have them vouch in it; the admin Safe also replaces the delegate that sets the DVNs with setDelegate, a direct call that takes no signature from a DVN (#3442, #4544)."
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Covered: each DVN's admin submits its signers' signatures, and the admin Safe replaces the delegate by a direct call; every check re-ran on the node."
+  claims: "d8e0979d2e3d57037f74b4e8d3939c17f445e20578321aae984bcb55e732a133"
 related: []
 checks:
 - id: project
@@ -310,6 +321,83 @@ checks:
   has: "function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {"
   says: only the DVN's admin submits the verification its signers signed
   for: [what, justification, notes]
+- id: unregistered
+  call: "0xecc52d03ac824bbcf6cd3d82ca2b3ede200aa8b5"
+  fn: completeWithdraw(uint256,bytes32,uint256,address,address)()
+  args: [1, "0x1111111111111111111111111111111111111111111111111111111111111111", 1000000, "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0x000000000000000000000000000000000000beef"]
+  from: "0xc40793e3d9e5c6b6ec9c499c7b6cab03543ea1b8"
+  reverts_with: "0x66316056"
+  says: the operator cannot pay a withdrawal no message registered (UserMismatch)
+  for: [what, notes]
+- id: setdelegate-ok
+  call: "0xecc52d03ac824bbcf6cd3d82ca2b3ede200aa8b5"
+  fn: setDelegate(address)()
+  args: ["0xdf590d17a00694f1ec5e41a6d8aa4b727bedea1c"]
+  from: "0xdf590d17a00694f1ec5e41a6d8aa4b727bedea1c"
+  is: "0x"
+  says: the Safe can set a new delegate at the block, by a direct call
+  for: [action, justification, evidence-3, what]
+- id: setdelegate-other
+  call: "0xecc52d03ac824bbcf6cd3d82ca2b3ede200aa8b5"
+  fn: setDelegate(address)()
+  args: ["0xdf590d17a00694f1ec5e41a6d8aa4b727bedea1c"]
+  from: "0x000000000000000000000000000000000000beef"
+  reverts_with: "0xe2517d3f"
+  says: another account cannot
+  for: [notes]
+- id: safe-threshold
+  call: "0xdf590d17a00694f1ec5e41a6d8aa4b727bedea1c"
+  fn: getThreshold()(uint256)
+  is: 1
+  says: one signature moves the admin Safe
+  for: [notes]
+- id: safe-owners
+  call: "0xdf590d17a00694f1ec5e41a6d8aa4b727bedea1c"
+  fn: getOwners()(address[])
+  is: ["0x93db475b97d1e05c02cf8351e66ff99a6f6607d0", "0x59cbb8b4f3520e71cc0b1de3ccb86a4cb29fc394", "0x0aea8c0f43e103af182006f07cf3e5e9927fb4b0", "0x71f054055f48f524d85dbe11605aa1fe736b2d83"]
+  says: the admin Safe has four owners
+  for: [notes]
+- id: delegate-delay
+  call: "0xc107a41a3dce0f48e9e1dfedc05fbe3677565df8"
+  fn: getMinDelay()(uint256)
+  is: 60
+  says: the delegate is a timelock with a delay of 60 seconds
+  for: [notes]
+- id: delegate-admin
+  call: "0xc107a41a3dce0f48e9e1dfedc05fbe3677565df8"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0xc107a41a3dce0f48e9e1dfedc05fbe3677565df8"]
+  is: true
+  says: the timelock holds its own admin role
+  for: [notes]
+- id: delegate-admin-safe
+  call: "0xc107a41a3dce0f48e9e1dfedc05fbe3677565df8"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0xdf590d17a00694f1ec5e41a6d8aa4b727bedea1c"]
+  is: false
+  says: the Safe does not hold it
+  for: [notes]
+- id: delegate-proposer
+  call: "0xc107a41a3dce0f48e9e1dfedc05fbe3677565df8"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0xdf590d17a00694f1ec5e41a6d8aa4b727bedea1c"]
+  is: true
+  says: the Safe proposes calls to the timelock
+  for: [notes]
+- id: delegate-executor
+  call: "0xc107a41a3dce0f48e9e1dfedc05fbe3677565df8"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xdf590d17a00694f1ec5e41a6d8aa4b727bedea1c"]
+  is: true
+  says: the Safe executes them
+  for: [notes]
+- id: delegate-hub-admin
+  call: "0xecc52d03ac824bbcf6cd3d82ca2b3ede200aa8b5"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0xc107a41a3dce0f48e9e1dfedc05fbe3677565df8"]
+  is: true
+  says: the timelock also holds the hub's default admin role
+  for: [notes]
 - id: usdcbal
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: balanceOf(address)(uint256)
@@ -344,23 +432,20 @@ A spoke helper's LayerZero message reaches `_lzReceive` (line 233), which stores
 
 The receive library needs four required DVNs (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433; ReceiveUlnBase line 98), each recovering its quorum with `ECDSA.tryRecover` (MultiSig line 91 or 104). Under EIP-8151 a signer with real code recovers no address unless its wallet vouches; each DVN's admin sends `execute`, so the signers' operator can have them vouch, and the committee or the hub's DVN config can be replaced. Spoke users' withdrawals then cannot be registered until the admin sets a new delegate (line 220) or the delegate calls `setConfig` (EndpointV2 line 356).
 
-The Safe 0xdf590d17 holds the admin role; the delegate 0xc107a41a holds the upgrader role (BaseHelper line 146). The hub holds the liquidity that pays redemptions; users' USH is not priced.
+The Safe 0xdf590d17 (one of four owners signs) holds the admin role. The delegate 0xc107a41a is a timelock of 60 seconds that the Safe proposes to and executes; it holds the hub's admin and upgrader roles (BaseHelper line 146) and its own admin role. The hub holds the liquidity that pays redemptions; users' USH is not priced.
 
 ### Checks
 
 - Proxy 0xecc52d03 (implementation 0x4fcc5ddc), admin 0xdf590d17, delegate 0xc107a41a, not paused; spoke eid 30106 uses 0xc02ab4… with four required DVNs.
 - Each required DVN recovers its signers with ECDSA.tryRecover; their quorums are 2 of 2, 2 of 3, 1 of 1 and 1 of 2 (`quorum1`-`quorum4`, `size1`-`size4`).
+- A withdrawal that no message registered is refused with UserMismatch (line 378), before the output limit (`unregistered`).
 - Value counts only ETH and priced tokens; the hub holds $22 in USDC and $1 in USDe (`usdcbal`, `usdebal`).
 - Nothing held here locks: the emergency role moves the hub's USDC with `emergencyWithdraw` (BaseHelper line 123, `emergency`), and the default admin role, which the admin Safe holds (`admin`), grants that role (`emergencyadmin`), so impact is liveness.
 - Only each DVN's admin submits its signers' verification (`execute` is onlyRole(ADMIN_ROLE), `dvnexec*`), so the signers' operator sends the checking transaction and can have them vouch in it.
-
-### Questions
-
-- Which error does `completeWithdraw` raise for a spoke withdrawal that was never registered? A third check reads `UserMismatch` (line 378), raised before `_validateOutputLimit` (line 388), not WithdrawNotFound.
-- The Safe 0xdf590d17's owners and threshold, and the delegate 0xc107a41a's default admin role, have no check of their own.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-22: confirmed by casparschwa; impact corrected from funds-locked to liveness (emergencyWithdraw), and sorted into fixed/: the admin's setDelegate replaces the delegate that sets the DVN config.
 - 2026-12-22: casparschwa corrected the DVN submitter and the holdings; stays a candidate after a third check (Questions).
+- 2026-12-22: #4544: the questions answered with checks (the UserMismatch error, the Safe's owners and threshold, the delegate's roles); confirmed and moved to fixed/: each DVN's admin sends its signers' signatures, and the Safe replaces the delegate by a direct call.
