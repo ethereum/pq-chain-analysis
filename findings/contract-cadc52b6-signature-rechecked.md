@@ -106,6 +106,16 @@ checks:
   - what
   - justification
   - action
+- id: eth-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xcadc52b663ef148725ca8b5955d7dc2ef5a72121'
+  at: 26670000
+  is: '0'
+  says: the contract's ETH at block 26,670,000
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
@@ -119,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Balance update 0x414c8f3d needs both agents' signatures and a higher nonce, so the answer to a party's old state needs that party's signature; no owner or upgrade; CRITICAL per lead."
   claims: "f0ffa3f7c18e5fe1522d480fd904fabe488e2f9419a44c78f81890c6174583f9"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: eth-now reads 0 ETH and the decompiled code takes deposits only as msg.value and pays only ETH; update 0x414c8f3d needs both agents' signatures and a higher nonce"
+  claims: "10d68de5e6ebc4fd7f620c1e485edffaa38a10a633c76bdcb585fd32e1c5f6e1"
 related: []
 ---
 
@@ -144,6 +160,8 @@ openChannel (0xf36bdb49) creates a channel for two agents and a challenge period
 - Ruled out: an ERC-1271 path: the code dispatches neither ERC-1271 selector.
 - Ruled out: a fix by an owner or upgrade: neither exists.
 - The contract holds no ETH at the block; the issue applies to channels opened through it.
+
+- Stake (block 26,670,000): the contract holds 0 ETH (eth-now) and takes only ETH, so no channel has anything at stake.
 
 ### History
 

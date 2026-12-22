@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 18
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the account's funds out before giving it real code that checks another
   key.
 evidence_level: bytecode
@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the intent logic compares recovery with ADDRESS (no ERC-1271), a signed payment succeeded and still succeeds under EIP-8151 as a delegation; no other finding filed."
   claims: "1e8c56633ec9b420f10768a4ba9222c86bcaf36c5aab4581fe100c6a9ea83d41"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (11 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "dd35d1e69263fc3cba272a2d286e3fad406709c68d4e661f68f1e839ec585bd0"
 related: []
 ---
 
@@ -176,3 +182,4 @@ The address holds an EIP-7702 delegation to unverified code at 0x8a45caeb. Its f
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

@@ -122,7 +122,7 @@ checks:
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit guardian signatures, so a guardian account with real code cannot vouch and the message path stops. Only an implementation upgrade could replace the Wormhole verifier.
+This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. Only an implementation upgrade could replace the Wormhole verifier.
 
 ## Evidence
 
@@ -134,7 +134,7 @@ This contract verifies Wormhole messages before it acts. Relayers submit guardia
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. Only an implementation upgrade could replace the Wormhole verifier. Under EIP-8151 a guardian account with real code cannot vouch for a signature, so the path stops for users. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. Only an implementation upgrade could replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
 ### Checks
 
@@ -145,3 +145,9 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
+- 2026-12-20: #4017 (second reader): quorum wording corrected; kept a candidate with the question below.
+- 2026-12-21: #4222 (third reader): bytecode walk found no admin token exit; kept a candidate with the narrower question below.
+
+### Questions
+
+- The decompiled implementation and a path walk of its bytecode found one value exit besides the message path: 0x0edbe346 sends ETH to the Wormhole core (slot 0x65) when called by the contract in slot 0x66, which looks like a message fee. It found no admin path that moves tokens, but the walk does not follow every branch. Is there one?

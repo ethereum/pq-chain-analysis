@@ -204,6 +204,14 @@ checks:
   says: Dicether's own repository holds this contract's code, authored by dicether
   for:
   - project
+- id: project-source
+  source: '0x3e07881993c7542a6da9025550b54331474b21dd'
+  file: GameChannel.sol
+  line: 444
+  has: keccak256("Dicether"),
+  says: the contract's verified source signs its messages under the domain name Dicether
+  for:
+  - project
 - id: no-1271
   bytecode: '0x3e07881993c7542a6da9025550b54331474b21dd'
   has: 1626ba7e
@@ -293,6 +301,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show Dicether GameChannel requires the fixed server's ECDSA at redemption and players lose signed winnings if it has real code; CRITICAL funds-loss fits."
   claims: "5fbdb8a6d0bb41190cbacd923a46b9da653680a8159c1f47725c148cfb9e27f6"
+- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the signature and conflict-path checks re-run ok, and the project claim (dicether) is now backed by a re-run source check: the verified GameChannel.sol signs its messages under the domain name Dicether, not only the prior ref."
+  claims: "482db5ae85221874ddd18c8a1f0c79bf7d9e0313bafc8d14e046aebfc74e3beb"
 related: []
 ---
 
@@ -326,3 +340,4 @@ userEndGame (GameChannel.sol 1285-1311) and userEndGameConflict (GameChannel.sol
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: team name backed by a re-run check (#4199).

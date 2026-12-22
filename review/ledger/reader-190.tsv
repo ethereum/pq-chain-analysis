@@ -1,0 +1,218 @@
+at	key	who	step	outcome	detail
+2026-12-21T16:32:11Z	fixed-signer|0x0a51802d25620ffe869430861a7d0e2dd5e1d0ab	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x0ac241d7404b45a91ac3b00a45a7cff116e4c165	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x0accf9ad8483d8d6b50f8edbf00fd5906da3c58f	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x0b3dbf54f87073c30cf28e683155f6abeaa7a478	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x0db357ed191a5191791f68a1ee45bd9f4ef20196	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x0e07ddfd23c5fa254f55437519dbda2aa176fef8	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x0f49e21609d5927dbecaecbc8018737ce230eaba	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x12632d6e11c6bbc0c53f3e281ea675e5899a5df5	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x126bcde40031bd92b662f908629c83c86d57e34c	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x1473c809da9c7ba2489bf77293591a8a970db34c	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x151298e448e02ce363d659d8f30eadad57dc4df4	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x15526af86721e8265139e4f3d759c343ac1d53ce	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x158fe5866b0f3f346844e81a95429afdfa2bdf7a	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x15e1640e09c076010dadaa5838a058baea27c030	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x162952036899857d44085085e52cee815b707114	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x164c5c818058557e33e6665d839640027e5808a4	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x17237be9cd126e58d3a0f798d3d55651c0e57aaa	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x17f5655c7d834e4772171f30e7315bbc3221f1ee	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x1909744a09fb0f14dee3d9476a2a8d2464cf8d25	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x19e23c5b0e94191e7d0777421f836fa61d119abe	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x1a4f15776c98bdeb4f00ee6531bc92870294f657	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x1a5264e5b317729d6e12b6b22a16fa1af21fcfcf	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x1a5fa65e50d503a29ec57cd102f2e7970a6963bb	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x1bc1f3442080db1f5c36898a878359f3e28f3bd8	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x1c9e18327c3106bbe0681288d99e9398cc9208d9	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x1d38c14b78db0f5cb0ec01f2a138af30f0ec0d01	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x1d4912b52f7258c559a887228ab9f65004f09333	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x1d972971f442b5f24d650da62cdba37b29931676	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x1ec66d304de2f9f18802a98d0e5c812394631217	reader-190	take		
+2026-12-21T16:32:11Z	fixed-signer|0x1f39fbb51dd1c9d8259f2c8e0cdf25715e1b8baa	reader-190	take		
+2026-12-21T16:37:48Z	fixed-signer|0x0ac241d7404b45a91ac3b00a45a7cff116e4c165	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x12632d6e11c6bbc0c53f3e281ea675e5899a5df5	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x126bcde40031bd92b662f908629c83c86d57e34c	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x1473c809da9c7ba2489bf77293591a8a970db34c	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x151298e448e02ce363d659d8f30eadad57dc4df4	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x15526af86721e8265139e4f3d759c343ac1d53ce	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x15e1640e09c076010dadaa5838a058baea27c030	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x162952036899857d44085085e52cee815b707114	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x1a4f15776c98bdeb4f00ee6531bc92870294f657	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x1a5264e5b317729d6e12b6b22a16fa1af21fcfcf	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x1bc1f3442080db1f5c36898a878359f3e28f3bd8	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x1c9e18327c3106bbe0681288d99e9398cc9208d9	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x1d38c14b78db0f5cb0ec01f2a138af30f0ec0d01	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x1d4912b52f7258c559a887228ab9f65004f09333	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x1d972971f442b5f24d650da62cdba37b29931676	reader-190	release		
+2026-12-21T16:37:48Z	fixed-signer|0x1ec66d304de2f9f18802a98d0e5c812394631217	reader-190	release		
+2026-12-21T16:37:49Z	fixed-signer|0x0e07ddfd23c5fa254f55437519dbda2aa176fef8	reader-190	release		
+2026-12-21T16:37:49Z	fixed-signer|0x17237be9cd126e58d3a0f798d3d55651c0e57aaa	reader-190	release		
+2026-12-21T16:37:49Z	fixed-signer|0x17f5655c7d834e4772171f30e7315bbc3221f1ee	reader-190	release		
+2026-12-21T16:37:49Z	fixed-signer|0x1a5fa65e50d503a29ec57cd102f2e7970a6963bb	reader-190	release		
+2026-12-21T16:40:33Z	fixed-signer|0x1ec66d304de2f9f18802a98d0e5c812394631217	reader-190	take		
+2026-12-21T17:26:53Z	fixed-signer|0x0f49e21609d5927dbecaecbc8018737ce230eaba	reader-190	release		
+2026-12-21T17:39:50Z	fixed-signer|0x164c5c818058557e33e6665d839640027e5808a4	a-164c5c81	author	not-affected	not-affected
+2026-12-21T17:39:52Z	fixed-signer|0x158fe5866b0f3f346844e81a95429afdfa2bdf7a	a-158fe586	author	finding	candidate INFORMATIONAL PQ-17 as bxhnftcollection-158fe586-fixed-signer
+2026-12-21T17:40:18Z	fixed-signer|0x19e23c5b0e94191e7d0777421f836fa61d119abe	a-19e23c5b	author	finding	confirmed INFORMATIONAL PQ-17 as alphapasscommunityraise-19e23c5b-fixed-signer
+2026-12-21T17:41:08Z	fixed-signer|0x0a51802d25620ffe869430861a7d0e2dd5e1d0ab	a-0a51802d	author	finding	confirmed INFORMATIONAL PQ-17 as loans-0a51802d-fixed-signer
+2026-12-21T17:41:51Z	fixed-signer|0x0b3dbf54f87073c30cf28e683155f6abeaa7a478	a-0b3dbf54	author	finding	confirmed INFORMATIONAL PQ-17 as naffitilaunchpadsign721factory-0b3dbf54-rotate-signer-before-migrating
+2026-12-21T17:42:20Z	fixed-signer|0x1f39fbb51dd1c9d8259f2c8e0cdf25715e1b8baa	a-1f39fbb5	author	finding	confirmed INFORMATIONAL PQ-17 as doberdao-1f39fbb5-fixed-signer
+2026-12-21T17:45:00Z	fixed-signer|0x158fe5866b0f3f346844e81a95429afdfa2bdf7a	r-158fe586	refuter	disagree	whose: the contract holds only mint and command fees that only the owner withdraws (lines 2504, 2539, 2569, 2573), so this is operator money; whose should be operator (or empty at $0), not users
+2026-12-21T17:45:02Z	fixed-signer|0x1f39fbb51dd1c9d8259f2c8e0cdf25715e1b8baa	r-1f39fbb5	refuter	agree	
+2026-12-21T17:45:09Z	fixed-signer|0x164c5c818058557e33e6665d839640027e5808a4	r-164c5c81	refuter	agree	
+2026-12-21T17:45:26Z	fixed-signer|0x0db357ed191a5191791f68a1ee45bd9f4ef20196	a-0db357ed	author	finding	confirmed INFORMATIONAL PQ-21 as referralfactory-0db357ed-entry-by-own-signature-only
+2026-12-21T17:45:34Z	fixed-signer|0x0b3dbf54f87073c30cf28e683155f6abeaa7a478	r-0b3dbf54	refuter	agree	
+2026-12-21T17:45:40Z	fixed-signer|0x19e23c5b0e94191e7d0777421f836fa61d119abe	r-19e23c5b	refuter	agree	
+2026-12-21T17:45:42Z	fixed-signer|0x1909744a09fb0f14dee3d9476a2a8d2464cf8d25	a-1909744a	author	finding	confirmed INFORMATIONAL PQ-17 as creatorcollectionfactory-1909744a-fixed-signer
+2026-12-21T17:46:36Z	fixed-signer|0x1ec66d304de2f9f18802a98d0e5c812394631217	a-1ec66d30	author	finding	candidate INFORMATIONAL PQ-17 as dplglazynft-1ec66d30-fixed-signer
+2026-12-21T17:46:37Z	fixed-signer|0x0a51802d25620ffe869430861a7d0e2dd5e1d0ab	r-0a51802d	refuter	disagree	what-1/evidence-3: LoansCore 0x5bb5f52d… refuses addLoan from this contract and names 0xb9fbd12f… as its loans contract (as does the pool); the card should say this address is a replaced, dormant copy that the owner Safe can restart only by re-pointing LoansCore (setLoansPeripheral) and setting an active pool, not 'accepts loans' with only an inactive pool; title: loans through this address have already stopped at the block; the title should state the dormancy; action (note): the team's replacem
+2026-12-21T17:46:39Z	fixed-signer|0x0accf9ad8483d8d6b50f8edbf00fd5906da3c58f	a-0accf9ad	author	finding	confirmed INFORMATIONAL PQ-17 as thebezelclub-0accf9ad-fixed-signer
+2026-12-21T17:47:55Z	fixed-signer|0x0a51802d25620ffe869430861a7d0e2dd5e1d0ab	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as loans-0a51802d-fixed-signer
+2026-12-21T17:47:55Z	fixed-signer|0x158fe5866b0f3f346844e81a95429afdfa2bdf7a	reader-190	author	finding	candidate INFORMATIONAL PQ-17 as bxhnftcollection-158fe586-fixed-signer
+2026-12-21T17:48:17Z	fixed-signer|0x19e23c5b0e94191e7d0777421f836fa61d119abe	reader-190	reader	kept	AlphaPassCommunityRaise: invest accepts only tickets signed by ticketAuthority, an immutable set in the constructor; ECDSA only, no ERC-1271. If that key's account takes real code, nobody can invest; the investors who send the tickets lose and cannot make it vouch (unfixed: third-party). The owner withdraws without a signature, so nothing locks. PQ-17, INFORMATIONAL, liveness. Open at the block (no end time). Refuter agreed; no corrections.
+2026-12-21T17:48:18Z	fixed-signer|0x0b3dbf54f87073c30cf28e683155f6abeaa7a478	reader-190	reader	moved	Moved from fixed-signer to rotate-signer-before-migrating: this address is the Naffiti collection factory (proxy), which creates a collection only on a ticket signed by a stored signer that its live owner can replace with setSigner; ECDSA only. The amended text covers it (the owner rotates). PQ-17, INFORMATIONAL. The fixed signer the row described belongs to the four collections this factory deployed (separate addresses, each checking its own SIGNER), listed on the task for their own rows. Refuter agreed.
+2026-12-21T17:48:18Z	fixed-signer|0x1f39fbb51dd1c9d8259f2c8e0cdf25715e1b8baa	reader-190	reader	kept	DoberDAO: claim mints only when the signature recovers to the immutable cSigner (no code, nonce 0); nothing replaces it, no ERC-1271. If that key takes real code, claims stop and claimers cannot make it vouch (unfixed: third-party). About 299.9 million DOBER remain claimable under the cap. PQ-17, INFORMATIONAL, liveness. Refuter agreed; no corrections.
+2026-12-21T17:48:19Z	fixed-signer|0x158fe5866b0f3f346844e81a95429afdfa2bdf7a	reader-190	reader	kept	BXHNFTCollection: mintNFT and operateCommand accept a voucher only when it recovers to the immutable cSigner; no ERC-1271. Users who submit vouchers lose if the key takes real code and cannot make it vouch (unfixed: third-party). PQ-17, INFORMATIONAL, liveness; candidate: whether a mint event is open needs logs. Refuter objected that whose was users while the contract takes only fees the owner withdraws; the reader agreed and cleared whose (value.usd 0).
+2026-12-21T17:48:20Z	fixed-signer|0x0a51802d25620ffe869430861a7d0e2dd5e1d0ab	reader-190	reader	kept	Zharta Loans: a loan opens only on the admin's ECDSA-signed terms; the admin is set once in the constructor; no ERC-1271. Borrowers lose if the admin takes real code and cannot make it vouch (unfixed: third-party). PQ-17, INFORMATIONAL, liveness. Refuter objected that this is a replaced, dormant copy (LoansCore and the pool name 0xb9fbd12f, and refuse this one) that the owner Safe could restart, and that the replacement kept the same admin; the reader agreed and corrected the title, what, evidence-3 and the action, with the refuter's checks.
+2026-12-21T17:50:34Z	fixed-signer|0x0accf9ad8483d8d6b50f8edbf00fd5906da3c58f	r-0accf9ad	refuter	agree	
+2026-12-21T17:50:39Z	fixed-signer|0x0db357ed191a5191791f68a1ee45bd9f4ef20196	r-0db357ed	refuter	agree	
+2026-12-21T17:50:44Z	fixed-signer|0x164c5c818058557e33e6665d839640027e5808a4	r-164c5c81-2	refuter	agree	
+2026-12-21T17:50:44Z	fixed-signer|0x1909744a09fb0f14dee3d9476a2a8d2464cf8d25	r-1909744a	refuter	agree	
+2026-12-21T17:51:06Z	fixed-signer|0x1ec66d304de2f9f18802a98d0e5c812394631217	r-1ec66d30	refuter	agree	
+2026-12-21T17:51:27Z	fixed-signer|0x0accf9ad8483d8d6b50f8edbf00fd5906da3c58f	reader-190	reader	kept	TheBezelClub: lazyMint mints only when the voucher recovers to the immutable minter; no ERC-1271. Buyers who submit vouchers lose if that key takes real code and cannot make it vouch (unfixed: third-party). The minter holds an EIP-7702 delegation, which still recovers; the owner can mint by hand. PQ-17, INFORMATIONAL, liveness. Refuter agreed.
+2026-12-21T17:51:28Z	fixed-signer|0x0db357ed191a5191791f68a1ee45bd9f4ef20196	reader-190	reader	moved	Moved from fixed-signer to entry-by-own-signature-only: this address is the ReferralFactory, which records a referral only when the user's own signature recovers (no ERC-1271, no direct call); anyone may submit, so the user can send it itself and its wallet vouches: covered by the amended text and by the lead's ruling of 2026-12-21 (a signer that can send the checking transaction). PQ-21, INFORMATIONAL. The operator check the row described runs in the two campaigns this factory deployed (0xf9a6cf19..., 0x12a85685...), listed on the task for their own rows. Refuter agreed.
+2026-12-21T17:51:29Z	fixed-signer|0x1909744a09fb0f14dee3d9476a2a8d2464cf8d25	reader-190	reader	kept	CreatorCollectionFactory: every public mint of its collections needs a fee quote recovering to the immutable mintFeeSigner (no code, nonce 0); no setter, owner or proxy. Minters send the quote and cannot make the key vouch (unfixed: third-party). No collection exists yet (factory nonce 3); collection owners can still mint by mintBatch. PQ-17, INFORMATIONAL, liveness. Refuter agreed.
+2026-12-21T17:51:29Z	fixed-signer|0x1ec66d304de2f9f18802a98d0e5c812394631217	reader-190	reader	kept	DPLGLazyNFT: redeem mints only when the voucher recovers to an address holding MINTER_ROLE, granted once in the constructor; no one holds its admin role, so nobody can grant it again; no ERC-1271. Buyers who submit vouchers lose if the minter takes real code and cannot make it vouch (unfixed: third-party). PQ-17, INFORMATIONAL, liveness; candidate: the role holder and whether it renounced need logs. Refuter agreed.
+2026-12-21T17:51:30Z	fixed-signer|0x164c5c818058557e33e6665d839640027e5808a4	reader-190	reader	removed	Not affected: WitnessMinter checks the immutable attestor's signature only when minting, and minting is closed for good: closedAt reads 1790866991 at the block, every mint reverts with MintClosed before the signature check, and only the immutable curator could set closedAt, once; nothing clears it, and the deployed code matches the verified source. Both refuters agreed.
+2026-12-21T17:59:49Z	fixed-signer|0x1ec66d304de2f9f18802a98d0e5c812394631217	reader-190	reopen		Reopened before filing: the card check rejected a claim with no check behind it; corrected by the reader.
+2026-12-21T17:59:50Z	fixed-signer|0x0db357ed191a5191791f68a1ee45bd9f4ef20196	reader-190	reopen		Reopened before filing: the card check rejected a claim with no check behind it; corrected by the reader.
+2026-12-21T17:59:50Z	fixed-signer|0x1ec66d304de2f9f18802a98d0e5c812394631217	reader-190	author	finding	candidate INFORMATIONAL PQ-17 as dplglazynft-1ec66d30-fixed-signer
+2026-12-21T17:59:51Z	fixed-signer|0x0a51802d25620ffe869430861a7d0e2dd5e1d0ab	reader-190	reopen		Reopened before filing: the card check rejected a claim with no check behind it; corrected by the reader.
+2026-12-21T17:59:51Z	fixed-signer|0x0db357ed191a5191791f68a1ee45bd9f4ef20196	reader-190	author	finding	confirmed INFORMATIONAL PQ-21 as referralfactory-0db357ed-entry-by-own-signature-only
+2026-12-21T17:59:52Z	fixed-signer|0x0a51802d25620ffe869430861a7d0e2dd5e1d0ab	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as loans-0a51802d-fixed-signer
+2026-12-21T17:59:52Z	fixed-signer|0x158fe5866b0f3f346844e81a95429afdfa2bdf7a	reader-190	reopen		Reopened: the card check rejected it (path state unread).
+2026-12-21T17:59:53Z	fixed-signer|0x158fe5866b0f3f346844e81a95429afdfa2bdf7a	reader-190	reader	question	BXHNFTCollection: mintNFT and operateCommand accept a voucher only when it recovers to the immutable cSigner; no ERC-1271; users who submit vouchers would lose and cannot make it vouch (third-party). Left as a question: the card check rejected the card because whether any mint window is open (mintEventConfig per event id) rests on event ids that only logs show; no check here settles it.
+2026-12-21T18:00:09Z	fixed-signer|0x0db357ed191a5191791f68a1ee45bd9f4ef20196	reader-190	reader	moved	Moved from fixed-signer to entry-by-own-signature-only: this address is the ReferralFactory, which records a referral only when the user's own signature recovers (no ERC-1271, no direct call); anyone may submit, so the user can send it itself and its wallet vouches: covered (the lead's ruling of 2026-12-21 covers a signer that can send the checking transaction). PQ-21, INFORMATIONAL. The operator check the row described runs in the two campaigns it deployed, listed on the task. Refuter agreed; the card check's objection (an unchecked 'holds nothing' sentence) was corrected by dropping it.
+2026-12-21T18:00:09Z	fixed-signer|0x1ec66d304de2f9f18802a98d0e5c812394631217	reader-190	reader	kept	DPLGLazyNFT: redeem mints only when the voucher recovers to an address holding MINTER_ROLE, granted once in the constructor; nobody holds its admin role, so it cannot be granted again; no ERC-1271. Buyers who submit vouchers lose if the minter takes real code and cannot make it vouch (unfixed: third-party). PQ-17, INFORMATIONAL, liveness. Refuter agreed. The card check rejected it for leaving the path state open and for an unchecked 0 ETH claim; the reader added the refuter's checks that the minter 0xca404a61 holds the role with no code (live), dropped the ETH claim and the answered question. Candidate: whether buyers paid off chain first stays open.
+2026-12-21T18:00:10Z	fixed-signer|0x0a51802d25620ffe869430861a7d0e2dd5e1d0ab	reader-190	reader	kept	Zharta Loans: a loan opens only on the admin's ECDSA-signed terms; the admin is set once in the constructor; no ERC-1271. Borrowers lose if the admin takes real code and cannot make it vouch (unfixed: third-party). PQ-17, INFORMATIONAL, liveness. Refuter objected that this is a replaced, dormant copy (LoansCore and the pool name 0xb9fbd12f and refuse this one) and that the replacement kept the same admin; the reader agreed and corrected title, what, evidence-3 and action. The card check then rejected an unchecked 're-point' claim and an action this copy cannot do; both corrected.
+2026-12-21T18:02:01Z	fixed-signer|0x0a51802d25620ffe869430861a7d0e2dd5e1d0ab	reader-190	file	kept	findings/loans-0a51802d-fixed-signer.md
+2026-12-21T18:02:01Z	fixed-signer|0x0accf9ad8483d8d6b50f8edbf00fd5906da3c58f	reader-190	file	kept	findings/thebezelclub-0accf9ad-fixed-signer.md
+2026-12-21T18:02:01Z	fixed-signer|0x0b3dbf54f87073c30cf28e683155f6abeaa7a478	reader-190	file	moved	findings/naffitilaunchpadsign721factory-0b3dbf54-rotate-signer-before-migrating.md
+2026-12-21T18:02:01Z	fixed-signer|0x0db357ed191a5191791f68a1ee45bd9f4ef20196	reader-190	file	moved	findings/referralfactory-0db357ed-entry-by-own-signature-only.md
+2026-12-21T18:02:01Z	fixed-signer|0x164c5c818058557e33e6665d839640027e5808a4	reader-190	file	removed	
+2026-12-21T18:02:01Z	fixed-signer|0x1909744a09fb0f14dee3d9476a2a8d2464cf8d25	reader-190	file	kept	findings/creatorcollectionfactory-1909744a-fixed-signer.md
+2026-12-21T18:02:01Z	fixed-signer|0x19e23c5b0e94191e7d0777421f836fa61d119abe	reader-190	file	kept	findings/alphapasscommunityraise-19e23c5b-fixed-signer.md
+2026-12-21T18:02:01Z	fixed-signer|0x1ec66d304de2f9f18802a98d0e5c812394631217	reader-190	file	kept	findings/dplglazynft-1ec66d30-fixed-signer.md
+2026-12-21T18:02:01Z	fixed-signer|0x1f39fbb51dd1c9d8259f2c8e0cdf25715e1b8baa	reader-190	file	kept	findings/doberdao-1f39fbb5-fixed-signer.md
+2026-12-22T03:15:30Z	fixed-signer|0x0ac241d7404b45a91ac3b00a45a7cff116e4c165	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x0e07ddfd23c5fa254f55437519dbda2aa176fef8	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x0f49e21609d5927dbecaecbc8018737ce230eaba	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x12632d6e11c6bbc0c53f3e281ea675e5899a5df5	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x126bcde40031bd92b662f908629c83c86d57e34c	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x1473c809da9c7ba2489bf77293591a8a970db34c	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x151298e448e02ce363d659d8f30eadad57dc4df4	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x15526af86721e8265139e4f3d759c343ac1d53ce	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x15e1640e09c076010dadaa5838a058baea27c030	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x162952036899857d44085085e52cee815b707114	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x17237be9cd126e58d3a0f798d3d55651c0e57aaa	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x17f5655c7d834e4772171f30e7315bbc3221f1ee	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x1a4f15776c98bdeb4f00ee6531bc92870294f657	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x1a5264e5b317729d6e12b6b22a16fa1af21fcfcf	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x1a5fa65e50d503a29ec57cd102f2e7970a6963bb	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x1bc1f3442080db1f5c36898a878359f3e28f3bd8	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x1c9e18327c3106bbe0681288d99e9398cc9208d9	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x1d38c14b78db0f5cb0ec01f2a138af30f0ec0d01	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x1d4912b52f7258c559a887228ab9f65004f09333	reader-190	take		
+2026-12-22T03:15:30Z	fixed-signer|0x1d972971f442b5f24d650da62cdba37b29931676	reader-190	take		
+2026-12-22T03:28:45Z	fixed-signer|0x15e1640e09c076010dadaa5838a058baea27c030	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as trecena-15e1640e-fixed-signer
+2026-12-22T03:29:06Z	fixed-signer|0x1473c809da9c7ba2489bf77293591a8a970db34c	a-1473c809	author	not-affected	not-affected
+2026-12-22T03:29:57Z	fixed-signer|0x15526af86721e8265139e4f3d759c343ac1d53ce	a-15526af8	author	finding	confirmed INFORMATIONAL PQ-17 as reservax-15526af8-fixed-signer
+2026-12-22T03:32:33Z	fixed-signer|0x1473c809da9c7ba2489bf77293591a8a970db34c	r-1473c809-1	refuter	agree	
+2026-12-22T03:33:19Z	fixed-signer|0x15e1640e09c076010dadaa5838a058baea27c030	r-15e1640e	refuter	agree	
+2026-12-22T03:33:57Z	fixed-signer|0x126bcde40031bd92b662f908629c83c86d57e34c	a-126bcde4	author	not-affected	not-affected
+2026-12-22T03:34:17Z	fixed-signer|0x15e1640e09c076010dadaa5838a058baea27c030	reader-190	reader	kept	kept: Trecena, an earlier version: an immutable relayer key approves wallets that bet directly. PQ-17 INFORMATIONAL, liveness, covered (no unfixed): the approved wallet is signed apart from the caller, so the key's account can send each approval and vouch, as on the other Trecena cards. Refuter agreed.
+2026-12-22T03:34:53Z	fixed-signer|0x151298e448e02ce363d659d8f30eadad57dc4df4	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as claimxfatoken-151298e4-fixed-signer
+2026-12-22T03:35:38Z	fixed-signer|0x1d972971f442b5f24d650da62cdba37b29931676	a-1d972971	author	finding	confirmed INFORMATIONAL PQ-17 as strongnftclaimerv4-1d972971-fixed-signer
+2026-12-22T03:36:20Z	fixed-signer|0x15526af86721e8265139e4f3d759c343ac1d53ce	r-15526af8	refuter	disagree	what-3: setting new windows alone reopens nothing: tokens 0 to 5 are at their cap (83 of 83 each) and tokens 6 to 11 have a cap of 0. The card should say that all released tokens are sold and that a new sale needs the owner to raise the caps as well as set the window. Severity, pattern and unfixed hold.
+2026-12-22T03:36:23Z	fixed-signer|0x1473c809da9c7ba2489bf77293591a8a970db34c	r-1473c809-2	refuter	agree	
+2026-12-22T03:37:20Z	fixed-signer|0x1473c809da9c7ba2489bf77293591a8a970db34c	reader-190	reader	removed	removed: MultistageCrowdsale: the fixed signer's receipts are checked only in invest, whose rate has been 0 since the sale's end on 29 June 2019. The code has no way to write the end time or the stages, and no upgrade, so the signed path is closed for good. Two refuters agreed.
+2026-12-22T03:38:05Z	fixed-signer|0x126bcde40031bd92b662f908629c83c86d57e34c	r-126bcde4-1	refuter	agree	
+2026-12-22T03:38:32Z	fixed-signer|0x15526af86721e8265139e4f3d759c343ac1d53ce	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as reservax-15526af8-fixed-signer
+2026-12-22T03:39:17Z	fixed-signer|0x12632d6e11c6bbc0c53f3e281ea675e5899a5df5	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as thestoics-12632d6e-fixed-signer
+2026-12-22T03:39:30Z	fixed-signer|0x151298e448e02ce363d659d8f30eadad57dc4df4	r-151298e4	refuter	agree	
+2026-12-22T03:39:42Z	fixed-signer|0x15526af86721e8265139e4f3d759c343ac1d53ce	reader-190	reader	kept	kept: ReservaX: the pre-sale needs a signature of one key set at deployment, and buyers submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). Dormant: both sales ended in 2022 and sold out; the owner can raise the caps and reopen. Refuter disagreed on one sentence; corrected.
+2026-12-22T03:41:35Z	fixed-signer|0x151298e448e02ce363d659d8f30eadad57dc4df4	reader-190	reader	kept	kept: ClaimXFAToken: claims of bought XFA need a signature of one immutable key, and claimants submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). Claims are open; the owner can withdraw the tokens, so they do not lock. Refuter agreed.
+2026-12-22T03:41:52Z	fixed-signer|0x162952036899857d44085085e52cee815b707114	a-16295203	author	not-affected	not-affected
+2026-12-22T03:41:52Z	fixed-signer|0x1d972971f442b5f24d650da62cdba37b29931676	r-1d972971	refuter	agree	
+2026-12-22T03:41:54Z	fixed-signer|0x126bcde40031bd92b662f908629c83c86d57e34c	r-126bcde4-2	refuter	agree	
+2026-12-22T03:42:39Z	fixed-signer|0x1d38c14b78db0f5cb0ec01f2a138af30f0ec0d01	a-1d38c14b	author	not-affected	not-affected
+2026-12-22T03:42:49Z	fixed-signer|0x126bcde40031bd92b662f908629c83c86d57e34c	reader-190	reader	removed	removed: FreeMint: both signed functions end in the token's ownerMint, whose cap is a constant 6,000 of tokens ever minted, and 6,000 are minted at the block. Neither contract can be upgraded, so the signed path is closed for good. Two refuters agreed.
+2026-12-22T03:42:55Z	fixed-signer|0x1d972971f442b5f24d650da62cdba37b29931676	reader-190	reader	kept	kept: StrongNFTClaimerV4: claims need a signature of one of two admin keys that no function replaces, and users submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). Dormant: the claimer lacks the NFT's minter role at the block, and that role's admin can grant it. Refuter agreed.
+2026-12-22T03:43:02Z	fixed-signer|0x12632d6e11c6bbc0c53f3e281ea675e5899a5df5	r-12632d6e	refuter	agree	
+2026-12-22T03:43:39Z	fixed-signer|0x12632d6e11c6bbc0c53f3e281ea675e5899a5df5	reader-190	reader	kept	kept: The Stoics v3: mint keys are signed by one account fixed at deployment, and minters submit them. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). Dormant: all 5,000 are minted, and a burn frees a place. Refuter agreed.
+2026-12-22T03:47:45Z	fixed-signer|0x1c9e18327c3106bbe0681288d99e9398cc9208d9	a-1c9e1832	author	finding	candidate INFORMATIONAL PQ-17 as lostdao-1c9e1832-fixed-signer
+2026-12-22T03:49:22Z	fixed-signer|0x1d38c14b78db0f5cb0ec01f2a138af30f0ec0d01	r-1d38c14b-1	refuter	agree	
+2026-12-22T03:49:29Z	fixed-signer|0x162952036899857d44085085e52cee815b707114	r-16295203-1	refuter	agree	
+2026-12-22T03:49:30Z	fixed-signer|0x0ac241d7404b45a91ac3b00a45a7cff116e4c165	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as tokendistributor-0ac241d7-fixed-signer
+2026-12-22T03:50:56Z	fixed-signer|0x1a4f15776c98bdeb4f00ee6531bc92870294f657	a-1a4f1577	author	finding	confirmed INFORMATIONAL PQ-17 as passssssssssssssssssssssssssssssssssssssssss-createdbynftgm-1a4f1577-fixed-signer
+2026-12-22T03:51:12Z	fixed-signer|0x1c9e18327c3106bbe0681288d99e9398cc9208d9	r-1c9e1832	refuter	agree	
+2026-12-22T03:51:51Z	fixed-signer|0x1d4912b52f7258c559a887228ab9f65004f09333	a-1d4912b5	author	finding	confirmed INFORMATIONAL PQ-17 as bridgecontract-1d4912b5-fixed-signer
+2026-12-22T03:52:00Z	fixed-signer|0x1d38c14b78db0f5cb0ec01f2a138af30f0ec0d01	r-1d38c14b-2	refuter	agree	
+2026-12-22T03:52:11Z	fixed-signer|0x0e07ddfd23c5fa254f55437519dbda2aa176fef8	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as pegnetbridgepool-0e07ddfd-fixed-signer
+2026-12-22T03:52:52Z	fixed-signer|0x1d38c14b78db0f5cb0ec01f2a138af30f0ec0d01	reader-190	reader	removed	removed: LevxStreaming: start is the one function that checks the signer, and its deadline, 21 April 2022, is a constant in the code. There is no setter or upgrade, so the signed path is closed for good. claim checks the caller only. Two refuters agreed.
+2026-12-22T03:53:04Z	fixed-signer|0x1c9e18327c3106bbe0681288d99e9398cc9208d9	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as lostdao-1c9e1832-fixed-signer
+2026-12-22T03:53:06Z	fixed-signer|0x162952036899857d44085085e52cee815b707114	r-16295203-2	refuter	agree	
+2026-12-22T03:53:31Z	fixed-signer|0x1c9e18327c3106bbe0681288d99e9398cc9208d9	reader-190	reader	kept	kept: LostDAO: airdrop claims need a voucher signed by one immutable key, and claimants submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). Claims are open; the last was in January 2022. Refuter agreed; the reader moved the open question about unclaimed vouchers to the notes, as the card claims nothing about it.
+2026-12-22T03:54:06Z	fixed-signer|0x162952036899857d44085085e52cee815b707114	reader-190	reader	removed	removed: GoGhost: all three signed mints check a cap of 1,000 before the signature, and 1,000 are minted. Only the constructor writes the cap, there is no burn and no upgrade, so the signed path is closed for good. Two refuters agreed.
+2026-12-22T03:55:45Z	fixed-signer|0x0ac241d7404b45a91ac3b00a45a7cff116e4c165	r-0ac241d7	refuter	agree	
+2026-12-22T03:55:48Z	fixed-signer|0x1a4f15776c98bdeb4f00ee6531bc92870294f657	r-1a4f1577	refuter	disagree	evidence-1: checkSign compares the recovered address with whatever signer it is given, and accepts another address's signature when called directly. Say instead: checkWhitelistMintValidator requires the recovered address to equal the fixed validator address (lines 100-107). Everything else in the card holds.
+2026-12-22T03:55:57Z	fixed-signer|0x17237be9cd126e58d3a0f798d3d55651c0e57aaa	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as shardstore-17237be9-fixed-signer
+2026-12-22T03:56:19Z	fixed-signer|0x0ac241d7404b45a91ac3b00a45a7cff116e4c165	reader-190	reader	kept	kept: TokenDistributor: KIW claims need a cheque signed by one immutable key, and claimants submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). Dormant: the contract holds no KIW, and a transfer to it reopens claims. Refuter agreed.
+2026-12-22T03:56:52Z	fixed-signer|0x1a4f15776c98bdeb4f00ee6531bc92870294f657	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as passssssssssssssssssssssssssssssssssssssssss-createdbynftgm-1a4f1577-fixed-signer
+2026-12-22T03:56:59Z	fixed-signer|0x1a4f15776c98bdeb4f00ee6531bc92870294f657	reader-190	reader	kept	kept: an NFTGM collection whose presale needs a signature of a validator key set in the code, and buyers submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). Dormant: both sales ended in August 2022 and the owner can reopen them. Refuter disagreed on the function one Evidence bullet names; corrected.
+2026-12-22T03:57:30Z	fixed-signer|0x1d4912b52f7258c559a887228ab9f65004f09333	r-1d4912b5	refuter	agree	
+2026-12-22T03:58:06Z	fixed-signer|0x17f5655c7d834e4772171f30e7315bbc3221f1ee	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as achievements-17f5655c-fixed-signer
+2026-12-22T03:58:07Z	fixed-signer|0x1d4912b52f7258c559a887228ab9f65004f09333	reader-190	reader	kept	kept: a bridge for Blockparty NFTs: withdrawals need a signature of a constant hot-wallet key, and users submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). The path is open at the block; no past withdrawal was found. Refuter agreed.
+2026-12-22T03:59:39Z	fixed-signer|0x0f49e21609d5927dbecaecbc8018737ce230eaba	a-0f49e216	author	finding	confirmed INFORMATIONAL PQ-17 as verifyingpayablepaymaster-0f49e216-signer-upgrade-only
+2026-12-22T04:01:02Z	fixed-signer|0x1a5fa65e50d503a29ec57cd102f2e7970a6963bb	reader-190	author	finding	confirmed INFORMATIONAL PQ-21 as claimsregistry-1a5fa65e-entry-by-own-signature-only
+2026-12-22T04:01:46Z	fixed-signer|0x17237be9cd126e58d3a0f798d3d55651c0e57aaa	r-17237be9	refuter	agree	
+2026-12-22T04:01:53Z	fixed-signer|0x1bc1f3442080db1f5c36898a878359f3e28f3bd8	a-1bc1f344	author	finding	confirmed INFORMATIONAL PQ-17 as claimsignature-1bc1f344-fixed-signer
+2026-12-22T04:02:37Z	fixed-signer|0x17237be9cd126e58d3a0f798d3d55651c0e57aaa	reader-190	reader	kept	kept: ShardStore: shard purchases need a signature of one key set at deployment, and players submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). The store is open. Refuter agreed.
+2026-12-22T04:03:20Z	fixed-signer|0x17f5655c7d834e4772171f30e7315bbc3221f1ee	r-17f5655c	refuter	agree	
+2026-12-22T04:03:30Z	fixed-signer|0x0e07ddfd23c5fa254f55437519dbda2aa176fef8	r-0e07ddfd	refuter	disagree	impact: should be funds-locked, not liveness: getBridgeAmount is the only function that moves the tokens and always needs the owner's signature; shutdown sends only ETH and setPegNetToken only repoints the pool. What happens should say the pool's tokens then stay locked.; whose: 'users' is not shown; the PEG and pUSD token owner funded the pool. Say operator (or mixed, with a check that shows users' part), and keep unfixed: third-party, since users submit the payouts.; what-2: 'Payouts are open'
+2026-12-22T04:03:45Z	fixed-signer|0x0f49e21609d5927dbecaecbc8018737ce230eaba	r-0f49e216	refuter	agree	
+2026-12-22T04:04:45Z	fixed-signer|0x17f5655c7d834e4772171f30e7315bbc3221f1ee	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as achievements-17f5655c-fixed-signer
+2026-12-22T04:05:16Z	fixed-signer|0x0e07ddfd23c5fa254f55437519dbda2aa176fef8	reader-190	reader	kept	kept: PegNetBridgePool: payouts of PEG and pUSD need a signature of the deployer's key, which nothing replaces, and users submit it. PQ-17 INFORMATIONAL, funds-locked, unfixed third-party (owner's 2026-12-19 ruling). The path is open; the balances have not changed since December 2021. Refuter disagreed on impact, whose and the missing dormancy; all three corrected.
+2026-12-22T04:05:18Z	fixed-signer|0x17f5655c7d834e4772171f30e7315bbc3221f1ee	reader-190	reader	kept	kept: Achievements of the game Supremacy: signed mints need a signature of one key set at deployment, and players submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). The path is open, last used in March 2025. Refuter agreed; the reader changed the action to a contract with another signer.
+2026-12-22T04:05:18Z	fixed-signer|0x1bc1f3442080db1f5c36898a878359f3e28f3bd8	r-1bc1f344	refuter	agree	
+2026-12-22T04:05:26Z	fixed-signer|0x0f49e21609d5927dbecaecbc8018737ce230eaba	reader-190	reader	moved	moved to signer-upgrade-only (same pattern): a VerifyingPaymaster proxy whose signer is written only in initialize, so only an upgrade replaces it. PQ-17 INFORMATIONAL, liveness, unfixed no-vouch: the signature is checked in validatePaymasterUserOp, which only the EntryPoint calls inside a bundler's handleOps (#3429, #3673). Its deposit is live and looks unused. Refuter agreed.
+2026-12-22T04:05:46Z	fixed-signer|0x0e07ddfd23c5fa254f55437519dbda2aa176fef8	reader-190	reopen		one sentence to shorten
+2026-12-22T04:05:46Z	fixed-signer|0x1a5fa65e50d503a29ec57cd102f2e7970a6963bb	r-1a5fa65e	refuter	disagree	pattern: not PQ-21. The attester does not enter or register; it signs for another account. It is a trusted key fixed in the code of the pools that read it: PQ-17; unfixed: missing. The subject loses, anyone can submit the claim, and nothing replaces the attester, so the card needs unfixed: third-party and is not covered; that the attester could send it itself does not change this (rulings 3 and 10; ruling 1 is for a signer who is the one who loses); what-2: a claim sent by someone else passes to
+2026-12-22T04:05:49Z	fixed-signer|0x0e07ddfd23c5fa254f55437519dbda2aa176fef8	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as pegnetbridgepool-0e07ddfd-fixed-signer
+2026-12-22T04:05:51Z	fixed-signer|0x0e07ddfd23c5fa254f55437519dbda2aa176fef8	reader-190	reader	kept	kept: PegNetBridgePool: payouts of PEG and pUSD need a signature of the deployer's key, which nothing replaces, and users submit it. PQ-17 INFORMATIONAL, funds-locked, unfixed third-party (owner's 2026-12-19 ruling). The path is open; the balances have not changed since December 2021. Refuter disagreed on impact, whose and the missing dormancy; all three corrected.
+2026-12-22T04:06:11Z	fixed-signer|0x1bc1f3442080db1f5c36898a878359f3e28f3bd8	reader-190	reader	kept	kept: ClaimSignature: token claims need a voucher signed by a key set at deployment, and claimants submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). Dormant: the contract is paused and its owner can unpause it. Refuter agreed.
+2026-12-22T04:07:36Z	fixed-signer|0x1a5fa65e50d503a29ec57cd102f2e7970a6963bb	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as claimsregistry-1a5fa65e-fixed-signer
+2026-12-22T04:07:53Z	fixed-signer|0x1a5fa65e50d503a29ec57cd102f2e7970a6963bb	reader-190	reader	kept	kept: ClaimsRegistry: a claim about a user is stored only with a signature of the attester, which its two known readers fix as an immutable; users submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). The registry still takes claims, but both staking pools ended in June 2021. The refuter disagreed with the author's PQ-21 and covered; the reader took the refuter's reading and rewrote the card.
+2026-12-22T04:16:24Z	fixed-signer|0x0ac241d7404b45a91ac3b00a45a7cff116e4c165	reader-190	file	kept	findings/tokendistributor-0ac241d7-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x0e07ddfd23c5fa254f55437519dbda2aa176fef8	reader-190	file	kept	findings/pegnetbridgepool-0e07ddfd-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x0f49e21609d5927dbecaecbc8018737ce230eaba	reader-190	file	moved	findings/verifyingpayablepaymaster-0f49e216-signer-upgrade-only.md
+2026-12-22T04:16:24Z	fixed-signer|0x12632d6e11c6bbc0c53f3e281ea675e5899a5df5	reader-190	file	kept	findings/thestoics-12632d6e-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x126bcde40031bd92b662f908629c83c86d57e34c	reader-190	file	removed	
+2026-12-22T04:16:24Z	fixed-signer|0x1473c809da9c7ba2489bf77293591a8a970db34c	reader-190	file	removed	
+2026-12-22T04:16:24Z	fixed-signer|0x151298e448e02ce363d659d8f30eadad57dc4df4	reader-190	file	kept	findings/claimxfatoken-151298e4-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x15526af86721e8265139e4f3d759c343ac1d53ce	reader-190	file	kept	findings/reservax-15526af8-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x15e1640e09c076010dadaa5838a058baea27c030	reader-190	file	kept	findings/trecena-15e1640e-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x162952036899857d44085085e52cee815b707114	reader-190	file	removed	
+2026-12-22T04:16:24Z	fixed-signer|0x17237be9cd126e58d3a0f798d3d55651c0e57aaa	reader-190	file	kept	findings/shardstore-17237be9-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x17f5655c7d834e4772171f30e7315bbc3221f1ee	reader-190	file	kept	findings/achievements-17f5655c-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x1a4f15776c98bdeb4f00ee6531bc92870294f657	reader-190	file	kept	findings/passssssssssssssssssssssssssssssssssssssssss-createdbynftgm-1a4f1577-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x1a5fa65e50d503a29ec57cd102f2e7970a6963bb	reader-190	file	kept	findings/claimsregistry-1a5fa65e-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x1bc1f3442080db1f5c36898a878359f3e28f3bd8	reader-190	file	kept	findings/claimsignature-1bc1f344-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x1c9e18327c3106bbe0681288d99e9398cc9208d9	reader-190	file	kept	findings/lostdao-1c9e1832-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x1d38c14b78db0f5cb0ec01f2a138af30f0ec0d01	reader-190	file	removed	
+2026-12-22T04:16:24Z	fixed-signer|0x1d4912b52f7258c559a887228ab9f65004f09333	reader-190	file	kept	findings/bridgecontract-1d4912b5-fixed-signer.md
+2026-12-22T04:16:24Z	fixed-signer|0x1d972971f442b5f24d650da62cdba37b29931676	reader-190	file	kept	findings/strongnftclaimerv4-1d972971-fixed-signer.md
+2026-12-22T04:19:35Z	fixed-signer|0x1a5264e5b317729d6e12b6b22a16fa1af21fcfcf	reader-190	author	finding	confirmed INFORMATIONAL PQ-17 as witchygf-1a5264e5-fixed-signer
+2026-12-22T04:22:42Z	fixed-signer|0x1a5264e5b317729d6e12b6b22a16fa1af21fcfcf	r-1a5264e5	refuter	agree	
+2026-12-22T04:23:44Z	fixed-signer|0x1a5264e5b317729d6e12b6b22a16fa1af21fcfcf	reader-190	reader	kept	kept: Witchy GF: free and presale mints need a signature of one of two constant keys, and minters submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner's 2026-12-19 ruling). Free mints are open, the presale is off. Refuter agreed.
+2026-12-22T04:27:14Z	fixed-signer|0x1a5264e5b317729d6e12b6b22a16fa1af21fcfcf	reader-190	file	kept	findings/witchygf-1a5264e5-fixed-signer.md

@@ -1,0 +1,83 @@
+at	key	who	step	outcome	detail
+2026-12-21T20:39:45Z	fixed-signer|0xc3515bae9e6e2e07715898e3e8e27d2ae2c1b853	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xc3cb298f39765c7356a918eda1b20a5b1bd26616	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xc4abe0728629576660876fdad79fc22219f4db31	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xc56373599b4676af44c8af5a8e963639afb642a6	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xc599f72644140fe4d00ef9574100f636a30d923d	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xc61f6b51a37eee28adc37db4c2845e9dd3d6a543	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xc652219977dc5a8fc5534f5b8303a1605c6d0970	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xc6db556fd9ec09bab6dfea320e52d8476f61d424	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xc6f72f7225162f20217eeefc2fc2f12f5bc44b03	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xc735dde9827a20218d2e82270837291f6bbea627	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xc867d1206c65c9c412a14a414a1b9598fa280f04	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xc9616def53fbc81690652ea2e771634d9dadd230	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xca31b68197589e6962a000ee4876fa8ac8b57566	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xcb8778dcb646d861adc1c6dd06e6d60a680511a6	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xcba4f6a60bc345116af07a60edeb2eb761fecedd	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xcbc548d3a0987f0d5e3385c4c11394a7a5117a23	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xcc3c95a8221c677894d89ce8bd3f9619067e18ad	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xce1590adc6487151d504971190fbac361791e877	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xcf553bef97a83eb05d3e694da8803a2ab2466338	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xcf77b35497b54d89114e2d395e8fa6945e4d9f35	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xd05b5cc792ee33e18e5cd620ae177b233bf4f36a	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xd072058c5ebfa51df23476a7be1f8588d0c30bc5	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xd095e7e359ee53fd2c2112dc60c92cda5e3e2931	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xd111e6418f7f5fc51fd26658ac388d7f719ca722	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xd1a53bfbff6e36b1e1436b2029582e6bc86e2816	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xd1d30b80c5efb9145782634fe0f9cbed5d24ef3b	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xd31a0cf069779d5abb8eec48d7bf83f94c2de94e	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xd348fb9d8a421f5b3cb077e819de38c9cd7fe6f2	reader-200	take		
+2026-12-21T20:39:45Z	fixed-signer|0xd34d2f953cfdbd16a62c764f6d60fcd57506cbe0	reader-200	take		
+2026-12-21T20:41:45Z	fixed-signer|0xc3cb298f39765c7356a918eda1b20a5b1bd26616	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xc4abe0728629576660876fdad79fc22219f4db31	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xc56373599b4676af44c8af5a8e963639afb642a6	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xc599f72644140fe4d00ef9574100f636a30d923d	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xc61f6b51a37eee28adc37db4c2845e9dd3d6a543	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xc6db556fd9ec09bab6dfea320e52d8476f61d424	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xc6f72f7225162f20217eeefc2fc2f12f5bc44b03	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xc867d1206c65c9c412a14a414a1b9598fa280f04	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xca31b68197589e6962a000ee4876fa8ac8b57566	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xcb8778dcb646d861adc1c6dd06e6d60a680511a6	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xcba4f6a60bc345116af07a60edeb2eb761fecedd	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xcbc548d3a0987f0d5e3385c4c11394a7a5117a23	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xcf553bef97a83eb05d3e694da8803a2ab2466338	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xd072058c5ebfa51df23476a7be1f8588d0c30bc5	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xd1a53bfbff6e36b1e1436b2029582e6bc86e2816	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xd1d30b80c5efb9145782634fe0f9cbed5d24ef3b	reader-200	release		
+2026-12-21T20:41:45Z	fixed-signer|0xd34d2f953cfdbd16a62c764f6d60fcd57506cbe0	reader-200	release		
+2026-12-21T20:41:46Z	fixed-signer|0xc3515bae9e6e2e07715898e3e8e27d2ae2c1b853	reader-200	release		
+2026-12-21T20:41:46Z	fixed-signer|0xc652219977dc5a8fc5534f5b8303a1605c6d0970	reader-200	release		
+2026-12-21T20:41:46Z	fixed-signer|0xce1590adc6487151d504971190fbac361791e877	reader-200	release		
+2026-12-21T20:41:46Z	fixed-signer|0xcf77b35497b54d89114e2d395e8fa6945e4d9f35	reader-200	release		
+2026-12-21T20:41:46Z	fixed-signer|0xd05b5cc792ee33e18e5cd620ae177b233bf4f36a	reader-200	release		
+2026-12-21T20:41:46Z	fixed-signer|0xd095e7e359ee53fd2c2112dc60c92cda5e3e2931	reader-200	release		
+2026-12-21T20:41:46Z	fixed-signer|0xd31a0cf069779d5abb8eec48d7bf83f94c2de94e	reader-200	release		
+2026-12-21T20:47:22Z	fixed-signer|0xc735dde9827a20218d2e82270837291f6bbea627	a-c735dde9	author	finding	confirmed INFORMATIONAL PQ-17 as trecena-c735dde9-fixed-signer
+2026-12-21T20:48:20Z	fixed-signer|0xd111e6418f7f5fc51fd26658ac388d7f719ca722	a-d111e641	author	finding	confirmed INFORMATIONAL PQ-17 as tokmintrouter-d111e641-fixed-signer
+2026-12-21T20:49:05Z	fixed-signer|0xd348fb9d8a421f5b3cb077e819de38c9cd7fe6f2	a-d348fb9d	author	finding	candidate INFORMATIONAL PQ-17 as tokenpaymaster-d348fb9d-fixed-signer
+2026-12-21T20:51:06Z	fixed-signer|0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be	a-cef18daf	author	finding	candidate INFORMATIONAL PQ-17 as btxescrow-cef18daf-fixed-signer
+2026-12-21T20:53:48Z	fixed-signer|0xd111e6418f7f5fc51fd26658ac388d7f719ca722	r-d111e641	refuter	disagree	action: a new router cannot take a new key; it copies the verifier from the registry, whose verifier is immutable. The card should say: deploy a new owner registry with a new verifier and a new router on it (owners must bind again) before the verifier's account moves to real code
+2026-12-21T20:54:19Z	fixed-signer|0xc735dde9827a20218d2e82270837291f6bbea627	r-c735dde9	refuter	disagree	what-2/title: approvals do not stop; ReadyObsidianKnife has no caller gate and the warrior is a separate field, so the Mayor can submit approvals itself and vouch in the same transaction; unfixed (third-party) and pattern: PQ-17 is Fixed by vouch and the signer can be the sender here, so the card reads as covered unless it shows why the Mayor cannot submit; justification: 'users submit its signatures' is the front-end flow, not a constraint of the code (lines 342, 347-348); action/setter: a new 
+2026-12-21T20:55:10Z	fixed-signer|0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be	r-cef18daf	refuter	disagree	pattern/severity/justification: a manual-deposit buyer already acted on the authorizer's held funding authorization, which finalizeManualFunding/refundManualDeposit re-check later (lines 315, 345); the authorizer cannot cancel it, so its migration voids a relied-on signature: PQ-15 voided-by-migration, rated (HIGH: no update path, funds locked), not a PQ-17 INFORMATIONAL notice; what-2: pending deals do not 'stay locked': Funded/BtxReview deals refund without signatures after refundAvailableAt (
+2026-12-21T20:55:26Z	fixed-signer|0xc9616def53fbc81690652ea2e771634d9dadd230	a-c9616def	author	finding	confirmed INFORMATIONAL PQ-17 as trecena-c9616def-fixed-signer
+2026-12-21T20:55:44Z	fixed-signer|0xd348fb9d8a421f5b3cb077e819de38c9cd7fe6f2	r-d348fb9d	refuter	unsure	what-1: 'only with a signature' is unproven: the entry point's simulateHandleOpWithoutSig reaches validatePaymasterUserOpWithoutSig, which ignores the signature; whether that path always reverts could not be checked; evidence-3: the entry point also calls validatePaymasterUserOpWithoutSig, which the card omits; what-2 (minor): under the change OZ recover reverts; the 'fail' check cites the mismatch branch, not the path that runs
+2026-12-21T20:56:28Z	fixed-signer|0xcc3c95a8221c677894d89ce8bd3f9619067e18ad	a-cc3c95a8	author	finding	candidate INFORMATIONAL PQ-17 as accountpositionmanager-cc3c95a8-fixed-signer
+2026-12-21T20:57:03Z	fixed-signer|0xd111e6418f7f5fc51fd26658ac388d7f719ca722	reader-200	author	finding	confirmed INFORMATIONAL PQ-17 as tokmintrouter-d111e641-fixed-signer
+2026-12-21T20:57:23Z	fixed-signer|0xd111e6418f7f5fc51fd26658ac388d7f719ca722	reader-200	author	finding	candidate INFORMATIONAL PQ-17 as tokmintrouter-d111e641-fixed-signer
+2026-12-21T20:57:24Z	fixed-signer|0xd111e6418f7f5fc51fd26658ac388d7f719ca722	reader-200	reader	kept	TokmintRouter launch reverts unless ECDSA recovers its immutable verifier, which the constructor copies from the owner registry, whose verifier is itself immutable; the launcher sends launch and cannot make the verifier vouch. PQ-17 INFORMATIONAL liveness notice, unfixed third-party (users submit a fixed key's signatures; PQ-17 rulings). Reader corrections per the refuter: the action now says to deploy a new owner registry with a new verifier and a new router on it, since a new router alone would copy the same key; confirmed changed to candidate with a question, as whose is empty.
+2026-12-21T20:57:24Z	fixed-signer|0xd348fb9d8a421f5b3cb077e819de38c9cd7fe6f2	reader-200	reader	kept	TokenPaymaster sponsors a user operation only when its getHash digest (chain id, the paymaster, the operation's nonce, sigTime) recovers to the immutable verifyingSigner. PQ-17 INFORMATIONAL liveness notice, unfixed no-vouch: the check runs inside EntryPoint validation, where nothing can run first, as on the other paymaster readings (#4268, #4243). The refuter was unsure: the entry point also calls validatePaymasterUserOpWithoutSig, which ignores the signature, and whether a real handleOps path uses it is unsettled; it stays the card's open question, so the card remains a candidate. No direct path was shown, so no-vouch stands; no text changed.
+2026-12-21T20:58:53Z	fixed-signer|0xc735dde9827a20218d2e82270837291f6bbea627	reader-200	author	finding	confirmed INFORMATIONAL PQ-17 as trecena-c735dde9-fixed-signer
+2026-12-21T20:59:03Z	fixed-signer|0xc735dde9827a20218d2e82270837291f6bbea627	reader-200	reader	kept	Trecena approves, disarms and rearms warriors only on an EIP-712 signature recovering to the immutable TemploMayor; bets need a fresh approval each cycle; ReceiveRewards pays with no signature, so impact is liveness. PQ-17 INFORMATIONAL notice, covered by the vouch (no unfixed): the knife functions take any caller (line 342) and the signed message names caller and warrior separately (347-348), so the Mayor key's account vouches in the transaction, as settled for the Trecena cards of #4267 and #4255. Reader corrections per the refuter: unfixed third-party removed; title, justification, what-2, action and mechanism now say the key's account can vouch in each approval transaction.
+2026-12-21T20:59:04Z	fixed-signer|0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be	reader-200	reader	question	BtxEscrow checks an immutable fundingAuthorizer signature over a chain-bound digest with a validUntil, and oracle signatures (two of three) set in the constructor. The author wrote a PQ-17 notice; the refuter objects that a buyer who funds manually has already paid on the authorizer's signature, which finalize and refundManualDeposit check again later (lines 315, 345, 350) and the authorizer cannot cancel, which would make it PQ-15 (signature-rechecked), and that pending deals refund without a signature after the refund time or with the seller's. The manual-deposit flow and the oracle keys (readable only from the creation transaction) are open; a rated card is not written from one refuter, so the row stays a question for the owner.
+2026-12-21T21:00:21Z	fixed-signer|0xcc3c95a8221c677894d89ce8bd3f9619067e18ad	r-cc3c95a8	refuter	disagree	action: signing positions before migrating does not help, because the owner's signature is recovered when supply runs; the card should say open (submit supply for) the positions before migrating, or have the owner's wallet vouch in a supply transaction it sends itself (supply has no caller gate).
+2026-12-21T21:01:01Z	fixed-signer|0xc9616def53fbc81690652ea2e771634d9dadd230	r-c9616def	refuter	disagree	title/what-2/unfixed: approvals do not stop: ReadyObsidianKnife binds msg.sender as caller and approves a separate kycApprovedAddress, so a migrated Mayor can sign with caller = itself, send the approval from its own account and vouch in that transaction; the card should say so (or move to fixed/), not 'warriors cannot be approved' / third-party.; justification/action: no new deployment is needed to keep approving warriors; the Mayor can send the approvals itself, a new deployment is only an alt
+2026-12-21T21:01:43Z	fixed-signer|0xc9616def53fbc81690652ea2e771634d9dadd230	reader-200	author	finding	confirmed INFORMATIONAL PQ-17 as trecena-c9616def-fixed-signer
+2026-12-21T21:01:56Z	fixed-signer|0xcc3c95a8221c677894d89ce8bd3f9619067e18ad	reader-200	author	finding	candidate INFORMATIONAL PQ-17 as accountpositionmanager-cc3c95a8-fixed-signer
+2026-12-21T21:02:06Z	fixed-signer|0xc9616def53fbc81690652ea2e771634d9dadd230	reader-200	reader	kept	Trecena (second deployment) approves warriors only on an EIP-712 signature recovering to the immutable TemploMayor; ReceiveRewards pays with no signature, so impact is liveness. PQ-17 INFORMATIONAL notice, covered by the vouch (no unfixed): caller and warrior are signed separately and the functions take any caller, so the Mayor key's account vouches in the transaction, as settled for the Trecena cards of #4267 and #4255. Reader corrections per the refuter: unfixed third-party removed; title, what, justification, action, mechanism and ruled_out rewritten to the vouch reading; what-3 adds the refuter's checks that no offerings came in cycles 388-390 and the last block-time sample is from 2025-11-26.
+2026-12-21T21:02:07Z	fixed-signer|0xcc3c95a8221c677894d89ce8bd3f9619067e18ad	reader-200	reader	kept	Optimex AccountPositionManager clone: a new position's supply recovers the owner's ECDSA signature and reverts unless it is the owner written once in initialize, with no setter or upgrade. PQ-17 INFORMATIONAL notice, covered by the vouch (no unfixed): the owner is the one who loses and supply has no caller gate, so the owner's account can send supply and vouch in it; refuter agreed. Reader correction per the refuter: the action no longer says to sign positions in advance (the signature is checked when supply runs); it says to open them before migrating or to send supply from the owner's account and vouch. Candidate on its questions (owner and authorizer holders, use).
+2026-12-21T21:02:43Z	fixed-signer|0xc735dde9827a20218d2e82270837291f6bbea627	reader-200	file	kept	findings/trecena-c735dde9-fixed-signer.md
+2026-12-21T21:02:43Z	fixed-signer|0xc9616def53fbc81690652ea2e771634d9dadd230	reader-200	file	kept	findings/trecena-c9616def-fixed-signer.md
+2026-12-21T21:02:43Z	fixed-signer|0xcc3c95a8221c677894d89ce8bd3f9619067e18ad	reader-200	file	kept	findings/accountpositionmanager-cc3c95a8-fixed-signer.md
+2026-12-21T21:02:43Z	fixed-signer|0xd111e6418f7f5fc51fd26658ac388d7f719ca722	reader-200	file	kept	findings/tokmintrouter-d111e641-fixed-signer.md
+2026-12-21T21:02:43Z	fixed-signer|0xd348fb9d8a421f5b3cb077e819de38c9cd7fe6f2	reader-200	file	kept	findings/tokenpaymaster-d348fb9d-fixed-signer.md
