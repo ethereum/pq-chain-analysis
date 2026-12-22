@@ -2,7 +2,7 @@
 id: binaryoption-e9a3217b-stipend-locked-payout
 format: 2
 title: 'BinaryOption returns a winning stake only by a 2,300-gas transfer'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the escrow closes a session, paying a winning stake by transfer; an investor whose code can''t take it gets nothing.'
 category: migration-notice
@@ -233,12 +233,59 @@ checks:
   reverts: true
   says: 'nobody but the escrow can close it'
   for: [what, evidence-1, justification]
+- id: phase
+  call: '0x8d80de8a78198396329dfa769ad54d24bf90e7aa'
+  fn: currentPhase()(uint8)
+  is: 1
+  says: 'the crowdsale is in phase Running (1)'
+  for: [evidence-3, notes]
+- id: phase-setter
+  source: '0xe9a3217b3e9c7384dd62c0159ab05ea00ab4093a'
+  file: BinaryOption.sol
+  lines: [383, 384]
+  has: 'function setPresalePhase(Phase _nextPhase) public onlyEscrow'
+  says: 'the crowdsale''s escrow can change the phase with setPresalePhase'
+  for: [notes]
+- id: change-escrow-bi
+  source: '0xe9a3217b3e9c7384dd62c0159ab05ea00ab4093a'
+  file: BinaryOption.sol
+  lines: [608, 609]
+  has: 'function changeEscrow(address _escrow) public onlyNamiMultisig'
+  says: 'the Nami multisig can replace the escrow on BinaryOption'
+  for: [notes]
+- id: change-escrow-crowdsale
+  source: '0xe9a3217b3e9c7384dd62c0159ab05ea00ab4093a'
+  file: BinaryOption.sol
+  lines: [256, 257]
+  has: 'function changeEscrow(address _escrow) public onlyNamiMultisig'
+  says: 'the Nami multisig can replace the crowdsale''s escrow'
+  for: [notes]
+- id: change-binary-addr
+  source: '0xe9a3217b3e9c7384dd62c0159ab05ea00ab4093a'
+  file: BinaryOption.sol
+  lines: [272, 274]
+  has: 'function changeBinaryAddress(address _binaryAddress) public onlyEscrow'
+  says: 'the crowdsale''s escrow can set binaryAddress with changeBinaryAddress'
+  for: [evidence-3, notes]
+- id: multisig
+  call: '0x8d80de8a78198396329dfa769ad54d24bf90e7aa'
+  fn: namiMultiSigWallet()(address)
+  is: '0x4e237f139582708a592a14034b3c1a5b38da45a6'
+  says: 'the crowdsale''s Nami multisig is 0x4e237f139582708a592a14034b3c1a5b38da45a6'
+  for: [notes]
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "reader-179, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: closeSession is onlyEscrow and pays the stored investor by transfer; the session is open and the crowdsale's binaryAddress can be set back by its escrow; with revert-only code at the investor it reverts."
+  claims: "d94ca64442cde79d3fe797d8d38c6d296dab9e890a64f0e2845c124b3b18d054"
 related: []
 ---
 
@@ -256,20 +303,20 @@ BinaryOption takes ETH stakes on whether the ETH price rises. Only the escrow cl
 
 ### Mechanism
 
-invest (lines 767-779) stores msg.sender, its choice and msg.value in the open session. closeInvest (lines 783-792) and closeSession (lines 811-848) are onlyEscrow (line 597). closeSession compares the escrow's closing price with the opening price; an investor who chose right gets its stake less rateFee (5%) by investor.transfer (line 827), and every investor's NAC purchase is sent to the crowdsale's buy (line 831). A failed transfer reverts the whole close, so the session and its stake stay. A losing investor is paid no ETH. There is no investor withdrawal or cancel. The escrow's withdrawEther and safeWithdraw (lines 671-690) pay only the Nami multisig 0x4e237f13 or one of its owners, and the investor is not an owner. changeEscrow (lines 608-613) only changes who closes. The contract is not a proxy.
+invest (lines 767-779) stores msg.sender, choice and msg.value in the open session. closeInvest (lines 783-792) and closeSession (lines 811-848) are onlyEscrow (line 597). closeSession compares the closing price with the opening price; a right investor gets its stake less rateFee (5%) by investor.transfer (line 827), and every investor's NAC purchase goes to the crowdsale's buy (line 831). A failed transfer reverts the close, so the session and its stake stay. A losing investor gets no ETH, and there is no withdrawal or cancel. withdrawEther and safeWithdraw (lines 671-690) pay only the Nami multisig 0x4e237f139582708a592a14034b3c1a5b38da45a6 or its owners; the investor is not an owner. changeEscrow(address) (lines 608-613) only changes who closes, only from that multisig (onlyNamiMultisig, line 609). The contract is not a proxy.
 
-At block 26,660,000 the contract holds 5.72577 ETH. The session opened on 2018-05-12 is still open for investment, with one investor, 0x34aacf300fc1625f0b16012d196ed0bdd3bf0deb (no code), who staked 0.11 ETH on a rise. The rest of the balance is not booked to any investor, so the balance is mixed. The escrow 0x59eda0839bb10479d20258a7c264a30a43e88bc9 has no code and the same nonce, 7,236, at block 12,000,000 (March 2021): the path is dormant, but a quiet key is presumed live and can still close.
+At block 26,660,000 the contract holds 5.72577 ETH. The session opened on 2018-05-12 is still open, with one investor, 0x34aacf300fc1625f0b16012d196ed0bdd3bf0deb (no code), who staked 0.11 ETH on a rise; the rest is unbooked, so the balance is mixed. The escrow 0x59eda0839bb10479d20258a7c264a30a43e88bc9 (no code) had nonce 7,236 at block 12,000,000 (March 2021): dormant, but a quiet key is presumed live and can still close.
 
-Today closeSession also reverts for any investor: the crowdsale 0x8d80de8a's buy after March 2018 accepts only its binaryAddress (line 344), which is 0xca293800, not this contract. The crowdsale's escrow 0xca293800 (no code) can set binaryAddress back to this contract, so the guard has a setter and the path can reopen.
+Today closeSession reverts: the crowdsale 0x8d80de8a's buy after March 2018 accepts only its binaryAddress (line 344), 0xca293800, not this contract; its escrow (no code) can set binaryAddress back, so the guard has a setter and the path reopens.
 
-Reopening condition: the crowdsale's binaryAddress must be this contract again. Setter: changeBinaryAddress(address) on 0x8d80de8a78198396329dfa769ad54d24bf90e7aa, only its escrow 0xca293800147768bece42669bb29995f1b238d456. Until then closeSession reverts.
+Reopening condition: the crowdsale's binaryAddress must be this contract again. Setter: changeBinaryAddress(address) (0xf5d97789) on 0x8d80de8a78198396329dfa769ad54d24bf90e7aa, only its escrow 0xca293800147768bece42669bb29995f1b238d456, which can also set the phase with setPresalePhase(uint8) (onlyEscrow), currently Running (1); the multisig can replace the escrow on either contract with changeEscrow(address) (onlyNamiMultisig). Until then closeSession reverts.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
-- The escrow can close the investment window. With the window closed at price 1 (slots 3 and 6) and the crowdsale's binaryAddress (slot 11) set to this contract, closing at price 2 from the escrow returns; with revert-only code at the investor it reverts; from another caller it reverts. Without the crowdsale change it reverts.
+- With the window closed at price 1 (slots 3 and 6) and the crowdsale's binaryAddress (slot 11) set to this contract, closing at price 2 from the escrow returns; with revert-only code at the investor, from another caller, or without the crowdsale change it reverts.
 - Ruled out: another exit for the stake (no investor withdraw; the escrow's withdrawals pay only the multisig or its owners; no upgrade path).
-- Ruled out: PQ-16/17/19: no signature is checked on the path.
+- Ruled out: PQ-16/17/19/26: no signature and no code-size check on the path.
 
 ### History
 

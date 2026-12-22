@@ -2,7 +2,7 @@
 id: contract-d6db2b29-stipend-locked-payout
 format: 2
 title: 'Unverified deals escrow pays its parties only by a 2,300-gas transfer'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the backend key settles a deal, by transfer to the stored parties; a party whose code can''t take it gets nothing.'
 category: migration-notice
@@ -231,7 +231,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "reader-179, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setHalted and setFinished are be-only and pay the stored parties by 2,300-gas calls; be is fixed and live; with revert-only code at a party it reverts; deal 12 holds 2.44 ETH."
+  claims: "c0836cf33b867f3316d7cf7c6019590559fc734009751fa79015214e7d8a4716"
 related: []
 ---
 
@@ -259,7 +265,7 @@ At block 26,660,000 the contract holds 2.920243518 ETH. Deal 12, funded on 2019-
 - setVerified(12) from be returns. With deal 12 marked verified, setFinished(12, 3,053,672,723) from be returns, and reverts with revert-only code at either party.
 - All five CALLs in the code carry PUSH2 0x08fc. Word 6 of the 149 deals, read at the block: 11 deals hold ETH (deal 12 with 2.44 ETH, deal 78 with 0.38 ETH, nine smaller), and their sum equals the balance.
 - Ruled out: an own exit for either party (no withdraw; 0x1147b142 reverts); be cannot be changed; no upgrade path.
-- Ruled out: PQ-16/17/19: no signature is checked on the path.
+- Ruled out: PQ-16/17/19/26: no signature and no code-size check on the path.
 
 ### History
 
