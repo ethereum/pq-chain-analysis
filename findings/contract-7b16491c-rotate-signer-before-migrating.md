@@ -24,7 +24,6 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
-unfixed: no-vouch
 action: Replace the sponsor key with setConfig before that key's account takes real code.
 evidence_level: bytecode
 checks:
@@ -116,11 +115,6 @@ checks:
   says: the paymaster's EntryPoint deposit is zero at the block
   for:
   - what
-- id: amended
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
-  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
-  for:
-  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -147,18 +141,12 @@ reviews:
     account takes real code, the signature no longer recovers and requests are refused; an EIP-7702 delegation keeps
     working. At the block it holds no deposit. Replace the sponsor key with setConfig before that key''s account
     takes real code. INFORMATIONAL PQ-17 (candidate), kept from the old entry. Refuter agree.'
-- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored sponsor key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
-  claims: "ec8276170a23bcae1e71eb76493f4607e50387e075644ea1bf1019856b21b091"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors gas for user operations only when they carry a signature from its stored sponsor key. If that key's account takes real code, the signature no longer recovers and requests are refused; no vouch can be set in the bundler's validation. At the block it holds no deposit.
+This ERC-4337 paymaster sponsors gas for user operations only when they carry a signature from its stored sponsor key. If that key's account takes real code, the signature no longer recovers and requests are refused; an EIP-7702 delegation keeps working. At the block it holds no deposit.
 
 ## Evidence
 
@@ -184,4 +172,3 @@ Unverified code, read from bytecode. validatePaymasterUserOp (0x08ead730) first 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: rewritten for the amended EIP-8151.
