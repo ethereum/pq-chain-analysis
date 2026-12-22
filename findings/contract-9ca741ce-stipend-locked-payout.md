@@ -2,7 +2,7 @@
 id: contract-9ca741ce-stipend-locked-payout
 format: 2
 title: 'A lottery winner whose code refuses the prize loses it to the next draw'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The oracle''s callback pays the pot by transfer; a coded winner makes it revert, and a new draw can pick another player.'
 category: migration-notice
@@ -98,12 +98,30 @@ checks:
   is: 8000000000000000
   says: 'the contract holds 0.008 ETH'
   for: [evidence-2, whose, notes]
+- id: fn-54a27b2d
+  bytecode: '0x9ca741ce9386dac5470c6f6691afccce0bd88c1c'
+  has: '0x6354a27b2d'
+  says: 'the owner''s setter for the pending request flag, 0x54a27b2d'
+  for: [notes]
+- id: owner-flag
+  call: '0x9ca741ce9386dac5470c6f6691afccce0bd88c1c'
+  data: '0x54a27b2d0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x0000000000000000000000000000000000000001'
+  reverts_with: 'Only owner can set request pending.'
+  says: 'only the owner can clear the pending flag'
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e26-699c-76e3-beaf-c64f7d5f23fa, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the callback pays the drawn buyer by transfer and reverts once it has code; only the owner can clear the pending flag (0x54a27b2d) for a new draw."
+  claims: "8325c30a0a8dd03cbcce23bf84df5f5639bfda7914dc37183fb226871799c785"
 related: []
 ---
 
@@ -120,9 +138,9 @@ This lottery sells tickets for 0.001 ETH each. Once it holds 1 ETH, Chainlink's 
 
 ### Mechanism
 
-BuyTicket() (0x761aef78) stores the buyer once per ticket. rawFulfillRandomWords (0x1fe543e3) picks a ticket; when the balance has reached the target it pays 99% to the buyer and 1% to the owner, each with a CALL that carries the 2,300-gas stipend. A refusal reverts the callback, and the coordinator does not repeat it, so the tickets stay and the next request draws again.
+BuyTicket() (0x761aef78) stores the buyer once per ticket. rawFulfillRandomWords (0x1fe543e3) picks a ticket; when the balance has reached the target it pays 99% to the buyer and 1% to the owner, each with a CALL that carries the 2,300-gas stipend. A refusal reverts the callback, and the coordinator does not repeat it: the tickets stay, and the pending flag the request set stays set. Only the owner can clear that flag (0x54a27b2d); a ticket bought once the balance has reached the target then requests a new draw, which picks a ticket holder again.
 
-At the block: balance 0.008 ETH, target 1 ETH, 8 tickets, subscription 840 funded and used by this contract alone. The simulation repeats an earlier request's callback with the target lowered to 0.008 ETH, so that it pays; the drawn buyer is 0xb2bd1102 (no code). Tickets were last bought in December 2025; anyone can buy.
+At the block: balance 0.008 ETH, target 1 ETH, 8 tickets, subscription 840 funded and used by this contract alone. The VRF v2 coordinator still answers (its last fulfilment was in block 26,428,818). The simulation repeats an earlier request's callback with the target lowered to 0.008 ETH, so that it pays; the drawn buyer is 0xb2bd1102 (no code). Tickets were last bought in December 2025; the sale is open.
 
 ### Checks
 

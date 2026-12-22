@@ -2,7 +2,7 @@
 id: lottery-f3c98a6c-stipend-locked-payout
 format: 2
 title: 'A lottery winner whose code refuses the prize loses it to the next draw'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The oracle''s callback pays the pot by transfer; a coded winner makes it revert, and the owner''s redraw can pick another.'
 category: migration-notice
@@ -107,12 +107,31 @@ checks:
   is: 220000000000000000
   says: 'the contract holds 0.22 ETH'
   for: [evidence-2, whose, notes]
+- id: link
+  call: '0x514910771af9ca656af840dff83e8264ecf986ca'
+  fn: balanceOf(address)(uint256)
+  args: ['0xf3c98a6cc730b4c01aecdd7c49c0020cff93bb4a']
+  is: 0
+  says: 'the contract holds no LINK'
+  for: [notes]
+- id: entries
+  call: '0xf3c98a6cc730b4c01aecdd7c49c0020cff93bb4a'
+  fn: getplayes()(address[])
+  is: ['0xd2b7b6e8222ac32d33cc7638e0422fee40a06d8a', '0x8602c08cf5d0b6137da76614fad4341ce20d1c0b', '0xd2b7b6e8222ac32d33cc7638e0422fee40a06d8a', '0xd2b7b6e8222ac32d33cc7638e0422fee40a06d8a', '0x23aeb56322c910239e785283da4c9799a466a04e', '0xd2b7b6e8222ac32d33cc7638e0422fee40a06d8a', '0x18374ad86377721ba550fde6236bd206f794d6e1', '0x18374ad86377721ba550fde6236bd206f794d6e1', '0x18374ad86377721ba550fde6236bd206f794d6e1', '0x18374ad86377721ba550fde6236bd206f794d6e1', '0x18374ad86377721ba550fde6236bd206f794d6e1']
+  says: '11 entries are stored'
+  for: [evidence-2, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29e26-699c-76e3-beaf-c64f7d5f23fa, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the callback pays the drawn player by transfer and reverts once it has code; endLottery has no state check, so the owner can redraw and another entry can win the pot."
+  claims: "51a8335a77ca09449823517605bad61dbc373966aa7d5fba64d07101f638d071"
 related: []
 ---
 
@@ -131,7 +150,7 @@ This Lottery collects entries until it holds 1 ETH. Its owner then asks Chainlin
 
 enter stores the player once per 0.02 ETH (line 55). endLottery, only for the owner, needs 1 ETH in the contract and 2 LINK, and asks Chainlink VRF v1. The callback pays 90% to the drawn player (line 100) and 10% to the manager, then clears the list. A refusal reverts it: the lottery stays in its drawing state, no entry can be added, and only another endLottery, which does not check that state, brings a new number.
 
-The code has no refund and no withdrawal, so until a draw succeeds all entries stay. At the block: balance 0.22 ETH, state open, 11 entries, no LINK (anyone can send it), owner 0xe1334723. The VRF v1 coordinator still answered in block 25,845,288. The simulation sets the state to drawing and draws entry 7, 0x18374ad8 (no code). Dormant since October 2022; anyone can enter.
+The code has no refund and no withdrawal, so until a draw succeeds all entries stay. At the block: balance 0.22 ETH, state open, 11 entries, no LINK (LINK can be sent to it), owner 0xe1334723. The VRF v1 coordinator still answered in block 25,845,288. The simulation sets the state to drawing and draws entry 7, 0x18374ad8 (no code). Dormant since October 2022; entry is open to any account.
 
 ### Checks
 
