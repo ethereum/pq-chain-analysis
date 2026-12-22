@@ -519,6 +519,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs; no dispute stored, nothing exitable, no owner or sweep; DAI and received tokens read"
   claims: "dc4b3a2da64ec840bd2efb9841a2a3c3496a7ed1aadd75efee82011b78259879"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: checkSignature only ecrecovers (LibChannelCrypto 13-28), so withdraw and disputeChannel need both codeless participants; no dispute, exitable amount, admin or upgrade path leaves the other stranded."
+  claims: "70fd97ad0f0282b16b403b757f81c81ea5f8efd7c73b10a3c22a7a94c2a969a5"
 related: []
 ---
 

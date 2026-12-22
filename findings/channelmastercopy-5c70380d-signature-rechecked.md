@@ -576,6 +576,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs; no dispute stored, nothing exitable, no owner or sweep; DAI and each received token read"
   claims: "c3bf03972227d2426013f1950ca285a9037826a359f1063bf9cc4ba9883d5759"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: Both exits need both signers' ECDSA signatures (CMCWithdraw:92-99, CMCAdjudicator:351-358), and no dispute, exitable amount, owner or upgrade path exists; a migrated signer strands the other's DAI."
+  claims: "7f8f275f5e2956682f3e5cea278d5056bb518f363b188a8afcd7a7c0642771bb"
 related: []
 ---
 

@@ -541,6 +541,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358), no ERC-1271; fixed clone; node: no dispute, 1,100 DAI, nothing exitable"
   claims: "1956a2f18d5471e888dfe1572105490ed2050095d5b37a0c2842d64d63c83393"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: withdraw (CMCWithdraw:92-99) and disputeChannel (CMCAdjudicator:351-358) require both stored participants' ECDSA-recovered signatures with no ERC-1271 path; fixed clone, no dispute open, 1,100 DAI held."
+  claims: "7958df9948356ef63e70aa5d2ca458d054f4af288504864d70a0ad75472be62c"
 related: []
 ---
 

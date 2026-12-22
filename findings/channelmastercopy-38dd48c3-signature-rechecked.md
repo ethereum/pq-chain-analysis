@@ -687,6 +687,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs; nonce-6 dispute lapsed 2021-04-13, defund needs its phase, defundNonce 0, nothing exitable: neither takes it alone"
   claims: "a4d3e2bb33e76f284c5e8c7e5fe233967b5cd1b4ca882ea520f99778dc707902"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: Both exits need both ECDSA signatures (CMCWithdraw 92-99, CMCAdjudicator 351-358); the nonce-6 dispute lapsed with nothing exitable, so one signer's migration strands the other's 12,283 USDC."
+  claims: "ed5d73ebf68a7a180d27d77d553dffd614912ad48fd821b1dc872ec94ebe3c27"
 related: []
 ---
 

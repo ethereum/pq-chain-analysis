@@ -536,6 +536,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (CMCWithdraw:52-99) and disputeChannel (CMCAdjudicator:85-122,351-358) need both ECDSA signers; gas-all shows no fixed gas; dispute record zero, 1,992.156 USDT held"
   claims: "7fe1e32ea26d473088dc0fa0f319d87637eb504621a955693d7e5f590c5effc2"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: withdraw and disputeChannel require both participants' ECDSA-recovered signatures with no ERC-1271 or admin path; no dispute is open and no USDT is exitable at the block"
+  claims: "51366468c5edb2b9f41b7de4da0dc7567258bd5f568c2b06dbf77b8bd4a9a672"
 related: []
 ---
 

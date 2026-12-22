@@ -564,6 +564,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs (CMCWithdraw 92-99, CMCAdjudicator 351-358); only the migrated party's code could vouch; recovery gets all gas (gas-all); 1,500 DAI held"
   claims: "3c3d988493cd1c67b9a364a1507c317a93858521899a6e3a4fb7f9abd0559a4b"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: Both exits need alice's and bob's ECDSA signatures (CMCWithdraw:92-99, CMCAdjudicator:351-358); no other path out exists, so one participant's migration strands the other's co-signed balance."
+  claims: "c3403ddc6780418217a0fe31446968c63a3162ea8ada5ebcc9994ae212b932e2"
 related: []
 ---
 

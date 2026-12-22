@@ -623,6 +623,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: New clause holds: the other participant loses, only the migrated account's code could vouch; gas-all shows the recovery gets all gas; 'latest' and the unread USDC/USDT/WETH are gone"
   claims: "45b740a9ef96baee804b00f35c36a234b96dde6a3ad5c353141a57798d99dc83"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: withdraw and disputeChannel require both participants' ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); checks show no dispute stored, both keys codeless, 4,642.65 DAI held, fixed clone"
+  claims: "7c010e27426700edc332233fb8c6d466f8dda44fd3ff66ce0ff45eee91de5731"
 related: []
 ---
 

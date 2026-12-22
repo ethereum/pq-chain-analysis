@@ -679,6 +679,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both stored participants' ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute stored; recovery gets all gas"
   claims: "cb2ad644a755d530b4d0afe9bc132afb75769d82497a5e0df6565c2f481987cf"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute stored, both signers codeless, fixed clone, no other exit."
+  claims: "2b0c54aadbfffb36a0fccee13609115b0c58e610226fe2d71867b9be00f77760"
 related: []
 ---
 
