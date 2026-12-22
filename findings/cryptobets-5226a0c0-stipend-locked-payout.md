@@ -2,7 +2,7 @@
 id: cryptobets-5226a0c0-stipend-locked-payout
 format: 2
 title: 'CryptoBets pays a room''s pot only by a 2,300-gas transfer from the oracle'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the oracle''s callback pays a room''s winner, by transfer; a winner whose code can''t take it leaves the bets.'
 category: migration-notice
@@ -408,12 +408,60 @@ checks:
   reverts_with: 'Permission denied'
   says: 'nobody else can send it'
   for: [what, evidence-1, justification]
+- id: owner
+  call: '0x5226a0c0f7d41afaee5238ec53bdd89ac27d4c07'
+  fn: owner()(address)
+  is: '0x915c517cb57fab7c532262cb9f109c875bed7d18'
+  says: 'the owner is 0x915c517cb57fab7c532262cb9f109c875bed7d18'
+  for: [notes]
+- id: owner-setters
+  source: '0x5226a0c0f7d41afaee5238ec53bdd89ac27d4c07'
+  file: CryptoBets.sol
+  lines: [1469, 1479]
+  has: 'function setJackpotMaxPlayers(uint value) onlyOwner external { jackpot_max_players = value; } function setOraclizeGasLimit(uint value) onlyOwner external { oraclize_gas_limit = value; } function setOraclizeGasPrice(uint value) onlyOwner external { oraclize_setCustomGasPrice(value); }'
+  says: 'the owner sets only the jackpot player count and the oracle gas'
+  for: [notes]
+- id: transfer-owner
+  source: '0x5226a0c0f7d41afaee5238ec53bdd89ac27d4c07'
+  file: CryptoBets.sol
+  line: 1269
+  has: 'function transferOwnership(address newOwner) public onlyOwner {'
+  says: 'the owner can transfer ownership with transferOwnership'
+  for: [notes]
+- id: conn-change-admin
+  source: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  file: Oraclize.sol
+  lines: [34, 39]
+  has: 'function changeAdmin(address _newAdmin) external { onlyadmin(); owner = _newAdmin; }'
+  says: 'the connector admin can change the admin with changeAdmin'
+  for: [notes]
+- id: conn-addcb
+  source: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  file: Oraclize.sol
+  lines: [48, 55]
+  has: 'function addCbAddress(address newCbAddress, byte addressType) external { onlyadmin();'
+  says: 'the connector admin registers a callback sender with addCbAddress'
+  for: [evidence-3, notes]
+- id: conn-onlyadmin
+  source: '0x3dbdc81a6edc94c720b0b88fb65dbd7e395fdcf6'
+  file: Oraclize.sol
+  lines: [169, 172]
+  has: 'function onlyadmin() private { if (msg.sender != owner) throw; }'
+  says: 'the connector''s admin guard compares the caller with the admin'
+  for: [notes]
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "reader-179, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: __callback accepts only the oracle's sender and pays the winner by transfer; the connector admin can re-register a sender; with revert-only code at the player it reverts; 3.46 ETH held."
+  claims: "7c9359f256411106b9a4d7c1986ac5e731f4af1e5264624fa4fa99bded934c4b"
 related: []
 ---
 
@@ -431,25 +479,25 @@ CryptoBets runs betting rooms. A full room asks the Oraclize oracle for a winner
 
 ### Mechanism
 
-createRoom and joinRoom store each bettor in the room's players (line 1420). The last join calls _play, which sends an Oraclize query and records it in games. __callback (lines 1338-1390) requires msg.sender == oraclize_cbAddress() (line 1339), which asks the connector named by the Oraclize resolver on every call (line 756). It pays referrers, then the winner by transfer (line 1368), then, once 10 jackpot players are stored, the jackpot by transfer (line 1384). A failed transfer reverts the callback, so the room stays open and its bets stay. No player can leave a room or claim a refund. Managers' withdraw (lines 1456-1467) pays a manager at most a tenth of the booked commission; play only re-sends a query; the owner sets the jackpot size and the oracle's gas.
+createRoom and joinRoom store each bettor in the room's players (line 1420). The last join calls _play, which sends a query recorded in games. __callback (lines 1338-1390) requires msg.sender == oraclize_cbAddress() (line 1339), asking the resolver's connector (line 756). It pays referrers, the winner by transfer (line 1368), then the jackpot by transfer (line 1384) once 10 jackpot players are stored. A failed transfer reverts the callback, so the room and its bets stay. No player can leave or claim a refund. Managers' withdraw (lines 1456-1467) pays a tenth of the booked commission at most; the owner 0x915c517cb57fab7c532262cb9f109c875bed7d18 sets only the jackpot player count and the oracle's gas limit and price (lines 1469-1479) and can transfer ownership with transferOwnership(address) (line 1269).
 
-The connector's cbAddress() returns tx.origin when its cbAddresses mapping registers it, else zero. Its admin 0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb (no code, 640 transactions, the last in November 2022) can register a sender with addCbAddress.
+The connector returns tx.origin from cbAddress() when its mapping registers it, else zero. Its admin can register a sender with addCbAddress.
 
-At block 26,660,000 the contract holds 3.4634109568703141 ETH. Rooms 3, 4, 5, 10, 11 and 13 to 15 (0.1 ETH each) and 7 (0.2 ETH) hold one bet each and never filled: 1 ETH waits for other players and then the callback. The jackpot bank holds 0.006 ETH for a future jackpot winner; 2 jackpot players are stored. Booked commission is 2.538 ETH. The balance is mixed.
+At block 26,660,000 the contract holds 3.4634109568703141 ETH. Rooms 3, 4, 5, 10, 11 and 13 to 15 (0.1 ETH each) and 7 (0.2 ETH) hold one bet each and never filled: 1 ETH waits for players and the callback. The jackpot bank holds 0.006 ETH; 2 jackpot players are stored. Booked commission is 2.538 ETH. The balance is mixed.
 
-Room 78 was paid by a callback in block 7,484,114 (April 2019). The connector's callback sender 0x00004242ca3469e30ae4a62775fee6584ed3fdca (no code) sent its last transaction in block 12,729,823 (June 2021) and was unregistered in block 13,135,803 (August 2021). The sender is dormant, but presumed live, and the admin can register it or another.
+Room 78 was paid by a callback in block 7,484,114 (April 2019). The callback sender 0x00004242ca3469e30ae4a62775fee6584ed3fdca (no code) sent its last transaction in block 12,729,823 and was unregistered in block 13,135,803 (both 2021). It is dormant but presumed live, and the admin can register it or another.
 
-Reopening condition: the connector must register a callback sender again. Setter: addCbAddress(address,bytes1), only its admin 0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb. Until then every callback reverts.
+Reopening condition: the connector must register a callback sender again. Setter: addCbAddress(address,bytes1) (0x627fd3bb), only its admin 0xa35fe1bcfde297a328dd4ef0bc902fb1ca7661cb, who can replace itself with changeAdmin(address); Oraclize.sol lines 48-55, 34-39 and 169-172. Until then every callback reverts.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - No room is run and open, so the callback is executed for room 3 with a query id recorded by a state override: from 0x00004242ca34 it reverts with "Permission denied" today; with that sender registered again it succeeds, and reverts with revert-only code at the player; from another caller it reverts.
 - Ruled out: another exit for a bet (no leave or refund, the managers' withdrawal is capped by the commission, no upgrade path).
-- Ruled out: PQ-16/17/19: no signature is checked on the path.
+- Ruled out: PQ-16/17/19/26: no signature and no code-size check on the path.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH; the lead ruled that a sender that went quiet is presumed live, so the dormant Oraclize callback sender does not take it out.
+- 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH; the lead ruled that a sender that went quiet is presumed live, so the dormant callback sender does not take it out.
 - 2026-12-21: #4209: the setting that must be put back, and its setter, stated as a reopening condition (the lead, 21:51 UTC).

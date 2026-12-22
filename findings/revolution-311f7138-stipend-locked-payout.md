@@ -2,7 +2,7 @@
 id: revolution-311f7138-stipend-locked-payout
 format: 2
 title: 'Revolution pays investors only by sends an admin key triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only an admin key pays dividends, by unchecked send; a coded investor is skipped and has no own claim.'
 category: migration-notice
@@ -255,12 +255,56 @@ checks:
   is: '0x00000000000000000000000000000000000000000000000017f9deef8045faf8'
   says: 'with revert-only code at 0x41fb25057a38916ed8b6b3f15ddec6a68862033e the round succeeds and its 0.035298 ETH dividend stays'
   for: [what, evidence-3, justification, action]
+- id: provide-access
+  source: '0x311f71389e3de68f7b2097ad02c6ad7b2dde4c71'
+  file: Revolution.sol
+  line: 246
+  has: 'function provideAccess(address addr, AccessRank rank) public onlyAdmin(AccessRank.Full) {'
+  says: 'the Full admin can grant Payout or Paymode rank with provideAccess'
+  for: [notes]
+- id: grant-ok
+  call: '0x311f71389e3de68f7b2097ad02c6ad7b2dde4c71'
+  fn: 'provideAccess(address,uint8)()'
+  args: ['0x000000000000000000000000000000000000beef', 1]
+  from: '0x3eb4e123b1068a9b94b3c636261fbc13a5cd5518'
+  is: '0x'
+  says: 'the Full admin can grant Payout rank to another address'
+  for: [notes]
+- id: grant-other
+  call: '0x311f71389e3de68f7b2097ad02c6ad7b2dde4c71'
+  fn: 'provideAccess(address,uint8)()'
+  args: ['0x000000000000000000000000000000000000beef', 1]
+  from: '0x000000000000000000000000000000000000beef'
+  reverts_with: 'access denied'
+  says: 'nobody without Full rank can grant a rank'
+  for: [notes]
+- id: set-admin-addr
+  source: '0x311f71389e3de68f7b2097ad02c6ad7b2dde4c71'
+  file: Revolution.sol
+  line: 551
+  has: 'function setAdminAddr(address addr) public onlyAdmin(AccessRank.Full) {'
+  says: 'the Full admin can change the fee admin address with setAdminAddr'
+  for: [notes]
+- id: set-payer-addr
+  source: '0x311f71389e3de68f7b2097ad02c6ad7b2dde4c71'
+  file: Revolution.sol
+  line: 559
+  has: 'function setPayerAddr(address addr) public onlyAdmin(AccessRank.Full) {'
+  says: 'the Full admin can change the fee payer address with setPayerAddr'
+  for: [notes]
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "reader-179, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payout is admin-ranked and pays each investor by unchecked send; the Full admin can switch to pull after a payout and grant ranks; investor 0x41fb2505 is no code; with revert-only code its dividend stays."
+  claims: "856f595c952a614fc00185d80e7b3b9aab4b2a9124e79347b31750b04d8e68cb"
 related: []
 ---
 
@@ -278,7 +322,7 @@ Revolution takes deposits and promises investors 3.33 percent of their stake per
 
 ### Mechanism
 
-A deposit (doInvest, lines 463-505) sends the admin and payer fees on at once (lines 489-490) and stores the sender's value. In push mode, payout (lines 507-549) needs the Payout or Full rank (lines 233-236): each round pays every stored investor 3.33 percent of its value plus any referral bonus, which is zeroed first (lines 536-538), by send whose failure is ignored (lines 580-589). A skipped dividend is not owed later. The investor's own claim, getMyDividends (line 433), works only in pull mode; setPullPaymode (line 567) is admin-only and needs a payout first (line 284). There is no other ETH exit and no admin sweep.
+A deposit (doInvest, lines 463-505) sends the admin and payer fees on at once (lines 489-490) and stores the sender's value. In push mode, payout (lines 507-549) needs the Payout or Full rank (lines 233-236): each round pays every stored investor 3.33 percent of its value plus any referral bonus, which is zeroed first (lines 536-538), by send whose failure is ignored (lines 580-589). A skipped dividend is not owed later. The investor's own claim, getMyDividends (line 433), works only in pull mode; setPullPaymode() (line 567) is onlyAdmin(AccessRank.Paymode), which the Full admin 0x3eb4e123b1068a9b94b3c636261fbc13a5cd5518 also passes (lines 233-236), and needs a payout first (line 284). The Full admin can grant Payout or Paymode rank to another address with provideAccess(address,uint8) (line 246), and set the fee addresses with setAdminAddr(address) and setPayerAddr(address) (lines 551-565). There is no other ETH exit and no admin sweep.
 
 At block 26,660,000 the contract is in push mode with no payout since the wave began on 17 October 2018; it holds 1.76 ETH, all investor money, for 17 investors. At deployment Full rank went to 0x3eb4e123 (27 transactions, the same by block 10,000,000) and Payout rank to 0xa57b5360 (53, the same by block 9,500,000), both without code: dormant, but presumed live.
 
@@ -288,6 +332,7 @@ At block 26,660,000 the contract is in push mode with no payout since the wave b
 - payout runs from the Payout key and reverts from others; an investor's getMyDividends and setPullPaymode revert. The round pair runs payout through stand-in code at the Payout key (called with a dummy selector) that returns the contract's balance afterwards.
 - An explorer query of LogProvideAccess over the whole history shows only those two grants.
 - Ruled out: an investor's own exit at the block, and an admin payment to a chosen address.
+- Ruled out: PQ-16/17/19/26: no signature and no code-size check on the path.
 
 ### History
 

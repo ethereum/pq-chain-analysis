@@ -2,7 +2,7 @@
 id: distribution-44357ae7-stipend-locked-payout
 format: 2
 title: 'distribution pays queued depositors only by sends its distributor triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the distributor pays the queue, by unchecked send; a coded depositor is passed over and has no exit.'
 category: migration-notice
@@ -212,12 +212,60 @@ checks:
   is: '0x00000000000000000000000000000000000000000000000064e29500a00c2644'
   says: 'the same call with revert-only code at the depositor succeeds and all 7.269536578447091268 ETH stays'
   for: [what, evidence-3, justification, action]
+- id: owner
+  call: '0x44357ae7512fe99f55cb94a85f3e947b9143e76c'
+  fn: owner()(address)
+  is: '0xd9f241bbe9d9fce2bf3e0bc6d2fe4b9907072796'
+  says: 'the owner is 0xd9f241bbe9d9fce2bf3e0bc6d2fe4b9907072796'
+  for: [notes]
+- id: set-min
+  source: '0x44357ae7512fe99f55cb94a85f3e947b9143e76c'
+  file: distribution.sol
+  line: 187
+  has: 'function setNewMinDeposite(uint newMinDeposite) public onlyOwner {'
+  says: 'the owner can change the minimum deposit with setNewMinDeposite'
+  for: [notes]
+- id: set-max
+  source: '0x44357ae7512fe99f55cb94a85f3e947b9143e76c'
+  file: distribution.sol
+  line: 191
+  has: 'function setNewMaxDeposite(uint newMaxDeposite) public onlyOwner {'
+  says: 'the owner can change the maximum deposit with setNewMaxDeposite'
+  for: [notes]
+- id: add-balance
+  source: '0x44357ae7512fe99f55cb94a85f3e947b9143e76c'
+  file: distribution.sol
+  line: 228
+  has: 'function addMigrateBalance() public payable onlyOwner {'
+  says: 'the owner can add ETH to the queue with addMigrateBalance'
+  for: [notes]
+- id: finish-mig
+  source: '0x44357ae7512fe99f55cb94a85f3e947b9143e76c'
+  file: distribution.sol
+  line: 249
+  has: 'function finishMigration() onlyOwner public {'
+  says: 'the owner closed queue migration with finishMigration'
+  for: [notes]
+- id: transfer-owner
+  source: '0x44357ae7512fe99f55cb94a85f3e947b9143e76c'
+  file: distribution.sol
+  line: 62
+  has: 'function transferOwnership(address newOwner) public onlyOwner {'
+  says: 'the owner can transfer ownership with transferOwnership'
+  for: [notes]
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "reader-179, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: distribute is onlyDistributor and pays the queue by unchecked send, advancing past a failed payee; deposit 534 is owed 12 ETH against 7.27 ETH held; the depositor is no code; with revert-only code the send fails and the ETH stays."
+  claims: "2bd9f8de5aa446c815d9521b3d871b7ab6c1e927e9835cc63cc6bbc0b983d777"
 related: []
 ---
 
@@ -228,14 +276,14 @@ distribution queues each deposit for a 120 percent payback, paid in order from l
 ## Evidence
 
 - [distribute](https://etherscan.io/address/0x44357ae7512fe99f55cb94a85f3e947b9143e76c#code) is onlyDistributor and pays the queued depositor with an unchecked send, then moves on; a depositor has no withdrawal.
-- [The contract](https://etherscan.io/address/0x44357ae7512fe99f55cb94a85f3e947b9143e76c#code) holds 7.27 ETH; deposit 534, next in line, is owed 12 ETH, so new deposits must come first.
+- [The contract](https://etherscan.io/address/0x44357ae7512fe99f55cb94a85f3e947b9143e76c#code) holds 7.27 ETH; deposit 534, next in line, is owed 12 ETH, more than the balance, so the queue pays again only after new deposits or added ETH.
 - With deposit 534 cut to 5 ETH, [distribute](https://etherscan.io/address/0x44357ae7512fe99f55cb94a85f3e947b9143e76c#code) pays it 6 ETH; with revert-only code at its depositor the call succeeds and the 6 ETH stays.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The fallback (lines 216-226) takes deposits from 0.01 to 10 ETH from anyone and queues msg.sender with the amount (line 218). distribute (lines 253-287) is onlyDistributor (line 178): it pays 10 percent of amountForDistribution to five fee wallets by transfer, then while the balance exceeds 120 percent of the head deposit it sends that amount to the depositor (line 269), unchecked, sets paimentTime and advances currentPaymentIndex (lines 270-274). A failed send leaves the ETH in the contract for later depositors; the passed-over depositor has no second claim. There is no withdrawal or refund; the owner's functions set parameters and wallets, add queue entries during a migration (closed: migrationFinished is true) or take ETH in (addMigrateBalance). The owner can name another distributor (lines 182-185).
+The fallback (lines 216-226) takes deposits from 0.01 to 10 ETH from anyone and queues msg.sender with the amount (line 218). distribute (lines 253-287) is onlyDistributor (line 178): it pays 10 percent of amountForDistribution to five fee wallets by transfer, then while the balance exceeds 120 percent of the head deposit it sends that amount to the depositor (line 269), unchecked, sets paimentTime and advances currentPaymentIndex (lines 270-274). A failed send leaves the ETH in the contract for later depositors; the passed-over depositor has no second claim. There is no withdrawal or refund; the owner 0xd9f241bbe9d9fce2bf3e0bc6d2fe4b9907072796 can name another distributor with setDistributorAddress(address) (lines 182-185), change the deposit limits with setNewMinDeposite(uint) and setNewMaxDeposite(uint) (lines 187-193), add ETH to the queue with addMigrateBalance() (line 228), close queue migration with finishMigration() (line 249, already true), or transfer ownership with transferOwnership(address) (line 62).
 
 At block 26,660,000 the contract holds 7.27 ETH, all queue money: amountForDistribution is 0. currentPaymentIndex is 534 of 1,258 deposits; deposit 534 is 10 ETH from 0x2ab31584 (no code), owed 12 ETH, more than the balance, so the queue pays again only after new deposits, which the fallback still takes. The distributor 0xb55c8432 (no code) has sent one transaction, a distribute call by block 6,703,130 (November 2018): dormant, but presumed live.
 
@@ -244,6 +292,7 @@ At block 26,660,000 the contract holds 7.27 ETH, all queue money: amountForDistr
 - Header facts: this address alone, at block 26,660,000.
 - distribute from another sender reverts. The executed pair runs the distributor's distribute(0) through stand-in code at the distributor (called with a dummy selector, it calls distribute and returns the contract's balance; it stops on the 0 ETH fee transfer to itself) with deposit 534's amount set to 5 ETH so the balance covers it.
 - Ruled out: a depositor's own exit or an owner payment to a chosen address; the contract has no other ETH exit.
+- Ruled out: PQ-16/17/19/26: no signature and no code-size check on the path.
 
 ### History
 
