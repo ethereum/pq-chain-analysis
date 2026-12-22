@@ -2,7 +2,7 @@
 id: randolotto-f40b50f0-stipend-locked-payout
 format: 2
 title: 'One leader''s code blocks every bid and all three pots of RandoLotto'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Each bid first pays expired pots by transfer; one coded leader makes all bids and all three payouts revert.'
 category: migration-notice
@@ -36,9 +36,9 @@ checks:
 - id: record
   source: '0xf40b50f05c68779141632436b839566fea1db616'
   file: RandoLotto.sol
-  line: 67
+  line: 112
   has: 'hourPotLeader = msg.sender;'
-  says: 'the payee is stored when it pays in'
+  says: 'a bid that draws the highest number becomes the pot''s leader'
   for: [what, evidence-1, whose]
 - id: push
   source: '0xf40b50f05c68779141632436b839566fea1db616'
@@ -110,7 +110,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkRoundEnd pays each expired pot's leader by transfer (145) in bid and claimWinnings; one refusal reverts all; leader set in bid (112)"
+  claims: "20c8900dc3ce908099cf9052331cdfd69f06c1bed9e4e4db1cf9d85977fb6184"
 related: []
 ---
 
@@ -127,7 +133,7 @@ RandoLotto has an hourly, a daily and a weekly pot. Each new bid first pays the 
 
 ### Mechanism
 
-bid stores msg.sender as a pot's leader when it draws the highest number (line 67). checkRoundEnd, run by bid and claimWinnings, pays half of each expired pot to its leader (line 145 and the two like it), one after another. A refusal reverts the call, so the other pots' leaders can't be paid and nobody can bid. The payee can still send the payout itself as long as its account's code takes a 2,300-gas transfer once warm; code that refuses it even warm, such as a receive that writes storage, fails whoever sends it (the lead on #4338, 2026-12-22 04:48: this does not take the contract out).
+bid stores msg.sender as a pot's leader when it draws the highest number (line 112). checkRoundEnd, run by bid and claimWinnings, pays half of each expired pot to its leader (line 145 and the two like it), one after another. A refusal reverts the call, so the other pots' leaders can't be paid and nobody can bid. The payee can still send the payout itself as long as its account's code takes a 2,300-gas transfer once warm; code that refuses it even warm, such as a receive that writes storage, fails whoever sends it (the lead on #4338, 2026-12-22 04:48: this does not take the contract out).
 
 At the block: the three pots hold only 0.00004 ETH together, balance 0.2112 ETH; the rest is the operator's counted fee, which devWithdraw pays to the owner. The leader is 0x2923ee15 (no code). The game is in use from time to time: 233 bids so far.
 
@@ -142,3 +148,5 @@ At the block: the three pots hold only 0.00004 ETH together, balance 0.2112 ETH;
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-22: #4460: the record check now cites the bid's assignment (line 112), not the constructor's.

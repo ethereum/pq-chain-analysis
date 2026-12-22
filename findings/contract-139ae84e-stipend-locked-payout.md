@@ -2,7 +2,7 @@
 id: contract-139ae84e-stipend-locked-payout
 format: 2
 title: 'One payee''s code blocks both payees of a two-wallet splitter'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A split pays both wallets in one call by transfer; if either wallet''s code refuses it, neither is paid.'
 category: migration-notice
@@ -92,7 +92,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both stipend transfers revert on failure (CALLs at 0xe9, 0x13d); push runs pay a plain wallet and revert once coded; no owner or setter in the code"
+  claims: "3d59ac91b2358403ff91d619939a14d706e547f54a0cc66fd21acbd6d35b0aa1"
 related: []
 ---
 
@@ -126,3 +132,4 @@ At the block: balance 1.6275 ETH. 0xac12c99c: no code; 0x04d93a6a: no code. Ther
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
