@@ -2,7 +2,7 @@
 id: psycheart-5dd49ce0-stipend-locked-payout
 format: 2
 title: 'PsycheArt pays its breeding bonus only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner shares out the last bonus, by transfer; one coded breeder makes it revert for all ten.'
 category: migration-notice
@@ -83,7 +83,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: distributeBonus is onlyOwner and pays the last ten breeders by transfer (1557); breeding hasn't started, so dormant as the card says"
+  claims: "3ae9bfeb57b99d3d38c72f9c95e74226b56cd3140a524ad7c081fc26cae6b6f6"
 related: []
 ---
 
@@ -116,3 +122,4 @@ At the block: balance 0.846 ETH, currentBonus 0.423 ETH, lastBreedTime 0, next t
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

@@ -2,7 +2,7 @@
 id: revolution-2e60cddf-stipend-locked-payout
 format: 2
 title: 'Revolution pays investors only by sends its operator makes'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'While payouts are pushed, only the operator pays, by unchecked send; a coded investor''s share is skipped for good.'
 category: migration-notice
@@ -71,7 +71,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payout is for the payout role in push mode and pays by unchecked send (576); getMyDividends is pull-only; mode switch named; dormant"
+  claims: "3d2cef7d0c35a3fa491e5977a57294e69bd3d0d9c359aa5dc6b2dda4969ce9d8"
 related: []
 ---
 
@@ -103,3 +109,4 @@ At the block: paymode 0 (push), four investors, balance 0.2996 ETH. Dormant: the
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

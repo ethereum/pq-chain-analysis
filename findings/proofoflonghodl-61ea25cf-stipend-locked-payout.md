@@ -2,7 +2,7 @@
 id: proofoflonghodl-61ea25cf-stipend-locked-payout
 format: 2
 title: 'ProofOfLongHodl pays lottery prizes only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner awards a round, by transfer; a coded winner makes the award revert and stops the lottery.'
 category: migration-notice
@@ -65,7 +65,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: awards are onlyOwner and pay the drawn holder by transfer (313); the drawn ticket stays until paid; no owner withdrawal of the pots"
+  claims: "9e493e09fcf120d6c658c2a885e341e7d8e1c287a45cd839fbe4fbfe525783a3"
 related: []
 ---
 
@@ -98,3 +104,4 @@ At the block: balance 0.6425 ETH, owner 0xcf5e7950. The last award was in block 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

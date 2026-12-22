@@ -2,9 +2,9 @@
 id: contract-c91817da-stipend-locked-payout
 format: 2
 title: 'Card game pays its players only by a transfer its operator sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Only the operator deals and pays a bet, by transfer; a coded winner makes the call revert and can''t claim.'
+justification: 'Only the operator deals and pays, by transfer; a coded player''s win reverts, and the next deal is drawn again.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
-action: 'Keep the account you play with free of code that can''t take 2,300 gas until you are paid; no function lets you claim.'
+impact: liveness
+action: 'Keep the account you play with free of code that can''t take 2,300 gas until your bet is settled; a win can''t be paid to it.'
 evidence_level: bytecode
 checks:
 - id: fn-7818e9ef
@@ -86,18 +86,29 @@ checks:
   is: 319000000000000000
   says: 'the contract holds 0.319 ETH'
   for: [evidence-2, whose, notes]
+- id: block-data
+  bytecode: '0xc91817da3c7566e275c01af7bb23f4dbe3e805ed'
+  has: '600143034042'
+  says: 'the deal hashes the previous block''s hash and the timestamp, so it changes from block to block'
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the operator settles, by reverting transfer; the deal hashes the block's data (bytecode check), so a reverted win is re-dealt: liveness, per the ruling"
+  claims: "e706bd309375fe8b9291f34cb50f9ef6ee1967e81f7b30f8f4da5d69169e00e5"
 related: []
 ---
 
 ## What happens
 
-Players bet on a card game in this contract, and its operator's call deals the hand and pays a win with transfer. If the winner's account has code that can't take the 2,300-gas stipend, the call reverts, the bet stays unsettled, and the player can't claim its win.
+Players bet on a card game here; its operator's call deals a hand from the block's data and pays a win with transfer. If a player's account has code that can't take the 2,300-gas stipend, a winning deal reverts and the next deal, in a later block, draws again. The player loses only its chance.
 
 ## Evidence
 
@@ -123,3 +134,5 @@ At the block: balance 0.319 ETH, operator 0xd2dfe6d4. The replayed payout was in
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: impact funds-locked to liveness, by the lead's ruling of 07:08 on #4460 for decentral-art: a deal that reverts is drawn again in another block, so nothing is held for the coded player's win.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

@@ -2,7 +2,7 @@
 id: contract-a9e2320d-stipend-locked-payout
 format: 2
 title: 'Mining fund pays its contributors only by a send its owner makes'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner pays contributors, by unchecked send; a coded one''s share is marked paid and stays.'
 category: migration-notice
@@ -95,7 +95,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the owner's Triger pays, by unchecked send, marking the share paid; push runs pay the payee as it is and nothing once storage-writing code"
+  claims: "b939ae82c2f30dee76f7b1a6a7425e0416cfa6f0591c1c13dca512cb8c4ec0c7"
 related: []
 ---
 
@@ -120,10 +126,11 @@ At the block: 11 contributors, ContributedAmount 4.1 ETH, CashForHardwareReturn 
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Etherscan shows verified source; Sourcify has none, so the card rests on the node's reads and the line numbers refer to Etherscan's text.
-- Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
+- Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account as it is (its 6,546 bytes of code take the stipend), and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the contributor can make: none.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4469: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
