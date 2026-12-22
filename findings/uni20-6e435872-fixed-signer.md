@@ -23,7 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Keep the signer's account as an EOA while claims are open; replacing this fixed signer needs a new deployment.
 evidence_level: source
 checks:
@@ -190,12 +190,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim recovers the constant signer over msg.sender and tokenIds; tx.origin == msg.sender makes the user the only sender, so no-vouch; no setter or ERC-1271; claims open; no other card covers it."
   claims: "b41aaa4f64867b7ed63cc9d58f50309e9835d41f51edfaec43c22267b0167822"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Users submit the signature and lose their claims; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "7933e056c635ab363e667cf809afe409218d74eec4727228fb0a98f939766775"
 related: []
 ---
 
 ## What happens
 
-Claim mints tokens when an ECDSA signature over the caller and token IDs recovers the signer; claims are open. The signer cannot be replaced. If its account takes real code, recovery returns nothing and users lose their claims, warm or not; only the sender can call claim, so the signer cannot vouch.
+Claim mints tokens when an ECDSA signature over the caller and token IDs recovers the signer; claims are open. The signer cannot be replaced. If its account takes real code, recovery returns nothing and users lose their claims, warm or not; the signer does not lose and cannot vouch.
 
 ## Evidence
 
@@ -207,7 +213,7 @@ Claim mints tokens when an ECDSA signature over the caller and token IDs recover
 
 ### Mechanism
 
-`claim` (src/Inscription.sol lines 78-89) requires `tx.origin == msg.sender` (line 79), then calls `verify` (lines 72-76): `msgHash = keccak256(abi.encodePacked(msg.sender, tokenId))` (line 73), prefixed with the signed-message header (line 74), and requires `recover(ethSignedMessageHash, sig) == signer` (line 75). `recover` (src/verify.sol lines 23-26) splits the 65-byte signature and calls `ecrecover` (line 25). The signer is the constant address 0x211b9f667ED28963FefE7B54d58Bd806F1F17489 (Inscription.sol line 32); no function writes it. On success, each token ID not already owned (line 83) is minted to `msg.sender` with amount 1000 (lines 85-86), with `_totalSupply < maxSupply` (line 88). At the block: `totalSupply()` is 2,911,000, `maxSupply()` is 21,000,000, token ID 20999 is unowned (`ownerOf` reverts), and the signer has no code. Under EIP-8151 `ecrecover` returns nothing when the recovered account has real code, so `recover(...) == signer` fails. `unfixed: no-vouch`: only the transaction sender can call `claim` (line 79) and the signed hash binds `msg.sender` (line 73), so the user sends the claim and the signer's account cannot run first in that transaction to vouch; warming does not change that.
+`claim` (src/Inscription.sol lines 78-89) requires `tx.origin == msg.sender` (line 79), then calls `verify` (lines 72-76): `msgHash = keccak256(abi.encodePacked(msg.sender, tokenId))` (line 73), prefixed with the signed-message header (line 74), and requires `recover(ethSignedMessageHash, sig) == signer` (line 75). `recover` (src/verify.sol lines 23-26) splits the 65-byte signature and calls `ecrecover` (line 25). The signer is the constant address 0x211b9f667ED28963FefE7B54d58Bd806F1F17489 (Inscription.sol line 32); no function writes it. On success, each token ID not already owned (line 83) is minted to `msg.sender` with amount 1000 (lines 85-86), with `_totalSupply < maxSupply` (line 88). At the block: `totalSupply()` is 2,911,000, `maxSupply()` is 21,000,000, token ID 20999 is unowned (`ownerOf` reverts), and the signer has no code. Under EIP-8151 `ecrecover` returns nothing when the recovered account has real code, so `recover(...) == signer` fails. `unfixed: third-party`: the user claiming loses the tokens and the signer does not lose; only the transaction sender can call `claim` (line 79) and the signed hash binds `msg.sender` (line 73), so the user sends the claim and the signer's account cannot run first in that transaction to vouch; warming does not change that.
 
 ### Checks
 
@@ -216,7 +222,7 @@ Claim mints tokens when an ECDSA signature over the caller and token IDs recover
 - Ruled out: No function replaces the signer: `signer` is `constant` (Inscription.sol line 32); the verified source has no owner, admin or setter, and the only other use of `signer` is the comparison at line 75.
 - Ruled out: Path is live at the block, not closed: totalSupply 2,911,000 is below maxSupply 21,000,000 (line 88), token ID 20999 is unowned (ownerOf reverts), and claim has no pause, window or end flag. `toFT()` only sets nft2ft to true and is callable only by `proxy`, the same signer address (lines 347-350); claim does not check nft2ft.
 - Ruled out: The signer cannot send a user's claim: the signed hash includes `msg.sender` (line 73) and `claim` requires `tx.origin == msg.sender` (line 79), so a transaction from the signer would only claim for the signer.
-- Ruled out: `third-party` does not fit: the loser is the sender (the user claiming) and the signer, not someone else; the reason the amended text does not cover this claim is that the check runs where the signer's code cannot have run first (`no-vouch`).
+- Ruled out: the interim `no-vouch` reading: the user claiming loses the tokens and the signer does not lose, so `third-party` holds under PQ-17's owner rulings (#3442, #3437; lead on #4368).
 - Ruled out: The signer is an EOA at the block (no code, nonce 7), so the claim path works today; a warm signer would only change gas, not the empty recovery after real code.
 
 ### History

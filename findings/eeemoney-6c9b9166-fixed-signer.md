@@ -24,7 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 evidence_level: source
 checks:
 - id: ecrecover
@@ -222,12 +222,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 card holds: shareWithdraw compares ecrecover with the constructor-set key and requires a registered caller, so the key cannot vouch; key has no code, contract locked, owner EOA can unlock."
   claims: "c5aea2e8f7d6dfbfd3487e9e77223ef3f94ff2bd41a7e0579c8a96fb082cda40"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Registered users submit the withdrawal signature and lose their withdrawal; the key does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "2dc875f98dec3fb8012fc8f308c03eafe8e1dfbe3761dbd33282fed58a03590c"
 related: []
 ---
 
 ## What happens
 
-Registered users withdraw with a signature that recovers to the stored key, set in the constructor and never replaced. If the key's account takes real code, withdrawals fail: callers cannot make the key vouch; warming does not help. It is locked with no ETH at the block; the owner can unlock.
+Registered users withdraw with a signature that recovers to the stored key, set in the constructor and never replaced. If the key's account takes real code, withdrawals fail: users lose them, the key does not lose, and callers cannot make it vouch. It is locked with no ETH; the owner can unlock.
 
 ## Evidence
 
@@ -239,7 +245,7 @@ Registered users withdraw with a signature that recovers to the stored key, set 
 
 ### Mechanism
 
-shareWithdraw (EEEMoney.sol lines 239-303) first checks hashComfirmation[_mrs[0]] is not used, then requires ecrecover(_mrs[0], _v, _mrs[1], _mrs[2]) == signature (lines 242-245). signature is written only in the constructor (line 87) from the _signature argument; no function in the verified source writes it, and the runtime code has no PUSH1 2 SSTORE sequence. It then requires users[msg.sender].isExist || syncIsExist(msg.sender) (line 247) and pays the caller, the caller's referer and ownerWallet. At the block the key is an EOA (no code, nonce 10) and is not a registered user in this contract or in the predecessor 0xE90606828f08FA31e97fC594EC549e6749732a90, so a registered user sends the call, not the key; the key's account cannot vouch in that transaction. Once the key's account has real code, the comparison fails for all calls.
+shareWithdraw (EEEMoney.sol lines 239-303) first checks hashComfirmation[_mrs[0]] is not used, then requires ecrecover(_mrs[0], _v, _mrs[1], _mrs[2]) == signature (lines 242-245). signature is written only in the constructor (line 87) from the _signature argument; no function in the verified source writes it, and the runtime code has no PUSH1 2 SSTORE sequence. It then requires users[msg.sender].isExist || syncIsExist(msg.sender) (line 247) and pays the caller, the caller's referer and ownerWallet. At the block the key is an EOA (no code, nonce 10) and is not a registered user in this contract or in the predecessor 0xE90606828f08FA31e97fC594EC549e6749732a90, so a registered user sends the call, not the key; the key's account cannot vouch in that transaction. Registered users lose their withdrawals and the key does not lose. Once the key's account has real code, the comparison fails for all calls.
 
 ### Checks
 
@@ -257,3 +263,4 @@ shareWithdraw (EEEMoney.sol lines 239-303) first checks hashComfirmation[_mrs[0]
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: unfixed no-vouch -> third-party (PQ-17 rulings #3442, #3437; #4368).

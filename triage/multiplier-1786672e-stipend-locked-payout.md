@@ -1,0 +1,107 @@
+---
+id: multiplier-1786672e-stipend-locked-payout
+format: 2
+title: 'Multiplier pays its queue only by sends that later depositors trigger'
+status: candidate
+severity: INFORMATIONAL
+justification: 'Later entries pay the queue head by unchecked send; a coded one is passed over and its payout stays.'
+category: migration-notice
+pattern: PQ-40
+study:
+as_of: 2026-12-18
+block: 26660000
+contract:
+  address: "0x1786672e19168f99a0c78e9704e416589e3197d4"
+  name: "Multiplier"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x1786672e19168f99a0c78e9704e416589e3197d4#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x8fa6e56c844be9b96c30b72cc2a8ccf6465a99f9"
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-locked
+action: 'Keep a queued account free of code that can''t take 2,300 gas until it is paid; no function lets it claim.'
+evidence_level: source
+checks:
+- id: record
+  source: '0x1786672e19168f99a0c78e9704e416589e3197d4'
+  file: Multiplier.sol
+  line: 243
+  has: 'queue.push(Deposit(msg.sender, uint128(msg.value), uint128(msg.value * (100 + percent) / 100)));'
+  says: 'the payee is stored when it pays in'
+  for: [what, evidence-1, whose]
+- id: push
+  source: '0x1786672e19168f99a0c78e9704e416589e3197d4'
+  file: Multiplier.sol
+  line: 288
+  has: 'dep.depositor.send(dep.expect); //Send money to him'
+  says: 'the payout is a send whose result is not checked'
+  for: [what, evidence-1, justification, action]
+- id: real
+  tx: '0x0f4b3a109e25a484017c4d31a4edbd72c893c0584d7daf16f60789d61143ed46'
+  to: '0x1786672e19168f99a0c78e9704e416589e3197d4'
+  ok: true
+  says: 'a deposit that paid an earlier depositor, in block 26,275,856'
+  for: [evidence-2, notes]
+- id: balance
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x1786672e19168f99a0c78e9704e416589e3197d4']
+  is: 4
+  says: 'the contract holds 0 ETH'
+  for: [evidence-2, whose, notes]
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+Multiplier is a queue: each deposit lines its sender up for more than it paid, and later deposits pay the head of the queue with send. A depositor whose account has code that can't take the 2,300-gas stipend is passed over, and its payout goes to the depositors behind it.
+
+## Evidence
+
+- [The fallback](https://etherscan.io/address/0x1786672e19168f99a0c78e9704e416589e3197d4#code) queues each depositor; pay and refunding pay earlier ones with unchecked sends in a later depositor's transaction.
+- [The contract](https://etherscan.io/address/0x1786672e19168f99a0c78e9704e416589e3197d4#code) holds 0 ETH, less than any payout, and takes new deposits. One paid a depositor 0.0624 ETH in block 26,275,856.
+
+## Reviewer notes
+
+### Mechanism
+
+The fallback stores msg.sender in the queue (line 243) and calls pay, which sends the head its expected amount (line 288), deletes the entry and moves on without checking the result; when a cycle ends without enough players, refunding does the same for its depositors. A refused payment is deleted all the same.
+
+The contract refuses deposits from accounts with code, but one that takes code while it waits stays in the queue.
+
+At the block: balance 0 ETH. Whether anyone still waits in the queue isn't established.
+
+### Checks
+
+- Header facts: this address alone, at block 26,660,000.
+- Source: Sourcify's copy of the verified source.
+- Not executed: the payout was read in the source, not run.
+- Ruled out: a claim by a queued depositor: none.
+
+### Questions
+
+- Is a depositor still waiting in the queue at the block?
+- A refused payment is deleted and its ETH stays in the balance that pays the depositors behind it (line 288). Is that funds-loss (it goes to other depositors), or does funds-locked stand because it stays in the contract until then?
+
+### History
+
+- 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
+- 2026-12-22: #4529: read again: left a candidate until the lead rules whether a prize that passes to other players is funds-loss (question added).
