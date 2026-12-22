@@ -2,7 +2,7 @@
 id: diamond-62152c58-rotate-signer-before-migrating
 format: 2
 title: Reddio bridge stops releasing funds if an authority's account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Payouts stop if an authority's account takes real code; a user or relayer sends the call, so the
   authority cannot vouch.
@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x62152c58a868b3c80da53371fc683eb23acb4a93'
   name: Diamond
-  project: reddio
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x62152c58a868b3c80da53371fc683eb23acb4a93#code
   copies: 1
@@ -507,11 +507,6 @@ checks:
   - evidence-3
   - justification
   - what
-- id: team
-  ref: https://github.com/reddio-com/reddio_bridge_contract/blob/156bae545f3ad77e7efa8324286ef1a734311137/contracts/parentLayer/ParentStateVerifierFacet.sol
-  says: the reddio-com repository holds the same verifier source as this contract
-  for:
-  - project
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -552,6 +547,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The diamond recovers 3 stored authorities and pays recipients; updateAuthorities needs owner and their signatures; a non-authority sends receiveUpwardMessages, so no-vouch; no other card covers it."
   claims: "54c9b476e12cfa997556befb8d54fa84ee95ea24601a19c6187ffd5018c12055"
+- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim about the mechanism still holds (unchanged, all re-run ok). The team name reddio rested only on a `ref` to a GitHub repository, never re-run; the verified facet source carries no identifying string, so nothing re-runnable names a team. contract.project is emptied and the open question is recorded; the card moves from confirmed to candidate."
+  claims: "e0d18ff0ec2e407a42e72dfe7c93720434220261ee03c8141f99a4507b98a409"
 related: []
 ---
 
@@ -575,16 +576,21 @@ The address is an EIP-2535 diamond: its fallback (Diamond.sol 33-40) delegatecal
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: recoverSigner uses ecrecover only, and the verifier facet has neither isValidSignature selector (0x1626ba7e, 0x20c13b0b).
-- Ruled out: a setter that replaces the authorities without the current signatures: verifierInitialize reverts (initialized true, slot P+3 = 1); updateAuthorities is onlyOwner and needs the current authorities' signatures; only diamondCut replaces the facet.
-- Ruled out: a fixed gas amount: recoverSigner calls the ecrecover precompile directly (line 156) with no gas limit, so nothing fails on activation.
-- Ruled out: a user path that releases funds without the verifier: handleUpwardMessage and relayMessageWithProof require msg.sender == address(this); the release goes through receiveUpwardMessages. The owner can upgrade (diamondCut) or call the diamond through the timelock (role-gated, minDelay 0).
+- Ruled out: a setter bypassing current signatures: verifierInitialize reverts (already initialized); updateAuthorities is onlyOwner and needs the current signatures; only diamondCut replaces the facet.
+- Ruled out: a fixed gas amount: recoverSigner calls ecrecover directly with no gas limit, so nothing fails on activation.
+- Ruled out: a user path around the verifier: handleUpwardMessage/relayMessageWithProof require msg.sender == this; release goes only through receiveUpwardMessages. The owner can diamondCut or use the timelock.
 - Ruled out: a dormant address: the bridge has queued 146 messages, holds 0.0595 ETH and 0.54 USDT, and is not paused.
 - Ruled out: a signer set fixed in the code: the authorities are stored and updateAuthorities replaces them, so this is rotate-signer-before-migrating, not fixed-signer.
-- Ruled out: a second copy: the dossier lists copies 1 and no other address running this code.
-- Ruled out: a replay: the dossier has no use or scan data for this row; the card rests on source and calls at the block.
+- Ruled out: a second copy: the dossier lists copies 1, no other address runs this code.
+- Ruled out: a replay: the dossier has no use or scan data; the card rests on source and calls at the block.
 - Ruled out: a sender gate only the authority can pass: sender 0x...aa reaches the signature check (receive-real) and pays out with the authority slot overridden (pay-eth).
+
+### Questions
+
+- which team runs it; the verified facet has no identifying string; the repo match is a `ref`, not re-run (#4199).
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: team name removed: nothing re-runnable names it (#4199).

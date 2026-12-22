@@ -100,6 +100,14 @@ checks:
   says: Wormhole's own SDK lists this address as the Ethereum relayer
   for:
   - project
+- id: project-source
+  source: '0x90995dbd1aae85872451b50a569de947d34ac4ee'
+  file: contracts/relayer/wormholeRelayer/WormholeRelayerGovernance.sol
+  line: 40
+  has: https://github.com/wormhole-foundation/wormhole/blob/main/whitepapers/0002_governance_messaging.md
+  says: the implementation's verified source cites the Wormhole Foundation's own repository for its governance messages
+  for:
+  - project
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol
@@ -178,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify (WormholeRelayerDelivery.sol 67), immutable core, governance-only upgrade (104, 198-199) and empty admin slot settle it"
   claims: "ca388b1d344f422515d24d769d756feb0b1ec22daca0469d51fcaa5e5822f00e"
+- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the delivery and governance checks re-run ok, and the project claim (wormhole) is now backed by a re-run source check citing the Wormhole Foundation's own repository in the verified implementation. No other finding here covers this issue."
+  claims: "8851297d2890c35ef53f53d3b126886fd6ff73d45911b4f9e307a4e37178dfd9"
 related:
 - wormholerelayer-27428dd2-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -213,3 +227,4 @@ deliver (WormholeRelayerDelivery.sol 58-132) has the immutable Wormhole core (Wo
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-22: team name backed by a re-run check (#4199).
