@@ -1,0 +1,110 @@
+[
+ {
+  "id": "src-sig",
+  "says": "the signer key is an immutable address",
+  "status": "ok",
+  "found": "project/contracts/EatreaPaymentSplitter.sol lines 34-34 (the run's source cache): address public immutable orderSigner;"
+ },
+ {
+  "id": "src-set",
+  "says": "the key is set in the constructor, the only line that writes it",
+  "status": "ok",
+  "found": "project/contracts/EatreaPaymentSplitter.sol lines 58-58 (the run's source cache): orderSigner = orderSigner_;"
+ },
+ {
+  "id": "src-compare",
+  "says": "pay reverts unless the recovered address equals the key",
+  "status": "ok",
+  "found": "project/contracts/EatreaPaymentSplitter.sol lines 72-72 (the run's source cache): if (err != ECDSA.RecoverError.NoError || signer != orderSigner) revert InvalidSignature();"
+ },
+ {
+  "id": "src-pay",
+  "says": "pay has no check on who calls it",
+  "status": "ok",
+  "found": "project/contracts/EatreaPaymentSplitter.sol lines 62-62 (the run's source cache): function pay(Order calldata order, bytes calldata signature) external payable nonReentrant {"
+ },
+ {
+  "id": "src-send",
+  "says": "after the check, pay sends the payee's share and the fee to treasury",
+  "status": "ok",
+  "found": "project/contracts/EatreaPaymentSplitter.sol lines 76-77 (the run's source cache): if (order.payeeAmount > 0) _send(order.payee, order.payeeAmount); if (order.feeAmount > 0) _send(treasury, order.feeAmou"
+ },
+ {
+  "id": "src-call",
+  "says": "the only external call is a value transfer to the given address",
+  "status": "ok",
+  "found": "project/contracts/EatreaPaymentSplitter.sol lines 89-89 (the run's source cache): (bool ok, ) = to.call{value: amount}(\"\");"
+ },
+ {
+  "id": "src-server",
+  "says": "the source names the key as the address of the server that signs orders",
+  "status": "ok",
+  "found": "project/contracts/EatreaPaymentSplitter.sol lines 33-33 (the run's source cache): /// @notice \uc8fc\ubb38\uc5d0 \uc11c\uba85\ud558\ub294 \uc11c\ubc84 \uc8fc\uc18c. \uc774 \ud0a4\ub85c\ub294 \ub3c8\uc744 \uc6c0\uc9c1\uc77c \uc218 \uc5c6\ub2e4"
+ },
+ {
+  "id": "src-zero",
+  "says": "a recovery that returns no address is an InvalidSignature error",
+  "status": "ok",
+  "found": "npm/@openzeppelin/contracts@5.6.1/utils/cryptography/ECDSA.sol lines 191-191 (the run's source cache): if (signer == address(0)) {"
+ },
+ {
+  "id": "eip",
+  "says": "EIP-8151 (amended): real code recovers nothing unless its own code vouches; a 7702 delegation still recovers",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ },
+ {
+  "id": "bytecode-key",
+  "says": "the deployed code holds the signer address as a constant",
+  "status": "ok",
+  "found": "present in 3,146 bytes"
+ },
+ {
+  "id": "no-set-1",
+  "says": "the code has no setSigner(address)",
+  "status": "ok",
+  "found": "0x6c19e783 absent"
+ },
+ {
+  "id": "no-set-2",
+  "says": "the code has no setOrderSigner(address)",
+  "status": "ok",
+  "found": "0x937832f9 absent"
+ },
+ {
+  "id": "no-upgrade-1",
+  "says": "the code has no upgradeTo(address)",
+  "status": "ok",
+  "found": "0x3659cfe6 absent"
+ },
+ {
+  "id": "no-upgrade-2",
+  "says": "the code has no upgradeToAndCall(address,bytes)",
+  "status": "ok",
+  "found": "0x4f1ef286 absent"
+ },
+ {
+  "id": "no-pause",
+  "says": "the code has no pause()",
+  "status": "ok",
+  "found": "0x8456cb59 absent"
+ },
+ {
+  "id": "signer-code",
+  "says": "the signer's account has no code at the block, so its signatures recover today",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "signer-nonce",
+  "says": "the signer's account has sent no transaction at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "eth-bal",
+  "says": "the contract holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ }
+]
