@@ -1,13 +1,13 @@
 ---
 id: broker-26bfad55-signed-shortcut-lost
 format: 2
-title: Switcheo users with real code lose signed trades, but can still withdraw
+title: Switcheo users with real code can no longer place or fill offers
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only for a user with real code, who cannot vouch in the coordinator's call; the slow exit
-  stays open.
+justification: Breaks only for a trader with real code, who cannot vouch in the coordinator's call; balances still leave
+  unsigned.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-21
 study: ecrecover-caller-census
 as_of: 2026-11-18
 block: 26438999
@@ -26,8 +26,8 @@ value:
 activity: {}
 impact: liveness
 unfixed: no-vouch
-action: Tell users to cancel offers and withdraw before their accounts take real code; after that, use the slow
-  calls.
+action: Tell users to finish trading here before their accounts take real code; balances then leave by the slow,
+  unsigned calls.
 evidence_level: source
 checks:
 - id: gate
@@ -37,7 +37,7 @@ checks:
   - 299
   - 305
   has: msg.sender == coordinator,
-  says: onlyCoordinator refuses every sender but the stored coordinator
+  says: onlyCoordinator lets only the stored coordinator send the call
   for:
   - action
   - evidence-1
@@ -410,12 +410,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Switcheo's Broker: the user signs trades, cancels and withdrawals, and only the coordinator can send the calls that recover the signature. A user whose"
   claims: "21cd31da07598a0f8f42d270f5c6924c7872fa065b0364c8a19b950e9ae78e75"
+- who: "skylenet:T-01a29f53-7e13-7620-a29b-eccc64596a0a, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: makeOffer, fillOffer and fillOffers are onlyCoordinator and need the trader's own ecrecover match with no direct sibling, while announce and slow calls return balances unsigned: PQ-21"
+  claims: "1a87aabacc7b89963babc91ece5d6b15e45d5d76cfe2763adae3234ea4d2ce76"
 related: []
 ---
 
 ## What happens
 
-Switcheo's coordinator sends users' signed trades, cancels and withdrawals. A user with real code cannot vouch in that call, so it is refused. It can still cancel and withdraw itself, unsigned, after 7 days for each. The exchange is active, but its coordinator has sent nothing since October 2019.
+Switcheo's coordinator sends users' signed offers, fills, cancels and withdrawals; a user with real code cannot vouch in that call, so it can no longer trade. It still cancels and withdraws itself, unsigned, after 7 days. The exchange is active; its coordinator has sent nothing since October 2019.
 
 ## Evidence
 
@@ -431,6 +437,7 @@ withdraw (Broker.sol 524-556), makeOffer (663-732), fillOffer (752-787), fillOff
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Ruled out: a signed shortcut beside a direct call: withdraw and cancel have one, but makeOffer, fillOffer and fillOffers, which only place or fill an offer, have none, and that loss decides the issue.
 - Ruled out: an ERC-1271 or code-size branch: _recoverAddress only calls ecrecover (1205-1213).
 - Ruled out: covered by the vouch: a call signed by a test account passes from the coordinator and reverts with Invalid sender from the signer.
 - Ruled out: funds locked: the holder announces and sends slowWithdraw itself, so its own code can run before the 2,300-gas ETH transfer (1099), and the wait is capped at 7 days.
@@ -443,3 +450,4 @@ withdraw (Broker.sol 524-556), makeOffer (663-732), fillOffer (752-787), fillOff
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: moved from PQ-19 to PQ-21, like the same code at broker-d7b220ba: trading has no direct path (#4623).
