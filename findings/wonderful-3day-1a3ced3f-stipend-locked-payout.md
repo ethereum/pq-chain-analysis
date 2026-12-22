@@ -2,7 +2,7 @@
 id: wonderful-3day-1a3ced3f-stipend-locked-payout
 format: 2
 title: 'One depositor''s code locks the final payout of the last ten'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'All shares leave in one call by transfer; one coded depositor makes it revert, and nobody is paid.'
 category: migration-notice
@@ -98,7 +98,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: distribution72 pays the last ten by transfer in one loop (143) and runs once; deposits are closed; ownerWitETH needs ISEND, so nothing else pays"
+  claims: "9bc0b87f8ed312cd1147850702b5106ba273cc369e20abcb7ea1e2e4dffea3ae"
 related: []
 ---
 
@@ -134,3 +140,4 @@ At the block: ISEND false, the term has run out, 12 deposits, balance 0.48 ETH. 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
