@@ -1,8 +1,8 @@
 ---
 id: contract-830fee9d-entry-by-own-signature-only
 format: 2
-title: Traders whose accounts take real code cannot have orders matched here
-status: candidate
+title: Traders can't trade through the relayer here once their accounts take real code
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a trader takes real code; the orders' relayer sends the match, so the trader cannot vouch in it.
 category: migration-notice
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 unfixed: no-vouch
-action: Tell traders that an account with real code cannot have orders matched here; an EIP-7702 delegation still works.
+action: Tell traders to trade from an account without real code; one with an EIP-7702 delegation can still sign orders here.
 evidence_level: executed
 checks:
 - id: match
@@ -131,18 +131,40 @@ checks:
   - what
   - justification
   - action
+- id: no1271old
+  bytecode: "0x830fee9d3824e349ab10d036d40dadaa0e01ae0a"
+  has: 20c13b0b
+  absent: true
+  says: the code has no selector of the older ERC-1271 isValidSignature(bytes,bytes) either
+  for: [notes, justification]
+- id: ethsign
+  bytecode: "0x830fee9d3824e349ab10d036d40dadaa0e01ae0a"
+  has: 19457468657265756d205369676e6564204d6573736167653a0a3332
+  says: the code holds the Ethereum signed-message prefix its signature check hashes with
+  for: [notes]
+- id: delegate
+  selector: "0x830fee9d3824e349ab10d036d40dadaa0e01ae0a"
+  fn: approveDelegate(address)
+  says: a relayer can name a delegate that sends matches for it
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Replays show only the relayer or its delegate can send (INVALID_SENDER) and that orders sign the one relayer field (INVALID_ORDER_SIGNATURE); no ERC-1271 selector in either form"
+  claims: "a5ca94a6f75d542092d9cd2efc2f160052547350eb6a93fbd816fd5f02c724c0"
 related: []
 ---
 
 ## What happens
 
-This exchange matches signed orders between traders. Only the relayer the orders name (or its delegate) can send a match, and one relayer field serves every order in it. A trader with real code cannot have its orders matched: it does not send the match, so it cannot vouch. The path is open but idle.
+This exchange matches traders' signed orders. Only the orders' relayer or its delegate can send a match, and one relayer field serves every order in it. A trader with real code can't vouch in the relayer's match; as its own relayer, every other order must name it too. The path is open but idle.
 
 ## Evidence
 
@@ -154,7 +176,7 @@ This exchange matches signed orders between traders. Only the relayer the orders
 
 ### Mechanism
 
-The code is not verified. It has the selectors, order type text and error strings of the Hydro exchange 0xe2a0bfe7 and Zeedex 0x1412bee3, whose source is verified. There, matchOrders requires canMatchOrdersFrom(orderAddressSet.relayer), then builds the taker's order and every maker's order with that one address set, hashes each and requires ecrecover to give the order's trader. The two reverts above show the same two steps in this code: the sender gate, then a signature that covers the relayer.
+The code is not verified; this reads its bytecode and its replays. matchOrders takes the orders and one set of three addresses for all of them, the relayer among them (`selector`). Replayed one block early, a real match passes from its relayer and reverts with INVALID_SENDER from another account: the sender must be the orders' relayer or its delegate (`selcancel`, `delegate`). Sent with another relayer in that set, it reverts with INVALID_ORDER_SIGNATURE: every order's signature covers the one relayer field, as the order type text says (`type`). The code holds the signed-message prefix for its signature check (`ethsign`) and neither ERC-1271 selector (`no1271`, `no1271old`).
 
 A trader can sign an order that names itself as relayer and send the match, but each other order must then name it too. An order that names the usual relayer cannot be in that match. So the trader's signature is checked in the relayer's transaction: no-vouch, under the lead's interim rule of 2026-12-21 (#209).
 
@@ -173,10 +195,7 @@ A trader can sign an order that names itself as relayer and send the match, but 
 - Ruled out: funds locked: it holds no ETH or priced token, and traders keep their tokens until a match.
 - Ruled out: a signature another party relied on: a refused match changes nothing.
 
-### Questions
-
-- Who runs this exchange, and does it still take orders?
-
 ### History
 
 - 2026-12-22: found by the scan of #4479 for exchanges built on Hydro's match.
+- 2026-12-22: confirmed by casparschwa: title, What happens and action limited to trading through the relayer; the question of who runs the exchange is dropped, its team left not established, as on the Zeedex card.
