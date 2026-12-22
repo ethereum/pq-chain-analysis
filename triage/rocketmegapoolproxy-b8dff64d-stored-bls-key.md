@@ -1,10 +1,10 @@
 ---
 id: rocketmegapoolproxy-b8dff64d-stored-bls-key
 format: 2
-title: Rocket Pool megapool deposits stored BLS keys that exit after the fork
+title: Rocket Pool megapool cannot stake or settle its validators after the fork
 status: candidate
 severity: LOW
-justification: "Deposits use the stored BLS key; a new delegate and the node operator's upgrade path can change that."
+justification: "No proof matches a stored BLS key after the fork; Rocket Pool can deploy a new delegate, manager and verifier."
 category: breaks-at-activation
 pattern: PQ-25
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Before the fork, deploy a megapool delegate that records each validator's new key, and have node operators switch their megapools to it."
+action: "At least 120 days before the fork, deploy a megapool delegate, manager and state verifier that record and accept validators' XMSS keys."
 evidence_level: source
 checks:
 - id: impl-name
@@ -161,6 +161,72 @@ checks:
   has: "_megapool.stake(_validatorId);"
   says: "the manager calls the megapool's stake step"
   for: [what, evidence-2]
+- id: manager-verifier
+  source: "0xf2ccd522ba5ffeda28fe0389963845d61f342034"
+  file: contracts/contract/megapool/RocketMegapoolManager.sol
+  line: 104
+  has: 'BeaconStateVerifierInterface beaconStateVerifier = BeaconStateVerifierInterface(getContractAddress("beaconStateVerifier"));'
+  says: "the manager reads the network's state verifier, which the network can replace"
+  for: [justification, action, notes]
+- id: manager-proof
+  source: "0xf2ccd522ba5ffeda28fe0389963845d61f342034"
+  file: contracts/contract/megapool/RocketMegapoolManager.sol
+  line: 105
+  has: 'require(beaconStateVerifier.verifyValidator(_slotTimestamp, _slotProof.slot, _validatorProof), "Invalid validator proof");'
+  says: "the stake step needs a proof of the beacon chain validator"
+  for: [what, evidence-2]
+- id: exit-match
+  source: "0xf2ccd522ba5ffeda28fe0389963845d61f342034"
+  file: contracts/contract/megapool/RocketMegapoolManager.sol
+  line: 173
+  has: 'require(keccak256(_validatorProof.validator.pubkey) == keccak256(pubkey), "Pubkey does not match");'
+  says: "recording an exit needs a proof with the stored key"
+  for: [what, evidence-2]
+- id: final-match
+  source: "0xf2ccd522ba5ffeda28fe0389963845d61f342034"
+  file: contracts/contract/megapool/RocketMegapoolManager.sol
+  line: 248
+  has: 'require(keccak256(_validatorProof.validator.pubkey) == keccak256(pubkey), "Pubkey does not match");'
+  says: "recording a final balance needs a proof with the stored key"
+  for: [what, evidence-2]
+- id: dissolve-wait
+  source: "0xca3dd4bee7c174903dbf66c3897c27e9adaaebdd"
+  file: contracts/contract/megapool/RocketMegapoolDelegate.sol
+  line: 405
+  has: 'require(block.timestamp > validator.lastAssignmentTime + timeBeforeDissolve, "Not enough time has passed");'
+  says: "without a proof, a prestaked validator is dissolved only after a waiting time"
+  for: [notes]
+- id: dissolve-time
+  call: "0x40628faac22383327b9f7bbc86cd1857050a2dce"
+  fn: "getTimeBeforeDissolve()(uint256)"
+  is: 31536000
+  says: "the waiting time is 365 days"
+  for: [notes]
+- id: factory-nonce
+  nonce: "0xd5bffeaa9f373b9c367132772faa0b88e3f0e38b"
+  is: 393
+  says: "the factory has made 392 contracts, one per nonce after the first"
+  for: [notes]
+- id: factory-nonce-start
+  nonce: "0xd5bffeaa9f373b9c367132772faa0b88e3f0e38b"
+  at: 24416524
+  is: 1
+  says: "the factory's nonce was 1 when it was deployed"
+  for: [notes]
+- id: factory-clone
+  source: "0xd5bffeaa9f373b9c367132772faa0b88e3f0e38b"
+  file: contracts/contract/megapool/RocketMegapoolFactory.sol
+  line: 103
+  has: 'address proxy = rocketMegapoolProxy.cloneDeterministic(salt);'
+  says: "the factory makes one clone per megapool"
+  for: [notes]
+- id: validator0
+  call: "0xb8dff64ddccfd6cb8032f4d8ca930a36bdc3c47d"
+  fn: "getValidatorInfo(uint32)(uint32,uint32,uint32,uint32,uint64,bool,bool,bool,bool,bool,bool,bool,bool)"
+  args: [0]
+  is: [1792656215, 32000, 4000, 1000, 0, false, false, true, false, false, false, false, false]
+  says: "validator 0 is not staked: it was assigned its funds on 2026-10-22"
+  for: [notes]
 - id: validator-count
   call: "0xb8dff64ddccfd6cb8032f4d8ca930a36bdc3c47d"
   fn: "getValidatorCount()(uint32)"
@@ -275,46 +341,41 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews: []
-related: []
+related: [beaconstateverifier-e9a114c5-bls-validator-format]
 ---
 
 ## What happens
 
-This Rocket Pool megapool stores each validator's 48-byte key and signature, deposits 1 ETH at prestake and the rest at stake, and checks the beacon chain validator's key against it. At EIP-8530's fork validators take a new XMSS key or exit, so a deposit of a stored key funds an exited validator.
+This Rocket Pool megapool stores each validator's BLS key, and the network's manager compares it with the beacon chain's. At EIP-8530's fork validators take an XMSS key or exit, so no proof matches: the 31 ETH stake step fails, and exits and final balances cannot be recorded.
 
 ## Evidence
 
-- The [megapool](https://etherscan.io/address/0xb8dff64ddccfd6cb8032f4d8ca930a36bdc3c47d#code) stores each validator's 48-byte key and deposits the stored key in its prestake and stake steps.
-- The [megapool manager](https://etherscan.io/address/0xf2ccd522ba5ffeda28fe0389963845d61f342034#code) requires the beacon chain validator's key to equal the stored key before the stake step.
+- The [megapool](https://etherscan.io/address/0xb8dff64ddccfd6cb8032f4d8ca930a36bdc3c47d#code) stores each validator's 48-byte key, deposits it with 1 ETH at prestake, and keeps the other 31 ETH for the stake step.
+- The [megapool manager](https://etherscan.io/address/0xf2ccd522ba5ffeda28fe0389963845d61f342034#code) needs a proof with the stored key to stake a validator, record its exit or record its final balance.
 - Under the pq [fork](https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/fork.md) each validator takes its registered XMSS key or exits, and a [deposit](https://github.com/ethereum/consensus-specs/blob/901d0903e7f59fba1243f9ad3bd8e2d490560360/specs/_features/pq/beacon-chain.md#modified-apply_pending_deposit) naming a BLS key creates a validator that exits at once.
 
 ## Reviewer notes
 
 ### Mechanism
 
-newValidator (RocketMegapoolDelegate.sol 225) stores the validator's key in pubkeys (245). assignFunds (328) reads pubkeys[_validatorId] (341) and deposits 1 ETH from it (343); stake (363) reads the same stored key (386) and deposits the rest (388). RocketMegapoolManager.stake (RocketMegapoolManager.sol 100) requires the beacon chain validator's pubkey to equal the stored key (118) before calling _megapool.stake(_validatorId) (120). Under the pq fork a deposit naming a BLS key resolves to compute_legacy_xmss_pubkey(key), an unregistered validator exited at the fork or a new validator exited at once. A new delegate can be set for the network in rocketStorage, and the megapool's delegateUpgrade (RocketMegapoolProxy.sol 115) switches to it when called by the node operator or its withdrawal address (129-132); getDelegate and getEffectiveDelegate both return 0xca3dd4be at the block, with useLatestDelegate false. The megapool has 9 validators and 279 ETH assigned (getAssignedValue), with a 36 ETH node bond and 252 ETH of user capital recorded; the manager reports 5,755 validators.
+newValidator stores the key (RocketMegapoolDelegate.sol 245). assignFunds deposits it with 1 ETH (341-343): the only step that can still fund a stored key after the fork. The 31 ETH step (386-388) runs only from RocketMegapoolManager.stake, which needs a proof from the state verifier (105) with the stored key (118). notifyExit (173) and notifyFinalBalance (248) need the same match. The verifier is a finding of its own (related).
 
-Only a registered Rocket Pool network contract sets rocketMegapoolDelegate (RocketStorage.sol 215, 70). Deprecating a delegate starts a 120-day countdown (RocketMegapoolDelegateBase.sol 41, 55-58), after which any call moves the megapool to the current delegate (RocketMegapoolProxy.sol 99-100), without its operator. At the block this megapool uses the current delegate, not deprecated.
+This megapool's 279 ETH is nine validators' 31 ETH, in prestake since 22 October 2026. If they are not staked before the fork, the ETH waits until anyone dissolves them, 365 days after assignment (delegate 405).
+
+The network's registered contracts set the delegate, manager and verifier (RocketStorage.sol 215, 70). A deprecated delegate expires after 120 days, and any call then moves the megapool to the current one (RocketMegapoolProxy.sol 99-100); before that its operator can switch (115-132).
 
 ### Checks
 
-- eth_getCode at block 26,670,009: 45 bytes
-- EIP-1167 clone of 0x1b389d76a04d01026c5f5b0a125d4ccf26f9cd51 (fixed in the code)
-- owner() and admin() at block 26,670,009: no answer
-- Sourcify/Blockscout/Routescan for 0xb8dff64ddccfd6cb8032f4d8ca930a36bdc3c47d: verified, name RocketMegapoolProxy
-- Sourcify/Blockscout/Routescan for 0x1b389d76a04d01026c5f5b0a125d4ccf26f9cd51: verified, name RocketMegapoolProxy
-- value at block 26,670,009: 279.00 ETH + 0 priced tokens = $430,514
-- getValidatorCount() 9; getAssignedValue() 279 ETH; getNodeBond() 36 ETH; getUserCapital() 252 ETH at block 26,670,009
-- getDelegate() and getEffectiveDelegate() 0xca3dd4bee7c174903dbf66c3897c27e9adaaebdd; getUseLatestDelegate() false
-- getWithdrawalCredentials() 0x010000000000000000000000b8dff64ddccfd6cb8032f4d8ca930a36bdc3c47d; getValidatorPubkey(0) 0x8a88fa4d...29684 (48 bytes)
-- RocketMegapoolManager 0xf2ccd522ba5ffeda28fe0389963845d61f342034: getValidatorCount() 5,755; a scan of its validators at block 26,670,009 found 392 distinct megapools, 21 with a validator in prestake
+- Copies: the factory's nonce is 393 at the block and was 1 at its deployment, so it made 392 contracts, one clone each. The manager's 5,755 validators belong to 392 megapools, the same set.
+- Of the 392, a scan at the block found 277 with a live validator, 214 holding ETH, and 21 validators in prestake in 5 megapools; 375 do not follow new delegates by themselves.
+- Read at block 26,670,009: EIP-1167 clone of 0x1b389d76, current delegate 0xca3dd4be (not deprecated), 9 validators, 279 ETH held, node bond 36 ETH, user capital 252 ETH.
 
 ### History
 
-- 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
-- 2026-12-20: judgment written for issue #3917.
+- 2026-12-20: scaffolded by tools/new_finding.py at block 26670009; judgment written for issue #3917.
 - 2026-12-20: #3983: who sets the delegate answered; the copies question stays.
+- 2026-12-22: #4544: copies answered by the factory's nonce. Corrected: the 31 ETH step cannot fund an exited validator, it fails; exits and final balances added; the fix needs a new manager and verifier too.
 
 ### Questions
 
-- copies is 392: a scan of the manager's 5,755 validators at the block found 392 distinct megapools; whether other megapools exist outside that set is not established.
+- Is the impact liveness or funds-loss? Rocket Pool lists as a known issue, by design (https://rocketpool.net/protocol/security), that an exit nobody reports or challenges has its principal shared out as rewards. After the fork nobody can report one. Trusted nodes can still challenge without a proof, which holds a megapool's distribution (https://rpips.rocketpool.net/RPIPs/RPIP-72; manager 208-223, delegate 477-478). That speaks for liveness; the lead decides.

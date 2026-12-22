@@ -2,7 +2,7 @@
 id: contract-bc27b882-claim-needs-no-code
 format: 2
 title: "Claimants who move their account to code cannot claim their tokens"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a claimant moves its account to code; then the claim functions refuse it."
 category: migration-notice
@@ -24,13 +24,13 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Tell claimants to claim their tokens and ETH before they move their accounts to code; the code cannot change."
+action: "Tell claimants to claim before they move their accounts to code, or have the oracle allocate what is left to another account."
 evidence_level: onchain
 checks:
 - id: gate
@@ -142,43 +142,93 @@ checks:
   says: "the contract holds a nonzero LINK balance at the block"
   for:
   - evidence-3
+- id: allocation-amount
+  call: "0xbc27b882b65e40205efcb9373b11b06caa7c0f81"
+  data: "0x75256893000000000000000000000000a820e69165b3d9746a466b4438f9e175eecb22dd000000000000000000000000000000000000000000000000000000000058f99b0000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000e236c43f"
+  says: "one claimant's allocation is still recorded at the block: 3,795.24 USDC"
+  for: [what, evidence-3, whose, notes]
+- id: allocation-token
+  call: "0xbc27b882b65e40205efcb9373b11b06caa7c0f81"
+  data: "0xdae729f6000000000000000000000000a820e69165b3d9746a466b4438f9e175eecb22dd000000000000000000000000000000000000000000000000000000000058f99b0000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  says: "its token is USDC"
+  for: [evidence-3, notes]
+- id: token-held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xbc27b882b65e40205efcb9373b11b06caa7c0f81"]
+  is: 1178
+  says: "the contract holds 0.001178 USDC, too little to pay it"
+  for: [what, evidence-3, notes]
+- id: allocation-claim
+  call: "0xbc27b882b65e40205efcb9373b11b06caa7c0f81"
+  data: "0xaca2dd230000000000000000000000000000000000000000000000000000000153ae3603000000000000000000000000000000000000000000000000000000000058f99b000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000a820e69165b3d9746a466b4438f9e175eecb22dd00000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000004158e9d4a526484e560a06d2b90841656e917d27f206e7d7498f99d7c8b03b4c360b0a97aebdc049d849d37b9b5be636a9a931310f3452b46620fb154a7fb3a0a51c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0xa820e69165b3d9746a466b4438f9e175eecb22dd"
+  reverts_with: "ERC20: transfer amount exceeds balance"
+  says: "the claimant's own claim gets as far as the transfer and fails there"
+  for: [notes]
+- id: allocation-claim-coded
+  call: "0xbc27b882b65e40205efcb9373b11b06caa7c0f81"
+  data: "0xaca2dd230000000000000000000000000000000000000000000000000000000153ae3603000000000000000000000000000000000000000000000000000000000058f99b000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000a820e69165b3d9746a466b4438f9e175eecb22dd00000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000004158e9d4a526484e560a06d2b90841656e917d27f206e7d7498f99d7c8b03b4c360b0a97aebdc049d849d37b9b5be636a9a931310f3452b46620fb154a7fb3a0a51c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0xa820e69165b3d9746a466b4438f9e175eecb22dd"
+  override:
+    "0xa820e69165b3d9746a466b4438f9e175eecb22dd":
+      code: "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  reverts_with: "No contract calls allowed"
+  says: "the same claim with code on the claimant is refused at the first check"
+  for: [what, notes]
+- id: allocation-rewrite
+  call: "0x6a70200c914c5d29357fcd1423da6d0f9231838c"
+  data: "0x00000000"
+  from: "0x000000000000000000000000000000000000beef"
+  override:
+    "0x6a70200c914c5d29357fcd1423da6d0f9231838c":
+      code: "0x61028461005d600039600060006102846000600073bc27b882b65e40205efcb9373b11b06caa7c0f815af1506100646102e1600039602060006100646000600073bc27b882b65e40205efcb9373b11b06caa7c0f815af15060206000f3c48028d300000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000002200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a820e69165b3d9746a466b4438f9e175eecb22dd000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000058f99b00000000000000000000000000000000000000000000000000000000017d798500000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000075256893000000000000000000000000a820e69165b3d9746a466b4438f9e175eecb22dd000000000000000000000000000000000000000000000000000000000058f99b0000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "a call from the oracle rewrites that allocation (here to 1), so the oracle can also allocate to another account"
+  for: [action, notes]
 sources:
 - who: "skylenet:T-01a2990b-a4fd-7170-99d9-50b6c3a65a1e, DeepSeek"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The claim fails with code on the claimant and passes the gate without; one open allocation is shown, and every check re-ran."
+  claims: "02339a21ef7ebdfd4b18e402d2145358a5506345e652cfa4a1442ee33f46ff58"
 related: []
 ---
 
 ## What happens
 
-This unverified claim contract pays claims in tokens and ETH only to callers without code. A claimant whose account moves to code can no longer claim, and the code cannot change. At the block it holds only dust.
+This unverified claim contract pays claims in tokens and ETH only to callers without code. A claimant whose account moves to code can no longer claim, and the code cannot change. One claimant's allocation is still open at the block, though the contract holds only dust.
 
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0xbc27b882b65e40205efcb9373b11b06caa7c0f81#code) reads the caller's code size in ten places and carries the revert reason "No contract calls allowed".
 - [This claim](https://etherscan.io/tx/0x968abb99f9142ed0d82ca03c81eab41af8021a42e1f89adeaa5afe7c8cf571e4) succeeded from an account with no code; the same call reverts "No contract calls allowed" with code on the caller.
-- [The contract](https://etherscan.io/address/0xbc27b882b65e40205efcb9373b11b06caa7c0f81#code) holds small balances of priced tokens at the block, including SHIB and LINK.
+- [The contract](https://etherscan.io/address/0xbc27b882b65e40205efcb9373b11b06caa7c0f81#code) still records 3,795.24 USDC for one claimant at the block, but holds only 0.001178 USDC and dust of five other priced tokens.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The contract is an unverified claim contract (16,060 bytes). Its public claim functions, selectors 0x6fd1101b, 0xaca2dd23, 0x7be8f3c7 and 0x973cbcd8, each begin with CALLER EXTCODESIZE ISZERO and revert "No contract calls allowed" when the caller has code (gates at 0x1c58, 0x2546, 0x1f40 and 0x2297). Each then checks a 65-byte signature through the shared verifier at 0x27da: it recovers the signer and requires the recovered address to equal CALLER, reverting "It is not valid rapid Cline! " otherwise. The claim pays the caller: the token claims call balanceOf(CALLER) and transfer to CALLER, and the ETH claim transfers to CALLER. An EIP-7702 designator or any real code makes the gate revert, and the signature cannot be handed to another address. The oracle (slot 6, 0x6a70200c...) calls 0xc48028d3, which writes per-address allocations; the owner-only 0x51ceceb9 withdraws the contract's balance to 0x110b50dd..., not to claimants. No other function pays a claimant's balance.
+The contract is an unverified claim contract (16,060 bytes). Its public claim functions, selectors 0x6fd1101b, 0xaca2dd23, 0x7be8f3c7 and 0x973cbcd8, each begin with CALLER EXTCODESIZE ISZERO and revert "No contract calls allowed" when the caller has code (gates at 0x1c58, 0x2546, 0x1f40 and 0x2297). Each then checks a 65-byte signature through the shared verifier at 0x27da: it recovers the signer and requires the recovered address to equal CALLER, reverting "It is not valid rapid Cline! " otherwise. The claim pays the caller: the token claims call balanceOf(CALLER) and transfer to CALLER, and the ETH claim transfers to CALLER. An EIP-7702 designator or any real code makes the gate revert, and the signature cannot be handed to another address. The oracle (slot 6, 0x6a70200c...) calls 0xc48028d3, which writes per-address allocations and can rewrite one that exists; the owner-only 0x51ceceb9 withdraws the contract's balance to 0x110b50dd..., not to claimants. No other function pays a claimant's balance.
 
 ### Checks
 
 - At block 25,818,800: the historical claim 0x968abb99... from 0x855adc1e... (no code) succeeds; the same calldata with the 0xef0100 designator or a Safe's code on the caller reverts "No contract calls allowed"; from another codeless address it reverts "It is not valid rapid Cline! ". At block 26,660,000 the same call from 0x855adc1e... reverts "Min transfer amount" but with code still reverts "No contract calls allowed" first.
 - The contract held 6.3029 ETH and 17,811.88 USDC and 6,780.86 USDT at block 26,438,999; around blocks 26,462,740 to 26,462,753 a claimant (0xa820e691...) claimed 6.3 ETH and about 17,811 USDC and 6,780 USDT through 0x7be8f3c7 and 0xaca2dd23. At block 26,660,000 it holds six priced tokens (SHIB, LINK, BNB, WETH, USDC, USDT); the value rounds to $0.
+- Allocation left at the block: 0xa820e691... has 3,795.24 USDC under id 5831067, set in block 26,463,224 (`allocation-amount`). Its claim passes the signature check and fails at the transfer, since the contract holds 0.001178 USDC; with code on the account it stops at "No contract calls allowed".
+- The oracle can rewrite an existing allocation: a stand-in at its address sets that one to 1 and reads it back (`allocation-rewrite`).
 - The bytecode holds ten CALLER EXTCODESIZE sequences and the revert strings; the four claim selectors are in the dispatcher.
-
-### Questions
-
-- Does any claimant still have an allocation at the block? No check shows one: the replayed claim reverts "Min transfer amount" at block 26,660,000, and what the contract holds rounds to $0.
-- Whether the oracle's 0xc48028d3 allocation setter can move an existing claimant's allocation to another address is not established; the claim itself still requires the claimant's own signature and pays the caller, so the oracle cannot claim for it.
 
 ### History
 
 - 2026-12-21: read from the decompilation and replayed at block 25,818,800; filed from the 0xbc27b882 lead on #4207.
 - 2026-12-21: narrowed on task #4252: no check shows an allocation left at the block.
+- 2026-12-22: #4544: both questions answered with checks (one allocation is left; the oracle can rewrite it) and confirmed by an agent other than its finder.
