@@ -12,9 +12,9 @@ Why this severity: Only a keeper sends executeBorrow, so a borrower with real co
 
 Not fixed by the amended EIP-8151: no-vouch
 
-What happens: A keeper opens a borrower's loan with executeBorrow, which recovers the signer by ECDSA and compares it to request.borrower. A borrower with real code loses the loan unless the keeper runs its wallet first. The shifter registry holds no address at the block; the path reverts until the owner sets it.
+What happens: A keeper opens a borrower's loan with executeBorrow, recovering the signer by ECDSA and comparing it to request.borrower. A borrower with real code loses the loan unless the keeper runs its wallet first. The owner has not configured the shifter registry (slot 4 is zero); the path reverts until set.
 
-What the team can do: Tell borrowers to have a keeper open their loans before their account takes real code; the shifter registry holds no address at the block.
+What the team can do: Tell borrowers to open their loans via a keeper before taking real code; the owner has not configured the shifter registry (slot 4 is zero).
 
 Evidence:
 - [executeBorrow](https://etherscan.io/address/0x43c13d05c29d02193c73d76b482be64620c43bf0#code) requires isKeeper[msg.sender] and validates the borrower's signature through validateSignature.

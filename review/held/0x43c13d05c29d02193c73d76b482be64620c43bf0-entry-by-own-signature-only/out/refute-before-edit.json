@@ -3,7 +3,7 @@
   "what_is_wrong": "A keeper opens a borrower's loan with executeBorrow, and the pool requires the borrower's own ECDSA signature (recovered signer must equal request.borrower); under EIP-8151 an account with real code recovers no signer, so the borrower cannot enter the loan unless the keeper's transaction runs the borrower's wallet first.",
   "how_bad": "INFORMATIONAL migration notice: it breaks only if the borrower moves its own account to real code; nothing the borrower already holds is affected, it only loses the ability to take a new keeper loan (liveness). At the block the shifter registry is zero, so the loan path reverts for everyone until the live owner sets it again.",
   "whose_money": "Nobody's money is held here: the pool holds 0 ETH and no priced tokens, and the borrower has no funds at stake in the loan request; the loan would come from the pool's liquidity token.",
-  "what_can_the_team_do": "Tell borrowers to have a keeper open the loan before their account takes real code; the owner (an EOA that has sent transactions) can call setup to set the unset shifter registry and reopen the path."
+  "what_can_the_team_do": "Tell borrowers to have a keeper open the loan before their account takes real code; the owner (an EOA that has sent transactions) can call setup to configure the shifter registry (slot 4 is zero) and reopen the path."
  },
  "parts": [
   {
@@ -22,7 +22,7 @@
    "part": "what-3",
    "holds": true,
    "why": "Storage slot 4 (isolate.shifterRegistry, the 4th field after genesis, borrowProxyImplementation and assetForwarderImplementation at slots 1-3) is zero at the block; getShifterHandler(renBTC) reverts; setup is onlyOwner and writes isolate.shifterRegistry = params.shifterRegistry (line 45); the owner is an EOA with nonce 410.",
-   "checks": ["registry-unset", "getshifter-reverts", "setup-owner", "setup-registry", "owner", "owner-eoa", "owner-nonce"]
+   "checks": ["registry-not-configured", "getshifter-reverts", "setup-owner", "setup-registry", "owner", "owner-eoa", "owner-nonce"]
   },
   {
    "part": "evidence-1",
@@ -69,8 +69,8 @@
   {
    "part": "action",
    "holds": true,
-   "why": "It tells the team to have borrowers open their loans before taking real code, and states the registry is unset at the block (slot 4 zero), which setup (onlyOwner) sets again; both halves are backed by the checks.",
-   "checks": ["keeper", "lib", "registry-unset", "setup-registry"]
+   "why": "It tells the team to have borrowers open their loans before taking real code, and states the owner has not configured the shifter registry (slot 4 is zero), which setup (onlyOwner) sets again; both halves are backed by the checks.",
+   "checks": ["keeper", "lib", "registry-not-configured", "setup-registry"]
   },
   {
    "part": "unfixed",
@@ -92,18 +92,18 @@
   },
   "key-state": {
    "result": "does-not-apply",
-   "note": "The card names no stored key; the recovered signer is compared with parcel.request.borrower at ShifterBorrowProxyLib.sol line 96, the entrant's own address named in the request, not an unset or unrelated key.",
+   "note": "The card names no stored key; the recovered signer is compared with parcel.request.borrower at ShifterBorrowProxyLib.sol line 96, the entrant's own address named in the request, not an empty or unrelated key.",
    "checks": ["lib"]
   },
   "setter": {
    "result": "tried-holds",
-   "note": "The only setter the card touches is the owner setting the unset shifter registry; setup is onlyOwner and writes isolate.shifterRegistry (line 45), and the owner is an EOA with nonce 410, so the setter does what the card says and can be called.",
+   "note": "The only setter the card touches is the owner setting the shifter registry (slot 4 is zero); setup is onlyOwner and writes isolate.shifterRegistry (line 45), and the owner is an EOA with nonce 410, so the setter does what the card says and can be called.",
    "checks": ["setup-owner", "setup-registry", "owner", "owner-nonce"]
   },
   "path-closed": {
    "result": "tried-holds",
    "note": "The loan path is closed at the block because the shifter registry slot 4 is zero and getShifterHandler reverts, but it is not closed for good: the live owner can call setup to set the registry again, and the card states this dormancy rather than claiming a dead path.",
-   "checks": ["registry-unset", "getshifter-reverts", "setup-owner", "setup-registry", "owner", "owner-eoa", "owner-nonce"]
+   "checks": ["registry-not-configured", "getshifter-reverts", "setup-owner", "setup-registry", "owner", "owner-eoa", "owner-nonce"]
   },
   "direct-path": {
    "result": "tried-holds",
@@ -140,7 +140,7 @@
   },
   "breaks-by-itself": {
    "result": "tried-holds",
-   "note": "Nothing here fails under EIP-8151 with nobody migrating: the dossier's scan has no replays, and the source shows ECDSA.recover calling the ecrecover builtin rather than a fixed-gas call; the registry is unset so no loan transaction runs at the block anyway.",
+   "note": "Nothing here fails under EIP-8151 with nobody migrating: the dossier's scan has no replays, and the source shows ECDSA.recover calling the ecrecover builtin rather than a fixed-gas call; the owner has not configured the shifter registry, so no loan transaction runs at the block anyway.",
    "checks": ["ecdsa"]
   }
  },
@@ -210,7 +210,7 @@
    "says": "the runtime code has no legacy ERC-1271 selector"
   },
   {
-   "id": "registry-unset",
+   "id": "registry-not-configured",
    "storage": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
    "slot": "0x4",
    "is": 0,
@@ -222,7 +222,7 @@
    "fn": "getShifterHandler(address)(address)",
    "args": ["0xeb4c2781e4eba804ce9a9803c67d0893436bb27d"],
    "reverts": true,
-   "says": "the shifter lookup reverts while the registry is unset"
+   "says": "the shifter lookup reverts while the owner has not configured the shifter registry"
   },
   {
    "id": "setup-owner",

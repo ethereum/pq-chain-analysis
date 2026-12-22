@@ -72,14 +72,14 @@
   "found": "contracts/ShifterPool.sol lines 126-126 (the run's source cache): expected: liquidityRequest.amount.computeExpectedAmount(address(isolate.getShifter(liquidityRequest.token)), liquidityRe"
  },
  {
-  "id": "registry-empty",
-  "says": "the shifter registry storage slot is zero at the block",
+  "id": "registry-not-configured",
+  "says": "the owner has not configured the shifter registry: slot 4 is zero at the block",
   "status": "ok",
   "found": "0x0000000000000000000000000000000000000000000000000000000000000000"
  },
  {
   "id": "getshifter-reverts",
-  "says": "the shifter lookup reverts while the registry holds no address",
+  "says": "the shifter lookup reverts while the owner has not configured the shifter registry",
   "status": "ok",
   "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})"
  },

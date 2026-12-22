@@ -14,9 +14,9 @@ Why this severity: Only a keeper sends executeBorrow, so a borrower with real co
 
 Not fixed by the amended EIP-8151: no-vouch
 
-What happens: A keeper opens a borrower's loan with executeBorrow, which recovers the signer by ECDSA and compares it to request.borrower. A borrower with real code loses the loan unless the keeper runs its wallet first. The shifter registry holds no address at the block; the path reverts until the owner sets it.
+What happens: A keeper opens a borrower's loan with executeBorrow, recovering the signer by ECDSA and comparing it to request.borrower. A borrower with real code loses the loan unless the keeper runs its wallet first. The owner has not configured the shifter registry (slot 4 is zero); the path reverts until set.
 
-What the team can do: Tell borrowers to have a keeper open their loans before their account takes real code; the shifter registry holds no address at the block.
+What the team can do: Tell borrowers to open their loans via a keeper before taking real code; the owner has not configured the shifter registry (slot 4 is zero).
 
 Evidence:
 - [executeBorrow](https://etherscan.io/address/0x43c13d05c29d02193c73d76b482be64620c43bf0#code) requires isKeeper[msg.sender] and validates the borrower's signature through validateSignature.
@@ -25,9 +25,9 @@ Evidence:
 
 # Sentences of What happens
 
-- what-1: A keeper opens a borrower's loan with executeBorrow, which recovers the signer by ECDSA and compares it to request.borrower.  (checks: borrow, sig, lib, ecdsa)
+- what-1: A keeper opens a borrower's loan with executeBorrow, recovering the signer by ECDSA and comparing it to request.borrower.  (checks: borrow, sig, lib, ecdsa)
 - what-2: A borrower with real code loses the loan unless the keeper runs its wallet first.  (checks: keeper, lib, ecdsa)
-- what-3: The shifter registry holds no address at the block; the path reverts until the owner sets it.  (checks: registry-empty, registry, getshifter-call, getshifter-reverts, owner, owner-eoa, owner-nonce, setup-owner, setup-registry)
+- what-3: The owner has not configured the shifter registry (slot 4 is zero); the path reverts until set.  (checks: registry-not-configured, registry, getshifter-call, getshifter-reverts, owner, owner-eoa, owner-nonce, setup-owner, setup-registry)
 
 # Other parts and their checks
 
@@ -35,7 +35,7 @@ Evidence:
 - evidence-2: checks lib
 - evidence-3: checks ecdsa, loan, proxy, loan-transfer
 - justification: checks keeper, lib, ecdsa
-- action: checks keeper, lib, registry-empty
+- action: checks keeper, lib, registry-not-configured
 - pattern PQ-21, severity INFORMATIONAL, impact liveness, evidence level source
 
 # The author's checks, as run
@@ -76,10 +76,10 @@ Evidence:
 - [ok] getshifter-call: the loan path looks up the shifter through the registry
     {"source": "0x43c13d05c29d02193c73d76b482be64620c43bf0", "file": "contracts/ShifterPool.sol", "line": 126, "has": "isolate.getShifter(liquidityRequest.token)"}
     found: contracts/ShifterPool.sol lines 126-126 (the run's source cache): expected: liquidityRequest.amount.computeExpectedAmount(address(isolate.getShifter(liquidityRequest.token)), liquidityRe
-- [ok] registry-empty: the shifter registry storage slot is zero at the block
+- [ok] registry-not-configured: the owner has not configured the shifter registry: slot 4 is zero at the block
     {"storage": "0x43c13d05c29d02193c73d76b482be64620c43bf0", "slot": "0x4", "is": 0}
     found: 0x0000000000000000000000000000000000000000000000000000000000000000
-- [ok] getshifter-reverts: the shifter lookup reverts while the registry holds no address
+- [ok] getshifter-reverts: the shifter lookup reverts while the owner has not configured the shifter registry
     {"call": "0x43c13d05c29d02193c73d76b482be64620c43bf0", "fn": "getShifterHandler(address)(address)", "args": ["0xeb4c2781e4eba804ce9a9803c67d0893436bb27d"], "reverts": true}
     found: reverted (eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'})
 - [ok] setup-owner: setup can only be called by the owner
