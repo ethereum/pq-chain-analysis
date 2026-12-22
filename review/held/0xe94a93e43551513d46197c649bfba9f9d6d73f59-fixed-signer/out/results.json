@@ -1,0 +1,164 @@
+[
+ {
+  "id": "kyc-a",
+  "says": "the first KYC key is trusted by the sale",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "kyc-b",
+  "says": "the second KYC key is trusted by the sale",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "kyc-a-code",
+  "says": "the first KYC key is a plain account with no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "kyc-b-code",
+  "says": "the second KYC key is a plain account with no code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "kyc-a-nonce",
+  "says": "the first KYC key has sent no transaction, so it is presumed live",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "kyc-b-nonce",
+  "says": "the second KYC key has sent no transaction, so it is presumed live",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "ecdsa",
+  "says": "the KYC signature is recovered with ecrecover, with no call to the key's account",
+  "status": "ok",
+  "found": "RC_KYC.sol lines 123-123 (the run's source cache): address signer = ecrecover(hash, _v, _r, _s);"
+ },
+ {
+  "id": "ecdsa-own",
+  "says": "buyTokensFor recovers the buyer's own signature with ecrecover",
+  "status": "ok",
+  "found": "RC_KYC.sol lines 110-110 (the run's source cache): address signer = ecrecover(hash, _bv, _br, _bs);"
+ },
+ {
+  "id": "keys-a",
+  "says": "the first KYC key is set in the constructor",
+  "status": "ok",
+  "found": "RC_KYC.sol lines 100-100 (the run's source cache): isKycSigner[0x9787295cdAb28b6640bc7e7db52b447B56b1b1f0] = true; //ATOMAX KYC 1 SIGNER"
+ },
+ {
+  "id": "keys-b",
+  "says": "the second KYC key is set in the constructor",
+  "status": "ok",
+  "found": "RC_KYC.sol lines 101-101 (the run's source cache): isKycSigner[0x3b3f379e49cD95937121567EE696dB6657861FB0] = true; //ATOMAX KYC 2 SIGNER"
+ },
+ {
+  "id": "constructor",
+  "says": "the two keys are written in the constructor, which runs once at deployment",
+  "status": "ok",
+  "found": "RC_KYC.sol lines 99-102 (the run's source cache): constructor() internal { isKycSigner[0x9787295cdAb28b6640bc7e7db52b447B56b1b1f0] = true; //ATOMAX KYC 1 SIGNER isKycSign"
+ },
+ {
+  "id": "release",
+  "says": "the tokens are released only after the KYC check in buyImplementation",
+  "status": "ok",
+  "found": "RC_KYC.sol lines 132-132 (the run's source cache): return releaseTokensTo(_buyerAddress);"
+ },
+ {
+  "id": "buy-sender",
+  "says": "buyTokens takes the KYC signature from the caller, who submits it",
+  "status": "ok",
+  "found": "RC_KYC.sol lines 117-117 (the run's source cache): return buyImplementation(msg.sender, buyerId, maxAmount, v, r, s);"
+ },
+ {
+  "id": "ended",
+  "says": "the sale is ended at the block",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "endtime",
+  "says": "the sale's end time is 1,541,026,800, 31 October 2018",
+  "status": "ok",
+  "found": "1541026800"
+ },
+ {
+  "id": "set-time",
+  "says": "setTime sets a new end time when given one, for the sale's owner",
+  "status": "ok",
+  "found": "RC_KYC.sol lines 181-183 (the run's source cache): function setTime(uint256 _newStart, uint256 _newEnd) public onlyTokenSaleOwner { if ( _newStart != 0 ) startTime = _newS"
+ },
+ {
+  "id": "onlyowner",
+  "says": "only the token sale contract's owner can call setTime",
+  "status": "ok",
+  "found": "RC_KYC.sol lines 177-177 (the run's source cache): require(msg.sender == tokenSaleContract.owner() );"
+ },
+ {
+  "id": "owner",
+  "says": "the sale contract's owner is 0x644A7ba5",
+  "status": "ok",
+  "found": "0x644a7ba576a1132765625133d311419b72570053"
+ },
+ {
+  "id": "owner-code",
+  "says": "the owner is a plain account, not a contract",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "owner-nonce",
+  "says": "the owner account has sent transactions, so it is live",
+  "status": "ok",
+  "found": "65"
+ },
+ {
+  "id": "tokensale-slot",
+  "says": "the sale's token sale contract is 0x8b850e00",
+  "status": "ok",
+  "found": "0x0000000000000000000000008b850e007736b24f7a81ad776d3e7e0a5c6df4d7"
+ },
+ {
+  "id": "tokensale-addrc",
+  "says": "the token sale contract has the addRC function of the source",
+  "status": "ok",
+  "found": "0x7c5d7980 present"
+ },
+ {
+  "id": "tokensale-rc",
+  "says": "the token sale contract authorises this sale to send tokens",
+  "status": "ok",
+  "found": "True"
+ },
+ {
+  "id": "no-1271a",
+  "says": "the sale has no ERC-1271 function of that form",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no-1271b",
+  "says": "the sale has no ERC-1271 function of that form either",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "eth-balance",
+  "says": "the sale holds no ether at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "claim-path",
+  "says": "buyImplementation runs the KYC check and reads no start or end time",
+  "status": "ok",
+  "found": "RC_KYC.sol lines 120-134 (the run's source cache): function buyImplementation(address _buyerAddress, bytes32 _buyerId, uint256 _maxAmount, uint8 _v, bytes32 _r, bytes32 _s"
+ }
+]

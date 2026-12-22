@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "Claims hold: buyTokens checks an ECDSA KYC signature against two keys set only in the constructor, with no setter, upgrade or ERC-1271; the claim path reads no time gate and buyers submit signatures while the contract calls nothing on the key, so unfixed: third-party is right; the ended sale can be reopened by the sale owner.",
+ "notes": [],
+ "claims": "fb1990cf56b4fd3979337f08689f0e2483413a4fe59739e78bbc4feef00dbaf4",
+ "model": "another model, from --prepare",
+ "at": "2026-12-22T22:09:19Z"
+}
