@@ -1,12 +1,12 @@
 ---
-id: btxescrow-cef18daf-signature-rechecked
+id: btxescrow-cef18daf-fixed-signer
 format: 2
-title: "Buyers' manual USDC deposits lock if the funding authorizer takes real code"
+title: "BTX escrow locks deposits if its fixed funding or oracle keys take real code"
 status: candidate
-severity: HIGH
-justification: "No update path: real code at the funding authorizer locks USDC a buyer already sent to its manual deposit address."
-category: voided-by-migration
-pattern: PQ-15
+severity: INFORMATIONAL
+justification: "Nothing breaks until a funding or oracle key takes real code; no function can replace those keys."
+category: migration-notice
+pattern: PQ-17
 study:
 as_of: 2026-11-18
 block: 26438999
@@ -24,13 +24,14 @@ contract:
   admin: "0xcba65fa9a74488c057dac33e9bbbc1cbbe33f0e5"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Finalize manual deposits before the funding authorizer's account takes real code, or deploy an escrow whose check accepts code."
+unfixed: third-party
+action: "Finalize or refund manual deposits and settle open deals before a key takes real code, or deploy an escrow with new keys."
 evidence_level: source
 checks:
 - id: recover
@@ -211,6 +212,70 @@ checks:
   says: after finalize the buyer can refund without a signature
   for:
   - notes
+- id: used-id
+  source: '0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be'
+  file: contracts/BtxEscrow.sol
+  lines:
+  - 343
+  - 344
+  has: "if (deals[dealId].status != Status.None) revert InvalidState();"
+  says: the refund refuses a deal id that is already in use
+  for:
+  - notes
+- id: used-reservation
+  source: '0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be'
+  file: contracts/BtxEscrow.sol
+  line: 344
+  has: "if (reservationId == bytes32(0) || usedFundingReservation[reservationId]) revert InvalidAttestation();"
+  says: the refund refuses a reservation that is already used
+  for:
+  - notes
+- id: oracles-set
+  source: '0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be'
+  file: contracts/BtxEscrow.sol
+  line: 184
+  has: "isOracle[oracles_[i]] = true;"
+  says: the constructor sets the oracle keys and nothing else writes them
+  for:
+  - what
+  - justification
+  - evidence-3
+- id: oracle-quorum
+  source: '0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be'
+  file: contracts/BtxEscrow.sol
+  line: 937
+  has: "if (!isOracle[signer] || signer <= previous) revert InvalidAttestation();"
+  says: each payout signature must recover to an oracle key
+  for:
+  - what
+  - justification
+- id: release-pay
+  source: '0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be'
+  file: contracts/BtxEscrow.sol
+  lines:
+  - 548
+  - 566
+  has: "if (!usdc.transfer(deal.seller, sellerAmount)) revert TransferFailed();"
+  says: release pays the seller after the oracle quorum
+  for:
+  - what
+- id: oracle-threshold
+  call: '0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be'
+  fn: oracleThreshold()(uint8)
+  is: '2'
+  says: two oracle signatures are needed
+  for:
+  - what
+- id: buyer-funds
+  source: '0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be'
+  file: contracts/BtxEscrow.sol
+  lines:
+  - 241
+  - 264
+  has: "if (!usdc.transferFrom(msg.sender, address(this), terms.deposit)) revert TransferFailed();"
+  says: the escrow holds the buyer's own USDC
+  for:
+  - whose
 - id: usdc-balance
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
@@ -237,31 +302,30 @@ related: []
 
 ## What happens
 
-This escrow lets a buyer send USDC to a deterministic deposit address before finalizing. Finalize and refund both recover the funding authorizer's signature. If that account takes real code, both checks fail and the buyer's USDC stays locked in the deposit receiver.
+A fixed key signs every deposit, and two of three fixed oracle keys sign every payout to a seller. If the funding key's account takes real code, USDC already sent to a manual deposit address can be neither finalized nor refunded. Buyers and sellers cannot make a key vouch.
 
 ## Evidence
 
 - [finalizeManualFunding](https://etherscan.io/address/0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be#code) and [refundManualDeposit](https://etherscan.io/address/0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be#code) both require the funding authorizer's signature.
 - A manual deposit [transfer](https://etherscan.io/tx/0x288604df6d5362c46cd5a1e29e7527f7bd5120c0dd4c64265342871326367f84) sent USDC to the [deposit receiver](https://etherscan.io/address/0x35eb660d14346a297127a0a31d49c7735d374784#code) before finalize; only the escrow can move it.
-- The [contract](https://etherscan.io/address/0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be#code) has no proxy slot or upgrade function; its admin can only pause, and the funding authorizer is immutable.
+- The [contract](https://etherscan.io/address/0xcef18daf0bb0cb1ce90a68e63d513403bb70d7be#code) has no proxy slot or upgrade function; its admin can only pause, and the funding key and the oracle keys are set at deployment.
 
 ## Reviewer notes
 
 ### Mechanism
 
-BtxEscrow V7 lets a buyer pay from a wallet that cannot call the contract: manualDepositAddress (233) returns a CREATE2 address from _manualDepositAddress (901-906) (chain id, escrow, deal id, reservation id, refund wallet; ManualDepositReceiver(usdc, escrow)). The buyer sends USDC to it. finalizeManualFunding (305) recovers the immutable fundingAuthorizer (128, 180) over _fundingDigest (868-877), binding the terms, reservationId and validUntil; the recovery must equal fundingAuthorizer (315) before the receiver is swept into escrow (912-921). refundManualDeposit (336) checks the same digest and signer (345) before sending the receiver's balance to terms.buyer (923-929, 44-46). The receiver's sweepToEscrow (40) and refundTo (44) are onlyEscrow (35-38); before finalize manualReceiverByDeal is not recorded, so sweepManualDepositSurplus reverts. _recoverUnprefixed (949-963) calls ecrecover (962) and returns address(0) on a bad length, v or s; no ERC-1271 branch. Once fundingAuthorizer has real code, ecrecover returns no address: finalizeManualFunding reverts Unauthorized at 315 and refundManualDeposit at 345, before its TooEarly check at 350, locking the USDC sent to the receiver. fundingAuthorizer is immutable, admin can only setPaused (188-192), no proxy or upgrade.
+A buyer whose wallet cannot call the contract sends USDC to a CREATE2 address derived from the deal id, the reservation id and its refund wallet (901-906). finalizeManualFunding (305) and refundManualDeposit (336) both recover the immutable fundingAuthorizer (128) over the same digest (315, 345) before the receiver moves its USDC, and the receiver answers only the escrow (35-46). _recoverUnprefixed (949-963) uses ecrecover alone, so with real code at the authorizer both revert Unauthorized and the USDC stays in the receiver. Direct deposits need the same key. After finalize, selfRefund (571) and refundExpired (580) need no signature unless the deal is pending. The admin only pauses (188-192); there is no proxy or upgrade.
 
 ### Checks
 
 - Header facts: block 26,438,999; verified source; 24,500 bytes; proxy slots empty; no upgrade selector; admin() 0xcba65fa9... (no code, nonce 21); fundingAuthorizer() 0x0ef8e3bc... (no code, nonce 0); paused false; oracleThreshold 2; value 0.
-- Ruled out: the signer can take back what the buyer relies on without migrating. fundingAuthorizer has no function here; only the escrow can call the receiver, and only after the recovery matches.
-- Ruled out: another path before finalize. Receiver functions are onlyEscrow; manualReceiverByDeal is written only in finalize (320, 451); refundManualDeposit needs the same signature. After finalize, selfRefund (571) and refundExpired (580) refund without a signature.
-- Ruled out: update path. No proxy, no upgrade, admin only pauses, fundingAuthorizer immutable.
-- Ruled out: ERC-1271 or code-size branch; _recoverUnprefixed only ecrecover, zero on malformed signature.
+- Ruled out: PQ-15, as first filed. Finalize and refund also refuse a deal id or a reservation that is already used (312-314, 343-344), and only the authorizer's own signatures decide what uses them. So the authorizer can already make a signed deposit fail without migrating, and migrating adds nothing ("Choosing between patterns", step 2). This also answers the question left on #4298 and on 0xe03a3f7c. Whether a buyer holds the signature when it pays no longer decides it.
+- Oracles: release and the conflicted refund need two of three keys set only in the constructor; with fewer than two left, sellers are not paid, and a pending deal leaves only by cooperativeRefund with the seller's signature.
 - Ruled out: fixed gas; ecrecover forwards all gas, not PQ-14.
+- Ruled out: ERC-1271, an update path, a fixed gas amount: ecrecover alone with all gas; no setter, proxy or upgrade.
 - On-chain: block 25497217 USDC transfer of 310,000 atomic ($0.31) from 0xad347d00... to receiver 0x35eb660d...; manualDepositAddress(dealId, reservationId, buyer) returns that receiver; tx 0x191e8a54... (block 25497222) called finalizeManualFunding; refundExpired refunded at block 25497538. No USDC or ETH at the block.
-- Related open rows: 0xe03a3f7c... (BtxEscrow, same manual-deposit path, reader-201); 0xd834abb1... (unverified deal escrow, pool). 0x516198f6... (older BtxEscrow without manual deposits) is carded as btxescrow-516198f6-fixed-signer.
 
 ### History
 
 - 2026-12-22: reported for #4355 after reader-200 left the BtxEscrow row as a question on #4298; scaffolded at block 26438999.
+- 2026-12-22: #4393: re-patterned from PQ-15 (HIGH) to PQ-17, and the oracle keys added, like btxescrow-516198f6.

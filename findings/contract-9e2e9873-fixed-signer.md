@@ -109,6 +109,15 @@ checks:
   says: the verifier points at application factory 0xc3eb...3348
   for:
   - notes
+  - project
+- id: project-source
+  source: '0xc3eb5cbd5f2013e8a879e2ab004663623f983348'
+  file: src/agents/NoerraKmsApplicationPolicy.sol
+  line: 41
+  has: contract NoerraKmsApplicationFactory {
+  says: the factory's verified source is Noerra's own NoerraKmsApplicationFactory
+  for:
+  - project
 - id: factory-hash
   call: '0x9e2e9873f1e07a1b31ead11558cb8a17d2bcc194'
   fn: factoryCodeHash()(bytes32)
@@ -244,6 +253,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the certificate check recovers the signer with ecrecover and requires the fixed KMS root 0xc5aa\u20260ff5 (no code, nonce 0, constant, no upgrade); the caller submits the certificate and cannot make the root vouch (third-party), so registrations stop."
   claims: "566a6bf320203c5c2fe70fbe3eb69fe0c143b0ac84e13db691aac9852bfe9fe6"
+- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the certificate and KMS-root checks re-run ok, and the project claim (noerra) is now also backed by a re-run source check: the application factory's verified source is Noerra's own NoerraKmsApplicationFactory, beside the prior ref."
+  claims: "c698c12d28218e0640905f9d03d9c81434ae207f927cc1fc0bf3f390d86a8608"
 related: []
 ---
 
@@ -271,10 +286,11 @@ All register entry points (register, registerPaid, registerAndClaimStart, regist
 - Ruled out: Empty-answer match: the KMS check compares the recovered address with the non-zero root; when the precompile returns nothing the check fails, so a junk signature does not pass.
 - Ruled out: Fixed gas: the ecrecover staticcall forwards GAS, so EIP-8151's higher recovery price does not make it fail; no fixed-gas finding.
 - Ruled out: Another path: verify and verifyPaid read stored registrations only; the register entry points all run through _authenticate, so a quote cannot be registered without the KMS certificate.
-- Ruled out: Copies: the code hash 0xb86c2f36... differs from the current Noerra verifier 0x23A8425C4B8a7A573AE2f4eC90223B967Ef664A2; the dossier lists no copies of this code.
+- Ruled out: Copies: the code hash 0xb86c2f36... differs from the current Noerra verifier 0x23A8...64A2; the dossier lists no copies of this code.
 - Ruled out: In use: a real registerAndClaimPaidStart transaction succeeded (0x5893...1180); account 0x9354...ac43 names this contract as recoveryVerifier at the block, is fenced to its start claim (startFenceEnabled true) and its old claim has expired (startClaimCurrent false).
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: project backed (#4199).

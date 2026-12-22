@@ -2,9 +2,9 @@
 id: paymentchannel-1ea5a10f-signature-rechecked
 format: 2
 title: "Channel participant loses its balance if the other's account takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
-justification: "A peer that starts a unilateral settlement then takes real code blocks the other's challenge, so the other loses."
+justification: "A peer that settles alone and then takes real code blocks the challenge; the other loses and nobody can fix it."
 category: voided-by-migration
 pattern: PQ-15
 study:
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -140,6 +140,14 @@ checks:
   for:
   - what
   - notes
+- id: peer-pays
+  source: '0x1ea5a10ffaf3e6f545e0cd49c9e9f25f2e48dc4e'
+  file: contracts/PaymentChannel.sol
+  line: 106
+  has: "IERC20(token).safeTransferFrom(source, address(this), funding.amount);"
+  says: the channel holds the two parties' own tokens
+  for:
+  - whose
 - id: timelock-call
   call: '0x1ea5a10ffaf3e6f545e0cd49c9e9f25f2e48dc4e'
   fn: MIN_TIMELOCK()(uint256)
@@ -167,13 +175,19 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok. challenge needs both parties' ECDSA signatures (237-238) on a balance the peer relied on; no function cancels it, no upgrade path, no ERC-1271."
+  claims: "11c45ac9bcd382eeedf15b4c5346cd2350643294deff93df28fdb5576d998850"
 related: []
 ---
 
 ## What happens
 
-Two parties fund a channel and exchange co-signed balances off chain. One starts a unilateral settlement with its own signature; the other answers with a newer co-signed balance within the timelock. Real code at the settling party blocks the challenge, so the settlement pays it and the other loses.
+Two parties fund a channel and exchange co-signed balances off chain. One may settle alone with its own figures; the other answers with a co-signed balance before the timelock ends. If the settling party's account takes real code first, that answer fails, its figures are paid and the other loses.
 
 ## Evidence
 
@@ -192,7 +206,8 @@ PaymentChannel is a bilateral ERC20 channel, one contract per token (token immut
 - Header facts: block 26,438,999; verified source PaymentChannel; 8,126 bytes; proxy slots empty; no upgrade selector; owner() and admin() revert; token() = USDU 0xdde3ec717f220fc6a29d6a4be73f91da5b718e55; MIN_TIMELOCK 259200; value 0; holds no USDU and no channel is open.
 - Ruled out: ERC-1271; _verifySignature uses ECDSA.recover and reverts when the recovered address differs.
 - Ruled out: update path; no owner, admin or setter in the source, token immutable, no proxy slot or upgrade function.
-- Ruled out: signer can take back without migrating; a co-signed balance is binding and a unilateral settlement can be challenged with it until the peer migrates.
+- Relied on: a party that gives value for a new balance holds the peer's signature on it, off chain, and its only use on chain is challenge (237-238) or settleCooperative (158-159), both later.
+- Ruled out: the signer taking it back without migrating: a settlement with other figures stays open to a challenge for the timelock, at least three days (119, 200), the challenger then receives the whole balance (281-297), and no function cancels a co-signed balance.
 - Ruled out: fixed gas; ECDSA.recover forwards all gas.
 - Related: the PaymentChannels cards (0xa0fb83ad, 0xaffa8300, 0xd60eea94, 0xa10f9315) are a different contract (stakers and a notary); the ChannelMastercopy cards are a different code family.
 - Deployment: block 24,361,757 from 0x9102eebc8f4fb55d3766ca6df6fb3d6aec334ce3; no channel events and no token held at the block.
@@ -200,3 +215,4 @@ PaymentChannel is a bilateral ERC20 channel, one contract per token (token immut
 ### History
 
 - 2026-12-22: reported for #4355 by the escrow-shape scan; scaffolded at block 26438999.
+- 2026-12-22: read against PQ-15 for #4393 and confirmed; the text on who relies on the signature and on taking it back was sharpened.
