@@ -116,6 +116,74 @@ checks:
   says: the channel holds 0.00546 ETH
   for:
   - notes
+- id: defund-phase
+  source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
+  file: src.sol/CMCAdjudicator.sol
+  line: 177
+  has: 'require(inDefundPhase(), "CMCAdjudicator: INVALID_PHASE");'
+  says: a stored state pays out only in the defund phase that follows a dispute
+  for:
+  - notes
+- id: new-dispute
+  source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
+  file: src.sol/CMCAdjudicator.sol
+  lines:
+  - 114
+  - 137
+  has: 'channelDispute.nonce < ccs.nonce'
+  says: a new dispute stores a state only after both signatures on it pass
+  for:
+  - what
+  - notes
+- id: reset
+  source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
+  file: src.sol/CMCAdjudicator.sol
+  lines:
+  - 86
+  - 98
+  has: 'delete channelDispute;'
+  says: anyone can clear a dispute once its defund phase is over
+  for:
+  - notes
+- id: no-exit-alice
+  call: '0xf83e14ab0ccb59d7715d3101f93c363302820fd8'
+  fn: getExitableAmount(address,address)(uint256)
+  args:
+  - '0x0000000000000000000000000000000000000000'
+  - '0xad24ab5f45e8f52dc867d3a4932eaf4cc9d0af6a'
+  is: '0'
+  says: alice has no ETH registered as exitable
+  for:
+  - notes
+- id: no-exit-bob
+  call: '0xf83e14ab0ccb59d7715d3101f93c363302820fd8'
+  fn: getExitableAmount(address,address)(uint256)
+  args:
+  - '0x0000000000000000000000000000000000000000'
+  - '0x79e0367295139f82e710ec6a21952ee69ea9f158'
+  is: '0'
+  says: bob has no ETH registered as exitable
+  for:
+  - notes
+- id: past-dispute
+  storage: '0xf83e14ab0ccb59d7715d3101f93c363302820fd8'
+  slot: '0x8'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000aa'
+  says: the last dispute stored a state at nonce 170
+  for:
+  - notes
+- id: past-expiry
+  storage: '0xf83e14ab0ccb59d7715d3101f93c363302820fd8'
+  slot: '0xb'
+  is: '0x0000000000000000000000000000000000000000000000000000000066a76beb'
+  says: its defund phase ended in July 2024, so no dispute is open at the block
+  for:
+  - notes
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -141,12 +209,18 @@ reviews:
     funds either, and the last dispute (nonce 170) ended in July 2024. Refuter agreed with the rating and objected
     only to the empty action; the reader added it (co-sign a withdrawal before either migrates), backed by the withdraw
     and EOA checks.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures; only the migrated participant's code could vouch. No dispute open, nothing exitable; the newer-state question stays."
+  claims: "d2bf39b8861c9db39335919afb52adfc33bc6f777d0f5317868718c32e5e2a21"
 related: []
 ---
 
 ## What happens
 
-This Connext Vector channel pays out only on a state or withdrawal that both participants, alice and bob, signed with ECDSA. If either one's account takes real code, the other can no longer enforce the latest state it holds, and the channel's funds stay locked.
+This Connext channel pays out only on a state or withdrawal both participants signed with ECDSA. If one takes real code, the other can't enforce the latest state it holds, and the funds stay locked. Neither amended rule helps: only that account's code can vouch; warming it only cuts the price.
 
 ## Evidence
 
@@ -175,3 +249,4 @@ The address is a 45-byte minimal clone that delegates to ChannelMastercopy 0x840
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: #4646: says why the amended EIP-8151 does not help, and reads the dispute state: the path exists, and no dispute is open. Rating unchanged; it is HIGH where the family's re-read cards (#3673) are CRITICAL, a question for a reader of another model family.

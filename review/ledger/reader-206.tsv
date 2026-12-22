@@ -1,0 +1,151 @@
+at	key	who	step	outcome	detail
+2026-12-22T21:17:02Z	signer-upgrade-only|0x1268602a133d88887366a60732bc59ccd4610b1d	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0x162d8ebf644f3e189c9ce604cf2be6a29a869f2c	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0x3517dc9df38e05ade7333c0d823ab9eb36806796	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0x7af6b17047c1db6cb54347fdea45cf9179075bfa	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0x9a632c023fb385cfe49debd8d29a8858b7d29f14	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0x9bba00532d2359c00bdb33e4a8116d0f03b6d30a	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0xa8184b4bfb97f6cc4868e13a9bdba92c4931b927	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0xb0dc5e382651a35a7d7d5ec2034de3c2e6c86b1a	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0xb599e866d6c04db3925f95f3e0032941283bdc20	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0xbcf7c21f35d2dc68271b9e61ce59f7b6fd17c57b	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0xc6164272365951bd824a24502d26556526044eac	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0xc735478ef7562ecc37662fc7c5e521eb835f9dab	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0xd8ba11bccf554055b451c2b730e536e18f9361f0	reader-206	take		
+2026-12-22T21:17:02Z	signer-upgrade-only|0xfafcfcec4e29e9b4ecc8c0a3f7df1011580eeef2	reader-206	take		
+2026-12-22T21:17:02Z	wallets-fixed-signers|0x00000000000030bcc832f7d657f50d6be35c92b3	reader-206	take		
+2026-12-22T21:17:02Z	wallets-fixed-signers|0x0000000057ade31957c141476ae5593aa6b4f4d8	reader-206	take		
+2026-12-22T21:17:02Z	wallets-fixed-signers|0x0740ed7c11b9da33d9c80bd76b826e4e90cc1906	reader-206	take		
+2026-12-22T21:17:02Z	wallets-fixed-signers|0x27b90afd62e5fc9b1dd22721f385fe1d4349943a	reader-206	take		
+2026-12-22T21:17:02Z	wallets-fixed-signers|0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d	reader-206	take		
+2026-12-22T21:17:02Z	wallets-fixed-signers|0x448cbd4f6a4b37f6d941c93f389153c90a09e594	reader-206	take		
+2026-12-22T21:17:02Z	wallets-fixed-signers|0x8184252c2f231fec64d68fb88cc98186902ea688	reader-206	take		
+2026-12-22T21:17:02Z	wallets-fixed-signers|0x8c4496ba340afe5ac4148cfea9ccbbcd54093143	reader-206	take		
+2026-12-22T21:17:02Z	wallets-fixed-signers|0x9392c6a8a0b5d49cc697b8242d477509bae16700	reader-206	take		
+2026-12-22T21:17:02Z	wallets-fixed-signers|0xb0b1431c33f17d85f1847b4b416d9d13364164c1	reader-206	take		
+2026-12-22T21:17:02Z	wallets-fixed-signers|0xc19ee7b6e4204dca883d4eb8449ee5f25cf0a0e4	reader-206	take		
+2026-12-22T21:17:02Z	wallets-fixed-signers|0xc43f418db35a15a5b4f33b4acd489649f09712f7	reader-206	take		
+2026-12-22T21:24:37Z	signer-upgrade-only|0x9bba00532d2359c00bdb33e4a8116d0f03b6d30a	a-9bba0053	author	not-affected	not-affected
+2026-12-22T21:28:10Z	signer-upgrade-only|0x162d8ebf644f3e189c9ce604cf2be6a29a869f2c	a-162d8ebf	author	finding	confirmed INFORMATIONAL PQ-17 as baysidetoolboxdiamond-162d8ebf-signer-upgrade-only
+2026-12-22T21:29:26Z	signer-upgrade-only|0x9bba00532d2359c00bdb33e4a8116d0f03b6d30a	r-9bba0053	refuter	agree	
+2026-12-22T21:31:33Z	wallets-fixed-signers|0x27b90afd62e5fc9b1dd22721f385fe1d4349943a	a-27b90afd	author	finding	confirmed INFORMATIONAL PQ-19 as accesspoint-27b90afd-signed-shortcut-lost
+2026-12-22T21:32:47Z	wallets-fixed-signers|0x9392c6a8a0b5d49cc697b8242d477509bae16700	a-9392c6a8	author	finding	confirmed INFORMATIONAL PQ-19 as multiecdsavalidatornew-9392c6a8-signed-shortcut-lost
+2026-12-22T21:34:24Z	signer-upgrade-only|0x745b74e7eebcd6c1c4347e26565e4456e16b53cd	reader-206	add		The FailSafe wallet that holds the most of the 24 wallets the orchestrator deployed: 994 USDC. The fleet-key check runs in the wallets.
+2026-12-22T21:35:18Z	signer-upgrade-only|0x162d8ebf644f3e189c9ce604cf2be6a29a869f2c	r-162d8ebf	refuter	agree	
+2026-12-22T21:35:24Z	signer-upgrade-only|0x9bba00532d2359c00bdb33e4a8116d0f03b6d30a	r-9bba0053-2	refuter	agree	
+2026-12-22T21:35:59Z	wallets-fixed-signers|0x448cbd4f6a4b37f6d941c93f389153c90a09e594	a-448cbd4f	author	finding	candidate INFORMATIONAL PQ-19 as ecdsavalidator-448cbd4f-signed-shortcut-lost
+2026-12-22T21:36:09Z	wallets-fixed-signers|0x27b90afd62e5fc9b1dd22721f385fe1d4349943a	r-27b90afd	refuter	agree	
+2026-12-22T21:39:51Z	wallets-fixed-signers|0x9392c6a8a0b5d49cc697b8242d477509bae16700	r-9392c6a8	refuter	agree	
+2026-12-22T21:41:05Z	signer-upgrade-only|0x162d8ebf644f3e189c9ce604cf2be6a29a869f2c	reader-206	reader	kept	NFT diamond; PQ-17, INFORMATIONAL, unfixed: third-party. Buyers submit vouchers of one stored signer that they cannot make vouch, and only a new facet through the owner's diamondCut can replace it. The allowlist mint is closed at the block and the owner can reopen it. The refuter agreed; no correction.
+2026-12-22T21:41:06Z	signer-upgrade-only|0x9bba00532d2359c00bdb33e4a8116d0f03b6d30a	reader-206	reader	removed	FailSafe orchestrator, not affected. Its only recovery is a pure helper that returns an address and compares it with nothing; the fleet-key check and the payout run in the wallets it deployed. Two refuters agreed. The wallet that holds the most, 0x745b74e7, gets a row of its own.
+2026-12-22T21:42:39Z	signer-upgrade-only|0xc735478ef7562ecc37662fc7c5e521eb835f9dab	a-c735478e	author	finding	candidate INFORMATIONAL PQ-17 as peggy-c735478e-rotate-signer-before-migrating
+2026-12-22T21:43:48Z	wallets-fixed-signers|0x448cbd4f6a4b37f6d941c93f389153c90a09e594	r-448cbd4f	refuter	disagree	pattern/unfixed: validateSignature serves the Kernel's ERC-1271, checked in transactions counterparties send, so the owner cannot vouch: the card should say unfixed: no-vouch for that path; what-2: 'is refused' omits that an owner whose code vouches in a handleOps it sends itself (EntryPoint v0.6 accepts code callers) is accepted
+2026-12-22T21:44:17Z	wallets-fixed-signers|0x27b90afd62e5fc9b1dd22721f385fe1d4349943a	reader-206	reader	moved	Kinto smart account behind a beacon; moved from PQ-17 to PQ-19, INFORMATIONAL. The owner loses its signed user operations but still calls execute itself, and can send its own operation and vouch, so no unfixed. The refuter agreed; no correction.
+2026-12-22T21:44:32Z	wallets-fixed-signers|0x9392c6a8a0b5d49cc697b8242d477509bae16700	reader-206	reader	moved	Kernel multi-owner validator; moved from PQ-17 to PQ-19, INFORMATIONAL. Owners lose their signed operations and ERC-1271 signatures, keep the direct call to the wallet and can vouch in their own handleOps, so no unfixed. The refuter agreed; no correction.
+2026-12-22T21:45:01Z	wallets-fixed-signers|0xb0b1431c33f17d85f1847b4b416d9d13364164c1	a-b0b1431c	author	finding	confirmed INFORMATIONAL PQ-19 as authorizationvalidator-b0b1431c-signed-shortcut-lost
+2026-12-22T21:46:31Z	signer-upgrade-only|0xc735478ef7562ecc37662fc7c5e521eb835f9dab	r-c735478e	refuter	disagree	action and justification: updateValset reverts while halted (line 156) and halted() is true; the card should say the guardian must lift the halt with toggleHalt before the set can rotate keys
+2026-12-22T21:48:06Z	wallets-fixed-signers|0x27b90afd62e5fc9b1dd22721f385fe1d4349943a	reader-206	reopen		Reopened by the reader: coverage rested on the owner bundling its own operation, which the lead holds for the owner's ruling (#3673); the card gets unfixed: no-vouch.
+2026-12-22T21:48:09Z	wallets-fixed-signers|0x9392c6a8a0b5d49cc697b8242d477509bae16700	reader-206	reopen		Reopened by the reader: coverage rested on the owner bundling its own operation, which the lead holds for the owner's ruling (#3673); the card gets unfixed: no-vouch.
+2026-12-22T21:49:04Z	signer-upgrade-only|0x7af6b17047c1db6cb54347fdea45cf9179075bfa	a-7af6b170	author	finding	confirmed INFORMATIONAL PQ-17 as ethereumrandbridge-7af6b170-rotate-signer-before-migrating
+2026-12-22T21:49:45Z	wallets-fixed-signers|0xc19ee7b6e4204dca883d4eb8449ee5f25cf0a0e4	a-c19ee7b6	author	finding	confirmed INFORMATIONAL PQ-19 as account-c19ee7b6-signed-shortcut-lost
+2026-12-22T21:50:30Z	wallets-fixed-signers|0x27b90afd62e5fc9b1dd22721f385fe1d4349943a	reader-206	author	finding	confirmed INFORMATIONAL PQ-19 as accesspoint-27b90afd-signed-shortcut-lost
+2026-12-22T21:50:34Z	wallets-fixed-signers|0x9392c6a8a0b5d49cc697b8242d477509bae16700	reader-206	author	finding	confirmed INFORMATIONAL PQ-19 as multiecdsavalidatornew-9392c6a8-signed-shortcut-lost
+2026-12-22T21:50:46Z	wallets-fixed-signers|0x8c4496ba340afe5ac4148cfea9ccbbcd54093143	a-8c4496ba	author	finding	confirmed INFORMATIONAL PQ-17 as multipleownerecdsavalidator-8c4496ba-rotate-signer-before-migrating
+2026-12-22T21:50:59Z	signer-upgrade-only|0xc735478ef7562ecc37662fc7c5e521eb835f9dab	reader-206	author	finding	confirmed INFORMATIONAL PQ-17 as peggy-c735478e-rotate-signer-before-migrating
+2026-12-22T21:52:55Z	wallets-fixed-signers|0x448cbd4f6a4b37f6d941c93f389153c90a09e594	reader-206	author	finding	confirmed INFORMATIONAL PQ-19 as ecdsavalidator-448cbd4f-signed-shortcut-lost
+2026-12-22T21:54:07Z	wallets-fixed-signers|0x8c4496ba340afe5ac4148cfea9ccbbcd54093143	reader-206	author	finding	confirmed INFORMATIONAL PQ-17 as multipleownerecdsavalidator-8c4496ba-rotate-signer-before-migrating
+2026-12-22T21:54:10Z	wallets-fixed-signers|0x27b90afd62e5fc9b1dd22721f385fe1d4349943a	reader-206	reader	moved	Kinto smart account behind a beacon; moved from PQ-17 to PQ-19, INFORMATIONAL, unfixed: no-vouch. The owner's signed operations are recovered in ERC-4337 validation before its code can vouch; it still calls execute itself. The refuter agreed with the card. Reader's correction: the author read it as covered because the owner could bundle its own operation; the lead holds that for the owner's ruling (#3673), so the card stays unfixed.
+2026-12-22T21:54:19Z	signer-upgrade-only|0x7af6b17047c1db6cb54347fdea45cf9179075bfa	r-7af6b170	refuter	agree	
+2026-12-22T21:54:25Z	wallets-fixed-signers|0xc19ee7b6e4204dca883d4eb8449ee5f25cf0a0e4	r-c19ee7b6	refuter	agree	
+2026-12-22T21:54:26Z	wallets-fixed-signers|0x9392c6a8a0b5d49cc697b8242d477509bae16700	reader-206	reader	moved	Kernel multi-owner validator; moved from PQ-17 to PQ-19, INFORMATIONAL, unfixed: no-vouch. Owners lose signed operations and ERC-1271 signatures and keep the direct call to the wallet. The refuter agreed with the card. Reader's correction: no-vouch added, as on the confirmed Kernel validator cards, because self-bundling waits for the owner's ruling (#3673).
+2026-12-22T21:54:46Z	wallets-fixed-signers|0x448cbd4f6a4b37f6d941c93f389153c90a09e594	reader-206	reader	moved	Kernel ECDSA validator; moved from PQ-17 to PQ-19, INFORMATIONAL, unfixed: no-vouch. Reader's corrections after the refuter's two objections: unfixed: no-vouch added (operations recover in validation, ERC-1271 signatures in a counterparty's transaction), and the flat sentence now says why the owner cannot vouch. The author's open question (who uses the module) is answered: Kernel 0.2.3 account 0x19445902 has it as default validator, and the direct calls now run on that account.
+2026-12-22T21:55:00Z	wallets-fixed-signers|0xb0b1431c33f17d85f1847b4b416d9d13364164c1	r-b0b1431c	refuter	agree	
+2026-12-22T21:56:27Z	wallets-fixed-signers|0x00000000000030bcc832f7d657f50d6be35c92b3	a-00000000	author	finding	candidate INFORMATIONAL PQ-17 as sessionmanager-00000000-rotate-signer-before-migrating
+2026-12-22T21:59:00Z	wallets-fixed-signers|0x8c4496ba340afe5ac4148cfea9ccbbcd54093143	r-8c4496ba	refuter	disagree	unfixed: the card should say no-vouch: the recovery runs in ERC-4337 validation, reachable only from the EntryPoint, before the owner's code can vouch (ruling on ERC-4337 validation); pattern/justification: the addOwner replacement is on the wallet, not at this address, so it does not make this module covered (#4265); keep PQ-17 INFORMATIONAL with unfixed no-vouch
+2026-12-22T22:00:26Z	signer-upgrade-only|0xb599e866d6c04db3925f95f3e0032941283bdc20	a-b599e866	author	not-affected	not-affected
+2026-12-22T22:00:36Z	wallets-fixed-signers|0x8c4496ba340afe5ac4148cfea9ccbbcd54093143	reader-206	author	finding	confirmed INFORMATIONAL PQ-17 as multipleownerecdsavalidator-8c4496ba-rotate-signer-before-migrating
+2026-12-22T22:00:41Z	wallets-fixed-signers|0x00000000000030bcc832f7d657f50d6be35c92b3	reader-206	author	finding	confirmed INFORMATIONAL PQ-17 as sessionmanager-00000000-rotate-signer-before-migrating
+2026-12-22T22:04:01Z	wallets-fixed-signers|0x0000000057ade31957c141476ae5593aa6b4f4d8	a-00000000	author	finding	confirmed INFORMATIONAL PQ-17 as wallet-00000000-signer-upgrade-only
+2026-12-22T22:04:31Z	signer-upgrade-only|0x8fd304a6493f6169b147ae6fc929c0fe0ea42279	reader-206	add		The ZENPASS proxy that runs this implementation and has its own signer.
+2026-12-22T22:05:09Z	signer-upgrade-only|0x7af6b17047c1db6cb54347fdea45cf9179075bfa	reader-206	reader	moved	Rand bridge; re-labelled from an upgrade-only signer to a set that only its own signatures replace, PQ-17, INFORMATIONAL, funds-locked, unfixed: third-party (#4627). Anyone submits the guardians' signatures and the users waiting on a release lose; three migrated guardians out of eight stop releases and rotations alike. It holds 2.05 USDT. The refuter agreed; no correction.
+2026-12-22T22:05:51Z	wallets-fixed-signers|0xc19ee7b6e4204dca883d4eb8449ee5f25cf0a0e4	reader-206	reader	moved	SimpleAccount-style wallet with a fixed owner; moved from PQ-17 to PQ-19, INFORMATIONAL, unfixed: no-vouch. The owner's signed operations and ERC-1271 answers are lost, and it still calls execute directly. The refuter agreed; no correction.
+2026-12-22T22:06:41Z	wallets-fixed-signers|0xb0b1431c33f17d85f1847b4b416d9d13364164c1	reader-206	reader	moved	Kernel authorization validator; moved from PQ-17 to PQ-19, INFORMATIONAL, unfixed: no-vouch. The owner is read from the wallet's default validator, so it is not fixed; its signed authorization is recovered in ERC-4337 validation, and it still calls the wallet directly. The refuter agreed; no correction.
+2026-12-22T22:06:53Z	signer-upgrade-only|0x3517dc9df38e05ade7333c0d823ab9eb36806796	a-3517dc9d	author	finding	candidate INFORMATIONAL PQ-17 as contract-3517dc9d-rotate-signer-before-migrating
+2026-12-22T22:07:01Z	wallets-fixed-signers|0x8c4496ba340afe5ac4148cfea9ccbbcd54093143	reader-206	reader	moved	Etherspot validator module; re-labelled from fixed signers to owners a wallet can replace, PQ-17, INFORMATIONAL, unfixed: no-vouch. The recovery runs in ERC-4337 validation. The owner can add a key by a direct call, but on the wallet, not at this module. I first corrected the draft to covered on that ground; the refuter objected, and I restored no-vouch, as the confirmed card of the sibling module 0x0ea25bf9 says. The lead is asked on the task whether #4302 reaches this case.
+2026-12-22T22:09:09Z	wallets-fixed-signers|0x00000000000030bcc832f7d657f50d6be35c92b3	r-00000000	refuter	agree	
+2026-12-22T22:09:09Z	wallets-fixed-signers|0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d	a-361c9a7b	author	not-affected	not-affected
+2026-12-22T22:09:57Z	signer-upgrade-only|0xa8184b4bfb97f6cc4868e13a9bdba92c4931b927	a-a8184b4b	author	not-affected	not-affected
+2026-12-22T22:10:57Z	signer-upgrade-only|0xb599e866d6c04db3925f95f3e0032941283bdc20	r-b599e866	refuter	agree	
+2026-12-22T22:11:09Z	wallets-fixed-signers|0x00000000000030bcc832f7d657f50d6be35c92b3	reader-206	author	finding	confirmed INFORMATIONAL PQ-17 as sessionmanager-00000000-rotate-signer-before-migrating
+2026-12-22T22:12:38Z	wallets-fixed-signers|0x0000000057ade31957c141476ae5593aa6b4f4d8	r-00000000	refuter	disagree	justification: the wallet does not 'work' today; its EntryPoint calls revert on an expired ENS name, so it should say only commit and a 3.5-day upgrade still move the ETH
+2026-12-22T22:14:12Z	signer-upgrade-only|0x84664438ee9ac81d505ac854e1912e9b6e059b9a	reader-206	add		The proxy that runs this NamingConvention implementation and has its own signer.
+2026-12-22T22:14:20Z	wallets-fixed-signers|0x834a788ab3d879956382a7e6425fad46dba1cc3b	reader-206	add		The MneeSmartWallet clone in use that holds the most (0.4 MNEE); the other is 0x1a197e2a.
+2026-12-22T22:15:32Z	wallets-fixed-signers|0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d	r-361c9a7b	refuter	agree	
+2026-12-22T22:15:46Z	signer-upgrade-only|0xb0dc5e382651a35a7d7d5ec2034de3c2e6c86b1a	a-b0dc5e38	author	not-affected	not-affected
+2026-12-22T22:16:07Z	wallets-fixed-signers|0x0000000057ade31957c141476ae5593aa6b4f4d8	reader-206	author	finding	confirmed INFORMATIONAL PQ-17 as wallet-00000000-signer-upgrade-only
+2026-12-22T22:17:06Z	wallets-fixed-signers|0x00000000000030bcc832f7d657f50d6be35c92b3	reader-206	reader	moved	Session module of a smart wallet; re-labelled from fixed signers to keys a wallet's session configuration replaces, PQ-17, INFORMATIONAL, covered (no unfixed). The author left open how wallets reach the module; an index of traces shows one wallet, 0xf2b61690, and it calls the module from execute, which any account may send, so a key's own account can send and vouch. The refuter agreed and added that ERC-4337 is off in that wallet code; the notes and a check say so.
+2026-12-22T22:17:59Z	signer-upgrade-only|0xa8184b4bfb97f6cc4868e13a9bdba92c4931b927	r-a8184b4b	refuter	agree	
+2026-12-22T22:18:22Z	signer-upgrade-only|0x9a632c023fb385cfe49debd8d29a8858b7d29f14	a-9a632c02	author	finding	confirmed INFORMATIONAL PQ-21 as minimalmpcaccountfactory-9a632c02-entry-by-own-signature-only
+2026-12-22T22:18:49Z	signer-upgrade-only|0xd8ba11bccf554055b451c2b730e536e18f9361f0	a-d8ba11bc	author	not-affected	not-affected
+2026-12-22T22:19:16Z	signer-upgrade-only|0xfafcfcec4e29e9b4ecc8c0a3f7df1011580eeef2	a-fafcfcec	author	finding	confirmed INFORMATIONAL PQ-17 as gateway-fafcfcec-signer-upgrade-only
+2026-12-22T22:19:34Z	signer-upgrade-only|0xb599e866d6c04db3925f95f3e0032941283bdc20	r-b599e866-2	refuter	agree	
+2026-12-22T22:20:39Z	wallets-fixed-signers|0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d	r-361c9a7b-2	refuter	agree	
+2026-12-22T22:21:37Z	wallets-fixed-signers|0x0000000057ade31957c141476ae5593aa6b4f4d8	reader-206	reader	moved	ERC-4337 wallet with its signer in the code; re-labelled from fixed signers to a signer an upgrade replaces, PQ-17, INFORMATIONAL, funds-locked, unfixed: no-vouch. Reader's correction after the refuter: the justification no longer says the wallet works today, and the card says that its calls through the EntryPoint already revert on an expired ENS name, so only a commitment and an upgrade 3.5 days later move its 0.016 ETH.
+2026-12-22T22:21:44Z	signer-upgrade-only|0xb599e866d6c04db3925f95f3e0032941283bdc20	reader-206	reader	removed	ZENPASS implementation, not affected: never initialized, its signer and owner read zero and a zero recovery is refused. Two refuters agreed. The proxy that runs it, 0x8fd304a6, has its own row.
+2026-12-22T22:22:29Z	signer-upgrade-only|0x3517dc9df38e05ade7333c0d823ab9eb36806796	r-3517dc9d	refuter	disagree	what-1: the white-list round has been shut since 2024-04-08 (start slot 0x12 plus 64,800 s); the card should say the signed path is dormant and that the owner can reopen it with setIDOStartTime.
+2026-12-22T22:22:41Z	wallets-fixed-signers|0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d	reader-206	reader	removed	MneeSmartWallet implementation, not affected: initializers are disabled and its owner reads zero, so no key is trusted here. Two refuters agreed. Two clones run it; the one that holds the most, 0x834a788a, has its own row, and the other is 0x1a197e2a.
+2026-12-22T22:22:47Z	signer-upgrade-only|0x1268602a133d88887366a60732bc59ccd4610b1d	a-1268602a	author	finding	confirmed INFORMATIONAL PQ-17 as tenupethbridgev2-1268602a-signer-upgrade-only
+2026-12-22T22:22:49Z	signer-upgrade-only|0xea3c9839e32ec34b8ec2f207369bd70bb016458d	reader-206	add		The KGears proxy that runs this implementation.
+2026-12-22T22:22:52Z	signer-upgrade-only|0x94e423698711a63e27396d920d947c1c8bf57318	reader-206	add		The ZenX wallet that holds the most (34.7 USDT) of the nine the factory deployed; the study's claim is about the wallets' code.
+2026-12-22T22:24:51Z	signer-upgrade-only|0xbcf7c21f35d2dc68271b9e61ce59f7b6fd17c57b	a-bcf7c21f	author	not-affected	not-affected
+2026-12-22T22:24:56Z	signer-upgrade-only|0xb0dc5e382651a35a7d7d5ec2034de3c2e6c86b1a	r-b0dc5e38	refuter	agree	
+2026-12-22T22:25:15Z	signer-upgrade-only|0xfafcfcec4e29e9b4ecc8c0a3f7df1011580eeef2	r-fafcfcec	refuter	agree	
+2026-12-22T22:25:19Z	signer-upgrade-only|0xa8184b4bfb97f6cc4868e13a9bdba92c4931b927	r-a8184b4b-2	refuter	agree	
+2026-12-22T22:25:33Z	signer-upgrade-only|0xd8ba11bccf554055b451c2b730e536e18f9361f0	r-d8ba11bc	refuter	agree	
+2026-12-22T22:25:39Z	signer-upgrade-only|0x9a632c023fb385cfe49debd8d29a8858b7d29f14	r-9a632c02	refuter	disagree	impact/pattern: funds pre-sent to a wallet's counterfactual address (documented at line 338) lock if the key takes code before deploy; PQ-16 with funds-locked, not PQ-21 liveness; action: createAccount ignores the sender, so the key's account sending the deploy helps only if its code vouches for the signature in that transaction
+2026-12-22T22:25:46Z	signer-upgrade-only|0x3517dc9df38e05ade7333c0d823ab9eb36806796	reader-206	author	finding	candidate INFORMATIONAL PQ-17 as contract-3517dc9d-rotate-signer-before-migrating
+2026-12-22T22:26:22Z	signer-upgrade-only|0x1268602a133d88887366a60732bc59ccd4610b1d	r-1268602a	refuter	agree	
+2026-12-22T22:28:54Z	signer-upgrade-only|0xa8184b4bfb97f6cc4868e13a9bdba92c4931b927	reader-206	reader	removed	NamingConvention implementation, not affected: never initialized, its signer and owner read zero and a zero recovery is refused. Two refuters agreed. The proxy that runs it, 0x84664438, has its own row.
+2026-12-22T22:29:09Z	signer-upgrade-only|0x3517dc9df38e05ade7333c0d823ab9eb36806796	reader-206	reader	moved	Sale proxy with unverified code; re-labelled from an upgrade-only signer to trusted keys the owner adds and removes, PQ-17, INFORMATIONAL, covered (no unfixed). A candidate, as bytecode evidence is. Reader's correction after the refuter: the white list round ended in April 2024, so the card now says the path is dormant and that the owner can reopen it.
+2026-12-22T22:29:17Z	signer-upgrade-only|0xfafcfcec4e29e9b4ecc8c0a3f7df1011580eeef2	reader-206	reader	kept	Secret Network gateway proxy; PQ-17, INFORMATIONAL, unfixed: third-party. Anyone submits results signed by one key that is a constant in the code, and only an upgrade by the ProxyAdmin's owner replaces it. The refuter agreed; no correction.
+2026-12-22T22:29:22Z	signer-upgrade-only|0x1268602a133d88887366a60732bc59ccd4610b1d	reader-206	reader	kept	Tenup bridge proxy; PQ-17, INFORMATIONAL, unfixed: third-party. Recipients send withdrawals signed by one validator key they cannot make vouch, and only the owner's upgrade replaces it. It holds 105,443.965 TUP, unpriced, so whose stays empty. The refuter agreed; no correction.
+2026-12-22T22:29:27Z	signer-upgrade-only|0xbcf7c21f35d2dc68271b9e61ce59f7b6fd17c57b	r-bcf7c21f	refuter	agree	
+2026-12-22T22:29:46Z	signer-upgrade-only|0x9a632c023fb385cfe49debd8d29a8858b7d29f14	reader-206	author	finding	confirmed INFORMATIONAL PQ-21 as minimalmpcaccountfactory-9a632c02-entry-by-own-signature-only
+2026-12-22T22:30:11Z	signer-upgrade-only|0x9a632c023fb385cfe49debd8d29a8858b7d29f14	reader-206	reader	moved	ZenX wallet factory; moved from PQ-17 to PQ-21, INFORMATIONAL, covered (no unfixed): the key's own account can send the deploy and vouch. After the refuter: the action now says send and vouch, and the notes name the documented funding of an address before its deploy. I kept PQ-21 and liveness against the refuter's PQ-16 and funds-locked: the signature deploys a wallet and releases nothing held here, no funded undeployed wallet is shown, and the confirmed accountfactory-9f98a3d5 reads the same way. The old claim is about the wallets, and the one that holds the most, 0x94e42369, has its own row.
+2026-12-22T22:30:38Z	signer-upgrade-only|0x4c6a04989eece4f0082f202d12749d06899a224d	reader-206	add		The RugStubs proxy, the one address traces show running this implementation.
+2026-12-22T22:30:48Z	wallets-fixed-signers|0xc43f418db35a15a5b4f33b4acd489649f09712f7	a-c43f418d	author	not-affected	not-affected
+2026-12-22T22:32:14Z	signer-upgrade-only|0xd8ba11bccf554055b451c2b730e536e18f9361f0	r-d8ba11bc-2	refuter	agree	
+2026-12-22T22:32:22Z	wallets-fixed-signers|0x0740ed7c11b9da33d9c80bd76b826e4e90cc1906	a-0740ed7c	author	finding	candidate INFORMATIONAL PQ-17 as multipleownerecdsavalidator-0740ed7c-rotate-signer-before-migrating
+2026-12-22T22:32:22Z	wallets-fixed-signers|0x8184252c2f231fec64d68fb88cc98186902ea688	a-8184252c	author	finding	confirmed INFORMATIONAL PQ-17 as laserwallet-8184252c-rotate-signer-before-migrating
+2026-12-22T22:32:42Z	signer-upgrade-only|0xb0dc5e382651a35a7d7d5ec2034de3c2e6c86b1a	r-b0dc5e38-2	refuter	agree	
+2026-12-22T22:34:06Z	signer-upgrade-only|0xbcf7c21f35d2dc68271b9e61ce59f7b6fd17c57b	r-bcf7c21f-2	refuter	agree	
+2026-12-22T22:34:55Z	signer-upgrade-only|0xb0dc5e382651a35a7d7d5ec2034de3c2e6c86b1a	reader-206	author	not-affected	not-affected
+2026-12-22T22:34:57Z	signer-upgrade-only|0xd8ba11bccf554055b451c2b730e536e18f9361f0	reader-206	reader	removed	KGears implementation, not affected: its initializers are disabled and its owner reads zero, so nothing can be claimed here. Two refuters agreed. The proxy that runs it, 0xea3c9839, has its own row.
+2026-12-22T22:34:59Z	signer-upgrade-only|0xbcf7c21f35d2dc68271b9e61ce59f7b6fd17c57b	reader-206	reader	removed	RugStubs implementation, not affected: locked at deployment, with no owner and no sale stage, so mint reverts before the signature check. Two refuters agreed. An index of traces shows one proxy running it, 0x4c6a0498, which has its own row.
+2026-12-22T22:35:04Z	signer-upgrade-only|0xb0dc5e382651a35a7d7d5ec2034de3c2e6c86b1a	reader-206	reader	removed	Retired Gluon derivatives logic, not affected: Gluon calls only app 3's current logic, 0xdfbfe895, which has its own card, and nothing can make this one current again. Two refuters agreed. Reader's correction after the second: the disproof said Gluon could never call this address; its owners could register a new app that points here, but that pays nothing, so the sentence now speaks of app 3 only.
+2026-12-22T22:35:07Z	wallets-fixed-signers|0x8878468e8f465d5fa57f9bff2c4c75b7626e8be8	reader-206	add		The ZeroDevPluginSafe proxy that ran this code most (21 calls); the other is 0xecf60cb3. Neither holds ETH.
+2026-12-22T22:35:09Z	wallets-fixed-signers|0x0740ed7c11b9da33d9c80bd76b826e4e90cc1906	reader-206	author	finding	confirmed INFORMATIONAL PQ-17 as multipleownerecdsavalidator-0740ed7c-rotate-signer-before-migrating
+2026-12-22T22:36:11Z	signer-upgrade-only|0xc6164272365951bd824a24502d26556526044eac	a-c6164272	author	finding	confirmed INFORMATIONAL PQ-17 as rewardpooltemplate-r2-c6164272-signer-upgrade-only
+2026-12-22T22:38:11Z	signer-upgrade-only|0x1268602a133d88887366a60732bc59ccd4610b1d	reader-206	file	kept	findings/tenupethbridgev2-1268602a-signer-upgrade-only.md
+2026-12-22T22:38:11Z	signer-upgrade-only|0x162d8ebf644f3e189c9ce604cf2be6a29a869f2c	reader-206	file	kept	findings/baysidetoolboxdiamond-162d8ebf-signer-upgrade-only.md
+2026-12-22T22:38:11Z	signer-upgrade-only|0x3517dc9df38e05ade7333c0d823ab9eb36806796	reader-206	file	moved	findings/contract-3517dc9d-rotate-signer-before-migrating.md
+2026-12-22T22:38:11Z	signer-upgrade-only|0x7af6b17047c1db6cb54347fdea45cf9179075bfa	reader-206	file	moved	findings/ethereumrandbridge-7af6b170-rotate-signer-before-migrating.md
+2026-12-22T22:38:11Z	signer-upgrade-only|0x9a632c023fb385cfe49debd8d29a8858b7d29f14	reader-206	file	moved	findings/minimalmpcaccountfactory-9a632c02-entry-by-own-signature-only.md
+2026-12-22T22:38:11Z	signer-upgrade-only|0x9bba00532d2359c00bdb33e4a8116d0f03b6d30a	reader-206	file	removed	
+2026-12-22T22:38:11Z	signer-upgrade-only|0xa8184b4bfb97f6cc4868e13a9bdba92c4931b927	reader-206	file	removed	
+2026-12-22T22:38:11Z	signer-upgrade-only|0xb0dc5e382651a35a7d7d5ec2034de3c2e6c86b1a	reader-206	file	removed	
+2026-12-22T22:38:11Z	signer-upgrade-only|0xb599e866d6c04db3925f95f3e0032941283bdc20	reader-206	file	removed	
+2026-12-22T22:38:11Z	signer-upgrade-only|0xbcf7c21f35d2dc68271b9e61ce59f7b6fd17c57b	reader-206	file	removed	
+2026-12-22T22:38:11Z	signer-upgrade-only|0xd8ba11bccf554055b451c2b730e536e18f9361f0	reader-206	file	removed	
+2026-12-22T22:38:11Z	signer-upgrade-only|0xfafcfcec4e29e9b4ecc8c0a3f7df1011580eeef2	reader-206	file	kept	findings/gateway-fafcfcec-signer-upgrade-only.md
+2026-12-22T22:38:11Z	wallets-fixed-signers|0x00000000000030bcc832f7d657f50d6be35c92b3	reader-206	file	moved	findings/sessionmanager-00000000-rotate-signer-before-migrating.md
+2026-12-22T22:38:11Z	wallets-fixed-signers|0x0000000057ade31957c141476ae5593aa6b4f4d8	reader-206	file	moved	findings/wallet-00000000-signer-upgrade-only.md
+2026-12-22T22:38:11Z	wallets-fixed-signers|0x27b90afd62e5fc9b1dd22721f385fe1d4349943a	reader-206	file	moved	findings/accesspoint-27b90afd-signed-shortcut-lost.md
+2026-12-22T22:38:11Z	wallets-fixed-signers|0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d	reader-206	file	removed	
+2026-12-22T22:38:11Z	wallets-fixed-signers|0x448cbd4f6a4b37f6d941c93f389153c90a09e594	reader-206	file	moved	findings/ecdsavalidator-448cbd4f-signed-shortcut-lost.md
+2026-12-22T22:38:11Z	wallets-fixed-signers|0x8c4496ba340afe5ac4148cfea9ccbbcd54093143	reader-206	file	moved	findings/multipleownerecdsavalidator-8c4496ba-rotate-signer-before-migrating.md
+2026-12-22T22:38:11Z	wallets-fixed-signers|0x9392c6a8a0b5d49cc697b8242d477509bae16700	reader-206	file	moved	findings/multiecdsavalidatornew-9392c6a8-signed-shortcut-lost.md
+2026-12-22T22:38:11Z	wallets-fixed-signers|0xb0b1431c33f17d85f1847b4b416d9d13364164c1	reader-206	file	moved	findings/authorizationvalidator-b0b1431c-signed-shortcut-lost.md
+2026-12-22T22:38:11Z	wallets-fixed-signers|0xc19ee7b6e4204dca883d4eb8449ee5f25cf0a0e4	reader-206	file	moved	findings/account-c19ee7b6-signed-shortcut-lost.md
+2026-12-22T22:38:23Z	wallets-fixed-signers|0x8184252c2f231fec64d68fb88cc98186902ea688	r-8184252c	refuter	agree	
+2026-12-22T22:38:28Z	wallets-fixed-signers|0xc43f418db35a15a5b4f33b4acd489649f09712f7	r-c43f418d	refuter	agree	
