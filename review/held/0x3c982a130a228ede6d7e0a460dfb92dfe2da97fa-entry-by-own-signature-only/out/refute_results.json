@@ -1,0 +1,158 @@
+[
+ {
+  "id": "code",
+  "says": "the address runs its verified code directly, 22,703 bytes, not a proxy",
+  "status": "ok",
+  "found": "contract, 22,703 bytes"
+ },
+ {
+  "id": "breed",
+  "says": "breedUsingMarketplace is the marketplace entry point taking a listing signature",
+  "status": "ok",
+  "found": "/home/paras/roaring-leaders/contracts/GenesisRoaringRoccstars.sol lines 123-123 (the run's source cache): function breedUsingMarketplace(uint256 firstTokenId, uint256 secondTokenId, bool instantCooldown, address renter, bool a"
+ },
+ {
+  "id": "hashfn",
+  "says": "hashListing binds the token id, rental fee and expiry",
+  "status": "ok",
+  "found": "/home/paras/roaring-leaders/contracts/GenesisRoaringRoccstars.sol lines 78-84 (the run's source cache): function hashListing(uint256 tokenId, uint256 rentalFee, uint256 expiry) public pure returns (bytes32) { return keccak25"
+ },
+ {
+  "id": "hashtoverify",
+  "says": "the hash covers the renter's token id, the rental fee and the expiry",
+  "status": "ok",
+  "found": "/home/paras/roaring-leaders/contracts/GenesisRoaringRoccstars.sol lines 136-136 (the run's source cache): bytes32 hashToVerify = hashListing(acceptorIsFirstOwner ? secondTokenId : firstTokenId, rentalFee, expiry);"
+ },
+ {
+  "id": "recover",
+  "says": "the recovered ECDSA signer must equal the renter named in the call",
+  "status": "ok",
+  "found": "/home/paras/roaring-leaders/contracts/GenesisRoaringRoccstars.sol lines 137-137 (the run's source cache): require(renter == hashToVerify.toEthSignedMessageHash().recover(listingSignature), \"Invalid listing signature\");"
+ },
+ {
+  "id": "ecrecover",
+  "says": "ECDSA.recover calls the ecrecover precompile with all remaining gas",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 79-79 (the run's source cache): address signer = ecrecover(hash, v, r, s);"
+ },
+ {
+  "id": "zero",
+  "says": "an empty recovery becomes address zero and reverts",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol lines 80-80 (the run's source cache): require(signer != address(0), \"ECDSA: invalid signature\");"
+ },
+ {
+  "id": "ownercheck",
+  "says": "the caller must own one token and the renter the other",
+  "status": "ok",
+  "found": "/home/paras/roaring-leaders/contracts/GenesisRoaringRoccstars.sol lines 130-132 (the run's source cache): require(genesisRoarStakingContractInstance.hasDepositsOrOwns(acceptorIsFirstOwner ? msg.sender : renter, tokenIds), \"Not"
+ },
+ {
+  "id": "fee",
+  "says": "the caller pays the rental fee to the renter",
+  "status": "ok",
+  "found": "/home/paras/roaring-leaders/contracts/GenesisRoaringRoccstars.sol lines 140-140 (the run's source cache): roarTokenContractInstance.transferFrom(msg.sender, renter, rentalFee * 10 ** 18);"
+ },
+ {
+  "id": "mint",
+  "says": "the caller receives the new cub",
+  "status": "ok",
+  "found": "/home/paras/roaring-leaders/contracts/GenesisRoaringRoccstars.sol lines 143-143 (the run's source cache): _safeMint(msg.sender, _tokenIdCounter.current());"
+ },
+ {
+  "id": "breedgen",
+  "says": "breedGenesisLeaders requires the caller to own both tokens, so it is not a direct path for a renter",
+  "status": "ok",
+  "found": "/home/paras/roaring-leaders/contracts/GenesisRoaringRoccstars.sol lines 100-108 (the run's source cache): function breedGenesisLeaders(uint256 firstTokenId, uint256 secondTokenId, bool instantCooldown) public { require(_tokenI"
+ },
+ {
+  "id": "flip",
+  "says": "the owner can toggle breeding with flipBreedingState",
+  "status": "ok",
+  "found": "/home/paras/roaring-leaders/contracts/GenesisRoaringRoccstars.sol lines 67-69 (the run's source cache): function flipBreedingState() public onlyOwner { breedingIsActive = !breedingIsActive; }"
+ },
+ {
+  "id": "setvars",
+  "says": "the owner can raise the maximum supply with setVariables",
+  "status": "ok",
+  "found": "/home/paras/roaring-leaders/contracts/GenesisRoaringRoccstars.sol lines 71-76 (the run's source cache): function setVariables(uint256 newRoarPrice, uint256 maxCubSupply, uint256 newCooldown, uint256 newCooldownPillPrice) pub"
+ },
+ {
+  "id": "onlyowner",
+  "says": "onlyOwner restricts the call to the owner",
+  "status": "ok",
+  "found": "@openzeppelin/contracts/access/Ownable.sol lines 42-45 (the run's source cache): modifier onlyOwner() { require(owner() == _msgSender(), \"Ownable: caller is not the owner\"); _; }"
+ },
+ {
+  "id": "active",
+  "says": "breeding is switched off at the block",
+  "status": "ok",
+  "found": "False"
+ },
+ {
+  "id": "total",
+  "says": "100 tokens exist at the block",
+  "status": "ok",
+  "found": "100"
+ },
+ {
+  "id": "max",
+  "says": "the maximum supply is 100 at the block",
+  "status": "ok",
+  "found": "100"
+ },
+ {
+  "id": "counter",
+  "says": "the token counter is 100 at the block, at the maximum",
+  "status": "ok",
+  "found": "0x0000000000000000000000000000000000000000000000000000000000000064"
+ },
+ {
+  "id": "owner",
+  "says": "the owner at the block is 0x20601758550ea4391cda5a8e2c47b462f3f31c30",
+  "status": "ok",
+  "found": "0x20601758550ea4391cda5a8e2c47b462f3f31c30"
+ },
+ {
+  "id": "ownercode",
+  "says": "the owner is an account without code at the block",
+  "status": "ok",
+  "found": "empty, 0 bytes"
+ },
+ {
+  "id": "ownernonce",
+  "says": "the owner has sent 1,452 transactions",
+  "status": "ok",
+  "found": "1452"
+ },
+ {
+  "id": "no1271",
+  "says": "the runtime code has no ERC-1271 isValidSignature function",
+  "status": "ok",
+  "found": "0x1626ba7e absent"
+ },
+ {
+  "id": "no1271legacy",
+  "says": "the runtime code has no legacy isValidSignature function",
+  "status": "ok",
+  "found": "0x20c13b0b absent"
+ },
+ {
+  "id": "eth",
+  "says": "the contract holds no ETH at the block",
+  "status": "ok",
+  "found": "0"
+ },
+ {
+  "id": "reaches",
+  "says": "with breeding active and supply below the cap, a call from another account reaches the renter signature check and reverts",
+  "status": "ok",
+  "found": "reverted (eth_call: {'code': 3, 'message': 'execution reverted: Invalid listing signature', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000)"
+ },
+ {
+  "id": "eip",
+  "says": "the amended EIP-8151 returns nothing for an account with real code that has not vouched, and still recovers an EIP-7702 delegation",
+  "status": "skip",
+  "found": "a written record, not re-run"
+ }
+]
