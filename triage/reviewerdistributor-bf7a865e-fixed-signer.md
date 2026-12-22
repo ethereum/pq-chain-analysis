@@ -114,7 +114,7 @@ checks:
   call: '0xbf7a865e8dbd1b8c97dc34e99efe3d779c671cf9'
   fn: teeSigner()(address)
   is: '0x0000000000000000000000000000000000000000'
-  says: the TEE signer is not set at the block, so the owner can still set it once
+  says: the owner has not configured the TEE signer at the block; only the owner can configure it, once
   for:
   - notes
 - id: owner
@@ -204,7 +204,7 @@ The constructor (54-79) sets immutable collection, owner, N and the registration
 
 - Header facts from the scaffold at block 26,684,592: verified ReviewerDistributor; 6,468 bytes; proxy slots empty; owner() 0x6b46fee7 (no code, nonce 9).
 - State: teeSigner() is the zero address, funded 5 of N = 5, slotIndex 0, registrationEnd 1802386800 (2027-02-12), challengeEnd 1810677600; collection 0x7b833459 balanceOf(this, 1) = 5.
-- The signer is not set yet: the live owner can set it once, so the signed path is dormant, not closed. Until it is set, ping reverts NoTEEInitialized and no token moves.
+- The owner has not configured the TEE signer; only the owner can configure it, once, and the owner is live, so the signed path is dormant, not closed. Until it is configured, ping reverts NoTEEInitialized and no token moves.
 - Ruled out: PQ-15: no reviewer holds a payout signature before ping; registration and challenge each check a signature in the call that uses it.
 - Ruled out: ERC-1271; ECDSA.tryRecover calls ecrecover only. Fixed gas: tryRecover forwards all gas.
 - Use: Xatu shows no transaction to it since its deployment at block 26,399,367.
