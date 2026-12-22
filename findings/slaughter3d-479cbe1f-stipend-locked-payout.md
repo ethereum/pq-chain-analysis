@@ -2,7 +2,7 @@
 id: slaughter3d-479cbe1f-stipend-locked-payout
 format: 2
 title: 'One loser''s code blocks the refund line of every loser behind it'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Refunds leave one by one by transfer; a coded player at the head can''t be paid and blocks everyone behind it.'
 category: migration-notice
@@ -77,7 +77,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Payoutnextrefund pays the line's head by transfer (184) with no skip; nobody is in line and the pot is under 0.1 ETH, so it is dormant as the card says"
+  claims: "1b5540d1027479987ffe115acb6456a9b9213eab0c2f27c838d84a9cf7cffb6c"
 related: []
 ---
 
@@ -109,3 +115,4 @@ Contract 0xa76daa02 is a later version, with 500 players in line and a card of i
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

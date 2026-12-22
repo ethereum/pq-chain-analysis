@@ -2,7 +2,7 @@
 id: nftboxesbox-70732c08-stipend-locked-payout
 format: 2
 title: 'One payee''s code locks the whole team''s share of an NFT box sale'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'All shares of a box leave in one call by transfer; if one payee''s code refuses it, nobody is paid.'
 category: migration-notice
@@ -38,7 +38,7 @@ checks:
   file: NFTBoxesBox.sol
   line: 1841
   has: 'team.push(payable(0x3428B1746Dfd26C7C725913D829BE2706AA89B2e));'
-  says: 'the payee is stored when it pays in'
+  says: 'the team is set at deployment'
   for: [what, evidence-1, whose]
 - id: push
   source: '0x70732c08fb6dbb06a64bf619c816c22aed12267a'
@@ -105,7 +105,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: distributeShares is public and pays team and artists by transfer in one loop (2094, 2098); push runs back it; only the owner can swap out a payee"
+  claims: "9886e662a341b59a4ef1cae8f4cb42ccfcc8797cf5186345faa6f109f007f0b5"
 related: []
 ---
 
@@ -137,3 +143,4 @@ At the block: balance 4.4075 ETH, 12 boxes, box 12 sold out and not shared. The 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.

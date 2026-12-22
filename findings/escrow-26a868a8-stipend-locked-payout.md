@@ -1,10 +1,10 @@
 ---
 id: escrow-26a868a8-stipend-locked-payout
 format: 2
-title: 'One party''s code blocks the other party''s payout from an escrow'
-status: candidate
+title: 'An escrow party whose code refuses the stipend loses its share'
+status: confirmed
 severity: INFORMATIONAL
-justification: 'An agreed payout leaves in one call by transfer; if either party''s code refuses it, neither party is paid.'
+justification: 'Each party is paid only by transfer; if its receive can''t take the stipend even warm, its share can''t leave.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -38,7 +38,7 @@ checks:
   file: Escrow.sol
   line: 53
   has: 'address public party_a;'
-  says: 'the payee is stored when it pays in'
+  says: 'the parties are fixed at deployment'
   for: [what, evidence-1, whose]
 - id: push
   source: '0x26a868a88a558b0cdf7094cd9b84b03ad551a7d4'
@@ -112,18 +112,31 @@ checks:
   is: 1232078000000000000
   says: 'the contract holds 1.2321 ETH'
   for: [evidence-2, whose, notes]
+- id: zero-skip
+  source: '0x26a868a88a558b0cdf7094cd9b84b03ad551a7d4'
+  file: Escrow.sol
+  line: 104
+  has: 'if (party_a_gets > 0) {'
+  says: 'a share of 0 is not sent, so a split can pay one party alone'
+  for: [what, justification]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: party payouts are transfers (Escrow.sol 105); a zero share is skipped (104), so the other party can be paid alone; a coded party's own share can't leave"
+  claims: "971ad28ab8512977a3010b3780132c6a50ea39961a4655d4b536d630a5b3439b"
 related: []
 ---
 
 ## What happens
 
-This escrow pays its two parties in one call, once two of three approvers ask for the same split, each with transfer. If one party's account has code that can't take the 2,300-gas stipend, the whole payout reverts, and the other party isn't paid its share either.
+This escrow pays its two parties by transfer once two of three approvers agree on a split. If a party's account has code whose receive can't take the 2,300-gas stipend even warm, any split paying it reverts and its share stays. A split giving it nothing still pays the other party.
 
 ## Evidence
 
@@ -149,3 +162,5 @@ At the block: balance 1.2321 ETH, no request stored. party_a 0x865808bb: no code
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-22: #4460: reworded: a split that gives the coded party nothing still pays the other one (line 104); what locks is the coded party's own share.

@@ -2,7 +2,7 @@
 id: contract-68ce3424-stipend-locked-payout
 format: 2
 title: 'Pool pays all its contributors by sends that any one of them triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Any contributor''s call pays everyone by unchecked send; a coded one gets nothing and its share is split again.'
 category: migration-notice
@@ -82,7 +82,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the stipend send at 0x81c skips on failure; push runs pay a plain contributor and pay nothing once coded; its share is split again, nothing kept for it"
+  claims: "5a23fe2a75e518c8f5cc92d7649e55b083dcfe20be4596f9aa4e29208043e48a"
 related: []
 ---
 
@@ -116,3 +122,4 @@ At the block: balance 0.705 ETH, 12 contributors by the transaction list. The si
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
