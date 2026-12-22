@@ -2,7 +2,7 @@
 id: fomodd-1b10beac-withdraw-needs-no-code
 format: 2
 title: "Players who move their account to code cannot withdraw from this game"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it."
 category: migration-notice
@@ -225,6 +225,58 @@ checks:
   for:
   - whose
   - notes
+- id: book-create
+  bytecode: "0xcb530be74c05a120f1fe6e490e45f1ee14c49157"
+  has: "600160a060020a038116600090815260076020526040812054151561291e575060068054600190810191829055600160a060020a03831660008181526007602090815260408083208690559482526009905292909220805473ffffffffffffffffffffffffffffffffffffffff1916909217909155"
+  says: "in the PlayerBook, an address without an id gets the next id, and that id gets the address"
+  for:
+  - notes
+- id: book-count
+  call: "0xcb530be74c05a120f1fe6e490e45f1ee14c49157"
+  fn: "pID_()(uint256)"
+  is: 3
+  says: "the PlayerBook has given out 3 ids"
+  for:
+  - notes
+- id: book-next
+  call: "0xcb530be74c05a120f1fe6e490e45f1ee14c49157"
+  fn: "getPlayerID(address)(uint256)"
+  args:
+  - "0x1212121212121212121212121212121212121212"
+  from: "0x1b10beacc1fdc6c7bac5a2c8cc7198b046ed4c90"
+  is: 4
+  says: "an address new to the PlayerBook would get the next id, 4"
+  for:
+  - notes
+- id: book-own
+  call: "0xcb530be74c05a120f1fe6e490e45f1ee14c49157"
+  fn: "getPlayerID(address)(uint256)"
+  args:
+  - "0x23804ce3d408b71af30557a29c3cc217bb2bd269"
+  from: "0x1b10beacc1fdc6c7bac5a2c8cc7198b046ed4c90"
+  is: 1
+  says: "player 1's address keeps id 1"
+  for:
+  - notes
+- id: book-addr
+  call: "0xcb530be74c05a120f1fe6e490e45f1ee14c49157"
+  fn: "getPlayerAddr(uint256)(address)"
+  args:
+  - 1
+  is: "0x23804ce3d408b71af30557a29c3cc217bb2bd269"
+  says: "the PlayerBook lists that address under id 1"
+  for:
+  - notes
+- id: book-all
+  call: "0x9999999999999999999999999999999999999999"
+  data: "0x00000000"
+  override:
+    "0x9999999999999999999999999999999999999999":
+      code: "0x6001610140525b6100036101405111610145577f4d0d35ff000000000000000000000000000000000000000000000000000000005f52610140516004526020604060245f73cb530be74c05a120f1fe6e490e45f1ee14c491575afa506040516101605261016051156100cc577f10f01eba000000000000000000000000000000000000000000000000000000005f52610160516004526020604060245f73cb530be74c05a120f1fe6e490e45f1ee14c491575afa5060405161014051146100cc5760016101005101610100525b7fde7874f3000000000000000000000000000000000000000000000000000000005f52610140516004526020604060245f731b10beacc1fdc6c7bac5a2c8cc7198b046ed4c905afa50604051156101355760405161016051146101355760016101205101610120525b6001610140510161014052610006565b6040610100f3"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "a loop over all ids: each address has its own id, and the game has the same address for it"
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a28342, Claude"
   date: 2026-12-19
@@ -237,6 +289,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The node confirms the code-size gate on withdraw, its full payout, and the round-end share staying in the pot; the PlayerBook has no verified source, so it stays a candidate on its question."
   claims: "37f68d21022fd848b52cddbee2ff35e6dd968fe0c0cca200f0eff38595c5eaa8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The verified source shows withdraw as the only function that pays a player ETH, it goes to the caller's own id, and isHuman refuses any caller with code. The plain player call succeeds and the coded one reverts at the block. The book's writes, the other sends and the setters are each backed by a check."
+  claims: "fdf560fac112b5cd58171d356b492bbdb377e6fad391af36cd4a37d1246ce6d1"
 related: []
 ---
 
@@ -253,17 +311,16 @@ This FoMo3D-style game keeps players' winnings, dividends and referral rewards a
 
 ### Mechanism
 
-withdraw (FomoDD.sol lines 447-449) carries isHuman, which reads the code size of the caller and reverts with "non smart contract address only" unless it is zero (lines 180-181). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 478 and 505). A player's address comes from the PlayerBook at 0xcB530be74c05a120F1fe6e490E45f1EE14c49157, a constant of the code (line 114). The game writes it itself only for a caller new to the game (lines 1080 and 1089); otherwise only the PlayerBook may set it (line 1044). The other send of ETH, in distributeExternal (line 1280), pays Bank only (Bank is a constant of the code, line 113). When a round ends, its community share is carried into the next pot instead of going to the operator (lines 1144, 1160 and 1183), so what the game holds is the players'. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (FomoDD.sol lines 447-449) carries isHuman, which reads the code size of the caller and reverts with "non smart contract address only" unless it is zero (lines 180-181). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 478 and 505). A player's address comes from the PlayerBook at 0xcB530be74c05a120F1fe6e490E45f1EE14c49157, a constant of the code (line 114). The game writes it itself only for a caller new to the game (lines 1080 and 1089); otherwise only the PlayerBook may set it (line 1044), and it does so only with an id and the address that id was created for. The PlayerBook is unverified; its bytecode gives an address without an id the next number and stores the address under that new number, and no other write there touches a player's address. The other send of ETH, in distributeExternal (line 1280), pays Bank only (Bank is a constant of the code, line 113). When a round ends, its community share is carried into the next pot instead of going to the operator (lines 1144, 1160 and 1183), so what the game holds is the players'. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
 - At block 26,663,900: withdraw called from WETH reverts with "non smart contract address only"; from player 1 (0x23804ce3d408b71af30557a29c3cc217bb2bd269), which has no code and has sent 69 transactions, it succeeds. Its vaults: 0.007511 ETH. No player with a balance holds an EIP-7702 delegation today.
-
-### Questions
-
-- The PlayerBook at 0xcB530be74c05a120F1fe6e490E45f1EE14c49157, a constant of the code, has no verified source on Sourcify or Etherscan: whether it writes an address only to the id it creates for it is not established here.
+- PlayerBook: its bytecode was walked with symbolic values and every storage write listed. The same walk of NTech3D's verified PlayerBook gives its source's writes. One write stores a player's address, in the function that creates ids.
+- Every id was read at the block: each address has its own id, and the game stores the same address.
 
 ### History
 
 - 2026-12-19: found as a selector cousin of carded PQ-26 games and read on #3658; scaffolded by tools/new_finding.py at block 26663900.
 - 2026-12-19: #3682: left a candidate; its PlayerBook has no verified source, so whether it writes an address only to the id it creates for it is not established here.
+- 2026-12-22: #3778: confirmed; the PlayerBook question is answered from its bytecode.
