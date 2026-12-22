@@ -182,3 +182,7 @@ at	key	who	step	outcome	detail
 2026-12-22T19:25:34Z	signed-shortcut-lost|0x4fccfd5c1793c3657fc4b283b3d2b9fcec019f30	reader-204	file	kept	findings/centtoken-4fccfd5c-signed-shortcut-lost.md
 2026-12-22T19:25:34Z	signed-shortcut-lost|0x520d257881e7941954bd2f44c01c8ff3ac64086e	reader-204	file	kept	findings/proxy-520d2578-signed-shortcut-lost.md
 2026-12-22T19:26:07Z	own-signature-only-exit|0xb95b9fb0539ec84ded2855ed1c9c686af9a4e8b3	reader-204	file	removed	
+2026-12-22T19:58:33Z	own-signature-only-exit|0xeea1ffc1d939cbfb2a09672039aa081e71a957be	reader-204	add		Keevo Card Test, a proxy that runs the implementation 0x11825a01; the census saw one recovery there. The lead asked for the row (#4594).
+2026-12-22T19:58:34Z	signed-shortcut-lost|0x38b40c780e241ce57d627225d59d4b428c39120f	reader-204	add		An EvaUSD copy in use: a moderator list and 3,690 tokens at the block. Its code differs from 0x2eb46b03's only in the metadata hash. The lead asked for the row (#4594).
+2026-12-22T19:58:34Z	signed-shortcut-lost|0xee1abb02129bcf77b165e0d8679239aa4225ebd2	reader-204	add		An EvaUSD copy in use: a moderator list and 2,460 tokens at the block. Its code differs from 0x2eb46b03's only in the metadata hash. The lead asked for the row (#4594).
+2026-12-22T19:58:35Z	signed-shortcut-lost|0x69045c7b87ee35aee4f21deccba945d8822e7be4	reader-204	add		An EvaUSD copy in use: a moderator list and 1,939 tokens at the block. Its code differs from 0x2eb46b03's only in the metadata hash. The lead asked for the row (#4594).
