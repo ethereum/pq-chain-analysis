@@ -2,7 +2,7 @@
 id: pyramid-7011f3ed-stipend-locked-payout
 format: 2
 title: 'Pyramid pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Every third entry pays the queue head by unchecked send; a coded participant is passed over for good, with no exit.'
 category: migration-notice
@@ -176,7 +176,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ec9-607c-72a4-bc42-202fca503cc9, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter pays the head with an unchecked 2,300-gas send and advances; the head's fixed 49-byte code refuses the stipend, and 521 entries behind it are paid to accounts without code."
+  claims: "6e24a1680b3762cc620ddeb39c0d2acd6b64afb456d921a0d115f7aeba7a8749"
 related: []
 ---
 

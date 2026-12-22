@@ -2,7 +2,7 @@
 id: contract-f702feb9-stipend-locked-payout
 format: 2
 title: 'Traders on this options contract are paid only when the house settles'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the house settles a trade, by transfer; a coded trader''s win or refund reverts, and it can''t claim it.'
 category: migration-notice
@@ -120,7 +120,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ec9-607c-72a4-bc42-202fca503cc9, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: manualSettleTrade pays the stored trader by a 2,300-gas push in the house's call; the replay fails with code at the trader, and the balance is the last unsettled stake. The PQ-17 card is another issue."
+  claims: "d74ad46685c3c58a5c2e2739c5c4a882e878e19a7f57e9f7ee4b94ac7ffec44a"
 related: []
 ---
 
