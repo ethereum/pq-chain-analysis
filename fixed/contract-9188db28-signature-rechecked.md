@@ -30,7 +30,7 @@ activity:
   txs_90d: 3549
   last: 2026-12-18
 impact: funds-locked
-action: Move the controlled funds to a wallet with changeable signers before a third of the four owners takes real code.
+action: Move the controlled funds to a wallet with changeable signers before three of the four owners take real code.
 evidence_level: bytecode
 primitive: ecrecover
 checks:
@@ -151,6 +151,13 @@ checks:
   is: '446360596969'
   says: the controlled contract holds 446,360.596969 USDC at the block
   for: [evidence-3, justification, notes]
+- id: target-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args: ['0x1ce24ad9908a0964acc91b8edbd104dd6f9ffac4']
+  is: '352639927242'
+  says: the controlled contract holds 352,639.93 USDT at the block
+  for: [notes]
 - id: multisig-eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -169,7 +176,17 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the wallet of a custody operator. The 25 most frequent ETH senders to 0x1ce2...fac4 are copies of one
+    deposit-address code (two checked were created by relayer 0xa4c5...b7c5 through one factory), and it pays out in
+    batches; nothing on chain records a depositor''s claim, so the funds are the operator''s to move. The relayer sends
+    execute (3,548 of 3,549 direct calls in 90 days). execute takes any sender the signed nonce names, with or without
+    code (run with two stand-in owners at the block), so the sender calls the migrated owners'' wallets first and they
+    vouch.'
 related: []
 ---
 
@@ -187,9 +204,9 @@ This multisig runs a call on another contract once two of its four fixed owners 
 
 ### Mechanism
 
-The runtime code is 4,808 bytes and not a proxy. execute(uint8[] v,bytes32[] r,bytes32[] s,bytes data) (selector 0x5bebe4ee) hashes data, recovers threshold (slot 1, 2) signatures with the ecrecover precompile, requires each recovered address to be an owner (mapping slot 0) in strictly ascending order, checks a value derived from the caller's nonce (mapping slot 2) against a field decoded from the RLP data, advances that nonce, and CALLs the decoded target with the decoded value and calldata. No function adds or removes an owner, changes the threshold, or upgrades the code. At the block, isOwner returns true for four owner addresses and threshold() is 2. The controlled contract 0x1ce24ad9 (deployed at block 17,886,451) names this multisig as owner() and moves its ETH and tokens only for it.
+The runtime code is 4,808 bytes and not a proxy. execute(uint8[] v,bytes32[] r,bytes32[] s,bytes data) (selector 0x5bebe4ee) hashes data, recovers threshold (slot 1, 2) signatures with the ecrecover precompile, requires each recovered address to be an owner (mapping slot 0) in strictly ascending order, checks a value derived from the caller's nonce (mapping slot 2) against a field decoded from the RLP data, advances that nonce, and CALLs the decoded target with the decoded value and calldata. No function adds or removes an owner, changes the threshold, or upgrades the code. The controlled contract 0x1ce24ad9 (deployed at block 17,886,451) names this multisig as owner() and moves its ETH and tokens only for it.
 
-The signatures are recovered in the same call that runs the signed data, so nobody relies on them earlier: this is a fixed signer set (PQ-17), not a signature checked again later. Under EIP-8151 an owner whose account has real code no longer recovers; once three of the four have real code, two signatures are unreachable and nothing moves the controlled funds. Under the amended text each such owner's account can vouch for its own signature, in a transaction that calls it first. execute compares the signed nonce with fullNonce(msg.sender) and reverts "invalid nonce" otherwise, so a signed call can be sent only by the address whose nonce it names; that need not be the relayer, so the owners can sign a call for their own address and send it, calling the migrated owners' wallets first. Whether that covers this wallet depends on whose funds 0x1ce24ad9 holds.
+The signatures are recovered in the same call that runs the signed data, so nobody relies on them earlier: this is a fixed signer set (PQ-17), not a signature checked again later. Under EIP-8151 an owner whose account has real code no longer recovers; once three of the four have real code, two signatures are unreachable and nothing moves the controlled funds. Under the amended text each such owner's account can vouch for its own signature, in a transaction that calls it first. execute compares the signed nonce with fullNonce(msg.sender) and reverts "invalid nonce" otherwise, so a signed call can be sent only by the address whose nonce it names; that need not be the relayer, so the owners can sign a call for their own address and send it, calling the migrated owners' wallets first. The controlled contract is a custody operator's wallet, also holding 352,639.93 USDT: the operator's relayer sends the calls and would lose if they stopped, so it can have the migrated owners vouch.
 
 ### Checks
 
@@ -201,12 +218,7 @@ The signatures are recovered in the same call that runs the signed data, so nobo
 
 ### History
 
-- 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: read the bytecode, controlled contract and recent transaction; filed as candidate from task #3661 (PQ-15, CRITICAL).
 - 2026-12-19: re-filed as PQ-17, INFORMATIONAL: the signatures are checked in the same relayed call (#3700, the lead's ruling).
 - 2026-12-19: read execute's nonce check from the bytecode: the signed nonce is the sender's own (#3700).
-
-### Questions
-
-- Whose funds does 0x1ce24ad9 hold: the owners' own, or users' that the owners release? That decides who loses if the owners take real code.
-- Is verified source available anywhere?
+- 2026-12-22: read for #3778: covered by the amended EIP-8151; the action and the USDT balance are corrected.
