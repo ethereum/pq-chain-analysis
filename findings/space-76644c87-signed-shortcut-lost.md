@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 10
 impact: liveness
+unfixed: no-vouch
 action: Call execute directly once the admin account takes real code; add a second admin key first if signed operations
   are still needed.
 evidence_level: source
@@ -108,6 +109,11 @@ checks:
   - evidence-3
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -136,12 +142,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: ECDSA recover (AccountCore.sol 215-217), onlyAdminOrEntrypoint gate (Space.sol 373), single plain-address admin, direct execute tx succeeded."
   claims: "505eb324e3b0d6e71fbb6b12ef7f4965cd8d9d891edca18bcfaa7116ee41c0da"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "c9825861c89f00dc919f933cf2e56527772ed78ba7a8e6f1f7aaea2add435375"
 related: []
 ---
 
 ## What happens
 
-This smart account accepts user operations by recovering an ECDSA signer that must be an admin or session signer. If its one admin's account takes real code, signed operations stop; direct calls to execute still work.
+This smart account accepts user operations by recovering an ECDSA signer that must be an admin or session signer. If its one admin's account takes real code, signed operations stop: the recovery runs before any code of the the admin. Direct calls to execute still work.
 
 ## Evidence
 
@@ -169,3 +181,4 @@ Space is a UUPS proxy of a thirdweb-derived ERC-4337 account. validateUserOp -> 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

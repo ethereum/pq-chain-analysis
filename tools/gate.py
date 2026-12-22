@@ -284,15 +284,19 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
                        "only in the pull requests of whoever holds its task (open, labeled `swarm:claimed`, assigned to them)")
         elif not held and any(p.startswith("review/held/") for p in paths):
             why.append(f"it changes `review/held/`, and @{author} holds no lane (an open task labeled `swarm:claimed`, assigned to them)")
-    # the path each changed file had on main (changed in place, or renamed inside its folder), and its text there
+    # the path each changed file had on main (changed in place, renamed inside its folder, or moved from findings/ or
+    # triage/ into fixed/), and its text there
     was = {p: p for p in new if p in old}
     was.update({f["filename"]: f["previous_filename"] for f in files
                 if f["status"] == "renamed" and f["filename"] in new and f.get("previous_filename") in old
-                and f["previous_filename"].split("/")[0] == f["filename"].split("/")[0]})
+                and (f["previous_filename"].split("/")[0] == f["filename"].split("/")[0]
+                     or (FIXED.match(f["filename"]) and f["previous_filename"].startswith(("findings/", "triage/"))))})
     before = {p: old[q] for p, q in was.items()}
     moved = {p for p, t in before.items() if address(t) != address(new[p])}  # the file is now about another contract
     kept, anywhere = {address(t) for t in cards.values()}, {address(t) for p, t in new.items() if not FIXED.match(p)}
-    gone = {f.get("previous_filename") or f["filename"] for f in files if f["status"] in ("removed", "renamed")} | moved
+    # a move into fixed/ keeps the card (an owner's merge, refused above), so it removes nothing
+    into_fixed = {was[p] for p in before if FIXED.match(p) and was[p] != p and p not in moved}
+    gone = ({f.get("previous_filename") or f["filename"] for f in files if f["status"] in ("removed", "renamed")} - into_fixed) | moved
     orphans = sorted(p for p in gone if (p.startswith("findings/") and address(old.get(p, "")) not in kept)
                      or (p.startswith("triage/") and address(old.get(p, "")) not in anywhere))
     if orphans:
@@ -950,6 +954,22 @@ def selftest() -> int:
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
             wrong.append(f"{name}: {why}")
         wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
+    # a move into fixed/ (a sorting batch's): an owner's merge, but no removal, and no team it did not name before
+    tofixed = lambda src: [f("renamed", "fixed/a.md", src)]
+    for name, files, new, old, expect in [
+        ("a card moved into fixed/ is no removal", tofixed("findings/a.md"), {"fixed/a.md": booked}, {"findings/a.md": card}, None),
+        ("a triage entry moved into fixed/ is no removal", tofixed("triage/a.md"), {"fixed/a.md": alone}, {"triage/a.md": alone}, None),
+        ("a card moved into fixed/ with the team it had", tofixed("findings/a.md"),
+         {"fixed/a.md": lane_card("etherdelta").replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")},
+         {"findings/a.md": lane_card("etherdelta")}, None),
+        ("a card moved into fixed/ with a team it did not have", tofixed("findings/a.md"),
+         {"fixed/a.md": lane_card("etherdelta")}, {"findings/a.md": card}, "names a team"),
+        ("a card moved into fixed/ for another contract", tofixed("findings/a.md"), {"fixed/a.md": other}, {"findings/a.md": card}, "it removes"),
+    ]:
+        why = blockers("someone", False, set(), files, new, old, ok, {row}, {"reader-10"}, finder=lambda p: "its-finder")
+        rest = [w for w in why if "only an owner merges" not in w]
+        if len(why) == len(rest) or (expect is None and rest) or (expect is not None and not any(expect in w for w in rest)):
+            wrong.append(f"{name}: {why}")
     if not blockers("someone", True, set(), [], {}, {}, ok, set()) or not blockers("someone", False, {"no-merge"}, [], {}, {}, ok, set()):
         wrong.append("a draft or a no-merge pull request is not stopped")
     if not blockers("someone", False, set(), [f("added", "code/a.sol")], {}, {}, ok, set(), count=2):

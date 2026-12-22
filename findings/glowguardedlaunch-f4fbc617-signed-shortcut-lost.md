@@ -164,3 +164,4 @@ permit recovers the owner with ECDSA. _update then checks extcodesize for both s
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: Rechecked the transfer restriction against the amended EIP-8151.
+- 2026-12-19: Read again under the #3455 ruling: the lock is the transfer's code-size check, not a 2,300-gas transfer; kept in findings/ with unfixed: no-signature.

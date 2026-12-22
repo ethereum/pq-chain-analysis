@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: 'Kernel owners moving to real code: act by direct calls, or install a new owner or validator first.'
 evidence_level: source
 checks:
@@ -270,6 +271,11 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -284,12 +290,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card is a sound migration notice. All 25 re-run checks match their says and the header facts re-read clean, including the USDC balance my own gateway reads confirm (5581742674). The mechanism is read end to end and matches my independent gateway reads on this account: rootValidator() returns type 0x01 (the ECDSAValidator module 0x845adb2c, not the 7702 own-key type 0x00), the module validates a user operation or signature only when solady ECDSA.recover of the hash or its eth-signed form equals the stored owner, the owner read through the module is a plain wallet with no code, currentNonce() is 1 so nothing was installed after initialize, and preCheck approves a direct call from the owner with no signature while another sender's is refused at the block. Under EIP-8151 an owner whose account takes real code makes recover revert, so validation stops, while a 7702-delegated owner keeps working and direct calls keep working: PQ-19 liveness, INFORMATIONAL, no unfixed line, matching repo practice for liveness cards."
   claims: "a5eea3769d77a0cefafc55b826981f53643888ad37dd6058fd6cc3869149d31d"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the root validator module recovers the stored owner; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "1f95ce3b089867cca054489c094148af873c6f126fd593ec232e221be18dd284"
 related: []
 ---
 
 ## What happens
 
-This Kernel account checks operations and signed messages against one owner key held in a validator module. If that owner's account takes real code, the module's ECDSA check stops passing; an EIP-7702 delegation keeps working. The owner can still act by direct call, or install a new owner first.
+This Kernel account checks operations and signed messages against one owner key held in a validator module. If that owner's account takes real code, the module's ECDSA check stops passing: the recovery runs before any code of the owner. The owner can still act by direct call or install a new owner.
 
 ## Evidence
 
@@ -308,14 +320,15 @@ Kernel proxy account (EIP-1967 implementation 0xd6cedde84be40893d153be9d467cd6ad
 - Header facts: this address alone, at block 26,438,999; 119,406 addresses run this code.
 - Ruled out: the copied root issue (an account that accepts only its own key): the root validator's type byte is 0x01, a validator module, and initialize refuses a zero root, so the own-key path never runs on this proxy.
 - Ruled out: a second validator installed after initialize: currentNonce() is still 1, and every validator install raises currentNonce.
-- Ruled out: a lock: the direct call needs no signature; preCheck compares the caller with the stored owner, a direct execute from the owner succeeds and the same call from another sender is refused.
+- Ruled out: a lock: the direct call needs no signature; a direct execute from the owner succeeds and the same call from another sender is refused.
 - Ruled out: an ERC-1271 or code-size path for an owner with code on the signed paths: validateUserOp and isValidSignatureWithSender only compare ECDSA recoveries.
 - Ruled out: a fixed gas amount: the module's recover forwards all remaining gas to the precompile and reverts when the precompile returns nothing, so no recovery here runs on a fixed 3,000.
 - Ruled out: an owner with code today: the stored owner has no code at the block.
 - Ruled out: an unused address: the account holds 5,581.74 USDC at the block; the other addresses running this code are their own rows.
-- Ruled out: activity: the dossier's use tables hold no leads for this row, so the card states no transaction count.
+- Ruled out: activity: the dossier's use tables hold no leads for this row.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

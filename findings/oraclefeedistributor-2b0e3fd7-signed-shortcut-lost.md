@@ -23,10 +23,12 @@ contract:
   admin: '0x588ede4403df0082c5ab245b35f0f79eb2d8033a'
 value:
   usd: 1567
+  whose: users
   basis: held
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Tell the client to call withdraw directly, not through a user operation, once its account takes real code.
 evidence_level: source
 checks:
@@ -85,6 +87,7 @@ checks:
   has: ) external nonReentrant {
   says: withdraw is external with no caller restriction in its declaration
   for:
+  - whose
   - action
   - evidence-2
   - justification
@@ -130,6 +133,11 @@ checks:
   says: 'the same balance at the pinned block 26,438,999: nothing moved in 1.4 million blocks'
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -160,12 +168,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignature recovers with ECDSA (Erc4337Account 77-80), no 1271 selectors, withdraw external unrestricted, client has no code, balances idle"
   claims: "5b82628adad9b0b487169d63e6198d38a0ad09041dad152819fe457a6eced9f2"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "c131222c3c09e0f5d5d5480cf2617ea18f88bd5a91a655429a580946234f6866"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the client takes the held fees back by a direct withdraw, so whose is users; the recovery runs before any code of the client, so unfixed no-vouch holds"
+  claims: "1cbcee094b04e7a100ba1ae66ad5d6780c3e68195ab14a67f062bf05e80f816a"
 related: []
 ---
 
 ## What happens
 
-This fee distributor lets its client start a withdraw with an ECDSA-signed ERC-4337 user operation. A client whose account takes real code is refused there; anyone can still call withdraw directly, and an EIP-7702 delegation keeps working. Its 0.868 ETH has not moved since block 25M.
+This fee distributor lets its client start a withdraw with an ECDSA-signed ERC-4337 user operation. A client whose account takes real code is refused there: the recovery runs before any code of the the client. withdraw still works by direct call.
 
 ## Evidence
 
@@ -191,3 +211,4 @@ validateUserOp (Erc4337Account.sol, lines 36-53) calls _validateSignature, which
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

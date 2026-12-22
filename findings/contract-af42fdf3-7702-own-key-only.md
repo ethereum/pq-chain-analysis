@@ -22,7 +22,7 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 action: Keep the EIP-7702 delegation, or move to account logic that checks another key, before this account takes
   real code.
 evidence_level: bytecode
@@ -109,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code answers isValidSignature as valid only when the recovered signer is the account's own address. All 7 checks re-ran ok on the node at block 26,438,999."
   claims: "c81a6f342c836ff963d9f4e86a20232e4ac7b2d02ffcb023e29df6811c6d0990"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok); the only change is impact: value.usd is $6,298 (a header fact from the dossier, not re-read), so the lead's #3785 ruling makes it funds-locked."
+  claims: "35a23ce58d347561bd4ed429ff714d721e759d84a82c264ca15c3e0ed4c53f5b"
 related: []
 ---
 
@@ -141,3 +147,4 @@ The address is an EOA (nonce 103) with an EIP-7702 delegation to 0x4daadb76ce569
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to funds-locked (was liveness): holds $6,298 by value.usd; the lead's ruling on #3785 (#3895).

@@ -206,6 +206,14 @@ checks:
   says: the PlayerBook gives an address only to a player id it has just created
   for:
   - notes
+- id: book-constant
+  source: '0xe5575c3a697e2725abb1b7930627b04049289789'
+  file: Fomo4D.sol
+  line: 106
+  has: PlayerBookInterface constant private PlayerBook
+  says: the PlayerBook address is a constant of the code
+  for:
+  - notes
 - id: fee-to-1
   source: '0xe5575c3a697e2725abb1b7930627b04049289789'
   file: Fomo4D.sol
@@ -227,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isHuman gates withdraw, the only payout of the vaults; other ETH sends go to fee addresses set once at deployment; node checks all pass"
   claims: "2b747ff48912f141183c91d6a24f09412d94957d20919fc6aaf001c405c8e741"
+- who: "skylenet:T-01a2958f-2a2f-73ef-91bf-8dc76d73d29b, Z.ai GLM"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim settled by the re-run checks: withdraw is the only payout (gate, payout-1/2, fee-1/2) and the book is a fixed constant (book-constant, pb-only, pb-new)"
+  claims: "114980439a045b426c64e65932b8e2dd20b599d200f79d083d319b6c94640272"
 related: []
 ---
 
@@ -243,14 +257,17 @@ Fomo4D keeps each player's winnings, dividends and referral rewards and pays the
 
 ### Mechanism
 
-withdraw (lines 446-448) carries isHuman, which reads the caller's code size (lines 162-163) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's stored address the vaults summed at line 1325 (lines 478 and 506). The game's other ETH sends pay fee addresses set when it was deployed (line 129; lines 1129 and 1217). The game writes a player's address when a new caller first plays (line 1053); only the PlayerBook at 0xeed618c15d12c635c3c319aee7bded2e2879aea0 may also send one (line 1008), and it gives an address only to a player id it has just created (PlayerBook lines 324-328).
+withdraw (lines 446-448) carries isHuman, which reads the caller's code size (lines 162-163) and reverts with "sorry humans only" unless it is zero. withdraw pays the player's stored address the vaults summed at line 1325 (lines 478 and 506). The game's other ETH sends pay fee addresses set when it was deployed (line 129; lines 1129 and 1217). The game writes a player's address when a new caller first plays (line 1053); only the PlayerBook at 0xeed618c15d12c635c3c319aee7bded2e2879aea0 may also send one (line 1008), and it gives an address only to a player id it has just created (PlayerBook lines 324-328). The book's address is a constant of the game's code (line 106), so no function can replace the registry.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,653,800.
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 4 (0x7d7098b72ab2f3f8df56c3e131496fc5f9deb2eb), which has no code and has sent 1489 transactions, it succeeds. Its vaults: 0.0126 ETH.
 
+- The book's address is a constant of the game's code (line 106): no function can replace the registry.
+
 ### History
 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
 - 2026-12-18: #3558: confirmed by a second reader.
+- 2026-12-20: #4091: read whether the game's PlayerBook could be swapped: its address is a constant of the code, so no function can replace it.

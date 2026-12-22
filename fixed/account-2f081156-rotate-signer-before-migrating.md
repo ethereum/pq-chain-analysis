@@ -122,6 +122,14 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: setter-open
+  source: '0x94ec38a5d2eda5a543ab4c08d998338d4082beb2'
+  file: contracts/extension/upgradeable/AccountPermissions.sol
+  line: 57
+  has: function setPermissionsForSigner(SignerPermissionRequest calldata _req, bytes calldata _signature) external {
+  says: setPermissionsForSigner has no caller check, so the admin may send it itself
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -145,6 +153,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check holds on the node: one plain-address admin (getAllAdmins), ECDSA recovery at AccountCore.sol:214-217 and AccountPermissions.sol:145-146, direct execute at Account.sol:43"
   claims: "5f5f0bc0e8c519afdc20541351ee5b18f3fa51874df2037fc529ef334424adf4"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the admin sends setPermissionsForSigner (AccountPermissions.sol l.57-77; no caller check: setter-open) itself, outside ERC-4337 validation, after its own wallet vouches for its signature, and names a new admin; the lead's #3781 ruling that a setter the holder signs and sends itself counts."
 related: []
 ---
 
@@ -187,3 +200,4 @@ changes. Same reasoning as the filed `account-9653b720-rotate-signer-before-migr
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #604).
 - 2026-12-10: code_url and the Evidence links point at Blockscout, the only site with the implementation's verified source (AGENTS.md names Etherscan or Sourcify); Etherscan shows no source for the proxy or the implementation (task #1249).
+- 2026-12-19: #3781: kept in fixed/: the admin sends its own signed setPermissionsForSigner and vouches.

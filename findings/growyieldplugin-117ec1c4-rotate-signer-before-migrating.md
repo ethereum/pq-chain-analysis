@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 26
 impact: liveness
+unfixed: no-vouch
 action: Have each account uninstall and reinstall the plugin with a new owner list before an owner's account moves
   to real code.
 evidence_level: source
@@ -193,6 +194,11 @@ checks:
   for:
   - action
   - evidence-2
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -225,12 +231,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp (GrowYieldPlugin.sol:201-203) recovers with ECDSA against stored per-account owners; validateSignature returns 0xffffffff; owners change by reinstall"
   claims: "d844505314e5c494ca1ceb00c6e91ef563147c8b8b8ecfaab967f9c189f35b2c"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "b2832cdab9d050a4c6a66bd574bed284f27d072a27643fab71437ce3c1a57f78"
 related: []
 ---
 
 ## What happens
 
-This plugin lets a smart account run yield operations when one of its policy owners signs them with ECDSA. An owner whose account moves to real code is refused, with no ERC-1271 fallback; an EIP-7702 delegation keeps working. An account using it at the block has one owner key, with no code.
+This plugin lets a smart account run yield operations when one of its policy owners signs them with ECDSA. An owner whose account moves to real code is refused, with no ERC-1271 fallback: the recovery runs before any code of the owner. The account using it has one owner key with no code.
 
 ## Evidence
 
@@ -254,3 +266,4 @@ validateUserOp (GrowYieldPlugin.sol lines 177-207) and the legacy userOpValidati
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

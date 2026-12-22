@@ -1,0 +1,229 @@
+---
+id: xshit-c220ebc4-fixed-signer
+format: 2
+title: XSHIT mint stops for good if its relayer's account takes real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Breaks only if the relayer's account takes real code; the key is fixed and buyers cannot make it
+  vouch.
+category: migration-notice
+pattern: PQ-17
+study: ecrecover-caller-census
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  name: XSHIT
+  code: verified
+  code_url: https://etherscan.io/address/0xc220ebc4412b3be6bd7787b4fe591dba74be194e#code
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 0
+  whose: operator
+  basis: held
+activity: {}
+impact: funds-locked
+unfixed: third-party
+action: Keep the relayer account free of real code until the mint ends; this contract cannot replace that key.
+evidence_level: source
+checks:
+- id: recover
+  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  file: contracts/XSHIT.sol
+  lines:
+  - 103
+  - 104
+  has: if (signer != RELAYER) revert InvalidRelayerSig();
+  says: mint recovers the voucher's signer and reverts unless it equals RELAYER
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: immutable
+  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  file: contracts/XSHIT.sol
+  line: 42
+  has: address public immutable RELAYER;
+  says: the relayer key is an immutable fixed at deployment
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: setonce
+  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  file: contracts/XSHIT.sol
+  line: 69
+  has: RELAYER = relayer_;
+  says: RELAYER is written only in the constructor
+  for:
+  - action
+  - justification
+  - what
+- id: ecr
+  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  file: lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol
+  line: 148
+  has: address signer = ecrecover(hash, v, r, s);
+  says: ECDSA.recover uses the ecrecover precompile, with no ERC-1271 path
+  for:
+  - evidence-1
+  - what
+- id: price
+  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  file: contracts/XSHIT.sol
+  line: 30
+  has: uint256 public constant MINT_PRICE       = 0.00111 ether;
+  says: a batch costs 0.00111 ETH
+  for:
+  - what
+- id: fee
+  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  file: contracts/XSHIT.sol
+  line: 111
+  has: '(bool ok,) = TEAM.call{value: msg.value}("");'
+  says: each mint's payment goes straight to the team address
+  for:
+  - evidence-2
+  - whose
+- id: xfer
+  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  file: contracts/XSHIT.sol
+  line: 115
+  has: _transfer(address(this), msg.sender, MINT_AMOUNT);
+  says: mint pays the buyer from the contract's own reserve
+  for:
+  - evidence-2
+  - what
+  - whose
+- id: seed
+  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  file: contracts/XSHIT.sol
+  line: 75
+  has: _mint(address(this), LP_RESERVE);
+  says: the public reserve was minted to the contract itself at deployment
+  for:
+  - whose
+- id: ownxfer
+  source: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  file: lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol
+  lines:
+  - 104
+  - 105
+  has: address owner = _msgSender();
+  says: transfer moves only the caller's balance, and the contract never calls it
+  for:
+  - evidence-2
+  - what
+  - whose
+- id: reserve
+  call: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  is: '419970000000000000000000000000'
+  says: the contract holds 419.97 billion XSHIT of its unsold reserve
+  for:
+  - evidence-2
+  - what
+  - whose
+- id: mints
+  call: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  fn: totalMints()(uint256)
+  is: '3'
+  says: 3 batches were minted by the block
+  for:
+  - what
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  is: '0'
+  says: the contract holds no ETH
+  for:
+  - evidence-2
+- id: relayer
+  call: '0xc220ebc4412b3be6bd7787b4fe591dba74be194e'
+  fn: RELAYER()(address)
+  is: '0x32c92168cd5a7fe3c00e8501fec439fda33b82b2'
+  says: the relayer key the contract trusts
+  for:
+  - evidence-3
+- id: rcode
+  code: '0x32c92168cd5a7fe3c00e8501fec439fda33b82b2'
+  is: empty
+  says: the relayer has no code at the block
+  for:
+  - evidence-3
+- id: rnonce
+  nonce: '0x32c92168cd5a7fe3c00e8501fec439fda33b82b2'
+  is: 0
+  says: the relayer has never sent a transaction
+  for:
+  - evidence-3
+sources:
+- study: ecrecover-caller-census
+  who: census-01a28342
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-c220ebc4, the row's refuter
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: unfixed: third-party is wrong; buyers lose nothing when mint reverts, the operator (signer''s
+    side) loses its reserve and fees while buyers send the checking call, so by the lead''s interim rule the card
+    should say unfixed: no-vouch'
+- who: reader-199, the reader who settled the row
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: XSHIT pays buyers from its own reserve against a voucher of an immutable relayer key. PQ-17 notice,
+    INFORMATIONAL, funds-locked. The refuter wanted unfixed no-vouch because the operator loses, not the buyer;
+    kept as third-party: the owner''s 2026-12-19 ruling on PQ-17 names this case (users submit vouchers, the key
+    is fixed in the code), and the lead''s interim no-vouch rule is about a user''s own signature that someone else
+    sends. No correction to the card.'
+- who: "reader-199"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. XSHIT pays buyers from its own reserve against a voucher of an immutable relayer key. PQ-17 notice, INFORMATIONAL, funds-locked. The refuter wanted unf"
+  claims: "33e2afd6bd31f6e92171757c195d96ce3a759b81d25cd8cc9a6545e02722e083"
+related: []
+---
+
+## What happens
+
+Buyers get XSHIT for 0.00111 ETH a batch only with a voucher signed by a relayer key set at deployment, which nothing can replace. If that account takes real code, every voucher fails and buyers, who send them, cannot make it vouch. 3 of 21,000 batches are sold; the rest stays locked here.
+
+## Evidence
+
+- [mint](https://etherscan.io/address/0xc220ebc4412b3be6bd7787b4fe591dba74be194e#code) recovers the voucher's signer with ECDSA and reverts unless it is the immutable RELAYER.
+- The [contract](https://etherscan.io/address/0xc220ebc4412b3be6bd7787b4fe591dba74be194e#code) holds 419.97 billion of its own XSHIT, which leave only through mint; each mint's ETH goes to the team.
+- The [relayer](https://etherscan.io/address/0x32c92168cd5a7fe3c00e8501fec439fda33b82b2) has no code and has never sent a transaction.
+
+## Reviewer notes
+
+### Mechanism
+
+mint(tweetId, signature) checks the price (0.00111 ETH), the global cap of 21,000 batches, the 10-per-wallet cap and tweet reuse, then recovers the signer of the eth-signed hash of (msg.sender, tweetId) with OpenZeppelin ECDSA.recover (ecrecover, no ERC-1271 branch) and reverts InvalidRelayerSig unless it equals the immutable RELAYER (XSHIT.sol lines 93-104). RELAYER is written once in the constructor (line 69); no function sets it, and the contract is not a proxy. On success it forwards msg.value to the immutable TEAM (line 111) and transfers 10 million XSHIT from its own balance to the caller (line 115). The constructor minted 420 billion XSHIT to the contract itself (line 75); ERC20 transfer and transferFrom move only the caller's balance or an allowance, and the contract never calls them, so its reserve leaves only through mint. Under the amended EIP-8151 the relayer's wallet could vouch only if its code ran first in the buyer's transaction; buyers send the transaction and cannot make it vouch, so the fixed key is not covered.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 or code-size branch: mint uses ECDSA.recover only (XSHIT.sol line 103; ECDSA.sol line 148 calls ecrecover).
+- Ruled out: a setter or upgrade for RELAYER: it is immutable, assigned only in the constructor, and the scaffold finds no proxy and no owner.
+- Ruled out: an unset or code-holding relayer: RELAYER is 0x32c9...82b2, which has no code and nonce 0 at the block.
+- Ruled out: a closed sale: totalMints is 3 of 21,000 and nothing pauses mint, so the path is open.
+- Ruled out: another exit for the reserve: no owner or sweep function exists; ERC20 transfers move only the caller's balance.
+- Ruled out: ETH held: the contract forwards each payment to TEAM and holds 0 ETH.
+
+### History
+
+- 2026-12-20: reported by study ecrecover-caller-census.
+- 2026-12-21: reviewed again and rewritten from checks that were re-run.

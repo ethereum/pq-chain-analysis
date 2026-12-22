@@ -1,10 +1,11 @@
 ---
 id: contract-85107bc4-fixed-signer
 format: 2
-title: Bid escrow's fixed signer must settle bids before taking real code
+title: Bid escrow payouts wait on the operator's fixed signer key vouching
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the signer moves its own account to real code; the signer is fixed in the code.
+justification: Bidders' deposits leave only on the fixed signer's signature; bidders cannot make that account
+  vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,8 +25,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Sign the release of every open bid before moving the signer account to real code; an EIP-7702 delegation
-  keeps working.
+unfixed: third-party
+action: Sign the release of every open bid before the signer account takes code that does not vouch; an EIP-7702
+  delegation keeps working.
 evidence_level: bytecode
 checks:
 - id: sigcmp
@@ -34,6 +36,14 @@ checks:
   says: the signer is a constant in the code
   for:
   - evidence-1
+  - justification
+  - what
+- id: dispatch
+  bytecode: '0x85107bc4d1895939a0d72b9fd557f5f88927003c'
+  has: 64578063715018a6146101495780638da5cb5b14610160578063912f6e361461018b578063b58d6997146101a7578063f2fde38b146101c3578063f373bffc146101ec5761009c565b806315242463146100a15780633074d407146100cc57806336c9e78d146100e85780634835df991461010457806369fe0e2d14610120575b600080fd
+  says: 'the dispatcher lists eleven selectors: the Ownable pair, a fee setter and the bid functions among them;
+    none sets the signer'
+  for:
   - justification
   - what
 - id: badsig
@@ -103,12 +113,18 @@ reviews:
     written into the code (also the owner, no code); payouts forward all gas. Re-rated HIGH to INFORMATIONAL, PQ-17,
     funds-locked. The refuter showed the whole balance is bidders'' deposits in open bids; the reader set whose
     = users with storage checks of the open bids.'
+- who: "skylenet:T-01a28215-a331-7030-8c02-ed68e8112280, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checked the claims against the node re-runs in brief.md, all ok: the runtime code embeds the PUSH20 constant 0x3ab9e9c755476e6b560330e732fd3457a295a04f in a signer-comparison pattern and reverts with bad-signature, the eleven-selector dispatcher holds only bid functions, owner() and the owner-only fee setter and ownership pair, none of which sets the signer or moves funds (confirmed in the decompilation for setFee/renounceOwnership/transferOwnership), the contract is no proxy, the CALLVALUE check shows held ETH is bidders' deposits, and two bids read open at the block. The signer is therefore fixed in code, so no user can revive the check. The unfixed: third-party reading holds: bidders lose, the signer's account (also the owner) is the only one that could vouch, and no setter exists for anyone to use."
+  claims: "04613519722e730e97915fd8d03025e9184999f66b63d9eaba4c66419b3e984a"
 related: []
 ---
 
 ## What happens
 
-This bid escrow pays out ETH or tokens only after an ECDSA signature that recovers to a signer address written into its code. If that account takes real code, no payout is accepted and nothing else moves the funds; an EIP-7702 delegation keeps working.
+This bid escrow pays out ETH or tokens only after an ECDSA signature that recovers to a signer address written into its code. The signer key is a constant no setter changes, and the bidders cannot make its account vouch once it takes code that does not.
 
 ## Evidence
 
@@ -124,7 +140,7 @@ Six code paths jump to one internal routine (0x1261) that calls the ecrecover pr
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An owner rescue: the owner functions only set the fee or change the owner.
-- Ruled out: Replacing the signer: it is a constant in the code and the contract is not a proxy.
+- Ruled out: Replacing the signer: it is a constant in the code and the contract is not a proxy; no selector among the dispatcher's eleven writes it, so the bidders cannot revive the check and this stays unfixed: third-party.
 
 ### Questions
 

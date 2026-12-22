@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the ETH out first, before this account takes real code that runs this
   logic.
 evidence_level: bytecode
@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account delegates to trading logic that compares the recovered signer with its own address. All 12 checks re-ran ok on the node at block 26,438,999."
   claims: "f1d791f7bebfeb7e5e4c9401e840131eeef92f16dc6b24341002599357d15f2d"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "dd791cac11b841107bf9818d0a7b6ecb6edc7ed7400ba99b0250af55ad4de1bc"
 related: []
 ---
 
@@ -188,3 +194,4 @@ The account's code is an EIP-7702 delegation to 0x7a68631b958b8bc6bacc9656ad8b06
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

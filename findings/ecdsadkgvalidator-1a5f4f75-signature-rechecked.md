@@ -384,7 +384,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Registry re-validates at challenge/approval (EcdsaDkg 372-375, 440-450) via tryRecover with full gas; the submitter loses and cannot make the signer vouch"
   claims: "c44db750881d33878cbae06c21fa27c9bcb8fd8811d61a09a8b39d2b2bf1e063"
-related: []
+related: [walletregistry-46d52e41-signature-rechecked]
 ---
 
 ## What happens

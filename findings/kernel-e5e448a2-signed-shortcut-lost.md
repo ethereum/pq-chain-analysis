@@ -26,6 +26,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Keep acting by direct calls once your account takes real code, or install a fresh validator with a new owner
   key before that.
 evidence_level: source
@@ -315,6 +316,11 @@ checks:
   says: the validator module holds an installed owner for this account
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -329,12 +335,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card is a sound PQ-19 candidate. All 30 re-run checks match their says, the header facts re-read clean, and the deciding claims carry the strongest evidence: the owner's direct execute succeeds and a stranger's reverts (on-chain eth_calls), the root validator is the type-0x01 ECDSAValidator module so the own-key 7702 branch never runs, and the module accepts only recoveries matching the stored owner (a plain key, no code, nonce 0 - my own gateway reads agree). PQ-19 is the right pattern: the holder keeps doing the same acts by direct calls through preCheck, which needs no signature, so nothing locks (liveness). Staying a candidate with its two open questions (installed executor or fallback modules; other priced assets) is correct rather than guessing."
   claims: "1d9809c2e16a18cbb087d46265f03e55ceb721d87b572230f659b4f82bb6790b"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the root validator module recovers the stored owner; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "7f466c0c2f2363d189cac26ecf595a9c33b721e86476e58bde65551308879374"
 related: []
 ---
 
 ## What happens
 
-This account's operations and signature checks succeed only when ECDSA recovers the one owner key its validator module stores. An owner whose account takes real code loses that signed path (an EIP-7702 delegation keeps it) and keeps acting by direct calls, so nothing locks.
+This account's operations and signature checks succeed only when ECDSA recovers the one owner key its validator module stores. An owner whose account takes real code loses that signed path: the recovery runs before any code of the owner. It keeps acting by direct calls, so nothing locks.
 
 ## Evidence
 
@@ -354,10 +366,10 @@ This account's operations and signature checks succeed only when ECDSA recovers 
 - Ruled out: the row's own-key fault: the root id names a validator module (type 0x01), so the own-key check (ValidationManager 337-339) never runs; the 7702 type is only the zero root (Constants 40-41).
 - Ruled out: an ERC-1271 branch for an owner with code: the validator compares ECDSA recoveries only (lines 56-84).
 - Ruled out: re-keying the same module: onInstall reverts AlreadyInitialized and the root validator cannot be uninstalled; a rotation needs a fresh validator module.
-- Ruled out: a break with nobody migrating: no fixed gas in the path and the study's record holds no replay of this account's transactions.
-- Ruled out: an unused copy: the account was created and used through EntryPoint v0.7 in May 2026.
+- Ruled out: a break with nobody migrating: no fixed gas in the path and the study's record holds no replay of it.
+- Ruled out: an unused copy: the account ran through EntryPoint v0.7 in May 2026.
 - Ruled out: the owner key being forgeable by a quantum computer (it signed on-chain): a wallet-owner-keys exposure, a second issue for the reader to add; this card is the EIP-8151 notice.
-- Ruled out: the entry point's own exposure is a row of the entry point, not of this account.
+- Ruled out: the entry point's own exposure is another row's, not this account's.
 
 ### Questions
 
@@ -368,3 +380,4 @@ This account's operations and signature checks succeed only when ECDSA recovers 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
