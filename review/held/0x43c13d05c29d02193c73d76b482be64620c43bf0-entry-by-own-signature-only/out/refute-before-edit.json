@@ -1,0 +1,347 @@
+{
+ "cold_read": {
+  "what_is_wrong": "A keeper opens a borrower's loan with executeBorrow, and the pool requires the borrower's own ECDSA signature (recovered signer must equal request.borrower); under EIP-8151 an account with real code recovers no signer, so the borrower cannot enter the loan unless the keeper's transaction runs the borrower's wallet first.",
+  "how_bad": "INFORMATIONAL migration notice: it breaks only if the borrower moves its own account to real code; nothing the borrower already holds is affected, it only loses the ability to take a new keeper loan (liveness). At the block the shifter registry is zero, so the loan path reverts for everyone until the live owner sets it again.",
+  "whose_money": "Nobody's money is held here: the pool holds 0 ETH and no priced tokens, and the borrower has no funds at stake in the loan request; the loan would come from the pool's liquidity token.",
+  "what_can_the_team_do": "Tell borrowers to have a keeper open the loan before their account takes real code; the owner (an EOA that has sent transactions) can call setup to set the unset shifter registry and reopen the path."
+ },
+ "parts": [
+  {
+   "part": "what-1",
+   "holds": true,
+   "why": "ShifterPool.sol line 133 is executeBorrow; line 140 requires isolate.isKeeper[msg.sender]; _executeBorrow line 112 calls liquidityRequestParcel.validateSignature, whose called overload at ShifterBorrowProxyLib.sol line 96 compares parcel.request.borrower with ECDSA.recover of the signed hash; ECDSA.sol line 64 calls ecrecover.",
+   "checks": ["borrow", "keeper", "sig", "lib", "ecdsa"]
+  },
+  {
+   "part": "what-2",
+   "holds": true,
+   "why": "Under EIP-8151 ecrecover returns nothing when the recovered account has real code, and ECDSA.recover rejects the empty answer (ECDSA.sol lines 64-65), so executeBorrow reverts for a borrower with real code unless the borrower's account vouches after the keeper runs its wallet earlier in the same transaction; the keeper is the sender (line 140).",
+   "checks": ["keeper", "lib", "ecdsa"]
+  },
+  {
+   "part": "what-3",
+   "holds": true,
+   "why": "Storage slot 4 (isolate.shifterRegistry, the 4th field after genesis, borrowProxyImplementation and assetForwarderImplementation at slots 1-3) is zero at the block; getShifterHandler(renBTC) reverts; setup is onlyOwner and writes isolate.shifterRegistry = params.shifterRegistry (line 45); the owner is an EOA with nonce 410.",
+   "checks": ["registry-unset", "getshifter-reverts", "setup-owner", "setup-registry", "owner", "owner-eoa", "owner-nonce"]
+  },
+  {
+   "part": "evidence-1",
+   "holds": true,
+   "why": "executeBorrow requires isKeeper[msg.sender] at line 140 and its inner _executeBorrow validates the borrower's signature through validateSignature at line 112.",
+   "checks": ["borrow", "keeper", "sig"]
+  },
+  {
+   "part": "evidence-2",
+   "holds": true,
+   "why": "The validateSignature overload actually called (line 112) is at ShifterBorrowProxyLib.sol line 96 and returns parcel.request.borrower == ECDSA.recover(ECDSA.toEthSignedMessageHash(computeLiquidityRequestHash(parcel)), parcel.signature); the identical expression at line 93 is the two-argument overload the author's check cites, so the sentence holds either way.",
+   "checks": ["lib", "lib-93"]
+  },
+  {
+   "part": "evidence-3",
+   "holds": true,
+   "why": "ECDSA.sol line 64 calls ecrecover; _executeBorrow deploys a new borrow proxy clone for the borrower (line 128), issues the loan to that proxy (line 130), executeBorrow sets it up for request.borrower (line 144), and LiquidityToken.sol line 40 sends the asset to the proxy.",
+   "checks": ["ecdsa", "only-loan", "proxy", "loan-transfer"]
+  },
+  {
+   "part": "title",
+   "holds": true,
+   "why": "It states what is wrong and for whom (borrowers lose the keeper-opened loan if their account takes real code) in 72 characters with no amount, address or pattern code; the code shows the keeper-only gate, the borrower comparison and ecrecover.",
+   "checks": ["keeper", "lib", "ecdsa"]
+  },
+  {
+   "part": "justification",
+   "holds": true,
+   "why": "Only a keeper can send executeBorrow (line 140), and a borrower with real code fails the ECDSA comparison at ShifterBorrowProxyLib.sol line 96 (ecrecover, ECDSA.sol line 64), so it loses the loan unless the keeper's transaction runs its wallet first.",
+   "checks": ["keeper", "lib", "ecdsa"]
+  },
+  {
+   "part": "severity",
+   "holds": true,
+   "why": "This is a migration notice (breaks only if the borrower moves its own account to real code, nothing already held is affected), so INFORMATIONAL under AGENTS.md; the action says what to do first (enter) and impact liveness matches losing the loan; the lane ruling of 2026-12-21 keeps such rows in findings with unfixed: no-vouch.",
+   "checks": ["keeper", "lib"]
+  },
+  {
+   "part": "pattern",
+   "holds": true,
+   "why": "PQ-21: the recovered address is compared with the user named in the request (request.borrower, line 96), the act is entering a loan (nothing of the borrower's is held here), and no direct call registers the borrower without a signature: executeShiftSansBorrow also validates the signature (line 176) and mints a shift instead of issuing a loan (line 194), while issueLoan is called only in _executeBorrow (line 130).",
+   "checks": ["lib", "shift-sig", "shift-sender", "shift-mint", "only-loan"]
+  },
+  {
+   "part": "action",
+   "holds": true,
+   "why": "It tells the team to have borrowers open their loans before taking real code, and states the registry is unset at the block (slot 4 zero), which setup (onlyOwner) sets again; both halves are backed by the checks.",
+   "checks": ["keeper", "lib", "registry-unset", "setup-registry"]
+  },
+  {
+   "part": "unfixed",
+   "holds": true,
+   "why": "Under the lane ruling of 2026-12-21 15:00 UTC, the signer (the borrower) loses the loan and someone else (a keeper, gate at line 140) sends the checking call, so the row stays in findings with unfixed: no-vouch; the keeper check names who can send, and the vouch would need the keeper to run the borrower's wallet first.",
+   "checks": ["keeper", "borrow", "lib", "ecdsa"]
+  }
+ ],
+ "attempts": {
+  "erc1271": {
+   "result": "tried-holds",
+   "note": "No ERC-1271 path: neither isValidSignature selector is in the runtime code, and validateSignature is a plain ECDSA.recover comparison with no code-size branch.",
+   "checks": ["no-1271", "no-1271-legacy", "lib"]
+  },
+  "unused-implementation": {
+   "result": "does-not-apply",
+   "note": "The address is the ShifterPool contract itself, not an implementation behind proxies: the dossier has no proxy_of or implementation and no copies, and its own state is set (owner at slot 0, genesis at slot 1, a renBTC liquidity token configured).",
+   "checks": ["pool-code", "owner", "liq-token"]
+  },
+  "key-state": {
+   "result": "does-not-apply",
+   "note": "The card names no stored key; the recovered signer is compared with parcel.request.borrower at ShifterBorrowProxyLib.sol line 96, the entrant's own address named in the request, not an unset or unrelated key.",
+   "checks": ["lib"]
+  },
+  "setter": {
+   "result": "tried-holds",
+   "note": "The only setter the card touches is the owner setting the unset shifter registry; setup is onlyOwner and writes isolate.shifterRegistry (line 45), and the owner is an EOA with nonce 410, so the setter does what the card says and can be called.",
+   "checks": ["setup-owner", "setup-registry", "owner", "owner-nonce"]
+  },
+  "path-closed": {
+   "result": "tried-holds",
+   "note": "The loan path is closed at the block because the shifter registry slot 4 is zero and getShifterHandler reverts, but it is not closed for good: the live owner can call setup to set the registry again, and the card states this dormancy rather than claiming a dead path.",
+   "checks": ["registry-unset", "getshifter-reverts", "setup-owner", "setup-registry", "owner", "owner-eoa", "owner-nonce"]
+  },
+  "direct-path": {
+   "result": "tried-holds",
+   "note": "No direct call enters the same act without a signature: executeShiftSansBorrow can be sent by the borrower (line 193) but it also validates the borrower's signature (line 176) and mints a shift (line 194) instead of issuing a loan, and issueLoan is called only in _executeBorrow (line 130).",
+   "checks": ["shift-sig", "shift-sender", "shift-mint", "only-loan"]
+  },
+  "rechecked-later": {
+   "result": "does-not-apply",
+   "note": "The signature is checked in the same call that uses it (executeBorrow), not later after another party relied on it, so this is not a PQ-15 rated finding.",
+   "checks": ["borrow", "sig"]
+  },
+  "taken-back": {
+   "result": "does-not-apply",
+   "note": "This is not a rated PQ-15 signature finding; the signature is consumed in the same call, so there is nothing another party relies on that the signer could take back."
+  },
+  "wrong-code": {
+   "result": "does-not-apply",
+   "note": "The card describes the verified ShifterPool code at this address: the runtime code carries executeBorrow's selector and the public calls owner() and getLiquidityTokenForTokenHandler answer here, matching the verified source.",
+   "checks": ["pool-code", "execute-selector", "owner", "liq-token"]
+  },
+  "value-whose": {
+   "result": "tried-holds",
+   "note": "The card says $0 held in ETH and priced tokens: Multicall3 getEthBalance and renBTC balanceOf both return 0 at the block, and the dossier's tool read 0 ETH and 0 priced tokens; the card states no whose field because the value is 0.",
+   "checks": ["eth-balance", "renbtc-balance"]
+  },
+  "children": {
+   "result": "does-not-apply",
+   "note": "The code that matters is in this contract: validateSignature is a library inlined into ShifterPool and executeBorrow is its own function; the borrow proxy the pool deploys receives the loan only after the pool's check.",
+   "checks": ["sig", "lib", "only-loan"]
+  },
+  "gas": {
+   "result": "does-not-apply",
+   "note": "This is a migration notice, not a gas finding: ECDSA.recover calls the ecrecover builtin (ECDSA.sol line 64), and no fixed gas amount is set on the path."
+  },
+  "breaks-by-itself": {
+   "result": "tried-holds",
+   "note": "Nothing here fails under EIP-8151 with nobody migrating: the dossier's scan has no replays, and the source shows ECDSA.recover calling the ecrecover builtin rather than a fixed-gas call; the registry is unset so no loan transaction runs at the block anyway.",
+   "checks": ["ecdsa"]
+  }
+ },
+ "verdict": "agree",
+ "objections": [],
+ "checks": [
+  {
+   "id": "borrow",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/ShifterPool.sol",
+   "line": 133,
+   "has": "function executeBorrow(ShifterBorrowProxyLib.LiquidityRequestParcel memory liquidityRequestParcel, uint256 bond, uint256 timeoutExpiry) public payable {",
+   "says": "executeBorrow is the loan entry point"
+  },
+  {
+   "id": "keeper",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/ShifterPool.sol",
+   "line": 140,
+   "has": "require(isolate.isKeeper[msg.sender], \"only can be called by keeper\");",
+   "says": "only a keeper can call executeBorrow"
+  },
+  {
+   "id": "sig",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/ShifterPool.sol",
+   "line": 112,
+   "has": "liquidityRequestParcel.validateSignature(",
+   "says": "the loan path validates the borrower's signature"
+  },
+  {
+   "id": "lib",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/ShifterBorrowProxyLib.sol",
+   "line": 96,
+   "has": "return parcel.request.borrower == ECDSA.recover(ECDSA.toEthSignedMessageHash(computeLiquidityRequestHash(parcel)), parcel.signature);",
+   "says": "the called validateSignature compares request.borrower with ECDSA.recover of the signed hash"
+  },
+  {
+   "id": "lib-93",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/ShifterBorrowProxyLib.sol",
+   "line": 93,
+   "has": "return parcel.request.borrower == ECDSA.recover(ECDSA.toEthSignedMessageHash(hash), parcel.signature);",
+   "says": "the same comparison is in the two-argument overload at line 93"
+  },
+  {
+   "id": "ecdsa",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "@openzeppelin/contracts/cryptography/ECDSA.sol",
+   "lines": [64, 65],
+   "has": "address signer = ecrecover(hash, v, r, s); require(signer != address(0), \"ECDSA: invalid signature\");",
+   "says": "ECDSA.recover calls the ecrecover builtin and rejects an empty answer"
+  },
+  {
+   "id": "no-1271",
+   "selector": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "fn": "isValidSignature(bytes32,bytes)",
+   "absent": true,
+   "says": "the runtime code has no ERC-1271 selector"
+  },
+  {
+   "id": "no-1271-legacy",
+   "selector": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "fn": "isValidSignature(bytes,bytes)",
+   "absent": true,
+   "says": "the runtime code has no legacy ERC-1271 selector"
+  },
+  {
+   "id": "registry-unset",
+   "storage": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "slot": "0x4",
+   "is": 0,
+   "says": "the shifter registry storage slot is zero at the block"
+  },
+  {
+   "id": "getshifter-reverts",
+   "call": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "fn": "getShifterHandler(address)(address)",
+   "args": ["0xeb4c2781e4eba804ce9a9803c67d0893436bb27d"],
+   "reverts": true,
+   "says": "the shifter lookup reverts while the registry is unset"
+  },
+  {
+   "id": "setup-owner",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/ShifterPool.sol",
+   "line": 43,
+   "has": "public onlyOwner {",
+   "says": "setup can only be called by the owner"
+  },
+  {
+   "id": "setup-registry",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/ShifterPool.sol",
+   "line": 45,
+   "has": "isolate.shifterRegistry = params.shifterRegistry;",
+   "says": "setup writes the shifter registry"
+  },
+  {
+   "id": "owner",
+   "call": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "fn": "owner()(address)",
+   "is": "0xeb4c1fe541e5361340f10b5c712d82aa6e441319",
+   "says": "the owner at the block"
+  },
+  {
+   "id": "owner-eoa",
+   "code": "0xeb4c1fe541e5361340f10b5c712d82aa6e441319",
+   "is": "empty",
+   "says": "the owner is an account without code"
+  },
+  {
+   "id": "owner-nonce",
+   "nonce": "0xeb4c1fe541e5361340f10b5c712d82aa6e441319",
+   "is": 410,
+   "says": "the owner has sent transactions and is live"
+  },
+  {
+   "id": "shift-sig",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/ShifterPool.sol",
+   "line": 176,
+   "has": "parcel.liquidityRequestParcel.validateSignature(",
+   "says": "executeShiftSansBorrow also validates the borrower's signature"
+  },
+  {
+   "id": "shift-sender",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/ShifterPool.sol",
+   "line": 193,
+   "has": "} else if (parcel.liquidityRequestParcel.request.borrower == msg.sender) {",
+   "says": "a borrower can send executeShiftSansBorrow itself"
+  },
+  {
+   "id": "shift-mint",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/ShifterPool.sol",
+   "line": 194,
+   "has": "ShifterPoolLib.sendMint(proxyAddress, address(isolate.getShifter(parcel.liquidityRequestParcel.request.token)), parcel, triggerParcel.computeNHash(), 0);",
+   "says": "the borrower-sent sans-borrow path mints a shift, not a loan"
+  },
+  {
+   "id": "only-loan",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/ShifterPool.sol",
+   "line": 130,
+   "has": "isolate.issueLoan(liquidityRequest.token, proxyAddress, proxyRecord.computePostFee(), state.refundAmount);",
+   "says": "the loan is issued only inside _executeBorrow"
+  },
+  {
+   "id": "proxy",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/ShifterPool.sol",
+   "line": 144,
+   "has": "proxyAddress.setupBorrowProxy(liquidityRequestParcel.request.borrower, liquidityRequestParcel.request.token, false);",
+   "says": "the new proxy is set up for the borrower"
+  },
+  {
+   "id": "loan-transfer",
+   "source": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "file": "contracts/LiquidityToken.sol",
+   "line": 40,
+   "has": "require(asset.sendToken(proxy, amount - amounts[0]), \"loan transfer failed\");",
+   "says": "the loan asset goes to the borrower's proxy"
+  },
+  {
+   "id": "eth-balance",
+   "call": "0xcA11bde05977b3631167028862bE2a173976CA11",
+   "fn": "getEthBalance(address)(uint256)",
+   "args": ["0x43c13d05c29d02193c73d76b482be64620c43bf0"],
+   "is": "0",
+   "says": "the pool holds no ETH at the block"
+  },
+  {
+   "id": "renbtc-balance",
+   "call": "0xeb4c2781e4eba804ce9a9803c67d0893436bb27d",
+   "fn": "balanceOf(address)(uint256)",
+   "args": ["0x43c13d05c29d02193c73d76b482be64620c43bf0"],
+   "is": "0",
+   "says": "the pool holds no renBTC at the block"
+  },
+  {
+   "id": "liq-token",
+   "call": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "fn": "getLiquidityTokenForTokenHandler(address)(address)",
+   "args": ["0xeb4c2781e4eba804ce9a9803c67d0893436bb27d"],
+   "is": "0xa29f7612152796a39b69887999554c7b326fbcf2",
+   "says": "a renBTC liquidity token is configured, so the pool is set up and in use"
+  },
+  {
+   "id": "pool-code",
+   "code": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "is": "contract",
+   "says": "the address holds contract code"
+  },
+  {
+   "id": "execute-selector",
+   "selector": "0x43c13d05c29d02193c73d76b482be64620c43bf0",
+   "fn": "executeBorrow(((address,address,bytes32,uint256,bool,(address,bytes)[]),uint256,bytes),uint256,uint256)",
+   "says": "the executeBorrow selector is in the runtime code"
+  }
+ ]
+}

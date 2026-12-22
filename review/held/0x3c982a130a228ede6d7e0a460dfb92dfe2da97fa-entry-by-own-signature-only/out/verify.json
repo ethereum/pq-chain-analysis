@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "GenesisRoaringRoccstars.sol 123-146: breedUsingMarketplace requires the renter's ECDSA listing signature and another token owner sends the call; no ERC-1271 selectors or direct rental path; breedingIsActive false and totalSupply at maxTokenSupply (100), owner 0x20601758 (code-less, nonce 1452) can reopen via flipBreedingState/setVariables; holds 0 ETH; PQ-21 INFORMATIONAL, unfixed no-vouch per the 2026-12-21 ruling (owner sends, renter cannot vouch).",
+ "notes": [],
+ "claims": "5ee32b8cd7ee29a3fbd3d4c0706c2d6a1167c1c5920369d037070d0949c8a86b",
+ "model": "another model, from --prepare",
+ "at": "2026-12-22T03:25:53Z"
+}

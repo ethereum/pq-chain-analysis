@@ -1,0 +1,9 @@
+{
+ "verdict": "accept",
+ "class": "",
+ "reason": "ShifterPool.sol 133-149: executeBorrow requires isKeeper[msg.sender] (line 140) and _executeBorrow validates the borrower's ECDSA signature against request.borrower; no ERC-1271 or unsigned loan path; slot 4 shifterRegistry holds no address at the block and owner 0xeb4c1fe5 (code-less, nonce 410) can call setup; holds 0 ETH; PQ-21 INFORMATIONAL, unfixed no-vouch per the 2026-12-21 ruling (keeper sends, borrower cannot vouch).",
+ "notes": [],
+ "claims": "c853c4e806263519fa11d488ab8bbf012caa2e8a034d78458f53f7dad5e1bec6",
+ "model": "another model, from --prepare",
+ "at": "2026-12-22T03:25:14Z"
+}
