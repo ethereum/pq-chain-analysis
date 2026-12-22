@@ -171,6 +171,26 @@ checks:
   - justification
   - action
   - notes
+- id: total-stake
+  call: '0xbc2346c3c7f3998a12a1c8e7be44734ecc832763'
+  fn: totalSupply()(uint256)
+  args: []
+  is: 11875000000000000
+  says: the pool records 0.011875 WETH of stake in all
+  for:
+  - what
+  - notes
+- id: held
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xbc2346c3c7f3998a12a1c8e7be44734ecc832763'
+  is: 11875000000000000
+  says: the pool holds 0.011875 WETH, the same amount
+  for:
+  - what
+  - whose
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -182,7 +202,7 @@ related: []
 
 ## What happens
 
-This staking pool pays each staker's onETH rewards only when the staker's account has no code. A staker whose account moves to code can still take its stake out, but not its rewards, until the pool's governor allows it. 2 stakers already have code.
+This staking pool pays each staker's onETH rewards only when the staker's account has no code. A staker whose account moves to code can still take its stake out, but not its rewards, until the pool's governor allows it. The WETH it holds is that stake, not rewards. 2 stakers already have code.
 
 ## Evidence
 
@@ -208,3 +228,4 @@ At the block, 19 accounts have 2.60076 onETH of rewards that a claim would pay n
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
+- 2026-12-22: said that the tokens held are the stake, as the lead asked on #4605.
