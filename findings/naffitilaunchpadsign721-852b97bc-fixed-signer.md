@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Keep the signer account free of real code, or deploy a new collection with a new signer, before the signer
   migrates.
 evidence_level: source
@@ -159,6 +159,7 @@ checks:
   has: function withdraw() public onlyOwner
   says: only the owner can withdraw the contract's ETH
   for:
+  - what
   - notes
 - id: paused
   call: '0x852b97bc20e0fdad59402e94a8dacabafc3a3cc3'
@@ -197,12 +198,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The immutable SIGNER is recovered with ECDSA in mint, which buyers send; the signer's code cannot run first in the buyer's transaction, so no-vouch holds. All checks re-run at the block."
   claims: "5d571ccf7595e30253a2c4161e8568e4eca87c73a13a686c52c10f837fe7a022"
+- who: "skylenet:T-01a29b08-f6f4-7009-8415-6f27ebc5f130, Amazon Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers submit the immutable signer's voucher and lose the mint; the signer does not lose, so third-party holds under PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "a83f4556d7ee43fbe57d89e2cf9b3f79682d4042280b88fdbb50d23995315a84"
 related: []
 ---
 
 ## What happens
 
-Minting needs a ticket signature that recovers to the immutable SIGNER 0x662e9125, and mint is open at the block. If the signer takes real code, recovery fails and mint reverts: the buyer sends mint, so the signer's code cannot run first and the buyer cannot make it vouch.
+Minting needs a ticket signature that recovers to the immutable SIGNER 0x662e9125, and mint is open at the block. If the signer takes real code, recovery fails and mint reverts: buyers submit the signer's voucher and lose the mint; the signer does not lose, and buyers cannot make it vouch.
 
 ## Evidence
 
@@ -213,7 +220,7 @@ Minting needs a ticket signature that recovers to the immutable SIGNER 0x662e912
 
 ### Mechanism
 
-The constructor sets immutable SIGNER (line 82). mint (94-138) is public and payable (99), decodes the MintTicket, builds its EIP-712 digest and requires ECDSA.recover(_signature) == SIGNER (101-120), else InvalidSignature. The owner can pause (setIsPaused, 150) and withdraw (158) but cannot replace SIGNER. The buyer sends mint, so the signer's account code does not run before the recovery in the buyer's transaction; the buyer cannot make the signer vouch.
+The constructor sets immutable SIGNER (line 82). mint (94-138) is public and payable (99), decodes the MintTicket, builds its EIP-712 digest and requires ECDSA.recover(_signature) == SIGNER (101-120), else InvalidSignature. The owner can pause (setIsPaused, 150) and withdraw (158) but cannot replace SIGNER. Buyers submit the signer's voucher and lose the mint if the signer takes real code; the signer does not lose, and buyers cannot make it vouch.
 
 ### Checks
 
