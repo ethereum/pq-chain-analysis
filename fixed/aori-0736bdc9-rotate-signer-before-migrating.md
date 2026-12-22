@@ -2,9 +2,9 @@
 id: aori-0736bdc9-rotate-signer-before-migrating
 format: 2
 title: Aori settlements stop if LayerZero's DVN signers take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: Relayers submit DVN signatures; DVN signers with code cannot vouch, and the owner can set a new DVN config.
+justification: Breaks only if DVN signers take real code; the owner can switch Aori to another DVN config by a direct call.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -37,7 +37,12 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the DVNs' operators submit their signers' signatures, and Aori's owner, its endpoint delegate, replaces the DVN set by a direct setConfig (MessageLibManager.sol 307) with no DVN signature; a new DVN set can then verify settlements. Read by #4320."
 related: []
 checks:
 - id: settle
@@ -267,7 +272,7 @@ checks:
 
 ## What happens
 
-Aori credits a filler's unlocked balance on Ethereum when a settlement message arrives through the LayerZero endpoint, verified by four required DVNs and one optional DVN that recover signers with ECDSA. If DVN signers' accounts take real code, settlements stop until the owner sets a new DVN config.
+Aori credits a filler's unlocked balance on Ethereum when a settlement message arrives through LayerZero, verified for Base by four required DVNs and one optional, which recover signers with ECDSA. If DVN signers' accounts take real code, settlements stop until the owner sets a new DVN config.
 
 ## Evidence
 
@@ -292,3 +297,4 @@ Aori's owner is its endpoint delegate (`delegates(aori)` returns the owner), and
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26680000.
+- 2026-12-21: #4320 (second reader): the DVN set read is the one for Base; covered, moved to fixed/.
