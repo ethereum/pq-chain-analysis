@@ -114,7 +114,7 @@ Players stake tokens on fantasy-sports tournaments here, and the owner's release
 
 stake records msg.sender's stake in a tournament (line 567). releaseRoto(user, tournament, reward), only for the owner and only for a user with an open stake there, releases the staked tokens and sends the reward (line 497). A refusal reverts all of it. The owner can release the same stake with no ETH, so the player gets its tokens back and loses the prize. closeTournament requires that no prize ETH is left, and no function returns the ETH to the owner.
 
-At the block: balance 0.1 ETH, owner 0x37bf5fa7. The last release was in block 8,678,932 (September 2019). Dormant: only the owner opens tournaments and pays them.
+At the block: balance 0.1 ETH, owner 0x37bf5fa7. The last release was in block 8,678,932 (October 2019). Dormant: only the owner opens tournaments and pays them.
 
 ### Checks
 
