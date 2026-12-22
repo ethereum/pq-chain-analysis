@@ -76,7 +76,7 @@ checks:
   for:
   - notes
 - id: owner-src
-  source: '0x012e69dbadf8e6b62d43403e165aeb77a2a92f54'
+  source: '0xe3caa56dc6aae22f4d89200c4e74418dc45d8db1'
   file: contracts/tokens/erc721/clones/ERC721SoulboundTokenImpl.sol
   line: 125
   has: owner = _owner;
@@ -84,7 +84,7 @@ checks:
   for:
   - admin
 - id: key-set
-  source: '0x012e69dbadf8e6b62d43403e165aeb77a2a92f54'
+  source: '0xe3caa56dc6aae22f4d89200c4e74418dc45d8db1'
   file: contracts/tokens/erc721/clones/ERC721SoulboundTokenImpl.sol
   line: 126
   has: trustedAddress = _trustedAddress;
@@ -94,7 +94,7 @@ checks:
   - justification
   - what
 - id: init-once
-  source: '0x012e69dbadf8e6b62d43403e165aeb77a2a92f54'
+  source: '0xe3caa56dc6aae22f4d89200c4e74418dc45d8db1'
   file: contracts/tokens/erc721/clones/ERC721SoulboundTokenImpl.sol
   lines:
   - 100
@@ -104,7 +104,7 @@ checks:
   for:
   - what
 - id: id-start
-  source: '0x012e69dbadf8e6b62d43403e165aeb77a2a92f54'
+  source: '0xe3caa56dc6aae22f4d89200c4e74418dc45d8db1'
   file: contracts/tokens/erc721/clones/ERC721SoulboundTokenImpl.sol
   line: 120
   has: nextTokenId = 1;
@@ -138,7 +138,7 @@ checks:
   - justification
   - what
 - id: claimed
-  source: '0x012e69dbadf8e6b62d43403e165aeb77a2a92f54'
+  source: '0xe3caa56dc6aae22f4d89200c4e74418dc45d8db1'
   file: contracts/tokens/erc721/clones/ERC721SoulboundTokenImpl.sol
   line: 133
   has: if (claims[msg.sender] != 0) {
@@ -146,7 +146,7 @@ checks:
   for:
   - what
 - id: digest
-  source: '0x012e69dbadf8e6b62d43403e165aeb77a2a92f54'
+  source: '0xe3caa56dc6aae22f4d89200c4e74418dc45d8db1'
   file: contracts/tokens/erc721/clones/ERC721SoulboundTokenImpl.sol
   line: 152
   has: keccak256(abi.encode(_MINT_TYPEHASH, msg.sender))
@@ -155,7 +155,7 @@ checks:
   - evidence-1
   - what
 - id: compare
-  source: '0x012e69dbadf8e6b62d43403e165aeb77a2a92f54'
+  source: '0xe3caa56dc6aae22f4d89200c4e74418dc45d8db1'
   file: contracts/tokens/erc721/clones/ERC721SoulboundTokenImpl.sol
   lines:
   - 154
@@ -168,7 +168,7 @@ checks:
   - justification
   - what
 - id: mint-to
-  source: '0x012e69dbadf8e6b62d43403e165aeb77a2a92f54'
+  source: '0xe3caa56dc6aae22f4d89200c4e74418dc45d8db1'
   file: contracts/tokens/erc721/clones/ERC721SoulboundTokenImpl.sol
   line: 162
   has: _mintToken(msg.sender, tokenId);
@@ -177,7 +177,7 @@ checks:
   - evidence-1
   - what
 - id: recover
-  source: '0x012e69dbadf8e6b62d43403e165aeb77a2a92f54'
+  source: '0xe3caa56dc6aae22f4d89200c4e74418dc45d8db1'
   file: '@openzeppelin/contracts-upgradeable/utils/cryptography/ECDSAUpgradeable.sol'
   lines:
   - 152
@@ -281,6 +281,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: a soulbound token clone (EIP-1167, initialized, nobody can upgrade it) that mints only on signatures of a key initialize set once; minters send t"
   claims: "76863250af63738bebbdf7762291acd978aa421740788291252c7fa517143161"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok. The ten source checks now read the implementation the clone delegates to, verified on Sourcify; the clone check ties the two."
+  claims: "1293271eb49660b795a8175736d622fa8c06e381bde57683a103c75fafd9e75a"
 related: []
 ---
 
@@ -290,7 +296,7 @@ Each account can mint one soulbound token with a signature from a key set once a
 
 ## Evidence
 
-- [mint](https://etherscan.io/address/0x012e69dbadf8e6b62d43403e165aeb77a2a92f54#code) recovers the signer of a message naming the caller and reverts unless it is the stored key.
+- [mint](https://etherscan.io/address/0xe3caa56dc6aae22f4d89200c4e74418dc45d8db1#code) recovers the signer of a message naming the caller and reverts unless it is the stored key.
 - [The contract](https://etherscan.io/address/0x012e69dbadf8e6b62d43403e165aeb77a2a92f54#code) is a minimal clone with a fixed implementation; it is initialized and refuses a second initialization.
 - [The signing account](https://etherscan.io/address/0x3459793a4f7e0879054cb1c7fe53e896a9afe264) has no code; 18 tokens are minted and the supply cap is the largest possible number.
 
@@ -317,3 +323,4 @@ The address is a 45-byte EIP-1167 clone of 0xe3caa56dc6aae22f4d89200c4e74418dc45
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: the source checks read the implementation, whose verified source is on Sourcify; no claim changed.
