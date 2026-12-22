@@ -24,7 +24,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: source
@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signed execute requires ECDSA.recover == address(this) (BatchCallAndSponsor.sol:59-60), unsigned only msg.sender == this (:72), no other key; node confirms delegation, nonce, balance"
   claims: "8211b6ab97db401dd6a41a353f3966c26378cdb676d9a1bf16e6bead844aee77"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "6cc28628e50aa13dd530cc985c7fa34a2ab772e046faa284900b06b038a8d86e"
 related: []
 ---
 
@@ -173,3 +179,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

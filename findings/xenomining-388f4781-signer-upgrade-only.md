@@ -2,10 +2,9 @@
 id: xenomining-388f4781-signer-upgrade-only
 format: 2
 title: XenoMining claims stop if its distributor's account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the distributor's account takes real code; the proxy admin's owner can upgrade this
-  contract first.
+justification: Claimants send the distributor's vouchers and cannot make it vouch; only an upgrade by a live owner replaces it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -27,10 +26,17 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Upgrade to a version that can replace the distributor, and replace it, before the distributor's account
-  takes real code.
+unfixed: third-party
+action: Upgrade to a version that can replace the distributor, and replace it, before the distributor's account takes real code.
 evidence_level: source
 checks:
+- id: claimer
+  source: '0xf0143e8d187ddda30295d13f28069f10d29854d2'
+  file: contracts/XenoMining.sol
+  line: 109
+  has: if(_claimer != msg.sender) revert ProofError(INVALID_CLAIMER);
+  says: the claimant named in the voucher sends the claim, not the distributor
+  for: [what, justification]
 - id: recover
   source: '0xf0143e8d187ddda30295d13f28069f10d29854d2'
   file: contracts/XenoMining.sol
@@ -196,12 +202,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: source lines 104/92/142/144/59 ok: voucher signer must equal distributor set only in initialize; proxy admin owner EOA has upgrade()"
   claims: "2fe2ce1b103d2cb8d11c83442c954c45334f4d9332e11492c60dcbca23ad872d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim (XenoMining.sol 102-118) pays only on a voucher whose ecrecover equals the stored distributor (142-144), and requires the claimant named in it to send the call (109), so the distributor's wallet would have to vouch in a transaction it does not send: unfixed third-party holds. The distributor is written only in initialize (59); replacing it takes an upgrade through the proxy admin, whose owner is an account without code, which the lead and owner ruled is not a setter (#3437). Every check re-read ok at the block; INFORMATIONAL migration notice; the card's text matches the amended EIP-8151."
+  claims: "e7c765ef3de555b2cd55e976b72ce499fbd6da7dc4eb8880422d87b2acf646ab"
 related: []
 ---
 
 ## What happens
 
-XenoMining pays out tokens, such as the WBTC it holds, on a voucher signed by one stored distributor key. If that key's account takes real code, claims and new cycles fail; an EIP-7702 delegation works. Changing the key takes an upgrade. Its cycle (7) and WBTC are unchanged since block 24.3M.
+XenoMining pays tokens, such as the WBTC it holds, to a claimant who sends a voucher signed by one stored distributor key. If that key's account takes real code, claims and new cycles fail: the claimant sends the call and cannot make the distributor vouch. Only an upgrade replaces the key.
 
 ## Evidence
 
@@ -216,13 +228,23 @@ claim (XenoMining.sol line 102) and startCycle (line 68) both call _isVerified, 
 
 ### Checks
 
+- Amended EIP-8151: the claimant must send claim itself (line 109), so the distributor's wallet would have to vouch in a
+  transaction it does not send; an upgrade by the proxy admin's live owner is not a setter (lead and owner, #3437,
+  2026-12-19), so the card stays a finding with unfixed: third-party.
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: ERC-1271 path for a distributor with code: _isVerified has none (lines 141-145), so no.
 - Ruled out: an owner or manager shortcut that does the same act without a signature: MANAGER_ROLE can only setToken, pause and manage roles (XenoMining.sol 123-125, ManagementUpgradable.sol 40-66); none moves tokens or sets the distributor.
 - Ruled out: this address is the proxy in use; the implementation 0xf0143e8d187ddda30295d13f28069f10d29854d2 is its code. The study lists one other address with the same code; it is not part of this card.
 - Ruled out: a replay under EIP-8151 alone: the study has none for this address, and nothing here fails without a migration.
 
+### Questions
+
+- Whose is the WBTC it holds? It pays claimants who hold a voucher for a past cycle, but no check shows whether the
+  balance is owed to them or is the operator's unallocated pool, so value.whose stays empty.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: #3437: kept in findings/ with unfixed: third-party; claimants send, and only an upgrade replaces the key; a
+  candidate until whose is shown.
