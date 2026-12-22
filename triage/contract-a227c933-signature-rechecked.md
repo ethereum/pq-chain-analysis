@@ -203,7 +203,7 @@ The runtime code implements a chequebook. cashChequeBeneficiary (0x0d5f2659) and
 - At the block the contract holds 2 wei, totalHardDeposit is 0, liquidBalance is 2 wei, issuer is 0x616a997fc1442931dc4dc698d606b2f6b725f722, and slot 0 holds the default hard-deposit decrease timeout.
 - Ruled out: a proxy or upgrade; owner() and admin() give no answer; the code has no DELEGATECALL and no upgrade selector. The signed cheque path is the only path that pays a beneficiary from the issuer's funds.
 - The decompiler misrenders some branches; the checks rest on selectors, strings, storage and calls.
-- Sourcify and Routescan report no verified source; Blockscout returned HTTP 403.
+- Etherscan, Sourcify and Routescan report no verified source; Blockscout did not answer.
 - XATU: one transaction to this address ever, a withdraw (0x2e1a7d4d) in block 11,786,626; no cheque was cashed by a direct call.
 
 ### History
@@ -212,8 +212,8 @@ The runtime code implements a chequebook. cashChequeBeneficiary (0x0d5f2659) and
 - 2026-12-20: judged for discover task #3952.
 - 2026-12-20: #3999 (reader of another family): re-patterned from PQ-15 CRITICAL to the PQ-17 notice, since the issuer can
   withdraw the whole balance without migrating (check issuer-withdraws).
+- 2026-12-20: #4007: skylenet, the finder, agreed with PQ-17.
 
 ### Questions
 
 - A hard deposit the issuer adds later cannot be withdrawn before its decrease timeout, and a cheque against it would be PQ-15 again. None exists at the block, and the contract has seen one transaction; is a PQ-15 card wanted for that case?
-- Sourcify and Routescan report no verified source, and Blockscout returned HTTP 403; is verified source available on another explorer?
