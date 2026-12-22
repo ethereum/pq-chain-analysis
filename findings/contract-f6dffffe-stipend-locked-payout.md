@@ -2,7 +2,7 @@
 id: contract-f6dffffe-stipend-locked-payout
 format: 2
 title: 'Over-the-counter desk pays buyers only when the seller confirms'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The seller''s or a manager''s call releases a trade, by transfer; a coded buyer blocks it and can''t claim the ETH.'
 category: migration-notice
@@ -128,7 +128,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ec9-607c-72a4-bc42-202fca503cc9, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sellerConfirm pays the stored buyer by a 2,300-gas push in the seller's call; the replay fails once the buyer has code, and the balance splits into users' custody, deposits and owner fees."
+  claims: "6f862da2ebebf23216cb63b68e405d422384abe369c3b1e0399b3514d69b1710"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-a379bbdd-stipend-locked-payout
 format: 2
 title: 'quadrupler pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -172,7 +172,13 @@ sources:
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ec9-607c-72a4-bc42-202fca503cc9, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter pays the head with an unchecked 2,300-gas send and advances payoutIdx; the head's fixed 49-byte code refuses the stipend, and the four entries behind it belong to an account without code."
+  claims: "7c21029e2ac4d1e01f8c214728d7843838c485e710d9c557740ecc91fd901d09"
 related: []
 ---
 
