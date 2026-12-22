@@ -2,7 +2,7 @@
 id: distribution-b328f05f-stipend-locked-payout
 format: 2
 title: 'Queue pays depositors only by a send its distributor makes'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the distributor pays the queue, by unchecked send; a coded depositor is passed over and its payout stays.'
 category: migration-notice
@@ -113,7 +113,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: distribute pays queued depositors by unchecked send in order, skipping a coded one and marking it paid; checks pass at block 26,660,000."
+  claims: "84f2917d17d6ec7d518f3c16e0a10e5c89cc422b70e114a30b714356e990961a"
 related: []
 ---
 

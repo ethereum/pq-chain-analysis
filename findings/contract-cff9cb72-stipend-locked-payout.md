@@ -2,7 +2,7 @@
 id: contract-cff9cb72-stipend-locked-payout
 format: 2
 title: 'quick pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -87,7 +87,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by unchecked send in a later entrant's transaction and advances; checks pass at block 26,660,000."
+  claims: "85efc965ab9b813baff690904c1ecd0aac56cd139d4b69b19d5f95ed8d6e33f8"
 related: []
 ---
 

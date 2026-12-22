@@ -2,7 +2,7 @@
 id: doubler-15d03b33-stipend-locked-payout
 format: 2
 title: 'Doubler pays queued participants only by sends a later entrant triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays.'
 category: migration-notice
@@ -102,7 +102,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by unchecked send; nobody has entered yet and the 0.5 ETH is in no counter; checks pass at block 26,660,000."
+  claims: "c48f490ba965eb54e79d3dbcce320262f367ecf801e7873865f2261c6dbfe19d"
 related: []
 ---
 

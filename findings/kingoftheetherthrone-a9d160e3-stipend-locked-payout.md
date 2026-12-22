@@ -2,7 +2,7 @@
 id: kingoftheetherthrone-a9d160e3-stipend-locked-payout
 format: 2
 title: 'KingOfTheEtherThrone pays a monarch only by a send its successor triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The next claim pays the old monarch by unchecked send; a coded one loses its compensation, which stays inside.'
 category: migration-notice
@@ -78,6 +78,12 @@ checks:
   is: empty
   says: 'that account has no code at the block'
   for: [notes]
+- id: commission
+  storage: '0xa9d160e32ad37ac6f2b8231e4efe14d35abb576e'
+  slot: '0x1'
+  is: '0x000000000000000000000000000000000000000000000000013abe8c0a73842c'
+  says: 'the wizard''s accumulated commission is 0.0886 ETH'
+  for: [whose, notes]
 - id: balance
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -90,7 +96,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimThrone pays the old monarch by unchecked send and replaces it either way, the unpaid compensation unreachable; checks pass at block 26,660,000."
+  claims: "d86c0ba1edabebd3acb3c8a9e9a3ee592cd9366b2a9eb1d3c6187a29318027d4"
 related: []
 ---
 
