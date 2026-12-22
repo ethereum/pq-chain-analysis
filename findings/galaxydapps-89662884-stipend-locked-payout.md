@@ -2,7 +2,7 @@
 id: galaxydapps-89662884-stipend-locked-payout
 format: 2
 title: 'A referrer''s code blocks its referrals'' withdrawals from GALAXYDAPPS'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Each withdrawal pays up to 20 referrers and reverts if one refuses; a coded referrer locks its referrals'' ETH.'
 category: migration-notice
@@ -94,7 +94,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "casparschwa:T-01a299e5-5ddf-7389-8c30-19216bdda03e, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawROI calls payReferral, which sends to each referrer (462) and reverts on failure (476, corrected); no skip or referrer change; push runs back it"
+  claims: "4132f447a1494e74c576f2f19ebfde592e3966e1783f5d0681b22baf9a2dcab1"
 related: []
 ---
 
@@ -111,7 +117,7 @@ GALAXYDAPPS pays its members daily returns on what they put in. A member's withd
 
 ### Mechanism
 
-join stores each member's referrer, which can't be changed. withdrawROI pays the member and then calls payReferral, which sends a commission to the referrer (line 462) and calls itself for the referrer above, up to 20 levels. When a send fails it reverts the withdrawal (line 474). A member can't skip a referrer, so its earnings stay in the contract until the referrer's account accepts the payment.
+join stores each member's referrer, which can't be changed. withdrawROI pays the member and then calls payReferral, which sends a commission to the referrer (line 462) and calls itself for the referrer above, up to 20 levels. When a send fails it reverts the withdrawal (line 476). A member can't skip a referrer, so its earnings stay in the contract until the referrer's account accepts the payment.
 
 At the block: balance 0.0028 ETH; the replayed withdrawal was in block 26,106,404. 
 
@@ -127,3 +133,5 @@ At the block: balance 0.0028 ETH; the replayed withdrawal was in block 26,106,40
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes in the 90 days to the block and hold less than 0.1 ETH.
+- 2026-12-22: #4529: reworded: the revert is at line 476.
+- 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
