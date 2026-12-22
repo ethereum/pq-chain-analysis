@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: no-vouch
 action: Call execute directly, or upgrade to logic with another owner, before the owner's account takes real code.
 evidence_level: bytecode
 checks:
@@ -114,6 +115,11 @@ checks:
   - action
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -126,12 +132,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SimpleAccount clone: validateUserOp recovers the owner by ECDSA with no ERC-1271 selector; execute passes for the owner and reverts for others on chain."
   claims: "e8403223396918bc47089b57194f1d844532f15cb18f863cb9706d1dc01156b4"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the signature and compares it with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "441213374be2e3724f89c6033c09634b0b424316f4e239c0ae6d9e2e6cbeee42"
 related: []
 ---
 
 ## What happens
 
-This account runs user operations signed by its owner with ECDSA (no ERC-1271 route), but the owner can also call execute directly. If the owner's account takes real code, its signed user operations stop; the direct call keeps moving its funds.
+This account runs user operations signed by its owner with ECDSA (no ERC-1271 route), but the owner can also call execute directly. If the owner's account takes real code, its signed operations stop: the recovery runs before any code of the owner. The direct call keeps moving its funds.
 
 ## Evidence
 
@@ -156,3 +168,4 @@ The address is a 170-byte ERC-1967 proxy of an unverified implementation (0x8df6
 ### History
 
 - 2026-12-09: scaffolded and judged from a disassembly of the unverified implementation and on-chain calls.
+- 2026-12-18: rewritten for the amended EIP-8151.

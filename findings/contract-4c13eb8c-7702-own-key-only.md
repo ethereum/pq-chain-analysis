@@ -30,7 +30,7 @@ value:
 activity:
   txs_90d: null
   last: null
-impact:
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to logic with another key, before this account takes real code.
 evidence_level: bytecode
 sources:
@@ -52,6 +52,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own/other (account's key accepted, another key reverts 0x30cd7471), deleg, no1271, bal and nonce pass at the block; EIP-8151 ref backs that its signed requests stop as real code"
   claims: "b0d16a0adf9b56bd793ae29c20c806eaab6e5473687ab3d851e37d7e9992af39"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (6 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "9360adca4f90a371dc7349b8667a26067b18f76b222f0892d9a18a2c4452d858"
 related: []
 checks:
 - id: own
@@ -154,3 +160,4 @@ Header facts read at block 26,650,000 by tools/new_finding.py: the account's cod
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: re-filed on this delegating account from the delegate-logic card (task #3490); scaffolded at block 26,650,000.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

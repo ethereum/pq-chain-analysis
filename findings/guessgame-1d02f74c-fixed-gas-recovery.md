@@ -1,11 +1,10 @@
 ---
 id: guessgame-1d02f74c-fixed-gas-recovery
 format: 2
-title: GuessGame bets can never be settled once EIP-8151 raises the recovery cost
+title: GuessGame players can lose a stake if the oracle leaves its proof cold
 status: confirmed
 severity: CRITICAL
-justification: Every randomness proof will fail under EIP-8151, and the contract has no upgrade or setting that
-  could fix it.
+justification: The player cannot warm the oracle callback. A failed proof leaves the stake for the owner.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -26,9 +25,42 @@ value:
   basis: held
 activity: {}
 impact: funds-loss
-action: Stop taking bets before EIP-8151 activates, and withdraw what the contract holds; its code cannot be changed.
+unfixed: third-party
+action: Keep betting closed until the oracle warms every proof signer in each settlement transaction.
 evidence_level: source
 checks:
+- id: amended-cost
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: A recovery costs 3,000 gas when warm and 5,900 when cold. The sender warms addresses in that transaction.
+  for: [what, justification, action, notes]
+- id: callback-sender
+  source: '0x1d02f74ca991e415916afab11c4d853784df8d9e'
+  file: GuessGame.sol
+  line: 1512
+  has: require(msg.sender == oraclize_cbAddress());
+  says: Only the oracle callback address can settle a bet.
+  for: [what, justification, action, evidence-2, notes]
+- id: session-proof
+  source: '0x1d02f74ca991e415916afab11c4d853784df8d9e'
+  file: GuessGame.sol
+  line: 1225
+  has: if (!verifySig(sha256(tosign1), sig1, sessionPubkey)) {
+  says: The proof checks the session signature before it can succeed.
+  for: [what, notes]
+- id: proof-error
+  source: '0x1d02f74ca991e415916afab11c4d853784df8d9e'
+  file: GuessGame.sol
+  line: 1181
+  has: return 2;
+  says: A proof that does not verify returns code 2.
+  for: [what, notes]
+- id: pay-player
+  source: '0x1d02f74ca991e415916afab11c4d853784df8d9e'
+  file: GuessGame.sol
+  line: 1534
+  has: query.user.transfer(prize);
+  says: The player is paid only after the proof requirement.
+  for: [what, justification, evidence-2, notes]
 - id: fixed-gas
   source: '0x1d02f74ca991e415916afab11c4d853784df8d9e'
   file: GuessGame.sol
@@ -188,33 +220,39 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: fixed-gas and fixed-gas-bytecode confirm the literal 3,000-gas call to precompile 0x01; callback-proof, withdraw, no-proxy and no-upgrade settle the consequence and no update path (PQ-14)."
   claims: "bd2d37beeff48c43265699f74d240e93d88cec7b52c3f7cd614ac189ae3adba1"
+- who: "vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717, Grok 4.7"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the oracle can settle a bet, and a cold 3,000-gas proof pays the player nothing while the owner can withdraw."
+  claims: "db73257c6a3d7fe56cb49530968a23210a00abec9bce385f05a0af933cf4ed95"
 related: []
 ---
 
 ## What happens
 
-GuessGame pays a bet only after the oracle's randomness proof passes; it checks the signatures with a fixed 3,000 gas. Under EIP-8151 that always fails: new bets never pay, and their stakes stay for the owner to withdraw. It holds no ETH; the oracle's known senders are silent since January 2022.
+Only Oraclize can settle a bet, and the player cannot warm that transaction. The proof check has 3,000 gas, enough warm but not 5,900 cold. A failed proof pays nothing, and the owner can withdraw the stake. It holds no ETH; known senders have been silent since early 2022.
 
 ## Evidence
 
 - [safer_ecrecover](https://etherscan.io/address/0x1d02f74ca991e415916afab11c4d853784df8d9e#code) calls the signature precompile with a constant 3,000 gas.
-- [__callback](https://etherscan.io/address/0x1d02f74ca991e415916afab11c4d853784df8d9e#code) reverts unless the proof passes, and only the owner's withdraw moves ETH otherwise.
+- [__callback](https://etherscan.io/address/0x1d02f74ca991e415916afab11c4d853784df8d9e#code) reverts unless the proof passes, and the owner can withdraw without a proof.
 
 ## Reviewer notes
 
 ### Mechanism
 
-play (line 1478) takes a bet, asks Oraclize for Ledger-proved randomness and reserves the top prize; it requires the balance to cover that prize (line 1481). __callback (lines 1511-1518) requires the oracle's callback sender and oraclize_randomDS_proofVerify__returnCode == 0. The proof check (lines 1197-1233) runs verifySig on the session signature at every callback (line 1225), and verifySig recovers through safer_ecrecover, whose assembly calls precompile 0x01 with a constant 3,000 gas (line 1273; bytecode 60006001610bb8f1). Under EIP-8151 the call runs out of gas, the returned address is not the key's, verifySig returns false, the proof returns code 2 and the callback reverts. The bet is never paid; there is no refund function, and only the owner's withdraw (lines 1672-1675) moves ETH. The owner can deposit through play (line 1479 returns early for the owner, keeping msg.value). Not a proxy, no upgrade function, and Ownable has only transferOwnership: nothing can change the gas amount.
+play takes a bet and asks Oraclize for a proof (GuessGame.sol 1478-1481). Only the callback address can settle it (1512). The proof checks the session signature (1225) and compares the recovered address with the expected key (1138-1143) through a fixed 3,000-gas call (1273). The amended schedule is 3,000 warm and 5,900 cold, so a cold signer can make that call fail and return proof code 2 (1180-1182). The callback then reverts before the player is paid (1513-1534). The player cannot submit this transaction or warm its signers. The oracle can retry once those addresses are warm; a vouch does not raise the gas cap. There is no player refund. The owner can withdraw the balance (1672-1675), including a stake the failed settlement did not pay.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: a closed path: the contract holds 0 ETH, so play reverts on its balance check today, but the owner (a live EOA, nonce 36) can refill it through play, so the path can reopen.
 - Ruled out: a handled failure: the precompile call's success flag is not used to fall back; verifySig compares the stale output and returns false.
-- Ruled out: pending bets today: openedCases and caseOpenings of the 0.05 ETH case are both 6, so every past bet was settled.
 - Ruled out: copies: the dossier lists none.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: Kept because the player cannot warm the oracle callback. A warm recovery fits the fixed gas budget.

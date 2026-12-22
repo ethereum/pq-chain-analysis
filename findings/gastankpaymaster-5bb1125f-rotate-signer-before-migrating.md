@@ -20,10 +20,12 @@ contract:
   admin: '0x09fd4f6088f2025427ab1e89257a44747081ed59'
 value:
   usd: 288
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Replace the signer with setVerifyingSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -84,6 +86,21 @@ checks:
   - evidence-3
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
+- id: withdraw-owner
+  source: '0x5bb1125f293de98927aef30a6c8726b98c07cbdd'
+  file: dependencies/eth-infinitism-account-abstraction-0.7/contracts/core/BasePaymaster.sol
+  lines:
+  - 105
+  - 108
+  has: 'public onlyOwner'
+  says: the paymaster's deposit and balance leave only by the owner's withdrawTo
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,13 +108,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "79b0e4ccc2dc45b7dc1c2343174e000a62797324800102d8fc8bdad4e522de74"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the paymaster's deposit and balance leave only by the owner's withdrawTo, so whose is operator; the recovery runs before any code of the signer, so unfixed no-vouch holds"
+  claims: "cdfa90fa2c2e0c733f1e388af7495b60fcc8bb5a1586eb4e7c28a1bf8f8c9414"
 related: []
 ---
 
 ## What happens
 
-GasTankPaymaster checks an ECDSA signature in _validatePaymasterUserOp and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setVerifyingSigner changes the signer.
+GasTankPaymaster accepts only the signer it keeps in storage. If that account takes real code, sponsorship stops: the recovery runs before any code of the signer. setVerifyingSigner changes the signer, and an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -123,3 +152,4 @@ _validatePaymasterUserOp (src/paymaster/GasTankPaymaster.sol, line 540) recovers
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

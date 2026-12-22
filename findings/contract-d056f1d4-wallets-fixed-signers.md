@@ -1,10 +1,10 @@
 ---
 id: contract-d056f1d4-wallets-fixed-signers
 format: 2
-title: Wallet locks if its fixed enclave key's account takes real code
+title: User's wallet locks if its fixed enclave co-signer key takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the enclave key's account takes real code; that key co-signs every spend and nothing
+justification: Spends carry the enclave's co-signature; its code cannot vouch in a client's transaction, and nothing
   replaces it.
 category: migration-notice
 pattern: PQ-17
@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 70
 impact: funds-locked
+unfixed: third-party
 action: Move the funds to a new wallet, with client and enclave signatures, before the enclave key's account takes
   real code.
 evidence_level: bytecode
@@ -165,6 +166,17 @@ checks:
   says: the client-only path reverts when the flag is off
   for:
   - what
+- id: anyone
+  call: '0xd056f1d470ba5ddc9d2c1a14a4c2e7bb2bd5e45f'
+  data: '0x865cc004000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000006af8d93a000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb0000000000000000000000004d9aa9946effb4df675318e67e4937e20593f6cb00000000000000000000000000000000000000000000000000000000001e8480000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041c7ad09b926f43cfda7562e156851d1b5d559b7cfdb3cc360b1ff0f311dcbe3b8277dacacc5f90cb6e8087c3dd539ffcf80cfcbd0b21e139d6dfca79067ceaeff1c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041ee4f9f3bb225b2890b56067dd8f07cce26bd6acdb6229501307f8c737cee149d3150883decc240a258e1bd2516a91562522af2ab3bb05dec63267c154a10d3551b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  at: 26415757
+  is: '0x'
+  says: the replayed transaction's first execute also succeeds when an unrelated account sends it, so execute checks
+    no caller
+  for:
+  - justification
+  - what
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -239,12 +251,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run checks show execute, heir and rotate need the enclave (slot 0) signature, only a closed initializer writes it (reinit reverts 0x0dc149f0), and the client-only and delay paths are off."
   claims: "41d962678e683c5742894687ac9925f351736ce9fd778a63c5f7311c81f7f370"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Enclave key (slot 0) is written only by the closed initializer (11 SSTOREs read) and co-signs every spend; execute checks no caller, so the client cannot make it vouch: third-party."
+  claims: "82767112dfd386f5e35241eace0b782eaa6ae905e106e1540319a54e6d60e4b1"
 related: []
 ---
 
 ## What happens
 
-Every spend, client key change and heir claim of this wallet needs an ECDSA signature of its enclave key, beside the client's or the heir's. Nothing can replace the enclave key, so if its account takes real code, the funds lock; an EIP-7702 delegation keeps working.
+Each spend, client key change and heir claim of this wallet needs an ECDSA signature of its enclave key beside the client's or heir's; anyone may send a spend. No function replaces that key. If its account takes real code, it vouches only where its code runs first, which the client cannot cause.
 
 ## Evidence
 
@@ -266,9 +284,11 @@ The 52-byte wallet delegates every call to fixed code at 0xae1b7dc3, so it canno
 - Ruled out: a way out without the enclave: the client-only and delayed client-only functions revert at their first guard here (flag off, delay 0), and only the initializer, closed since setup, writes the flag and the delay.
 - Ruled out: a client migrating: the client key can be replaced with client and enclave signatures, and heir plus enclave can still spend, so it does not lock the funds.
 - Ruled out: a failure with nobody migrating: the replayed transaction succeeds under EIP-8151 alone.
+- Amended text: execute checks no caller (the replayed request succeeds by eth_call from 0x...dead; the real one came through Multicall3 from 0x8e98...b0d4, neither key). The money is the client's; only the enclave's own code can vouch, and the client's or a relayer's transaction does not run it. The recovery gets all gas, so a warm (3,000) or cold (5,900) price changes nothing.
 - Ruled out: the replay bundling another signer: both calls of the Multicall3 transaction are this wallet's execute (a 2 USDC transfer and a 1.3 USDC transfer to the sender), and no other step checks a signature.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.

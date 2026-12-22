@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Send this wallet's calls directly from the owner, or upgrade it to ask the owner via ERC-1271, before the
   owner takes real code.
 evidence_level: source
@@ -151,6 +152,11 @@ checks:
   says: the verified implementation is PayPangea's account contract
   for:
   - project
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -182,12 +188,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signed userOps need ECDSA to recover the owner (SimpleAccount.sol:108, no 1271 selector) while execute accepts the owner directly (:101); node checks of owner, code, nonce and EP all match"
   claims: "25dd8dc73696f2ee5a35dca4706ebc68af7df9e60d24a2253ed314b8972cc1d9"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "9c2bc48d1a649e6cc3643cc0b78c47121829bbde0619bba640c675d1873f842e"
 related: []
 ---
 
 ## What happens
 
-This wallet runs calls for its owner, sent through the ERC-4337 entry point with the owner's ECDSA signature or sent directly by the owner. An owner whose account takes real code loses the signed path but keeps direct calls; an EIP-7702 delegation still signs.
+This wallet runs calls for its owner, sent through the ERC-4337 entry point with the owner's ECDSA signature or sent directly by the owner. If the owner's account takes real code, the signed path fails: the recovery runs before any code of the owner. Direct calls keep working.
 
 ## Evidence
 
@@ -215,3 +227,4 @@ The address is an ERC-1967 proxy to PayPangeaAccount, a SimpleAccount (ERC-4337 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -22,10 +22,12 @@ contract:
   admin: '0x1109c25ce74e806280d387ecb876ee8121bede1b'
 value:
   usd: 50
+  whose: users
   basis: held
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Send calls to the wallet directly from the owner, not as signed operations, once the owner account has real
   code.
 evidence_level: source
@@ -59,6 +61,7 @@ checks:
   has: if (msg.sender != owner && msg.sender != address(entryPoint)) revert OnlyEntryPointOrOwner();
   says: the execution functions accept the owner calling directly
   for:
+  - whose
   - action
   - evidence-2
   - justification
@@ -91,6 +94,11 @@ checks:
   says: the owner has sent transactions
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -118,12 +126,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-19 fits: signed user-op and ERC-1271 paths recover ECDSA against the owner while the owner keeps direct execution (checked lines 132-134, 154-155, 194); INFORMATIONAL migration-notice is correct and facts re-read ok."
   claims: "813d226303fbb8a15d39b1960b15665ce5be0247c6749bcd2ac7568ade254a6d"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "8d208ec0c1a5d03de2a495500809aeb9318d69cf7d3806e66a0221dc01632f61"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the wallet's funds move by the owner's execute, so whose is users; the recovery runs before any code of the owner, so unfixed no-vouch holds"
+  claims: "f4bba7e80f3dfca8c0f027f813ddf5f7de465e4a1e6ffb5f4bd43dbff6b8dd84"
 related: []
 ---
 
 ## What happens
 
-This smart wallet runs entry-point operations signed by its owner with ECDSA, and answers apps' signature checks the same way. If the owner's account takes real code, those signatures stop counting; an EIP-7702 delegation keeps working. The owner can still make the same calls directly.
+This smart wallet runs entry-point operations signed by its owner with ECDSA, and answers apps' signature checks the same way. If the owner's account takes real code, they stop counting: the recovery runs before any code of the owner. The owner can still make the same calls directly.
 
 ## Evidence
 
@@ -147,3 +167,4 @@ The address is an ERC-1967 proxy to W4Wallet. validateUserOp (lines 147-161), ca
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

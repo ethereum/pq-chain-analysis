@@ -128,6 +128,16 @@ checks:
   says: the owner withdraws the deposit without a signature
   for:
   - whose
+- id: guard
+  source: '0x80c3e29b80098314c49558cd85a9e898fd016f0b'
+  file: lib/openzeppelin-contracts/contracts/access/Ownable.sol
+  lines:
+  - 63
+  - 64
+  has: if (owner() != _msgSender()) {
+  says: onlyOwner checks only that the caller is the owner and recovers no signature
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -150,6 +160,11 @@ reviews:
     that account takes real code, sponsored operations fail (an EIP-7702 delegation keeps working). Install a new
     signer with addSigners (then removeSigners for the old key) before 0xb897...e515 moves its INFORMATIONAL PQ-17
     (candidate), kept from the old INFORMATIONAL entry. Refuter agreed.'
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner 0x763f...6e84, a live account (owner, ownernonce), calls addSigners and removeSigners directly behind onlyOwner, a plain caller check (setter, guard, setowner, setother), and installs a new signer without any signature being recovered."
 related: []
 ---
 
@@ -181,3 +196,4 @@ YoungPaymaster. _verifySigner (lines 409-422) recovers the 65-byte paymaster sig
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3781: kept in fixed/: addSigners and removeSigners replace the key by a direct caller-checked call.

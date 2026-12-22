@@ -1,11 +1,10 @@
 ---
 id: contract-736d9b6a-fixed-gas-recovery
 format: 2
-title: EthereumPot copy's fixed 3,000-gas recovery stops every draw, so no pot pays
+title: 'This EthereumPot copy: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas is a constant in the runtime code, with no proxy; the owner's Kill does not change
-  the draw.
+justification: Only Provable's callback sender could warm the signer for the fixed 3,000 gas; the players who lose cannot.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,7 +24,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: 'Warn players not to join a reopened pot: its draw cannot pay under EIP-8151, and Kill no longer removes
+unfixed: third-party
+action: 'Warn players not to join a reopened pot: its draw pays only if Provable warms the signer; Kill no longer removes
   the code.'
 evidence_level: bytecode
 checks:
@@ -36,6 +36,15 @@ checks:
   for:
   - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0xeda2b1cc85743ad07d6eb8e5a22cdbe142c10e6d'
+  file: EthereumPot.sol
+  line: 1080
+  has: if(msg.sender != oraclize_cbAddress()) throw;
+  says: in the verified twin only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: cb
@@ -266,12 +275,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: runtime 0x1513: CALL(3000, 0x01) in safer_ecrecover; the SELFDESTRUCT is the owner's Kill the card names; node checks hold"
   claims: "5efa8626e9cd1229ab0fe0af41f4ecb6a95d5ab083725599e2589fedf622a89b"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cb-sender in the verified twin limits the draw to Provable's sender while a reopened pot's players lose; the fixed justification and Mechanism now condition failure on a cold signer"
+  claims: "91eb0bde5b475394ca89d00aceefbef230275f0050ce21647590e5bb1e1f109c"
 related: []
 ---
 
 ## What happens
 
-This EthereumPot pays a draw only in an Oraclize callback giving ecrecover a fixed 3,000 gas. Empty since 2017, anyone can reopen it; under EIP-8151 each draw fails, its stakes stay. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+This EthereumPot copy's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and a reopened pot's stakes stay. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -282,7 +297,7 @@ This EthereumPot pays a draw only in an Oraclize callback giving ecrecover a fix
 
 ### Mechanism
 
-The runtime code is the verified EthereumPot at 0xeda2b1cc85743ad07d6eb8e5a22cdbe142c10e6d with one 16-byte sequence removed (DUP1 PUSH2 JUMPI POP SLOAD SLOAD ADD TIMESTAMP LT: the 'now < endTime + potTime' retry wait in rewardWinner) and the jump offsets shifted by it; everything else, including safer_ecrecover's call(3000, 1, ...) (bytes 6001610bb8f1), matches byte for byte. So __callback runs the proof modifier, which throws when verifySig fails; under EIP-8151 the fixed 3,000-gas recovery fails, so every draw reverts. At block 26,438,999 the pot is empty (potSize 0, locked false, endTime June 2017); joinPot reverts, but rewardWinner from any address reopens a 300-second round. A new round with two players makes rewardWinner set locked and ask Oraclize; with the callback reverting, locked stays true and the stakes stay until the owner's Kill sends the whole balance to the owner (since EIP-6780 the code stays). Held now: the owner's 0.0006 ETH fee credit and a 0.0294 ETH winner credit recorded for address 0x3, a precompile that cannot withdraw; only Kill moves it, to the owner.
+The runtime code is the verified EthereumPot at 0xeda2b1cc85743ad07d6eb8e5a22cdbe142c10e6d with one 16-byte sequence removed (DUP1 PUSH2 JUMPI POP SLOAD SLOAD ADD TIMESTAMP LT: the 'now < endTime + potTime' retry wait in rewardWinner) and the jump offsets shifted by it; everything else, including safer_ecrecover's call(3000, 1, ...) (bytes 6001610bb8f1), matches byte for byte. So __callback runs the proof modifier, which throws when verifySig fails; under the amended EIP-8151 the fixed 3,000-gas recovery fails while the signer is cold, so every draw reverts unless Provable's sender warms the signer. At block 26,438,999 the pot is empty (potSize 0, locked false, endTime June 2017); joinPot reverts, but rewardWinner from any address reopens a 300-second round. A new round with two players makes rewardWinner set locked and ask Oraclize; with the callback reverting, locked stays true and the stakes stay until the owner's Kill sends the whole balance to the owner (since EIP-6780 the code stays). Held now: the owner's 0.0006 ETH fee credit and a 0.0294 ETH winner credit recorded for address 0x3, a precompile that cannot withdraw; only Kill moves it, to the owner.
 
 ### Checks
 
@@ -291,9 +306,11 @@ The runtime code is the verified EthereumPot at 0xeda2b1cc85743ad07d6eb8e5a22cdb
 - Ruled out: the fixed Ledger key: it is checked through the same fixed-gas call, so this card covers it.
 - Ruled out: The draw path is dormant, not closed for good: anyone can reopen the pot and the connector's admin can register a callback sender again.
 - Ruled out: The verified twin 0xeda2b1cc85743ad07d6eb8e5a22cdbe142c10e6d (owner 0x14ce...58df) has its own card.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-08: confirmed by a second check of the runtime and every check.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

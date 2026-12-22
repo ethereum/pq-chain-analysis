@@ -336,6 +336,14 @@ checks:
   says: upgrading the target needs that role
   for:
   - action
+- id: remove
+  source: '0x101deab893c3eef3e705e771edc2a0245addec73'
+  file: contracts/ERC2771ForwarderAccount.sol
+  line: 131
+  has: function removeExecutor(address executor) external {
+  says: removeExecutor clears an executor's target; it has no check of its own and recovers no signature
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -363,6 +371,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ECDSA-only signer check (ERC2771ForwarderAccount.sol:84,113), Safe-gated addExecutor, and target trusting another forwarder all hold on node; Safe has 4 owners, threshold 3"
   claims: "12eb9d01e80391eb2df2327801872fa0a4e30e0aaa92e5e744aab8042e5fb5a2"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the Safe 0xb809...7aa1, a live 3-of-n Safe (safe-owners, safe-live) holding the access-manager role for addExecutor (role, holder, unauth), calls addExecutor after its 18-hour delay, behind the proxy's caller check through its access manager (gate), to register a replacement executor and to set the old one's target to zero, without any signature being recovered (add, remove)."
 related: []
 ---
 
@@ -397,3 +410,4 @@ AccessManagedProxy running ERC2771ForwarderAccount, an ERC-4337 account (EntryPo
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3781: kept in fixed/: addExecutor replaces the key by a direct caller-checked call.

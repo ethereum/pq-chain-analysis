@@ -30,7 +30,7 @@ value:
 activity:
   txs_90d: null
   last: null
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to logic with another key, before this account takes real code.
 evidence_level: bytecode
 sources:
@@ -44,14 +44,20 @@ reviews:
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: 'tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0x5875d41c; the logic has isValidSignature and answers the ERC-1271 magic value to the account''s own key and 0xffffffff to another; the account has nonce 1 and 0.304689 USDT; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question.'
-  claims: d213f8155cf5796fbe616b1db2efc97a0d2881dba9b4644364e840735d5de6ab
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0x5875d41c; the logic has isValidSignature and answers the ERC-1271 magic value to the account's own key and 0xffffffff to another; the account has nonce 1 and 0.304689 USDT; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question."
+  claims: "d213f8155cf5796fbe616b1db2efc97a0d2881dba9b4644364e840735d5de6ab"
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Own/other isValidSignature and execute calls show only the account's key (or its own call) works; owner and strangers revert; relayer path read live; refs back EIP-8151/3607."
   claims: "179dbc85c6ae6b9058a2bbb06807c30c42183c1f368c119dee60d6d1bede367d"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "341262eb8a24c774a68fa3c19d5c66af14c9280bffbb268b305f007ba2451a6a"
 related: []
 checks:
 - id: logiccode
@@ -308,3 +314,4 @@ Header facts read at block 26,650,000 by tools/new_finding.py: the account's cod
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: re-filed on this delegating account from the delegate-logic card (task #3490); scaffolded at block 26,650,000.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

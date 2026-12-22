@@ -1,0 +1,220 @@
+---
+id: marketplace-8eac95b4-entry-by-own-signature-only
+format: 2
+title: Accounts that take real code can no longer list or make offers here
+status: confirmed
+severity: INFORMATIONAL
+justification: Breaks only for an account that moves to real code; payment and NFT move straight between the parties.
+category: migration-notice
+pattern: PQ-21
+study: ecrecover-caller-census
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  name: Marketplace
+  code: verified
+  code_url: https://etherscan.io/address/0x8eac95b4e4978266d239d9aac72be98fda58463c#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0xeda3b6b5009d1656d17d185903af314c3fcb746b'
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity: {}
+impact: liveness
+unfixed: no-vouch
+action: Tell users that listing and making offers here stop once their accounts take real code; EIP-7702 delegations
+  keep working.
+evidence_level: source
+checks:
+- id: verify
+  source: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  file: contracts/mojito/marketplace/Marketplace.sol
+  line: 939
+  has: ).toEthSignedMessageHash().recover(_signature) == _signer;
+  says: _verifySignature compares the ECDSA signer of the order hash with the expected party
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: oz-ecrecover
+  source: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  file: contracts/openzeppelin/utils/cryptography/ECDSA.sol
+  line: 173
+  has: address signer = ecrecover(hash, v, r, s);
+  says: recover is a plain ecrecover call with no code check
+  for:
+  - action
+  - what
+- id: buy-seller
+  source: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  file: contracts/mojito/marketplace/Marketplace.sol
+  line: 353
+  has: _verifySignature(order, sellerSignature, order.tokenOwner),
+  says: buy requires the seller's signature
+  for:
+  - evidence-1
+  - what
+- id: buy-caller
+  source: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  file: contracts/mojito/marketplace/Marketplace.sol
+  line: 311
+  has: require(order.buyer == msg.sender, "msg.sender should be the buyer");
+  says: buy is sent by the buyer
+  for:
+  - evidence-2
+  - what
+- id: sell-buyer
+  source: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  file: contracts/mojito/marketplace/Marketplace.sol
+  line: 517
+  has: _verifySignature(order, buyerSignature, order.buyer),
+  says: sell requires the buyer's signature
+  for:
+  - evidence-1
+  - what
+- id: sell-caller
+  source: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  file: contracts/mojito/marketplace/Marketplace.sol
+  line: 475
+  has: order.tokenOwner == msg.sender,
+  says: sell is sent by the token owner
+  for:
+  - evidence-2
+  - what
+- id: auction-seller
+  source: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  file: contracts/mojito/marketplace/Marketplace.sol
+  line: 680
+  has: _verifySignature(order, sellerSignature, order.tokenOwner),
+  says: executeAuction requires the seller's signature
+  for:
+  - evidence-1
+- id: auction-buyer
+  source: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  file: contracts/mojito/marketplace/Marketplace.sol
+  line: 686
+  has: _verifySignature(order, buyerSignature, order.buyer),
+  says: executeAuction also requires the buyer's signature, even when the buyer sends it
+  for:
+  - evidence-1
+- id: nft-move
+  source: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  file: contracts/mojito/marketplace/Marketplace.sol
+  lines:
+  - 785
+  - 789
+  has: IERC721(_order.tokenContract).safeTransferFrom(
+  says: the NFT moves from the seller to the buyer in the filling call
+  for:
+  - justification
+  - whose
+- id: pay-pull
+  source: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  file: contracts/mojito/marketplace/Marketplace.sol
+  line: 850
+  has: IERC20(_paymentToken).safeTransferFrom(_from, _to, _amount);
+  says: WETH payment goes from the buyer to each payee in the filling call
+  for:
+  - justification
+  - whose
+- id: no-1271
+  bytecode: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  has: 1626ba7e
+  absent: true
+  says: the code holds no ERC-1271 isValidSignature selector
+  for:
+  - action
+  - what
+- id: no-1271-legacy
+  bytecode: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  has: 20c13b0b
+  absent: true
+  says: the code holds no legacy isValidSignature selector
+  for:
+  - action
+  - what
+- id: admin
+  call: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  fn: adminAddress()(address)
+  is: '0xeda3b6b5009d1656d17d185903af314c3fcb746b'
+  says: the admin is the same account as the owner
+  for:
+  - notes
+- id: admin-code
+  code: '0xeda3b6b5009d1656d17d185903af314c3fcb746b'
+  is: empty
+  says: the owner and admin is an account without code
+  for:
+  - notes
+- id: admin-nonce
+  nonce: '0xeda3b6b5009d1656d17d185903af314c3fcb746b'
+  min: 52
+  says: the owner and admin has sent transactions
+  for:
+  - notes
+sources:
+- study: ecrecover-caller-census
+  who: census-01a28342
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-8eac95b4, the row's refuter
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-185, the reader who settled the row (also its author)
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: Mojito Marketplace (verified, not a proxy): buy is sent by the buyer and checks the seller''s ECDSA
+    listing signature, sell is sent by the token owner and checks the buyer''s offer signature, executeAuction checks
+    both; no ERC-1271 path; the NFT and payment move straight between the parties. PQ-21, INFORMATIONAL, impact
+    liveness, whose users. Kept as not covered, with unfixed: no-vouch under the lead''s ruling of 2026-12-21 (#4194,
+    details on #209): the signer of a listing or offer never sends the call that checks it (checks buy-caller, sell-caller).
+    Corrections by the reader: the author left unfixed out and the refuter agreed; I applied the ruling, narrowed
+    title, What happens and action to listing and making offers (an auction buyer may send executeAuction itself
+    and vouch, now in ruled out), and added whose users (checks nft-move, pay-pull).'
+- who: "reader-185"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok: buy is sent by the buyer and checks the seller's signature, sell is sent by the token owner and checks the buyer's, _verifySignature is a plain ECDSA recover with no ERC-1271 selector in the code, and NFT and payment move straight between the parties. The signer of a listing or offer never sends the transaction that checks it, so unfixed: no-vouch holds (the lead's ruling of 2026-12-21 on #4194); the auction buyer's self-sent case is ruled out in the notes."
+  claims: "44864762d74e9e36eedc177c36017240039faa2562c2dbe4375330bd62549381"
+related: []
+---
+
+## What happens
+
+This NFT marketplace fills a listing, offer or auction only on ECDSA signatures of the seller, buyer or both, never ERC-1271. An account with real code can no longer list or make offers: the other party sends buy and sell, so its wallet cannot vouch first.
+
+## Evidence
+
+- [_verifySignature](https://etherscan.io/address/0x8eac95b4e4978266d239d9aac72be98fda58463c#code) needs the ECDSA signer to be the seller in buy, the buyer in sell, and both in executeAuction.
+- [buy](https://etherscan.io/address/0x8eac95b4e4978266d239d9aac72be98fda58463c#code) is sent by the buyer and sell by the token owner, neither with its own signature.
+
+## Reviewer notes
+
+### Mechanism
+
+buy (lines 295-435) requires msg.sender to be order.buyer (311) and _verifySignature(order, sellerSignature, order.tokenOwner) (352-355). sell (442-600) requires msg.sender to be order.tokenOwner (474-477) and _verifySignature(order, buyerSignature, order.buyer) (516-519). executeAuction (608-770) is sent by the buyer or the admin (627-630) and checks both the seller's and the buyer's signature (679-688). _verifySignature (922-940) hashes the order fields with the chain id, applies the eth_sign prefix and compares OpenZeppelin ECDSA.recover with the expected party; recover calls ecrecover with all gas and reverts on a zero result. Payment is pulled from the buyer or sent with the call inside the same transaction (_handlePayment, 822-852), and _tokenTransaction (774-814) moves the NFT from the seller to the buyer directly, so the contract escrows neither. A seller whose account takes real code can no longer have a listing taken through buy or close an auction; it can still sell by accepting a signed offer through sell. A buyer with real code can no longer make offers or win an auction; it can still take a listing through buy. Under the amended text the signer's wallet can vouch for its own signature in the transaction that fills the order.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path: the runtime code holds neither 0x1626ba7e nor 0x20c13b0b.
+- Ruled out: a rated issue: each signature is checked in the same call that pays and moves the NFT; nobody acts on it earlier on chain, and recover forwards all gas to the precompile.
+- Ruled out: an admin path that lists or fills for a user: the owner and admin (both 0xeda3b6b5009d1656d17d185903af314c3fcb746b, an account without code, nonce 52) can call executeAuction with WETH, which still checks both signatures; the other admin functions only change settings and withdraw ETH.
+- Ruled out: a proxy or unused implementation: the address is a plain contract set up by its constructor (owner immutable, settings stored).
+- Ruled out: an auction buyer: executeAuction may be sent by the buyer itself (auction-buyer), whose wallet can then vouch for its own signature; the seller's signature in it is still another party's.
+
+### History
+
+- 2026-12-20: reported by study ecrecover-caller-census.
+- 2026-12-21: reviewed again and rewritten from checks that were re-run.

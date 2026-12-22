@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
+unfixed: no-vouch
 action: Tell sponsors to withdraw and whitelist from a new key before moving their account to real code.
 evidence_level: source
 checks:
@@ -68,6 +69,11 @@ checks:
   for:
   - action
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -91,12 +97,18 @@ reviews:
     real code can no longer sign, so its sponsorship stops; an EIP-7702 delegation keeps working. Tell sponsors
     to withdraw and whitelist from a new key before moving their account to real code. INFORMATIONAL PQ-17 (confirmed),
     moved from the old entry. Refuter agree.'
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "cd55da40653a173665e151fdb30f7a5898e27c35a13dc68ff54863fee2929caa"
 related: []
 ---
 
 ## What happens
 
-Etherspot's paymaster pays gas for accounts a sponsor whitelisted, when that sponsor signs the operation with ECDSA. A sponsor whose account takes real code can no longer sign, so its sponsorship stops; an EIP-7702 delegation keeps working.
+Etherspot's paymaster pays gas for accounts a sponsor whitelisted, when that sponsor signs the operation with ECDSA. A sponsor whose account takes real code can no longer sign, so its sponsorship stops: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -120,3 +132,4 @@ _validatePaymasterUserOp (EtherspotPaymaster.sol, lines 113-162) recovers sponso
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
