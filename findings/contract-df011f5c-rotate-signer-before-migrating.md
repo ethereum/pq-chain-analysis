@@ -293,20 +293,20 @@ checks:
   says: the contract's ETH balance
   for:
   - notes
-- id: mint-key-0
+- id: tx1
   tx: '0x855dd2dc915522e1d2955ae02c128459a0b65f155196ffb9e60efade0467c0ad'
+  to: '0xdf011f5cff95818ef48501a9b0757831756a1490'
   ok: true
-  says: 'bag 0''s mint was sent by the bag owner, and its calldata names 0x0a82d47bf75e6a9efb3a43f90d0a1a7c3974cea8,
-    the key the bag still stores'
+  says: a successful bagERC20 transaction to the contract
   for:
-  - what
-- id: mint-key-1
+  - notes
+- id: tx2
   tx: '0x25d82631477551266d5eb8e3b6ea8b0952812aca3a7d2e0faf6ad466cc1e771e'
+  to: '0xdf011f5cff95818ef48501a9b0757831756a1490'
   ok: true
-  says: 'bag 1''s mint was sent by the bag owner, and its calldata names 0xc1b2e79ee667decbb715378a40e55bdc5a70cafb,
-    the key the bag still stores'
+  says: a successful bagERC20 transaction to the contract
   for:
-  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -332,19 +332,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "f95a49843688bd953d09fb4eb0874f1ba09437d815d494b59cd728d244ba75ce"
-- who: skylenet:T-01a29996-0694-73da-bc6d-635ac760fed2
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: 'fixed: the bag owner sends unbagERC20 or rotateBvgsKey after calling the bag key''s account first; the
-    mint transactions show the keys are the owner''s own, so the owner''s wallet vouches for the key''s signature,
-    and the signed rotation replaces the key before or after the migration'
-- who: "skylenet:T-01a29996-0694-73da-bc6d-635ac760fed2, Amazon Ergo"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The bag owner sends the signed calls, and the mint transactions name the stored keys in the owner's calldata, so the owner's account vouches; every check re-ran at the block."
-  claims: "751f2c1e8333f2779f0f581c8c95d490d9b3dfe78092c52c2491b0ddae5bd4ff"
 related: []
 ---
 
@@ -356,17 +343,16 @@ A bag's tokens leave on its owner's call with an ECDSA signature of the bag's st
 
 - [unbagERC20](https://etherscan.io/address/0xdf011f5cff95818ef48501a9b0757831756a1490#code) from the bag owner 0x993bde7214f7428adce225b18709873f1b82a19f fails with InvalidSignature unless the bag's stored key signs.
 - [rotateBvgsKey](https://etherscan.io/address/0xdf011f5cff95818ef48501a9b0757831756a1490#code) works for the bag owner with the current key's signature, and fails for the contract owner 0xb305d06bb2c433143a44e908012f8749fc239418.
-- The bag owner's mint transactions for [bag 0](https://etherscan.io/tx/0x855dd2dc915522e1d2955ae02c128459a0b65f155196ffb9e60efade0467c0ad) and [bag 1](https://etherscan.io/tx/0x25d82631477551266d5eb8e3b6ea8b0952812aca3a7d2e0faf6ad466cc1e771e) name the two stored keys in their calldata; both keys have no code and have sent no transaction.
+- The bag keys [0x0a82d47bf75e6a9efb3a43f90d0a1a7c3974cea8](https://etherscan.io/address/0x0a82d47bf75e6a9efb3a43f90d0a1a7c3974cea8) and 0xc1b2e79ee667decbb715378a40e55bdc5a70cafb have no code and have sent no transaction.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified bytecode, read from the disassembly. Each bag (token id) keeps a record at keccak(id, 15): word 0 a nonce (1 at mint), word 1 the bag key. unbagERC20 and rotateBvgsKey (read and simulated; other functions also take a signature and were not simulated) first require msg.sender == ownerOf(id), checks the deadline, rebuilds an EIP-712 digest (typehash 0x5fd4fde1..., id, nonce, an action number, a hash of the call's arguments and the caller), requires it to equal the digest passed in (else 0x8b56642d), recovers the signer with OpenZeppelin ECDSA (precompile 1, all gas forwarded) and requires it to equal word 1 (else InvalidSignature), then increments the nonce. rotateBvgsKey (action 0) then writes the new key into word 1 when it is not zero. Simulated with eth_call state overrides: with word 1 of bag 0 set to a test key, signed unbagERC20 and rotateBvgsKey calls from the bag owner succeed; from the contract owner they revert NotOwner. Transfers are disabled, so the bag owner cannot change. Each signed path needs the bag key plus the owner's own call. Each bag's mint was sent by the bag owner with the key in the calldata (mint-key-0, mint-key-1), so the keys are the owner's own: the owner sends the signed call and can call the key's account first, whose code vouches for its signature.
+Unverified bytecode, read from the disassembly. Each bag (token id) keeps a record at keccak(id, 15): word 0 a nonce (1 at mint), word 1 the bag key. unbagERC20 and rotateBvgsKey (read and simulated; other functions also take a signature and were not simulated) first require msg.sender == ownerOf(id), checks the deadline, rebuilds an EIP-712 digest (typehash 0x5fd4fde1..., id, nonce, an action number, a hash of the call's arguments and the caller), requires it to equal the digest passed in (else 0x8b56642d), recovers the signer with OpenZeppelin ECDSA (precompile 1, all gas forwarded) and requires it to equal word 1 (else InvalidSignature), then increments the nonce. rotateBvgsKey (action 0) then writes the new key into word 1 when it is not zero. Simulated with eth_call state overrides: with word 1 of bag 0 set to a test key, signed unbagERC20 and rotateBvgsKey calls from the bag owner succeed; from the contract owner they revert NotOwner. Transfers are disabled, so the bag owner cannot change. Each signed path needs one key: the bag key, plus the owner's own direct call, which EIP-8151 does not touch.
 
 ### Checks
 
-- Amended EIP-8151: the bag owner sends and can call the bag key's account first; the mint transactions show the keys are the owner's own, so the owner's wallet vouches, and the signed rotation replaces the key before or after migration (fixed).
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 path for a bag key with code: the code has no isValidSignature selector and one recovery site, compared with word 1 only.
 - Ruled out: a fixed gas amount: the recovery forwards all remaining gas, so nothing breaks under EIP-8151 with nobody migrating.
@@ -377,10 +363,9 @@ Unverified bytecode, read from the disassembly. Each bag (token id) keeps a reco
 
 ### Questions
 
-- Who holds each bag key: settled by the mint transactions, which the bag owner sent with each key in the calldata (mint-key-0, mint-key-1), so the keys are the owner's own.
+- Who holds each bag key: the bag owner itself, or a bvgs.io service that signs for it? The chain shows only that the owner chose the key when bagging.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
-- 2026-12-21: sorted: the bag owner sends and its key's account vouches; moved to fixed/.
