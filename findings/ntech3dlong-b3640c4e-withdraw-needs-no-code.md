@@ -433,6 +433,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The node confirms the code-size gate on withdraw, its full ETH payout, and the round-end operator share; the admin can replace NTToken_ and set otherNTech3D_, so it stays a candidate on its question."
   claims: "b86dce34984595388afd76075c58d18f1be56833d221f6d44c680aa5bf42a604"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The verified source shows withdraw as the only function that pays a player ETH, it goes to the caller's own id, and isHuman refuses any caller with code. The plain player call succeeds and the coded one reverts at the block. The book's writes, the other sends and the setters are each backed by a check."
+  claims: "fada1fb146f5a621862a449e31c59b8973d1164abf6fe7f4c3f5ca7b29fc33a7"
 related: []
 ---
 

@@ -408,6 +408,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The node confirms the code-size gate, full withdraw payout, round-end operator share, and closed otherRich3D_ setter; the PlayerBook has no verified source, so it stays a candidate."
   claims: "d0bd64e3faf0af3b128f1899d0284a54fe216e2ab89a86f85db5a83670657148"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The verified source shows withdraw as the only function that pays a player ETH, it goes to the caller's own id, and isHuman refuses any caller with code. The plain player call succeeds and the coded one reverts at the block. The book's writes, the other sends and the setters are each backed by a check."
+  claims: "bda32ddd1e7afaf7a9ae0ba71c0bdc7a84ca63855f556d4e85e18b2c4e224120"
 related: []
 ---
 

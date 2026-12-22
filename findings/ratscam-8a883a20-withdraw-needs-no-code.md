@@ -386,6 +386,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The node confirms the code-size gate on withdraw, its full payout, and the round-end operator share; the RatBook has no verified source, so it stays a candidate on its question."
   claims: "0de66378e8c25255819926cd094761d3c85afca76235e304f236bac2bef2e2e7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The verified source shows withdraw as the only function that pays a player ETH, it goes to the caller's own id, and isHuman refuses any caller with code. The plain player call succeeds and the coded one reverts at the block. The book's writes, the other sends and the setters are each backed by a check."
+  claims: "ba28614a452668c9be7309a7c13516a7a707fb9f0f25faacf59a6805e71f889f"
 related: []
 ---
 
