@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Keep the operator account free of real code, or deploy a new campaign with a new operator, before the operator
   migrates.
 evidence_level: source
@@ -177,12 +177,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims recover the immutable operator with ECDSA and the claimant sends the call, so the operator's code cannot run first: no-vouch holds. The campaign holds 0 of its reward token at the block. All checks re-run."
   claims: "da0704e8691bf1b02c693d4dac813bada77b553fbd285066cadc08f70a7b8ee9"
+- who: "skylenet:T-01a29b08-f6f4-7009-8415-6f27ebc5f130, Amazon Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claimants submit the immutable operator's signature and lose the reward; the operator does not lose, so third-party holds under PQ-17's owner rulings (#3442, #3437) and #4368. All checks re-run at the block."
+  claims: "04523f5a91ab1e73534c4b108141cd0e21d5d06d5f3f3ecd2ce2b8cc7538eca6"
 related: []
 ---
 
 ## What happens
 
-Claims pay the reward token to a claimant who sends a signature of the immutable operator. If the operator takes real code, recovery fails and claims revert: the claimant sends the call, so the operator's code cannot run first and the claimant cannot make it vouch. It holds no reward tokens.
+Claims pay the reward token to a claimant who sends the immutable operator's signature. If the operator takes real code, recovery fails and claims revert: claimants submit that signature and lose the reward; the operator does not lose, and they cannot make it vouch. It holds no reward tokens.
 
 ## Evidence
 
@@ -193,7 +199,7 @@ Claims pay the reward token to a claimant who sends a signature of the immutable
 
 ### Mechanism
 
-claim (46) and claimBatch (60) call _verifyAndConsumeNonce, which builds an EIP-712 Claim hash for msg.sender and amount, recovers it with OpenZeppelin ECDSA.recover (109) and reverts unless the signer equals the immutable operator (111), set in the constructor (39) with no setter. A valid claim pays the reward token to msg.sender (129). The owner can withdraw any token (86) without a signature. The claimant sends claim, so the operator's account code does not run before the recovery in the claimant's transaction; the claimant cannot make the operator vouch. The campaign holds none of its reward token at the block, so claims cannot pay until it is funded.
+claim (46) and claimBatch (60) call _verifyAndConsumeNonce, which builds an EIP-712 Claim hash for msg.sender and amount, recovers it with OpenZeppelin ECDSA.recover (109) and reverts unless the signer equals the immutable operator (111), set in the constructor (39) with no setter. A valid claim pays the reward token to msg.sender (129). The owner can withdraw any token (86) without a signature. Claimants submit the operator's signature and lose the reward if the operator takes real code; the operator does not lose, and claimants cannot make it vouch. The campaign holds none of its reward token at the block, so claims cannot pay until it is funded.
 
 ### Checks
 
