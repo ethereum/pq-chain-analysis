@@ -47,3 +47,19 @@ at	key	who	step	outcome	detail
 2026-12-21T12:34:02Z	7702-own-key-only|0x8830b4616ed800dc57ecf382ad10c644ddb07906	reader-172	file	removed	
 2026-12-21T12:34:02Z	7702-own-key-only|0xec584f7d5de088ebda69d894066adfad3e31f233	reader-172	file	kept	findings/contract-ec584f7d-7702-own-key-only.md
 2026-12-21T12:34:02Z	signature-rechecked|0x1e3cfbc5adfd98a5af70ff551b11140e87452172	reader-172	file	kept	findings/contract-1e3cfbc5-signature-rechecked.md
+2026-12-21T18:50:13Z	7702-own-key-only|0x0644849739ffe5e30d1b3731d211bb11285dd411	reader-172	take		
+2026-12-21T19:00:41Z	7702-own-key-only|0x0644849739ffe5e30d1b3731d211bb11285dd411	a-06448497	author	finding	candidate INFORMATIONAL PQ-20 as contract-06448497-7702-own-key-only
+2026-12-21T19:05:35Z	7702-own-key-only|0x0644849739ffe5e30d1b3731d211bb11285dd411	r-06448497	refuter	agree	
+2026-12-21T19:06:33Z	7702-own-key-only|0x0644849739ffe5e30d1b3731d211bb11285dd411	reader-172	reader	kept	kept: EIP-7702 account delegating to router 0x8830b461, whose only mapped module (0x8f80a59a -> 0x8dadb755) runs a signed transfer that accepts only the account's own key; PQ-20 INFORMATIONAL migration notice, candidate (unverified bytecode). Refuter agreed. The author's open question on later module mappings: XATU's logs show the router emitted one ModuleSet event in all, in block 25,393,473, up to block 26,438,999.
+2026-12-21T19:08:37Z	7702-own-key-only|0x1d28c5ff8086e612102c3605a7a9b46496340370	reader-172	reader	redo	redo for a reader of another model family: Claude's safety check refused both the author's retry and the refuter on this row, so this lane cannot settle it; the existing draft stands as a lead.
+2026-12-21T19:08:52Z	7702-own-key-only|0x1d28c5ff8086e612102c3605a7a9b46496340370	reader-172	release		
+2026-12-21T19:09:19Z	7702-own-key-only|0x0644849739ffe5e30d1b3731d211bb11285dd411	reader-172	file	kept	findings/contract-06448497-7702-own-key-only.md
+2026-12-21T21:42:31Z	7702-own-key-only|0x1d28c5ff8086e612102c3605a7a9b46496340370	reader-172	take		
+2026-12-21T21:58:10Z	7702-own-key-only|0x1d28c5ff8086e612102c3605a7a9b46496340370	a-1d28c5ff	author	not-affected	not-affected
+2026-12-21T22:12:45Z	7702-own-key-only|0x1d28c5ff8086e612102c3605a7a9b46496340370	r-1d28c5ff	refuter	agree	
+2026-12-21T22:14:22Z	7702-own-key-only|0x1d28c5ff8086e612102c3605a7a9b46496340370	reader-172	reader	question	Not settled here; released unsettled.
+2026-12-21T22:22:49Z	7702-own-key-only|0x1d28c5ff8086e612102c3605a7a9b46496340370	reader-172	reopen		Reopened: at the block the account holds no token and no allowance, and no contract references it in logs, storage or code, so the row can be settled on its EIP-8151 disproof.
+2026-12-21T22:23:15Z	7702-own-key-only|0x1d28c5ff8086e612102c3605a7a9b46496340370	a-1d28c5ff	author	not-affected	not-affected
+2026-12-21T22:30:36Z	7702-own-key-only|0x1d28c5ff8086e612102c3605a7a9b46496340370	r-1d28c5ff-2	refuter	agree	
+2026-12-21T22:31:01Z	7702-own-key-only|0x1d28c5ff8086e612102c3605a7a9b46496340370	reader-172	reader	removed	Not affected: the account's delegated logic is not own-key-only. Besides the ECDSA authorize entry, multiSend(bytes) executes a batch of calls with the account as caller and no ECDSA check; with the logic installed as the account's real code at the block, a batch still executes and reaches the account's self-only path. The own-key premise fails, so EIP-8151 does not lock the account. The signed entry 0x48f8c24f is authorize(), not an execution path. Both refuters agreed.
+2026-12-21T22:32:07Z	7702-own-key-only|0x1d28c5ff8086e612102c3605a7a9b46496340370	reader-172	file	removed	

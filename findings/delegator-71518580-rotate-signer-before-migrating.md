@@ -237,6 +237,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setLatestData reverts unless each recovered signer equals the notary's stored main key, 8 of 15 needed (VerusNotarizer.sol:96,106); a main key is replaced by a direct revoke plus a recovery-key signature (NotaryTools.sol:67-72,130-136)."
   claims: "f3776c677634c5cf7da113e131fc9b7d25b04b51cb7e1e247035f9aeed73ee5a"
+- who: "CPerezz:lead-01a252b1.Fix4253, Claude Opus 5.5"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rec/quorum confirm the 8-of-15 ECDSA gate; revoke (no signature, open sender) and recover (recovery-key signature, also open sender) confirm the Mechanism's corrected wording that the main key never signs its own replacement."
+  claims: "1abeb582bc54e7223f14f80561673cc75e4951cceaa71352d40221668ef44e9c"
 related: []
 ---
 
@@ -253,7 +259,7 @@ This Verus bridge accepts a new notarization only when at least 8 of its 15 nota
 
 ### Mechanism
 
-The Delegator (this address) holds all state and delegatecalls its logic contracts, listed in contracts(); setLatestData goes to contracts(4). VerusNotarizer.setLatestData hashes the notarization per notary, recovers each signature with ecrecover and reverts unless it equals notaryAddressMapping[notary].main and that notary is valid; it then requires at least notaries.length/2+1 signatures (8 of 15) and stores the new proof root that later imports rely on. A notary whose main account has real code makes any notarization that includes it revert, so the relayer must leave it out; once fewer than 8 valid notaries can sign, notarizations stop. Rotation, in NotaryTools (contracts(6)): revokeWithMainAddress marks the caller's notary revoked by msg.sender, with no signature; recoverWithRecoveryAddress then installs new main and recovery keys on an ECDSA signature of the stored recovery key; recoverWithMultiSig does it with the recovery-key signatures of 8 valid notaries. _checkAutoHalt halts imports when more than 3 notaries are revoked; 2 are revoked at the block, so notaries should rotate one at a time. The recovery key is recovered with ECDSA too, so it must also be replaced before its own account takes real code.
+The Delegator (this address) holds all state and delegatecalls its logic contracts, listed in contracts(); setLatestData goes to contracts(4). VerusNotarizer.setLatestData hashes the notarization per notary, recovers each signature with ecrecover and reverts unless it equals notaryAddressMapping[notary].main and that notary is valid; it then requires at least notaries.length/2+1 signatures (8 of 15) and stores the new proof root that later imports rely on. A notary whose main account has real code makes any notarization that includes it revert, so the relayer must leave it out; once fewer than 8 valid notaries can sign, notarizations stop. Rotation, in NotaryTools (contracts(6)): revokeWithMainAddress marks the caller's notary revoked by msg.sender, with no signature, anyone may send it; recoverWithRecoveryAddress then installs new main and recovery keys on an ECDSA signature of the stored recovery key, not the main key it replaces, and anyone may submit that call too; recoverWithMultiSig does it with the recovery-key signatures of 8 valid notaries. _checkAutoHalt halts imports when more than 3 notaries are revoked; 2 are revoked at the block, so notaries should rotate one at a time. The recovery key is recovered with ECDSA too, so it must also be replaced before its own account takes real code.
 
 ### Checks
 
@@ -270,3 +276,4 @@ The Delegator (this address) holds all state and delegatecalls its logic contrac
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: corrected after casparschwa's second reading on #4253

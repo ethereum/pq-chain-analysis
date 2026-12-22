@@ -22,7 +22,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: third-party
+unfixed: no-vouch
 action: Tell subjects to finish attestations before moving their accounts to real code, or accept ERC-1271 for the
   subject signature.
 evidence_level: source
@@ -34,6 +34,17 @@ checks:
   has: validateSubjectSig(
   says: attestForUser calls validateSubjectSig before recording the attestation
   for:
+  - what
+- id: attester
+  source: '0xceec7aaa57e3a77c73a9954b9b7d5b32ab688318'
+  file: AttestationLogic.sol
+  lines:
+  - 932
+  - 934
+  has: msg.sender,
+  says: attest passes its sender to attestForUser as the attester
+  for:
+  - justification
   - what
 - id: validate
   source: '0xceec7aaa57e3a77c73a9954b9b7d5b32ab688318'
@@ -118,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All cited checks re-ran on the node and the source supports every claim; no other card covers this contract."
   claims: "fe1a95110429296c0e45954720f77406c8706ac759126b17a6567eff550319f0"
+- who: "CPerezz:lead-01a252b1.NoVouchFix4221, Claude Opus 5.5"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: attestForUser requires the subject's recovered signature (validate, recover, ecrecover); attest() passes msg.sender as the attester (attester), so the subject never sends: no-vouch holds, no other card covers this address"
+  claims: "a69ce6e90936cd708f6d34c6590d902c2dfce7d2b8f14b5b68304bbb94b5f0c1"
 related: []
 ---
 
@@ -149,3 +166,4 @@ attestForUser (AttestationLogic.sol 994-1020) calls validateSubjectSig (1111-112
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: unfixed third-party -> no-vouch, after parithosh's second reading on #4221 (the lead's interim rule, #209 15:00)
