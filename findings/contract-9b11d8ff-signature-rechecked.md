@@ -2,7 +2,7 @@
 id: contract-9b11d8ff-signature-rechecked
 format: 2
 title: 'Channel user cannot get its DAI out if the hub''s account takes real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: the user relies on the hub''s signatures for the DAI it paid in, and the hub can void them by migrating.'
 category: voided-by-migration
@@ -99,6 +99,26 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: "the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price"
   for: [what]
+- id: challenge-registry
+  ref: https://github.com/connext/indra/blob/92a0d619ad4302eb171843f878a60a259077260d/modules/contracts/contracts/adjudicator/ChallengeRegistry.sol
+  says: "the dispute registry records challenges and outcomes and has no function that moves ETH or tokens"
+  for: [what, notes]
+- id: conditional-target
+  ref: https://github.com/connext/indra/blob/92a0d619ad4302eb171843f878a60a259077260d/modules/contracts/contracts/funding/ConditionalTransactionDelegateTarget.sol
+  says: "a dispute's outcome is paid only when the multisig delegatecalls this target, which reads the registry's outcome"
+  for: [what, notes]
+- id: eth-usd
+  call: '0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419'
+  fn: latestAnswer()(int256)
+  is: '149940000000'
+  says: "the ETH/USD feed reads $1,499.40 at the block"
+  for: [whose, notes]
+- id: dai-usd
+  call: '0xaed0c38402a5d19df6e4c03f4e2dced6e29c1ee9'
+  fn: latestAnswer()(int256)
+  is: '99970255'
+  says: "the DAI/USD feed reads $0.9997 at the block"
+  for: [whose, notes]
 - id: user-deposit
   tx: '0x403beda08352f223b54fb5264c5e9b1b7b646092bb70311e2296269ae1479fa5'
   to: '0x9b11d8ff55bcc4cad0166f9b4a6dc47b5ebf0f7f'
@@ -190,7 +210,19 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a34b-9375-727a-83da-89f3f105e675, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The user's returned 0.5831 DAI can only leave through execTransaction with both owners' signatures; the dispute path pays through it too, and neither the owners nor the proxy can change."
+  claims: "10ebb88c1cda210e4dcaca59d48ce7854a147bdf3c0bc2578139c67623e48fb5"
+- who: "skylenet:T-01a2a34b-9375-727a-83da-89f3f105e675, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The user's returned 0.5831 DAI can only leave through execTransaction with both owners' signatures; the dispute path pays through it too, and neither the owners nor the proxy can change."
+  claims: "4f8056fa828e76754ca292cb0f299e5c0f07630891a24284f4fd1971ca6ecd04"
 related:
 - contract-635f7d62-signature-rechecked
 ---
@@ -209,9 +241,9 @@ This Connext Indra channel pays out only by a transaction both owners signed. Th
 
 ### Mechanism
 
-The address is a fixed proxy that delegates to Indra's MinimumViableMultisig master copy 0x1239fc3a (unverified; its bytecode carries Indra's message prefix and revert reasons, and matches the source at connext/indra 92a0d619). Its only state-changing functions are setup, refused once owners are set, and execTransaction, which requires each owner's ECDSA signature over the transaction hash and then runs the call. Indra pays every exit this way, so each owner relies on the other's signatures it already holds. There is no timeout path: neither owner can take anything out alone. If either owner's account takes real code, every held transaction with its signature fails. The proxy has no upgrade function.
+The address is a fixed proxy that delegates to Indra's MinimumViableMultisig master copy 0x1239fc3a (unverified; its bytecode carries Indra's message prefix and revert reasons, and matches the source at connext/indra 92a0d619). Its only state-changing functions are setup, refused once owners are set, and execTransaction, which requires each owner's ECDSA signature over the transaction hash and then runs the call or delegatecall. Indra pays every exit this way, so each owner relies on the other's signatures it already holds. A dispute's result is paid by that same execTransaction: the ChallengeRegistry only records challenges and outcomes, and the conditional-transaction target pays an outcome when the multisig delegatecalls it. There is no timeout path and no exit that avoids the other owner's signature. If either owner's account takes real code, every held transaction with its signature fails. The proxy has no upgrade function.
 
-State: the user deposited 0.003252 ETH (block 9,925,715) and the hub 20 DAI (9,925,717). A co-signed payout sent the user 0.5831 DAI (9,925,778), about that ETH's worth, so on the chain's record the ETH became the hub's. The user then sent the 0.5831 DAI back (9,925,782). So 0.5831 DAI is the user's, and the ETH and 19.4169 DAI are the hub's. It works both ways: if the user's account takes real code, the hub's share is locked.
+State: the user deposited 0.003252 ETH (block 9,925,715) and the hub 20 DAI (9,925,717). A co-signed payout sent the user 0.5831 DAI (9,925,778), about that ETH's worth, so on the chain's record the ETH became the hub's. The user then sent the 0.5831 DAI back (9,925,782). So 0.5831 DAI is the user's, and the ETH and 19.4169 DAI are the hub's. At the block's feed prices the hub's part is about $24.29 of $24.87 (97.7%) and the user's 0.5831 DAI about $0.58: `whose` is mixed. It works both ways: if the user's account takes real code, the hub's share is locked.
 
 ### Checks
 
@@ -221,14 +253,13 @@ State: the user deposited 0.003252 ETH (block 9,925,715) and the hub 20 DAI (9,9
 - Sourcify and Etherscan for 0x9b11d8ff55bcc4cad0166f9b4a6dc47b5ebf0f7f: not verified
 - value at block 26,660,000: 0.00 ETH + 1 priced token = $25
 - Ruled out: a refund the user can make alone: execTransaction needs both signatures, and setup is refused.
+- Ruled out: an exit through a dispute: the registry only records outcomes, and the multisig pays one through execTransaction, so it needs both signatures too.
 - Ruled out: money taken out since: totalAmountWithdrawn still reads the one payout.
 - All calls and token transfers of the channel were read from Xatu, from its first in April 2020 to the block; the balances and the counters match them. The only one after April 2020 is an airdrop of 45,110 BTT (0xc6699281) in block 14,171,841, which neither owner paid in.
-
-### Questions
-
-- CRITICAL or HIGH? The user relied on a signature and loses, which is CRITICAL in the table; the money is locked, not taken, which reads HIGH. contract-635f7d62 is MEDIUM because only the hub's money was left there. An off-chain state could divide the balance otherwise; nothing on chain points to one.
+- Feed prices at the block: ETH/USD 1499.40, DAI/USD 0.9997; the hub's part is 97.7% of $24.87 and the user's 0.5831 DAI $0.58: `whose` is mixed.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4844: filed as another channel of contract-635f7d62's master copy, rated from its own state.
+- 2026-12-23: #4855: confirmed at CRITICAL under the lead's 13:54 ruling on #4844; the dispute path read, and no exit avoids the other owner's signature.

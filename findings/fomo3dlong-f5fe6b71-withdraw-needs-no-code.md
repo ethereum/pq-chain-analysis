@@ -178,6 +178,26 @@ checks:
   for:
   - notes
   - justification
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b607f606051116100b0577f630664340000000000000000000000000000000000000000000000000000000061010052606051610104526000610200526000610220526000610240526060610200602461010073f5fe6b716c0cd0e88059d8b3d8385c086012eb0e5afa156100aa5761020051610220510161024051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000156c99604d643778'
+  says: 'a loop over all 127 players: 20 are owed 1.5438 ETH together'
+  for:
+  - evidence-3
+  - notes
+- id: prize-division
+  source: '0xf5fe6b716c0cd0e88059d8b3d8385c086012eb0e'
+  file: FoMo3Dlong.sol
+  line: 1666
+  has: _win.mul(plyr_[_pid].lbks / count)
+  says: payLast divides a buyer's share before multiplying, so a shared prize rounds to nothing
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
   date: 2026-12-18
@@ -190,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at 26,653,800: isHuman gates on extcodesize(msg.sender), not tx.origin. withdraw is the only vault payout; PlayerBook only assigns ids to new addresses. WETH reverts, player succeeds, same player given 1 byte of code reverts."
   claims: "39179634f4793da3572300c0dfaccd0030d662f6c03e4d78e723b6b02d414df1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read: the vaults claim 1.5438 of the 38.1353 ETH held."
+  claims: "f0e3b5e5ebe1934080609a03ac18ca83bd0f47e0a18bc8f6f033e077c89d9633"
 related: []
 ---
 
@@ -201,6 +227,7 @@ FoMo3Dlong is a FoMo3D-style game that keeps players' winnings, dividends and re
 
 - The [verified source](https://etherscan.io/address/0xf5fe6b716c0cd0e88059d8b3d8385c086012eb0e#code) pays players only in withdraw, whose isHuman check reverts unless the caller has no code.
 - Called from a contract, withdraw reverts with "sorry humans only"; [player 5](https://etherscan.io/address/0xfde6d621dfcb6847697ab4964bb5e92ac02eef3f#code), holding 0.1208 ETH, succeeds.
+- The vaults of all players add up to 1.5438 of the 38.1353 ETH [held](https://etherscan.io/address/0xf5fe6b716c0cd0e88059d8b3d8385c086012eb0e); almost all the rest was never credited to anyone.
 
 ## Reviewer notes
 
@@ -212,8 +239,10 @@ withdraw (lines 513-515) carries isHuman, which reads extcodesize of the caller 
 
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 5 (0xfde6d621dfcb6847697ab4964bb5e92ac02eef3f), which has no code and has sent 168 transactions, it succeeds. The player's vaults: 0.1208 ETH. Value read: $55,171.
 - Second reading, same block: isHuman reads extcodesize of msg.sender, and no line reads tx.origin. withdraw is the only function that sends a player's vaults; the other ETH sends pay the team's fees (ceo, cfo, coo, cto: lines 1258-1261, 1406-1408, 1416-1419). The PlayerBook has no verified source; its runtime code has the same function selectors as the verified PlayerBook at 0x8727455a941d4f95e20a4c76ec3aef019fe73811. Player 5 given one byte of code (a state override) is refused with "sorry humans only".
+- The other 36.5915 ETH: nearly all prize money. payLast (line 1666) divides before it multiplies, so a prize shared by several last buyers credits none of them (rounds 1 and 2: 48% of 76.07 ETH); 0.08 more is the airdrop pot and the open pot. Nothing moves the lost prizes.
 
 ### History
 
 - 2026-12-18: filed from a scan of verified sources for caller code-size gates (#3427).
 - 2026-12-20: confirmed by a second reader (CPerezz:lead-01a252b1.PQ26ConfirmS3, Claude; #3653): the gate reads the caller's code, not tx.origin; listed the other ETH sends; noted the PlayerBook is unverified; added the player-with-code check.
+- 2026-12-23: #4849: every player read: the vaults claim 1.5438 of the 38.1353 ETH held.
