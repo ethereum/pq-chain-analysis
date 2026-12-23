@@ -2,7 +2,7 @@
 id: escrow-bc578b1f-stipend-locked-payout
 format: 2
 title: "An escrow party whose code refuses the stipend loses its share"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Each party is paid only by transfer; if its receive can't take the stipend even warm, its share can't leave."
 category: migration-notice
@@ -146,7 +146,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show the escrow empty yet accepting a 1 ETH payment (0.99 ETH stays), and a split pays party A 0.5 ETH while a coded party gets nothing; the code hash matches the confirmed card's."
+  claims: "35c73a7d769aeeb536b339185f25514834633a9e3320dee67b8e46a6b8f81344"
 related: []
 ---
 
