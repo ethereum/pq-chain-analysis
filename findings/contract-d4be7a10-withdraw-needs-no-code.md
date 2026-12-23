@@ -147,6 +147,13 @@ checks:
   says: 'transferAnyERC20Token refuses an account that is not the owner'
   for:
   - notes
+- id: head-code
+  code: '0xf2581125a69afb1991a7982802c94aeaddacb84f'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
@@ -159,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
   claims: "36374da2a4d85400d5b207fa32cb3e3ee9fe41c169b437e7177b817c365055db"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "a321984213c54b00073337fbab74ef7b606792acdf1d891d628390fb2bb1fa6a"
 related: []
 ---
 
@@ -177,7 +190,7 @@ This iDYP staking pool keeps the iDYP that users put in and gives it back only t
 
 The deployed code answers unstake and emergencyUnstake from a caller without code, and refuses the same calls with "No Contracts Allowed!" once the caller has one byte of code. Both pay the caller. The code also has an owner's transferAnyERC20Token, which could let the owner repay a refused user by hand; nothing obliges it to.
 
-At the block, 10 accounts have a stake, 3,040,394.61 iDYP in all; 1 of them has code, an EIP-7702 delegation. The contract holds 0.766191 iDYP, less than the recorded total, so not every stake can be paid in full, code or not. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
+At the block, 10 accounts have a stake, 3,040,394.61 iDYP in all; 1 of them has code, an EIP-7702 delegation. The contract holds 0.766191 iDYP, less than the recorded total, so not every stake can be paid in full, code or not. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -190,3 +203,4 @@ At the block, 10 accounts have a stake, 3,040,394.61 iDYP in all; 1 of them has 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 10 stakers, 1 with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

@@ -167,6 +167,13 @@ checks:
   says: the owner's rescue refuses the deposit token
   for:
   - notes
+- id: head-code
+  code: '0x199f89ce02a219657f1ee083d2afc52753b53d13'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -179,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the delegated farmer's refusal, the 67.4575 LP tokens held and every holder's code re-run at the block."
   claims: "4d62a6ce0df73d29be6c64ce55a6f01226e6b7b07701b07493fc2744e700f515"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "9208f720010f27518705419e292eab2fe974d0beec8985452faa98985b4f7e2b"
 related: []
 ---
 
@@ -197,7 +210,7 @@ This Uniswap LP farm keeps the LP tokens that users put in and gives it back onl
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can't move the deposited tokens out: transferAnyERC20Token refuses them.
 
-At the block, 7 accounts have a stake, 67.4575 LP tokens in all; 1 of them has code, all of it EIP-7702 delegations, with 2.3144 LP tokens. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. withdraw, which also pays rewards, fails for everyone tried; emergencyWithdraw, which gives them up, still works.
+At the block, 7 accounts have a stake, 67.4575 LP tokens in all; 1 of them has code, all of it EIP-7702 delegations, with 2.3144 LP tokens. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. withdraw, which also pays rewards, fails for everyone tried; emergencyWithdraw, which gives them up, still works. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -210,3 +223,4 @@ At the block, 7 accounts have a stake, 67.4575 LP tokens in all; 1 of them has c
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

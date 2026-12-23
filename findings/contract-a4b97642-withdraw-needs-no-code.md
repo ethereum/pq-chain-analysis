@@ -151,6 +151,13 @@ checks:
   says: the admin's rescue refuses the deposit token
   for:
   - notes
+- id: head-code
+  code: '0x482fb3f1c3ca2baf0c6b32d2fb7255a2c0e187fa'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -163,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and withdrawAll, the delegated depositor's refusal, the 2,117,355,561.04 CRYPT held and every holder's code re-run at the block; the admin rescue refuses the deposit token."
   claims: "708a06178c0a8757850f378a022dc00535588c70e57f9c7f38562df99ac07515"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "b4132896ca89a44dcfc7dbd563304bea0ede13922618c1a4a32c74b8f668293c"
 related: []
 ---
 
@@ -181,7 +194,7 @@ This vault stakes the CRYPT that users put in and gives it back only to the user
 
 The source is not verified. withdraw and withdrawAll carry a check that reads the caller's code size, and pay only the caller. The admin's rescue function, inCaseTokensGetStuck, refuses the deposited token.
 
-At the block, 14 accounts have a deposit, 839,903,981.82 vault shares in all; 1 of them has code, all of it EIP-7702 delegations, with 10,788,277.11 vault shares. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. Shares are recorded per account.
+At the block, 14 accounts have a deposit, 839,903,981.82 vault shares in all; 1 of them has code, all of it EIP-7702 delegations, with 10,788,277.11 vault shares. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. Shares are recorded per account. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -194,3 +207,4 @@ At the block, 14 accounts have a deposit, 839,903,981.82 vault shares in all; 1 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

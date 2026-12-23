@@ -192,6 +192,13 @@ checks:
   says: the code has emergencyWithdraw(address,address,uint256)
   for:
   - notes
+- id: head-code
+  code: '0xe23e1e4bb85943645d59aa3d5264a9e4e709231e'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -210,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The bytecode gate, the node owner and lock slot, the controller and owner calls, and all 3,912 held nodes' owners' code re-run at the block; 46 buyers have code."
   claims: "995dfe8883eded9bd4038ac1f02a786b1a243efe34bf70fe74e8c2829b9d53d3"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "e77b6d55ca910948cebc1d53a221b2d33ef228ccc9375d0e8dd300a7e985a7cb"
 related: []
 ---
 
@@ -228,7 +241,7 @@ MUMUBIT sells node tokens and keeps each one in the contract for its buyer. When
 
 The source is not verified. withdrawToken(uint256) (0x50baa622) checks in turn that the caller has no code ("Contract not allowed"), that tx.origin is the caller, that tokenOwner names the caller, and that the withdrawal lock (bit 160 of slot 21) is open; it then hands over the token. The lock can only be opened by the controller 0xe1d719a0 (setLocked(bool), 0x211e28b6, refuses other callers with "Controlled: only multisig"); the owner 0xda5fd47d can replace the controller (0x350a1882). emergencyWithdraw(address,address,uint256) (0xe63ea408) lets the controller move a token out by hand; nothing obliges it to.
 
-At the block: the contract holds 3,912 nodes, one per buyer; 46 of those buyers already have code, all EIP-7702 delegations. Withdrawals are locked, so nobody can take a node out yet. A buyer can clear its delegation with its key before withdrawing.
+At the block: the contract holds 3,912 nodes, one per buyer; 46 of those buyers already have code, all EIP-7702 delegations. Withdrawals are locked, so nobody can take a node out yet. A buyer can clear its delegation with its key before withdrawing. At the head (block 26,691,755), all 46 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -242,3 +255,4 @@ At the block: the contract holds 3,912 nodes, one per buyer; 46 of those buyers 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

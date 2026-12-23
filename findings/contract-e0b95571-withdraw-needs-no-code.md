@@ -283,6 +283,13 @@ checks:
   for:
   - upgradeable
   - notes
+- id: head-code
+  code: '0x0ab08b8446d8119bb8920957b12620567e3bfa87'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
@@ -295,6 +302,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: withdrawAll refuses an account with code, pays an uncoded player, the coded player is owed and refused, the 3 payable amounts match state, held balance matches."
   claims: "bbe209491a87b119bb866b95cd911914de1f7423efa9695b1f33ee7ec0cc3f31"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "255ed13fa86ed4c4c6287665df93d8f6b52004bfc8c241c914ab82cf64c29458"
 related: []
 ---
 
@@ -312,9 +325,9 @@ This game keeps what players have earned and pays it only through withdrawAll, w
 
 ### Mechanism
 
-withdrawAll(round) runs withdrawDT(round) then withdrawCommon(round). All three compare the caller with tx.origin, read its code size, and pay what the caller earned in a round; an account with code is refused before any payout. withdrawCommon pays view 0xadfb3a76(round, playerId) plus field 4 minus field 7 of the round-player record; withdrawDT pays its own part. No other function pays a player's recorded balance.
+withdrawAll(round) runs withdrawDT(round) then withdrawCommon(round). All three compare the caller with tx.origin, read its code size, and pay what the caller earned; an account with code is refused before any payout. withdrawCommon pays view 0xadfb3a76(round, playerId) plus field 4 minus field 7 of the round-player record; withdrawDT pays its own part. No other function pays a player's recorded balance.
 
-At the block, withdrawAll(1) succeeds for 355 of the 639 callers: 352 are owed nothing, and 3 are owed 0.00117630172378439 ETH together (0.000130548302872062, 0.000391986658100144 and 0.000653766762812184 ETH). Each is individually within the 0.000663652738875812 ETH the contract holds, but only the two smaller (0.000522534960972206 ETH together) can be paid. The other 284 fail: 257 have positive payouts larger than the balance (45.597525469920882215 ETH together), 14 never bet in round 1, 12 are blocked, and 1 has code (0x0ab08b84..., a delegation, owed 0.106229638048649832 ETH by withdrawCommon). An EIP-7702 delegation can be cleared first; code adopted in place under EIP-8298 would stay.
+At the block, withdrawAll(1) succeeds for 355 of the 639 callers: 352 are owed nothing, and 3 are owed 0.00117630172378439 ETH together (0.000130548302872062, 0.000391986658100144 and 0.000653766762812184 ETH). Each is within the 0.000663652738875812 ETH the contract holds, but only the two smaller (0.000522534960972206 ETH together) can be paid. The other 284 fail: 257 have positive payouts larger than the balance (45.597525469920882215 ETH together), 14 never bet in round 1, 12 are blocked, and 1 has code (0x0ab08b84..., a delegation, owed 0.106229638048649832 ETH by withdrawCommon). An EIP-7702 delegation can be cleared first; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -323,7 +336,7 @@ At the block, withdrawAll(1) succeeds for 355 of the 639 callers: 352 are owed n
 - At the block, 0xdcba75f9, 0x71aebb... and 0x94b3fe... (no code) can withdraw; each is refused with one byte of code; 0x0ab08b84... (delegation) is refused with "sorry humans only".
 - All 639 callers were listed; the logs name 625 round-1 bettors, all among them; all 5,610 player ids were read: only those 625 have a round-1 record and none a round-2 record. Each caller was called with withdrawAll(1), withdrawCommon(1) and withdrawDT(1).
 - Payouts: view 0xadfb3a76(1, playerId) plus field 4 minus field 7 of the round-1 record at keccak(playerId, keccak(1, 18)); player id at keccak(address, 13). This matches the withdrawAll threshold for 247 of the 260 accounts withdrawAll pays; the other 13 have positive withdrawDT, whose threshold adds it (checked for 0x048dbae1...: 0.018 ETH more). The 3 payable amounts are in the checks below.
-- The contract holds 0.000663652738875812 ETH; the 3 payable total 0.00117630172378439 ETH, so only the two smaller (0.000522534960972206 ETH) can be paid. The other 257 positive accounts (45.597525469920882215 ETH) each exceed the balance; 14 never bet in round 1; 12 are blocked (withdrawCommon also fails at this balance); 1 has code.
+- The contract holds 0.000663652738875812 ETH; the 3 payable total 0.00117630172378439 ETH, so only the two smaller (0.000522534960972206 ETH) can be paid.
 - No other function pays a player's balance: bet and pot take ETH, the admin payout pays only the admin, and the rest are setters or views.
 
 ### History
@@ -331,3 +344,4 @@ At the block, withdrawAll(1) succeeds for 355 of the 639 callers: 352 are owed n
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4654: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
 - 2026-12-23: checked at block 26,660,000: all 639 callers and 5,610 player ids read, amounts recomputed from the view and record, open question resolved.
+- 2026-12-23: #4773: code read at the head (26,691,755): an EIP-7702 delegation.

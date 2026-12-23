@@ -210,6 +210,13 @@ checks:
   says: 0x1e5c8533, which never sent the contract a transaction, has 0.670629 FEG in it
   for:
   - notes
+- id: head-code
+  code: '0xb7319f02a88186bf13dd00be20255c7786a612e2'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -228,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: gate on withdrawToken refuses a coded caller and pays only the caller; refused and cleared show a delegated holder; credited backs the recounted 115 balances"
   claims: "585bd348094264998b260357bf2edb6b773cdbf5ce94b3707b65a9f0876f9050"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "7233a847ab3abde2635b3c2833d1d15f5a1d971ae43696446e1e285ffdb1e63c"
 related: []
 ---
 
@@ -246,7 +259,7 @@ FEGexV2 keeps the FEG that users put in and gives it back only to the user itsel
 
 withdrawToken carries a check that reads the caller's code size, and pays only the caller. Every function that moves a balance, including withdrawWrap, PayToken, SELLSmart and the liquidity functions, carries the same check. The controller can put an account on a list that the check lets pass (addWhiteListContract), so it can let a refused user out; nothing obliges it to.
 
-At the block, 115 accounts have a balance, 1,773,634,855,552.5 FEG in all; 9 of them have code, all of it EIP-7702 delegations, with 7,913,153,889.56 FEG. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 115 accounts have a balance, 1,773,634,855,552.5 FEG in all; 9 of them have code, all of it EIP-7702 delegations, with 7,913,153,889.56 FEG. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 9 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -260,3 +273,4 @@ At the block, 115 accounts have a balance, 1,773,634,855,552.5 FEG in all; 9 of 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4734: recounted from every account the contract's events, calls and storage name: 115 accounts have a balance, not 111; the 4 missing hold 1.10 FEG and have no code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
