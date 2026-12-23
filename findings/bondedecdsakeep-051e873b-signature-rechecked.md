@@ -440,6 +440,11 @@ checks:
   says: member 0xF6F4... undelegated at timestamp 1600535498 (Sept 2020)
   for:
   - evidence-2
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -448,6 +453,12 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
+- who: "parithosh:01a25f3a-cd7a"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  rating: MEDIUM
+  pattern: PQ-15
 reviews:
 - who: r-051e873b, the row's refuter
   date: 2026-12-16
@@ -479,12 +490,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass; the keep compares ecrecover with its fixed key address with no ERC-1271 path, key and clone are fixed, and the corrected slash wording and MEDIUM rating hold; no duplicate."
   claims: "c8fb4c8df55c69e77856f80227b505fd8baec9818ea6756c8c9d00f237e8828d"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submit-ecrecover and fraud-check compare ecrecover with the key's address, no ERC-1271; the challenger cannot make the key vouch; key-nonce, active, close-open and slash-reverts read"
+  claims: "5aa6da963a0415b5a404bb7b03c12b76cf624c005567d136cbae825f493850a3"
 related: []
 ---
 
 ## What happens
 
-The keep checks its ECDSA signatures against the address of its stored public key. If that address takes real code, ecrecover returns nothing: signature submission reverts and fraud proofs fail; a delegation still recovers. The keep is active with its key set; neither key nor clone can be changed.
+The keep checks ECDSA signatures against its stored key's address. If that address takes real code, signature submission and fraud proofs fail; a delegation still recovers. Neither amended rule helps: only the key's own code can vouch, not a challenger's; warming it only lowers the price.
 
 ## Evidence
 
@@ -496,7 +513,7 @@ The keep checks its ECDSA signatures against the address of its stored public ke
 
 ### Mechanism
 
-Clone 0x051e...ac6 delegates to BondedECDSAKeep 0x7649...040f (EIP-1167; no upgrade path). submitSignature (lines 259-290, onlyMember) requires publicKeyToAddress(publicKey) == ecrecover(digest, 27+recoveryID, r, s) (line 283) and reverts 'Invalid signature' otherwise. checkSignatureFraud (596-616) requires _signedDigest == sha256(_preimage) and compares publicKeyToAddress(publicKey) == ecrecover(_signedDigest, v, r, s) (611-612); submitSignatureFraud (367-400, onlyWhenActive) requires it true (382) and calls tokenStaking.slash(memberStake, members) (385-391). publicKeyToAddress is address(uint160(uint256(keccak256(_publicKey)))) (710). publicKey is set only in submitPublicKey (185-224, line 222), which reverts once key generation times out (186), true at the block. initialize is guarded by isInitialized (531). At the block publicKey is 64 bytes, its address 0x1c36...f65c2 has no code and nonce 0, status is Active, signingStartTimestamp is 0, and owner 0x6C23...15F7 can call sign and closeKeep. Under EIP-8151 ecrecover returns empty when the recovered address has real code, so both comparisons fail: submitSignature reverts and checkSignatureFraud returns false, so submitSignatureFraud reverts and members are not slashed. The keep holds 0 ETH; closeKeep unlocks member stakes and frees bonds.
+Clone 0x051e...ac6 delegates to BondedECDSAKeep 0x7649...040f (EIP-1167). submitSignature (lines 259-290, onlyMember) requires publicKeyToAddress(publicKey) == ecrecover(digest, 27+recoveryID, r, s) (line 283) and reverts 'Invalid signature' otherwise. checkSignatureFraud (596-616) requires _signedDigest == sha256(_preimage) and compares publicKeyToAddress(publicKey) == ecrecover(_signedDigest, v, r, s) (611-612); submitSignatureFraud (367-400, onlyWhenActive) requires it true (382) and calls tokenStaking.slash(memberStake, members) (385-391). publicKeyToAddress is address(uint160(uint256(keccak256(_publicKey)))) (710). publicKey is set only in submitPublicKey (185-224, line 222), which reverts once key generation times out (186), true at the block. initialize is guarded by isInitialized (531). At the block publicKey is 64 bytes, its address 0x1c36...f65c2 has no code and nonce 0, status is Active, signingStartTimestamp is 0, and owner 0x6C23...15F7 can call sign and closeKeep. Under EIP-8151 ecrecover returns empty when the recovered address has real code, so both comparisons fail: submitSignature reverts and checkSignatureFraud returns false, so submitSignatureFraud reverts and members are not slashed.
 
 ### Checks
 
@@ -508,9 +525,10 @@ Clone 0x051e...ac6 delegates to BondedECDSAKeep 0x7649...040f (EIP-1167; no upgr
 - Ruled out: funds locked: the keep holds 0 ETH; closeKeep succeeds for the owner at the block and unlocks member stakes and frees bonds, so the owner can close the keep and deploy a new one.
 - Ruled out: the old row's shape: the checks verify the keep's own key, not a user's signature beside a direct call.
 - Ruled out: a live fraud proof in the last transactions: no transaction is cited; the path is open while the keep is active, and submitSignatureFraud is permissionless (onlyWhenActive).
-- Ruled out: the key's address taking code: it has no code and nonce 0 at the block; the finding assumes the keep's signers could give it real code.
+- Ruled out: the key's address taking code: the finding assumes the keep's signers could give it real code.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

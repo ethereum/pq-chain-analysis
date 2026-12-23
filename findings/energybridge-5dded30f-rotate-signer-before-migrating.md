@@ -25,7 +25,8 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Replace an author through removeAuthor and addAuthor with a fresh key before that author's account moves
   to real code.
 evidence_level: source
@@ -178,6 +179,30 @@ checks:
   says: the bridge's core token names Energy Web
   for:
   - project
+- id: setter
+  source: '0xa9d38ccaadefeac4cea38d00c411254cdda59386'
+  file: contracts/EnergyBridge.sol
+  lines:
+  - 207
+  - 220
+  has: '_verifyConfirmations(false, proofHash, confirmations);'
+  says: 'addAuthor adds an author only after the current authors'' confirmations pass'
+  for:
+  - notes
+- id: open-submit
+  source: '0xa9d38ccaadefeac4cea38d00c411254cdda59386'
+  file: contracts/EnergyBridge.sol
+  line: 376
+  has: 'function claimLower(bytes calldata lowerProof) external whenNotPaused nonReentrant {'
+  says: 'claimLower has no caller check, only pause and reentrancy guards'
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -206,23 +231,29 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lowers need (13*2+2)/3=9 ecrecover-only author signatures (EnergyBridge.sol:569,574,635-637); removeAuthor/addAuthor rotate authors (207-263); node shows 13 active, unpaused, 3-of-5 Safe owner."
   claims: "551cec257d971e4106b4a4e39f548fc09f7cba8353accf2c37292977ba09bc4a"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: open-submit (claimLower, any caller) pays users' lifted EWT on 9 of 13 author ECDSA signatures; only author-confirmed add/remove or an owner upgrade replace an author; no owner sweep"
+  claims: "4244c5198dc16a91c270ecd73f0c72fcbe164478bcea2a78d4f9c9a2b11b3a75"
 related: []
 ---
 
 ## What happens
 
-This bridge pays out tokens lowered from Energy Web X when 9 of its 13 active authors sign with ECDSA; it holds 67.75 million EWT. An author whose account moves to real code stops counting; if five do, lowers stop until they are replaced.
+Anyone may claim a lower here; it pays tokens from the 67.75 million EWT held when 9 of 13 active authors sign with ECDSA. An author whose account takes real code cannot vouch, as its code does not run in that transaction. Only the authors' confirmations or an owner upgrade replace an author.
 
 ## Evidence
 
 - [claimLower](https://etherscan.io/address/0xa9d38ccaadefeac4cea38d00c411254cdda59386#code) needs ECDSA signatures from two thirds of the active authors and maps each recovered address to an author.
-- [removeAuthor and addAuthor](https://etherscan.io/address/0xa9d38ccaadefeac4cea38d00c411254cdda59386#code) replace an author when the others confirm; the owner, a 3-of-5 Safe, can also upgrade the bridge.
+- [removeAuthor and addAuthor](https://etherscan.io/address/0xa9d38ccaadefeac4cea38d00c411254cdda59386#code) replace an author when the others confirm; the owner, a Safe that needs 3 owner signatures, can also upgrade the bridge.
 
 ## Reviewer notes
 
 ### Mechanism
 
-claimLower (line 376) and revertLower call _processLower, which calls _verifyConfirmations(true, ...) (line 548). For lowers every confirmation is an explicit signature (lines 635-638); _recoverAuthorId (line 569) maps the ecrecover result through t1AddressToId, so a signer whose account has real code recovers nothing and maps to id 0, which is never an author. The required count is (numActiveAuthors*2+2)/3 (line 574): 9 with 13 active authors at the block. With five active authors migrated, eight remain and lowers fail with BadConfirmations. For addAuthor, removeAuthor, publishRoot and triggerGrowth the sender's own author id counts without a signature (line 641), so a migrated author still confirms those by sending the transaction itself. An author's T1 address is linked to its id for good and its T2 key cannot change (line 226), so rotating means removeAuthor (refused at 4 or fewer active authors, line 250) and addAuthor of a new author with a fresh T1 and T2 key. The owner, a Safe 1.4.1 with threshold 3 of 5 owners, can upgrade the UUPS implementation (line 442).
+claimLower (line 376) and revertLower call _processLower, which calls _verifyConfirmations(true, ...) (line 548). For lowers every confirmation is an explicit signature (lines 635-638); _recoverAuthorId (line 569) maps the ecrecover result through t1AddressToId, so a signer whose account has real code recovers nothing and maps to id 0, which is never an author. The required count is (numActiveAuthors*2+2)/3 (line 574): 9 with 13 active authors at the block. With five active authors migrated, eight remain and lowers fail with BadConfirmations. For addAuthor, removeAuthor, publishRoot and triggerGrowth the sender's own author id counts without a signature (line 641), so a migrated author still confirms those by sending the transaction itself. An author's T1 address is linked to its id for good and its T2 key cannot change (line 226), so rotating means removeAuthor (refused at 4 or fewer active authors, line 250) and addAuthor of a new author with a fresh T1 and T2 key. The owner, a Safe that needs 3 owner signatures, can upgrade the UUPS implementation (line 442). Amended text: claimLower takes any caller (open-submit); the author's code never runs there to vouch, and only addAuthor and removeAuthor with the authors' confirmations (setter, remove) or the owner's upgrade (upgrade) replace an author.
 
 ### Checks
 
@@ -237,3 +268,4 @@ claimLower (line 376) and revertLower call _processLower, which calls _verifyCon
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

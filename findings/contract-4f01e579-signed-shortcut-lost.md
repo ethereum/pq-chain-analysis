@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Before moving the owner's address to real code, call the account directly from it, or upgrade the account
   to ask it through ERC-1271.
 evidence_level: bytecode
@@ -178,6 +179,11 @@ checks:
   says: the owner can withdraw the entry point deposit directly
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -209,12 +215,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the bytecode ECDSA recovery refusing a foreign key, the owner direct execute path with other callers refused, the stored owner, its lack of code and the balances. PQ-19 at INFORMATIONAL fits, and the card stays a candidate because the logic is bytecode evidence."
   claims: "7a472c78e20d6c23c6764b24a5725d919d87474a1c0c1719b24536f8260f4390"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "e014241bae6ed5df965bd5ae13e6e82b4b11522a49b8c3dc9a740b52be497bed"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account runs operations signed by its owner with ECDSA. If the owner's address takes real code, they fail; an EIP-7702 delegation keeps working. The owner can still call the account directly. It has never run one; it holds 0.016 ETH and a 0.014 ETH deposit the owner can withdraw.
+This ERC-4337 account runs operations signed by its owner with ECDSA. If the owner's address takes real code, they fail; the owner can still call the account directly, and no vouch can be set in the bundler's validation. It holds 0.016 ETH and a 0.014 ETH deposit the owner can withdraw.
 
 ## Evidence
 
@@ -239,3 +251,4 @@ The address is an EIP-1967 proxy to unverified code 0x4cc8335e with the selector
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

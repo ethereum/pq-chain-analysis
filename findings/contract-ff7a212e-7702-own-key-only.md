@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d: null
   last: null
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real code.
 evidence_level: onchain
 checks:
@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own1271/other1271 accept only the account's key; owner is the account itself, guard unset; bal 11304886018 wei matches 0.00000001 ETH, funds-locked fits PQ-20"
   claims: "9818e5b249e898f52d00dd7921a6e5871ed005f6fc4b7621735f5f6b0443a2af"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (11 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "1c519719bd97685517bd76431eabee1f0cd3d58f5b8bec2766dfed5fea828ddf"
 related: []
 ---
 
@@ -184,3 +190,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x78608e7a956fe1ca
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 7 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): the CCIP path cannot run (no router set), and only the account's own key could ever enable it.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

@@ -1,10 +1,11 @@
 ---
 id: contract-e1813a8d-fixed-gas-recovery
 format: 2
-title: Betting game will lock a full round's bets once EIP-8151 is live
+title: 'This betting game: only Provable''s sender could warm its 3,000-gas check'
 status: candidate
 severity: CRITICAL
-justification: Its draw proof check gets a fixed 3,000 gas, so every draw reverts, and the code cannot be changed.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -23,8 +24,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: 'Retire this game and tell players not to bet: under EIP-8151 no draw can complete, and the code cannot
-  be changed.'
+unfixed: third-party
+action: 'Retire this game and tell players not to bet: a draw completes only if Provable answers and warms the signer.'
 evidence_level: bytecode
 checks:
 - id: fixed-gas
@@ -159,6 +160,13 @@ checks:
   says: it has sent none since January 2022
   for:
   - what
+- id: cb-sender
+  bytecode: '0xe1813a8da9027e3d5c2d714cb7cde74350117a81'
+  has: 122f565b600160a060020a031633600160a060020a031614151561046b57
+  says: the callback compares the caller with the cbAddress() result and stops when they differ
+  for:
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -189,12 +197,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode check shows the 3,000-gas recovery on the callback's proof path; no proxy, no upgrade; PQ-14 with no update path is CRITICAL by rule"
   claims: "64d4ea033d9aa7faa328d545b132e945e4cb00b76d779981e127b0de30a14904"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cb-sender (0x0448-0x046a) checks CALLER against subroutine 0x122f, which makes the only cbAddress() call; both callback selectors reach it, so only Provable's sender draws"
+  claims: "59720131354239cf7c44e4129e658c89887eeaf212970db5b7599e7bc49cddbe"
 related: []
 ---
 
 ## What happens
 
-This betting game pays a round's pot only after the oracle's callback passes a proof check that recovers a signature with 3,000 gas. Under EIP-8151 every callback reverts, so a full round's bets stay locked. It holds no bets now; the oracle's known senders have been silent since January 2022.
+This betting game's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and a full round's bets would stay. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -204,7 +218,7 @@ This betting game pays a round's pot only after the oracle's callback passes a p
 
 ### Mechanism
 
-Unverified Solidity 0.4 code built on the Oraclize (Provable) random-number API. __callback(bytes32,string,bytes) (selector 0x38bbfa50, body at 0x0325) checks the proof starts with 'L','P',1, then runs the proof verification at 0x0c72 and reverts when it returns false (0x042e-0x043b). The verification calls verifySig (0x1879) at 0x11b7 and returns false when it fails (0x11bb-0x11c9). verifySig calls the recovery routine 0x226f with v=27, then v=28, and compares the low 20 bytes of the output word with the address of the expected public key. Routine 0x226f writes the hash, v, r, s at the free-memory pointer and calls precompile 0x01 with a constant 3,000 gas (PUSH2 0x0bb8 CALL), output to the same buffer; on failure the buffer still holds the hash, so the comparison fails. Under EIP-8151 a successful recovery costs 3,200 or 6,100 gas, so every callback reverts and numberWinner is never set. The pot (totalBet, slot 7, added in bet at 0x05c9) leaves only through distributePrizes (0x05e4), which divides totalBet by the count of bets on numberWinner; with numberWinner 0 that count is zero and the division hits INVALID. The sender check (msg.sender == cbAddress) comes after the proof check (0x044f-0x046a).
+Unverified Solidity 0.4 code built on the Oraclize (Provable) random-number API. __callback(bytes32,string,bytes) (selector 0x38bbfa50, body at 0x0325) checks the proof starts with 'L','P',1, then runs the proof verification at 0x0c72 and reverts when it returns false (0x042e-0x043b). The verification calls verifySig (0x1879) at 0x11b7 and returns false when it fails (0x11bb-0x11c9). verifySig calls the recovery routine 0x226f with v=27, then v=28, and compares the low 20 bytes of the output word with the address of the expected public key. Routine 0x226f writes the hash, v, r, s at the free-memory pointer and calls precompile 0x01 with a constant 3,000 gas (PUSH2 0x0bb8 CALL), output to the same buffer; on failure the buffer still holds the hash, so the comparison fails. Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, every callback reverts and numberWinner is never set. The pot (totalBet, slot 7, added in bet at 0x05c9) leaves only through distributePrizes (0x05e4), which divides totalBet by the count of bets on numberWinner; with numberWinner 0 that count is zero and the division hits INVALID. The sender check (msg.sender == cbAddress) comes after the proof check (0x044f-0x046a).
 
 ### Checks
 
@@ -214,8 +228,10 @@ Unverified Solidity 0.4 code built on the Oraclize (Provable) random-number API.
 - Ruled out: an ERC-1271 path: the signer is the oracle's ledger and session keys; no code-size branch exists in the verification.
 - Ruled out: the path being closed for good: anyone can bet (bet is payable, 0.1 ETH minimum, 10 bets per round), and a sender the oracle has not listed could still call back, so the game is idle rather than closed; the card states the oracle's silence.
 - Ruled out: copies: the dossier lists none and no dependents.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

@@ -260,8 +260,9 @@ def get(h: dict, dotted: str):
     return v
 
 
-def follows(parent: dict, card: dict) -> list[str]:
-    """How a copy card claims more than its parent: empty when it repeats the parent's judgment exactly."""
+def follows(parent: dict, card: dict, root: Path = ROOT) -> list[str]:
+    """How a copy card claims more than its parent: empty when it repeats the parent's judgment exactly. Its `related`
+    names the parent, and may name the copy's own address's other cards (build.py's duplicate rule wants them)."""
     out = [f"{k} differs" for k in SAME if get(card, k) != get(parent, k)]
     out += [f"{k} differs" for k in ("action", "value.whose") if get(card, k) not in (get(parent, k), None)]
     pc, cc = parent["contract"], card["contract"]
@@ -280,8 +281,13 @@ def follows(parent: dict, card: dict) -> list[str]:
     if any(c["id"] not in theirs or theirs[c["id"]][0] != kind_of(c) or not set(c.get("for") or []) <= theirs[c["id"]][1]
            for c in card.get("checks") or []):
         out.append("a check that is not the parent's (id, kind, or a part the parent's does not back)")
-    if card.get("related") != [parent["id"]] or card.get("reviews"):
-        out.append("related must name only the parent, and reviews stay empty")
+    def own(cid: str) -> bool:  # a card of the copy's own address, filed or in triage/
+        path = build.card_file(root, cid) or root / "triage" / f"{cid}.md"
+        found = path.exists() and re.search(r"^  address: ['\"]?(0x[0-9a-fA-F]{40})", path.read_text(), re.M)
+        return bool(found) and found[1].lower() == str(cc.get("address") or "").lower()
+    related = card.get("related") or []
+    if parent["id"] not in related or not all(i == parent["id"] or own(i) for i in related) or card.get("reviews"):
+        out.append("related must name the parent and only its own address's other cards, and reviews stay empty")
     return out
 
 
@@ -952,6 +958,17 @@ def selftest() -> int:
         (g[path[0]] if path else g)[last] = value
         if not follows(head, g):
             bad.append(f"follows() missed a changed {name}")
+    with tempfile.TemporaryDirectory() as d:  # related may also name the copy's own address's other card, not another's
+        (Path(d) / "triage").mkdir()
+        for name, addr in (("own", a), ("foreign", "0x" + "cd" * 20)):
+            (Path(d) / "triage" / f"sibling-{name}.md").write_text(f"---\ncontract:\n  address: '{addr}'\n---\n")
+        g = copy.deepcopy(got)
+        g["related"] = [head["id"], "sibling-own"]
+        if follows(head, g, Path(d)):
+            bad.append(f"follows() refused a copy that names its own address's other card: {follows(head, g, Path(d))}")
+        g["related"] = [head["id"], "sibling-foreign"]
+        if not follows(head, g, Path(d)):
+            bad.append("follows() accepted a copy that names another address's card")
     def degraded(for_, lose, extra_body=""):
         h2 = copy.deepcopy(head)
         h2["checks"].append({"id": "n", "nonce": P, "is": 123456, "says": "the card's nonce", "for": for_})

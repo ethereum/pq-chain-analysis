@@ -2,7 +2,7 @@
 id: contract-f2b4e38a-revealed-secret-blocked
 format: 2
 title: Whoever sees a revealed swap secret can block this contract's claim
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A blocked claim leaves the deposit to its owner; its one swap so far was between two accounts one
   address funded.
@@ -195,6 +195,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
   claims: "aaafe84c05277624f420831fff4cbab1ed22cac601b049d550af17d804916622"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims settled on the node: the bytecode's ecrecover-vs-commitment check, the real claim that paid the claimer, the empty secret address, and the owner-only refund that opens after the timeout."
+  claims: "8e537d5921330ecfb54a5f89f8e3982d48bdead8da3fc3a7e479cc3613d137e1"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims settle on the node: the claim's calldata commits to 0xc830d8fc, its secret times gx to that address, the bytecode checks exactly that, and the claim paid the claimer 0.005 ETH."
+  claims: "abfba38746f47dcb0ca4659f82dc40034deb724b18c3c3d10f31df0cac605d7a"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by the re-run checks: ecrecover(0,27,gx,secret\u00b7gx) returns the empty commitment address, the real claim paid its sender 0.005 ETH, and no proxy, upgrade or owner path exists."
+  claims: "6ca56e9e024135b4522acf6f8931b6ee5af50f2db6f5d4d506136390d469a7a3"
 related: []
 ---
 
@@ -221,10 +239,8 @@ Unverified code. The claim (0x5abae2aa) takes a swap of nine words (owner, claim
 - Ruled out: a sender gas-limit failure: no replay is listed for this code, so none is claimed.
 - Ruled out: other people's money at stake: the only swap so far was between the deployer (the swap's owner) and a claimer that one address, 0x468713b9, funded from an empty balance minutes before (tx 0x98382a47, 0x2d69519d); both sent what was left back to it after the claim (tx 0x7e7f0788, 0xedc6d1bb, Blockscout).
 
-### Questions
-
-- What the claimer delivers off chain for the claim (a Monero leg, as in SwapCreator) is not established.
-- If parties other than its deployer use this contract, the rating is CRITICAL: a claimer who relied on the secret loses.
+- Not established: what the claimer delivers off chain for the claim (a Monero leg, as in SwapCreator).
+- Not established: whether parties other than its deployer use this contract; if they do and rely on the secret, the rating re-reads by the quantum-exposure rubric.
 
 ### History
 

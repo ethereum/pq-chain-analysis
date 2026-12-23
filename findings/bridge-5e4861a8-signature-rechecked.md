@@ -181,12 +181,23 @@ checks:
   says: nine Bridge wallets are live at the block
   for:
   - what
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
+- who: "parithosh:01a25f3a-cd7a"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  rating: LOW
+  pattern: PQ-15
 reviews:
 - who: r57-5e4861a8, the row's refuter
   date: 2026-12-10
@@ -211,12 +222,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkSig (Fraud.sol 66-69) requires ecrecover to equal the wallet key address, no 1271; state stated: deposit 2^96-1 wei, slashing 0, challenges shut; upgradeable by timelock"
   claims: "2029703a65b96582edbf16c6bd43c421b74b479866df33c1e6903a97e3458d44"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New clause holds: a challenger, not the wallet key, sends submitFraudChallenge; checkSig uses ecrecover with all gas (CheckBitcoinSigs.sol 66-69); 6-signature and begin selector now read"
+  claims: "d1c9488958d4dafdb473bfce050c3b2e0340d4ddfb91f20ac86ed4fdbfa1d787"
 related: []
 ---
 
 ## What happens
 
-A fraud challenge proves that a Bridge wallet signed a forbidden Bitcoin input by recovering the wallet's signature. If the wallet key's address takes real code, the proof fails and the wallet escapes slashing. Challenges are shut today: governance set the deposit to about 79 billion ETH.
+A fraud challenge recovers a wallet key's signature on a forbidden Bitcoin input. If the key's address takes real code, the wallet escapes slashing. Challenges are shut today. Neither amended rule helps: only the wallet key's own code can vouch, not a challenger's; warming it only lowers the price.
 
 ## Evidence
 
@@ -227,13 +244,13 @@ A fraud challenge proves that a Bridge wallet signed a forbidden Bitcoin input b
 
 ### Mechanism
 
-Bridge.submitFraudChallenge (Bridge.sol 1152-1158, no modifier) delegates to the external Fraud library 0x51bbef1c (linked in the implementation). Fraud.submitFraudChallenge (Fraud.sol 134-198) requires msg.value >= fraudChallengeDepositAmount, then CheckBitcoinSigs.checkSig (lines 66-69): ecrecover(sighash, v, r, s) must equal address(keccak256(walletPublicKey)). It then requires the wallet in Live, MovingFunds or Closing and a fresh challenge key. If not defeated in time, notifyFraudChallengeDefeatTimeout returns the deposit and Wallets.notifyWalletFraudChallengeDefeatTimeout seizes fraudSlashingAmount from the members and terminates the wallet (Wallets.sol 551-559). Defeat paths never re-check the signature. Under EIP-8151 ecrecover returns nothing once the wallet key's Ethereum address has real code, so a wallet whose signers give that address real code can no longer be challenged. At the block fraudParameters() is (2^96-1 wei, 2^32-1 s, 0, 0): the path is dormant. BridgeGovernance 0xcbcfa3eb (governance()), owned by the 6-of-9 Safe 0x9f6e831c (nonce 508), can lower the deposit (begin/finalize selectors present, 2-day delay) through updateFraudParameters (BridgeState.sol 809-829). The proxy admin 0x16a76d3c is owned by a timelock 0x92f2d8b7 (1-day delay) whose proposer role the same Safe holds, so the check can be upgraded. Nine wallets are live (liveWalletsCount).
+Bridge.submitFraudChallenge (Bridge.sol 1152-1158, no modifier) delegates to the external Fraud library 0x51bbef1c (linked in the implementation). Fraud.submitFraudChallenge (Fraud.sol 134-198) requires msg.value >= fraudChallengeDepositAmount, then CheckBitcoinSigs.checkSig (lines 66-69): ecrecover(sighash, v, r, s) must equal address(keccak256(walletPublicKey)). It then requires the wallet in Live, MovingFunds or Closing and a fresh challenge key. If not defeated in time, notifyFraudChallengeDefeatTimeout returns the deposit and Wallets.notifyWalletFraudChallengeDefeatTimeout seizes fraudSlashingAmount from the members and terminates the wallet (Wallets.sol 551-559). Defeat paths never re-check the signature. Under EIP-8151 ecrecover returns nothing once the wallet key's Ethereum address has real code, so a wallet whose signers give that address real code can no longer be challenged. At the block fraudParameters() is (2^96-1 wei, 2^32-1 s, 0, 0): the path is dormant. BridgeGovernance 0xcbcfa3eb (governance()), owned by the 6-signature Safe 0x9f6e831c (nonce 508), can lower the deposit (begin selector present) through updateFraudParameters (BridgeState.sol 809-829). The proxy admin 0x16a76d3c is owned by a timelock 0x92f2d8b7 (1-day delay) whose proposer role the same Safe holds, so the check can be upgraded. Nine wallets are live (liveWalletsCount).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for a wallet with code: checkSig only compares ecrecover with the key's address (CheckBitcoinSigs.sol 66-69), and submitFraudChallenge has no second path.
-- Ruled out: closed for good: the deposit is maxed and slashing is 0, but BridgeGovernance, owned by a live 6-of-9 Safe, can change them, so the path is dormant, not closed.
+- Ruled out: closed for good: the deposit is maxed and slashing is 0, but BridgeGovernance, owned by a live 6-signature Safe, can change them, so the path is dormant, not closed.
 - Ruled out: taken back without migrating: the wallet's signers cannot stop a challenge alone; it needs the wallet in Live, MovingFunds or Closing, and leaving those states runs through protocol steps, not a wallet signature.
 - Ruled out: the Bank's permit (Bank.sol ecrecover) is another contract and not part of this card.
 - Ruled out: rated LOW, not HIGH: the proxy's admin is live through a timelock whose proposer is a Safe that has sent 508 transactions, so an upgrade can replace the check.
@@ -242,3 +259,4 @@ Bridge.submitFraudChallenge (Bridge.sol 1152-1158, no modifier) delegates to the
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

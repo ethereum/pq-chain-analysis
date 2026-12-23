@@ -206,6 +206,11 @@ checks:
   for:
   - notes
   - project
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -254,12 +259,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds 0.5 WETH, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "3fdba9b5e70a5730b9c64b94d42ebd6b882d18823ecb3cd7d9e36286f785dc15"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: timer exit pays without recovery (748-775) after challenges recheck the staker (708); the notary loses and only the staker's code could vouch; notaries read by stake-notary and claim-notary"
+  claims: "02c6930282083883c2bb6d03c1e951e7b299286275b08577e7f9e34a8cd0c3bd"
 related: []
 ---
 
 ## What happens
 
-Stakers pay with co-signed spends settled by ECDSA recovery. A staker that starts a timed exit then takes real code blocks the notary's newer challenge and withdraws after seven days without another signature. It holds 0.5 WETH, none claimable.
+Stakers pay with co-signed spends. A staker that starts a timed exit then takes real code blocks the notary's newer challenge and withdraws after seven days. Only the staker's own code could vouch, which the notary cannot make it do. It holds 0.5 WETH, none claimable.
 
 ## Evidence
 
@@ -270,7 +281,7 @@ Stakers pay with co-signed spends settled by ECDSA recovery. A staker that start
 
 ### Mechanism
 
-Same code as the filed 0xaffa8300 card, re-checked here. A staker stakes WETH (stake, line 534, credited at line 540). Off chain the staker and the stake notary co-sign StakeCommitments with cumulative spend. settleStakeCommitments (602-660), callable by anyone, requires the staker's ECDSA signature (634) before crediting totalClaimableAmount, paid to claimers on the claim notary's signature (908-946). startTimelockedUnstake (689-737) rechecks the staker signature (708), including on a notary challenge with a newer spend. A staker can start that timer on an older commitment before migrating. EIP-8151 then voids the newer signature the notary holds, but executeTimelockedUnstake (748-775) pays the stored unspent amount after seven days without recovery. Migration before starting any timer instead prevents starting one; instant unstake (815) also needs the signature. EIP-7702 delegation still recovers. WETH is unrecoverable by the operator (452). No upgrade. At the block it holds 0.5 WETH, totalClaimableAmount is 0, and both notaries are EOA 0xf7f99125... with nonce 212.
+Same code as the filed 0xaffa8300 card, re-checked here. A staker stakes WETH (stake, line 534, credited at line 540). Off chain the staker and the stake notary co-sign StakeCommitments with cumulative spend. settleStakeCommitments (602-660), callable by anyone, requires the staker's ECDSA signature (634) before crediting totalClaimableAmount, paid to claimers on the claim notary's signature (908-946). startTimelockedUnstake (689-737) rechecks the staker signature (708), including on a notary challenge with a newer spend. A staker can start that timer on an older commitment before migrating. EIP-8151 then voids the newer signature the notary holds, but executeTimelockedUnstake (748-775) pays the stored unspent amount after seven days without recovery. Migration before starting any timer instead prevents starting one; instant unstake (815) also needs the signature. EIP-7702 delegation still recovers. WETH is unrecoverable by the operator (452). No upgrade. At the block it holds 0.5 WETH, totalClaimableAmount is 0, and both notaries are 0xf7f99125....
 
 ### Checks
 
@@ -278,7 +289,7 @@ Same code as the filed 0xaffa8300 card, re-checked here. A staker stakes WETH (s
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: taken back without migrating: the staker's timelocked unstake can be challenged by the notary with a newer commitment (lines 668-680, 701), so the staker cannot take back spends alone.
 - Ruled out: an ERC-1271 path: the runtime code has no isValidSignature selector.
-- Ruled out: the notaries: stake and claim notary are the same EOA 0xf7f9912512a5447295c872f35e157f4dd3f60af7 (nonce 212), replaceable by the operator; a separate rotate-before-migrating notice.
+- Ruled out: the notaries: stake and claim notary are the same address 0xf7f9912512a5447295c872f35e157f4dd3f60af7, replaceable by the operator; a separate rotate-before-migrating notice.
 - Ruled out: other copy 0xaffa8300d0e0ae1fbe140e1a74de31a64c78f6c1 has its own card; this card is this address alone.
 
 ### History
@@ -287,3 +298,4 @@ Same code as the filed 0xaffa8300 card, re-checked here. A staker stakes WETH (s
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-08: OpenAI second reading corrects the exit claim: an already-started timelock pays without another signature.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

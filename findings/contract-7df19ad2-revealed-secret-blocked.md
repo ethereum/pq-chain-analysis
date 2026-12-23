@@ -174,6 +174,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
   claims: "539e612b589065a5da2dc2ec9d2910f8aeff66e5619940995fe907329acc03e8"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims rest on re-run checks: mulVerify/ecrecover in the claim path, the real claim and its payout, the empty key address, no owner, proxy or upgrade; node reads settle depositor and refund gates."
+  claims: "a922fb095260ef35517ced6f5772b543f9680dc6ac7d0526df19940e556a0de6"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim rests on re-run checks: the claim's ecrecover secret scheme and payout (generator, mulVerify, traces), the 2026-12-05 claim paid a non-depositor, no owner, proxy or upgrade; the skipped replays back no shown claim"
+  claims: "b66a222892753d55f2c126f0a5752ff596c1f6f992d74f0f0af53bbc331113eb"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run checks settle it: the claim's secret is the key of its commitment's empty-code address, the trace pays the claimer, and no owner, proxy or upgrade exists; the unrecorded replays stay Questions."
+  claims: "d78b212309ab6d990802ac7315bcc3111bc6dda5e711f3801cae0381a25a30af"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims settled: the claim's calldata names owner 0xce65a32e, so it paid a claimer other than its depositor; the secret is the key of the empty-code commitment address; no owner, proxy or upgrade."
+  claims: "4860d0f154185251790c458a5de4691ab65c8eeb48aec104f6c83c077e204021"
 related: []
 ---
 

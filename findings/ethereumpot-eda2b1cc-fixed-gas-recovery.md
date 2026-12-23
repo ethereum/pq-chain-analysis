@@ -1,11 +1,11 @@
 ---
 id: ethereumpot-eda2b1cc-fixed-gas-recovery
 format: 2
-title: EthereumPot's fixed 3,000-gas recovery stops every draw, so a pot never pays
+title: 'EthereumPot: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas is fixed in code with no proxy or upgrade; the owner's only function, Kill, does not
-  change the draw.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -26,7 +26,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: 'Warn players not to join a reopened pot: its draw cannot pay under EIP-8151, and Kill no longer removes
+unfixed: third-party
+action: 'Warn players not to join a reopened pot: its draw pays only if Provable warms the signer; Kill no longer removes
   the code.'
 evidence_level: source
 checks:
@@ -39,6 +40,15 @@ checks:
   for:
   - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0xeda2b1cc85743ad07d6eb8e5a22cdbe142c10e6d'
+  file: EthereumPot.sol
+  line: 1080
+  has: if(msg.sender != oraclize_cbAddress()) throw;
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: bc-gas
@@ -341,12 +351,18 @@ reviews:
     since 2017 but anyone can reopen it; the 0.0218 ETH is below the 0.0294 ETH credited to 0x3 (a precompile that
     cannot withdraw) and only the owner moves ETH: whose operator. Re-rated MEDIUM to CRITICAL by the PQ-14 rule.
     Refuter agreed.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cb-sender (line 1080) and gas (line 973) show only Provable's sender can warm the check; rw-open, rw-lock and kill show a reopened pot's stakes stay or go to the owner"
+  claims: "9cc5743d81678d02a0deda6176323e7905c7baaf69e4c77821846800173b5336"
 related: []
 ---
 
 ## What happens
 
-EthereumPot pays a draw only in an Oraclize callback giving ecrecover a fixed 3,000 gas. Empty since 2017, anyone can reopen it; under EIP-8151 each draw reverts, its stakes stay. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+EthereumPot's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and a reopened pot's stakes stay. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -357,7 +373,7 @@ EthereumPot pays a draw only in an Oraclize callback giving ecrecover a fixed 3,
 
 ### Mechanism
 
-__callback (line 1077) runs the oraclize_randomDS_proofVerify modifier, which throws when the Ledger proof fails (line 861). The proof check reaches verifySig (lines 793-818), which recovers through safer_ecrecover: call(3000, 1, ...) at line 973. Under EIP-8151 a recovery costs up to 6,100 gas, so the call fails, verifySig returns false and the callback reverts. At block 26,438,999 the pot is empty (potSize 0, locked false, endTime June 2017); joinPot reverts, but rewardWinner from any address runs openPot (lines 1184-1186, 1154-1155) and starts a new 300-second round. A new round with two players makes rewardWinner set locked and ask Oraclize (lines 1169, 1180); with the callback reverting, locked stays true, so joinPot and rewardWinner throw for good and the stakes stay until the owner's Kill sends the whole balance to the owner (lines 1059-1061; since EIP-6780 the code stays). The 0.0218 ETH held now: the owner's fee credit (0.0006 ETH) and the last winner credit of 0.0294 ETH recorded for address 0x3, a precompile that cannot call withdrawBalance; only Kill moves it, to the owner. No proxy slot, no upgrade function.
+__callback (line 1077) runs the oraclize_randomDS_proofVerify modifier, which throws when the Ledger proof fails (line 861). The proof check reaches verifySig (lines 793-818), which recovers through safer_ecrecover: call(3000, 1, ...) at line 973. Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, the call fails, verifySig returns false and the callback reverts. At block 26,438,999 the pot is empty (potSize 0, locked false, endTime June 2017); joinPot reverts, but rewardWinner from any address runs openPot (lines 1184-1186, 1154-1155) and starts a new 300-second round. A new round with two players makes rewardWinner set locked and ask Oraclize (lines 1169, 1180); with the callback reverting, locked stays true, so joinPot and rewardWinner throw for good and the stakes stay until the owner's Kill sends the whole balance to the owner (lines 1059-1061; since EIP-6780 the code stays). The 0.0218 ETH held now: the owner's fee credit (0.0006 ETH) and the last winner credit of 0.0294 ETH recorded for address 0x3, a precompile that cannot call withdrawBalance; only Kill moves it, to the owner. No proxy slot, no upgrade function.
 
 ### Checks
 
@@ -366,8 +382,10 @@ __callback (line 1077) runs the oraclize_randomDS_proofVerify modifier, which th
 - Ruled out: the fixed Ledger key (a fixed-signer row would cover it): it is checked through the same fixed-gas call, so this card covers it.
 - Ruled out: The draw path is dormant, not closed for good: anyone can reopen the pot and the connector's admin can register a callback sender again.
 - Ruled out: The copy at 0x736d9b6a58ab142e9ea171fb9cb5c401decbe1d0 (unverified, owner 0xfd97...3b94) runs nearly the same code and has its own card.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

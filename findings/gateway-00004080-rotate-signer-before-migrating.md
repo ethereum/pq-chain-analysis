@@ -4,8 +4,8 @@ format: 2
 title: Bridge gateway stops if its vault key moves to real code unrotated
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the vault address takes real code; a vault-signed migration order can rotate the key
-  first.
+justification: Bridge-ins stop only if the vault address takes real code; a vault-signed migration order can
+  rotate the key first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,6 +26,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Rotate the vault to a new key with a vault-signed migration order before its address takes real code.
 evidence_level: source
 checks:
@@ -112,6 +113,32 @@ checks:
   says: incoming transfers pay the receiver named in the order
   for:
   - whose
+- id: setter
+  source: '0xaeefd74bc036f1b94ac8c05d0410968cd874e45c'
+  file: contracts/Gateway.sol
+  lines:
+  - 32
+  - 33
+  has: 'require(activeTss.length == 0 && _tss.length != 0);'
+  says: 'setTssAddress sets a vault key only while none is set'
+  for:
+  - notes
+- id: open-submit
+  source: '0xaeefd74bc036f1b94ac8c05d0410968cd874e45c'
+  file: contracts/Gateway.sol
+  lines:
+  - 66
+  - 69
+  has: 'function bridgeIn(address sender, bytes32 orderId, bytes calldata params, bytes calldata signature)'
+  says: 'bridgeIn has no caller check, only pause and reentrancy guards'
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -140,12 +167,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bridgeIn checks ECDSA.recover against activeTssAddress (Gateway.sol:127-131); a vault-signed MIGRATE order rotates it via _updateTSS (99-114); setTssAddress only works while unset"
   claims: "1be6db7cb63ef37e90b8dd4568444674eef22d7ae500f3a39e628450e44df620"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: open-submit (bridgeIn, any caller) pays receivers on the vault's ECDSA signature; only a vault-signed MIGRATE order or a restricted upgrade replaces it, setTssAddress only while unset"
+  claims: "7b4dbf395b9a592c3600211489643f29f1618a9419981ede1b86819dbdc08486"
 related: []
 ---
 
 ## What happens
 
-This gateway pays out bridged transfers only when the stored vault address signs the order with ECDSA. If that address takes real code, its signatures stop counting and incoming transfers stall; an EIP-7702 delegation keeps working.
+Anyone may call bridgeIn, which pays a bridged transfer to its receiver only when the stored vault signs the order. If that address takes real code, it cannot vouch, as its code does not run in that transaction. Only a vault-signed migration or an upgrade replaces the key, so bridge-ins stop.
 
 ## Evidence
 
@@ -156,7 +189,7 @@ This gateway pays out bridged transfers only when the stored vault address signs
 
 ### Mechanism
 
-bridgeIn (Gateway.sol, lines 66-107) marks the order executed, decodes the item and calls _checkVaultSignature (lines 119-138): ECDSA.recover of the order hash must equal the address of the vault public key in the item, and that address must equal activeTssAddress (or retireTssAddress for sequences up to retireSequence). TRANSFER and REFUND orders then mint or pay out to the receiver. A MIGRATE order, signed the same way, calls _updateTSS (lines 109-117), which moves the active key to retired and installs the new public key. setTssAddress (restricted) works only while no key is set (line 33). Upgrades go through _authorizeUpgrade, restricted by the AccessManager authority. At block 26,438,999 the gateway is not paused, the active vault address 0xbd2f...b75d has no code and nonce 0, and no retired key is set.
+bridgeIn (Gateway.sol, lines 66-107) marks the order executed, decodes the item and calls _checkVaultSignature (lines 119-138): ECDSA.recover of the order hash must equal the address of the vault public key in the item, and that address must equal activeTssAddress (or retireTssAddress for sequences up to retireSequence). TRANSFER and REFUND orders then mint or pay out to the receiver. A MIGRATE order, signed the same way, calls _updateTSS (lines 109-117), which moves the active key to retired and installs the new public key. setTssAddress (restricted) works only while no key is set (line 33). Upgrades go through _authorizeUpgrade, restricted by the AccessManager authority. At block 26,438,999 the gateway is not paused, the active vault address 0xbd2f...b75d has no code. Amended text: bridgeIn takes any caller (open-submit); the vault's code never runs there to vouch, and only a vault-signed MIGRATE order (migrate, update) replaces the key, since setTssAddress works only while no key is set (setter); otherwise an AccessManager upgrade.
 
 ### Checks
 
@@ -170,3 +203,4 @@ bridgeIn (Gateway.sol, lines 66-107) marks the order executed, decodes the item 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

@@ -1,10 +1,11 @@
 ---
 id: ethlottery-1bb9e4b7-fixed-gas-recovery
 format: 2
-title: EthLottery's fixed 3,000-gas recovery stops every draw for good
+title: 'EthLottery: only Provable''s sender could warm its 3,000-gas check'
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
+justification: Only Provable's callback sender can warm the signer for the fixed 3,000 gas; players cannot, so the check stays
+  cold.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,6 +26,8 @@ value:
 activity:
   txs_90d: 1
 impact: funds-locked
+unfixed: third-party
+action: 'Tell players not to bet: a draw pays only if Provable answers again and warms the signer; the code cannot change.'
 evidence_level: source
 checks:
 - id: gas
@@ -34,7 +37,17 @@ checks:
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: the precompile gets a fixed 3,000 gas
   for:
+  - action
   - evidence-1
+  - justification
+  - what
+- id: cb-sender
+  source: '0x1bb9e4b787e100d4827cf94866e30ea6e1d75709'
+  file: EthLottery.sol
+  line: 1192
+  has: require(msg.sender == oraclize_cbAddress());
+  says: only Provable's callback address may deliver the draw
+  for:
   - justification
   - what
 - id: ver
@@ -231,12 +244,18 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: call(3000,1,...) at EthLottery.sol:983; __callback requires oraclize_cbAddress (:1192) and reverts on a failed proof (:1193); ticket holder 0x8ddc is neither sender nor signer"
+  claims: "f2936e2dc4d04d360d2694e6d0b7dab89b1544445628e82e0a79dcec783f1f4e"
 related: []
 ---
 
 ## What happens
 
-EthLottery pays the prize only from an Oraclize callback that checks a proof by ecrecover. It gets a fixed 3,000 gas, so under EIP-8151 lottery 1's 0.023 ETH stays locked. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+EthLottery's draw callback gives ecrecover a fixed 3,000 gas: enough only if the signer is warm, and only Provable's callback sender, not a player, can warm it. Left cold, the proof fails and lottery 1's 0.023 ETH stays. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
@@ -247,7 +266,7 @@ EthLottery pays the prize only from an Oraclize callback that checks a proof by 
 
 ### Mechanism
 
-purchaseTicket takes the ticket price (line 1140) and credits the owner's cut to pendingWithdrawals (line 1159). finalizeLottery, open to anyone once every ticket is sold (line 1170), asks Oraclize for a random number. __callback (line 1190) requires the Oraclize sender and requires oraclize_randomDS_proofVerify__returnCode to return 0 (line 1193); only then does it set the winner and credit the prize to pendingWithdrawals (line 1211). The proof check recovers the Ledger proof's signatures through verifySig (line 814 compares the recovered address with the key), which calls safer_ecrecover: call(3000, 1, ...) at line 983, a constant 3,000 gas. Under EIP-8151 a recovery costs up to 6,100 gas, so every __callback reverts. withdraw (line 1056) pays only pendingWithdrawals. At block 26,438,999 lottery 1 has 5 of 100 tickets sold at 0.005 ETH and no winner; the contract holds 0.023 ETH, the owner's 8% cut already withdrawn. All five tickets belong to 0x8ddc...4b25, which was the contract's owner until it handed ownership to 0x1553...452d at block 25,869,460, so the money held is the operator's own.
+purchaseTicket takes the ticket price (line 1140) and credits the owner's cut to pendingWithdrawals (line 1159). finalizeLottery, open to anyone once every ticket is sold (line 1170), asks Oraclize for a random number. __callback (line 1190) requires the Oraclize sender and requires oraclize_randomDS_proofVerify__returnCode to return 0 (line 1193); only then does it set the winner and credit the prize to pendingWithdrawals (line 1211). The proof check recovers the Ledger proof's signatures through verifySig (line 814 compares the recovered address with the key), which calls safer_ecrecover: call(3000, 1, ...) at line 983, a constant 3,000 gas. Under the amended EIP-8151 a recovery costs 5,900 gas while the signer is cold and 3,000 once the callback's sender warms it; left cold, every __callback reverts. withdraw (line 1056) pays only pendingWithdrawals. At block 26,438,999 lottery 1 has 5 of 100 tickets sold at 0.005 ETH and no winner; the contract holds 0.023 ETH, the owner's 8% cut already withdrawn. All five tickets belong to 0x8ddc...4b25, which was the contract's owner until it handed ownership to 0x1553...452d at block 25,869,460, so the money held is the operator's own.
 
 ### Checks
 
@@ -256,8 +275,10 @@ purchaseTicket takes the ticket price (line 1140) and credits the owner's cut to
 - Ruled out: an update path for the gas: the contract is no proxy, and the gas is a literal in safer_ecrecover.
 - Ruled out: the fixed Ledger key: it is checked through the same fixed-gas call (line 851), so it adds nothing beside this card.
 - Ruled out: The draw path is dormant, not closed for good: the connector's admin can register a callback sender again.
+- Amended EIP-8151 (3,000 gas warm, 5,900 cold): only the transaction's sender can warm the signer, and only Provable's callback sender delivers the proof; no player can, and Provable is silent.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; only someone other than the loser could warm the signer.

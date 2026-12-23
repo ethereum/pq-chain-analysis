@@ -121,8 +121,10 @@ def ensure(key: str) -> Path:
     runs = (d.get("implementation") or {}).get("address") or d["row"]["address"]
     for a in {d["row"]["address"], runs}:
         if not (folder / "source" / a).exists() and (d["sources"].get(a) or a not in d["sources"]):
-            d["sources"][a] = write_sources(folder, a)
-            path.write_text(json.dumps(d, indent=1))
+            files = write_sources(folder, a)
+            if files or a.lower() not in verify.SECOND_ONLY_SOURCES:  # a second-only negative is asked again next time (#4056)
+                d["sources"][a] = files
+                path.write_text(json.dumps(d, indent=1))
     code_hash = ((d.get("implementation") or {}).get("facts") or d["facts"]).get("code_hash")
     text = shipped("decompiled").get(code_hash) if not d["sources"].get(runs) and code_hash else None
     if text and not (folder / "decompiled.sol").exists():

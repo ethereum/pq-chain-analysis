@@ -1,10 +1,11 @@
 ---
 id: contract-6b6cde16-wallets-fixed-signers
 format: 2
-title: Wallet accepts anyone's signature if its fixed owner's account takes real code
+title: 'Fixed owner key: if it takes code, anyone could pass with a junk signature'
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the fixed owner's account takes real code; then its signed functions accept anyone.
+justification: Breaks only if the owner key takes code; it cannot vouch in a stranger's transaction, so a junk signature
+  would pass.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
+unfixed: third-party
 action: 'No function replaces the owner: move what it holds out and stop using it before the owner key''s account
   takes real code.'
 evidence_level: bytecode
@@ -153,6 +155,12 @@ checks:
   says: the address holds the code the notes describe
   for:
   - notes
+- id: gas
+  bytecode: '0x6b6cde165a6cbedc227b0c447fe16ce85b56669a'
+  has: 4051602081039080840390855afa
+  says: each recovery's STATICCALL is given all remaining gas (GAS right before STATICCALL)
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -181,12 +189,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ownerder, execcmp and wdcmp show a fixed recovered owner with no zero check; ovowner/ovwd vs control show any caller passes once recovery fails; no1271 and dispatch rule out other paths"
   claims: "85bb9455633c71594abeff23d73afc0b1b442d8305dbe0764c4c7bfcd214e735"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
+  claims: "e9da8960ce523ddb51594f60e7e327d5dde9ad7736ef824970e8a6c1b0eef610"
 related: []
 ---
 
 ## What happens
 
-This contract runs calls and sends out its ETH only on an ECDSA signature of one fixed owner key; no function replaces that key. If the owner's account takes real code, the owner reads as zero, as does any invalid signature, so its signed functions accept anyone; an EIP-7702 delegation still works.
+This contract runs calls and sends out its ETH only on an ECDSA signature of one fixed owner key; no function replaces that key. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
 
 ## Evidence
 
@@ -197,7 +211,7 @@ This contract runs calls and sends out its ETH only on an ECDSA signature of one
 
 ### Mechanism
 
-Disassembled bytecode. owner() is not stored: it is ecrecover(0xa2538e6a...7f14, v=slot0, r=slot2, s=slot1), the three slots written by the constructor; offline recovery gives 0x3ef438c34ce51a697a24247fe033c4562c94f0fd. Fallback (calldata >= 117 bytes): reads r, s, v, nonce and a relayer address from calldata, requires CALLER == relayer and used[nonce] (slot 3 mapping) unset, hashes encodePacked(chainid, this, relayer, nonce, rest) with the eth_sign prefix, requires ecrecover == owner(), marks the nonce, then runs each packed (2-byte length, 20-byte target, data) entry as a CALL with value 0 and all gas (0x1f3). A failed check only logs. 0x56c91c6f(bytes32,bytes32,uint8,bytes32,address): requires CALLER == the address argument, hashes encodePacked(chainid, this, caller, nonce, 'w'), requires an unused nonce and ecrecover == owner() (else revert 0x5cd5d233), then sends SELFBALANCE to owner() (0x734). The only SSTOREs (0x5ad, 0x935) mark nonces. Under EIP-8151, once 0x3ef4... has real code, owner()'s recovery returns nothing and its pre-zeroed output reads zero; an invalid signature also gives zero, with no zero check, so any caller passes both paths. Stand-in: slot 0 (v) set to 0 makes the precompile return nothing; owner() then reads zero and 0x56c91c6f with a zero signature from any caller succeeds; today it reverts 0x5cd5d233. Holds 150,000,000 wei.
+Disassembled bytecode. owner() is not stored: it is ecrecover(0xa2538e6a...7f14, v=slot0, r=slot2, s=slot1), the three slots written by the constructor; offline recovery gives 0x3ef438c34ce51a697a24247fe033c4562c94f0fd. Fallback (calldata >= 117 bytes): reads r, s, v, nonce and a relayer address from calldata, requires CALLER == relayer and used[nonce] (slot 3 mapping) unset, hashes encodePacked(chainid, this, relayer, nonce, rest) with the eth_sign prefix, requires ecrecover == owner(), marks the nonce, then runs each packed (2-byte length, 20-byte target, data) entry as a CALL with value 0 and all gas (0x1f3). A failed check only logs. 0x56c91c6f(bytes32,bytes32,uint8,bytes32,address): requires CALLER == the address argument, hashes encodePacked(chainid, this, caller, nonce, 'w'), requires an unused nonce and ecrecover == owner() (else revert 0x5cd5d233), then sends SELFBALANCE to owner() (0x734). The only SSTOREs (0x5ad, 0x935) mark nonces. Under EIP-8151 an owner with real code makes owner() read zero, which a junk signature also recovers; the vouch would not help, as a stranger's transaction runs no owner code and the stranger would gain. Recoveries get all gas, so 5,900 gas cold would stop nothing. Stand-in: slot 0 (v) set to 0 makes the precompile return nothing; owner() then reads zero and 0x56c91c6f with a zero signature from any caller succeeds; today it reverts 0x5cd5d233. Holds 150,000,000 wei.
 
 ### Checks
 
@@ -217,3 +231,4 @@ Disassembled bytecode. owner() is not stored: it is ecrecover(0xa2538e6a...7f14,
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151.

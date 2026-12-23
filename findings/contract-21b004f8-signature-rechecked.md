@@ -126,6 +126,49 @@ checks:
   - evidence-2
   - what
   - whose
+- id: relay-word3
+  storage: '0x21b004f88a71fa8184523f07c56636b960d03baa'
+  slot: '0x616b84b546ba52829d6faa2e64af52e1453eb16b5a97b922260685ced8207574'
+  is: '0x0000000000000000000000025c27e70195d7010b0805c8da113df41f793b4ac9'
+  says: the relay's record (mapping slot 0x68, word 3) holds its owner and state 2
+  for:
+  - notes
+- id: sel-remove
+  selector: '0xe5737bad730fce4ef0a5de95a817f4df267c5d4a'
+  fn: removeRelayByOwner(address)
+  says: the hub has removeRelayByOwner
+  for:
+  - notes
+- id: unstake-early
+  call: '0x21b004f88a71fa8184523f07c56636b960d03baa'
+  fn: unstake(address)()
+  args:
+  - '0x78173916490bf82d6581794ef33b38678cac6878'
+  from: '0x5c27e70195d7010b0805c8da113df41f793b4ac9'
+  override:
+    '0x21b004f88a71fa8184523f07c56636b960d03baa':
+      stateDiff:
+        '0x616b84b546ba52829d6faa2e64af52e1453eb16b5a97b922260685ced8207573': '0x000000000000000000000000000000000000000000000000000000ffffffffff'
+        '0x616b84b546ba52829d6faa2e64af52e1453eb16b5a97b922260685ced8207574': '0x0000000000000000000000035c27e70195d7010b0805c8da113df41f793b4ac9'
+  reverts_with: canUnstake failed
+  says: with the relay removed (state 3) and its unstake time in the future, its owner's unstake reverts
+  for:
+  - notes
+- id: unstake-after
+  call: '0x21b004f88a71fa8184523f07c56636b960d03baa'
+  fn: unstake(address)()
+  args:
+  - '0x78173916490bf82d6581794ef33b38678cac6878'
+  from: '0x5c27e70195d7010b0805c8da113df41f793b4ac9'
+  override:
+    '0x21b004f88a71fa8184523f07c56636b960d03baa':
+      stateDiff:
+        '0x616b84b546ba52829d6faa2e64af52e1453eb16b5a97b922260685ced8207573': '0x0000000000000000000000000000000000000000000000000000000000000001'
+        '0x616b84b546ba52829d6faa2e64af52e1453eb16b5a97b922260685ced8207574': '0x0000000000000000000000035c27e70195d7010b0805c8da113df41f793b4ac9'
+  is: []
+  says: with the same record and an unstake time in the past, the owner's unstake succeeds
+  for:
+  - notes
 - id: relay-eoa
   code: '0x78173916490bf82d6581794ef33b38678cac6878'
   is: empty
@@ -190,6 +233,11 @@ checks:
   for:
   - action
   - justification
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -222,12 +270,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: penalize functions recover relay-signed transactions with ecrecover (all gas, no ERC-1271); a relay with real code escapes the penalty, and the live ProxyAdmin owner can upgrade."
   claims: "a4a5bcf494080597301ef1066836bb0bf187017f96aab2ae7d56fcde729580be"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: penalty recovers the relay by ecrecover with all gas and no ERC-1271 (recover, no1271a/b); rn-*/il calls and states settle it; unstake-early/after show removal cannot escape at once"
+  claims: "7cf9b561175da0185e95f4022c4110dd93a4291210152f24e640ba15a1334c71"
 related: []
 ---
 
 ## What happens
 
-Anyone can report a relay's two signed transactions with one nonce, or an illegal one; the hub recovers the relay and penalizes it. If the relay's account takes real code, nothing recovers and the report fails; an EIP-7702 delegation keeps working. It holds 0.01 ETH, the stake of a registered relay.
+Reports penalize a relay that signed two transactions with one nonce, or an illegal one. If its account takes real code, reports fail; a 7702 delegation still works. Neither amended rule helps: only the relay's own code could vouch, which the reporter cannot force; warming changes only the price.
 
 ## Evidence
 
@@ -238,16 +292,16 @@ Anyone can report a relay's two signed transactions with one nonce, or an illega
 
 ### Mechanism
 
-The proxy runs unverified implementation 0xe5737bad, a GSN v1 style relay hub. penalizeRepeatedNonce recovers the signers of two raw transactions with the ecrecover precompile (all remaining gas), reverts with Different signer when they differ and Different nonce when the nonces differ, then penalizes the signer. penalizeIllegalTransaction recovers the signer of one raw transaction that is not a legal relay call and penalizes it. The penalty (bytecode 0x34a7-0x3595) requires the relay's state to be 1, 2 or 3 (staked, registered, removed), else Unstaked relay. Calls at the block with keys that are not relays show the recovery path: the same key gives Unstaked relay, two keys Different signer, two nonces Different nonce. The reporter holds transactions the relay already signed and broadcast; under EIP-8151, once the relay's account has real code, both recoveries return no address and the penalty reverts with Unstaked relay, so the relay keeps its stake. A relay in state 3 (removed by its owner) stays penalizable until it unstakes after its delay (one week for relay 0x78173916), so it cannot escape a report in time without migrating. The hub is an EIP-1967 proxy; ProxyAdmin 0x30d6d705, owned by plain account 0x5c27e701 (76 transactions sent), has upgrade, so the penalty can be changed by an upgrade. 0x5c27e701 also owns relay 0x78173916, whose 0.01 ETH stake is what the hub holds besides 1 wei.
+The proxy runs implementation 0xe5737bad, a GSN v1 style relay hub. penalizeRepeatedNonce recovers the signers of two raw transactions with the ecrecover precompile (all remaining gas), reverts with Different signer when they differ and Different nonce when the nonces differ, then penalizes the signer. penalizeIllegalTransaction recovers the signer of one raw transaction that is not a legal relay call and penalizes it. The penalty (states) requires the relay's state to be 1, 2 or 3 (staked, registered, removed), else Unstaked relay. Calls at the block with keys that are not relays show the recovery path: the same key gives Unstaked relay, two keys Different signer, two nonces Different nonce. The reporter holds transactions the relay already signed and broadcast; under EIP-8151, once the relay's account has real code, both recoveries return no address and the penalty reverts with Unstaked relay, so the relay keeps its stake. A relay in state 3 (removed) stays penalizable until it unstakes, and unstake by its owner reverts while the relay's stored unstake time is in the future (unstake-early, unstake-after); relay 0x78173916's stored delay is one week. The hub is an EIP-1967 proxy; ProxyAdmin 0x30d6d705, owned by plain account 0x5c27e701 (76 transactions sent), has upgrade, so the penalty can be changed by an upgrade. 0x5c27e701 also owns relay 0x78173916, whose 0.01 ETH stake is what the hub holds besides 1 wei.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: the relay taking its stake back without migrating: removeRelayByOwner only moves it to state 3, which the penalty still accepts (bytecode 0x351f-0x3595), until the one-week unstake delay passes.
+- Ruled out: the relay taking its stake back at once without migrating: removed, it is in state 3, which the penalty still accepts (states), and its unstake reverts until its stored unstake time has passed.
 - Ruled out: an ERC-1271 path for a relay with code: neither 0x1626ba7e nor 0x20c13b0b is in the implementation's code.
 - Ruled out: a fixed gas amount: the precompile call passes all remaining gas.
-- Ruled out: the relayed call's user signature (canRelay): checked in the same call that relays; filed separately as a migration notice on this address.
-- Ruled out: an unused implementation: the proxy is initialized and has a registered relay with its stake.
+- Ruled out: the relayed call's user signature: checked in the same call that relays; filed separately as a migration notice on this address.
+- Ruled out: an unused implementation: the proxy has a registered relay with its stake (relay).
 - Project left empty: no verified source or page names the team; the ProxyAdmin owner is 0x5c27e70195d7010b0805c8da113df41f793b4ac9.
 
 ### History
@@ -255,3 +309,4 @@ The proxy runs unverified implementation 0xe5737bad, a GSN v1 style relay hub. p
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed (#3520).
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

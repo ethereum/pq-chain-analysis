@@ -1,10 +1,10 @@
 ---
 id: contract-7a984235-rotate-signer-before-migrating
 format: 2
-title: 'NEAR bridge: honest relayer slashed if a secp256k1 producer takes real code'
+title: 'NEAR bridge: a challenger slashes an honest relayer once a producer has code'
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if a NEAR producer with a secp256k1 key moves its address to real code; no stored signature
+justification: A future secp256k1 producer with code cannot vouch in a challenger's transaction; no stored signature
   uses one.
 category: migration-notice
 pattern: PQ-17
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
+unfixed: third-party
 action: Replace this client with one that rejects secp256k1 producer keys before any NEAR validator set holds one;
   it has no admin.
 evidence_level: bytecode
@@ -38,6 +39,14 @@ checks:
   - evidence-1
   - justification
   - what
+- id: gas
+  bytecode: '0x7a984235ee85d776eafaa1b0a09ce760748dd4a6'
+  has: 6020604051602081039080840390855afa
+  says: the ecrecover call passes all remaining gas (GAS before STATICCALL), so a cold signer costs the challenger
+    more but stops nothing
+  for:
+  - what
+  - notes
 - id: chalstr
   bytecode: '0x7a984235ee85d776eafaa1b0a09ce760748dd4a6'
   has: 43616e2774206368616c6c656e67652076616c6964207369676e6174757265
@@ -660,12 +669,18 @@ reviews:
     card: no secp256k1 producer signature, the only kind that goes through ecrecover, is in use (all 58 stored are
     ed25519). NEAR light-client bridge filed under rotate-signer-before-migrating, PQ-17 (the tool takes INFORMATIONAL
     only for a migration-notice pattern). Refuter agreed.'
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode (ecrec, chalstr, gas) shows challenge recovers a secp256k1 producer signature with all remaining gas and slashes the last submitter's 3 ETH (lock, bal) on mismatch, paying half to the challenger; no current signature is secp256k1 (t0-t57). Under the amended text the loser is the relayer, neither the challenger who sends and gains nor the producer, whose code the contract never calls, so third-party holds."
+  claims: "e0dc8d56d827634346ea71bd2809e3c22af5c45c8c77dfb66073b1ae9594b152"
 related: []
 ---
 
 ## What happens
 
-A challenge of a head's producer signature that fails takes the relayer's 3 ETH; only secp256k1 signatures use ecrecover. No current key reaches it: all 58 stored signatures are ed25519; idle since January 2021. If a future secp256k1 producer's address takes real code, an honest relayer is slashed.
+If a head's secp256k1 producer signature fails to recover, a challenge takes the relayer's 3 ETH. All 58 stored signatures are ed25519. A producer whose address has code passes only by vouching, but the challenger sends and gains from the failure, so an honest relayer is slashed.
 
 ## Evidence
 
@@ -676,7 +691,7 @@ A challenge of a head's producer signature that fails takes the relayer's 3 ETH;
 
 ### Mechanism
 
-From the decompiled code (lines 103-149) and the bytecode. challenge(address,uint256) requires the last head's challenge window to be open (slot 0x20) and the index to be below the stored count (slot 0x8) and not skipped. It then branches on the stored signature's type byte (mapping at slot 0x1a, entry+1). For a nonzero type (secp256k1) it calls ecrecover (precompile 0x01, v adjusted by 27) on the keccak of the signed message and compares the result with the address derived from the producer's public key. If they differ, it takes lockEthAmount (3 ETH) from the last submitter's balance (slot 0x1f), pays half to the challenger and sends the rest to the address in slot 0, and reverts the head. For type 0 (ed25519) it asks the verifier at slot 0x4 instead. checkBlockProducerSignatureInHead uses the same branch. addLightClientBlock (0x6d2d6ae0) accepts a new head from anyone whose deposited balance is at least 3 ETH (deposit 0xd0e30db0), so new heads, and with them a new producer set, can still arrive. A new set could carry a secp256k1 key; under EIP-8151 a valid signature from such a producer whose Ethereum address has real code would recover nothing and look invalid.
+From the decompiled code (lines 103-149) and the bytecode. challenge(address,uint256) requires the last head's challenge window to be open (slot 0x20) and the index to be below the stored count (slot 0x8) and not skipped. It then branches on the stored signature's type byte (mapping at slot 0x1a, entry+1). For a nonzero type (secp256k1) it calls ecrecover (precompile 0x01, v adjusted by 27) on the keccak of the signed message and compares the result with the address derived from the producer's public key. If they differ, it takes lockEthAmount (3 ETH) from the last submitter's balance (slot 0x1f), pays half to the challenger and sends the rest to the address in slot 0, and reverts the head. For type 0 (ed25519) it asks the verifier at slot 0x4 instead. checkBlockProducerSignatureInHead uses the same branch. addLightClientBlock (0x6d2d6ae0) accepts a new head from anyone whose deposited balance is at least 3 ETH (deposit 0xd0e30db0), so new heads, and with them a new producer set, can still arrive. A new set could carry a secp256k1 key; under EIP-8151 a valid signature from such a producer whose Ethereum address has real code would recover nothing and look invalid. The amended text does not help: the challenger sends challenge and gains half the lock from the failure, the contract never calls the producer, so its code cannot run first to vouch. The recovery gets all remaining gas, so 5,900 gas cold only costs the challenger more.
 
 ### Checks
 
@@ -694,3 +709,4 @@ From the decompiled code (lines 103-149) and the bytecode. challenge(address,uin
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept in findings under the amended EIP-8151 (vouch and warm price): a challenger gains from the failure.

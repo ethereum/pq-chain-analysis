@@ -1,10 +1,11 @@
 ---
 id: jackpot-06583160-fixed-gas-recovery
 format: 2
-title: Jackpot can never pay a winner once EIP-8151 makes signature checks cost more
+title: Jackpot players wait on Oraclize warming its proof signers
 status: confirmed
 severity: CRITICAL
-justification: A fixed 3,000 gas fails every random-number proof after the change, and the code has no upgrade path.
+justification: The proof check has 3,000 gas; only Oraclize sends the callback, so players cannot warm the proof
+  signers.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -25,8 +26,9 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-action: Stop taking entries and tell players not to send ETH; this code cannot be changed and pays only on a valid
-  proof.
+unfixed: third-party
+action: Stop taking entries and tell players not to send ETH; only Oraclize can settle a round, and this code cannot
+  change.
 evidence_level: source
 checks:
 - id: gas-src
@@ -63,6 +65,22 @@ checks:
   says: the callback does nothing when the proof check fails
   for:
   - evidence-2
+  - what
+- id: cb-sender
+  source: '0x06583160e024426d8560832f0883396726e40f29'
+  file: Jackpot.sol
+  line: 1331
+  has: if (msg.sender != oraclize_cbAddress()) throw;
+  says: only Oraclize's callback address may deliver the random-number proof
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - justification
   - what
 - id: pay
   source: '0x06583160e024426d8560832f0883396726e40f29'
@@ -194,23 +212,29 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: All checks ok: safer_ecrecover calls 0x01 with literal 3000 gas (line 1178, bytecode 60006001610bb8f1); payout only in proof-success branch; no withdraw or upgrade path."
   claims: "25e785b95b82b585a9b4ff6edafdbbe1ab1d99c882624d55d7f5c79d0db8094b"
+- who: "skylenet:T-01a28f1f-5ee4-7631-b36d-88218a0622ec, Amazon Ergo"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only Oraclize's callback address delivers the proof (Jackpot.sol:1331) and the fixed 3,000-gas recovery fails cold, so the players who lose cannot warm the signers; checks re-ran at the block."
+  claims: "3a54aee2049a57fa71a781480361ee96e458f17b9e58d88a5f681a1a18e8efb2"
 related: []
 ---
 
 ## What happens
 
-Players buy tickets with ETH; the pot goes to a winner only if Oraclize's random-number proof verifies. Its signature check uses a fixed 3,000 gas, so after the change every proof fails and entries stay locked. It holds nothing now; Oraclize's known senders have sent nothing since January 2022.
+Players buy tickets; the pot is paid only if Oraclize's proof verifies in its callback. The check has 3,000 gas, enough warm but not 5,900 cold, and only Oraclize's callback address sends it, so players cannot warm the signers. It holds nothing now.
 
 ## Evidence
 
 - [safer_ecrecover](https://etherscan.io/address/0x06583160e024426d8560832f0883396726e40f29#code) calls the signature precompile with a constant 3,000 gas; the deployed code does the same.
-- [__callback](https://etherscan.io/address/0x06583160e024426d8560832f0883396726e40f29#code) pays the pot only when the proof verifies; there is no refund or withdrawal, and ETH leaves otherwise only as oracle fees.
+- [__callback](https://etherscan.io/address/0x06583160e024426d8560832f0883396726e40f29#code) pays the pot only when the proof verifies; only Oraclize's callback address may call it, and there is no refund or withdrawal.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The fallback (lines 1404-1436) takes at least 0.01 ETH, records tickets and, once ten players have joined, calls oraclize_newRandomDSQuery. __callback (1329-1381) requires msg.sender to be the Oraclize callback address, then runs oraclize_randomDS_proofVerify__returnCode; only when it returns 0 does it pick a winner and send 10% to the owner and the rest to the winner. The proof check calls verifySig (993-1019) for the session key, the app key and the Ledger key; verifySig recovers with safer_ecrecover, which does call(3000, 1, ...) (line 1178; bytecode 60006001610bb8f1). Under EIP-8151 a successful recovery costs 3,200 or 6,100 gas, so the call fails, the output buffer still holds the input hash, the compared address never matches, and the proof returns 2. The callback then does nothing, so the pot is never paid. Jackpot's own functions are the fallback, __callback, getPlayers, getTickets and Ownable's transferOwnership: none moves ETH or changes the gas. At block 26,438,999 lastIndex and lastTicketNumber are 0 and the balance is 0; the owner 0x2dc4...0e94 is an account with nonce 45.
+The fallback (lines 1404-1436) takes at least 0.01 ETH, records tickets and, once ten players have joined, calls oraclize_newRandomDSQuery. __callback (1329-1381) requires msg.sender to be the Oraclize callback address (line 1331), then runs oraclize_randomDS_proofVerify__returnCode; only when it returns 0 does it pick a winner and send 10% to the owner and the rest to the winner. The proof check calls verifySig (993-1019) for the session key, the app key and the Ledger key; verifySig recovers with safer_ecrecover, which does call(3000, 1, ...) (line 1178; bytecode 60006001610bb8f1). Under the amended text a recovery costs 3,000 gas warm and 5,900 cold, so the fixed call succeeds only when the callback's sender has warmed the signer. Only Oraclize's callback address sends that transaction, and the players who lose the pot cannot warm its signers. Left cold, the call fails, the output buffer still holds the input hash, the compared address never matches, and the proof returns 2; the callback then does nothing, so the pot is never paid. Jackpot's own functions are the fallback, __callback, getPlayers, getTickets and Ownable's transferOwnership: none moves ETH or changes the gas. At block 26,438,999 lastIndex and lastTicketNumber are 0 and the balance is 0; the owner 0x2dc4...0e94 is an account with nonce 45.
 
 ### Checks
 
@@ -219,8 +243,10 @@ The fallback (lines 1404-1436) takes at least 0.01 ETH, records tickets and, onc
 - Ruled out: an owner exit: Ownable gives the owner only transferOwnership; there is no withdraw.
 - Ruled out: a handled failure: verifySig ignores the call's success flag and compares the stale buffer, so the proof fails instead of reverting; funds stay in the contract.
 - Ruled out: a round in progress: lastIndex and lastTicketNumber are 0 and the balance is 0 at the block, so nothing is locked today.
+- Ruled out: the amended text covering it: only Oraclize's callback address sends the paying transaction, and the players who lose cannot warm its signers (cb-sender).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: re-read for the amended EIP-8151; only Oraclize's callback address can warm the proof signers, not the players who lose.

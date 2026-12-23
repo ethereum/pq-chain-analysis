@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Tell any wallet that registers a session key here to set a new one with setSessionKey before the old key's
   account takes real code.
 evidence_level: source
@@ -137,6 +138,11 @@ checks:
   says: the address runs 4,877 bytes of code at the block
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -170,12 +176,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, codex: Verified source and pinned checks establish ECDSA-only session-key validation and unrestricted wallet key rotation; no duplicate finding covers this address."
   claims: "6fcb2bb78ef994c12fca7ca58b6fb0adafd5be20d06edc48e6508265e02965fa"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "65bb0c4ffc10e9f05751c0ec82b6b455332faf75a3679c222d015a6d8f8795c1"
 related: []
 ---
 
 ## What happens
 
-Any wallet can register its own session key with setSessionKey; the module then checks that key's user operations and signed messages with ECDSA only. If the key's account takes real code, its signatures fail until the wallet sets a new key; an EIP-7702 delegation keeps working.
+A wallet registers its session key with setSessionKey; the module then checks that key's user operations and signed messages with ECDSA only. If the key's account takes real code, its signatures fail until the wallet sets a new key: the recovery runs before any code of the key.
 
 ## Evidence
 
@@ -202,3 +214,4 @@ validateUserOp recovers the first 65 bytes of the validator signature with OpenZ
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

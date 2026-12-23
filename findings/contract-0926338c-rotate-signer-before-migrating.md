@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Replace the verifying signer with changeVerifyingSigner before that key's account takes real code; a 7702
   delegation keeps working.
 evidence_level: bytecode
@@ -134,6 +135,18 @@ checks:
   says: the code never asks a signer through ERC-1271
   for:
   - notes
+- id: validate-sel
+  bytecode: '0x0926338cedeeb18eab6ee28235f74cbf643e59e5'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -163,12 +176,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 13 checks pass at the block: ecrecover compared with slot-2 signer, owner-only changeVerifyingSigner callable by the live codeless owner, signer is self, deposit zero."
   claims: "cec9eed381b6995741e5735dca5d305c803170902746619876635d46cf7e295d"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the stored signer is the paymaster's own address and its code as deployed never writes the vouch, so the recovery still returns nothing; unfixed no-vouch holds."
+  claims: "bd4dea06fdd58b251ed2cdcf437a990b8ecb0ad9cc20f306a84b56fb091a65cb"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors an operation only with an ECDSA signature from one stored signer, which its owner can replace. It is dormant: the signer is its own address, which cannot sign, and its entry point deposit is zero. A signer whose account takes real code would stop matching.
+This ERC-4337 paymaster sponsors an operation only with an ECDSA signature from one stored signer. It is dormant: the signer is its own address, which cannot sign, and its entry point deposit is zero. Its code as deployed never writes the vouch, so the amendment restores no match.
 
 ## Evidence
 
@@ -193,3 +212,4 @@ validatePaymasterUserOp (0x52b7512c) is gated by a stored entry point allow-list
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

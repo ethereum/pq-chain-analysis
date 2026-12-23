@@ -24,7 +24,8 @@ value:
   basis: held
 activity:
   txs_90d: 252
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Replace a validator's key with updateValidatorSet before that validator moves its account to real code.
 evidence_level: source
 checks:
@@ -180,6 +181,32 @@ checks:
   says: a withdrawal request with validator signatures succeeded on 2026-11-10
   for:
   - notes
+- id: setter
+  source: '0x2d26d31052c7d4696b6522a5f680b2c3dfc7bd61'
+  file: contracts/Bridge.sol
+  lines:
+  - 575
+  - 579
+  has: Signature[] memory signatures
+  says: updateValidatorSet takes the current hot validators' signatures to install a new set
+  for:
+  - notes
+- id: open-submit
+  source: '0x2d26d31052c7d4696b6522a5f680b2c3dfc7bd61'
+  file: contracts/Bridge.sol
+  lines:
+  - 413
+  - 416
+  has: ) external nonReentrant whenNotPaused {
+  says: batchedRequestWithdrawals has no caller check
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -209,12 +236,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signature.sol:37-47 recovers only via ecrecover and reverts on a zero address; Bridge.sol:546/563 needs >2/3 matched power, so a third moving to real code breaks the hot quorum first"
   claims: "2b4d7832cbe45c58a0acc8504d85a24d4a68b9c4ebc279f07b5794dfd8e82581"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: batchedRequestWithdrawals takes any caller (Bridge.sol:413-416); only hot-signed updateValidatorSet or cold-signed emergencyUnlock replace the set; deposits leave only by withdrawal (463)"
+  claims: "466e186354bf27c2c387041adb13a032d74923d2a3de7328aaf61d5bfd276fa7"
 related: []
 ---
 
 ## What happens
 
-Withdrawals and validator set changes need ECDSA signatures from validators holding over two thirds of the power. If validators with a third of the power move to real code without rotating, withdrawals stop until a cold-key quorum signs a new set. EIP-7702 delegations keep working.
+Withdrawals need ECDSA signatures of validators with over two thirds of the power; anyone sends them in. A validator account with real code cannot vouch there, as its code does not run in that call. Only hot or cold validator signatures replace the set, so withdrawals stop. EIP-7702 still works.
 
 ## Evidence
 
@@ -225,7 +258,7 @@ Withdrawals and validator set changes need ECDSA signatures from validators hold
 
 ### Mechanism
 
-batchedRequestWithdrawals -> requestWithdrawal calls checkValidatorSignatures against hotValidatorSetHash (Bridge.sol 391-396). checkValidatorSignatures (Bridge.sol 518-566) requires the caller-supplied set to hash to the stored checkpoint (525), then walks the validators in order, recovering signatures[signatureIdx] with SignatureLib.recoverSigner (plain ecrecover, Signature.sol 37) and adding the power of each match (546); it needs 3*power > 2*totalValidatorPower (563). recoverSigner reverts when ecrecover returns zero (Signature.sol 44-47), so under EIP-8151 a signature by a validator with real code reverts the whole call and the submitter must leave it out: that validator stops counting. updateValidatorSet (575-602) asks the hot set to sign a new hot and cold set; a finalizer (every hot validator at the block) finalizes it after the 60-second dispute period. If the hot quorum is lost, any locker (every hot validator; threshold 1) pauses with voteEmergencyLock, and emergencyUnlock (967-995) installs and finalizes a new set signed by the cold quorum. Withdrawals pay the destination from the bridge's token balance (463-466); deposits come from users (1046). At the block: epoch 0 (the set has not changed since deployment), total power 801, not paused, holds 684.87 USDT. The hot set in the 2026-11-10 withdrawal request is five plain accounts, powers 200,200,200,200,1, so two of the 200-power keys moving to real code stop withdrawals.
+batchedRequestWithdrawals -> requestWithdrawal calls checkValidatorSignatures against hotValidatorSetHash (Bridge.sol 391-396). checkValidatorSignatures (Bridge.sol 518-566) requires the caller-supplied set to hash to the stored checkpoint (525), then walks the validators in order, recovering signatures[signatureIdx] with SignatureLib.recoverSigner (plain ecrecover, Signature.sol 37) and adding the power of each match (546); it needs 3*power > 2*totalValidatorPower (563). recoverSigner reverts when ecrecover returns zero (Signature.sol 44-47), so under EIP-8151 a signature by a validator with real code reverts the whole call and the submitter must leave it out: that validator stops counting. updateValidatorSet (575-602) asks the hot set to sign a new hot and cold set; a finalizer finalizes it after the 60-second dispute period. If the hot quorum is lost, any locker (threshold 1) pauses with voteEmergencyLock, and emergencyUnlock (967-995) installs and finalizes a new set signed by the cold quorum. Withdrawals pay the destination from the bridge's token balance (463-466); deposits come from users (1046). At the block: epoch 0 (the set has not changed since deployment), not paused, holds 684.87 USDT. Amended text: batchedRequestWithdrawals takes any caller (open-submit); the validator's code never runs there to vouch, and only hot-signed updateValidatorSet (setter) or cold-signed emergencyUnlock replaces the set.
 
 ### Checks
 
@@ -234,11 +267,10 @@ batchedRequestWithdrawals -> requestWithdrawal calls checkValidatorSignatures ag
 - Ruled out: a direct path without signatures for withdrawals or set changes: none; lockers pause by direct call, which stays open.
 - Ruled out: a signature another party relies on (PQ-15): a validator that moves to code acts like one that stops signing; the other validators' signatures still count and the source says the L1 re-signs unclaimed withdrawals.
 - Ruled out: a fixed gas amount: the contract uses Solidity's ecrecover, which forwards all gas.
-- Ruled out: the permit in batchedDepositWithPermit is checked by the token, not here.
-- Ruled out: LEAD for a separate sender-gas-limits row: tx 0x8e8c70f885a01d67a134a9bbf3c2b9f6ba7ff9f4de6c01e1c70eb364b8188bf3 used 228,582 gas of a 235,188 limit (6,606 margin) with four recoveries; at up to 3,100 more per recovery it may run out under EIP-8151. No replay in the dossier, so not claimed here.
-- Ruled out: copies: the row counts 2 addresses with this code; the dossier lists no other address, and this one holds the family's value.
+- Ruled out: the permit in batchedDepositWithPermit: the token checks it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

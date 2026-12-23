@@ -1,12 +1,12 @@
 ---
 id: channelmastercopy-38dd48c3-signature-rechecked
 format: 2
-title: 'Connext channel: withdraw before either account takes real code'
+title: Channel participant loses its balance if the other's account takes real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if a participant moves its own account to real code; both must withdraw first.
-category: migration-notice
-pattern: PQ-16
+severity: CRITICAL
+justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature, loses.'
+category: voided-by-migration
+pattern: PQ-15
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
@@ -22,10 +22,12 @@ contract:
   upgradeable: 'no'
 value:
   usd: 12280
+  whose: users
   basis: held
 activity: {}
-impact: funds-locked
-action: Have both participants withdraw the 12,283 USDC with both signatures before either account takes real code.
+impact: funds-loss
+action: Ask both participants to withdraw the balance with both signatures before either account takes real code; the code
+  cannot change.
 evidence_level: source
 checks:
 - id: withdraw-sigs
@@ -38,7 +40,9 @@ checks:
   says: withdraw verifies both participants' signatures before anything else
   for:
   - action
+  - evidence-1
   - what
+  - notes
 - id: withdraw-both
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCWithdraw.sol
@@ -51,6 +55,7 @@ checks:
   for:
   - evidence-1
   - what
+  - notes
 - id: withdraw-pays
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCWithdraw.sol
@@ -71,6 +76,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - notes
 - id: recover
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/lib/LibChannelCrypto.sol
@@ -83,6 +89,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - notes
 - id: ecrecover
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: '@openzeppelin/contracts/cryptography/ECDSA.sol'
@@ -92,9 +99,10 @@ checks:
   has: 'address signer = ecrecover(hash, v, r, s); require(signer != address(0), "ECDSA: invalid signature");'
   says: the recovery uses the precompile and reverts when it returns no address
   for:
-  - evidence-1
+  - evidence-2
   - justification
   - what
+  - notes
 - id: dispute-verify
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCAdjudicator.sol
@@ -104,8 +112,10 @@ checks:
   has: verifySignaturesOnChannelStateHash(ccs, ccsHash, aliceSignature, bobSignature);
   says: every call to disputeChannel verifies both signatures on the state it submits
   for:
+  - evidence-2
   - justification
   - what
+  - notes
 - id: dispute-both
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCAdjudicator.sol
@@ -116,8 +126,9 @@ checks:
     ccs.bob), "CMCAdjudicator: INVALID_BOB_SIG"'
   says: a channel state is rejected unless alice's and bob's signatures on it both recover
   for:
-  - evidence-1
+  - evidence-2
   - what
+  - notes
 - id: dispute-nonce
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCAdjudicator.sol
@@ -127,7 +138,9 @@ checks:
   has: channelDispute.nonce < ccs.nonce
   says: a stored state is replaced only by a state with a higher nonce that passed the signature check
   for:
+  - evidence-2
   - what
+  - notes
 - id: new-dispute
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCAdjudicator.sol
@@ -137,7 +150,7 @@ checks:
   has: channelDispute.consensusExpiry = block.timestamp.add(ccs.timeout);
   says: a dispute outside the consensus phase opens new consensus and defund windows
   for:
-  - what
+  - notes
 - id: defund-stored
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCAdjudicator.sol
@@ -147,7 +160,7 @@ checks:
   has: hashChannelState(ccs) == channelDispute.channelStateHash
   says: defundChannel pays only by the state that disputeChannel stored
   for:
-  - what
+  - notes
 - id: defund-phase
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCAdjudicator.sol
@@ -157,7 +170,7 @@ checks:
   has: 'require(inDefundPhase(), "CMCAdjudicator: INVALID_PHASE");'
   says: defundChannel needs the defund phase, which only a dispute starts
   for:
-  - what
+  - notes
 - id: phase
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCAdjudicator.sol
@@ -167,7 +180,8 @@ checks:
   has: block.timestamp < channelDispute.defundExpiry;
   says: the defund phase ends at the stored defund expiry
   for:
-  - what
+  - evidence-3
+  - notes
 - id: transfer-phase
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCAdjudicator.sol
@@ -177,7 +191,7 @@ checks:
   has: 'require(inDefundPhase(), "CMCAdjudicator: INVALID_PHASE");'
   says: disputeTransfer needs the channel's defund phase
   for:
-  - what
+  - notes
 - id: transfer-started
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCAdjudicator.sol
@@ -187,7 +201,7 @@ checks:
   has: transferDispute.transferDisputeExpiry != 0
   says: defundTransfer needs a transfer dispute already started by disputeTransfer
   for:
-  - what
+  - notes
 - id: exit-amount
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCAsset.sol
@@ -197,7 +211,7 @@ checks:
   has: 'exitableAmount[assetId][owner] ); // Revert if amount is 0 require(amount > 0, "CMCAsset: NO_OP");'
   says: exit pays only an amount registered as exitable and reverts when there is none
   for:
-  - what
+  - notes
 - id: exit-caller
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCAsset.sol
@@ -207,7 +221,7 @@ checks:
   has: msg.sender == owner || owner == recipient
   says: 'exit asks for no signature: the owner calls it, or anyone pays the owner'
   for:
-  - what
+  - notes
 - id: setup-once
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/CMCCore.sol
@@ -219,6 +233,7 @@ checks:
   for:
   - action
   - justification
+  - notes
 - id: author
   source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   file: src.sol/ChannelMastercopy.sol
@@ -236,6 +251,7 @@ checks:
   says: the channel's code is 45 bytes
   for:
   - justification
+  - notes
 - id: clone-target
   bytecode: '0x38dd48c3dbe8a9968af34e05f1b4439990e8a4ab'
   has: 363d3d373d3d3d363d73d105b6b42206dfa6db00e6a4823bc88efac004765af43d82803e903d91602b57fd5bf3
@@ -243,6 +259,7 @@ checks:
   for:
   - action
   - justification
+  - notes
 - id: alice
   call: '0x38dd48c3dbe8a9968af34e05f1b4439990e8a4ab'
   fn: getAlice()(address)
@@ -325,8 +342,8 @@ checks:
   - 1618326207
   says: a state at nonce 6 is stored; its consensus window ended 2021-04-11 and its defund window 2021-04-13
   for:
-  - evidence-2
-  - what
+  - evidence-3
+  - notes
 - id: defund-nonce
   call: '0x38dd48c3dbe8a9968af34e05f1b4439990e8a4ab'
   fn: getDefundNonce(address)(uint256)
@@ -335,8 +352,8 @@ checks:
   is: 0
   says: USDC was never defunded from the channel
   for:
-  - evidence-2
-  - what
+  - evidence-3
+  - notes
 - id: no-exit-alice
   call: '0x38dd48c3dbe8a9968af34e05f1b4439990e8a4ab'
   fn: getExitableAmount(address,address)(uint256)
@@ -346,8 +363,8 @@ checks:
   is: 0
   says: alice has no USDC registered as exitable
   for:
-  - evidence-2
-  - what
+  - evidence-3
+  - notes
 - id: no-exit-bob
   call: '0x38dd48c3dbe8a9968af34e05f1b4439990e8a4ab'
   fn: getExitableAmount(address,address)(uint256)
@@ -357,8 +374,8 @@ checks:
   is: 0
   says: bob has no USDC registered as exitable
   for:
-  - evidence-2
-  - what
+  - evidence-3
+  - notes
 - id: deposits-alice
   call: '0x38dd48c3dbe8a9968af34e05f1b4439990e8a4ab'
   fn: getTotalDepositsAlice(address)(uint256)
@@ -381,9 +398,10 @@ checks:
   tx: '0x4d365afea4c5112b94a5315f4aa8aacaea95a7ef651a79b54e5c35d3bf5aa0c2'
   to: '0x38dd48c3dbe8a9968af34e05f1b4439990e8a4ab'
   ok: true
-  says: alice's disputeChannel call in block 12,206,326 succeeded
+  says: the disputeChannel call to this channel in block 12,206,326 succeeded
   for:
-  - evidence-2
+  - evidence-3
+  - notes
 - id: sig-alice
   call: '0x0000000000000000000000000000000000000001'
   data: '0x5821fcdd489df1d05c58dbde1d08f6ef827627ad885527ac88c0563829453664000000000000000000000000000000000000000000000000000000000000001bbd6fdc556e0e7f75a6774be8db471cd6e193dc7edd408395414b5dd89b8168a671cbbf3b497a4a04f8888d41f33fd9911ff4914af404beeb18be6b95407f717c'
@@ -608,6 +626,29 @@ checks:
   says: the mastercopy has no argument-free withdraw function
   for:
   - notes
+- id: now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getCurrentBlockTimestamp()(uint256)
+  is: 1794969479
+  says: the block's timestamp is after both dispute expiries, so the defund phase is over
+  for:
+  - evidence-3
+  - notes
+- id: whose
+  source: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
+  file: src.sol/CMCCore.sol
+  lines:
+  - 37
+  - 38
+  has: Address representing user with function deposit
+  says: the verified source calls both channel participants users who deposit their own funds
+  for:
+  - whose
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -640,36 +681,41 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; the nonce-6 dispute lapsed with nothing defunded and nothing above it on record, so only the holder's own act is lost."
   claims: "e0eb1761525abba50447af71bc5fcf286b4007e10f12e25f0b45121743e62788"
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs; nonce-6 dispute lapsed 2021-04-13, defund needs its phase, defundNonce 0, nothing exitable: neither takes it alone"
+  claims: "a4d3e2bb33e76f284c5e8c7e5fe233967b5cd1b4ca882ea520f99778dc707902"
 related: []
 ---
 
 ## What happens
 
-This channel holds 12,283 USDC and pays out only on both participants' ECDSA signatures. Its 2021 dispute closed unpaid and no newer co-signed state or withdrawal is recorded. Each must co-sign a withdrawal before migrating; a participant that migrates first can no longer sign.
+This channel pays out only on both participants' ECDSA signatures. If either account takes real code, the other can neither withdraw nor answer an old dispute, and loses. Neither amended rule helps: only that account's code can vouch, not the other's; warming it only lowers the price.
 
 ## Evidence
 
-- [withdraw and disputeChannel](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) each need both participants' signatures, recovered with ECDSA; an account with real code is never asked.
-- A [dispute](https://etherscan.io/tx/0x4d365afea4c5112b94a5315f4aa8aacaea95a7ef651a79b54e5c35d3bf5aa0c2) stored a state at nonce 6 in April 2021; its defund window closed with no USDC defunded or exitable, and no later state or withdrawal is recorded.
-- The [channel](https://etherscan.io/address/0x38dd48c3dbe8a9968af34e05f1b4439990e8a4ab) holds 12,283 USDC; both participants are accounts without code.
+- [withdraw](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) needs both participants' signatures, recovered with ECDSA; an account with real code is never asked itself.
+- [disputeChannel](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) checks both signatures on every state submitted, so a newer one cannot replace an old one once a signer has real code.
+- The [channel](https://etherscan.io/address/0x38dd48c3dbe8a9968af34e05f1b4439990e8a4ab) holds 12,283 USDC; its [2021 dispute](https://etherscan.io/tx/0x4d365afea4c5112b94a5315f4aa8aacaea95a7ef651a79b54e5c35d3bf5aa0c2) at nonce 6 is past both windows with nothing defunded or exitable, and both participants are accounts without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-45-byte clone fixed to ChannelMastercopy 0xd105b6b4…0476; alice and bob set once in setup (CMCCore 44-52). withdraw (CMCWithdraw 52-61, 92-99) and disputeChannel (CMCAdjudicator 85-94, 351-358) need checkSignature for both: ECDSA.recover compared with the stored address, no ERC-1271 branch; ECDSA reverts on no address. exit pays only exitable amounts, set by defundChannel or defundTransfer, both in the defund phase of a stored dispute. At the block: a dispute in block 12,206,326 stored a nonce-6 state whose hash matches and whose signatures recover to alice and bob; both windows ended in April 2021 and USDC's defundNonce is 0, so it was never defunded. A new dispute needs nonce above 6 and both signatures (line 101), then opens new windows (105-113). Under EIP-8151 a participant with real code recovers to nothing, so it can no longer co-sign a fresh state or withdrawal; nothing on chain records one above nonce 6, so no signature another party can still present is voided, and both must withdraw first.
+A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (0xe3cf…4492, slot 1) and bob (0x15ac…70b0, slot 2) are set once in setup. a dispute in block 12,206,326 stored a state at nonce 6 whose signatures recover to alice and bob; its windows ended 2021-04-11 and 2021-04-13, USDC's defundNonce is 0 and nothing is exitable. The channel holds 12,283.328016 USDC; alice deposited 24,532.717299 USDC and 12,249.389383 USDC was paid out. alice's nonce is 187, bob's 0. withdraw (CMCWithdraw.sol 52-99) and disputeChannel (CMCAdjudicator.sol 85-122, 343-359) require checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch. exit pays only amounts registered by defundChannel or defundTransfer, which need a stored dispute's defund phase. Under EIP-8151 a participant with real code recovers to nothing, so withdraw and disputeChannel revert for every state it signed, including the newer state the other holds off chain.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
-- Ruled out: an ERC-1271 path: checkSignature only compares the ECDSA-recovered address (LibChannelCrypto 13-19).
-- Ruled out: a way out without signatures: exitable USDC is 0 for both, defundNonce for USDC is 0, the old defund window is over; no owner, admin or rescue function.
-- Ruled out: an upgrade path: a fixed EIP-1167 clone.
-- Ruled out: a failure with nobody migrating: the recovery forwards all gas.
-- Ruled out: an unused address: setup ran; alice deposited 24,532.717299 USDC and 12,249.389383 USDC was paid out. Other clones are their own channels, not read.
-- Ruled out: whose money: the nonce-6 state gives alice 12,283.327916 USDC and bob 0, but a later state may exist off chain; whose is left empty.
-- Ruled out: value: the 12,283 USDC is this address's own; ETH is 0.
-- Ruled out: a newer co-signed state or an unexecuted withdrawal: the last state recorded is the 2021 dispute at nonce 6 and nothing above it is on chain; a withdrawal is executed in the call that presents it.
+- Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol 13-19) only compares the recovered address.
+- Ruled out: a way out without both signatures: nothing is exitable for either; no owner, admin, rescue or upgrade function.
+- Ruled out: taken back without migrating: the nonce-6 dispute's windows passed with nothing defunded or exitable; defundChannel runs only in the defund phase, and a new dispute needs a newer state both signed, so neither takes the balance alone.
+- Ruled out: an unused implementation: this clone has its own participants and balance.
+- Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is listed.
+- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
+- Ruled out: other copies: the other clones are separate channels; none was read here.
 - Every token it received has a balanceOf check; the other non-zero ones are unsolicited airdrops.
 
 ### History
@@ -678,3 +724,4 @@ This channel holds 12,283 USDC and pays out only on both participants' ECDSA sig
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: rated INFORMATIONAL instead of CRITICAL, as a migration notice: nothing on chain records a state above nonce 6 or an unexecuted withdrawal, so no signature another party can still present is voided and only the holder's own act is lost. Confirmed by a reader of another model family (DeepSeek).
 - 2026-12-11: rule #1764 (lead, #1471): balanceOf checks for every token it received, and absent owner and sweep selectors on the mastercopy; no claim changed; checked again and confirmed by another model family (DeepSeek).
+- 2026-12-19: #3673: re-read under the lead's ruling on this channel family; rated CRITICAL like its 18 siblings.

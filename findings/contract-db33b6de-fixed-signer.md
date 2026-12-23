@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 31
 impact: liveness
+unfixed: no-vouch
 action: Deploy a paymaster with a new signer before the signer account takes real code; the owner can still call
   withdrawTo.
 evidence_level: bytecode
@@ -109,6 +110,11 @@ checks:
   - action
   - what
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -131,12 +137,18 @@ reviews:
     validatePaymasterUserOp is EntryPoint-only and needs its signature, with no direct path for sponsoring (so PQ-17,
     not PQ-19); the owner withdraws the 0.00084 ETH deposit directly. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter
     agreed.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "0a14ae043c1ded647f759ea31a61bad737e85f92a79a7c914b852c8d10403875"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster pays for user operations a fixed signer approves with ECDSA, from a 0.00084 ETH EntryPoint deposit. The signer is also the owner and holds an EIP-7702 delegation, which still works; once it takes real code, nothing is sponsored. The owner can still withdraw.
+This ERC-4337 paymaster pays for user operations a fixed signer approves with ECDSA, from a 0.00084 ETH EntryPoint deposit. The signer is also the owner; once it takes real code, nothing is sponsored, and no vouch can be set in the bundler's validation. The owner can still withdraw.
 
 ## Evidence
 
@@ -159,3 +171,4 @@ validatePaymasterUserOp (0x52b7512c), callable only by EntryPoint v0.8 (0x433708
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

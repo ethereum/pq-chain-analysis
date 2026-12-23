@@ -1,11 +1,11 @@
 ---
 id: sigillauncher-0eef4570-rotate-signer-before-migrating
 format: 2
-title: Sigil launcher's fee attestor key must rotate before its account takes real code
+title: X-routed creators' fees lock if their coin's attestor takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks until the attestor's account takes real code; the owner can install a fresh key for
-  later coins first.
+justification: Creators send the attestor's signature; only its own account can vouch, and a launched coin's attestor
+  is fixed.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,7 +25,9 @@ value:
 activity:
   txs_90d: 4
 impact: funds-locked
-action: Use setRuneRegistrar to install a fresh attestor key before the current key's account takes real code.
+unfixed: third-party
+action: Use setRuneRegistrar to install a fresh attestor before the current one's account takes real code; earlier
+  coins keep the old one.
 evidence_level: source
 checks:
 - id: recover
@@ -62,6 +64,17 @@ checks:
   says: a launch records the rune registrar of that moment as the coin's attestor
   for:
   - evidence-2
+  - what
+  - justification
+  - action
+- id: open
+  source: '0x0eef457071f8cb0f7076878ba0ad75909a7e829b'
+  file: src/SigilLauncher.sol
+  line: 281
+  has: function claimCreatorFeesTo(address token, address to, bytes calldata sig) external nonReentrant {
+  says: the signed claim has no caller check, so the creator sends the attestor's signature in its own transaction
+  for:
+  - justification
   - what
 - id: handle
   source: '0x0eef457071f8cb0f7076878ba0ad75909a7e829b'
@@ -301,12 +314,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The verified source recovers the claim signature with ECDSA and requires the coin's stored attestor, which launch copies from the rune registrar; setRuneRegistrar is owner-only and applies to later coins. launch has no owner check, so the route can open, and the two coins launched so far have no X handle. PQ-17 and INFORMATIONAL fit a notice; the creator's direct claim reverts XRoutingActive, so it is not PQ-19."
   claims: "ba277817c975e88c19f00de88986f9d259753500c406439e6e667358b81afae6"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover, attestor, rotate, direct and xguard settle it: an X-routed coin pays only on its launch-fixed attestor's signature; setRuneRegistrar affects later coins only"
+  claims: "c85cfb8c30b93f799111216087206b05c1d5d72896363a8e51ee2cba48b99a15"
 related: []
 ---
 
 ## What happens
 
-A coin launched with an X handle pays its creator fees only on a signature from its attestor. If that account takes real code the signature fails and those fees stay locked; an EIP-7702 delegation still recovers. No coin uses that route yet; a registrar set later covers new coins only.
+A coin launched with an X handle pays its creator fees only on a signature from the attestor fixed at launch; anyone may send the claim, so creators do. If that account takes real code, claims fail: a warm signer does not help, and only the attestor's own account can vouch. No coin uses this yet.
 
 ## Evidence
 
@@ -318,7 +337,7 @@ A coin launched with an X handle pays its creator fees only on a signature from 
 
 ### Mechanism
 
-claimCreatorFeesTo (src/SigilLauncher.sol lines 281-287) is the contract's only recovery: it hashes token, the coin's X handle and the recipient (line 284), recovers with OpenZeppelin's ECDSA (the ecrecover built-in, ECDSA.sol line 148, no fixed gas) and requires the coin's stored attestor (line 285), then pays the coin's accrued creator share (line 286, _payCreator 289-296). launch copies runeRegistrar into the coin's attestor (line 163) and the caller's X handle into the coin (line 166); the signed claim reverts for a coin without a handle (line 283) and the direct claim reverts for a coin with one (line 273), so an X-routed coin's fees leave only by the attestor's signature. setRuneRegistrar (lines 316-319) is owner-only and writes runeRegistrar, so it changes what later launches record; no function rewrites a launched coin's attestor and the launcher is not upgradeable. At the block two coins are launched (launchCount), both with empty handles and nothing owed (coin0, coin1), and both attestor slots hold the registrar (att0, att1); launch takes no owner modifier (line 150), so any caller can open the signed route with a new coin. Owner and registrar are codeless accounts with nonces 27 and 9; the launcher holds no WBTC (wbtcbal).
+claimCreatorFeesTo (src/SigilLauncher.sol lines 281-287) is the contract's only recovery: it hashes token, the coin's X handle and the recipient (line 284), recovers with OpenZeppelin's ECDSA and requires the coin's stored attestor (line 285), then pays the coin's accrued creator share (line 286, _payCreator 289-296). launch copies runeRegistrar into the coin's attestor (line 163) and the caller's X handle into the coin (line 166); the signed claim reverts for a coin without a handle (line 283) and the direct claim reverts for a coin with one (line 273), so an X-routed coin's fees leave only by the attestor's signature. setRuneRegistrar (lines 316-319) is owner-only and writes runeRegistrar, so it changes what later launches record; no function rewrites a launched coin's attestor and the launcher is not upgradeable. At the block two coins are launched (launchCount), both with empty handles and nothing owed (coin0, coin1), and both attestor slots hold the registrar (att0, att1); launch takes no owner modifier (line 150), so any caller can open the signed route with a new coin. Owner and registrar are codeless accounts with nonces 27 and 9; the launcher holds no WBTC (wbtcbal).
 
 ### Checks
 
@@ -328,7 +347,7 @@ claimCreatorFeesTo (src/SigilLauncher.sol lines 281-287) is the contract's only 
 - Ruled out: A fixed gas amount: the recovery is Solidity's ecrecover built-in in OpenZeppelin's ECDSA, which forwards the gas it is given (builtin).
 - Ruled out: A direct claim for an X-routed coin: claimCreatorFees reverts when the handle is set (direct), so the signed claim is that coin's only payout.
 - Ruled out: A closed signed path: launch takes no owner modifier (launchsig) and a launch succeeded (txlaunch), so a later coin with an X handle opens the claim; no coin uses it at the block (coin0, coin1).
-- Ruled out: Implementation code used only behind proxies: this address runs its own verified code, is no proxy, and was called 4 times in 90 days (code, txset, txlaunch).
+- Ruled out: Implementation-only code: this address runs its own code, is no proxy, and was called 4 times in 90 days (code, txset, txlaunch).
 - Ruled out: A signature another party relied on before a later check: the claim recovers and pays in the same call (recover, pay).
 - Ruled out: The registrar's other job, recording a Rune ID, is a msg.sender check in the coin contract that code does not block (runegate); only the fee claim uses the recovery.
 - Ruled out: A sender gas limit: the study lists no replay for this contract, and its latest calls are owner settings and a launch (txset, txlaunch).
@@ -337,3 +356,4 @@ claimCreatorFeesTo (src/SigilLauncher.sol lines 281-287) is the contract's only 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: #3445: kept with unfixed: third-party: creators send the fixed attestor's signature; only it could vouch.

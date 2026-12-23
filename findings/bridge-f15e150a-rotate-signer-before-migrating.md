@@ -26,7 +26,8 @@ value:
   basis: held
 activity:
   txs_90d: 2521
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Replace a validator's keys by updateValidatorSet, signed by two cold keys and sent via the owner contract,
   before they take real code.
 evidence_level: source
@@ -277,7 +278,7 @@ checks:
   tx: '0x321113e75d9b9b21a6c6486539ed7a98071a3d914b4c2e5da3ee3be21cdfb12e'
   to: '0xf15e150a8d4685b6466b2d07b644635ccfca8b11'
   ok: true
-  says: the last call found, a batch of finalized withdrawals on 2026-10-02, succeeded
+  says: a batch of finalized withdrawals succeeded
   for:
   - evidence-3
 - id: relayer
@@ -332,6 +333,32 @@ checks:
   for:
   - evidence-2
   - what
+- id: setter
+  source: '0xf15e150a8d4685b6466b2d07b644635ccfca8b11'
+  file: src/Bridge.sol
+  lines:
+  - 220
+  - 255
+  has: _checkForQuorum(digest, signatures, false);
+  says: updateValidatorSet needs a cold-key quorum of the current validators besides the owner
+  for:
+  - notes
+- id: open-submit
+  source: '0xf15e150a8d4685b6466b2d07b644635ccfca8b11'
+  file: src/Bridge.sol
+  lines:
+  - 694
+  - 696
+  has: ) public whenNotPaused {
+  says: requestWithdraw has no caller check
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -359,31 +386,37 @@ reviews:
     out or come after two valid ones); the live default admin can grant the manager role. LOW -> INFORMATIONAL PQ-17,
     liveness, whose users. Refuter''s what-2 and justification fixes (two keys needed to break) applied by the reader;
     resubmitted ACCEPTED.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: requestWithdraw is open (Bridge.sol:694-696), keys change only by owner plus cold quorum (220-255), and deposits leave only on quorum-signed paths (563-787)"
+  claims: "5f2dbc498974b0f6fba15b1a3e8bfb7ccc8113e63085c8bdb10edb4aae3790f3"
 related: []
 ---
 
 ## What happens
 
-The bridge holds users' deposits; withdrawals need ECDSA signatures of two of its three validators' hot keys, set changes two cold keys. A key with real code stops counting and a call reaching its signature before two valid ones reverts; withdrawals stop only if two hot keys take code.
+The bridge holds users' deposits; withdrawals need hot-key ECDSA signatures of two of three validators, and anyone sends them. A key account with real code cannot vouch there, as its code does not run in that call. Only a cold-key quorum replaces keys, so two hot keys with code stop withdrawals.
 
 ## Evidence
 
 - [_checkForQuorum](https://etherscan.io/address/0xf15e150a8d4685b6466b2d07b644635ccfca8b11#code) recovers each signature with ECDSA, reverts on an empty recovery and needs two thirds of the weight.
 - [A signed withdrawal request](https://etherscan.io/tx/0x8fe990b622b7ae6fc449d1ce01085d7ccde7196e76d5f5659d9ea1e8d6df0b4c) succeeded; none of the six validator keys has code.
-- [The last call found](https://etherscan.io/tx/0x321113e75d9b9b21a6c6486539ed7a98071a3d914b4c2e5da3ee3be21cdfb12e), on 2026-10-02, finalized withdrawals; the bridge is not paused.
+- [A call](https://etherscan.io/tx/0x321113e75d9b9b21a6c6486539ed7a98071a3d914b4c2e5da3ee3be21cdfb12e) finalized withdrawals; the bridge is not paused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-requestWithdraw (Bridge.sol 694-748) builds an EIP-712 digest and calls _checkForQuorum with isHot true (line 727); finalizeWithdraw (755-787) later pays the receiver from the bridge's tokens after a 15-minute dispute period, relayer only. _checkForQuorum (864-930) recovers each 65-byte signature with OpenZeppelin ECDSA.recover (line 890), looks the address up in _validatorIndex, requires it to be the validator's hot or cold key as asked (908-910), and returns once 3*cw >= 2*tw (917). ECDSA.recover reverts with ECDSAInvalidSignature when ecrecover returns zero (ECDSA.sol 181-183, 205-206), so under EIP-8151 a signature from a key whose account has real code does not just fail to count: it reverts the whole call unless the relayer leaves it out or places it after the quorum is reached. At the block there are three validators of weight 1,000,000 each (total 3,000,000), so two of three suffice; none of the six keys has code. updateValidatorSet (220-304) is onlyOwner and needs a cold-key quorum (255); it replaces the set (283-292). The owner is the admin contract 0x4809...6f22 (bridge() is this bridge); its updateValidatorSet reverts for an account without VALIDATOR_MANAGER_ROLE, whose role admin is DEFAULT_ADMIN_ROLE, held by 0xaca6...87d8 (no code, nonce 12), which can grant it. swap (563-625), updateDisputer, removeCollateral and emergencyUnpause use the same quorum check.
+requestWithdraw (Bridge.sol 694-748) builds an EIP-712 digest and calls _checkForQuorum with isHot true (line 727); finalizeWithdraw (755-787) later pays the receiver from the bridge's tokens after a 15-minute dispute period, relayer only. _checkForQuorum (864-930) recovers each 65-byte signature with OpenZeppelin ECDSA.recover (line 890), looks the address up in _validatorIndex, requires it to be the validator's hot or cold key as asked (908-910), and returns once 3*cw >= 2*tw (917). ECDSA.recover reverts with ECDSAInvalidSignature when ecrecover returns zero (ECDSA.sol 181-183, 205-206), so under EIP-8151 a signature from a key whose account has real code does not just fail to count: it reverts the whole call unless the relayer leaves it out or places it after the quorum is reached. At the block there are three validators of weight 1,000,000 each (total 3,000,000), so two of three suffice; none of the six keys has code. updateValidatorSet (220-304) is onlyOwner and needs a cold-key quorum (255); it replaces the set (283-292). The owner is the admin contract 0x4809...6f22 (bridge() is this bridge); its updateValidatorSet reverts for an account without VALIDATOR_MANAGER_ROLE, whose role admin is DEFAULT_ADMIN_ROLE, held by 0xaca6...87d8 (no code, nonce 12), which can grant it. swap (563-625), updateDisputer, removeCollateral and emergencyUnpause use the same quorum check. Amended text: requestWithdraw takes any caller (open-submit); the key's code never runs there to vouch, and only updateValidatorSet with a cold-key quorum (setter) replaces the set.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 path for a key with code: _checkForQuorum calls only ECDSA.recover (line 890) and has no other branch.
 - Ruled out: a lock when one validator migrates: two of three validators still reach the quorum, if the relayer leaves the migrated key's signature out.
-- Ruled out: a break with nobody migrating: recovery gets no fixed gas amount, and the real request 0x8fe990b6 used 205,659 gas of its 312,687 limit.
+- Ruled out: a break with nobody migrating: recovery gets no fixed gas amount.
 - Ruled out: a dead owner: the owner contract's default admin 0xaca6...87d8 has nonce 12 and can grant the validator-manager role (simulated grantRole from it returns success).
 - Ruled out: deposit permits: depositWithPermit calls the token's permit inside try/catch and ignores a failure; that is the token's own check, not this bridge's.
 - Ruled out: the old LOW rating: a validator must move its own account to real code before anything breaks, so this is a migration notice.
@@ -393,3 +426,4 @@ requestWithdraw (Bridge.sol 694-748) builds an EIP-712 digest and calls _checkFo
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

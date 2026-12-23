@@ -21,7 +21,7 @@ from . import submit as S
 ADDRESS = "0x" + "5e1f7e57" * 5
 WHO = "reader-selftest"
 CHECKS = [{"id": "src", "ref": "https://github.com/example/selftest/tree/" + "0" * 40, "says": "a scratch check"}]
-REMOVAL = {"verdict": "not-affected", "disproof": {"text": "A scratch disproof, long enough for the draft's shape rules.", "checks": ["src"]},
+REMOVAL = {"verdict": "not-affected", "disproof": {"text": "A scratch disproof, long enough for the draft's shape rules.", "checks": ["src"], "rests_on": "code"},
            "questions": [], "checks": CHECKS}
 
 
@@ -218,6 +218,148 @@ def clean_leaves_no_pointer():
         assert "disclosures" not in out and "-lead.md" not in out and " md" not in out and "private" not in out, f"{note!r} -> {out!r}"
 
 
+@contextmanager
+def queue_files():
+    """An isolated queue and real Git ref, with invented rows only."""
+    import gzip
+    import subprocess
+    from unittest.mock import patch
+    with tempfile.TemporaryDirectory(prefix="review-selftest-queue-") as tmp:
+        reg = Path(tmp)
+        here = reg / "review"
+        here.mkdir()
+        paths = {"REGISTRY": reg, "HERE": here, "WORK": here / "work", "DATA": here / "data",
+                 "QUEUE": here / "queue.tsv", "LEDGER": here / "ledger.tsv", "ADDED": here / "added.jsonl",
+                 "STATE": here / "state", "STEPS": here / "ledger", "ADDS": here / "added",
+                 "HELD": here / "held", "LANES": here / "lanes.tsv", "_ROWS": {}}
+        with patch.multiple(R, **paths):
+            R.DATA.mkdir()
+            with gzip.open(R.DATA / "rows.jsonl.gz", "wt") as f:
+                f.write("")
+            R.LANES.write_text(f"who\tfirst\tlast\n{WHO}\t1\t10\nother-reader\t11\t20\n")
+            def git(*args):
+                return subprocess.run(["git", "-C", str(reg), *args], check=True, capture_output=True, text=True).stdout
+            git("init", "-q")
+            git("config", "user.name", "Selftest")
+            git("config", "user.email", "selftest@example.invalid")
+            git("config", "commit.gpgsign", "false")
+            yield git
+
+
+def save_keeps_neutral_notes():
+    """Every step and added-row note stays neutral, on repeat saves and in a fresh database; other rows stay intact."""
+    for who in (WHO, "shared-reader"):
+        with queue_files():
+            c = R.db()
+            added = R.ADDS / f"{who}.jsonl" if who == WHO else R.ADDED
+            ledger = R.STEPS / f"{who}.tsv" if who == WHO else R.LEDGER
+            records = []
+            for i, (note, outcome) in enumerate(((R.NEUTRAL, "question"), ("a check cannot settle it", "question"),
+                                                ("A scratch question remains.", "question"), ("a check cannot settle it", "kept")), 1):
+                key = f"scratch-{i}|{ADDRESS}"
+                records.append({"key": key, "src": "review", "issue": "scratch", "address": ADDRESS,
+                                "wave": 1, "ord": i, "who": who, "old_note": "Invented addition note."})
+                c.execute("INSERT INTO rows (key, wave, ord, state, who, outcome, reason) VALUES (?, 1, ?, 'settled', ?, ?, ?)",
+                          (key, i, who, outcome, note))
+                for n, (actor, step, result, detail) in enumerate(((who, "take", None, None),
+                        ("a-scratch", "author", "kept", "Invented author note."),
+                        ("r-scratch", "refuter", "agree", "Invented refuter note."), (who, "reader", outcome, note))):
+                    c.execute("INSERT INTO ledger VALUES (?, ?, ?, ?, ?, ?)", (key, str(n), actor, step, result, detail))
+            added.parent.mkdir(exist_ok=True)
+            added.write_text("".join(json.dumps(r) + "\n" for r in records))
+            other = R.STEPS / "other-reader.tsv"
+            other.parent.mkdir(exist_ok=True)
+            other.write_text(R.LEDGER_HEAD + "0\tother\tother-reader\ttake\t\tInvented other lane.\n")
+            for fresh in (False, False, True):
+                if fresh:
+                    c.close()
+                    (R.WORK / "state.db").unlink()
+                R.save(who)
+                got = R.steps({"": ledger.read_text()})
+                assert len(got) == 16
+                for entry in got:
+                    if entry[1] in (f"scratch-1|{ADDRESS}", f"scratch-2|{ADDRESS}"):
+                        assert entry[5] == R.NEUTRAL
+                        if entry[3] in R.SUB:
+                            assert entry[4] == "question"
+                    elif entry[3] == "author":
+                        assert entry[4:] == ["kept", "Invented author note."]
+                notes = [json.loads(line)["old_note"] for line in added.read_text().splitlines()]
+                assert notes == [R.NEUTRAL, R.NEUTRAL, "Invented addition note.", "Invented addition note."]
+                assert other.read_text() == R.LEDGER_HEAD + "0\tother\tother-reader\ttake\t\tInvented other lane.\n"
+
+
+def save_keeps_later_round():
+    """Reopening a neutral question preserves later steps and reason, both before and after settling it kept."""
+    for settled in (False, True):
+        with queue_files():
+            key = f"scratch-reopened|{ADDRESS}"
+            c = R.db()
+            c.execute("INSERT INTO rows (key, wave, ord, state, who, outcome, reason) VALUES (?, 1, 1, ?, ?, ?, ?)",
+                      (key, "settled" if settled else "taken", WHO, "kept" if settled else None, "Invented later reason."))
+            R.ADDS.mkdir()
+            added = R.ADDS / f"{WHO}.jsonl"
+            added.write_text(json.dumps({"key": key, "src": "review", "issue": "scratch-reopened", "address": ADDRESS,
+                                         "wave": 1, "ord": 1, "who": WHO, "old_note": "Invented addition note."}) + "\n")
+            early = [(WHO, "take", "", ""), ("a-scratch", "author", "kept", "Invented early note."),
+                     (WHO, "reader", "question", R.NEUTRAL)]
+            later = [(WHO, "reopen", "", "Invented reopen note."),
+                     ("a-scratch", "author", "kept", "Invented later author note."),
+                     ("r-scratch", "refuter", "agree", "Invented later refuter note.")]
+            if settled:
+                later += [(WHO, "reader", "kept", "Invented later reason."), (WHO, "file", "kept", "Invented file note.")]
+            # Equal times make the insertion-order boundary observable, rather than relying on distinct seconds.
+            for actor, step, outcome, detail in early + later:
+                c.execute("INSERT INTO ledger VALUES (?, '1', ?, ?, ?, ?)", (key, actor, step, outcome, detail))
+            for fresh in (False, False, True):
+                if fresh:
+                    c.close()
+                    (R.WORK / "state.db").unlink()
+                R.save(WHO)
+                got = R.steps({"": (R.STEPS / f"{WHO}.tsv").read_text()})
+                assert [x[2:] for x in got[len(early):]] == [list(x) for x in later], "later round was rewritten"
+                if not settled:
+                    assert all(x[5] == R.NEUTRAL for x in got[:len(early)]), "neutral settlement was not scrubbed"
+                else:
+                    assert [x[2:] for x in got[:len(early)]] == [list(x) for x in early]
+                    assert json.loads(added.read_text())["old_note"] == "Invented addition note."
+                queue = R.state({"": (R.STATE / f"{WHO}.tsv").read_text()})
+                assert queue[key][7] == "Invented later reason.", "later reason was rewritten"
+
+
+def sync_keeps_main_steps():
+    """Matching steps take main's corrected cells, even empty ones; local-only steps and the session guard survive."""
+    with queue_files() as git:
+        c = R.db()
+        key = f"scratch|{ADDRESS}"
+        c.execute("INSERT INTO rows (key, wave, ord, state, who) VALUES (?, 1, 1, 'taken', ?)", (key, WHO))
+        entries = [("0", key, WHO, "take", "", ""),
+                   ("1", key, "a-scratch", "author", "question", "Invented main correction."),
+                   ("2", key, "r-scratch", "refuter", "", "")]
+        for at, key, who, step, _, _ in entries:
+            c.execute("INSERT INTO ledger VALUES (?, ?, ?, ?, 'kept', 'Invented stale note.')", (key, at, who, step))
+        local = ("3", key, WHO, "reader", "question", "Invented local question.")
+        c.execute("INSERT INTO ledger VALUES (?, ?, ?, ?, ?, ?)", (local[1], local[0], *local[2:]))
+        path = R.STEPS / f"{WHO}.tsv"
+        path.parent.mkdir()
+        path.write_text(R.LEDGER_HEAD + "".join("\t".join(x) + "\n" for x in entries))
+        git("add", "review/ledger", "review/lanes.tsv")
+        git("commit", "-qm", "Invented main ledger")
+        for _ in range(2):
+            run(R.main, "sync", "--who", WHO, "--ref", "HEAD")
+            assert R.steps({"": path.read_text()}) == [list(x) for x in entries + [local]]
+        with path.open("a") as f:
+            f.write(f"4\t{key}\t{WHO}\treader\tquestion\tInvented other session.\n")
+        git("add", "review/ledger")
+        git("commit", "-qm", "Invented other session step")
+        try:
+            run(R.main, "sync", "--who", WHO, "--ref", "HEAD")
+        except SystemExit as e:
+            assert "another session uses your name" in str(e)
+        else:
+            assert False, "sync accepted an unknown step under the same reader name"
+
+
 def submit_needs_the_row_held():
     """A row nobody holds is not authored: authored with no holder, it could never be claimed or settled (#818)."""
     key = row("signed-4337-gas-limits")
@@ -301,6 +443,51 @@ def file_keeps_a_card_it_just_wrote():
         assert (reg / "findings" / f"{shared}.md").exists(), f"{runs}: the covered row deleted the card that covers it"
         if runs != "alone":
             assert not (reg / "findings" / "scratch-moved-from.md").exists(), f"{runs} run(s): the moved row's old card stayed"
+
+
+def removal_names_live_copies():
+    """A removal that rests on this address not being in use, or on its own state, names the live addresses that run its
+    code (copies_in_use, [] when none is live) and settles only once one of them has a row or a card (#4067); one that
+    rests on the code settles as before, and a draft that says neither is refused."""
+    key = row("selftest-live-unnamed")
+    try:
+        submit(key, dict(REMOVAL, disproof=dict(REMOVAL["disproof"], rests_on="not-in-use")))
+    except SystemExit:
+        pass
+    assert state(key) == ("taken", None), f"a not-in-use removal that names no live copies was authored: {state(key)}"
+    for rests_on, live in (("not-in-use", "0x" + "c0" * 20), ("state", "0x" + "c1" * 20)):
+        key = row(f"selftest-live-{rests_on}")
+        submit(key, dict(REMOVAL, disproof=dict(REMOVAL["disproof"], rests_on=rests_on), copies_in_use=[live]))
+        answer(key, "agree")
+        try:
+            settle(key, "removed")
+        except SystemExit:
+            pass
+        assert state(key)[0] == "refuted", f"rests on {rests_on}: removed while its live copy has no row ({state(key)})"
+        R.db().execute("INSERT INTO rows (key, src, issue, address, wave, ord, state, outcome) VALUES (?, 'review', ?, ?, 1, ?, 'settled', 'removed')",
+                       (f"{key.split('|')[0]}|{live}", key.split("|")[0], live, 10 ** 9 + 500 + len(rests_on)))
+        try:
+            settle(key, "removed")
+        except SystemExit:
+            pass
+        assert state(key)[0] == "refuted", f"rests on {rests_on}: removed while its live copy's only row is itself removed ({state(key)})"
+        R.db().execute("UPDATE rows SET state = 'todo', outcome = NULL WHERE address = ?", (live,))
+        settle(key, "removed")
+        assert state(key) == ("settled", "removed"), f"rests on {rests_on}: not removed once its live copy has a row ({state(key)})"
+    key = row("selftest-live-none")
+    submit(key, dict(REMOVAL, disproof=dict(REMOVAL["disproof"], rests_on="not-in-use"), copies_in_use=[]))
+    answer(key, "agree")
+    settle(key, "removed")
+    assert state(key) == ("settled", "removed"), f"a removal that says no copy is live did not settle: {state(key)}"
+    key = row("selftest-live-unsaid")
+    submit(key, REMOVAL)
+    answer(key, "agree")
+    (S.out_dir(key) / "draft.json").write_text(json.dumps(dict(REMOVAL, disproof={k: v for k, v in REMOVAL["disproof"].items() if k != "rests_on"})))
+    try:
+        settle(key, "removed")
+    except SystemExit:
+        pass
+    assert state(key)[0] == "refuted", f"a removal whose draft says nothing of what it rests on settled: {state(key)}"
 
 
 def removal_by_recipe():
@@ -387,6 +574,29 @@ def sources_keep_their_names():
             check = {"id": "s", "source": ADDRESS, "file": name, "line": 2, "has": "function", "says": "-", "for": ["notes"]}
             status, found = DS.verify.run_check(check, 1, {})
             assert status == DS.verify.OK, f"a source check on {name} does not resolve: {found}"
+
+
+def second_only_source_asked_again():
+    """A dossier does not record the empty source of a negative from a second source alone (Blockscout gave no answer):
+    the next run asks again (#4056). A negative every site gave is recorded."""
+    from . import dossier as DS
+    work, old_work = Path(tempfile.mkdtemp(prefix="review-selftest-dossier-")), DS.WORK
+    try:
+        DS.WORK = work
+        for second_only, recorded in ((True, False), (False, True)):
+            key = f"selftest-second-only-{second_only}|{ADDRESS}"
+            folder = work / "dossier" / DS.key_dir(key)
+            folder.mkdir(parents=True)
+            (folder / "dossier.json").write_text(json.dumps({"row": {"address": ADDRESS}, "facts": {}, "implementation": None, "sources": {}}))
+            (DS.verify.SECOND_ONLY_SOURCES.add if second_only else DS.verify.SECOND_ONLY_SOURCES.discard)(ADDRESS)
+            DS.verify._SOURCES[ADDRESS] = {}
+            DS.ensure(key)
+            got = json.loads((folder / "dossier.json").read_text())["sources"]
+            assert (ADDRESS in got) == recorded, f"second-only {second_only}: the empty source is {'' if ADDRESS in got else 'not '}recorded"
+    finally:
+        DS.WORK = old_work
+        DS.verify._SOURCES.pop(ADDRESS, None)
+        DS.verify.SECOND_ONLY_SOURCES.discard(ADDRESS)
 
 
 def set_aside_unreviewed():
@@ -772,10 +982,10 @@ def main():
     scratch()
     failed = []
     for test in (settled_before_second_refuter, reopened_keeps_refutation, refuter_cannot_overwrite_the_draft, confirmed_value_needs_whose, submit_keeps_related, submit_reads_verification_live,
-                 clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
-                 file_keeps_a_card_it_just_wrote, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
+                 clean_leaves_no_pointer, save_keeps_neutral_notes, save_keeps_later_round, sync_keeps_main_steps, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
+                 file_keeps_a_card_it_just_wrote, removal_names_live_copies, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
-                 sources_keep_their_names, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, link_reaches_a_fixed_card,
+                 sources_keep_their_names, second_only_source_asked_again, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, link_reaches_a_fixed_card,
                  file_keeps_a_fixed_card_it_never_filed, sheet_finds_a_fixed_card,
                  dossier_skips_valuing_an_implementation, dossier_skips_valuing_an_empty_address, dossier_values_what_holds_something):
         try:

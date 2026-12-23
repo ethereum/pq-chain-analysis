@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Replace any allowed signer key with updateAllowedSigners before moving that signer's account to real code.
 evidence_level: source
 checks:
@@ -262,6 +263,11 @@ checks:
   for:
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -293,12 +299,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _isValidSigner recovers ECDSA directly against allowedSigners with no ERC-1271 path; updateAllowedSigners is onlyOwner on a live 3-of-5 Safe owner."
   claims: "d09b612166afbd02aef1d82d7b3d338616bae9701b1d93897e42cc281df47ae2"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "e48c36119b717f0deddee5c814f40ceb197ae4ab765537619a5d5a128c26f1e5"
 related: []
 ---
 
 ## What happens
 
-This paymaster sponsors gas or charges tokens for ERC-4337 operations after ECDSA recovery to an allowed signer. A signer whose account takes real code stops recovering, so operations it signs fail until the owner replaces that key with updateAllowedSigners; an EIP-7702 delegation keeps working.
+This paymaster sponsors gas or charges tokens for operations after ECDSA recovery to an allowed signer. A signer whose account takes real code stops recovering, so operations it signs fail until the owner replaces the key: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -326,3 +338,4 @@ validatePaymasterUserOp in BasePaymaster.sol (lines 35-42) requires the EntryPoi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -1,7 +1,7 @@
 ---
 id: bridgemintertl-d8878a2e-fixed-signer
 format: 2
-title: GREEN bridge mints stop if a signer key moves to real code
+title: Bridge mints stop if a signer key moves to real code
 status: confirmed
 severity: INFORMATIONAL
 justification: Both signer keys are set at deployment; if one moves to real code the mints stop until a new minter
@@ -25,7 +25,8 @@ value:
 activity:
   txs_90d: 36
 impact: liveness
-action: Keep both signer accounts free of real code, or deploy a new minter with new keys and move GREEN ownership
+unfixed: third-party
+action: Keep both signer accounts free of real code, or deploy a new minter with new keys and move the token's ownership
   to it first.
 evidence_level: source
 checks:
@@ -119,9 +120,35 @@ checks:
   call: '0xb2089a7069861c8d90c8da3aacab8e9188c0c531'
   fn: owner()(address)
   is: '0xd8878a2eC434D1661940d4B2591b03cbEF486ca8'
-  says: this bridge owns the GREEN token
+  says: this bridge owns the token at 0xb208
   for:
   - action
+  - what
+- id: setter
+  source: '0xd8878a2ec434d1661940d4b2591b03cbef486ca8'
+  file: BridgeMinterTL.sol
+  lines:
+  - 38
+  - 39
+  has: approver = _approver; notary = _notary;
+  says: approver and notary are written only in the constructor
+  for:
+  - notes
+- id: open-submit
+  source: '0xd8878a2ec434d1661940d4b2591b03cbef486ca8'
+  file: BridgeMinterTL.sol
+  lines:
+  - 96
+  - 97
+  has: external checkNonce(nonce) {
+  says: bridge has no caller check
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
   - what
 sources:
 - study: eip-8151-impact
@@ -147,12 +174,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bridge() (BridgeMinterTL.sol:96-125) needs approver and notary ecrecover signatures (134,175); keys set only in ctor (38-39), no ERC-1271, no pause or owner mint."
   claims: "83157d98670e659d3d91f111758230a57e625511bb6a7e61b8a91f7564c568ae"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Keys written only in the constructor (BridgeMinterTL.sol:38-39), bridge open (96-97), the token is owned by this contract, and the 48-hour hand-off (76-85) settle it"
+  claims: "a985c7dc855228229a4c839136639a9049352e011c08afbd1c8da0ad8babd988"
 related: []
 ---
 
 ## What happens
 
-This bridge mints GREEN only when two stored keys sign the mint with ECDSA. The constructor sets both keys. A key whose account takes real code stops counting; an EIP-7702 delegation keeps working. The owner can move GREEN to a new minter.
+This bridge mints its token when two constructor-set keys sign with ECDSA; anyone sends the call. A key account with real code cannot vouch there, as its code does not run in that call. Nothing replaces the keys, so mints stop until the owner moves the token to a new minter. EIP-7702 still works.
 
 ## Evidence
 
@@ -163,16 +196,16 @@ This bridge mints GREEN only when two stored keys sign the mint with ECDSA. The 
 
 ### Mechanism
 
-bridge (lines 96-125) calls checkEncoding for the approver and the notary; checkEncoding (128-135) returns signer == recoverSigner(...), which ends in ecrecover (line 175). Both keys are assigned only in the constructor (lines 38-39); the whole verified source has no other write. No ERC-1271 call exists, so a signer with real code is refused. The owner (a Safe) can call initiateTransferTokenOwnership and, after 48 hours, completeTransferTokenOwnership; the token's owner is this contract, so a new minter with new keys is the way to replace a key.
+bridge (lines 96-125) calls checkEncoding for the approver and the notary; checkEncoding (128-135) returns signer == recoverSigner(...), which ends in ecrecover (line 175). Both keys are assigned only in the constructor (lines 38-39); the whole verified source has no other write. No ERC-1271 call exists, so a signer with real code is refused. The owner can call initiateTransferTokenOwnership and, after 48 hours, completeTransferTokenOwnership; the token's owner is this contract, so a new minter with new keys is the way to replace a key. Amended text: bridge takes any caller (open-submit); the key's code never runs there to vouch, and only the constructor (setter) writes the keys.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a setter for the keys: none in the verified source (182 lines, read whole).
 - Ruled out: an ERC-1271 path: no call and no selector 1626ba7e in the bytecode.
-- Ruled out: idle contract: 36 calls in the 90 days to the block per the study's table; not cited as a check.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

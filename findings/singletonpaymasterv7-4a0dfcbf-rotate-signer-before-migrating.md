@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Before a signer's account moves to real code, add another key with addSigner and remove the old one with
   removeSigner.
 evidence_level: source
@@ -180,6 +181,11 @@ checks:
   - evidence-2
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -208,12 +214,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, claude-sonnet-5-5: Settled by source and node: ECDSA.recover then signers[] at SingletonPaymasterV7.sol:137-139,165-167, no 1271 selector, onlyOwner add/removeSigner, owner live; deposit 0 so dormant."
   claims: "b2d7c27e376efd2d29f5dfba09efe72b3542c35d4cc9f70cb8155211a3c8c309"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "d38a16a7fc15eff32b2323232018eadd9148b68bb6b9680c9716deddf921714e"
 related: []
 ---
 
 ## What happens
 
-This paymaster sponsors operations only when a key on its signer list signs them with ECDSA. Its EntryPoint deposit is 0, so nothing is sponsored now; anyone can fund it. Then a signer with real code breaks sponsorships; an EIP-7702 delegation keeps working. The owner can change the list.
+This paymaster sponsors operations only when a key on its signer list signs them with ECDSA; its deposit is 0, so it sponsors nothing until funded. Then a signer with real code breaks sponsorships: the recovery runs before any code of the signer. The owner can change the list.
 
 ## Evidence
 
@@ -243,3 +255,4 @@ _validateVerifyingMode (src/SingletonPaymasterV7.sol, line 137) and _validateERC
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

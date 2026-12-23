@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 113
 impact: liveness
+unfixed: no-vouch
 action: 'Kernel owners moving to real code: act by direct calls, or install a new owner or validator first.'
 evidence_level: source
 checks:
@@ -158,6 +159,11 @@ checks:
   - evidence-2
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -186,12 +192,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp and isValidSignatureWithSender only compare ECDSA recoveries (lines 46-78); preCheck lets the owner call directly, shown by eth_call; the path is live per a November user op"
   claims: "81393a5616c59218e7439d7592aa45b0fbb41aa419245d0de8dc518331defb88"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the module's validateUserOp recovers the stored owner; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "b79600bcc135559cfd7f7cb16be926b2cdd8a82c484165d2d88b2be25db41adf"
 related: []
 ---
 
 ## What happens
 
-This module approves a Kernel account's user operations and signed messages only when ECDSA recovers the owner stored for that account. An owner whose account takes real code loses those (an EIP-7702 delegation keeps them), but can still call its account directly.
+This module approves a Kernel account's user operations and signed messages only when ECDSA recovers the owner stored for that account. An owner whose account takes real code loses those: the recovery runs before any code of the owner. It can still call its account directly.
 
 ## Evidence
 
@@ -219,3 +231,4 @@ onInstall (line 21) stores the owner given by the calling account in ecdsaValida
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
