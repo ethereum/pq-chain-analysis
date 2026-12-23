@@ -45,8 +45,14 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The verifier's real signature validates one block before the operation and fails with one digit changed; the verifier is constant, the owner can take the ETH, and the path is open."
   claims: "b008b46c3f2f23552056d2db6069bb246a49a4bd3ece74b5e27f7435eaa8a205"
+- who: "skylenet:T-01a2a28a-0f45-7038-82b9-7d8c2379398b, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signature check runs only in EntryPoint validation; the verifier's real signature passes one block earlier and fails with one digit changed, and the verifier is constant"
+  claims: "95a3f6aeab86de69395475e7a5adb95f92cfa3b26e6525ca2d34b501d4713ec0"
 related: []
-unfixed: third-party
+unfixed: no-vouch
 checks:
 - id: verifier
   call: '0x5153ac0ca3034a167fa3b389a1c402673db44eac'
@@ -165,7 +171,7 @@ checks:
 
 ## What happens
 
-This paymaster pays gas for smart wallets and takes tokens, only for operations one verifier key has signed. If that key's account takes real code, no operation passes, and nothing replaces it. A wallet or bundler cannot make the key vouch. Wallets can still pay their own gas. The path is open.
+This paymaster pays gas for smart wallets and takes tokens, only for operations one verifier key has signed. If that key's account takes real code, no operation passes, and nothing replaces it. Its check runs only in validation, where the key cannot vouch. Wallets can still pay their own gas.
 
 ## Evidence
 
@@ -176,7 +182,7 @@ This paymaster pays gas for smart wallets and takes tokens, only for operations 
 
 ### Mechanism
 
-validatePaymasterUserOp (0x52b7512c), called by EntryPoint v0.7, reads a token, validity times, a price and a 65-byte signature from paymasterAndData, rebuilds the hash, recovers its signer with ecrecover and compares it with the constant verifier() 0xa541667d00d0e438f6467b6142e857318f407c43. A mismatch returns 1 as validation data, so the EntryPoint refuses the operation. The owner, the same account today, withdraws the ETH and tokens the contract itself holds by direct calls; no function takes back its deposit at the EntryPoint, 0.0095 ETH, which only sponsored operations spend. transferOwnership does not exist and would not change the verifier.
+validatePaymasterUserOp (0x52b7512c), called by EntryPoint v0.7, reads a token, validity times, a price and a 65-byte signature from paymasterAndData, rebuilds the hash, recovers its signer with ecrecover and compares it with the constant verifier() 0xa541667d00d0e438f6467b6142e857318f407c43. A mismatch returns 1 as validation data, so the EntryPoint refuses the operation. This runs in the validation phase, where the verifier's code cannot have run first, so it cannot vouch: no-vouch. The owner, the same account today, withdraws the ETH and tokens the contract itself holds by direct calls; no function takes back its deposit at the EntryPoint, 0.0095 ETH, which only sponsored operations spend. transferOwnership does not exist and would not change the verifier.
 
 ### Checks
 
@@ -194,3 +200,4 @@ validatePaymasterUserOp (0x52b7512c), called by EntryPoint v0.7, reads a token, 
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed: wallets and bundlers send the verifier's signature and lose the service.
+- 2026-12-23: #4831: the check runs only in EntryPoint validation, where the verifier's code cannot have run first; unfixed changed from third-party to no-vouch.
