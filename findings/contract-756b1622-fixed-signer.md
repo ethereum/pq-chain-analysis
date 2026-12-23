@@ -2,7 +2,7 @@
 id: contract-756b1622-fixed-signer
 format: 2
 title: Depositors cannot withdraw once the owner key's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each withdrawal needs the owner's signature; with real code there, depositors cannot vouch for it or replace it.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The owner's withdrawal passes one block before it was sent and fails with one digit changed; only the owner signs, no function replaces the owner, and the depositor's ETH stays locked."
+  claims: "00965c871aeea5299062716537212b80604c8a491704dbf984cd5fdc7d3d7481"
 related: []
 unfixed: third-party
 checks:
@@ -122,11 +128,41 @@ checks:
   for:
   - what
   - justification
+- id: tx
+  tx: '0x41f58cf2d05a8598a85e010ab142c954e8ccafe7c9ab7a83f41483423ad932e8'
+  to: '0x756b16229ece045a2452bd27b0d9794e6e8d10e5'
+  ok: true
+  says: the owner withdrew its own deposit
+  for:
+  - notes
+- id: real
+  call: '0x756b16229ece045a2452bd27b0d9794e6e8d10e5'
+  data: '0x0968f2640000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004119cb1077879af5ca265608e795b4518a3224a938a69b5c9b2bc0e1428ac6d90f6a2fe507557a7f364420b2c5977b1003fae7dfa79bad2977f391ce8c2ab2cf361b00000000000000000000000000000000000000000000000000000000000000'
+  at: 26321757
+  from: '0x4d335b4bf34f58597f9e4c8cfbadf5a4e5e587ab'
+  is: 0x
+  says: the owner's real withdrawal passes in the block before it was sent
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: changed
+  call: '0x756b16229ece045a2452bd27b0d9794e6e8d10e5'
+  data: '0x0968f2640000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000004119cb1077879af5ca265608e795b4518a3224a938a69b5c9b2bc0e1428ac6d90f6a2fe507557a7f364420b0c5977b1003fae7dfa79bad2977f391ce8c2ab2cf361b00000000000000000000000000000000000000000000000000000000000000'
+  at: 26321757
+  from: '0x4d335b4bf34f58597f9e4c8cfbadf5a4e5e587ab'
+  reverts_with: No permission!
+  says: the same withdrawal with one digit of the signature changed is refused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
 ---
 
 ## What happens
 
-This vault holds ETH that its users deposit. A user withdraws with a signature by the vault's owner, which the user sends. If the owner's account takes real code, every withdrawal is refused. The user cannot make the owner vouch, no function names another owner, and there is no other way out.
+This vault holds ETH its users deposit. A user withdraws with a signature by the vault's owner, which the user sends. If the owner's account takes real code, every withdrawal is refused, no function names another owner, and there is no other way out. The path is open.
 
 ## Evidence
 
@@ -148,7 +184,7 @@ deposit() credits the caller. withdraw(bytes) (0x0968f264) wants a deposit of th
 - owner() at block 26,660,000: 0x4d335b4bf34f58597f9e4c8cfbadf5a4e5e587ab
 - Sourcify and Routescan for 0x756b16229ece045a2452bd27b0d9794e6e8d10e5: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $4
-- The two withdrawals so far were the owner's own.
+- The two withdrawals so far were the owner's own; one is the transaction of check tx, which passes one block earlier as check real and is refused with one digit changed as check changed.
 - The payout is a call that forwards gas to the caller, not a 2,300-gas transfer.
 - Ruled out: an ERC-1271 path, a setter for the owner, an upgrade.
 

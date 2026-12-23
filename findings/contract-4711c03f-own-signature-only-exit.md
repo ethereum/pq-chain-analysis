@@ -2,7 +2,7 @@
 id: contract-4711c03f-own-signature-only-exit
 format: 2
 title: Bridged USDC stays stuck once the user's own account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Both exits, delivery and refund, need the user's signature and only one relayer sends them, so the user cannot vouch.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The relayer's real delivery passes one block before it was sent and fails with one digit changed; only the relayer can send, and the user cannot refund itself."
+  claims: "fcec00b76684a43e498ee6ad9f4cdb69b311f06acd307a5ef8be05c9a818e7ca"
 related: []
 unfixed: no-vouch
 checks:
@@ -104,6 +110,7 @@ checks:
   - evidence-2
   - justification
   - notes
+  - action
 - id: used
   tx: '0xef601e4ca04edb03e513fcfe02e282c08407d61d449ae53f78bffcf1a44dfa9d'
   to: '0x4711c03ffc4f5d621c6cf335a8673a6c8f439df7'
@@ -127,11 +134,34 @@ checks:
   for:
   - what
   - justification
+- id: deliver-real
+  call: '0x4711c03ffc4f5d621c6cf335a8673a6c8f439df7'
+  data: '0x321dc71a0000000000000000000000000000000000000000000000000000000000018232520e89c3885acd274550bf7abf1082c358aebab93a2a592a7bc76d4e2c5ee140000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee00000000000000000000000000000000000000000000000000000000001028de0000000000000000000000004885631c7335290adcdc4b6b95f97549f5a40edd00000000000000000000000000000000000000000000000000017d01053cdec60000000000000000000000000000000000000000000000000000000000000bb800000000000000000000000000000000000000000000000000009b898766031d000000000000000000000000000000000000000000000000000000006ada6b9f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000004885631c7335290adcdc4b6b95f97549f5a40edd0000000000000000000000004885631c7335290adcdc4b6b95f97549f5a40edd00000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000210c61087e096179a3f6c57db30434ea9e98839b0000000000000000000000000000000000000000000000000000000000000041d8713803370d58fb257f14cf05aea9af1fc2cc61ae0cd243bfd622b7466743325f12db252385d1d8d860158dc147f3f4bc9b28416181279bb10c207bc4b2e47a1c00000000000000000000000000000000000000000000000000000000000000'
+  at: 26243337
+  from: '0x4885631c7335290adcdc4b6b95f97549f5a40edd'
+  is: '0x000000000000000000000000000000000000000000000000000180da3c774f88'
+  says: the relayer's real delivery passes in the block before it was sent
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: deliver-changed
+  call: '0x4711c03ffc4f5d621c6cf335a8673a6c8f439df7'
+  data: '0x321dc71a0000000000000000000000000000000000000000000000000000000000018232520e89c3885acd274550bf7abf1082c358aebab93a2a592a7bc76d4e2c5ee140000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee00000000000000000000000000000000000000000000000000000000001028de0000000000000000000000004885631c7335290adcdc4b6b95f97549f5a40edd00000000000000000000000000000000000000000000000000017d01053cdec60000000000000000000000000000000000000000000000000000000000000bb800000000000000000000000000000000000000000000000000009b898766031d000000000000000000000000000000000000000000000000000000006ada6b9f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000004885631c7335290adcdc4b6b95f97549f5a40edd0000000000000000000000004885631c7335290adcdc4b6b95f97549f5a40edd00000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000210c61087e096179a3f6c57db30434ea9e98839b0000000000000000000000000000000000000000000000000000000000000041d8713803370d50fb257f14cf05aea9af1fc2cc61ae0cd243bfd622b7466743325f12db252385d1d8d860158dc147f3f4bc9b28416181279bb10c207bc4b2e47a1c00000000000000000000000000000000000000000000000000000000000000'
+  at: 26243337
+  from: '0x4885631c7335290adcdc4b6b95f97549f5a40edd'
+  reverts_with: '0xf645eedf'
+  says: the same delivery with one digit of the user's signature changed is refused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
 ---
 
 ## What happens
 
-This contract receives USDC that a user sent from another chain with a signed order. One relayer swaps and delivers it, or refunds it after a deadline. Both check the user's signature here. If the user's account takes real code first, both fail, and the user cannot send either call to vouch in it.
+This contract receives USDC from another chain with a signed order. One relayer swaps and delivers it, or refunds it after a deadline; both check the user's signature. If the user's account takes real code first, both fail, and the user cannot vouch in the relayer's call. The path is open.
 
 ## Evidence
 
@@ -155,6 +185,7 @@ This contract receives USDC that a user sent from another chain with a signed or
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - The calls at the block run with an order of 1 USDC placed by override (the order's amount less the 0.17% bridge fee, and the matching USDC balance).
 - The contract holds no USDC at the block: an order stays here only between arrival and delivery or refund.
+- The relayer's real delivery passes one block before it was sent; with one digit of the user's signature changed it is refused with ECDSAInvalidSignature (checks deliver-real, deliver-changed).
 - Ruled out: an ERC-1271 path, a setter for the relayer, an upgrade, an exit by the user.
 
 ### History

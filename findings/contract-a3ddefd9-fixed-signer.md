@@ -2,7 +2,7 @@
 id: contract-a3ddefd9-fixed-signer
 format: 2
 title: USDC deposits stop here once one of the fixed signers' keys has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Deposits need signatures by fixed keys; with real code there, users cannot vouch for them and nothing replaces them.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The deposit and settlement pass one block before they were sent and fail with one digit changed; the signers are fixed, the bridge is not paused, and no function replaces them."
+  claims: "a629baea54356b84ac3eeb5e522f777a59fc5dee1d9727c26d6da7fc8b04ffc4"
 related: []
 unfixed: third-party
 checks:
@@ -111,6 +117,7 @@ checks:
   - justification
   - action
   - notes
+  - evidence-3
 - id: no-setter-2
   selector: '0xa3ddefd9a1d38db4715878bb5f623234b3695bd1'
   fn: setSigner(address)
@@ -120,6 +127,7 @@ checks:
   - justification
   - action
   - notes
+  - evidence-3
 - id: no-1271
   bytecode: '0xa3ddefd9a1d38db4715878bb5f623234b3695bd1'
   has: 1626ba7e
@@ -134,11 +142,19 @@ checks:
   for:
   - what
   - justification
+- id: paused
+  call: '0xa3ddefd9a1d38db4715878bb5f623234b3695bd1'
+  fn: paused()(bool)
+  is: 'false'
+  says: the bridge is not paused at the block
+  for:
+  - what
+  - notes
 ---
 
 ## What happens
 
-This USDC bridge takes a deposit, and later settles it, only with signatures by several of its signers. The signers are set at deployment and no function changes them. If too many of their accounts take real code, deposits are refused. A user who sends a deposit cannot make the signers vouch.
+This USDC bridge takes a deposit, and later settles it, only with signatures by several signers set at deployment; no function changes them. If too many of their accounts take real code, deposits are refused, and a user cannot make the signers vouch. The path is open.
 
 ## Evidence
 
@@ -163,6 +179,7 @@ This USDC bridge takes a deposit, and later settles it, only with signatures by 
 - All six calls so far were sent by 0xa687090c, for deposits of 1 USDC.
 - Another sender of the same real call passes too, so the path is open to users.
 - The contract holds no USDC at the block.
+- The bridge is not paused at the block (check paused).
 - Ruled out: an ERC-1271 path, a setter for the signers, an upgrade.
 
 ### History

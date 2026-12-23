@@ -2,7 +2,7 @@
 id: contract-9904d7d4-fixed-signer
 format: 2
 title: Nobody can launch a token here once the stored signing key has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each launch needs a signature by one key set at deployment; with real code there, launchers cannot vouch for it.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The real launch passes one block before it was sent and fails with one digit changed; the signing key is in slot 0, with no setter and no function that changes it."
+  claims: "e784bc5a0576fa344a740e5378552ed2eecc2d95ee9a559b96b3496b4b4a083a"
 related: []
 unfixed: third-party
 checks:
@@ -120,7 +126,7 @@ checks:
 
 ## What happens
 
-This launcher creates a token and its Uniswap v4 pool, only with a signature by one key stored at deployment. If that key's account takes real code, every launch is refused. The launcher who sends the call cannot make the key vouch, and no function stores another key.
+This launcher creates a token and its Uniswap v4 pool, only with a signature by one key stored at deployment. If that key's account takes real code, every launch is refused. The launcher who sends the call cannot make the key vouch, and no function stores another key. The path is open.
 
 ## Evidence
 

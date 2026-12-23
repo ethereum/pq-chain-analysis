@@ -2,7 +2,7 @@
 id: contract-14cf439e-fixed-signer
 format: 2
 title: A bridge gets no new checkpoints once its fixed validators have real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each checkpoint needs the fixed validators' signatures; with real code there, senders cannot make them vouch.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checkpoint signature passes one block before it was sent and fails with one digit changed; the validator hash is unchanged, no function replaces it, and the vault names this contract."
+  claims: "363bd4f61560245f6d91dc3192cfb32113fe59c5e6768b6b7af5cc4bd7fa6966"
 related: []
 unfixed: third-party
 checks:
@@ -129,7 +135,7 @@ checks:
 
 ## What happens
 
-This contract stores checkpoints of another chain, each signed by a fixed set of validators. A USDC vault checks withdrawals against them. If too many validators' accounts take real code, no new checkpoint is accepted. Whoever sends one cannot make the validators vouch, and nothing replaces them.
+This contract stores checkpoints of another chain, signed by a fixed set of validators; a USDC vault checks withdrawals against them. If too many validators' accounts take real code, no new checkpoint is accepted, and nothing replaces them. The path is open.
 
 ## Evidence
 

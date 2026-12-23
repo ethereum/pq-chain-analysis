@@ -2,7 +2,7 @@
 id: contract-16b628a4-signed-shortcut-lost
 format: 2
 title: Users with real code can no longer have a relayer move their USDC here
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only a user's own move to real code breaks its signed transfer; it can still send the USDC itself.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The relayer's real call passes one block before it was sent and fails with one digit changed; only the relayer can send, and the user keeps the direct USDC transfer."
+  claims: "f248d3676f7b9f656e877e172e6930b0623f8185d49480cfe84e5e7b8dc4f411"
 related: []
 unfixed: no-vouch
 checks:
@@ -83,6 +89,7 @@ checks:
   - evidence-2
   - justification
   - notes
+  - action
 - id: used
   tx: '0xd2773313a250c415da18687e20c7f9fe3d812f60afac053a96bc2691beb1b13f'
   to: '0x16b628a4308c4932758bdba1f949b3d7960fa4a8'
@@ -104,11 +111,34 @@ checks:
   for:
   - what
   - justification
+- id: real
+  call: '0x16b628a4308c4932758bdba1f949b3d7960fa4a8'
+  data: '0xfcee4d58000000000000000000000000b64a53def402e93b7faa484f0a65d0a40a8be2b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b206fa7000000000000000000000000000000000000000000000000000000000000001c062f2dc41ab166d5f4e5deb53363ae4b3d63fc5bc11ac49e3e7da5ee56db5cd16100463fa49e036350105e496ee7a1c1e196bb9c793faf70e79e305269901689'
+  at: 26631431
+  from: '0xb64a53def402e93b7faa484f0a65d0a40a8be2b4'
+  is: 0x
+  says: the relayer's real call passes in the block before it was sent
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: changed
+  call: '0x16b628a4308c4932758bdba1f949b3d7960fa4a8'
+  data: '0xfcee4d58000000000000000000000000b64a53def402e93b7faa484f0a65d0a40a8be2b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b206fa7000000000000000000000000000000000000000000000000000000000000001c062f2dc41ab166d5f0e5deb53363ae4b3d63fc5bc11ac49e3e7da5ee56db5cd16100463fa49e036350105e496ee7a1c1e196bb9c793faf70e79e305269901689'
+  at: 26631431
+  from: '0xb64a53def402e93b7faa484f0a65d0a40a8be2b4'
+  reverts_with: '0x5cd5d233'
+  says: the same call with one digit of the signature changed is refused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
 ---
 
 ## What happens
 
-This helper moves all the USDC a user has approved to it, on the user's signature. Only one relayer can submit that signature. If the user's account takes real code, the signature is refused, and the user cannot send the call to vouch in it. It can still send its USDC itself.
+This helper moves all the USDC a user has approved to it, on the user's signature, which only one relayer can submit. If the user's account takes real code, the signature is refused, and the user cannot vouch in the relayer's call. It can still send its USDC itself. The signed path is open.
 
 ## Evidence
 
@@ -131,6 +161,7 @@ This helper moves all the USDC a user has approved to it, on the user's signatur
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - The contract holds nothing. The one use so far was the relayer signing for itself.
 - The direct way to the same end is the user's own USDC transfer to the receiver.
+- The relayer's real call passes one block before it was sent; with one digit of the signature changed it is refused (checks real, changed).
 - Ruled out: an ERC-1271 path, a setter for the relayer, an upgrade.
 
 ### History

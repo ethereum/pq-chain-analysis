@@ -2,7 +2,7 @@
 id: contract-3f295a71-fixed-signer
 format: 2
 title: Bridge withdrawals stop once too many validator keys have real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Validators sign each withdrawal and their own replacement; with real code there, only an upgrade gets users paid.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The withdrawal passes one block before it was sent and fails with one digit changed; the validator hash is unchanged, the owner can upgrade, and the bridge is not paused."
+  claims: "8d43364f70f25677f8cd92aab2eaa23925424d7af2889c23d78fe1a45fe591b2"
 related: []
 unfixed: third-party
 checks:
@@ -82,6 +88,7 @@ checks:
   for:
   - what
   - notes
+  - evidence-2
 - id: owner
   storage: '0x3f295a715848e31d00c04ce196a7cc666424c76a'
   slot: '0x9016d09d72d40fdae2fd8ceac6b6234c7706214fd39c1cd1e609a0528c199300'
@@ -122,11 +129,19 @@ checks:
   for:
   - what
   - justification
+- id: paused
+  call: '0x3f295a715848e31d00c04ce196a7cc666424c76a'
+  fn: paused()(bool)
+  is: 'false'
+  says: the bridge is not paused at the block
+  for:
+  - what
+  - notes
 ---
 
 ## What happens
 
-This bridge pays a user's withdrawal, sent by anyone, only with signatures by validators holding enough voting power. Validators are replaced only with signatures of the present ones. If too many take real code, withdrawals stop, and senders cannot make them vouch. The owner can upgrade the bridge.
+This bridge pays a user's withdrawal, sent by anyone, only with validators' signatures of enough power. Validators are replaced only by the present ones' signatures. If too many take real code, withdrawals stop and senders cannot make them vouch. The owner can upgrade. The withdrawal path is open.
 
 ## Evidence
 
@@ -151,13 +166,11 @@ The address is a UUPS proxy to 0xcbe0d91b7fbd8cc9fa207759b6c659c2b781c04c. batch
 - Deposits (0xf19ed6be, 0x0ccd9329, 0x20241c08) keep working while withdrawals fail.
 - The five withdrawals so far were sent by 0xf1cd0e9b.
 - The bridge holds no ETH; what it holds in unpriced tokens was not counted.
+- The bridge is not paused at the block (check paused); the implementation's upgradeToAndCall works for the owner (check upgrade).
 - Ruled out: an ERC-1271 path, a direct change of the validators.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-
-### Questions
-
-- Is the implementation 0xcbe0d91b7fbd8cc9fa207759b6c659c2b781c04c upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed: others send the validators' signatures and users lose their withdrawals.
+- 2026-12-23: answered the open question: the implementation has upgradeToAndCall and the owner can call it (check upgrade); the bridge is not paused (check paused).
