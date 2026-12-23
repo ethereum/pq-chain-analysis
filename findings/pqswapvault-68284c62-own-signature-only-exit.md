@@ -2,7 +2,7 @@
 id: pqswapvault-68284c62-own-signature-only-exit
 format: 2
 title: Vault cannot be emptied once its ECDSA key's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Funds leave only with this key's signature; the vault has no recovery and no function that names another key.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25a6b-6a94-71b1-bb08-4cc5ad8d4476, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The clone forwards to the verified implementation whose source requires both signatures for every exit and disables recovery at recMode 0, and the vault's own args name its ECDSA key with recovery off, so only that key's signature moves funds and its account can vouch."
+  claims: "e1c5ae7145df84650d519bcc948acb78c2beae60b11186acae8a224e9e179f15"
 related:
 - pqswapvault-560cd12b-own-signature-only-exit
 - pqswapvault-04959efc-own-signature-only-exit
