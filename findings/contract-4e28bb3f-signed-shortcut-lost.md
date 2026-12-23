@@ -2,7 +2,7 @@
 id: contract-4e28bb3f-signed-shortcut-lost
 format: 2
 title: Exchange users with real code cannot trade, but can still withdraw themselves
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Breaks only for a user with real code: an operator sends the signed calls, so it cannot vouch; its own exit still pays.'
 category: migration-notice
@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x4e28bb3f33b62499edee844f02953b87098beed9#code
   proxy_of: null
-  copies: 1
-  family: null
+  copies: 4
+  family: 4379653ad3f912cf53d8c0dfc9499bed
   upgradeable: null
   admin: null
 value:
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a140-d5e9-7562-9ad6-a82487dba793, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Trade passes only from the operator and fails with a changed signature; both depositors lack the trade and withdraw roles, and the direct exit pays after the capped delay."
+  claims: "3ce1b703fc60bc977e563b5aabf8a7c8658f63234a2efefd4dc5217b46c48f24"
 related:
 - exchange-01330204-signed-shortcut-lost
 unfixed: no-vouch
@@ -131,6 +137,74 @@ checks:
   says: a depositor may not send signed withdrawals itself
   for:
   - justification
+  - notes
+- id: user2-no-trade
+  call: '0x4e28bb3f33b62499edee844f02953b87098beed9'
+  fn: hasRole(address,string)(bool)
+  args:
+  - '0x0d8f221b427706e2794fa8fa85410b35762a0d44'
+  - trade
+  is: false
+  says: the other depositor may not send trades itself
+  for:
+  - justification
+  - notes
+- id: user2-no-withdraw
+  call: '0x4e28bb3f33b62499edee844f02953b87098beed9'
+  fn: hasRole(address,string)(bool)
+  args:
+  - '0x0d8f221b427706e2794fa8fa85410b35762a0d44'
+  - withdraw
+  is: false
+  says: the other depositor may not send signed withdrawals itself
+  for:
+  - justification
+  - notes
+- id: deployer-trade
+  call: '0x4e28bb3f33b62499edee844f02953b87098beed9'
+  fn: hasRole(address,string)(bool)
+  args:
+  - '0xc513038a8fe8f29319def30c0de6d89c0277baba'
+  - trade
+  is: true
+  says: the deployer holds the trade role
+  for:
+  - notes
+- id: deployer-withdraw
+  call: '0x4e28bb3f33b62499edee844f02953b87098beed9'
+  fn: hasRole(address,string)(bool)
+  args:
+  - '0xc513038a8fe8f29319def30c0de6d89c0277baba'
+  - withdraw
+  is: true
+  says: the deployer holds the withdraw role
+  for:
+  - notes
+- id: fee-account
+  call: '0x4e28bb3f33b62499edee844f02953b87098beed9'
+  fn: feeAccount()(address)
+  is: '0x71a98512f026a1c2e217e436a6875b7977b0a540'
+  says: the operator is also the fee account
+  for:
+  - notes
+  - whose
+- id: op-code
+  code: '0x71a98512f026a1c2e217e436a6875b7977b0a540'
+  is: empty
+  says: the operator account has no code
+  for:
+  - notes
+- id: user-code
+  code: '0x24ab4dc49c33ed41f6dd8166fcc52103e7433a11'
+  is: empty
+  says: the first depositor has no code
+  for:
+  - notes
+- id: user2-code
+  code: '0x0d8f221b427706e2794fa8fa85410b35762a0d44'
+  is: empty
+  says: the other depositor has no code
+  for:
   - notes
 - id: exit-pays
   call: '0x4e28bb3f33b62499edee844f02953b87098beed9'
@@ -301,7 +375,7 @@ The code of 0x013302040c3bc03b68fbde41d10b93ccf5f561b2 (verified, `related`), by
 
 The direct exit: withdrawRequest records a withdrawal for msg.sender and withdrawUser pays it once the delay has passed. ETH leaves by a 2,300-gas transfer that the holder sends itself, so it is not a lock (#3455).
 
-Roles at the block: 0x71a98512f026a1c2e217e436a6875b7977b0a540 (the operator, also feeAccount) has trade, withdraw, transfer tokens, forced, change delay and claim; the deployer 0xc513038a8fe8f29319def30c0de6d89c0277baba has those and admin. The two other depositors have none of them.
+Roles at the block: 0x71a98512f026a1c2e217e436a6875b7977b0a540 (the operator, also feeAccount) has trade, withdraw and change delay (the cap checks); the deployer 0xc513038a8fe8f29319def30c0de6d89c0277baba has trade and withdraw. The two other depositors have neither role.
 
 Depositors at the block: the operator 0.01 ETH, 0x24ab4dc49c33ed41f6dd8166fcc52103e7433a11 0.005 ETH, 0x0d8f221b427706e2794fa8fa85410b35762a0d44 0.0011 ETH; together they are the whole 0.0161 ETH credited. All three accounts have no code.
 
