@@ -195,6 +195,13 @@ checks:
   says: 'the owner can also take any token out with rescueToken'
   for:
   - notes
+- id: head-code
+  code: '0x98ffaf291c3caf8cfd6b0fc3dfd6c8bfd9b55301'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
@@ -207,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
   claims: "0375b315bac90fa8352a03c2e13b24af84e491910e9c73ff9691ff037b26d400"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "41f18e7efbd3984cb7a83c5a9563b56884dad41648eb92bdd6f21f83acc3812c"
 related: []
 ---
 
@@ -225,7 +238,7 @@ This vault keeps users' EHX and gives it back only to the user itself, in a call
 
 withdraw and withdrawAll carry a check that reads the caller's code size, and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. The vault holds 7,630 EHX itself and stakes the rest in a farm. The admin can take any token out with inCaseTokensGetStuck, and the owner with rescueToken, so either could repay a refused user by hand; nothing obliges them to.
 
-At the block, 11 accounts have a deposit, 2,275,009.92 EHX vault shares in all; 1 of them has code, an EIP-7702 delegation, with 192,775.26 EHX vault shares. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 11 accounts have a deposit, 2,275,009.92 EHX vault shares in all; 1 of them has code, an EIP-7702 delegation, with 192,775.26 EHX vault shares. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -239,3 +252,4 @@ At the block, 11 accounts have a deposit, 2,275,009.92 EHX vault shares in all; 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 11 depositors, 1 with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

@@ -148,6 +148,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0x5f624425c9f8a461b38797e60a32fb70dd723c3f'
+  is: delegation
+  at: 26691755
+  says: at the head the user with code still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
@@ -160,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimTokens refuses a coded caller and pays an uncoded one; Allotments for the 2,153 allotted addresses give 1,785 users owed 1,462,698,322.19 PYE, 35 with code."
   claims: "fd2fbefabe6b103a032b69fbffa5fc4227e1b31c57d705d8e90a84f8a6838964"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "80655e77391628ef5a2d4a6c888d4c8f7ebfc0b5fdacfc8468781dd9dde1093d"
 related: []
 ---
 
@@ -178,7 +191,7 @@ This contract holds PYE and two related tokens that its owner set aside for 1,78
 
 claimTokens carries notContract, which reads the caller's code size and compares the caller with tx.origin. It pays the caller what is left of its PYE allotment and its share of APPLEPYE and CHERRYPYE. The owner can change an allotment with setAllotment; nothing obliges it to move a refused user's to another account.
 
-At the block, 1,785 users can still claim 1,462,698,322.19 PYE in all; 35 of them have code. The contract holds 1,462,698,322.19 PYE. PYE has no price source here, so the value on this card leaves it out. A delegated account can clear its delegation with its key and then call again; code adopted in place under EIP-8298 would stay.
+At the block, 1,785 users can still claim 1,462,698,322.19 PYE in all; 35 of them have code. The contract holds 1,462,698,322.19 PYE. PYE has no price source here, so the value on this card leaves it out. A delegated account can clear its delegation with its key and then call again; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the 35 still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -191,3 +204,4 @@ At the block, 1,785 users can still claim 1,462,698,322.19 PYE in all; 35 of the
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4710: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the users with code are EIP-7702 delegations.

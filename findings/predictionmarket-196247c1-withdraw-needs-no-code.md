@@ -201,6 +201,13 @@ checks:
   for:
   - notes
 
+- id: head-code
+  code: '0xfc8433e78f40b0dab7ce2e026c79837aa1818e97'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -213,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: claim(uint256[]) carries notContract reading account.code.length, pays msg.sender its bets and winnings, and reverts with 'Contract not allowed' once the caller has code. The contract holds 391,841.09 HILO; two winners have EIP-7702 delegations, 0xfc8433e7 (12,500 HILO bear bet on round 197) and 0x786f1476 (2,000 HILO bear bet on round 100), both claimable today and refused for their coded account, passing once the delegation is cleared; recoverToken refuses the bet token. No other card covers this address."
   claims: "98cc46d42e8d09207c99a7be95d7232c052382c6b3262cb4df51aff2f5801102"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "b16c4649c4bcf4008187eb3638f26e238d4b670e64ad1e8e9b4a69c6ba943c3f"
 related: []
 ---
 
@@ -231,7 +244,7 @@ In this betting market users bet HILO on a price going up or down. A winner has 
 
 claim(uint256[]) carries notContract, which reads the caller's code size, and pays the caller its bets and winnings of the rounds it names. betBull and betBear carry the check too. The owner can't move the bet token: recoverToken refuses it.
 
-At the block, 14 accounts have open winning bets, 219,969.85 HILO staked on them; 2 of these accounts have code, both EIP-7702 delegations: 0xfc8433e7 (12,500 HILO on round 197) and 0x786f1476 (2,000 HILO on round 100). The contract holds 391,841.09 HILO. A delegated account can clear its delegation with its key and then claim; code adopted in place under EIP-8298 would stay.
+At the block, 14 accounts have open winning bets, 219,969.85 HILO staked on them; 2 of these accounts have code, both EIP-7702 delegations: 0xfc8433e7 (12,500 HILO on round 197) and 0x786f1476 (2,000 HILO on round 100). The contract holds 391,841.09 HILO. A delegated account can clear its delegation with its key and then claim; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the accounts with code still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -244,3 +257,4 @@ At the block, 14 accounts have open winning bets, 219,969.85 HILO staked on them
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

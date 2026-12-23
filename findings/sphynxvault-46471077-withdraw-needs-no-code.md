@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: notContract refuses an account with code, 2 coded holders read as delegation with stakes, shares and held SPHYNX match, origin guard and admin exit source match."
   claims: "b28ec3109762e5ac48555f6bd5cbf874f97a98e99aa7a5cccb037aeeca106f0d"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "4be28a570da0146c36d7d2c874d4e78cc57c189df98ab5c22df45894ce3493cf"
 related: []
 checks:
 - id: plain
@@ -210,6 +216,13 @@ checks:
   says: "the check also requires the caller to be the transaction's origin"
   for:
   - notes
+- id: head-code
+  code: '0x9ec7e00cc5cded7e2d82051e8621def12b46c500'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 ---
 
 ## What happens
@@ -225,7 +238,7 @@ This vault keeps users' SPHYNX and gives it back only to the user itself, in a c
 
 ### Mechanism
 
-withdraw and withdrawAll read the caller's code size and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. The vault stakes the SPHYNX in a farm. Its admin can pull everything from the farm (emergencyWithdraw) and take tokens out with inCaseTokensGetStuck; nothing obliges it to repay a refused user. At the block 25 accounts have a deposit, 15,509,480.25 shares in all, against 16,983,916.70 SPHYNX counted by the vault; 2 of them have code, EIP-7702 delegations, with 32,714.55 shares. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+withdraw and withdrawAll read the caller's code size and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. The vault stakes the SPHYNX in a farm. Its admin can pull everything from the farm (emergencyWithdraw) and take tokens out with inCaseTokensGetStuck; nothing obliges it to repay a refused user. At the block 25 accounts have a deposit, 15,509,480.25 shares in all, against 16,983,916.70 SPHYNX counted by the vault; 2 of them have code, EIP-7702 delegations, with 32,714.55 shares. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 2 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -243,3 +256,4 @@ withdraw and withdrawAll read the caller's code size and pay only the caller. Th
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4654: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4717: checked; the exit, holders and guards re-read at block 26660000.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

@@ -148,6 +148,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0x13806cde4d60a62c342878dbb7df144e7527f350'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
@@ -160,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawWrap refuses a coded caller and pays an uncoded one; userBalanceInternal over every holder sums to _totalSupply2; seven users hold 0.0700031 fETH, one coded."
   claims: "a1b11e4039c9c3a1a44d78750ec8257e797374527aff19540e7dd551ccf96978"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "24ab7fd0d1f8ccd868abea4390f850d0aa6b7e86ea3a340c856ae6d2373f4b52"
 related: []
 ---
 
@@ -178,7 +191,7 @@ This trading pool keeps a wrapped ETH (fETH) balance for 7 users and pays it onl
 
 withdrawWrap carries noContract, which refuses a caller that has code, and pays the caller up to its recorded balance. withdrawToken, for the pool's other token, carries the same check; that token refuses the pool's transfers for everyone tried, so it adds nothing.
 
-At the block, 7 users have fETH balances, 0.0700031 in all; 1 of them has code. The contract holds 0.317147 fETH. fETH has no price source here, so the value on this card leaves it out. A delegated account can clear its delegation with its key and then call again; code adopted in place under EIP-8298 would stay.
+At the block, 7 users have fETH balances, 0.0700031 in all; 1 of them has code. The contract holds 0.317147 fETH. fETH has no price source here, so the value on this card leaves it out. A delegated account can clear its delegation with its key and then call again; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -191,3 +204,4 @@ At the block, 7 users have fETH balances, 0.0700031 in all; 1 of them has code. 
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4710: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

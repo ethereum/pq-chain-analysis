@@ -2,7 +2,7 @@
 id: contract-ffff5ff5-signed-shortcut-lost
 format: 2
 title: Operator cannot collect a user's signed payment once its account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The user keeps its tokens and can pay by a direct transfer; only the operator's signed collection stops.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a210-3acf-7082-a3ac-ff1637665208, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The relayer's claim passes one block before it was sent and fails with one digit changed; the user's call is refused, no ERC-1271 path exists, and a direct USDT transfer passes with code at the user."
+  claims: "f4f3674952ae442f009c30d829d4201efb1419fb70936468801d67e1405e4b38"
 related: []
 checks:
 - id: moved
@@ -101,6 +107,20 @@ checks:
   for:
   - what
   - notes
+- id: direct
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  data: '0xa9059cbb0000000000000000000000001c523baa055b8d32374fe428046079cdddb5dd430000000000000000000000000000000000000000000000000000000000989680'
+  at: 26077620
+  from: '0x3e12f87ab993b1cc1819ea0c152098ebae4fca25'
+  override:
+    '0x3e12f87ab993b1cc1819ea0c152098ebae4fca25':
+      code: '0x60006000f3'
+  is: '0x'
+  says: the user can pay the treasury directly with its USDT when its account has code
+  for:
+  - what
+  - justification
+  - action
 - id: no-1271
   bytecode: '0xffff5ff5a1634da9359edc73a1332cbdcf5b0630'
   has: 1626ba7e
@@ -141,11 +161,15 @@ claim (0x2ada8a32: user, nonce, deadline, signature) wants the constant relayer 
 - owner() and admin() at block 26,680,000: no answer
 - Sourcify and Routescan for 0xffff5ff5a1634da9359edc73a1332cbdcf5b0630: not verified
 - value at block 26,680,000: 0.00 ETH + 0 priced tokens = $0
-- The three claims seen moved no tokens.
+- One of the three claims seen moved 10 USDT to the treasury; another forwarded the 0.0003 ETH the contract held; the third moved nothing.
 - The direct way to the same end is the user's own token transfer.
 - Ruled out: an ERC-1271 path; a lock, since the contract keeps no tokens of the user.
+- Its whole history (Xatu canonical_execution_transaction, to block 26,692,031) has the claim function called only from the relayer 0xff0db76e72a60686a5cc6e347fc58cedff9dbfdd; the users' transactions to it are plain ETH transfers.
+- The user's direct USDT transfer to the treasury passes with code set at the user (check direct).
+- The signed path is live at the block: the relayer is a constant and no pause or end exists.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4768, a second reading of the rows #4674 set aside: every signed function, its caller gate, and calls at the block. Filed on the lead's ruling of 2026-12-23 on #4768: a refused signature leaves the signer its tokens and a direct way to pay, so the card gives no unfixed reason.
+- 2026-12-23: confirmed for #4791: the whole history has only the operator sending the signed call; the user's direct transfer passes with code at the user (check direct); no unfixed reason.

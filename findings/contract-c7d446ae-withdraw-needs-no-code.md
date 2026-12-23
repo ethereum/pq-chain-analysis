@@ -645,6 +645,13 @@ checks:
   says: 'one of the 32 coded stakers has its DIONE stake'
   for:
   - notes
+- id: head-code
+  code: '0x878c23428843f6a10472f68067384bc1c88631a1'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -657,6 +664,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw reverts ONLY_EOA_ALLOWED from a staker with code (run through the proxy, before and after a byte of code); 32 coded stakers each read; owner paths pay no holder; ProxyAdmin owner is live"
   claims: "d674f4e78c05b1fce908decf6bc03ddf2bec615e3a2506019cea88f7164a949d"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "dd9533b0655f0210e8de1c2c69b081f35e89e3b27fa8829254f1ec26a7039de3"
 related: []
 ---
 
@@ -675,7 +688,7 @@ This pool keeps the DIONE that users stake and gives it back only to the staker 
 
 This is a proxy; it runs the code at 0x7eb03a34, whose source is not verified. withdraw() pays the caller's whole stake and requires that the caller has no code ("ONLY_EOA_ALLOWED"); it also compares the caller with the transaction's origin. The owner, 0xbb2a5654, has no call that pays a stake to its holder: recoverWrongTokens refuses DIONE, and massWithdraw, closed until the owner opens the withdrawal stage, sends each stake and its reward to the burn address. The proxy's admin is a ProxyAdmin owned by 0xbb2a5654, an account without code that has sent transactions. Only its upgrade would let an account with code out in place; nothing obliges it to.
 
-At the block, 360 accounts have 1,043,183,096.5 DIONE staked; 32 of them have code, all of it EIP-7702 delegations, with 134,908,802.17 DIONE. The contract holds 1,005,223,684.38 DIONE, less than the recorded total, so whoever leaves first is paid first. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay.
+At the block, 360 accounts have 1,043,183,096.5 DIONE staked; 32 of them have code, all of it EIP-7702 delegations, with 134,908,802.17 DIONE. The contract holds 1,005,223,684.38 DIONE, less than the recorded total, so whoever leaves first is paid first. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 32 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -689,3 +702,4 @@ At the block, 360 accounts have 1,043,183,096.5 DIONE staked; 32 of them have co
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

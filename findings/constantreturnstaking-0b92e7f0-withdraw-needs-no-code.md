@@ -143,6 +143,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0x1d80ba0ee02eab793e390da21bdece91a43e3aef'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -155,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the holder list's 28 stakers and one delegated refusal re-run at the block; no other function returns a stake."
   claims: "5a37db438570ccefc8ce12a2db4856e5cf2ce34c28afe0eb9783e800244f59a9"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "964f51b2903b4ecd3eff3ac81a51a849f1719ac797259214e1c78f67d2ef2910"
 related: []
 ---
 
@@ -173,7 +186,7 @@ This DYP staking pool keeps the DYP that users put in and gives it back only to 
 
 unstake carries a check that reads the caller's code size, and pays only the caller. The owner can move tokens out with claimAnyToken once a waiting time is over, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 28 accounts have a stake, 35,511.5 DYP in all; 1 of them has code, an EIP-7702 delegation, with 2,545.89 DYP. The contract holds 0.495713 DYP, less than the recorded total, so whoever withdraws first is paid first. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. The executed calls take out 0.1 DYP, because the pool holds too little for a full withdrawal.
+At the block, 28 accounts have a stake, 35,511.5 DYP in all; 1 of them has code, an EIP-7702 delegation, with 2,545.89 DYP. The contract holds 0.495713 DYP, less than the recorded total, so whoever withdraws first is paid first. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. The executed calls take out 0.1 DYP, because the pool holds too little for a full withdrawal. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -186,3 +199,4 @@ At the block, 28 accounts have a stake, 35,511.5 DYP in all; 1 of them has code,
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

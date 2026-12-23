@@ -159,6 +159,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0x50a60cab62375e1207ee2770a3b11035793bd418'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -171,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the delegated staker's refusal and the VEN balance re-run at the block; no other function returns the stake."
   claims: "d6e259c04d5ef65fd0cb0d9fd3b63616cfb2de3f9eea279861f1465e60cde55d"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "712f83de01404dbd318878cfd2f202a0445abd01023cdbe9d0f87b9cf75d82e3"
 related: []
 ---
 
@@ -189,7 +202,7 @@ This VEN staking pool keeps the VEN that users put in and gives it back only to 
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can move tokens out with transferAnyERC20Token once a waiting time is over, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 21 accounts have a stake, 11,871.91 VEN in all; 3 of them have code, all of it EIP-7702 delegations, with 3,404.59 VEN. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 21 accounts have a stake, 11,871.91 VEN in all; 3 of them have code, all of it EIP-7702 delegations, with 3,404.59 VEN. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 3 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -202,3 +215,4 @@ At the block, 21 accounts have a stake, 11,871.91 VEN in all; 3 of them have cod
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

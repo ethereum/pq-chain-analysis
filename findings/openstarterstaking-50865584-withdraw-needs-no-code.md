@@ -115,6 +115,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0x64977acf5dec2754d59f7fa7ae96ce564d969b85'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
@@ -127,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unstake refuses a coded caller and pays an uncoded one; the stakers array has two addresses, and getUserBalances shows 0x64977acf holds 10 APE (coded), 0x18c6a47a none."
   claims: "331d9616cefdab269a55ac126b3bc2a317c69bbd135dbf99d5bb6d0b65454cf1"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "91c1b2972ba48dc20e8cf6313a87ce363266cb758f91aca4e9ad42cb1fe4eccc"
 related: []
 ---
 
@@ -145,7 +158,7 @@ This staking contract gives a stake back only in unstake, which refuses a caller
 
 unstake refuses a caller that has code and pays the caller up to its recorded stake of one token.
 
-At the block, 1 staker has a stake of 10 APE; 1 of them has code. The contract holds 10 APE. APE has no price source here, so the value on this card leaves it out. A delegated account can clear its delegation with its key and then call again; code adopted in place under EIP-8298 would stay.
+At the block, 1 staker has a stake of 10 APE; 1 of them has code. The contract holds 10 APE. APE has no price source here, so the value on this card leaves it out. A delegated account can clear its delegation with its key and then call again; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -158,3 +171,4 @@ At the block, 1 staker has a stake of 10 APE; 1 of them has code. The contract h
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4710: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

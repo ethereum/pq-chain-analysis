@@ -2,7 +2,7 @@
 id: contract-2fd817c4-signed-shortcut-lost
 format: 2
 title: Operator cannot collect a user's signed payment once its account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The user keeps its tokens and can pay by a direct transfer; only the operator's signed collection stops.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a210-3acf-7082-a3ac-ff1637665208, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The collector's call passes one block before it was sent and fails with a changed signature; the user's call is refused, no ERC-1271 path, and a direct KNC transfer passes with code at the user."
+  claims: "05de8aafda85dad2d3ab43b9aab5ba56ba72555f781e4c8b91094ff34803d913"
 related: []
 checks:
 - id: moved
@@ -93,6 +99,23 @@ checks:
   - what
   - evidence-2
   - notes
+- id: direct
+  call: '0xdefa4e8a7bcba345f687a2f1456f5edd9ce97202'
+  fn: 'transfer(address,uint256)(bool)'
+  args:
+  - '0x7cbebe54c97e480615caedc5ef2d31e85a182c58'
+  - '14892032760000000000'
+  at: 26141331
+  from: '0x57c6e49819a739b6b8f513df4a7534e8a98919a0'
+  override:
+    '0x57c6e49819a739b6b8f513df4a7534e8a98919a0':
+      code: '0x60006000f3'
+  is: true
+  says: the user can pay the collector directly with its KNC when its account has code
+  for:
+  - what
+  - justification
+  - action
 - id: no-1271
   bytecode: '0x2fd817c4a9c2427e48dfb9dd4d60a24c09299ba4'
   has: 1626ba7e
@@ -136,8 +159,12 @@ This contract moves the tokens a user approved to the operator, on the user's si
 - One use, in block 26,141,332; the signer's account carries an EIP-7702 delegation today, which still recovers.
 - The direct way to the same end is the user's own token transfer.
 - Ruled out: an ERC-1271 path; a lock, since the contract keeps no tokens of the user.
+- Its whole history (Xatu canonical_execution_transaction, to block 26,692,031) has the one claim sent from the collector 0x7cbebe54c97e480615caedc5ef2d31e85a182c58.
+- The user's direct KNC transfer to the collector passes with code set at the user (check direct).
+- The signed path is live at the block: the collector is a constant and no pause or end exists.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4768, a second reading of the rows #4674 set aside: every signed function, its caller gate, and calls at the block. Filed on the lead's ruling of 2026-12-23 on #4768: a refused signature leaves the signer its tokens and a direct way to pay, so the card gives no unfixed reason.
+- 2026-12-23: confirmed for #4791: the whole history has only the operator sending the signed call; the user's direct transfer passes with code at the user (check direct); no unfixed reason.

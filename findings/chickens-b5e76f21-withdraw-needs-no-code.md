@@ -163,6 +163,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0x54cd47c2f0fb09c468e15344fd68c54272d57246'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -175,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: doAction and claim carry noCheaters; an uncoded staker can unstake, the same call with code reverts, and the owner can setAuth."
   claims: "588d1d502aa9abcdfe0256fd8f218e6bb7ae04247a908c560edf77c2d1a0e5e3"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "c66b45ff2b1cb7ff233e16dfb9f2e347db13bbdaef9e8b37acd9240c2c15330b"
 related: []
 ---
 
@@ -193,7 +206,7 @@ This game holds the Chickens NFTs that users stake and gives them back only when
 
 The NFT and the game are one contract. doAction with the action UNSTAKED returns a token to its staker. It carries noCheaters, which reads the caller's code size and compares the caller with tx.origin; an address in auth passes both. The owner can add an address to auth with setAuth; nothing obliges it to.
 
-At the block, 125 accounts have 920 tokens staked; 24 of them have code, all of it EIP-7702 delegations, with 176 tokens. A delegated account can clear its delegation with its key and then unstake; code adopted in place under EIP-8298 would stay.
+At the block, 125 accounts have 920 tokens staked; 24 of them have code, all of it EIP-7702 delegations, with 176 tokens. A delegated account can clear its delegation with its key and then unstake; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 24 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -206,3 +219,4 @@ At the block, 125 accounts have 920 tokens staked; 24 of them have code, all of 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4656: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

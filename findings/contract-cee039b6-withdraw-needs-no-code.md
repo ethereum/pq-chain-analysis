@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: withdraw refuses a caller with code, a coded player is refused today and passes cleared, payouts, held AOA and earlier tx match."
   claims: "96c8074ff406643c770f4fcc8eeda351d6cd9939d88edcbb89232526a5ce2d08"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "5a4c2b0736f1a9b7cda07b978f511226ce62a311968f59b6e686e304db416de7"
 related: []
 checks:
 - id: plain
@@ -157,6 +163,13 @@ checks:
   - justification
   - action
   - notes
+- id: head-code
+  code: '0x3d67cdea40d140e686be8810feb6d441b0eb82db'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 ---
 
 ## What happens
@@ -172,7 +185,7 @@ This unverified FoMo3D-style game keeps what players have won or earned in AOA a
 
 ### Mechanism
 
-withdraw (0x3ccfd60b) reads the caller's code size and pays the caller's own player record. The getters are those of FoMo3D (getPlayerInfoByAddress gives winnings, dividends and referral shares), and the error is its isHuman check. At the block 4 accounts are owed 14.65 AOA in all; one of them has code. The game holds 17.29 AOA; the rest is the pot and anything outside this list. Another way to pay a refused player was not found in the code's function list. An EIP-7702 delegation can be cleared first; code adopted in place under EIP-8298 would stay.
+withdraw (0x3ccfd60b) reads the caller's code size and pays the caller's own player record. The getters are those of FoMo3D (getPlayerInfoByAddress gives winnings, dividends and referral shares), and the error is its isHuman check. At the block 4 accounts are owed 14.65 AOA in all; one of them has code. The game holds 17.29 AOA; the rest is the pot and anything outside this list. Another way to pay a refused player was not found in the code's function list. An EIP-7702 delegation can be cleared first; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -190,3 +203,4 @@ withdraw (0x3ccfd60b) reads the caller's code size and pays the caller's own pla
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4654: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4717: checked; the exit, holders and guards re-read at block 26660000.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

@@ -50,6 +50,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and withdrawAll refuse a coded caller and pay only the caller; shares, given-stake and given-code back the recount of 138 depositors with 9 delegated"
   claims: "6267040d650884d69f7afbd3ebb60ff72a489b67f8fb6564c45ca91ce25e4552"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "980dc5aaed27cb6551a755f75193a6aa08030046a5453fe97d58c78e80ab5bd0"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "cc2d77042a75eefece109183a84ee7881d56c4268af66e5b7a37b6b017573203"
 related: []
 checks:
 - id: plain
@@ -330,6 +342,13 @@ checks:
   says: "the check also requires the caller to be the transaction's origin"
   for:
   - notes
+- id: head-code
+  code: '0x2394dea7ca33e3996d703599d4cb14505740a41d'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 ---
 
 ## What happens
@@ -345,7 +364,7 @@ This vault keeps users' EHX and gives it back only to the user itself, in a call
 
 ### Mechanism
 
-withdraw and withdrawAll read the caller's code size and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. The vault stakes the EHX in a farm. Its admin can pull everything from the farm (emergencyWithdraw) and take tokens out with inCaseTokensGetStuck; nothing obliges it to repay a refused user. At the block 138 accounts have a deposit, 3,314,855.79 shares in all, every share outstanding, against 3,612,045.27 EHX counted by the vault; 9 of them have code, EIP-7702 delegations, with 66,511.67 shares. 57 of the stakes were given by the admin's registerStakes before the first deposit; 9 of those accounts never sent the vault a transaction. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+withdraw and withdrawAll read the caller's code size and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. The vault stakes the EHX in a farm. Its admin can pull everything from the farm (emergencyWithdraw) and take tokens out with inCaseTokensGetStuck; nothing obliges it to repay a refused user. At the block 138 accounts have a deposit, 3,314,855.79 shares in all, every share outstanding, against 3,612,045.27 EHX counted by the vault; 9 of them have code, EIP-7702 delegations, with 66,511.67 shares. 57 of the stakes were given by the admin's registerStakes before the first deposit; 9 of those accounts never sent the vault a transaction. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 9 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -364,3 +383,4 @@ withdraw and withdrawAll read the caller's code size and pay only the caller. Th
 - 2026-12-23: #4654: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4717: checked; the exit, holders and guards re-read at block 26660000.
 - 2026-12-23: #4734: recounted from the vault's own state: 138 depositors, not 129, with every share outstanding, and 9 with code, not 8; 9 stakes the admin gave by registerStakes were missing.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

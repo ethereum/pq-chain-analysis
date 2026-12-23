@@ -259,6 +259,13 @@ checks:
   says: that owner has sent transactions
   for:
   - notes
+- id: head-code
+  code: '0xd5bfcba7edf6ddfdd992280eaadc5e33a2c82e69'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -271,6 +278,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onlyUser gates withdraw and withdrawAll; a depositor with code is refused, one without passes; 0xd5bfcba7 (delegated) is refused and not on allowList; router holds exactly the shares"
   claims: "dc0a96a546b6ff0527589c74fa0a262871e6336bb9618edef314a1b7b3c3831a"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "c44000be1494c59e3957ed430dac15fc6210730bfa1f4c300750e1318f332218"
 related: []
 ---
 
@@ -289,7 +302,7 @@ This router keeps users' shares in the AQRU vaults and pays them out only when t
 
 This is a proxy; it runs the code at 0xa7d02b4a. withdraw and withdrawAll carry onlyUser, which reads the caller's code size, and redeem the caller's vault shares to the caller. The router holds the shares, so a user can't redeem them at the vault itself. onlyUser has no tx.origin half. The router's admin role can put an account on allowList with addToAllowList, and the proxy's admin can replace the code; nothing obliges either to. The role is held by 0xdfd9ce31 and 0x069e13bf, both accounts without code, and 0xd5bfcba7 is not on the list. The proxy's admin is a ProxyAdmin owned by 0xdfd9ce31, an account without code that has sent transactions. No other function of the router moves a deposit.
 
-At the block, two accounts have deposits: 0.06 aqruEth, 0.000715 aqruWbtc and 29.03 aqruUsdc in all, exactly the shares the router holds, the depositors' money. One of them, with 0.05 aqruEth, has code, an EIP-7702 delegation. Some withdrawals revert today for either account with or without code, without a reason: this check is not what stops those. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay.
+At the block, two accounts have deposits: 0.06 aqruEth, 0.000715 aqruWbtc and 29.03 aqruUsdc in all, exactly the shares the router holds, the depositors' money. One of them, with 0.05 aqruEth, has code, an EIP-7702 delegation. Some withdrawals revert today for either account with or without code, without a reason: this check is not what stops those. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the accounts with code still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -305,3 +318,4 @@ At the block, two accounts have deposits: 0.06 aqruEth, 0.000715 aqruWbtc and 29
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4649: every claim checked against the chain at the block; holdings, the list's role holders and the proxy's owner added. The counts of 2 depositors and 1 with code stand.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

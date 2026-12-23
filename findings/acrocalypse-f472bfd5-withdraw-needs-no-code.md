@@ -887,6 +887,13 @@ checks:
   says: 'that staker has Acrocalypse NFT 9964 staked'
   for:
   - notes
+- id: head-code
+  code: '0x9e456247026ac3a6f38b4885e6a593089732861d'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -899,6 +906,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: callerIsUser (Acrocalypse.sol:112) gates claimAndUnstake (245); a staker with code is refused, one without passes; 45 coded stakers each read; owner's unstakeAdmin (253) remains"
   claims: "639be593dea0e7894ed35c97c0cc59a1c6a76d7970c0e549fe5a339598166773"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "2f47a7f93ca579a0f18ab4b51cc5729db59c2c9e8c9aa6ae82eee2fef4766a70"
 related: []
 ---
 
@@ -917,7 +930,7 @@ A staked Acrocalypse NFT stays in its owner's wallet but can't be transferred un
 
 This is a proxy; it runs the code at 0xb40e270c. The proxy is the Acrocalypse collection itself: staking leaves a token with its owner and blocks its transfer. claimAndUnstake and claim carry callerIsUser, which reads the caller's code size (and requires the caller to be tx.origin, which a migrated account passes); only the recorded staker can end its own stake with them. The owner, 0x3fa97513 (no code, has sent transactions), can end any stake with unstakeAdmin, and the same account owns the proxy's admin contract, so it can also replace the code; nothing obliges it to. The ETH the collection holds is sale proceeds that only the owner can withdraw.
 
-At the block, 429 accounts have 3,257 Acrocalypse NFTs staked; 45 of them have code, all of it EIP-7702 delegations, with 453 NFTs. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay.
+At the block, 429 accounts have 3,257 Acrocalypse NFTs staked; 45 of them have code, all of it EIP-7702 delegations, with 453 NFTs. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 45 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -931,3 +944,4 @@ At the block, 429 accounts have 3,257 Acrocalypse NFTs staked; 45 of them have c
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4649: checked; every token read again: 3,257 staked by 429 accounts, 45 with code (filed as 3,221, 423 and 44); the ETH held is the owner's sale proceeds.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
