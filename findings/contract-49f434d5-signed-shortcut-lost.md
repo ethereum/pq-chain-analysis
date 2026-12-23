@@ -2,7 +2,7 @@
 id: contract-49f434d5-signed-shortcut-lost
 format: 2
 title: Operator cannot collect a user's signed payment once its account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The user keeps its tokens and can pay by a direct transfer; only the operator's signed collection stops.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a210-3acf-7082-a3ac-ff1637665208, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The owner's call passes the signature check with a test signature and fails as another signer; the user's call is refused, no ERC-1271 path, and a direct USDT transfer passes with code at the user."
+  claims: "d9329ea8a22f69516bcfc4db7882afc5dcd3182c9129c24b80549c078fc4ccd5"
 related: []
 checks:
 - id: signed
@@ -89,6 +95,22 @@ checks:
   for:
   - what
   - notes
+- id: direct
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  data: '0xa9059cbb00000000000000000000000041768688d1d3da4ffec235c9926dcf413177820500000000000000000000000000000000000000000000000000000000000f4240'
+  from: '0x6b928c6db94c921ed46ebf4a0d4dd1e3153335f0'
+  override:
+    '0x6b928c6db94c921ed46ebf4a0d4dd1e3153335f0':
+      code: '0x60006000f3'
+    '0xdac17f958d2ee523a2206206994597c13d831ec7':
+      stateDiff:
+        '0x6d15cd42ac824f4edc45ea471102674efbda2c4b5b3bf05e324ca35fda45add1': '0x00000000000000000000000000000000000000000000000000000000000f4240'
+  is: '0x'
+  says: a direct USDT transfer from the user to the treasury passes with code at the user and a token balance
+  for:
+  - what
+  - justification
+  - action
 - id: no-1271
   bytecode: '0x49f434d5cecbeebbc5d58e411204a023bcc2a199'
   has: 1626ba7e
@@ -132,8 +154,12 @@ This contract moves the tokens a user approved to the owner's treasury, on the u
 - Two calls were sent, both reverted with "signer mismatch": the prefix in the code is itself a hash, so a wallet's normal message signature does not match. The check above signs the digest the code builds.
 - The direct way to the same end is the user's own token transfer.
 - Ruled out: an ERC-1271 path; a lock, since the contract keeps no tokens of the user.
+- Its whole history (Xatu canonical_execution_transaction, to block 26,692,031) has the signed function called only from the owner 0x41768688d1d3da4ffec235c9926dcf4131778205; both calls reverted.
+- The user's direct USDT transfer to the treasury passes with code set at the user and a token balance (check direct).
+- The signed path is live at the block: the owner is set and sends it; no pause or end exists.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4768, a second reading of the rows #4674 set aside: every signed function, its caller gate, and calls at the block. Filed on the lead's ruling of 2026-12-23 on #4768: a refused signature leaves the signer its tokens and a direct way to pay, so the card gives no unfixed reason.
+- 2026-12-23: confirmed for #4791: the whole history has only the operator sending the signed call; the user's direct transfer passes with code at the user (check direct); no unfixed reason.
