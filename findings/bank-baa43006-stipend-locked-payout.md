@@ -88,6 +88,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: decay is manager-only and pays by unchecked send (86), clearing records; its loop starts at slot 0 (85) so the latest depositor is skipped, as reworded; dormant"
   claims: "b701433df2ac8a33c34f202c1c4c55c9c0544262a78b6b0f2fa97d4dec4f728c"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x6f3eb623 have the parent's code hash at block 26,660,000 (other-copies); decay, manager and balance checks still pass."
+  claims: "658eab2a39187fdeba8b27b99f99872e3441e6a57e8710335a4a3c7d0e11c6bd"
 related: []
 ---
 

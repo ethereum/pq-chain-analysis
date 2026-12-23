@@ -99,6 +99,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: makeDeposit pays the queue head by unchecked send in a later depositor's transaction; no withdraw; deposit 589 0x491bb449 no code; 1.2 ETH held."
   claims: "8bab0aed057ddf04c806f95eaab8418d8473441a3ef66a090a4d0514768e7295"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x7b878869 have the parent's code hash at block 26,660,000 (other-copy); makeDeposit's send still passes."
+  claims: "4215bac8c4eaeca4a68ec8dd3378eaf5d57aa15c08222870acc3fff2d3c590b1"
 related: []
 ---
 

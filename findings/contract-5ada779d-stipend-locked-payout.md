@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the callback pays the stored player 0.0252 ETH by stipend transfer and pays nothing once it has code; subscription 846 is funded and the last request's commitment is set."
   claims: "db12a1ddbc4258c9f31519a0317e3b63a110c0faa47a507032704fe3f6f39b7a"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x9f2170aa have the parent's code hash at block 26,660,000 (other-copies); the callback's stipend send and unfulfilled request still pass."
+  claims: "1abf07be34225372c39e5b6e8820e477467275474fc683d9ddbee39109c35a2c"
 related: []
 ---
 

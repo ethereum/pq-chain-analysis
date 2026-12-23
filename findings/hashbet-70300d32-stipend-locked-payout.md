@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the wrapper callback pays the stored player and reverts once it has code; refundBet uses the same transfer and withdrawFunds leaves lockedInBets."
   claims: "f10e62ecd9989e4d26f5952162bb188c1534c06cdaacd1f08f3bc13a7c46b8cc"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x409741e6 have the parent's code hash at block 26,660,000 (other-copies); the push and wrapper checks still pass."
+  claims: "d3fed7b8a22d100628a6d4725d931f939a47aa2478cddd210a2ffa0b3392fcd4"
 related: []
 ---
 

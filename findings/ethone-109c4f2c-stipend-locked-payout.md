@@ -110,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the deposit that fills the level pays tree positions by unchecked send in its transaction; no owner or withdraw; position 55 no code; 9.0001 ETH held."
   claims: "eecc2ab78503fdc718805f964b25598290eb0917a8e2473d652fbf48f4dfc47d"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0xd6977ef9 have the parent's code hash at block 26,660,000 (other-copy); the deposit's push and balance still pass."
+  claims: "f7fa431299702395712316d07eacd6d919b524855d3f41807897bf3b7a2bc84c"
 related: []
 ---
 

@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: funeral is for the two seed accounts and pays winners by unchecked send (EtherDice.sol:74,302); both bankrolls 0, no payout outstanding: dormant until funded and a new round"
   claims: "2a36e6c19b134a6435a24bbf15e655980c5a87f42cf9e2360886b8fd2ea80cd6"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 4 and 0x3beaee50, 0x4761c69d, 0xcd8d76f2 have the parent's code hash at block 26,660,000 (other-copies); gate, send and bankroll checks still pass."
+  claims: "fc8fb50db784e85c3c49ed721280b3033355382cb4f75dbefcff6531a8434f87"
 related: []
 ---
 
