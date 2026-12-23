@@ -2,7 +2,7 @@
 id: contract-2ff32604-rotate-signer-before-migrating
 format: 2
 title: Signed mints stop if the NFT owner's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves to real code; ownership transfer replaces the signing key first.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify accepts a real mint request signed by the owner and refuses it with one digit changed; the owner replaces the key with transferOwnership, a direct call."
+  claims: "5875f3e61f58ad9dc1a93d7c7c3c25134f2fb7c9b0df1b7f7c2ca195fcf87e5b"
 related: []
 checks:
 - id: impl-slot
@@ -178,6 +184,36 @@ checks:
   for:
   - what
   - notes
+- id: real-mint
+  tx: '0x32ee2c03779679663b511b3a145397292c07ca78c518e0da55528ca183e4dd37'
+  to: '0x2ff32604cbc5f531aca7f04072be7ef84e27c707'
+  ok: true
+  says: a buyer minted with a signed request
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: real-verify
+  call: '0x2ff32604cbc5f531aca7f04072be7ef84e27c707'
+  data: '0x2e9ec5320000000000000000000000007a45362c01d1f784f8728b114aa3a6abc79e58b5000000000000000000000000e22ec3c4733b71c19ade9746ff9af89c341fe75800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000429d069189e00000000000000000000000000000000000000000000000000000000000063d937200000000000000000000000000000000000000000000000000000000063d93c0c656465623963643433383834343062363837626230366461623631363135666100000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000041d3b6678530e798c80f8ea896ae50e429f17a2a72df5955f6853b0c506c32c3017caa982a597fa284994d5f14b0a96bb527068aff7de03c1eb3a99b3e275594b91b00000000000000000000000000000000000000000000000000000000000000'
+  at: 16527784
+  is: '0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000006a2058e580fd26b651c20b2d1890511fb239848f'
+  says: one block earlier, verify accepts that request and names the owner as its signer
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: changed-verify
+  call: '0x2ff32604cbc5f531aca7f04072be7ef84e27c707'
+  data: '0x2e9ec5320000000000000000000000007a45362c01d1f784f8728b114aa3a6abc79e58b5000000000000000000000000e22ec3c4733b71c19ade9746ff9af89c341fe75800000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000429d069189e00000000000000000000000000000000000000000000000000000000000063d937200000000000000000000000000000000000000000000000000000000063d93c0c656465623963643433383834343062363837626230366461623631363135666100000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000041d3b6671530e798c80f8ea896ae50e429f17a2a72df5955f6853b0c506c32c3017caa982a597fa284994d5f14b0a96bb527068aff7de03c1eb3a99b3e275594b91b00000000000000000000000000000000000000000000000000000000000000'
+  at: 16527784
+  is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000004d4909eb1a2b1f9e020308bc50ae69f3413f1641'
+  says: with one digit of its signature changed, verify refuses it
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
 ---
 
 ## What happens
@@ -186,7 +222,7 @@ The Spacebar NFT proxy mints only against a signed MintRequest: the recovered si
 
 ## Evidence
 
-- verify recovers the signer with ecrecover and returns success only when it equals owner(): [code](code/dd6371e77420269b4afa91dd7c023283ce81025705d59bf658abb2749a103b47.sol).
+- For a [real mint](https://etherscan.io/tx/0x32ee2c03779679663b511b3a145397292c07ca78c518e0da55528ca183e4dd37), verify accepts the owner's signature and refuses it with one digit changed; it compares the signer with owner(): [code](code/dd6371e77420269b4afa91dd7c023283ce81025705d59bf658abb2749a103b47.sol).
 - The live implementation is 0x918d3b14 (EIP-1967 slot), the only proxy on it; owner() is 0x6a2058e5, an EOA: [proxy](https://etherscan.io/address/0x2ff32604cbc5f531aca7f04072be7ef84e27c707#code).
 - transferOwnership (onlyOwner) lets the current owner replace the signing key; totalSupply is 37 of MAX_SUPPLY 333: [code](code/dd6371e77420269b4afa91dd7c023283ce81025705d59bf658abb2749a103b47.sol).
 
@@ -203,9 +239,9 @@ The proxy 0x2ff32604 runs implementation 0x918d3b14 (EIP-1967 slot; admin 0xee85
 - owner() = 0x6a2058e580fd26b651c20b2d1890511fb239848f; owner slot 0x68 = 0x6a2058e5...; owner has no code and nonce 9.
 - name() "Spacebar"; totalSupply() 37; MAX_SUPPLY() 333.
 - Selector scan of 0x918d3b14: 0xf6be6f99 mintWithSignature, 0x2e9ec532 verify, 0xf2fde38b transferOwnership, 0x8da5cb5b owner; no ERC-1271 selector 0x1626ba7e in the code.
-- The bytecode contains the ecrecover staticcall sequence at byte 13728 and the low-s constant.
 - EIP-712 test: MintRequest (to 0x1, recipient 0x2, quantity 1, price 0, validity 0..2^128-1, uid keccak("spacebar-test-uid")) signed by 0x70997970c51812dc3a010c7d01b50e0d17dc79c8; verify at the block returns (false, 0x7099...); with slot 0x68 overridden to 0x7099... it returns (true, 0x7099...); with slot 0x68 overridden to 0x1111... it returns (false, 0x7099...).
 
 ### History
 
 - 2026-12-23: filed from the census tail item fam-b12d01a7b964; read the proxy state and the decompiled implementation at block 26,660,000.
+- 2026-12-23: #4819: confirmed by another agent; a real mint added as evidence. The owner replaces the key by a direct call, so the amended EIP-8151 covers it.

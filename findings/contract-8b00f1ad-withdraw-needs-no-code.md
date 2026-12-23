@@ -2,7 +2,7 @@
 id: contract-8b00f1ad-withdraw-needs-no-code
 format: 2
 title: "Lock owners who move their account to code cannot withdraw their locks"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a lock owner moves its account to code; then the only withdraw refuses it."
 category: migration-notice
@@ -129,13 +129,46 @@ checks:
   says: "a lock owner's withdraw succeeded"
   for:
   - notes
+- id: real-passes
+  call: '0x8b00f1adf224d91fe846b56e908383f998b76ad0'
+  data: '0xea6dfa4b000000000000000000000000000000000000000000000000000000000000002100000000000000000000000000000000000000000000000001214f67d4374f80000000000000000000000000a820e69165b3d9746a466b4438f9e175eecb22dd0000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000004158e9d4a526484e560a06d2b90841656e917d27f206e7d7498f99d7c8b03b4c360b0a97aebdc049d849d37b9b5be636a9a931310f3452b46620fb154a7fb3a0a51c00000000000000000000000000000000000000000000000000000000000000'
+  at: 26463834
+  from: '0xa820e69165b3d9746a466b4438f9e175eecb22dd'
+  is: 0x
+  says: a real withdraw passes one block before it was sent
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: real-with-code
+  call: '0x8b00f1adf224d91fe846b56e908383f998b76ad0'
+  data: '0xea6dfa4b000000000000000000000000000000000000000000000000000000000000002100000000000000000000000000000000000000000000000001214f67d4374f80000000000000000000000000a820e69165b3d9746a466b4438f9e175eecb22dd0000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000004158e9d4a526484e560a06d2b90841656e917d27f206e7d7498f99d7c8b03b4c360b0a97aebdc049d849d37b9b5be636a9a931310f3452b46620fb154a7fb3a0a51c00000000000000000000000000000000000000000000000000000000000000'
+  at: 26463834
+  from: '0xa820e69165b3d9746a466b4438f9e175eecb22dd'
+  override:
+    '0xa820e69165b3d9746a466b4438f9e175eecb22dd':
+      code: '0x00'
+  reverts_with: No contract calls allowed
+  says: the same withdraw is refused once its sender's account has code
+  for:
+  - what
+  - evidence-1
+  - evidence-2
+  - justification
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: "skylenet:T-01a2a193-6f86-74a7-8cba-0f49b60d53d0, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A real withdraw passes and is refused once its sender has code; it is the only payout to a lock owner, no function changes a lock's owner, and the ETH locks add up to the balance."
+  claims: "49607801f7def2843b599dc1912b78894e0dbceaea082ddcefe7346745fa6c66"
 related: []
 ---
 
@@ -146,7 +179,7 @@ This contract keeps ETH and tokens in time locks and pays them out only through 
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0x8b00f1adf224d91fe846b56e908383f998b76ad0#code) reads the caller's code size and reverts with "No contract calls allowed" in its withdraw.
-- Called from a contract, the [withdraw](https://etherscan.io/address/0x8b00f1adf224d91fe846b56e908383f998b76ad0#code) reverts with "No contract calls allowed"; from the lock's codeless owner it passes the gate and stops at the signature.
+- A [real withdraw](https://etherscan.io/tx/0x33671909485d38d196f5ded9e40f1f6d8e4fc6c2c00686ccba9a4088dbd59f6d) passes one block earlier; the same call reverts with "No contract calls allowed" once its sender's account has code.
 - One [lock](https://etherscan.io/address/0x8b00f1adf224d91fe846b56e908383f998b76ad0#code) lets its owner withdraw about 0.0079 ETH of the 0.0096 ETH the contract holds.
 
 ## Reviewer notes
@@ -166,8 +199,10 @@ The code is unverified; it was read from its decompilation and its runtime bytec
 - locks(0) to locks(33) at block 26,680,000: eleven locks still hold shares, seven of them ETH (ids 6, 17, 18, 19, 21, 22, 23) for 0x22e970c8, 0x7230cdf9 and 0x2de54285, and four of tokens (ids 20, 24, 28, 30). Lock 18 alone lets 0x2de54285 withdraw 0.0079 ETH.
 - withdraw of lock 18 from WETH reverts "No contract calls allowed"; from its owner 0x2de54285 (no code, 229 transactions) with a zero signature it reverts "It is not valid rapid Cline! ".
 - Selectors read from the dispatcher: no migrate, no lock transfer, no ERC-1271. Ruled out: an upgrade, an owner payout to lock owners.
+- Counted again from locks(0) to locks(33): the seven ETH locks are owed 0.0096 ETH, which is what the contract holds. No function of the dispatcher writes the owner of a lock.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4709 (census rows whose sampled call recovered its sender's own key): the recovered key is the caller's own, which the amended EIP-8151 covers, but the withdraw also refuses a caller with code.
+- 2026-12-23: #4819: confirmed by another agent; a real withdraw run with and without code at its sender, and the 34 locks counted again.

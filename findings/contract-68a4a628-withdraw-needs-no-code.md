@@ -2,7 +2,7 @@
 id: contract-68a4a628-withdraw-needs-no-code
 format: 2
 title: "Depositors who move their account to code cannot withdraw their ETH"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nothing breaks unless a depositor moves its account to code; then every withdraw refuses it."
 category: migration-notice
@@ -171,13 +171,46 @@ checks:
   for:
   - evidence-3
   - notes
+- id: real-passes
+  call: '0x68a4a62855c064ac5b814b61df24589f311631d5'
+  data: '0x973cbcd800000000000000000000000000000000000000000000000000116886276640020000000000000000000000000000000000000000000013d24add709031a114c6000000000000000000000000a13f835c0d434b70a47c6ab818a11d30ca7471c8000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000418259763d6bfa99396120fb04cbd74b8769e7608c504590c1aa9879bae74f136722619904635eb57c49caab5b36d6f1bc0916641624e961d01f2e5bfc8bb257311c00000000000000000000000000000000000000000000000000000000000000'
+  at: 21902352
+  from: '0xa13f835c0d434b70a47c6ab818a11d30ca7471c8'
+  is: 0x
+  says: a real withdraw passes one block before it was sent
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: real-with-code
+  call: '0x68a4a62855c064ac5b814b61df24589f311631d5'
+  data: '0x973cbcd800000000000000000000000000000000000000000000000000116886276640020000000000000000000000000000000000000000000013d24add709031a114c6000000000000000000000000a13f835c0d434b70a47c6ab818a11d30ca7471c8000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000418259763d6bfa99396120fb04cbd74b8769e7608c504590c1aa9879bae74f136722619904635eb57c49caab5b36d6f1bc0916641624e961d01f2e5bfc8bb257311c00000000000000000000000000000000000000000000000000000000000000'
+  at: 21902352
+  from: '0xa13f835c0d434b70a47c6ab818a11d30ca7471c8'
+  override:
+    '0xa13f835c0d434b70a47c6ab818a11d30ca7471c8':
+      code: '0x00'
+  reverts_with: No contract calls allowed
+  says: the same withdraw is refused once its sender's account has code
+  for:
+  - what
+  - evidence-1
+  - evidence-2
+  - justification
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: "skylenet:T-01a2a193-6f86-74a7-8cba-0f49b60d53d0, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A real withdraw passes and is refused once its sender has code; every payout to a depositor has that gate, the only other payout goes to one fixed address, and the code cannot change."
+  claims: "af502390f7f407869efbf0a57aa5c6ace547de911cc266589f28820c57a76c5e"
 related: []
 ---
 
@@ -188,7 +221,7 @@ This contract keeps each depositor's ETH and pays it back only through withdraw 
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0x68a4a62855c064ac5b814b61df24589f311631d5#code) reads the caller's code size and reverts with "No contract calls allowed".
-- Called from a contract, the [withdraws](https://etherscan.io/address/0x68a4a62855c064ac5b814b61df24589f311631d5#code) revert with "No contract calls allowed"; from a codeless account they pass the gate and stop at the signature.
+- A [real withdraw](https://etherscan.io/tx/0xcbbbe139161e90c382147f9bc190998571e3a7069f3fa0d28aa6ab7cdc870e49) passes one block earlier; the same call reverts with "No contract calls allowed" once its sender's account has code.
 - The [contract](https://etherscan.io/address/0x68a4a62855c064ac5b814b61df24589f311631d5#code) records 0.0001 ETH and smaller amounts for its depositors after deposits such as [this one](https://etherscan.io/tx/0x2b1dbe9a22eed31e5b133d1f99ae5d9f60864df29744e30d8f806b0e7deca2ae).
 
 ## Reviewer notes
@@ -209,8 +242,10 @@ The code is unverified; it was read from its decompilation and its runtime bytec
 - 0x973cbcd8, 0x7be8f3c7, 0x6f1076a9, 0x0d04cf31, 0x0b8ddc28 and 0x1c9fea0c from WETH revert "No contract calls allowed"; from 0x8cc22505 (no code) with a zero signature they revert "It is not valid rapid Cline! ".
 - The deposit tx 0x2b1dbe9a recorded 0.001 ETH in mapping[0x22e970c8][0xdead] (slot 14), read by tracing it at the block before.
 - 0x51ceceb9 from 0x8cc22505 reverts. Ruled out: an upgrade, an owner payout to depositors, an ERC-1271 path.
+- The five kinds of withdraw used so far (one transaction of each) all pass one block earlier and all revert at the gate once the sender has code.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4709 (census rows whose sampled call recovered its sender's own key): the recovered key is the caller's own, which the amended EIP-8151 covers, but every payout also refuses a caller with code; filed as the same issue as 0x4c45aa7b.
+- 2026-12-23: #4819: confirmed by another agent; a real withdraw run with and without code at its sender.
