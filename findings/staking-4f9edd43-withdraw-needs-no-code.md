@@ -163,6 +163,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0xebe46544c6a926cab9d8df770a5e0013a1785fc0'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -175,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the delegated staker's refusal and the MANYU balance re-run at the block; no other function returns the stake."
   claims: "7c2426f6872c9a1648c1cf16e2235f0fecca43d431ad269da9ae4d90a9fc84cd"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "d2a6caff2eb72d9482517e2e203e17ddfa1f5f79e0e0b78cc4d0564d83b944f5"
 related: []
 ---
 
@@ -193,7 +206,7 @@ This MANYU staking pool keeps the MANYU that users put in and gives it back only
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can take tokens out with removeTokens two hours after the reward period, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 3 accounts have a stake, 5,100,000,000 MANYU in all; one of them has code, an EIP-7702 delegation, with 4,000,000,000 MANYU. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 3 accounts have a stake, 5,100,000,000 MANYU in all; one of them has code, an EIP-7702 delegation, with 4,000,000,000 MANYU. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -206,3 +219,4 @@ At the block, 3 accounts have a stake, 5,100,000,000 MANYU in all; one of them h
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

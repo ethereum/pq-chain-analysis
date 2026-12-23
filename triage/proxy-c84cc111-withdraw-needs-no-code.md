@@ -625,12 +625,25 @@ checks:
   says: 'that staker has Dogewood NFT 3774 staked'
   for:
   - notes
+- id: head-code
+  code: '0xa4fc82338d3753065d3a81652d5d73600855b2bf'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "becd1f29adbfbcd14eb6b984e20108e7b0ad141f60faae2dbecfbf2ae91421f3"
 related: []
 ---
 
@@ -651,7 +664,7 @@ This is a proxy; it runs the code at 0x05ab700d. doAction with the action UNSTAK
 
 The game's castle, which the game lets through, has travel: it pulls the caller's doges, staked ones included, and sends them to Polygon, and it does not check the caller's code. A staker with code can call it today.
 
-At the block, 236 accounts have 869 Dogewood NFTs staked; 27 of them have code, all of it EIP-7702 delegations, with 59 NFTs. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay.
+At the block, 236 accounts have 869 Dogewood NFTs staked; 27 of them have code, all of it EIP-7702 delegations, with 59 NFTs. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 27 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -666,6 +679,7 @@ At the block, 236 accounts have 869 Dogewood NFTs staked; 27 of them have code, 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4649: checked; every token read again (counts unchanged). Kept a candidate: the castle's travel moves a staked doge for a staker with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
 
 ### Questions
 

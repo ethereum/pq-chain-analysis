@@ -180,12 +180,25 @@ checks:
   for:
   - notes
 
+- id: head-code
+  code: '0x3b15cec2d922ab0ef74688bcc1056461049f89cb'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "ad4724aefa23cb5d448fbf9530d905abcb7ceeb27ffd348529afd88467001322"
 related: []
 ---
 
@@ -204,7 +217,7 @@ This Transmuter keeps the alUSD that users put in and gives it back only to the 
 
 unstake and exit carry a check that reads the caller's code size, and pay only the caller. claim, which pays out what a stake has been exchanged into, carries the check too. No admin function pays one account's stake for it. forceTransmute(toTransmute) has the same check on its caller and pays the stake to toTransmute: it succeeds for the sole staker at the block, paying the deposited amount in DAI to the staker and the excess yield to the caller.
 
-At the block, 1 account has a stake, 4.9661 alUSD in all; 1 of them has code, all of it EIP-7702 delegations, with 4.9661 alUSD. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 1 account has a stake, 4.9661 alUSD in all; 1 of them has code, all of it EIP-7702 delegations, with 4.9661 alUSD. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -221,3 +234,4 @@ At the block, 1 account has a stake, 4.9661 alUSD in all; 1 of them has code, al
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

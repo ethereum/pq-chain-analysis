@@ -230,6 +230,13 @@ checks:
   for:
   - notes
 
+- id: head-code
+  code: '0x59bda97b3a2a7e317c3b76733e7eed62fac2b156'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -242,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and emergencyWithdraw carry notContract reading extcodesize(msg.sender), pay only msg.sender, and revert with 'contract not allowed' once the caller has code. The pool holds 2,735,215.27 TETH and records 2,229,843.85 staked for 10 stakers; 0x59bda97b holds 25,438.49 TETH with an EIP-7702 delegation, its withdrawal is refused today and passes once the delegation is cleared; the owner's recoverERC20 is locked until two hours after the reward period. No other card covers this address."
   claims: "f5752b2b6e484260f856516ae4c69d46ac3d4b052767047dd3df13a893a039e0"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "fa344569bd91ce38f8b0f0429b53f7d90b87a6182693b2f23a6e90a8c0780d61"
 related: []
 ---
 
@@ -260,7 +273,7 @@ This TETH staking pool keeps the TETH that users put in and gives it back only t
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can take any token out with recoverERC20 two hours after the reward period, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 10 accounts have a stake, 2,229,843.85 TETH in all; 1 of them has code, all of it EIP-7702 delegations, with 25,438.49 TETH. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 10 accounts have a stake, 2,229,843.85 TETH in all; 1 of them has code, all of it EIP-7702 delegations, with 25,438.49 TETH. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -273,3 +286,4 @@ At the block, 10 accounts have a stake, 2,229,843.85 TETH in all; 1 of them has 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

@@ -224,6 +224,13 @@ checks:
   for:
   - notes
 
+- id: head-code
+  code: '0x0050facd2c04930257438b213fe9e132a26e5a29'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -236,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node pass and match the verified source: withdraw and emergencyWithdraw carry notContract reading extcodesize(msg.sender), pay only msg.sender, and revert with 'contract not allowed' once the caller has code. The pool holds 1,533,549.88 POOF and records 51,568 staked; 0x0050facd holds 8,121 POOF with an EIP-7702 delegation, its withdrawal is refused today and passes once the delegation is cleared; the owner's recoverERC20 can move tokens out. No other card covers this address."
   claims: "13fca0621abad321830a51f5667d11ed27e6f8379c6265e3332a69f18b70d1ae"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "fe55d10b1ca8ded113d445a16a96a6b3589ffb3c85e6645e5ead223fe8b212b0"
 related: []
 ---
 
@@ -254,7 +267,7 @@ This POOF staking pool keeps the POOF that users put in and gives it back only t
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can take any token out with recoverERC20, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 9 accounts have a stake, 51,568 POOF in all; 1 of them has code, all of it EIP-7702 delegations, with 8,121 POOF. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 9 accounts have a stake, 51,568 POOF in all; 1 of them has code, all of it EIP-7702 delegations, with 8,121 POOF. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -267,3 +280,4 @@ At the block, 9 accounts have a stake, 51,568 POOF in all; 1 of them has code, a
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

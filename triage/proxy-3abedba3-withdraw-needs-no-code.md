@@ -370,12 +370,25 @@ checks:
   says: 'that staker has EtherOrcs NFT 2188 staked'
   for:
   - notes
+- id: head-code
+  code: '0x7c6553933a471b43ce3a76a02245c5162c82522c'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "1d2c963029b173acda530c26b5dfe923bf6e6076bce31416c9d34af4d491780a"
 related: []
 ---
 
@@ -396,7 +409,7 @@ This is a proxy; it runs the code at 0x25ed7235. doAction with the action UNSTAK
 
 The game's castle, which the game lets through, has travel: it pulls the caller's orcs, staked ones included, and sends them to Polygon, and it does not check the caller's code. A staker with code can call it today.
 
-At the block, 87 accounts have 150 EtherOrcs NFTs staked; 10 of them have code, all of it EIP-7702 delegations, with 17 NFTs. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay.
+At the block, 87 accounts have 150 EtherOrcs NFTs staked; 10 of them have code, all of it EIP-7702 delegations, with 17 NFTs. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 10 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -411,6 +424,7 @@ At the block, 87 accounts have 150 EtherOrcs NFTs staked; 10 of them have code, 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4649: checked; every token read again (counts unchanged). Kept a candidate: the castle's travel moves a staked orc for a staker with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
 
 ### Questions
 
