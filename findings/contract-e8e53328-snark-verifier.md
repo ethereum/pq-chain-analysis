@@ -2,7 +2,7 @@
 id: contract-e8e53328-snark-verifier
 format: 2
 title: Escrow pays its last instalment against a proof a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'If it is funded again, a false proof releases the rest of the payment: the deployer''s own money. Spent today.'
 category: classical-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0c3-05c8-7633-8027-2d6a215b3151, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The collect path verifies a Groth16 proof over BN254 before paying; the reopen check shows the deployer's funding restores the payee's approval path to the fixed-signer check."
+  claims: "4fcb841ccf0b295b272321eaaeba6ad593944754b43a2a8878a8d325237dee86"
 related: []
 checks:
 - id: owner
