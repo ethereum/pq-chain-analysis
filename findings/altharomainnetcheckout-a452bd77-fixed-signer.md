@@ -2,7 +2,7 @@
 id: altharomainnetcheckout-a452bd77-fixed-signer
 format: 2
 title: Checkout payments stop once the quote signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the quote signer's account takes real code; the key is immutable and payers cannot make it vouch.
 category: migration-notice
@@ -98,7 +98,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The verified source fixes quoteSigner in the constructor and binds the quote to the paying caller; only the fee has a setter. Payers lose, and cannot make the key vouch."
+  claims: "365585643eb5dd3da01d68e6cdd9a90988d577177b8275edfcd458d1ade98673"
 related: []
 ---
 
@@ -135,3 +141,4 @@ pay(orderId, amount, expiresAt, signature) checks the chain, the deadline and th
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the code and the state at the block.
+- 2026-12-23: confirmed for task #4706 from the verified source  and the signer's state: the constructor alone sets the key, and the owner can change only the fee.

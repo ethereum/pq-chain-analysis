@@ -2,7 +2,7 @@
 id: noerrakmsrecoveryverifier-bc228567-fixed-signer
 format: 2
 title: Agent-account recovery evidence fails here once the KMS root key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the KMS root's account takes real code; the root is immutable and the registrants cannot make it vouch.
 category: migration-notice
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin:
 value:
   usd: 0
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 unfixed: third-party
-action: Deploy a new verifier with a new KMS root, and move the accounts to it, before the root's account takes real code.
+action: Open new agent accounts on a verifier with a new KMS root before this root's account takes real code; old ones cannot switch.
 evidence_level: source
 checks:
 - id: kms-compare
@@ -83,6 +83,30 @@ checks:
   for:
   - evidence-3
   - what
+- id: account
+  call: "0xf69fe5cf09ef3fb259b31ab89a1215cb498bbc28"
+  fn: recoveryVerifier()(address)
+  is: "0xBc228567c38c3055258C2606Af232dC9823E0a6d"
+  says: an agent account in use names this verifier
+  for:
+  - what
+  - action
+  - notes
+- id: account-immutable
+  bytecode: "0xf69fe5cf09ef3fb259b31ab89a1215cb498bbc28"
+  has: 7f000000000000000000000000bc228567c38c3055258c2606af232dc9823e0a6d
+  says: the account carries its verifier as a constant in its code
+  for:
+  - action
+  - notes
+- id: no-upgrade
+  selector: "0xbc228567c38c3055258c2606af232dc9823e0a6d"
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: no upgrade function in the runtime code
+  for:
+  - upgradeable
+  - notes
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: real code recovers nothing unless its own code vouched; EIP-7702 delegations recover
@@ -96,10 +120,15 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: kmsRoot is an immutable of the verified source and the accounts that name this verifier cannot switch. Registrants send, and lose the attested recovery."
+  claims: "1c79d4b2a55079b5befe579c8bf037c601d0face6ffe7125b78a4c5ebdbed12e"
 related: []
 ---
-
 
 ## What happens
 
@@ -121,18 +150,15 @@ Every register function runs _registerMeasured, which calls _authenticate. That 
 
 - eth_getCode at block 26,680,000: 23,932 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- not a proxy: the only 0xf4 byte outside push data lies in the metadata at the end of the code, not in the code; no upgrade selector
 - owner() and admin() at block 26,680,000: no answer
 - Routescan for 0xbc228567c38c3055258c2606af232dc9823e0a6d: verified, name NoerraKmsRecoveryVerifier
 - value at block 26,680,000: 0.00 ETH + 0 priced tokens = $0
 - The verified source shows the kmsRoot compare and the immutable (the source checks); kmsRoot() returns the same address.
-
-### Questions
-
-- Which agent accounts name this contract as their recovery verifier, and whether an account can switch verifier: the account at the top of the census names another verifier at the block.
-- Whether the contract is upgradeable: the tools found a DELEGATECALL opcode; the verified source shows no upgrade function.
+- Five agent accounts that used it name it as recoveryVerifier() at the block (for example 0xf69fe5cf09ef3fb259b31ab89a1215cb498bbc28). It is a constant in the account's code, so an account cannot switch. Those five hold no ETH and no USDC.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the verified source and the state at the block.
+- 2026-12-23: confirmed for task #4706 from the verified source, which has no upgrade function and no setter. The open questions are answered: five accounts name this verifier, and an account cannot switch.

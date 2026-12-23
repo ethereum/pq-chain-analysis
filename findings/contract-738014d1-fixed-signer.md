@@ -2,7 +2,7 @@
 id: contract-738014d1-fixed-signer
 format: 2
 title: Users cannot withdraw by signature once the signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the signer's account takes real code; no function rewrites the key and users cannot make it vouch.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -98,6 +98,47 @@ checks:
   for:
   - evidence-3
   - what
+- id: real-call
+  call: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  data: '0xfe55892d000000000000000000000000000000000000000000000000000000000000020a000000000000000000000000000000000000000000000000010346ec5fb54000000000000000000000000000000000000000000000000000000000006ae70924000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000414fe24d927c80e7f124082c198309b0c363315ed76618258117e0d2d5f46bd7776f0e9b4fdcedb9b951f5eeb187564ef076c40373f1d3ba18c0a15d25f7a770961c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x14eccebd344acbf7bba6742ef6a68ab5b5a578a1'
+  at: 26319084
+  is: '0x'
+  says: the real signed call passes in the block before it was sent
+  for:
+  - what
+  - notes
+- id: other-signer
+  call: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  data: '0xfe55892d000000000000000000000000000000000000000000000000000000000000020a000000000000000000000000000000000000000000000000010346ec5fb54000000000000000000000000000000000000000000000000000000000006ae70924000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000414fe24d927c80e7f124082c198309b0c363315ed76618258117e0d2d5f46bd7776f0e9b4fdcedb9b951f5eeb187564ef076c40373f1d3ba18c0a15d25f7a770961c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x14eccebd344acbf7bba6742ef6a68ab5b5a578a1'
+  at: 26319084
+  override:
+    '0x738014d1320c063b3c0ee041b5655a03b0897562':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000005': '0x0000000000000000000000002222222222222222222222222222222222222222'
+  reverts_with: 'Invalid User'
+  says: the same call is refused once the stored signer is another address, so it must recover to that key
+  for:
+  - what
+  - justification
+  - evidence-1
+- id: owner-exit
+  call: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  data: '0x1ad09cba00000000000000000000000000000000000000000000000000000000000f4241'
+  from: '0x1915ef9060fdf093451a10686b396ff9ca55596d'
+  is: '0x'
+  says: the owner can take the whole USDC balance by a direct call
+  for:
+  - notes
+- id: deposit
+  tx: "0xb3617e73a35a38d7af7b81e8bf0ae386e38a7437330bf4600886afc7e06f7444"
+  to: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  ok: true
+  says: a user deposited the USDC held here
+  for:
+  - whose
+  - what
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: real code recovers nothing unless its own code vouched; EIP-7702 delegations recover
@@ -111,7 +152,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: No store writes slot 5; the real withdrawal is refused with another stored signer. The owner can take the balance, so nothing is locked in the contract; users lose their own exit."
+  claims: "0f2d779d056011b5a56770439f21e64c6448fab82186020acbcedd66555a4fcc"
 related: []
 ---
 
@@ -142,13 +189,13 @@ withdraw (0xfe55892d) builds a message hash from the caller and its arguments, a
 
 - The signer is read from slot 5 (the bytecode check, and the slot itself), and signerAccount() returns it.
 - Ruled out: an ERC-1271 path (no 1626ba7e); a setter (no write to slot 5 in the code).
-- Read from the decompile and the dispatcher; no override run of a withdrawal.
-
-### Questions
-
-- What withdraw pays (ETH or a token) and whose the balance is: the decompile shows owner-only functions that send the contract's ETH, USDT and USDC to the owner, so users' funds may not be locked, but those functions were not run.
+- Run on the real withdrawal, one block earlier: it passes and pays 0.07298 ETH to its sender; it is refused with another address in slot 5.
+- withdraw pays ETH, 0x6808c6cc pays USDC the same way. Both need the caller to have deposited before.
+- The balance is 1.000001 USDC that one user deposited (two transfers, blocks 20,159,547 and 20,159,683).
+- The owner alone can take the contract's ETH, USDT and USDC (0xc969518d, 0x28ea1885, 0x1ad09cba): run from the owner the USDC call passes, from a stranger it is refused. So the money is not stuck in the contract, but a depositor has no exit of its own: liveness.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the bytecode and the state at the block.
+- 2026-12-23: confirmed for task #4706 from the code, and the real withdrawal run again with another stored signer. Whose money is held (users) and what withdraw pays (ETH) are now established.
