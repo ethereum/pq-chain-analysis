@@ -2,7 +2,7 @@
 id: contract-20011abe-fixed-signer
 format: 2
 title: Signed payments stop here once the authorizer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the authorizer's account takes real code; the key is fixed in the code and payers cannot make it vouch.
 category: migration-notice
@@ -113,7 +113,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The authorizer is a constant, no function writes it, and the real payment is refused with another key in its place. The payer sends and loses."
+  claims: "2a2091175621af94f1b38ff13e430bccb86410d747d70ee3fbf5d12f010af388"
 related: []
 ---
 
@@ -144,9 +150,11 @@ The payment function (0x58afb37a, name unknown) checks a deadline, a constant po
 
 - The authorizer constant is compared with the precompile's answer (the bytecode check), and authorizer() returns the same address.
 - Ruled out: an ERC-1271 path (no 1626ba7e); a setter (no function writes the authorizer).
-- Read from the decompile and the dispatcher; no override run of a payment. Where the payment's ETH goes inside the call was not traced.
+- Run on the real payment, one block earlier, with its ETH: it passes, and is refused with another address in place of the constant key, or from another sender.
+- That payment's ETH went out in the same call: 98.8% to the payee named in it, the rest to the treasury. Nothing stays here.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the bytecode and the state at the block.
+- 2026-12-23: confirmed for task #4706 from the code, and the real payment run again with another key.

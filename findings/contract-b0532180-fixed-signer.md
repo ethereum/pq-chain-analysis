@@ -2,7 +2,7 @@
 id: contract-b0532180-fixed-signer
 format: 2
 title: Invoices cannot be paid here once the issuer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the issuer's account takes real code; the key is fixed in the code and payers cannot make it vouch.
 category: migration-notice
@@ -91,6 +91,27 @@ checks:
   for:
   - evidence-3
   - what
+- id: real-call
+  call: "0xb0532180ab0f63dd017fe0620ab5af10cc5dec3c"
+  data: '0x9c9a840c71fcbf740a2ea72c420cc2458d5e9f871b7aef6974910817eec87d2a659de025000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000008912b2e0178d30d0507117353e61ccf9f6c9da7e00000000000000000000000000000000000000000000000000000000000dbba00000000000000000000000007edf93822ed91800a6ad698300d7b0295790938800000000000000000000000000000000000000000000000000000000000186a0000000000000000000000000000000000000000000000000000000006ae864f000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000041200204a0d7c8a088f43dc0e0db2983a90df1f9d5674929a1e8e06ca6be7957ab4e75bc6c493cbb68463fba559ee3a9d883b726c3dfa4cab8e3535a4910bbe3d41b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x054054325cdbfc254b7c86dded8d0ff061c7dc2f'
+  at: 26276348
+  is: '0x'
+  says: the real signed call passes in the block before it was sent
+  for:
+  - what
+  - notes
+- id: other-signer
+  call: "0xb0532180ab0f63dd017fe0620ab5af10cc5dec3c"
+  data: '0x9c9a840c71fcbf740a2ea72c420cc2458d5e9f871b7aef6974910817eec87d2a659de025000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000008912b2e0178d30d0507117353e61ccf9f6c9da7e00000000000000000000000000000000000000000000000000000000000dbba00000000000000000000000007edf93822ed91800a6ad698300d7b0295790938800000000000000000000000000000000000000000000000000000000000186a0000000000000000000000000000000000000000000000000000000006ae864f000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000041200204a0d7c8a088f43dc0e0db2983a90df1f9d5674929a1e8e06ca6be7957ab4e75bc6c493cbb68463fba559ee3a9d883b726c3dfa4cab8e3535a4910bbe3141b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x054054325cdbfc254b7c86dded8d0ff061c7dc2f'
+  at: 26276348
+  reverts_with: '0x8baa579f'
+  says: the same call with one digit of the signature changed is refused
+  for:
+  - what
+  - justification
+  - evidence-1
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: real code recovers nothing unless its own code vouched; EIP-7702 delegations recover
@@ -104,7 +125,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The issuer is a constant among five functions, none a setter; the real payment passes and a changed signature is refused. The payer sends and loses."
+  claims: "0d872cc0da59d70af725b3bebb4fb518df21d94c6a9ac1ea5729311df47bed16"
 related: []
 ---
 
@@ -135,9 +162,10 @@ pay (0x9c9a840c) takes an invoice (id, payer, merchant, amount, token, fee, dead
 
 - The issuer constant is pushed for the compare after the digest (the bytecode check), and issuer() returns the same address.
 - Ruled out: an ERC-1271 path (no 1626ba7e); a setter (none of the five selectors writes the key).
-- Read from the decompile and the dispatcher; no override run of a payment.
+- Run on the real payment, one block earlier: it passes, and is refused with one digit of the signature changed, or with another address in place of the constant key.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the code and the state at the block.
+- 2026-12-23: confirmed for task #4706 from the code, and the real payment run again with a changed signature and with another key.

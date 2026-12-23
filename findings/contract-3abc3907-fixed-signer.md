@@ -2,7 +2,7 @@
 id: contract-3abc3907-fixed-signer
 format: 2
 title: Payers cannot pay through this USDT router once its signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the signer's account takes real code; the key is fixed in the code and payers cannot make it vouch.
 category: migration-notice
@@ -98,6 +98,27 @@ checks:
   for:
   - evidence-3
   - what
+- id: real-call
+  call: "0x3abc3907a7408ea109999a59ea31b6b71008b606"
+  data: '0xb422b9b2591bb2d78bddbd929e056926ba4190abe4f3d5370cf2e498f2b11a0238f472c4000000000000000000000000c69d1efc89b10e98a8c9c7f629753c5e6ea0daee0000000000000000000000005d20984f096cf33dec220f74d3e6472133e06693000000000000000000000000a78f8e32c5432a4b61896b3595552f7b8534d79a00000000000000000000000000000000000000000000000000000000000f42400000000000000000000000000000000000000000000000000000000000001388000000000000000000000000000000000000000000000000000000006ad455800000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000004108ab9332a86d5d4442b1bf33c3c66e1b80581796433eedf51ecbb37487170f5a16ac2eb628088e30eb5e8569c494b4ffc066237986439e19b7b621070e77c15e1b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x5d20984f096cf33dec220f74d3e6472133e06693'
+  at: 26210294
+  is: '0x'
+  says: the real signed call passes in the block before it was sent
+  for:
+  - what
+  - notes
+- id: other-signer
+  call: "0x3abc3907a7408ea109999a59ea31b6b71008b606"
+  data: '0xb422b9b2591bb2d78bddbd929e056926ba4190abe4f3d5370cf2e498f2b11a0238f472c4000000000000000000000000c69d1efc89b10e98a8c9c7f629753c5e6ea0daee0000000000000000000000005d20984f096cf33dec220f74d3e6472133e06693000000000000000000000000a78f8e32c5432a4b61896b3595552f7b8534d79a00000000000000000000000000000000000000000000000000000000000f42400000000000000000000000000000000000000000000000000000000000001388000000000000000000000000000000000000000000000000000000006ad455800000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000004108ab9332a86d5d4442b1bf33c3c66e1b80581796433eedf51ecbb37487170f5a16ac2eb628088e30eb5e8569c494b4ffc066237986439e19b7b621070e77c11e1b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x5d20984f096cf33dec220f74d3e6472133e06693'
+  at: 26210294
+  reverts_with: '0x8baa579f'
+  says: the same call with one digit of the signature changed is refused
+  for:
+  - what
+  - justification
+  - evidence-1
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: real code recovers nothing unless its own code vouched; EIP-7702 delegations recover
@@ -111,7 +132,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signer is a constant among six functions, none a setter; the real payment passes and a changed signature is refused. The payer sends and loses."
+  claims: "38cc2fbd393c5ec4bb441e367e80d7afa86c385e663ab37d24260a00d86b54cb"
 related: []
 ---
 
@@ -136,9 +163,10 @@ pay (0xb422b9b2) takes a payment id, a payer, a merchant, a fee receiver, amount
 - Header facts: this address alone, at block 26,680,000; the router holds nothing, as it passes USDT straight through.
 - The signer constant is pushed on the recovery path (the bytecode check), and signer() returns the same address.
 - Ruled out: an ERC-1271 path (no 1626ba7e in the code); a setter (none of the six selectors writes the key).
-- Read from the decompile and the dispatcher; no override run of a payment.
+- Run on the real payment, one block earlier: it passes, and is refused with one digit of the signature changed, or with another address in place of the constant key. That payment was sent by the deployer, the only one so far; pay takes the payer from its caller, whoever that is.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the bytecode and the state at the block.
+- 2026-12-23: confirmed for task #4706 from the code, and the real payment run again with a changed signature and with another key.

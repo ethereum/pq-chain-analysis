@@ -2,7 +2,7 @@
 id: contract-43aae3a2-fixed-signer
 format: 2
 title: The last NFTs cannot be minted once the gate signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the gate signer's account takes real code; no function rewrites the key and minters cannot make it vouch.
 category: migration-notice
@@ -121,6 +121,31 @@ checks:
   says: a minter, not the gate signer, minted through the delegation manager
   for:
   - what
+- id: real-call
+  call: "0x43aae3a2384be2469429fd79e30f1975f788dba9"
+  data: '0xf8ea8f160000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000435df82000000000000000000000000000000000000000000000000000000006ab3f78b000000000000000000000000000000000000000000000000000000006ab3f80300000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000416b7c837c19922c912d0ecfa6c06c578f71c1a41f8cb0e33085e6455b455d14057e4e6b378ef62eaad8b967dafa03adce603dd14340fc26344dacef01f859fc6b1c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xabdcb2d0e0390736080f3ceae7d4074fd40bbbc8'
+  at: 26041234
+  is: '0x'
+  says: the real signed call passes in the block before it was sent
+  for:
+  - what
+  - notes
+- id: other-signer
+  call: "0x43aae3a2384be2469429fd79e30f1975f788dba9"
+  data: '0xf8ea8f160000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000435df82000000000000000000000000000000000000000000000000000000006ab3f78b000000000000000000000000000000000000000000000000000000006ab3f80300000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000416b7c837c19922c912d0ecfa6c06c578f71c1a41f8cb0e33085e6455b455d14057e4e6b378ef62eaad8b967dafa03adce603dd14340fc26344dacef01f859fc6b1c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xabdcb2d0e0390736080f3ceae7d4074fd40bbbc8'
+  at: 26041234
+  override:
+    '0x43aae3a2384be2469429fd79e30f1975f788dba9':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000009': '0x0000000000000000000000002222222222222222222222222222222222222222'
+  reverts_with: '0xddafbaef'
+  says: the same call is refused once the stored signer is another address, so it must recover to that key
+  for:
+  - what
+  - justification
+  - evidence-1
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: real code recovers nothing unless its own code vouched; EIP-7702 delegations recover
@@ -134,7 +159,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: No store writes slot 9 and there is no owner; the real mint is refused with another stored signer. Three tokens are left to mint, by callers who cannot make the key vouch."
+  claims: "ad3f81a0ef5b6504ac3510a31ca265cd97386e1907d1b63ea289120d79b77fc1"
 related: []
 ---
 
@@ -165,13 +196,11 @@ The mint function (0xf8ea8f16) takes a token id from 1 to 5, an issue time, a de
 
 - Slot 9 is loaded on the verify path (the bytecode check); gateSigner() and the slot give the same address.
 - Ruled out: an ERC-1271 path (no 1626ba7e); a setter (no SSTORE writes slot 9).
-- Read from the decompile and the dispatcher; no override run of a mint. That the verify routine compares with equality is read from the decompile.
-
-### Questions
-
-- Whether a mint costs ETH: not read.
+- Run on the real mint, one block earlier: it passes, and is refused with another address in slot 9. With 1 wei attached it is refused, so a mint costs no ETH.
+- The collection's two mints were sent by its deployer; any caller with a permit can mint.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the code and the state at the block.
+- 2026-12-23: confirmed for task #4706 from the code, and the real mint run again with another stored signer. The open question (the price) is answered: minting takes no ETH.
