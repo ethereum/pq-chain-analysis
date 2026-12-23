@@ -11,7 +11,8 @@ lists those accounts for the delegates with `copies` above 1, so that a reader c
 - `blocks.txt`, `scan.py`: how the files were made (below).
 
 65 delegates are listed here, 1,468 accounts in all. **For every one of them `listed` equals `card_copies`, and the
-entry's own address is in its file.** 260 of the accounts hold ETH, 1.84 ETH together.
+entry's own address is in its file.** Three of the entries were refuted and removed later (#3568, #3588), so the lists
+of their delegates `0x77fb3d2f…` (9 accounts), `0x827af3ab…` (2) and `0xca7dd013…` (11) belong to no card today. 260 of the accounts hold ETH, 1.84 ETH together.
 
 ## How the files are made
 
