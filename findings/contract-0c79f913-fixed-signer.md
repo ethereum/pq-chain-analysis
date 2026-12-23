@@ -2,7 +2,7 @@
 id: contract-0c79f913-fixed-signer
 format: 2
 title: No payee can be approved once the fixed signing key's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: If the fixed key moves to real code, no payee can be approved; the deployer still takes its money back.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a049-5ce3-744a-80ff-e5aa27452d0a, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The bond path recovers an approval and requires the fixed signer constant; the deployer can withdraw while no payee is approved, and no function replaces the signer."
+  claims: "f253326625b7a2afac3f297e56a493b99f2aac46374444311ff81675059ec914"
 related: []
 unfixed: third-party
 checks:
@@ -99,6 +105,7 @@ checks:
   - whose
   - justification
   - action
+  - evidence-3
   - notes
 - id: withdraw-other
   call: '0x0c79f913e05fa33bd090e342fac8032ef90722fc'

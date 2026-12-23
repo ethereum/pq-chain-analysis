@@ -2,7 +2,7 @@
 id: contract-0c79f913-snark-verifier
 format: 2
 title: Escrow pays its last instalment against a proof a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A false proof would release the rest of the payment; only the deployer's own money, which it can withdraw.
 category: classical-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a049-5ce3-744a-80ff-e5aa27452d0a, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: collect calls the BN254 pairing verifier before paying; only the approved payee can call it, and the deployer can withdraw and redeploy with a different verifier."
+  claims: "eb9060bc858e7e46246d5be93dfbf8b4b6aedee53851156941e0c6cff2d8c38f"
 related: []
 checks:
 - id: signer
@@ -47,7 +53,6 @@ checks:
   says: the contract names 0x111308fffffb259485c5790a3161f5d81e56c537 as its signer
   for:
   - what
-  - evidence-2
   - justification
   - notes
 - id: owner
@@ -59,6 +64,7 @@ checks:
   - what
   - whose
   - action
+  - evidence-2
   - notes
 - id: token
   call: '0x0c79f913e05fa33bd090e342fac8032ef90722fc'
@@ -90,6 +96,7 @@ checks:
   - whose
   - justification
   - action
+  - evidence-2
   - notes
 - id: withdraw-other
   call: '0x0c79f913e05fa33bd090e342fac8032ef90722fc'
