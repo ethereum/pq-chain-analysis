@@ -278,6 +278,14 @@ checks:
   says: Makina's own test-integrations repository pins this address as its tstUSDC3 test machine
   for:
   - project
+- id: team-source
+  source: '0x114326e02aef9e257944d3e9d30f13cbf2bf6897'
+  file: src/machine/Machine.sol
+  line: 39
+  has: '@custom:storage-location erc7201:makina.storage.Machine'
+  says: the machine's implementation keeps its state under the name makina.storage.Machine
+  for:
+  - project
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -311,6 +319,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds on the node: the quorum is 13 of the core's current 19-key set, all guardian keys are EOAs, submitNewGuardianSet is the only writer of the set and takes only guardian-signed governance, the shareholders lose while senders and signers do not, and both remedies (governance and the beacon upgrade) are live, so the unfixed third-party reason stands"
   claims: "dd837c87a94aa9eac20c67e2acebf7b55c7340e2b9c3fc6185cc50a770f14543"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team name now rests on the verified implementation, which keeps its state under makina.storage.Machine; every check passes again and no other claim changed."
+  claims: "fbc9e251bfd0279e587e988be07d07ef49fa4bb652d850a790d328618a5a1c39"
 related: []
 ---
 
@@ -343,3 +357,4 @@ updateSpokeCaliberAccountingData (Machine.sol 475-488) has no caller gate: an un
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4840: the team name backed by a verified source line.
