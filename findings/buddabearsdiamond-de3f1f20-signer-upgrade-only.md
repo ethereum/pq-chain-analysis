@@ -2,7 +2,7 @@
 id: buddabearsdiamond-de3f1f20-signer-upgrade-only
 format: 2
 title: 'Signed Budda Bears mints stop if the project''s key takes real code'
-status: candidate
+status: confirmed
 severity: 'INFORMATIONAL'
 justification: 'Collectors send the key''s signature and cannot make it vouch; no function replaces the key, only an upgrade does.'
 category: migration-notice
@@ -213,7 +213,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a210-1198-7541-ba70-cc7e24b3f636, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The mint path is collector-sent and key-only: only the constructor writes the key, the owner can raise the cap, and Xatu shows no mint call from the key or owner."
+  claims: "456555e91914f0751dfefd9be21965e1b4658aa21f99b8e2f262898c2b062c71"
 related: []
 ---
 
