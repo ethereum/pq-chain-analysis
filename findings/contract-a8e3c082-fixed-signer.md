@@ -2,7 +2,7 @@
 id: contract-a8e3c082-fixed-signer
 format: 2
 title: 'USDC deposits here lock once two of the three signer keys take real code'
-status: candidate
+status: confirmed
 severity: 'INFORMATIONAL'
 justification: 'Only two signatures out of three fixed keys move a deposit; the depositor cannot make those keys vouch.'
 category: migration-notice
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-locked
 unfixed: third-party
-action: 'Settle or refund every open deposit, and deploy a vault with new keys, before a second key''s account takes real code.'
+action: 'Settle or refund every open deposit, and deploy a vault with new keys, before unpausing or a second key''s account takes real code.'
 evidence_level: bytecode
 checks:
 - id: sample
@@ -157,6 +157,33 @@ checks:
   for:
   - notes
   - whose
+- id: paused
+  call: '0xa8e3c0829907748b39ac32e1736d84cc6549cf0a'
+  fn: paused()(bool)
+  is: true
+  says: the vault is paused at the block, so its signed paths are dormant
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: unpause
+  call: '0xa8e3c0829907748b39ac32e1736d84cc6549cf0a'
+  data: '0x3f4ba83a'
+  from: '0x71901a9a8fa0a82ceb72acfe1548f1d247fab37c'
+  is: 0x
+  says: the owner can unpause it, so the pause is a reopening condition
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: pause-tx
+  tx: '0xcbaa796f12abc713a434cadfd405c4c5716ac159bf2f5fd6f7f3a6a48528852b'
+  to: '0xa8e3c0829907748b39ac32e1736d84cc6549cf0a'
+  ok: true
+  says: the owner paused the vault at block 26,441,052
+  for:
+  - evidence-3
+  - notes
 - id: no-set
   selector: '0xa8e3c0829907748b39ac32e1736d84cc6549cf0a'
   fn: setVerifier(address,bool)
@@ -186,25 +213,31 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a178-5a3c-75c3-9849-a7a7991ee829, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The three keys are fixed in a slot-6 mapping with no setter, the sampled settlement passes one block before and fails with one digit changed; the vault is paused at the block and its owner can unpause it, so the path is dormant."
+  claims: "16bc032aea52f9ee0b26e4617f414d09cf7f8d4c7e0cb08322129bc862cff6d6"
 related: []
 ---
 
 ## What happens
 
-This vault takes a user's USDC on one chain and pays on another. Two signatures out of three keys, fixed at deployment, settle or refund a deposit. Once two of the keys' accounts take real code, an open deposit stays locked: the user cannot make the keys vouch, and no function names new ones.
+This vault takes a user's USDC on one chain and pays on another. It is paused at the block, and its owner can unpause it. Two of three fixed keys must sign to move a deposit. Once two keys' accounts take real code, an open deposit stays locked: the user cannot make them vouch.
 
 ## Evidence
 
 - [A call with two signatures](https://etherscan.io/tx/0xf5fd86dcba2bde410aa1a71392a998b1eec6d7fe87f74637565416f12587403b) passes from any account; with one signature changed it is refused.
 - The [vault](https://etherscan.io/address/0xa8e3c0829907748b39ac32e1736d84cc6549cf0a#code) accepts three keys: [one](https://etherscan.io/address/0xa687090c909dbc14c49f39d93ae525773c8fda9f), [two](https://etherscan.io/address/0xffc0003cf1c63bff0c895fad49308d850e03303a) and [three](https://etherscan.io/address/0x71901a9a8fa0a82ceb72acfe1548f1d247fab37c), its owner. None has code today.
-- The owner's [withdrawal](https://etherscan.io/address/0xa8e3c0829907748b39ac32e1736d84cc6549cf0a#code) reaches only USDC that no deposit has reserved.
+- The owner's [withdrawal](https://etherscan.io/address/0xa8e3c0829907748b39ac32e1736d84cc6549cf0a#code) reaches only unreserved USDC; it [paused the vault](https://etherscan.io/tx/0xcbaa796f12abc713a434cadfd405c4c5716ac159bf2f5fd6f7f3a6a48528852b) at block 26,441,052 and can unpause it.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The keys are a mapping (slot 6) that only the constructor writes; its last three arguments are the three keys. A deposit records an amount as escrow. 0xea9aff6d (settle or refund a deposit), the payout functions and the owner's cancellation each want two signatures by distinct accepted keys, and none of them checks the caller except the cancellation. withdrawInventory and withdrawFees are the owner's; the first stops at the balance less the escrow ('reserved funds'), the second at the fees. No deposit can be made without two signatures either, so what locks is a deposit open when the second key moves. Every branch of the functions was walked: none writes the mapping, and none refunds by time.
+The keys are a mapping (slot 6) that only the constructor writes; its last three arguments are the three keys. A deposit records an amount as escrow. 0xea9aff6d (settle or refund a deposit), the payout functions and the owner's cancellation each want two signatures by distinct accepted keys, and none of them checks the caller except the cancellation. withdrawInventory and withdrawFees are the owner's; the first stops at the balance less the escrow ('reserved funds'), the second at the fees. No deposit can be made without two signatures either, so what locks is a deposit open when the second key moves. Every branch of the functions was walked: none writes the mapping, and none refunds by time. The vault is paused at the block; its owner can unpause it, so the signed paths are dormant, not closed.
 
 ### Checks
 
@@ -217,9 +250,12 @@ The keys are a mapping (slot 6) that only the constructor writes; its last three
 - This is its second version, in use from block 26,304,897; two sister vaults with the same owner and keys have their own entries. The code differs between the three.
 - The calls found so far were sent by the first key's account; the deposit in the sampled settlement was the owner's own.
 - The vault holds no USDC at the block and has no open deposit.
+- paused() at block 26,660,000: true; unpause() from the owner passes, and from any other account it reverts.
+- pause() transaction 0xcbaa796f12abc713a434cadfd405c4c5716ac159bf2f5fd6f7f3a6a48528852b at block 26,441,052 by the owner.
 - Ruled out: an ERC-1271 path, a setter for the keys, an upgrade, a refund by time.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read from a real call, the bytecode and the state at the block for #4709 (census rows whose sampled call recovered its sender's own key), and filed: the key's holder also sent the sampled call, but the contract takes it from anyone.
+- 2026-12-23: confirmed by skylenet:T-01a2a178-5a3c-75c3-9849-a7a7991ee829; read paused() at the block and recorded the pause, so the signed paths are dormant until the owner unpauses.

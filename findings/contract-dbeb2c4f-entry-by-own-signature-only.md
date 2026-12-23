@@ -2,7 +2,7 @@
 id: contract-dbeb2c4f-entry-by-own-signature-only
 format: 2
 title: 'This account''s user can no longer sell through it once it has real code'
-status: candidate
+status: confirmed
 severity: 'INFORMATIONAL'
 justification: 'Only the user''s own move to real code breaks its sales; it still takes its tokens out by a direct call.'
 category: migration-notice
@@ -139,7 +139,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a178-5a3c-75c3-9849-a7a7991ee829, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The user signs each sale, only the factory's operator can send it, and a sister account's sale fails with one digit changed; the user can still refund directly, so the impact is liveness, not locked funds."
+  claims: "53df33d014a0e54696a198e9156b5360de9c9cc05c74e22d52795e8e323d25d1"
 related: []
 ---
 

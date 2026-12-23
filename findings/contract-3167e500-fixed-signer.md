@@ -2,7 +2,7 @@
 id: contract-3167e500-fixed-signer
 format: 2
 title: 'Token payments stop settling once the settlement key takes real code'
-status: candidate
+status: confirmed
 severity: 'INFORMATIONAL'
 justification: 'Works until the settlement key takes real code; the key is fixed in the code and payers cannot make it vouch.'
 category: migration-notice
@@ -149,7 +149,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a178-5a3c-75c3-9849-a7a7991ee829, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The settlement key is a constant in the code, the sampled settlement passes from an unrelated account one block before and fails with one digit changed, and the router accepts only this settler."
+  claims: "47084c6097dff29e846676779c6cbb34e853c0b6152b829118da022c0702ca5c"
 related: []
 ---
 
@@ -173,12 +179,12 @@ This contract collects a payer's approved tokens for a treasury only with a mess
 
 - eth_getCode at block 26,660,000: 1,488 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- not a proxy: the DELEGATECALL byte is past the INVALID at 0x59a (metadata), no upgrade selector is present, and the EIP-1967 implementation slot is empty
 - owner() and admin() at block 26,660,000: no answer
 - Sourcify and Routescan for 0x3167e5008bd9c3370f4efc5abea256f6fec53169: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - The only settlement so far was sent by the key's own account; the tokens were another payer's (0x14f9d9bd).
-- The DELEGATECALL byte the scaffold saw is not reached: the contract has three functions, and the one that is not a view calls only the router.
+- The DELEGATECALL byte the scaffold saw is not reached: the contract has four functions, and the only one that is not a view calls only the router.
 - Ruled out: an ERC-1271 path, a setter for the key, an upgrade.
 
 ### History
