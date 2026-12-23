@@ -2,7 +2,7 @@
 id: contract-8e94880d-snark-verifier
 format: 2
 title: Game pays its USDC prize against a proof a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A false proof would pay out the pot; only the deployer's own money, which it can withdraw.
 category: classical-exposure
@@ -95,7 +95,7 @@ checks:
   data: "0xdd87d51f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
   reverts_with: "0xded7c80c"
   from: "0x1111111111111111111111111111111111111111"
-  says: a caller that is not the round's stored player is refused before the proof is read
+  says: no settlement passes at the block, because the stored player's round has lapsed
   for:
   - what
   - notes
@@ -112,7 +112,19 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settlement is refused to the stored player and to others at the block, as now stated; the proof is verified before the USDC transfer and entry is open."
+  claims: "064152f88d8e534e1d48b2ba67cfed4a11a7ae6daaed28e1067d5c7742dff121"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All eight checks pass; the round lapsed at block 25,850,666, so settlement is refused to the stored player too; the proof is verified before the USDC transfer."
+  claims: "5e6364c453df3a824e133c55b116d752d44c63cdb7e6d024d2a50d6690d2eea6"
 related:
 - contract-8e94880d-fixed-signer
 ---
@@ -147,3 +159,5 @@ The 14 KB variant of the deployer's USDC game (same deployer 0x0f5a5994 as the e
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 on the lead's ruling that the BN254 verifier goes under its own pattern, as for 0x0c79f913.
+- 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): every branch of the settlement was walked: only the stored player gets past the caller check, the proof's pairing call comes before the USDC transfer, and the round is cleared. The rating is that of the confirmed contract-0c79f913-snark-verifier: a new deployment fixes it.
+- 2026-12-23: corrected after an independent check of the card: the refused settlement does not single out the caller, because the stored player's round lapsed at block 25,850,666; the caller check was read by walking the code.

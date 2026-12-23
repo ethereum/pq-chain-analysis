@@ -2,7 +2,7 @@
 id: altharomainnetcheckout-f4539eba-fixed-signer
 format: 2
 title: Checkout payments stop once the quote signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the quote signer's account takes real code; the key is immutable and payers can't make it vouch.
 category: migration-notice
@@ -103,7 +103,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pay (checkout.sol:76) needs the immutable quoteSigner; the owner sets only the fee; payers send pay and cannot make that key vouch."
+  claims: "b74a227db5f761d5224fa07c3cb670028ceea2e04070a910cca606f45f36a774"
 related: []
 ---
 
@@ -139,3 +145,4 @@ pay(orderId, amount, expiresAt, signature) checks the chain, the deadline and th
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-23: judged for task #4708 as a copy of the Altharo checkout, from the verified source and the state at the block.
+- 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): the code is that of the confirmed altharomainnetcheckout-a452bd77-fixed-signer except for the treasury, the quote signer, its own address and the domain separator; the compare and the lack of a setter were read in the source.

@@ -2,7 +2,7 @@
 id: noerrakmsrecoveryverifier-23a8425c-fixed-signer
 format: 2
 title: Agent-account recovery evidence fails here once the KMS root key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the KMS root's account takes real code; the root is immutable and the registrants cannot make it vouch.
 category: migration-notice
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 unfixed: third-party
-action: Deploy a new verifier with a new KMS root, and move the accounts to it, before the root's account takes real code.
+action: Open new agent accounts on a verifier with a new KMS root before this root's account takes real code; old ones cannot switch.
 evidence_level: source
 checks:
 - id: kms-compare
@@ -90,12 +90,36 @@ checks:
   - action
   - justification
   - what
+- id: account
+  call: '0xc543e624ed848df9ec18854a28be77b74d56db8c'
+  fn: recoveryVerifier()(address)
+  is: '0x23a8425c4b8a7a573ae2f4ec90223b967ef664a2'
+  says: an agent account names this verifier
+  for:
+  - what
+  - notes
+- id: account-fixed
+  source: '0xc543e624ed848df9ec18854a28be77b74d56db8c'
+  file: src/agents/NoerraAgents.sol
+  line: 100
+  has: recoveryVerifier;
+  says: an account's verifier is an immutable, so the account cannot switch
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "skylenet:T-01a2a0b8-243a-77bf-84f6-05f764c8126d"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: kmsRoot is immutable and every registration needs its certificate; the action now fits recoveryVerifier being immutable in each account."
+  claims: "5fda2ce8a0751ba7bf123789f7c18202b7bf6aafa570726abb0e89998803dedd"
 related: []
 ---
 
@@ -125,13 +149,12 @@ Every register function runs _registerMeasured, which calls _authenticate. That 
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - The verified source shows the kmsRoot compare and the immutable (the source checks); kmsRoot() returns the same address as the first deployment's.
 - The runtime code is that of 0xbc228567 except for 10 immutable words (addresses and hashes).
+- Five agent accounts carry this address in their code as recoveryVerifier: 0xc543e624, 0xf9cfffb4, 0x25373906, 0x262a7b24 and 0x14f6b2de.
 - Use: 20 successful transactions from two registrants between blocks 26,257,371 and 26,259,785; agent-account contracts deployed after it embed its address.
-
-### Questions
-
-- Which agent accounts name this contract as their recovery verifier, and whether an account can switch verifier.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: judged for task #4708 as a copy of the Noerra KMS recovery verifier, from the verified source and the state at the block.
+- 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): the code is that of the confirmed noerrakmsrecoveryverifier-bc228567-fixed-signer except for its application factory, the factory's code hash and the domain separator. The open question is answered: five agent accounts carry this verifier as an immutable, so an account cannot switch.
+- 2026-12-23: corrected after an independent check of the card: the action no longer says to move accounts, which cannot switch verifier.
