@@ -1,10 +1,10 @@
 ---
 id: contract-09e2fb7d-stipend-locked-payout
 format: 2
-title: "Pool pays all its contributors by sends that any one of them triggers"
+title: "Pool pays its contributors by sends that any one of them triggers"
 status: confirmed
 severity: INFORMATIONAL
-justification: "Any contributor's call pays everyone by unchecked send; a coded one gets nothing and its share is split again."
+justification: "Any contributor's call pays the contributors by unchecked send; a coded one gets nothing and its share is split again."
 category: migration-notice
 pattern: PQ-40
 study:
@@ -160,23 +160,29 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show the pool empty yet accepting a 0.05 ETH share, and with 11 contributors stored the owner's call pays the first 0.1 ETH while a coded payee gets nothing; the code hash matches the confirmed card's."
   claims: "f225dc00550303b3d0a8cf72737d132bcf022af2ae05652e34b2cbf54ec9bbd6"
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Wording corrected; checks re-ran and passed: the pool is empty yet accepts a 0.05 ETH share, and with 11 contributors stored the owner's call pays the first 0.1 ETH while a coded one gets nothing; the code hash matches the confirmed card's."
+  claims: "d79f93272fd5d20c0e85abf627a2e801079ad91764fb8810cc099b283116812c"
 related: []
 ---
 
 ## What happens
 
-This empty pool still sells shares. Once full, it splits the ETH it receives among all contributors in one call that any of them can make, each by send. If one's account has code that can't take the 2,300-gas stipend, it gets nothing and its share is split among all of them again.
+This empty pool still sells shares. Once full, it splits the ETH it receives among its contributors in one call that any of them can make, each by send. If one's account has code that can't take the 2,300-gas stipend, it gets nothing and its share is split among them again.
 
 ## Evidence
 
-- [withdrawEarnings](https://etherscan.io/address/0x09e2fb7d566d1acfbb1720fc47513100226690b7#code) pays every stored contributor with an unchecked send in one call that any contributor can make.
+- [withdrawEarnings](https://etherscan.io/address/0x09e2fb7d566d1acfbb1720fc47513100226690b7#code) pays the stored contributors with an unchecked send in one call that any contributor can make.
 - [The contract](https://etherscan.io/address/0x09e2fb7d566d1acfbb1720fc47513100226690b7#code) holds nothing at the block and has no contributor, but it still sells a share at 0.05 ETH.
 
 ## Reviewer notes
 
 ### Mechanism
 
-0xca8cfce9(shares) stores msg.sender as a contributor. withdrawEarnings() (0xb73c6ce9), for the owner and the contributors, goes through the list and sends each a part of the balance with a CALL that carries the 2,300-gas stipend, whose result is dropped. The others are still paid when one refuses; the coded contributor alone loses, and no record of its share is left.
+0xca8cfce9(shares) stores msg.sender as a contributor. withdrawEarnings() (0xb73c6ce9), for the owner and the contributors, goes through the list and sends its contributors parts of the balance with a CALL that carries the 2,300-gas stipend, whose result is dropped. A refusal does not stop the call; the coded contributor alone loses, and no record of its share is left.
 
 Dormant: nobody is owed anything until someone buys a share, which is open to anyone. The pool has 1,880 shares of 0.05 ETH. The contract runs the code of 0x68ce34241670071eb18daa687bccd2f285f7b726, which has a confirmed card of its own.
 
@@ -191,3 +197,4 @@ Dormant: nobody is owed anything until someone buys a share, which is open to an
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4478: filed as a candidate under PQ-40: an empty copy of a carded code that can still be used, which gets a card by the lead's rulings of that day.
+- 2026-12-23: wording corrected.

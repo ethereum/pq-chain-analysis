@@ -2,7 +2,7 @@
 id: contract-a5053930-stipend-locked-payout
 format: 2
 title: "This queue pays queued participants only by sends a later entrant triggers"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays."
 category: migration-notice
@@ -136,7 +136,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a3fd-0734-717c-921a-8160f8a4b3ef, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() takes 0.01 ETH entries up to 100 ETH, pays the head 1.8 times its deposit by an unchecked 2,300-gas send once the pool passes it, and a coded payee misses it."
+  claims: "40fb3735bbb22c4e1337f4c4b62c3e6d3359149e3110d5a4b18f27a3561533fd"
 related: []
 ---
 
@@ -153,7 +159,7 @@ This unverified contract is an empty queue still open to entries: each of 0.01 E
 
 ### Mechanism
 
-enter() (also the fallback) takes 0.01 ETH or more (at most 100 ETH counts), stores msg.sender and its deposit, and once the pool counter exceeds twice the head's deposit sends the head 1.8 times that deposit by a CALL that forwards only the 2,300-gas stipend and whose result is dropped. The counter is lowered and payoutIdx advances either way. The first entry goes to the owner's fees in full. A send to an account whose code needs more than 2,300 gas fails and the sender's transaction still succeeds, so the payout is lost to that account.
+enter() (also the fallback) takes 0.01 ETH or more (at most 100 ETH counts), stores msg.sender and its deposit, and once the pool counter exceeds 1.8 times the head's deposit sends the head that by a CALL that forwards only the 2,300-gas stipend and whose result is dropped. The counter is lowered and payoutIdx advances either way. The first entry goes to the owner's fees in full. A send to an account whose code needs more than 2,300 gas fails and the sender's transaction still succeeds, so the payout is lost to that account.
 
 Dormant: nobody is owed anything until someone enters, which is open to anyone. The contract runs the code of 0xac2bb751cd9528ffbcfdbbd976b906baed792a56, which has a confirmed card of its own.
 
@@ -169,3 +175,4 @@ Dormant: nobody is owed anything until someone enters, which is open to anyone. 
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4338: filed as a candidate under PQ-40: an empty copy of a carded code that still takes entries, which gets a card by the lead's ruling of that day.
+- 2026-12-23: #4874: corrected: the payout triggers once the pool passes 1.8 times the head's deposit (the head's payout), not twice; confirmed: a deposit goes in at the block and a payout to a coded payee fails on the stipend.

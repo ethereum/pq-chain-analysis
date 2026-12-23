@@ -2,7 +2,7 @@
 id: contract-ba3048b1-stipend-locked-payout
 format: 2
 title: "This queue pays queued participants only by sends a later entrant triggers"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays."
 category: migration-notice
@@ -136,13 +136,19 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a3fd-0734-717c-921a-8160f8a4b3ef, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() takes any amount up to 10 ETH, pays the head 125% by an unchecked 2,300-gas send that a coded payee misses, and the owner only changes the owner; fees go out at each entry."
+  claims: "6520ff990ceadbc6527bf70d2076839ab80905f1e77d382e705119e9281de513"
 related: []
 ---
 
 ## What happens
 
-This empty queue still takes entries: each entry of 0.01 ETH or more lines its sender up for 125% of it, and later entries pay the head with send. A participant whose account has code that can't take the 2,300-gas stipend is passed over and its payout stays in the contract.
+This empty queue still takes entries: each entry lines its sender up for 125% of it (at most 10 ETH counts), and later entries pay the head with send. A participant whose account has code that can't take the 2,300-gas stipend is passed over and its payout stays in the contract.
 
 ## Evidence
 
@@ -153,7 +159,7 @@ This empty queue still takes entries: each entry of 0.01 ETH or more lines its s
 
 ### Mechanism
 
-enter() (also the fallback) takes 0.01 ETH or more (at most 10 ETH counts), stores msg.sender and its amount, adds the entry to the pool counter less a 10% fee, and while the counter exceeds 125% of the head's amount sends it that by a CALL that forwards only the 2,300-gas stipend and whose result is dropped. The counter is lowered and payoutIdx advances either way. A send to an account whose code needs more than 2,300 gas fails and the sender's transaction still succeeds, so the payout is lost to that account.
+enter() (also the fallback) takes any amount (at most 10 ETH counts), stores msg.sender and its amount, adds the entry to the pool counter less a 10% fee sent to the owner (the first entry goes to the counter in full), and while the counter exceeds 125% of the head's amount sends it that by a CALL that forwards only the 2,300-gas stipend and whose result is dropped. The counter is lowered and payoutIdx advances either way. A send to an account whose code needs more than 2,300 gas fails and the sender's transaction still succeeds, so the payout is lost to that account.
 
 Dormant: nobody is owed anything until someone enters, which is open to anyone. The contract runs the code of 0x5a437d94843541d5cb83221a4a4b253de30b97b7, which has a confirmed card of its own.
 
@@ -169,3 +175,4 @@ Dormant: nobody is owed anything until someone enters, which is open to anyone. 
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4338: filed as a candidate under PQ-40: an empty copy of a carded code that still takes entries, which gets a card by the lead's ruling of that day.
+- 2026-12-23: #4874: corrected: enter() takes any amount (no 0.01 ETH minimum; at most 10 ETH counts) and the first entry goes to the pool in full; confirmed: a deposit goes in at the block and a payout to a coded payee fails on the stipend.

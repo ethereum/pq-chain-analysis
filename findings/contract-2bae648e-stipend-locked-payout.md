@@ -1,7 +1,7 @@
 ---
 id: contract-2bae648e-stipend-locked-payout
 format: 2
-title: "Pool pays all its contributors by sends that any one of them triggers"
+title: "Pool pays its contributors by sends that any one of them triggers"
 status: confirmed
 severity: INFORMATIONAL
 justification: "The owner's or a contributor's call pays by unchecked send; a coded contributor gets nothing and no record is kept."
@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show the pool full and empty, yet 1 ETH sent in is paid out to its stored contributor, and a coded contributor gets nothing; the code hash matches the confirmed card's."
   claims: "f9aab22e63cb8fa3fd467c44ba6c71cc4bac8a7833eac89e981a0f05e4e6231d"
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Wording corrected; checks re-ran and passed: the pool is full and empty, yet 1 ETH sent in is paid out to its stored contributor while a coded one gets nothing; the code hash matches the confirmed card's."
+  claims: "31fd7615c5fba7a612cce33c0b4761dbb645d575de7717246afdb02de1d55ef1"
 related: []
 ---
 
@@ -147,14 +153,14 @@ This full pool splits any ETH it receives among its contributors in one call tha
 
 ## Evidence
 
-- [withdrawEarnings](https://etherscan.io/address/0x2bae648ef41f7727fde50ff4cd3a829a4c015749#code) pays every stored contributor with an unchecked send in one call that any contributor can make.
+- [withdrawEarnings](https://etherscan.io/address/0x2bae648ef41f7727fde50ff4cd3a829a4c015749#code) pays the stored contributors with an unchecked send in one call that any contributor can make.
 - [The contract](https://etherscan.io/address/0x2bae648ef41f7727fde50ff4cd3a829a4c015749#code) is full and holds nothing at the block; ETH sent to it is still paid out to its contributor.
 
 ## Reviewer notes
 
 ### Mechanism
 
-0xca8cfce9(shares) stores msg.sender as a contributor. withdrawEarnings() (0xb73c6ce9), for the owner and the contributors, goes through the list and sends each a part of the balance with a CALL that carries the 2,300-gas stipend, whose result is dropped. The others are still paid when one refuses; the coded contributor alone loses, and no record of its share is left.
+0xca8cfce9(shares) stores msg.sender as a contributor. withdrawEarnings() (0xb73c6ce9), for the owner and the contributors, goes through the list and sends its contributors parts of the balance with a CALL that carries the 2,300-gas stipend, whose result is dropped. A refusal does not stop the call; the coded contributor alone loses, and no record of its share is left.
 
 Dormant: the pool holds nothing. What opens the next payout is ETH arriving, from any account. All 6 entries are 0x9476efc7's (no code). The contract runs the code of 0x68ce34241670071eb18daa687bccd2f285f7b726, which has a confirmed card of its own.
 
@@ -169,3 +175,4 @@ Dormant: the pool holds nothing. What opens the next payout is ETH arriving, fro
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4478: filed as a candidate under PQ-40: an empty copy of a carded code that can still be used, which gets a card by the lead's rulings of that day.
+- 2026-12-23: wording corrected.
