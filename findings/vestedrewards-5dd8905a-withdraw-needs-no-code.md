@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: withdrawable is zero with code, a prior withdrawer cannot transfer, delegated holders can withdraw nothing, held QUARTZ and clawback source match."
   claims: "63542a9454ce359711cba1929849309df4bfd536d9c7053ed865486fe75033df"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "b39420319bee75153035a971e882fa06655b2bd2e1a81f24f238ca3393988b43"
 related: []
 checks:
 - id: no-code-zero
@@ -348,6 +354,13 @@ checks:
   says: "that holder never withdrew"
   for:
   - notes
+- id: head-code
+  code: '0x3ddc75311637b1eba20e5633025b02316b8c0f93'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 ---
 
 ## What happens
@@ -363,7 +376,7 @@ This contract gives QUARTZ for vestedQUARTZ, but counts an account with code as 
 
 ### Mechanism
 
-withdraw and the owner's withdrawFor both go through _withdraw, which pays withdrawable(beneficiary); that is zero when the beneficiary has code. _transfer refuses a sender that has withdrawn before. A holder that never withdrew can still move its vestedQUARTZ to an account without code and redeem there, so only earlier withdrawers are stuck. At the block 71 accounts hold 4,468.56 vestedQUARTZ in all; 11 of them, with 644.88, have withdrawn before, and none of the 11 has code. Eleven others have an EIP-7702 delegation, can withdraw nothing while it is set, and never withdrew. The grace period is over: the owner can call clawback, which takes all the QUARTZ and destroys the contract.
+withdraw and the owner's withdrawFor both go through _withdraw, which pays withdrawable(beneficiary); that is zero when the beneficiary has code. _transfer refuses a sender that has withdrawn before. A holder that never withdrew can still move its vestedQUARTZ to an account without code and redeem there, so only earlier withdrawers are stuck. At the block 71 accounts hold 4,468.56 vestedQUARTZ in all; 11 of them, with 644.88, have withdrawn before, and none of the 11 has code. Eleven others have an EIP-7702 delegation, can withdraw nothing while it is set, and never withdrew. The grace period is over: the owner can call clawback, which takes all the QUARTZ and destroys the contract. At the head (block 26,691,755), all 11 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -381,3 +394,4 @@ withdraw and the owner's withdrawFor both go through _withdraw, which pays withd
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4654: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4717: checked; the exit, holders and guards re-read at block 26660000.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

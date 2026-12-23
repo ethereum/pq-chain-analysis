@@ -2,7 +2,7 @@
 id: berkimstaking-e580bf57-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot take their Berkim NFTs back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Returns are switched off today; once the team opens them, an account with code is still refused.'
 category: migration-notice
@@ -227,7 +227,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a1e6-13f3-72b2-b931-13870a8721d5, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the proxy runs the gated code, unstakeTokens refuses a caller with code once the team opens a group (run with the switch flipped), the team can open a group and return NFTs with forceUnstake, and no other card covers this address"
+  claims: "b0eaf74353190e223d5f395e27b93dbe8579a50370e7a7ba5d404cbd30feaab0"
 related: []
 ---
 
