@@ -260,6 +260,13 @@ checks:
   says: 0x878b996d has 9 RAID in it
   for:
   - notes
+- id: head-code
+  code: '0x80040a54188e9744412d3f4a13ca98790116d996'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
@@ -278,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 30% fee, the lock and period end, the owner's rescue and the coded stakers' stakes and codes re-run at the block."
   claims: "7ffd2629e7fc0f079af7cee8b8a2c6e1d4ad7e85b49441a31650623822c0b218"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "f954854ca7959ec86f17abf19de925c97a0f4e080e5cd7e429a873bce1e3ad28"
 related: []
 ---
 
@@ -296,7 +309,7 @@ This RAID staking pool keeps the RAID that users put in and gives it back only t
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size; withdraw pays the caller, and emergencyWithdraw pays the caller less a 30% fee to the admin. withdraw waits for the reward period to end, which has passed at the block. exit calls withdraw, so it is refused too. The owner can take any token out with removeTokens two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 12 accounts have a stake, 7,925 RAID in all; 2 of them have code, EIP-7702 delegations, with 847 RAID. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 12 accounts have a stake, 7,925 RAID in all; 2 of them have code, EIP-7702 delegations, with 847 RAID. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 2 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -310,3 +323,4 @@ At the block, 12 accounts have a stake, 7,925 RAID in all; 2 of them have code, 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4614: every claim checked against the chain at the block; owner, total, fee, lock, owner rescue and every coded staker added.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
