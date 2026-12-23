@@ -4,8 +4,7 @@ format: 2
 title: Sodium loan pool stops oracle-priced loans if its oracle takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the oracle's account takes real code; the owner's own WETH lending stops and the signer
-  can vouch.
+justification: 'If the fixed oracle''s account takes real code, oracle-priced loans stop; borrower and lender cannot make it vouch.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Set fixed floor prices with setFixedValue or withdraw the WETH before the oracle account takes real code;
   an EIP-7702 delegation is safe.
 evidence_level: source
@@ -318,6 +318,8 @@ checks:
   says: only the loan's borrower can send the borrow call through the manager
   for:
   - evidence-1
+  - justification
+  - notes
   - what
 - id: mgr-pass
   source: '0x65e9d6c759ddefa65fbcb16ed3c9b5df08a56176'
@@ -419,12 +421,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Oracle-priced borrow needs the fixed oracle's ECDSA signature; the pool lends the owner's own WETH and the signer can vouch, so covered; the pool is paused with no WETH; checks pass."
   claims: "9e9ff2f1e3f485430c6882c92896025ddfb9abc141f7be7dbbbb354ac76fea51"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the borrower sends the loan with the oracle's message; the oracle is set only in the constructor and is not the owner; a fixed price does not replace it"
+  claims: "d86b34cbf34a6f898712ed75afdc9548fcf7e807d7d5dfd1382e8eda4713400b"
 related: []
 ---
 
 ## What happens
 
-The pool lends its owner's WETH at the owner's fixed price or an oracle-signed price. The oracle is set once; nothing replaces it. If it has real code, oracle-priced borrow reverts; the owner loses the lending; the signer can vouch. An EIP-7702 delegation works; the pool is paused with no WETH.
+The pool lends its owner's WETH at the owner's fixed price or an oracle-signed price. The oracle is set once. If its account takes real code, oracle-priced loans revert: borrowers lose the loan and the owner the lending; neither can make it vouch. The pool is paused and holds no WETH.
 
 ## Evidence
 
@@ -436,7 +444,7 @@ The pool lends its owner's WETH at the owner's fixed price or an oracle-signed p
 
 ### Mechanism
 
-SodiumFreePool.borrow (SodiumFreePool.sol 67-95) is callable only by the two managers (75) and only while not paused (74). It reads the collection's terms, then _getPriceAndVerify (225-249): a non-zero fixedFloorPrice set by the owner is returned as is (230-232); otherwise it requires _verifyMessage (243). _verifyMessage (251-310) checks the id and timestamp, parses a 64- or 65-byte signature, calls ecrecover over the EIP-191-wrapped EIP-712 hash (288-306), and returns signerAddress == oracle (309). oracle is written only in the constructor (46); not a proxy; no setter, initializer or upgrade selector. SodiumManager.sol requires msg.sender == loan.borrower (514-525) and passes poolRequest_.oracleMessage to pool.borrow (393-415). The oracle 0xaeb1d039 has no code and nonce 0. Under EIP-8151, once the oracle has real code, ecrecover returns nothing, _verifyMessage returns false, and borrow reverts with 'Sodium: payload is not signed by oracle'. The pool lends its owner's own WETH (depositETH/depositWETH/withdrawWETH are onlyOwner, 135-150), so the owner loses the lending, not the borrower (who keeps the collateral); the operator-own-money ruling covers it and the signer's account can vouch. The owner (slot 6, EOA with nonce 42) can unpause, deposit and set fixed prices with setFixedValue (151-165), which skip the oracle check. At the block the pool is paused and holds 0 WETH.
+SodiumFreePool.borrow (SodiumFreePool.sol 67-95) is callable only by the two managers (75) and only while not paused (74). It reads the collection's terms, then _getPriceAndVerify (225-249): a non-zero fixedFloorPrice set by the owner is returned as is (230-232); otherwise it requires _verifyMessage (243). _verifyMessage (251-310) checks the id and timestamp, parses a 64- or 65-byte signature, calls ecrecover over the EIP-191-wrapped EIP-712 hash (288-306), and returns signerAddress == oracle (309). oracle is written only in the constructor (46); not a proxy; no setter, initializer or upgrade selector. SodiumManager.sol requires msg.sender == loan.borrower (514-525) and passes poolRequest_.oracleMessage to pool.borrow (393-415). The oracle 0xaeb1d039 has no code and nonce 0. Under EIP-8151, once the oracle has real code, ecrecover returns nothing, _verifyMessage returns false, and borrow reverts with 'Sodium: payload is not signed by oracle'. The pool lends its owner's own WETH (depositETH/depositWETH/withdrawWETH are onlyOwner, 135-150), so the owner loses the lending, not the borrower (who keeps the collateral); the oracle is another account, and neither the borrower who sends the loan nor the owner is shown able to make it vouch: unfixed third-party. A fixed price switches the check off; it does not replace the key. The owner (slot 6, EOA with nonce 42) can unpause, deposit and set fixed prices with setFixedValue (151-165), which skip the oracle check. At the block the pool is paused and holds 0 WETH.
 
 ### Checks
 
@@ -446,14 +454,12 @@ SodiumFreePool.borrow (SodiumFreePool.sol 67-95) is callable only by the two man
 - Ruled out: The oracle already has real code or is zero: oracle() returns 0xaeb1d039, an empty account with nonce 0.
 - Ruled out: A direct borrow: borrow always calls _getPriceAndVerify (81); only an owner-set fixed price bypasses it (230-232).
 - Ruled out: A path closed for good: the pool is paused and holds no WETH, but the owner is live (nonce 42) and can unpause.
-- Ruled out: A fixed gas amount: Solidity's ecrecover forwards all gas; nothing fails unless the oracle takes real code.
-- Ruled out: A signature rechecked later: the price message is checked in the same borrow call that uses it.
 - Ruled out: Funds locked: borrow pays the borrower (85) and withdrawWETH (146) lets the owner withdraw unsigned.
-- Ruled out: An implementation used only through proxies: this is the deployed pool itself, not a proxy.
 - Ruled out: Other tokens or NFTs: only ETH and WETH were read, so the card does not say it holds nothing.
-- Ruled out: Users' funds: the pool's WETH is the owner's own (depositETH/depositWETH/withdrawWETH onlyOwner); the owner loses the lending, borrowers keep their collateral: whose operator, covered.
+- Ruled out: Users' funds: the pool's WETH is the owner's own (depositETH/depositWETH/withdrawWETH onlyOwner); the owner loses the lending, borrowers keep their collateral: whose operator.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4883, #4903).
