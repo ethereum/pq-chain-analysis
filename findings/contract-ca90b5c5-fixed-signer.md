@@ -2,7 +2,7 @@
 id: contract-ca90b5c5-fixed-signer
 format: 2
 title: Players cannot take a game prize once its server key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the server key's account takes real code; the key is fixed in the code and players cannot make it vouch.
 category: migration-notice
@@ -100,6 +100,26 @@ checks:
   says: a player, not the server key, sent a signed call
   for:
   - what
+- id: real-call
+  call: "0xca90b5c5d7d766c9d593f673a6863e5583417d19"
+  data: '0x0b337e5500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000004100174ec3444785ede0783cdca90b3294f68b5d93a3c2e54a60e12c2a24e66aad550a687973672e5a0dcde562dccfb6a93edcbe2f797e1b0783fcc85c47aaf0041b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xd9470a1b286348c41a0e658e2a9d45984caf83ad'
+  at: 25905606
+  is: '0x'
+  says: the real signed call passes in the block before it was sent
+  for:
+  - what
+- id: changed-signature
+  call: "0xca90b5c5d7d766c9d593f673a6863e5583417d19"
+  data: '0x0b337e5500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000004100171ec3444785ede0783cdca90b3294f68b5d93a3c2e54a60e12c2a24e66aad550a687973672e5a0dcde562dccfb6a93edcbe2f797e1b0783fcc85c47aaf0041b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xd9470a1b286348c41a0e658e2a9d45984caf83ad'
+  at: 25905606
+  reverts_with: '0x2e1018c0'
+  says: the same call with one digit of the signature changed is refused
+  for:
+  - what
+  - evidence-1
+  - justification
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: real code recovers nothing unless its own code vouched; EIP-7702 delegations recover
@@ -113,7 +133,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The server key is a constant and no admin function changes it. A claim signed by another key is refused, and only this call pays a player, who sends it and can't make the key vouch."
+  claims: "ca467f7a0532a18587189c3e1bfc88d00eb3fa41549d9218973c239dda0ad347"
 related: []
 ---
 
@@ -144,13 +170,12 @@ The signed function (0x0b337e55) checks the game's flags in slot 6 (funded, not 
 
 - The server key is compared right after the recovery (the bytecode check); the admin is a constant compared with the caller.
 - Ruled out: ERC-1271 (no 1626ba7e); a setter (no admin function takes an address).
-
-### Questions
-
-- Whether the passed session deadline in slot 3 blocks or resets the next claim: read from the bytecode, not traced.
-- Copies of this code with their own keys are in the census; they go to tools/copies.py once this entry is confirmed.
+- Run at the block with a test key in place of the server key: the call passes for a new player although the last session's deadline has passed, and asks USDC to send that player the signed amount, up to 1,562,964 units in one call. With the server key in place the test signature is refused.
+- The signed call with an amount of 0 starts a five-minute session; with an amount above 0 it pays that amount and marks the prize taken. No other function pays a player.
+- The admin can take the pot back, pause and refill by direct calls; none of them changes the server key.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the bytecode and the state at the block; filed on the lead's ruling there that a player's prize gated by the fixed server key is third-party, whose money it is aside.
+- 2026-12-23: confirmed for task #4723. The open questions are answered by runs at the block: an old session does not block a new player, and the call pays the signed amount to its sender.
