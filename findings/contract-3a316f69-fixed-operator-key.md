@@ -2,9 +2,9 @@
 id: contract-3a316f69-fixed-operator-key
 format: 2
 title: 'Bridge releases here need one operator key fixed in the code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Recipients submit releases signed by a key written into the code; they cannot make that key vouch.'
+justification: 'Recipients can submit releases signed by a key fixed in the code, but they cannot make that key vouch.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Ran the real release from its recipient, a stranger and with another key at the block; the Etherscan source agrees: OPERATOR is immutable and the recipient may submit. Deposits come from users, not the operator."
+  claims: "354ce728f4d416a519b2a61e8bbe9e50dccd6c2b964a285e1b5e32326d566b93"
 related: []
 unfixed: third-party
 checks:
@@ -126,6 +132,22 @@ checks:
   for:
   - what
   - justification
+- id: deposits
+  call: '0x3a316f69bb6a36f3c7279d3b80f971e15906ad8b'
+  fn: depositCount()(uint256)
+  is: 7
+  says: seven deposits were made
+  for:
+  - whose
+  - notes
+- id: user-deposit
+  tx: '0xd849535b6d861c929b2c3db2ac1681a34fb611e8161bbf8b82354ea95ead56f7'
+  to: '0x3a316f69bb6a36f3c7279d3b80f971e15906ad8b'
+  ok: true
+  says: an account that is not the operator deposited the ETH that the release above paid back
+  for:
+  - whose
+  - notes
 ---
 
 ## What happens
@@ -149,17 +171,16 @@ This bridge releases ETH or tokens to a recipient on a message signed by one ope
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,680,000: no answer
-- Sourcify and Routescan for 0x3a316f69bb6a36f3c7279d3b80f971e15906ad8b: not verified
+- Etherscan has verified source for this address (contract Vault, src/Vault.sol); Sourcify and Routescan do not, so the header keeps the code as bytecode. The source agrees with the calls: claimWithdrawal takes the call from the recipient or the operator, and OPERATOR is immutable
 - value at block 26,680,000: 0.00 ETH + 1 priced token = $2
 - The calls at the block run the real release of the transaction above, with its burn id marked unprocessed by override (slot keccak(id, 2) of the processed map).
 - The other-key call signs the same digest with a throwaway key: the contract refuses it.
 - Ruled out: an ERC-1271 path, a setter for the operator, an upgrade.
-
-### Questions
-
-- `value.whose`: whether what the contract holds is users' deposits or the operator's own liquidity for releases.
+- Who sends: all four releases so far were sent by the operator, though recipients may send them. The money is the depositors' own, so the operator's habit does not cover them.
+- Whose money: all seven deposits came from two accounts, neither of them the operator; in the source, no other function takes ETH in.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4769 (second reading of #4709's set-aside rows): set aside as "the operator sends its own signature", but the recipient may submit the signed release, and the key is fixed. Filed.
+- 2026-12-23: #4797: confirmed by another agent. Read against the source on Etherscan; `whose` settled from the deposits.

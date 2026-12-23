@@ -2,7 +2,7 @@
 id: contract-9aece4f2-7702-own-key-only
 format: 2
 title: This account's signatures stop counting if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account's key holder gives it real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -39,7 +39,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The implementation's isValidSignature accepts only the account's own key, and no function takes another signer; the forwarder and beacon were read at the block."
+  claims: "32957c2e758d207a8b011b9ce0412ed1348770fa22206e3e042a020391aa01ce"
 related: []
 checks:
 - id: deleg
@@ -123,6 +129,13 @@ checks:
   for:
   - what
   - notes
+- id: beacon-owner
+  call: '0x812437aa9b400cd6242d992f10f21904ee83db3a'
+  fn: owner()(address)
+  is: '0x1331676bfc706aafe3a26a3a75778ae3c61a2ca5'
+  says: the implementation is chosen by a contract that has one owner
+  for:
+  - notes
 ---
 
 ## What happens
@@ -138,16 +151,17 @@ This account delegates to logic that answers other contracts' signature checks (
 
 ### Mechanism
 
-The account's code is an EIP-7702 delegation to 0x9c24f8c2980f3e99836b9e59cab0cdfe103db8e6, a small unverified forwarder that asks the fixed address 0x812437aa9b400cd6242d992f10f21904ee83db3a for implementation() and forwards every call to it by DELEGATECALL. At the block that implementation is 0x26fdc99d4f40cdc42e365f705fc7bdbf84c7701a, verified on Sourcify as SmartWalletImplementation. Its isValidSignature recovers the signer with OpenZeppelin's ECDSA.tryRecover and returns 0x1626ba7e only when the recovered address equals address(this), else 0xffffffff. It has no execute function and no stored signer: the account moves its own funds only by its own transactions, and the one other state-changing function, deposit, lets a configured sweeper put the account's tokens into the configured vault in the account's name. Under EIP-8151 a recovery of an address with real code returns nothing, and an account with real code cannot send transactions (EIP-3607), so as real code its signatures stop counting and what it holds can no longer leave by its own act. The vouch of the amended text needs the account's own code to write it, and this logic never does.
+The account's code is an EIP-7702 delegation to 0x9c24f8c2980f3e99836b9e59cab0cdfe103db8e6, a small forwarder (SmartWalletDelegate on Etherscan) that asks the fixed address 0x812437aa9b400cd6242d992f10f21904ee83db3a for implementation() and forwards every call to it by DELEGATECALL. At the block that implementation is 0x26fdc99d4f40cdc42e365f705fc7bdbf84c7701a, verified on Sourcify as SmartWalletImplementation. Its isValidSignature recovers the signer with OpenZeppelin's ECDSA.tryRecover and returns 0x1626ba7e only when the recovered address equals address(this), else 0xffffffff. It has no execute function and no stored signer: the account moves its own funds only by its own transactions, and the one other state-changing function, deposit, lets a configured sweeper put the account's tokens into the configured vault in the account's name. Under EIP-8151 a recovery of an address with real code returns nothing, and an account with real code cannot send transactions (EIP-3607), so as real code its signatures stop counting and what it holds can no longer leave by its own act. The vouch of the amended text needs the account's own code to write it, and this logic never does.
 
 ### Checks
 
 - At block 26,680,000: the account's code is an EIP-7702 delegation to 0x9c24f8c2980f3e99836b9e59cab0cdfe103db8e6; that code reads implementation() from 0x812437aa9b400cd6242d992f10f21904ee83db3a (a fixed constant) and delegate-calls it; implementation() returns 0x26fdc99d4f40cdc42e365f705fc7bdbf84c7701a.
 - The implementation's verified source, lines 73 to 76 and 82, read for every function: owner, sweeper, isSweeper, sweepers and assetVault read an external config; deposit takes no signature; no function takes another signer or forwards a call.
 - The delegate's code was decompiled and explored for every call: its only external calls are the implementation() read and the DELEGATECALL; the ecrecover precompile is called only in the implementation.
-- The account has nonce 10 and holds 0.00052 ETH.
-- Whoever controls implementation() at 0x812437aa9b400cd6242d992f10f21904ee83db3a can point the account at other logic; that is the delegate team's path to logic that accepts another key.
+- The account has nonce 10 and holds 0.00052 ETH, 2.83 USDC and 9.69 rsbUSDT.
+- Whoever controls implementation() at 0x812437aa9b400cd6242d992f10f21904ee83db3a can point the account at other logic. That address is an UpgradeableBeacon on Etherscan, owned by the contract 0x1331676bfc706aafe3a26a3a75778ae3c61a2ca5; that is the delegate team's path to logic that accepts another key.
 
 ### History
 
 - 2026-12-23: set aside earlier as the account's own delegate; read again on the census rows of #4709: the logic recovers only the account's own key; scaffolded by tools/new_finding.py at block 26680000.
+- 2026-12-23: #4797: confirmed by another agent; the forwarder and the beacon have verified source on Etherscan.

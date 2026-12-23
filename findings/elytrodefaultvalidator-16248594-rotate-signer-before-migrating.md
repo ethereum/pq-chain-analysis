@@ -2,7 +2,7 @@
 id: elytrodefaultvalidator-16248594-rotate-signer-before-migrating
 format: 2
 title: A wallet validator stops accepting an ECDSA owner once its account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only when an owner's account takes real code; the wallet can add a new owner first.
 category: migration-notice
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: Add a new owner to each wallet before an ECDSA owner's account takes real code.
+action: Add a new owner, or a passkey, to each wallet before an ECDSA owner's account takes real code.
 evidence_level: source
 sources:
 - study: ecrecover-caller-census
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The source recovers ECDSA owners with no ERC-1271 branch, in validation; the wallets run calls only for the entry point. Four wallets use it, two with no guardians set, so the owner must act before migrating."
+  claims: "0e4b7fc8938503bbe117ccd7518bef955a4795c9dfe43b9fb1094909cbe7d1f3"
 related: []
 unfixed: no-vouch
 checks:
@@ -135,6 +141,26 @@ checks:
   says: the amended EIP-8151 lets only the signer's own code vouch for its signature
   for:
   - justification
+- id: no-guardian
+  call: '0x36693563e41bcbdc8d295bd3c2608eb7c32b1ccb'
+  fn: getSocialRecoveryInfo(address)(bytes32,uint256,uint256)
+  args:
+  - '0xd678cd47f6c2ff9cfa340c415eaa5446c59f3c45'
+  is:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - 0
+  - 5
+  says: another wallet with this validator has no guardians set in its recovery module
+  for:
+  - notes
+- id: no-guardian-wallet
+  call: '0xd678cd47f6c2ff9cfa340c415eaa5446c59f3c45'
+  fn: listValidator()(address[])
+  is:
+  - '0x162485941ba1faf21013656dab1e60e9d7226dc0'
+  says: that wallet's only validator is this one
+  for:
+  - notes
 ---
 
 ## What happens
@@ -166,14 +192,11 @@ The validator is stateless. validateUserOp (lines 31–53) decodes a signature t
   one owner (0x9fce…a88f, no code, 148 transactions), and one module 0x36693563…1ccb (SocialRecoveryModule on
   Routescan) authorised for resetOwner and resetOwners
 - ruled out: an ERC-1271 call to the owner (the 0x1626ba7e in the code is the validator's own return value)
-
-### Questions
-
-- How many wallets use this validator, and whether each has a recovery module with guardians that can replace an
-  ECDSA owner after it takes code, is not read.
+- Use: traces of blocks 20,000,000 to 26,690,000 show four wallets calling this validator, each with one ECDSA owner and the same recovery module. Two of them set guardians there, who can reset the owner after a delay by signature, ERC-1271 or a direct approval. The other two, 0x27ac8690…2ea5 and 0xd678cd47…3c45, set none, so only a user operation signed by the owner can replace it.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: set aside earlier as a wallet whose owner sends its own transaction; re-read: the owner's signature
   is checked only inside user-operation validation of wallets that the owner cannot call directly.
+- 2026-12-23: #4797: confirmed by another agent; the question on wallets and guardians is answered.
