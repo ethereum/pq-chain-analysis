@@ -2,7 +2,7 @@
 id: contract-10a4a55e-fixed-peers
 format: 2
 title: Bridge withdrawals stop for good if its one fixed peer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until a peer's account takes real code; no function replaces a peer, and users can't make a peer vouch.
 category: migration-notice
@@ -195,13 +195,19 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The registry (slot 6) said yes to every pair tried; only its owner can register a relay and never called it. Peer, flag and closed addPeer hold."
+  claims: "066a7c6680d34cff97cbeb4c0bc319b454fbb02f2822f00ec24e79b0f58a316d"
 related: []
 ---
 
 ## What happens
 
-This bridge would pay out ETH and tokens only when its one peer signs the withdrawal, and users submit that signature. Adding peers is switched off and nothing removes one, so if the peer's account takes real code, every withdrawal fails. The contract holds nothing today.
+This bridge would pay out ETH and tokens only when its one peer signs the withdrawal, and users submit that signature. Adding peers is switched off and nothing removes one, so if the peer's account takes real code, every withdrawal fails. The contract holds no ETH today.
 
 ## Evidence
 
@@ -213,7 +219,7 @@ This bridge would pay out ETH and tokens only when its one peer signs the withdr
 
 ### Mechanism
 
-withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag and an unspent txHash. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 1. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer. Peers are marked only by the internal add behind addPeer, which reverts once the owner calls disableAdding; the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH. In this family users deposit to their own relay contract, an operator sweeps relays into a master, and a user's relay sends withdraw with the peers' signatures; when a peer does not vouch, the user loses the payout and the peer loses nothing: third-party. This address runs the same runtime code as contract-164fe081-fixed-peers and contract-547afff8-fixed-peers, and has the same peer as the first; the owner set it up and switched adding off in one block, and nothing has been deposited or withdrawn since.
+withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag, an unspent txHash and a yes from the registry in slot 6 to isWhiteListed(from, to), which answered yes for every pair tried at the block. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 1. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer. Peers are marked only by the internal add behind addPeer, which reverts once the owner calls disableAdding; the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH. In this family users deposit to their own relay contract, an operator sweeps relays into a master, and a user's relay sends withdraw with the peers' signatures; when a peer does not vouch, the user loses the payout and the peer loses nothing: third-party. This address runs the same runtime code as contract-164fe081-fixed-peers and contract-547afff8-fixed-peers, and has the same peer as the first; the owner set it up and switched adding off in one block, and nothing has been deposited or withdrawn since.
 
 ### Checks
 
@@ -228,9 +234,10 @@ withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) r
 - The withdraw path is live: a withdrawal signed by a test key passes when the peers mapping marks it, and reverts as deployed.
 - Ruled out: an ERC-1271 path; the code has no 1626ba7e and makes no call to a signer.
 - Use: the only transactions to it are the owner's addPeer and disableAdding at block 6,461,734; no internal call has brought ETH or a withdrawal.
-- Impact: liveness, since it holds nothing; ETH swept in later would be locked the same way.
+- Impact: liveness, since it holds no ETH; ETH swept in later would be locked the same way.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: judged for task #4708 as a copy of the D3 bridge Master family, from the disassembly, the state at the block and calls with overrides.
+- 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): the code is byte for byte that of the confirmed contract-164fe081-fixed-peers; the peer, the flag and the refused addPeer were re-read at the block. It was set up and never used, which doesn't decide whether it has a card.

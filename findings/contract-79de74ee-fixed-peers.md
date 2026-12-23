@@ -2,7 +2,7 @@
 id: contract-79de74ee-fixed-peers
 format: 2
 title: Bridge withdrawals lock for good if one of its fixed peers takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until a peer's account takes real code; no function replaces a peer, and users can't make a peer vouch.
 category: migration-notice
@@ -222,7 +222,7 @@ checks:
   - what
   - notes
 - id: deposit
-  tx: "0x08fc9bd9317c8cb3958e450481ca558326bb7af52f44d54ce3d20e6a8b822702"
+  tx: "0x50406ff2b963d5b1e2b0f060b7fecedcbcfd9faf874180f8a181aac42d0e72fa"
   to: "0xffd699f5c7194256f0483ca3b9e693f61ecc7d1b"
   ok: true
   says: ETH reached the contract from a user's relay
@@ -264,7 +264,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The registry's code compares `to` with the relay's own list and returns true when `from` has none, as now written; peers, flag and quorum hold at the block."
+  claims: "1a162cc4e612537fb7850ab5e869997b57a0d96fa0f4f1ea2518cbc6a96b5423"
 related: []
 ---
 
@@ -282,7 +288,7 @@ This bridge pays out ETH and tokens only when all three of its peers sign the wi
 
 ### Mechanism
 
-withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag and an unspent txHash. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 3 of 3. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer. Peers are marked only by the internal add behind addPeer and addPeers, which revert once the owner calls disableAdding; the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH. Users deposit to their own relay contract, an operator account sweeps relays into this contract, and a user's relay sends withdraw with the peers' signatures. When a peer does not vouch, the user loses the payout and the peer loses nothing: third-party. This is an earlier build (3,613 bytes) of the code of contract-fa7ed6fa-fixed-peers, with the same three peers and owner.
+withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag, an unspent txHash and a yes from the registry in slot 6 to isWhiteListed(from, to), which refuses a registered relay any payee outside that relay's list and passes any from that is not registered. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 3 of 3. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer. Peers are marked only by the internal add behind addPeer and addPeers, which revert once the owner calls disableAdding; the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH. Users deposit to their own relay contract, an operator account sweeps relays into this contract, and a user's relay sends withdraw with the peers' signatures. When a peer does not vouch, the user loses the payout and the peer loses nothing: third-party. This is an earlier build (3,613 bytes) of the code of contract-fa7ed6fa-fixed-peers, with the same three peers and owner.
 
 ### Checks
 
@@ -303,3 +309,5 @@ withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) r
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: judged for task #4708 as a copy of the D3 bridge Master family, from the disassembly, the state at the block and calls with overrides.
+- 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): the peers, the flag, the refused addPeer and addPeers, and the withdrawal with test keys were re-run; the shape is that of the confirmed contract-fa7ed6fa-fixed-peers.
+- 2026-12-23: corrected after an independent check of the card: the deposit cited before moved nothing; the one cited now brought 0.0001 ETH from the same relay.

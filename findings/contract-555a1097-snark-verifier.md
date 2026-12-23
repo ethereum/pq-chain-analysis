@@ -2,7 +2,7 @@
 id: contract-555a1097-snark-verifier
 format: 2
 title: Game pays its ETH prize against a proof a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'If it is funded again, a false proof pays out the pot: the deployer''s own money. Spent today.'
 category: classical-exposure
@@ -113,7 +113,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The bytecode verifies the proof before it clears the pot and sends ETH; funding as the deployer with 0.012 ETH plus the minimum succeeds at the block."
+  claims: "240915b37f5a58ca02fe61e521a80a4eb36af70e1fe691601d8d471d5aa6cd99"
 related: []
 ---
 
@@ -149,3 +155,4 @@ The ETH variant of the deployer's game (deployer 0xf579a21c, a constant in the c
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 on the lead's ruling that the BN254 verifier goes under its own pattern, as for 0x0c79f913; spent and refundable as the escrows on #4657.
+- 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): every branch of the settlement was walked: only the stored player gets past the caller check, the proof's pairing call comes before the payout, and the payout clears the pot. The rating is that of the confirmed contract-0c79f913-snark-verifier: a new deployment fixes it.

@@ -2,7 +2,7 @@
 id: contract-d6ebd21c-fixed-signer
 format: 2
 title: Bridge releases stop if its fixed guardians take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Six of eight guardians must sign each release; relayers cannot make migrated guardians vouch.
 category: migration-notice
@@ -135,25 +135,61 @@ checks:
   for:
   - what
   - justification
+- id: real-call
+  call: '0xd6ebd21c3df90c9175ebdc8d6b377a9361604892'
+  data: '0x1347399b0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000024a01000000010600ee2c97c4a8485006e74c99a469dc6cf33b1fea8564bbfe3b463d3104d062cb8f384f5314479d13178c58977ec1bbc42396451cf3e53d904cd81e25fbfc58e8c300015d164126215c3e4e1090a658e964d465475240723f24d67a6a3b8ea237a9eb4e178248dd9172c93bc5fbd096421f7080d53fc8cb3a4c3876e2f8f1ba3569d70901026e1d98375a7b932289326cbd33782c7d94ad282a6af61dbfb56bc18d0b9962af70b4fefdb27178fa1db59fd0e82a292e242e9425ebd9c37cc9fab47b3a54bd2c000385f2a46a5410ebabeb8062211572d4fe2d4efa6d7f8f0ddb279aa0931448a92b39a4ce76449e7bc4ec83692da864039de973bd1c359b5b61c1bfad96159a2ee30004916b749642cd8d9c705fc8c9375ce127d95d484fccb0b52f98698b07808108d902c4e7276759ae526b1fa59ba055d7524fd012fef84f82c2967add0a09a0fba00005e1562cbe1dd99b25d010281e0e22c9e9a94784b1311f9ddea4445ce6289ca6db76b0abbfa30480752bd387db0520bc3a330672ef351d5ddda6c2ced616ec0f56016ab7b13a000000000001c02df6ba70c2457a7406780da97492a6acb57dc40751e6279f003a570559d15f000000000000000400010000000000000000000000000000000000000000000000000000000035a4e900000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70002000000000000000000000000cf37d3657cc8ffc11e2b2ec46e02c5e37d11dd900002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  at: 26061447
+  from: '0x1111111111111111111111111111111111111122'
+  is: 0x
+  says: the real release passes from any account one block before it was mined
+  for:
+  - what
+  - notes
+- id: altered
+  call: '0xd6ebd21c3df90c9175ebdc8d6b377a9361604892'
+  data: '0x1347399b0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000024a01000000010600ee2c97c4a8485006e74c99a469dc6cf33b1fea8564bbfe3b463d3104d062cb8f384f5314479d13178c58977ec1bbc42396451cf3e53d904cd81e25fbfc58e8c300015d164126215c3e4e1090a658e964d465475240723f24d67a6a3b8ea237a9eb4e178248dd9172c93bc5fbd096421f7080d53fc8cb3a4c3876e2f8f1ba3569d70901026e1d98375a7b932289326cbd33782c7d94ad282a6af61dbfb56bc18d0b9962af70b4fefdb27178fa1db59fd0e82a292e242e9425ebd9c37cc9fab47b3a54bd2c000385f2a46a5410ebabeb8062211572d4fe2d4efa6d7f8f0ddb279aa0931448a92b39a4ce76449e7bc4ec83692da864039de973bd1c359b5b61c1bfad96159a2ee30004916b749642cd8d9c705fc8c9375ce127d95d484fccb0b52f98698b07808108d902c4e7276759ae526b1fa59ba055d7524fd012fef84f82c2961add0a09a0fba00005e1562cbe1dd99b25d010281e0e22c9e9a94784b1311f9ddea4445ce6289ca6db76b0abbfa30480752bd387db0520bc3a330672ef351d5ddda6c2ced616ec0f56016ab7b13a000000000001c02df6ba70c2457a7406780da97492a6acb57dc40751e6279f003a570559d15f000000000000000400010000000000000000000000000000000000000000000000000000000035a4e900000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70002000000000000000000000000cf37d3657cc8ffc11e2b2ec46e02c5e37d11dd900002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  at: 26061447
+  from: '0x1111111111111111111111111111111111111122'
+  reverts: true
+  says: with one digit of a guardian signature changed, the release is refused
+  for:
+  - what
+  - justification
+  - notes
+- id: unpause
+  call: '0xd6ebd21c3df90c9175ebdc8d6b377a9361604892'
+  data: '0x3f4ba83a'
+  from: '0xe49bd2571a549e8797be649229f62891fe300d0e'
+  is: 0x
+  says: the admin can end the pause by a direct call
+  for:
+  - evidence-3
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With five signatures both release and submitGuardianSetUpgrade revert NoQuorum(5, 6), as the card now says; only that upgrade writes the set."
+  claims: "1a2ff86a4476d5e4b89add6de0228edf09da885b79eb7f566f55056869da959b"
 related: []
 ---
 
 ## What happens
 
-This bridge releases tokens on Ethereum when a relayer shows a message signed by 6 of its 8 guardians, recovered with ecrecover. Guardians whose accounts take real code stop counting; with three gone, releases stop until the guardians sign a new set, and relayers cannot make them vouch.
+This bridge releases tokens on Ethereum when a relayer shows a message signed by 6 of its 8 guardians, recovered with ecrecover. Guardians whose accounts take real code stop counting; with three gone, releases stop, the other five cannot sign a new set, and relayers cannot make the three vouch.
 
 ## Evidence
 
 - [The release check](https://etherscan.io/address/0xd6ebd21c3df90c9175ebdc8d6b377a9361604892#code) requires each recovered address to equal the guardian at its index; there is no ERC-1271 path.
 - [The guardian set](https://etherscan.io/address/0xd6ebd21c3df90c9175ebdc8d6b377a9361604892#code) changes only through a set upgrade signed by the current guardians; the admin cannot change it.
-- The [bridge](https://etherscan.io/address/0xd6ebd21c3df90c9175ebdc8d6b377a9361604892) is paused at the block and holds 0.01 USDT in fees.
+- The [bridge](https://etherscan.io/address/0xd6ebd21c3df90c9175ebdc8d6b377a9361604892) is paused at the block, and its admin can unpause it. It holds 0.01 USDT in fees.
 
 ## Reviewer notes
 
@@ -179,3 +215,5 @@ A Wormhole-style lock and release bridge (unverified, 12,147 bytes, no proxy). l
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: filed for task #4674 on the lead's ruling for fixed validator sets: the set changes only by its own signatures.
+- 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): every function was walked: the admin's functions set the admin, the pauser, the tokens and the fee, pause and unpause, and take accrued fees; none writes a guardian. Only a set signed by the guardians replaces them (the 03:35 UTC ruling on #4674). A real release was replayed with a guardian signature changed and refused.
+- 2026-12-23: corrected after an independent check of the card: a new guardian set needs the same six signatures as a release, so the five guardians left cannot install one.

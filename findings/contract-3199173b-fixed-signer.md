@@ -2,7 +2,7 @@
 id: contract-3199173b-fixed-signer
 format: 2
 title: Red packet claims stop if a packet's signing key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each packet's key is fixed when it is made; with real code there, nobody can claim, and the creator takes the rest back.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A real claim passes and fails with one signature bit changed; packets 0 to 33 read as the notes say, all expired; the creator's refund needs no signature."
+  claims: "632662f9d5c2cfd49cc24b8618cf693663e676fbce8ae9bacf09350a3e39a0a2"
 related: []
 unfixed: third-party
 checks:
@@ -211,3 +217,4 @@ The runtime code is the same, byte for byte, as that of the red packet card for 
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: judged for task #4708 from the transactions, the packets' state and the decompiled code of the same runtime code.
+- 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): the code is byte for byte that of the confirmed contract-8060f351-fixed-signer; the real claim, the altered one and the refund were re-run.
