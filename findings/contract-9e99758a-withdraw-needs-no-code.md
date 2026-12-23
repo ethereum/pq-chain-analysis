@@ -2,7 +2,7 @@
 id: contract-9e99758a-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot unstake once ZC unstaking opens'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Unstaking is closed today; once the owner opens it, an account with code is still refused.'
 category: migration-notice
@@ -146,7 +146,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a193-7f9f-7654-bc90-2a628ccb135a, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The contract holds 218,237.61 ZC staked by 29 accounts; unstake refuses accounts with code and both flags are off; the owner can turn them on by direct calls and none of the 29 has code."
+  claims: "f92849aa2159c7a6395449b5928d81fafcbe4c5cf54304cce7511a416c65fea1"
 related: []
 ---
 
@@ -174,7 +180,7 @@ The presale staked for its buyers (0xadc9772e). A staker gets out in two steps: 
 - owner() at block 26,660,000: 0xeeb4e2a61d96ad39b869bec8f8e6faf259b19993
 - Sourcify and Routescan for 0x9e99758a1fa4ec15ce2c65ae9d2cb3e874b413db: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
-- Every staker was read from the presale's calls to the contract, 29 accounts, and each stake from storage at the block. The stakes add up to the ZC the contract holds. None of the 29 has code.
+- The staking records in the contract's state at the block hold 218,237.61 ZC for 29 accounts, exactly the ZC the contract holds. None of the 29 has code.
 - ZC has no price source here, so the value on this card leaves it out.
 
 ### History
