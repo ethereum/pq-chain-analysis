@@ -213,6 +213,26 @@ checks:
   says: the PlayerBook gives an address only to a player id it has just created
   for:
   - notes
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b6090606051116100b0577f630664340000000000000000000000000000000000000000000000000000000061010052606051610104526000610200526000610220526000610240526060610200602461010073e69ba47f38ee8ab38696014c19b547a4aa9554805afa156100aa5761020051610220510161024051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000290000000000000000000000000000000000000000000000001cd7e21b0b68ab5f'
+  says: 'a loop over all 144 players: 41 are owed 2.0784 ETH together'
+  for:
+  - evidence-3
+  - notes
+- id: referral-lost
+  source: '0xe69ba47f38ee8ab38696014c19b547a4aa955480'
+  file: FoMo3Dlong.sol
+  line: 1346
+  has: _com.add(_aff);
+  says: the sum is not stored, so an unreferred buy's 10% is neither paid nor recorded
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
   date: 2026-12-18
@@ -225,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isHuman (lines 215-216) gates withdraw (485-487), the only payout of player vaults (517, 546); other sends go to the fixed com address (1235, 1349); node checks all pass"
   claims: "a7d51af5744bc349e0ccbdb642dc9cfcae6b592ddbbf5f9bb34c3472afd90b42"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read: the vaults claim 2.0784 of the 11.9626 ETH held."
+  claims: "0b704d11cb42805a16d42835dcecb0473c707e9d145bc1beb20e140cbd2bdf78"
 related: []
 ---
 
@@ -236,6 +262,7 @@ FoMo3Dlong keeps each player's winnings, dividends and referral rewards and pays
 
 - The [verified source](https://etherscan.io/address/0xe69ba47f38ee8ab38696014c19b547a4aa955480#code) pays players only in withdraw, whose isHuman check reverts unless the caller has no code.
 - Called from a contract, withdraw reverts with "sorry humans only"; [player 125](https://etherscan.io/address/0x99066dffb152a291d6c2eb9ed31e0be99f5d927d#code), holding 0.1034 ETH, succeeds.
+- The vaults of all players add up to 2.0784 of the 11.9626 ETH [held](https://etherscan.io/address/0xe69ba47f38ee8ab38696014c19b547a4aa955480); almost all the rest was never credited to anyone.
 
 ## Reviewer notes
 
@@ -247,8 +274,10 @@ withdraw (lines 485-487) carries isHuman, which reads the caller's code size (li
 
 - Header facts: this address alone, at block 26,653,800.
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 125 (0x99066dffb152a291d6c2eb9ed31e0be99f5d927d), which has no code and has sent 5 transactions, it succeeds. The player's vaults: 0.1034 ETH.
+- The other 9.8842 ETH: nearly all the 10% referral part of each buy without a named referrer. Line 1346 drops the sum meant to send it to the team, so it's neither paid nor recorded, and nothing moves it.
 
 ### History
 
 - 2026-12-18: filed from a scan of verified sources for caller code-size gates (#3427).
 - 2026-12-18: confirmed by a second reader.
+- 2026-12-23: #4849: every player read: the vaults claim 2.0784 of the 11.9626 ETH held.

@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 22096
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EXTCODESIZE gate at 0x1735 on withdraw; player 52 (1.231 ETH) withdraws without code and reverts with Safe code or a 7702 designator; contract holds 14.132 ETH"
   claims: "1b075d324f27b7d3329707c6fec84694da952d0cd65edd772fa387e0714d30df"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read; whose users to mixed, by the operator's own accounts."
+  claims: "7100b2f6c44d4cad3fb2f5f00d70939dca98d0f62245f500d3ccf80c2b7574c2"
 related: []
 checks:
 - id: name
@@ -190,6 +196,34 @@ checks:
   says: "the Safe code used in the override is deployed contract code"
   for:
   - evidence-2
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b60a4606051116100bb577f630664340000000000000000000000000000000000000000000000000000000061010052606051610104526000610200526000610220526000610240526000610260526080610200602461010073de527099f9ecf94a67bc94c676694453f6bda7815afa156100b557610200516102205101610240510161026051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x000000000000000000000000000000000000000000000000000000000000004d000000000000000000000000000000000000000000000000c21a3cb8fcef41d7'
+  says: 'a loop over all 164 player ids: 77 have vaults, 13.9866 ETH in all'
+  for:
+  - whose
+  - notes
+- id: operator-1
+  call: '0xde527099f9ecf94a67bc94c676694453f6bda781'
+  data: '0x630664340000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000059b5b914bd2d00380000000000000000000000000000000000000000000000000000000000000000'
+  says: player 1 is 0xe4b3a6f1, whose vaults add up to 6.4643 ETH
+  for:
+  - whose
+  - notes
+- id: operator-1-book
+  call: '0x1b7fc3c951e24f5894c733373c52b7abdb9c4613'
+  data: '0x10f01eba000000000000000000000000e4b3a6f1556aec6de2a7c8accdfb288d2bfb3371'
+  at: 6204056
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 0xe4b3a6f1 is player 1 from the block that created the player book
+  for:
+  - whose
+  - notes
 ---
 
 ## What happens
@@ -210,9 +244,11 @@ The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the func
 ### Checks
 
 - At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from player 52 (0x9745e983360c503f0de958c352187aa3fdd28c31), which has no code and has sent 1 transaction, it succeeds; with a state override that gives the account one byte of code it reverts with the same reason. getPlayerVaults(52) gives 1.231 ETH; the contract holds 14.132 ETH.
+- Whose: the operator's own accounts, registered as the player book was created: player 1 (0xe4b3a6f1, 6.4643 ETH). Together 6.4643 ETH, 45.7% of the 14.1324 ETH held, so mixed. All 164 player ids were read.
 
 ### History
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder; backed the contract's balance with a check and dropped the unchecked count of players with a vault balance; named the gate's disassembly offset.
 - 2026-12-20: #3960 read at block 26,670,000 (player ids 1-1500): 77 players owed 13.98655836 ETH; 0 refused today (0.00000000 ETH); 0 delegated, 0 contracts.
+- 2026-12-23: #4849: every player read; `whose` users to mixed, by the operator's own accounts.
