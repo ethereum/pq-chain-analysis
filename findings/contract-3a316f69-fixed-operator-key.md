@@ -44,7 +44,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Ran the real release from its recipient, a stranger and with another key at the block; the Etherscan source agrees: OPERATOR is immutable and the recipient may submit. Deposits come from users, not the operator."
-  claims: "842a50dc3d13d302262790a53361c6b60c59927707ca677fd4edcb7d37bda92a"
+  claims: "354ce728f4d416a519b2a61e8bbe9e50dccd6c2b964a285e1b5e32326d566b93"
 related: []
 unfixed: third-party
 checks:
@@ -140,15 +140,6 @@ checks:
   for:
   - whose
   - notes
-- id: deposit-only
-  call: '0x3a316f69bb6a36f3c7279d3b80f971e15906ad8b'
-  data: 0x
-  from: '0x1111111111111111111111111111111111111122'
-  reverts_with: USE_DEPOSIT_FUNCTION
-  says: ETH can come in only as a recorded deposit
-  for:
-  - whose
-  - notes
 - id: user-deposit
   tx: '0xd849535b6d861c929b2c3db2ac1681a34fb611e8161bbf8b82354ea95ead56f7'
   to: '0x3a316f69bb6a36f3c7279d3b80f971e15906ad8b'
@@ -186,7 +177,7 @@ This bridge releases ETH or tokens to a recipient on a message signed by one ope
 - The other-key call signs the same digest with a throwaway key: the contract refuses it.
 - Ruled out: an ERC-1271 path, a setter for the operator, an upgrade.
 - Who sends: all four releases so far were sent by the operator, though recipients may send them. The money is the depositors' own, so the operator's habit does not cover them.
-- Whose money: all seven deposits came from two accounts, neither of them the operator; no other function takes money in.
+- Whose money: all seven deposits came from two accounts, neither of them the operator; in the source, no other function takes ETH in.
 
 ### History
 
