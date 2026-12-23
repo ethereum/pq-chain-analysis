@@ -160,6 +160,58 @@ checks:
   says: the owner's rescue refuses the deposit token
   for:
   - notes
+- id: withdraw-short
+  call: '0xa52250f98293c17c894d58cf4f78c925dc8955d0'
+  data: '0x2e1a7d4d0000000000000000000000000000000000000000000000000004c0c93f74186e'
+  from: '0x1b927f5f8680b660be3f545a36bffca62628d762'
+  reverts: true
+  says: 'withdraw of the whole stake reverts today for 0x1b927f5f, which has no code'
+  for:
+  - notes
+- id: weth-owed
+  call: '0xa52250f98293c17c894d58cf4f78c925dc8955d0'
+  fn: getPendingDivsEth(address)(uint256)
+  args:
+  - '0x1b927f5f8680b660be3f545a36bffca62628d762'
+  is: 134258260803326864
+  says: 'the farm owes 0x1b927f5f 0.13425826 WETH of rewards'
+  for:
+  - notes
+- id: weth-held
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xa52250f98293c17c894d58cf4f78c925dc8955d0'
+  is: 1177485553845
+  says: 'the farm holds 0.00000118 WETH'
+  for:
+  - notes
+- id: withdraw-funded
+  call: '0xa52250f98293c17c894d58cf4f78c925dc8955d0'
+  data: '0x2e1a7d4d0000000000000000000000000000000000000000000000000004c0c93f74186e'
+  from: '0x1b927f5f8680b660be3f545a36bffca62628d762'
+  override:
+    '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2':
+      stateDiff:
+        '0x3582500f6102c874342fba6a77345f65df07feaea0cfb6fc369457bf812d85c4': '0x00000000000000000000000000000000000000000000003635c9adc5dea00000'
+  is: 0x
+  says: 'with 1,000 WETH in the farm, the same withdraw goes through'
+  for:
+  - notes
+- id: withdraw-funded-coded
+  call: '0xa52250f98293c17c894d58cf4f78c925dc8955d0'
+  data: '0x2e1a7d4d0000000000000000000000000000000000000000000000000004c0c93f74186e'
+  from: '0x1b927f5f8680b660be3f545a36bffca62628d762'
+  override:
+    '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2':
+      stateDiff:
+        '0x3582500f6102c874342fba6a77345f65df07feaea0cfb6fc369457bf812d85c4': '0x00000000000000000000000000000000000000000000003635c9adc5dea00000'
+    '0x1b927f5f8680b660be3f545a36bffca62628d762':
+      code: '0x00'
+  reverts_with: No Contracts Allowed!
+  says: 'with that WETH, withdraw still refuses the account once it has code'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -172,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the 0.00199878 LP tokens held and the six farmers' code re-run at the block; the owner's rescue refuses the deposit token."
   claims: "b7a65cb4c5294da9bd8268f5eb7c4d432692b3d00d9a63a2db6bbe5b98b57a45"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Read from the brief: every check reads as stated at the block. The farm holds less WETH than it owes the one account named; with WETH added withdraw pays it, and with code it reverts with No Contracts Allowed! emergencyWithdraw and the rest of the card are unchanged."
+  claims: "ace898e2212ab3e92698bf424f8af733ef225a94e2312a0f80c57978818191a1"
 related: []
 ---
 
@@ -190,7 +248,7 @@ This Uniswap LP farm keeps the LP tokens that users put in and gives it back onl
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can't move the deposited tokens out: transferAnyERC20Token refuses them.
 
-At the block, 6 accounts have a stake, 0.00199878 LP tokens in all; none of them has code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first. withdraw, which also pays rewards, fails for everyone tried; emergencyWithdraw, which gives them up, still works.
+At the block, 6 accounts have a stake, 0.00199878 LP tokens in all; none of them has code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first. withdraw also pays the WETH reward and reverts today because the farm is short of WETH: it holds 0.00000118 and owes 0x1b927f5f alone 0.13425826. Anyone can send it WETH; with enough of it, withdraw pays an account without code. emergencyWithdraw, which gives the rewards up, works today.
 
 ### Checks
 
@@ -203,3 +261,4 @@ At the block, 6 accounts have a stake, 0.00199878 LP tokens in all; none of them
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4825: withdraw was replayed with WETH in the farm: it is short of WETH, not broken; two sentences and five checks added.
