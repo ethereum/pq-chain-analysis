@@ -472,6 +472,12 @@ checks:
   says: a key hash equal to keccak256 of the address the code runs at gets validator 1; others read the stored owner
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800
+    gas, plus 3,100 cold or 200 warm
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -486,6 +492,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The proxy and its four owner keys, the ECDSA owner check and the direct execute path, and the wallet's 0 ETH and 3 raw USDT balance all hold on the re-run checks."
   claims: "b5be39b035bc1bf01f023d583e45d5401e121b66a7410f099afb41e2c7e62129"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "0b329656586f4dfc77223f0755729075f5ad75f5e641f1c44d944729f4ef5b02"
 related: []
 ---
 
@@ -517,7 +534,7 @@ Proxy 0x842a…3b65 is 93 bytes: it reads the EIP-1967 slot and delegatecalls 0x
 - Ruled out: P-256 owners: validator 2 checks P-256 via precompile 0x100 without ecrecover; fixed gas: the ECDSA recovery forwards all gas.
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy; admin slot zero.
 - Ruled out: hook: owner 0x0919… has hook 0x4d8770…; the other three owners have none.
-- Ruled out: value: 0 ETH and 3 raw USDT (0.000003 USDT, priced $0); unpriced tokens not scanned; 114,469 other copies are their own rows.
+- Ruled out: value: 0 ETH and 3 raw USDT (0.000003 USDT, priced $0); unpriced tokens not scanned.
 
 ### History
 

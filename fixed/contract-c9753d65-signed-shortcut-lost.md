@@ -492,6 +492,12 @@ checks:
   - action
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800
+    gas, plus 3,100 cold or 200 warm
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -506,6 +512,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The proxy and its four owner keys, the ECDSA owner check and the direct execute path, and the wallet's 0 ETH, 3 raw USDT and 803,037 raw USDC balance all hold on the re-run checks."
   claims: "d0862fe361f76536e4ee0a418329129e8159b8e45de9459e58adc32e20b0ab0b"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "2946bff99fa023c6dd70076f58950fd81228f26c8196287f66fc61baf87453b1"
 related: []
 ---
 
@@ -537,7 +554,7 @@ Proxy 0xc975… is 93 bytes: it reads the EIP-1967 slot and delegatecalls 0x36d3
 - Ruled out: P-256: validator 2 uses precompile 0x100, not ecrecover; fixed gas: the ECDSA recovery forwards all gas.
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself; admin slot empty; proxiableUUID returns the slot on the implementation, reverts on the proxy.
 - Ruled out: hook: owner key 0xdd5a… has hook 0x4d8770…; the other three have none.
-- Ruled out: value: 0 ETH, 3 raw USDT, 803,037 raw USDC (about $0.80, rounded to $1); unpriced tokens not scanned; 114,469 copies are own rows.
+- Ruled out: value: 0 ETH, 3 raw USDT, 803,037 raw USDC (about $0.80, rounded to $1); unpriced tokens not scanned.
 
 ### History
 

@@ -592,12 +592,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its six owner keys (three ECDSA, three P-256), the ECDSA key check, the direct execute path and its 0 ETH and 39 raw USDT balance hold on the re-run checks."
   claims: "b3a25a1006bff2bc04b65f51ddc9992c74a638c8eec806848fd7c3e036e8b51e"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "a5cc5637cd69e5b5c6ebac2e7c0f5af55bea8dcddfb052ab28677f93b47b3c1b"
 related: []
 ---
 
 ## What happens
 
-This proxy has six owner keys: three ECDSA and three P-256. An ECDSA owner whose account takes real code loses its signed operations and ERC-1271 replies: its recovery returns nothing, so the key-hash match fails. The owner can still call execute directly; an EIP-7702 delegation keeps working.
+This proxy has six owner keys: three ECDSA and three P-256. An ECDSA owner whose account takes real code loses its signed operations and ERC-1271 replies. The owner can still call execute directly; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -622,7 +633,7 @@ Proxy 0xbbcd… is 93 bytes: it reads the EIP-1967 implementation slot and deleg
 - Ruled out: exits: transferFromNative reverts NativeAllowanceExceeded; transferFromToken 0xc95c2f23; batchApproveToken NotFromSelf; initialize InvalidInitialization.
 - Ruled out: P-256 owners: validator 2 uses precompile 0x100; ECDSA recovery forwards all gas; no replay in the dossier; hook 0x4d8770… only on owner 0x5fce….
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself; proxiableUUID returns the slot on the implementation, reverts through the proxy.
-- Ruled out: value: 0 ETH, 39 raw USDT (about $0.000039, rounds to $0); unpriced tokens not scanned; 114,469 copies are own rows.
+- Ruled out: value: 0 ETH, 39 raw USDT (about $0.000039, rounds to $0); unpriced tokens not scanned.
 - Ruled out: amended text: a vouch by the owner's own code is the separate fix.
 
 ### History

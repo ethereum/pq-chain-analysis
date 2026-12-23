@@ -516,6 +516,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its four owner keys (three ECDSA, one P-256), the ECDSA key check, the direct execute path and its 0 ETH and 11 raw USDT balance hold on the re-run checks."
   claims: "75c2d77fefa94563004ed1f61adae496c5290dc75298c96870872541c9f7245c"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "500e5014a8afce795ad965acd4b7b70336f2ac95c27bc98a0438bc31915a01a9"
 related: []
 ---
 
@@ -546,7 +557,7 @@ Proxy 0x352a… is 93 bytes: it reads the EIP-1967 slot and delegatecalls 0x36d3
 - Ruled out: Exits: transferFromNative reverts NativeAllowanceExceeded; transferFromToken, batchApproveToken and initialize revert.
 - Ruled out: P-256 owner: validator 2 uses precompile 0x100, not ecrecover; the ECDSA recovery forwards all gas, so the price change fails nothing.
 - Ruled out: Upgrade: upgradeToAndCall needs the wallet itself; proxiableUUID returns the slot on the implementation and reverts UnauthorizedCallContext through the proxy.
-- Ruled out: Value: 0 ETH and 11 raw USDT (0.000011 USDT at 6 decimals); only ETH and priced tokens were read, unpriced tokens not scanned; the other 114,469 copies are their own rows.
+- Ruled out: Value: 0 ETH and 11 raw USDT (0.000011 USDT at 6 decimals); only ETH and priced tokens were read, unpriced tokens not scanned.
 - Ruled out: Decompiled listing used only as a lead; every path rests on bytecode checks and calls re-run here.
 
 ### History

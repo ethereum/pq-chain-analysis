@@ -483,6 +483,12 @@ checks:
   - action
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800
+    gas, plus 3,100 cold or 200 warm
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -497,6 +503,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its four owner keys (three ECDSA, one P-256), the ECDSA key check, the direct execute path and its 0 ETH and 1 raw USDT balance hold on the re-run checks."
   claims: "d133ea6bceb187706c82cafdcdc725193082f2cfad2886dff39f6a8c89526dbb"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "a5f4f8deb6346c290578a9fee6d5b22929ab7e1662466c721b9ae5b591f733bd"
 related: []
 ---
 
@@ -527,8 +544,7 @@ Proxy 0x394f… is 93 bytes: it reads the EIP-1967 implementation slot and deleg
 - Ruled out: exits: transferFromNative reverts NativeAllowanceExceeded; transferFromToken 0xc95c2f23; batchApproveToken NotFromSelf; initialize InvalidInitialization.
 - Ruled out: P-256 owner: validator 2 uses precompile 0x100; ECDSA recovery forwards all gas, so the price change fails nothing; no replay; hook 0x4d8770… only on 0x91f8….
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy.
-- Ruled out: value: 0 ETH, 1 raw USDT (about $0.000001, rounds to $0); unpriced tokens not scanned; copies are own rows.
-- Ruled out: vouch: the EntryPoint, relayer or ERC-1271 caller sends the transaction; the owner's code cannot run first to vouch; warming changes only gas.
+- Ruled out: value: 0 ETH, 1 raw USDT (about $0.000001, rounds to $0); unpriced tokens not scanned.
 
 ### History
 

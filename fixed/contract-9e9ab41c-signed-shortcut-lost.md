@@ -524,6 +524,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its five owner keys (three ECDSA, two P-256), the ECDSA key check, the direct execute path and its 0 ETH and 6 raw USDT balance hold on the re-run checks."
   claims: "6b5a1c2e493e88cf143085588d50e4d2248d1fb93ad1e725d7b9471b83c62441"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "5a4c025a8ef52f97d49731b03a5cb426bf0c45985d75e8fd0bf156c2d644ad3d"
 related: []
 ---
 
@@ -554,7 +565,7 @@ A 93-byte EIP-1967 proxy reads the implementation slot and delegatecalls 0x36d3.
 - Ruled out: exits: transferFromNative reverts NativeAllowanceExceeded; transferFromToken and batchApproveToken revert; initialize reverts InvalidInitialization.
 - Ruled out: P-256 owners: validator 2 uses precompile 0x100; ECDSA recovery forwards all gas, so the price change fails nothing; no replay; hook 0x4d8770... is on 0x25c8....
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself; proxiableUUID returns the slot on the implementation, reverts through the proxy.
-- Ruled out: value: 0 ETH and 6 raw USDT (about $0.000006, rounds to $0); unpriced tokens not scanned; 114,469 copies are own rows.
+- Ruled out: value: 0 ETH and 6 raw USDT (about $0.000006, rounds to $0); unpriced tokens not scanned.
 - Ruled out: amended vouch: the amended EIP-8151 covers a holder's own signature when the account's code vouches; no unfixed.
 
 ### History
