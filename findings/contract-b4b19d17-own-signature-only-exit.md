@@ -289,8 +289,8 @@ reviews:
   date: 2026-12-23
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: only the relayer role sends execute (gate) and the vault refuses direct calls (direct-dep, direct-4626, direct-redeem); the real forwarded deposit paid the relayer nothing"
-  claims: "d85389e40f665937a2463d693b8f4f4690489d45376baf349d25008415ee1271"
+  note: "tools/verify_card.py, another model, from --prepare: only the relayer role sends execute (gate) and the vault refuses direct calls (direct-dep, direct-4626, direct-redeem); the real forwarded deposit paid the relayer no USDC"
+  claims: "98ad31b6e63b1f8c5657a616ee5661aa13509f8c80e3c1dda8c060e66a035254"
 related: []
 ---
 
@@ -310,7 +310,7 @@ This contract relays signed requests that only a relayer role may submit; the si
 
 0x6839558a (execute) requires msg.value to equal the request's value and msg.sender to hold RELAYER_ROLE (a stranger reverts AccessControlUnauthorizedAccount, 0xe2517d3f). It builds the request's EIP-712 digest, recovers the signer with the OpenZeppelin low-s check on all remaining gas, and requires the result to equal request.from: a request whose from is replaced reverts ERC2771ForwarderInvalidSigner(recovered, from), 0xc845a056, naming both. It then calls request.to with request.gas and abi.encodePacked(data, from). There is no isValidSignature call anywhere. The vault, 0xf3419ea4 (on USDC), reports isTrustedForwarder(this) true and refuses deposits and redemptions that do not come from this address: at block 26,352,955 the same deposit calldata returns 900,000,000 shares from here and reverts 0xe7d0c137 from the holder, for the custom deposit 0xbc157ac1, the ERC-4626 deposit and redeem. Its share transfer reverts NotOnWhitelist (0x0f19dca3) for an address it has not whitelisted. At the block the vault reports no shares or assets, and its deposit reverts PriceIsStale (0x857860b6) for everyone.
 
-Amended text: only a holder of the relayer role, a set party, sends the checking call (a stranger reverts 0xe2517d3f), and the vault refuses direct calls. Nothing on chain shows the relayer earns on success, so a failed check costs it nothing and nothing makes it call the holder's wallet first: no-vouch, under the owner's sender rule of 2026-12-23.
+Amended text: only a relayer-role holder, a set party, sends the checking call (a stranger reverts 0xe2517d3f), and the vault refuses direct calls. The real forwarded deposit paid the relayer no USDC, so it has no reason to call the holder's wallet first: no-vouch (the owner's sender rule, 2026-12-23).
 
 ### Checks
 
@@ -320,8 +320,6 @@ Amended text: only a holder of the relayer role, a set party, sends the checking
 - Ruled out: a direct call as the same exit: the vault refuses it (0xe7d0c137) for the custom deposit, the ERC-4626 deposit and redeem, and takes the same calls only from this address.
 - Ruled out: moving the shares to a fresh address: the vault's transfer reverts NotOnWhitelist (0x0f19dca3) for an address it has not whitelisted.
 - Ruled out: a gas amount fixed in the code: the only call to the recovery precompile is given all remaining gas (60015afa), so this is not a fixed-gas finding.
-- Not relied on: the sender-gas-limits card filed for this address.
-- Relayer pay: the real forwarded deposit paid the relayer no USDC; nothing on chain shows it earns on success.
 - A holder without real code, or with an EIP-7702 delegation, still recovers.
 
 ### History
@@ -329,7 +327,7 @@ Amended text: only a holder of the relayer role, a set party, sends the checking
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: #4386: unfixed no-vouch under the 2026-12-21 interim, pending the owner's sender ruling (#209).
-- 2026-12-23: kept no-vouch under the owner's sender rule (#4933, #4935): a relayer role sends the request, and nothing shows it earns on success.
+- 2026-12-23: kept no-vouch under the owner's sender rule (#4933, #4935).
 
 ### Questions
 

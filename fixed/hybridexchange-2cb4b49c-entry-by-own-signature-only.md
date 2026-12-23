@@ -316,7 +316,7 @@ Only the relayer or its delegate sends a match, and the relayer takes the fees; 
 
 ### Mechanism
 
-matchOrders (lines 776-825) requires the caller to be the relayer named in the orders or its delegate (781, 461). It calls getOrderInfo for the taker order (785) and for each maker order (795) with the same orderAddressSet. getOrderFromOrderParam (892-904) sets order.relayer from that set (902) and hashOrder (276-290) hashes it, so every order in a match names the same relayer. A trader naming itself can match only counterparties that signed it too; on orders naming another relayer, that relayer sends the match and takes its fees (1219-1224, 1300-1305). A refused match costs it the fees, so it calls the trader's wallet first in the same transaction, and the wallet's vouch holds for the check. Covered, under the owner's sender rule of 2026-12-23. getOrderInfo (854-881) rejects filled, expired and cancelled orders and then requires isValidSignature(orderHash, trader, signature) (875-878). isValidSignature (191-214) recovers with ecrecover over the eth_sign prefix (201) or the raw EIP-712 hash (208), reverts on any other method (210) and returns trader == recovered (213). Settlement moves tokens between traders and the relayer through the asset proxy stored in proxyAddress (765, 1325), whose transferFrom accepts only whitelisted callers (Proxy.sol 124, 185-187); its owner adds or removes callers (130, 138). cancelOrder (837-844) needs no signature: the trader calls it directly. At the block the proxy whitelists this exchange and its owner is the contract 0xb153…f3b7, so the path is live.
+matchOrders (lines 776-825) requires the caller to be the relayer named in the orders or its delegate (781, 461). It calls getOrderInfo for the taker order (785) and for each maker order (795) with the same orderAddressSet. getOrderFromOrderParam (892-904) sets order.relayer from that set (902) and hashOrder (276-290) hashes it, so every order in a match names the same relayer. The relayer that sends a match takes its fees (1219-1224, 1300-1305), so it calls the trader's wallet first and the wallet's vouch holds: covered (the owner's sender rule, 2026-12-23). getOrderInfo (854-881) rejects filled, expired and cancelled orders and then requires isValidSignature(orderHash, trader, signature) (875-878). isValidSignature (191-214) recovers with ecrecover over the eth_sign prefix (201) or the raw EIP-712 hash (208), reverts on any other method (210) and returns trader == recovered (213). Settlement moves tokens between traders and the relayer through the asset proxy stored in proxyAddress (765, 1325), whose transferFrom accepts only whitelisted callers (Proxy.sol 124, 185-187); its owner adds or removes callers (130, 138). cancelOrder (837-844) needs no signature: the trader calls it directly. At the block the proxy whitelists this exchange and its owner is the contract 0xb153…f3b7, so the path is live.
 
 ### Checks
 
@@ -327,11 +327,11 @@ matchOrders (lines 776-825) requires the caller to be the relayer named in the o
 - Ruled out: Signature rechecked later: the signature is checked in the same call that settles; a failed match leaves the order unfilled and nobody who relied on it loses.
 - Ruled out: Fixed gas: the recovery uses the Solidity ecrecover builtin, which forwards all gas; the proxy calls forward all gas (1358-1359).
 - Ruled out: Global pause or trading switch: matchOrders has none; the exchange owner can only change the fee discount table (643-645). The one switch outside is the proxy whitelist.
-- Ruled out: no-vouch (the 2026-12-21 interim): the relayer or its delegate sends the match (781) and the relayer takes its fees (1219-1224, 1300-1305), so it loses by a refused match (the owner's sender rule, 2026-12-23).
+- Ruled out: no-vouch (the 2026-12-21 interim): the relayer that sends the match (781) loses its fees by a refused one.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209)
-- 2026-12-23: moved to fixed/ under the owner's sender rule (#4933, #4935): the relayer that sends the match takes its fees, so it calls the trader's wallet first; unfixed dropped.
+- 2026-12-23: moved to fixed/ under the owner's sender rule (#4933, #4935); unfixed dropped.

@@ -226,4 +226,4 @@ A trader can sign an order that names itself as relayer and send the match, but 
 
 - 2026-12-22: found by the scan of #4479 for exchanges built on Hydro's match.
 - 2026-12-22: confirmed by casparschwa: title, What happens and action limited to trading through the relayer; the question of who runs the exchange is dropped, its team left not established, as on the Zeedex card.
-- 2026-12-23: moved to fixed/ under the owner's sender rule (#4933, #4935): the relayer that sends the match takes its fees, so it calls the trader's wallet first; unfixed dropped.
+- 2026-12-23: moved to fixed/ under the owner's sender rule (#4933, #4935); unfixed dropped.

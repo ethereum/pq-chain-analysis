@@ -349,4 +349,4 @@ Use: disputes are settled this way today; the one replayed is of block 26,437,04
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209). Impact stays liveness (#4311).
-- 2026-12-23: kept no-vouch under the owner's sender rule (#4933, #4935): the arbitrator, a set party, sends the dispute call and loses nothing when it fails.
+- 2026-12-23: kept no-vouch under the owner's sender rule (#4933, #4935): the arbitrator chooses the outcome.

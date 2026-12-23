@@ -308,7 +308,7 @@ related: []
 
 ## What happens
 
-Operations run only through the ERC-4337 entry point; the wallet checks each signature against its stored owner in the entry point's validation. If that account takes real code, it sends the bundle itself and its code vouches first; an operation it does not vouch for stops. An EIP-7702 delegation still works.
+Operations run only through the ERC-4337 entry point; the wallet checks each signature against its stored owner in the entry point's validation. If that account takes real code, it sends its own bundle and vouches first, or operations stop. An EIP-7702 delegation still works.
 
 ## Evidence
 
@@ -330,7 +330,7 @@ The wallet's fallback looks up the function called in a facet map and delegates 
 - Ruled out: A fixed gas amount for the recovery: the study's replay record holds no transaction of this wallet.
 - Ruled out: A rescue from outside the wallet: the facet-changing function reverts with 'LibDiamond: Caller not self' for a caller that is not the wallet.
 - Ruled out: A wallet nobody uses: it has used 22 operation nonces and holds 0.0001 ETH, and its owner account has no code today, so the notice applies to a live account.
-- Covered by the amended text: the owner's signature is recovered in validation (validateUserOp), which takes only the entry point's call, but the entry point, v0.6, has handleOps public with only the nonReentrant modifier (line 92), and an empty bundle sent from an account with code passes. The owner's account sends its own operation in a bundle after its code vouches (the owner's self-bundling rule, 2026-12-23; the earlier no-vouch reading, #3471, is dropped).
+- Covered by the amended text: validation recovers the owner's signature, but the entry point (v0.6) has handleOps public with only nonReentrant (line 92) and takes a bundle from an account with code, so the owner's account bundles its own operation after vouching (the owner, 2026-12-23).
 
 ### Questions
 
@@ -341,4 +341,4 @@ The wallet's fallback looks up the function called in a facet map and delegates 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: #4411 (from the #4380 second reading): unfixed: no-vouch added with a check of the entry-point gate on validation; the covered reading that relied on self-bundling dropped; impact funds-locked.
-- 2026-12-23: moved to fixed/ under the owner's self-bundling rule (#4933, #4935): the owner's account bundles its own operation and vouches first; unfixed dropped.
+- 2026-12-23: moved to fixed/ under the owner's self-bundling rule (#4933, #4935); unfixed dropped.

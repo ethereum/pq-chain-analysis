@@ -245,7 +245,7 @@ Only the relayer or its delegate sends a match, and the relayer takes the fees; 
 
 ### Mechanism
 
-matchOrders (772-813) requires the caller to be the relayer or its approved delegate (778, canMatchOrdersFrom 421-423), then calls getOrderInfo for the taker (783) and every maker (793). getOrderInfo (842-871) requires isValidSignature(orderHash, orderParam.trader, signature) (865-868). isValidSignature (137-160) recovers with ecrecover over the eth_sign prefix or the raw EIP-712 hash and returns signerAddress == recovered; any other method reverts (156). getOrderFromOrderParam (882-894) sets order.relayer from the same orderAddressSet (892) and hashOrder (294-308) hashes it, so every order in a match names the same relayer. A trader naming itself can match only counterparties that signed it too; on orders naming another relayer, that relayer sends the match and takes its fees (1155-1160, 1236-1241). A refused match costs it the fees, so it calls the trader's wallet first in the same transaction, and the wallet's vouch holds for the check. Covered, under the owner's sender rule of 2026-12-23. No exemption applies when the trader calls. Tokens move through the asset proxy 0x74622073a4821dbfd046e9aa2ccf691341a076e1 (transferFrom, 1256-1305), which whitelists this exchange at the block. cancelOrder (825-832) is a direct call by the trader and needs no signature.
+matchOrders (772-813) requires the caller to be the relayer or its approved delegate (778, canMatchOrdersFrom 421-423), then calls getOrderInfo for the taker (783) and every maker (793). getOrderInfo (842-871) requires isValidSignature(orderHash, orderParam.trader, signature) (865-868). isValidSignature (137-160) recovers with ecrecover over the eth_sign prefix or the raw EIP-712 hash and returns signerAddress == recovered; any other method reverts (156). getOrderFromOrderParam (882-894) sets order.relayer from the same orderAddressSet (892) and hashOrder (294-308) hashes it, so every order in a match names the same relayer. The relayer that sends a match takes its fees (1155-1160, 1236-1241), so it calls the trader's wallet first and the wallet's vouch holds: covered (the owner's sender rule, 2026-12-23). No exemption applies when the trader calls. Tokens move through the asset proxy 0x74622073a4821dbfd046e9aa2ccf691341a076e1 (transferFrom, 1256-1305), which whitelists this exchange at the block. cancelOrder (825-832) is a direct call by the trader and needs no signature.
 
 ### Checks
 
@@ -256,7 +256,7 @@ matchOrders (772-813) requires the caller to be the relayer or its approved dele
 - Ruled out: path-closed: no pause in matchOrders; the proxy 0x74622073a4821dbfd046e9aa2ccf691341a076e1 still whitelists this exchange; the relayer gate reads msg.sender, not a signature. Dormant: no Match event in 2,000 blocks (no-match).
 - Ruled out: gas / breaks-by-itself: ecrecover is called as a Solidity builtin with all gas; the scanner found no constant gas and the dossier lists no replays.
 - Ruled out: signed-shortcut-lost (the row's old issue): cancelOrder is the only direct call and it is a different act; trading has no direct path, so this is an entry notice.
-- Ruled out: no-vouch (the 2026-12-21 interim): the relayer or its delegate sends the match (778) and the relayer takes its fees (1155-1160, 1236-1241), so it loses by a refused match (the owner's sender rule, 2026-12-23).
+- Ruled out: no-vouch (the 2026-12-21 interim): the relayer that sends the match (778) loses its fees by a refused one.
 - Ruled out: unused-implementation: not a proxy; the code hash at the block matches the dossier's 0x107a2573...ab60.
 
 ### History
@@ -264,4 +264,4 @@ matchOrders (772-813) requires the caller to be the relayer or its approved dele
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209)
-- 2026-12-23: moved to fixed/ under the owner's sender rule (#4933, #4935): the relayer that sends the match takes its fees, so it calls the trader's wallet first; unfixed dropped.
+- 2026-12-23: moved to fixed/ under the owner's sender rule (#4933, #4935); unfixed dropped.
