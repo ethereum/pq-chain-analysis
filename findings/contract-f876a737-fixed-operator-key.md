@@ -2,9 +2,9 @@
 id: contract-f876a737-fixed-operator-key
 format: 2
 title: 'ETH withdrawals here need one operator key fixed in the code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'Anyone submits withdrawals signed by a key written into the code; users who submit cannot make that key vouch.'
+justification: 'Anyone can submit withdrawals signed by a key fixed in the code; a user who submits cannot make that key vouch.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Ran the real withdrawal from an unrelated sender and with another key; both ways out need the operator's signature, the key is in the code and no function replaces it. Deposits come from users."
+  claims: "872d66ae8fe1a4e92b47b229a52040a6dbb7d41b7974d303fba452db5d2680c5"
 related: []
 unfixed: third-party
 checks:
@@ -114,6 +120,24 @@ checks:
   for:
   - what
   - justification
+- id: user-deposit
+  tx: '0x74f000edc57b3c3f36a54c194c5b8ea75a2485f1443be080ec87fe2a71815892'
+  to: '0xf876a737dc6638d9971fed55cd59c5b3a5b56937'
+  ok: true
+  says: an account that is not the operator paid ETH in
+  for:
+  - whose
+  - notes
+- id: token-path
+  call: '0xf876a737dc6638d9971fed55cd59c5b3a5b56937'
+  data: '0x3bbe3991000000000000000000000000111111111111111111111111111111111111112200000000000000000000000000000000000000000000000000005af3107a4000000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000001f40000000000000000000000000000000000000000000000000000000000000007000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111122'
+  reverts_with: '0xf645eedf'
+  says: the withdrawal paid in a token also refuses a bad signature
+  for:
+  - what
+  - justification
+  - notes
 ---
 
 ## What happens
@@ -129,7 +153,7 @@ This contract pays out ETH on a withdrawal signed by one operator key written in
 
 ### Mechanism
 
-0x50ed40cf takes a recipient, an amount, a withdrawal id and a signature. It refuses a used id, checks the contract's balance, recovers the signer of the withdrawal and requires the operator 0x510854542414497c00161f79b02dd2e2f840870a, an address in the code. It then marks the id used, pays the recipient less a fee and pays the fee recipient. No check is made on the caller. depositETH takes users' ETH; the other entry points swap through a router. No function writes the operator, the code has no proxy slot and no DELEGATECALL, and no function moves ETH out without the operator's signature.
+0x50ed40cf takes a recipient, an amount, a withdrawal id and a signature. It refuses a used id, checks the contract's balance, recovers the signer of the withdrawal and requires the operator 0x510854542414497c00161f79b02dd2e2f840870a, an address in the code. It then marks the id used, pays the recipient less a fee and pays the fee recipient. No check is made on the caller. 0x3bbe3991 pays a withdrawal as a token bought through a router; it takes any caller too and needs the same signature. depositETH takes users' ETH, and 0x12b8fe87 sells a user's token and keeps the ETH. No function writes the operator, the code has no proxy slot and no DELEGATECALL, and no function moves ETH out without the operator's signature.
 
 ### Checks
 
@@ -142,12 +166,11 @@ This contract pays out ETH on a withdrawal signed by one operator key written in
 - The calls at the block run the real withdrawal of the transaction above, with its id marked unused by override (slot keccak(id, 0) of the used-id map).
 - The other-key call signs the same digest with a throwaway key: the contract refuses it.
 - Ruled out: an ERC-1271 path, a setter for the operator, an upgrade, a way out without the operator's signature.
-
-### Questions
-
-- `value.whose`: whether the ETH held is users' deposits or the operator's own liquidity for payouts.
+- Who sends: all ten withdrawals so far were sent by the operator, though the code takes them from anyone. The money is the depositors' own, so the operator's habit does not cover them.
+- Whose money: 0.016 ETH came in, all by depositETH from three accounts, none of them the operator (one is the fee recipient, who deployed the contract), and 0.015 ETH was paid out.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4769 (second reading of #4709's set-aside rows): set aside as "the operator sends its own signature", but an unrelated account can submit the signed withdrawal, and the key is fixed. Filed.
+- 2026-12-23: #4797: confirmed by another agent; `whose` settled from the deposits, and the second withdrawal path added.
