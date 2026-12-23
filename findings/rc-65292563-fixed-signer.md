@@ -1,11 +1,10 @@
 ---
 id: rc-65292563-fixed-signer
 format: 2
-title: Token sale stops for buyers once a KYC signer's account takes real code
+title: Reopened token sale refuses buyers once both KYC signers take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Buyers submit the KYC signature; a signer with real code cannot vouch, and the signer set is fixed
-  in the constructor.
+justification: Buyers submit a KYC signer's signature and cannot make it vouch; the constructor fixed both signers.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,8 +23,9 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
-action: Deploy a new sale contract with new signer keys before any KYC signer moves its account to real code.
+unfixed: third-party
+action: If both KYC signers' accounts will take real code, sell through a new contract with other signers instead of
+  reopening this one.
 evidence_level: source
 checks:
 - id: hash
@@ -44,10 +44,12 @@ checks:
   - 155
   - 158
   has: address signer = ecrecover(hash, v, r, s); if (!isKycSigner[signer]) { revert(); }
-  says: the recovered signer is checked against isKycSigner and the call reverts otherwise
+  says: the recovered signer needs only to be one that isKycSigner lists, so either signer's signature is enough; else
+    the call reverts
   for:
   - action
   - evidence-1
+  - evidence-2
   - justification
   - what
 - id: constructor
@@ -164,18 +166,22 @@ checks:
   args:
   - '0xdd5ecefcaa0cb5d75f7b72dc9d2ce446d6d00520'
   is: true
-  says: 0xdd5ecefcaa0cb5d75f7b72dc9d2ce446d6d00520 is a KYC signer at the block
+  says: 0xdd5ecefcaa0cb5d75f7b72dc9d2ce446d6d00520 is a KYC signer at the block, so its signature alone passes the check
   for:
   - evidence-2
+  - justification
+  - what
 - id: signer2
   call: '0x652925633dbe6d274a3cf3d762ee920e2170c041'
   fn: isKycSigner(address)(bool)
   args:
   - '0x4e315e5de2abbf7b745d9628ee60e4355c0fab86'
   is: true
-  says: 0x4e315e5de2abbf7b745d9628ee60e4355c0fab86 is a KYC signer at the block
+  says: 0x4e315e5de2abbf7b745d9628ee60e4355c0fab86 is a KYC signer at the block, so its signature alone passes the check
   for:
   - evidence-2
+  - justification
+  - what
 - id: zero
   call: '0x652925633dbe6d274a3cf3d762ee920e2170c041'
   fn: isKycSigner(address)(bool)
@@ -306,31 +312,49 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyImplementation recovers the KYC signer and checks isKycSigner; only the buyer sends the call (no-vouch); signers are fixed in the constructor; no other card covers it."
   claims: "15146ad52f8bd53cc547ea92b17bc39727722f49927fcdee0bf6eef50de582b1"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers submit the KYC signer's authorization and lose the purchase; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "6578bb0b738e2c5a0ed19562876890679ee152cbb4b0236e4616bd2416ab6763"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok. The buyer must be the caller (checks sender, buyfor, buytokens, signer-send), so neither KYC signer can send: third-party holds."
+  claims: "07510aff1591ddc179665ab392369672b12079b722e5673267a5fc09b58e1328"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The purchase requires only isKycSigner of the recovered address and both 0xdd5e and 0x4e31 are listed, so either signature passes and sales stop once both have real code; buyers send the call: third-p"
+  claims: "014ef622fed9bf4fc293b060f2bc3c4df7d96f408dcbeacd6df2ad5c8fd2565c"
 related: []
 ---
 
 ## What happens
 
-Purchases need an ECDSA authorization from a KYC signer set in the constructor. The sale ended in May 2018 unsold; the token sale's owner can set a new end time. A signer whose account takes real code recovers nothing, so the purchase reverts; the buyer sends the call and the signer cannot vouch.
+Purchases need a signature from one of two KYC signers set in the constructor. The sale ended in May 2018 unsold; the token sale's owner can set a new end time. One signer without real code is enough; once both have it, a reopened sale refuses buyers, who cannot make a signer vouch.
 
 ## Evidence
 
 - [buyImplementation](https://etherscan.io/address/0x652925633dbe6d274a3cf3d762ee920e2170c041#code) hashes the buyer, buyerId and maxAmount, recovers the signer with ECDSA and reverts unless isKycSigner holds it.
-- The constructor writes isKycSigner; [0xdd5e…0520](https://etherscan.io/address/0xdd5ecefcaa0cb5d75f7b72dc9d2ce446d6d00520) and [0x4e31…ab86](https://etherscan.io/address/0x4e315e5de2abbf7b745d9628ee60e4355c0fab86) are signers and have no code at the block.
+- The constructor lists two signers, [0xdd5e…0520](https://etherscan.io/address/0xdd5ecefcaa0cb5d75f7b72dc9d2ce446d6d00520) and [0x4e31…ab86](https://etherscan.io/address/0x4e315e5de2abbf7b745d9628ee60e4355c0fab86); a signature of either is accepted. Neither has code at the block.
 - The sale ended in May 2018 with nothing sold; the token sale's [owner](https://etherscan.io/address/0xa24c2da4ab12d8192db7a8277d23bad7360196d0) can call setTime to set a new end time.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Eidoo ICO engine for the MasterXriba (XRA) token sale. buyTokens and buyTokensFor call buyImplementation (RC.sol lines 150-165): it hashes ("Eidoo icoengine authorization", address(0), buyerAddress, buyerId, maxAmount), recovers signer = ecrecover(hash, v, r, s) and reverts unless isKycSigner[signer]; releaseTokensTo then takes the ETH and giveToken delivers tokens via TokenSale.claim. isKycSigner is written only in the KYCBase constructor (lines 121-125) from its kycSigners argument; RC.sol has no other assignment and RC has no owner(), no setter and no upgrade path. The deployment transaction passes two signers, 0xdd5ecefcaa0cb5d75f7b72dc9d2ce446d6d00520 and 0x4e315e5de2abbf7b745d9628ee60e4355c0fab86, both without code and nonce 0 at the block. senderAllowedFor (lines 131-135) returns buyer == msg.sender and buyTokensFor requires it (line 140); buyTokens passes msg.sender (line 147), so only the buyer sends the checking call. Under the amended EIP-8151 ecrecover returns nothing for an account with real code; Solidity 0.4.23's wrapper yields address(0), isKycSigner[address(0)] is false and the purchase reverts. Nothing in the purchase calls the signer's account, so its code does not run first and no vouch is set. At the block: endTime 1527026400 (2018-05-22), soldTokens 0, ended() true; the TokenSale 0xc1cf194c1449713bf811a93f4e1a6211c1713e34 has rc[RC] = true and owner 0xa24c2da4ab12d8192db7a8277d23bad7360196d0 (EOA, nonce 327), who can call RC.setTime for a new end time.
+Eidoo ICO engine for the MasterXriba (XRA) token sale. buyTokens and buyTokensFor call buyImplementation (RC.sol lines 150-165): it hashes ("Eidoo icoengine authorization", address(0), buyerAddress, buyerId, maxAmount), recovers signer = ecrecover(hash, v, r, s) and reverts unless isKycSigner[signer], so either signer is enough; releaseTokensTo then takes the ETH and giveToken delivers tokens via TokenSale.claim. isKycSigner is written only in the KYCBase constructor (lines 121-125) from its kycSigners argument; RC has no owner(), no setter and no upgrade path. The deployment passes two signers, 0xdd5e...0520 and 0x4e31...ab86, both without code and nonce 0 at the block. senderAllowedFor (lines 131-135) returns buyer == msg.sender and buyTokensFor requires it (line 140); buyTokens passes msg.sender (line 147), so only the buyer sends the checking call. Under the amended EIP-8151 ecrecover returns nothing for an account with real code; Solidity 0.4.23's wrapper yields address(0), isKycSigner[address(0)] is false and the purchase reverts. Nothing in the purchase calls the signer's account, so its code does not run first and no vouch is set. At the block: endTime 1527026400 (2018-05-22), soldTokens 0, ended() true; the TokenSale 0xc1cf194c1449713bf811a93f4e1a6211c1713e34 has rc[RC] = true and owner 0xa24c2da4ab12d8192db7a8277d23bad7360196d0 (EOA, nonce 327), who can call RC.setTime for a new end time.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: block 26,438,999.
 - Ruled out: ERC-1271: buyImplementation checks only isKycSigner[ecrecover(...)] (lines 153-157); the runtime code has no 1626ba7e selector and nothing calls the signer account.
 - Ruled out: setter: isKycSigner is assigned only in the constructor (line 123) and read at line 156; RC.sol has no other assignment, RC is not a proxy and has no owner.
-- Ruled out: closed for good: the sale ended on 2018-05-22, but RC.setTime (lines 222-230) lets tokenSaleContract.owner() (0xa24c…96d0, EOA, nonce 327) set a new end time; the call succeeds from that address and reverts from another, so the path is dormant, not closed.
+- Ruled out: closed for good: the sale ended on 2018-05-22, but RC.setTime (lines 222-230) lets tokenSaleContract.owner() (0xa24c…96d0, EOA, nonce 327) set a new end time (succeeds from that address, reverts from another): dormant, not closed.
 - Ruled out: direct path: the fallback (lines 271-279) calls takeEther only, recording pending tokens; giveToken, which delivers tokens, is reached only through releaseTokensTo from the signed buyImplementation.
 - Ruled out: PQ-15: the signature is checked in the same call that delivers the tokens, not later.
 - Ruled out: fixed gas: ecrecover and sha256 are called with GAS (all gas), not a constant.
@@ -341,3 +365,4 @@ Eidoo ICO engine for the MasterXriba (XRA) token sale. buyTokens and buyTokensFo
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: no-vouch to third-party (lead, #4232). Corrected: sales stop once both signers have real code, not one.

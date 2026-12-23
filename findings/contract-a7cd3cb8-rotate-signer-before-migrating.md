@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 28
 impact: liveness
+unfixed: no-vouch
 action: Before moving 0x39ace7e3 to real code, call transferOwnership to a new key, or do so afterwards from that
   account.
 evidence_level: bytecode
@@ -116,6 +117,18 @@ checks:
   - evidence-1
   - justification
   - what
+- id: validate-sel
+  bytecode: '0x8e351774b73248e98adc053bf30a5e7d5c2105c7'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -138,12 +151,18 @@ reviews:
     real code, operations stop until it calls transferOwnership, which it can still do directly. It holds no ETH.
     Before moving 0x39ace7e3 to real code, call transferOwnership to a new key, or do so afterwards from that INFORMATIONAL
     PQ-17 (candidate), re-rated from the old unrated entry. Refuter agreed.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the owner's direct call is transferOwnership, which the card states."
+  claims: "87fb4040512ad97f4f511ab24d393a02f14d274f315352bdb43ed4848208152b"
 related: []
 ---
 
 ## What happens
 
-This account runs operations from the EntryPoint after recovering the owner's ECDSA signature; the owner cannot execute directly. If owner 0x39ace7e3 takes real code, operations stop until it calls transferOwnership, which it can still do directly. It holds no ETH.
+This account runs operations from the EntryPoint after recovering the owner's ECDSA signature; the owner cannot execute directly. If owner 0x39ace7e3 takes real code, operations stop until it calls transferOwnership, which it can still do directly; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -164,3 +183,4 @@ ERC-1967 proxy over unverified 0x8e351774 (decompiled). validateUserOp is callab
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -1,0 +1,144 @@
+---
+id: predepositguarantee-7b49b203-bls-deposit-signature
+format: 2
+title: A second Lido PredepositGuarantee gates predeposits on BLS deposit signatures
+status: candidate
+severity: LOW
+justification: The predeposit path checks a BLS deposit signature; at the post-quantum fork deposits stop being
+  signed. Lido upgrades.
+category: breaks-at-activation
+pattern: PQ-25
+study: null
+as_of: 2026-12-18
+block: 26660000
+contract:
+  address: '0x7b49b203a100e326b84886dcc0e2c426f9b8cbbd'
+  name: PredepositGuarantee
+  project: lido
+  label: null
+  code: verified
+  code_url: https://etherscan.io/address/0x7b49b203a100e326b84886dcc0e2c426f9b8cbbd#code
+  proxy_of: '0x85cbc70d06cfd02d176c7e8474636cf9fca414ea'
+  copies: 2
+  family: '0x5f27e62102bd194d1852e8947792701833cede30fcbf1055d5ed7d520253f9d8'
+  upgradeable: 'yes'
+  admin: '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
+value:
+  usd: 0
+  whose: operator
+  basis: held
+activity:
+  txs_90d: null
+  last: null
+impact: liveness
+action: Ship a post-quantum predeposit path before the fork, or retire this deployment if Lido no longer uses it.
+evidence_level: source
+checks:
+- id: deposit-sig
+  source: '0xda24b1fa8a453f5b720c15891dbfbd3b1402592c'
+  file: PredepositGuarantee.sol
+  line: 274
+  has: BLS12_381.verifyDepositMessage(
+  says: the predeposit path checks the deposit message's BLS12-381 signature
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
+- id: avoid-burn
+  source: '0xda24b1fa8a453f5b720c15891dbfbd3b1402592c'
+  file: PredepositGuarantee.sol
+  line: 436
+  has: // checking BLS signature to avoid burning the predeposit
+  says: predeposit runs that check before it sends the 1-ETH predeposit
+  for:
+  - what
+  - notes
+- id: domain
+  source: '0xda24b1fa8a453f5b720c15891dbfbd3b1402592c'
+  file: PredepositGuarantee.sol
+  line: 159
+  has: DEPOSIT_DOMAIN = BLS12_381.computeDepositDomain(_genesisForkVersion);
+  says: the signature domain is the consensus layer's BLS deposit domain
+  for:
+  - what
+  - evidence-2
+- id: pairing-precompile
+  source: '0xda24b1fa8a453f5b720c15891dbfbd3b1402592c'
+  file: BLS.sol
+  line: 92
+  has: address internal constant BLS12_PAIRING_CHECK = 0x000000000000000000000000000000000000000F;
+  says: the signature check runs on the EIP-2537 pairing precompile 0x0f
+  for:
+  - what
+  - evidence-1
+- id: predeposit-fn
+  source: '0xda24b1fa8a453f5b720c15891dbfbd3b1402592c'
+  file: PredepositGuarantee.sol
+  line: 396
+  has: function predeposit(
+  says: predeposit is the function that runs the signature check
+  for:
+  - notes
+- id: team
+  source: '0xda24b1fa8a453f5b720c15891dbfbd3b1402592c'
+  file: PredepositGuarantee.sol
+  line: 1
+  has: 'SPDX-FileCopyrightText: 2025 Lido'
+  says: the source carries Lido's copyright
+  for:
+  - project
+- id: proxy-admin
+  call: '0x3e40d73eb977dc6a537af587d48316fee66e9c8c'
+  fn: implementation()(address)
+  is: '0x3A93C17FC82CC33420d1809dDA9Fb715cc89dd37'
+  says: the proxy's admin is itself an upgradeable Lido app proxy, the same admin as the carded PredepositGuarantee
+    0x7b49b203
+  for:
+  - justification
+  - action
+  - notes
+- id: no-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x7b49b203a100e326b84886dcc0e2c426f9b8cbbd'
+  is: '0'
+  says: it holds no ETH at the block
+  for:
+  - whose
+  - notes
+sources:
+- who: parithosh:01a257b2-46d3, Claude
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- predepositguarantee-d38500c1-bls-deposit-signature
+- predepositguarantee-7b49b203-eip2537-preconf
+---
+
+## What happens
+
+This Lido stVaults PredepositGuarantee sends a validator's 1-ETH predeposit to the beacon chain only after it checks the deposit message's BLS12-381 signature with the EIP-2537 precompiles. At the post-quantum fork deposits stop being signed and the path stops, until Lido upgrades.
+
+## Evidence
+
+- [predeposit](https://etherscan.io/address/0xda24b1fa8a453f5b720c15891dbfbd3b1402592c#code) checks the deposit message's BLS12-381 signature through the pairing precompile before it predeposits.
+- The signature [domain](https://etherscan.io/address/0xda24b1fa8a453f5b720c15891dbfbd3b1402592c#code) is the consensus layer's deposit domain, computed from the genesis fork version.
+
+## Reviewer notes
+
+### Mechanism
+
+The same code family as 0xd38500c184a15fef3c82a321587cf0051e243999 (the same code), whose reviewed card (predepositguarantee-d38500c1-bls-deposit-signature) gives the path through the code and the judgment.
+
+### Checks
+
+- Every other check of that card was asked here at block 26,660,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (no-eth) from this one, the others unchanged.
+- Header facts read at this address by tools/new_finding.py; not read here: activity.
+
+### History
+
+- 2026-12-20: Written by script from the reviewed card of the same code (predepositguarantee-d38500c1-bls-deposit-signature), by tools/copies.py; no reader has read this address.

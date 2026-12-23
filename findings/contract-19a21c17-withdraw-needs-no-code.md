@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 847
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; the other ETH sends go to the registerAgent fee wallets, the fee addresses and player 1's end-of-round share, never to a vault."
   claims: "b6aa044ea658b62c2ad83426070f17f11787a5496a9ea5da62d7f3452500407b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read; whose users to mixed, by the operator's own accounts."
+  claims: "e572627435b724850797c45fdf9a959b02b8396a9b8ccabc909fdcc66451cad2"
 related: []
 checks:
 - id: "name"
@@ -202,6 +208,51 @@ checks:
   says: "the contract holds 0.5417 ETH"
   for:
   - "notes"
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b600d606051116100d1577f6306643400000000000000000000000000000000000000000000000000000000610100526060516101045260006102005260006102205260006102405260006102605260006102805260006102a05260c061020060246101007319a21c1715494413a5052924234c58d24b09b15c5afa156100cb576102005161022051016102405101610260510161028051016102a051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000076b32cc073fe6de'
+  says: 'a loop over all 13 player ids: 12 have vaults, 0.5346 ETH in all'
+  for:
+  - whose
+  - notes
+- id: operator-1
+  call: '0x19a21c1715494413a5052924234c58d24b09b15c'
+  data: '0x630664340000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c2f778aab88b1700000000000000000000000000000000000000000000000000db5667c00f9c7b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: player 1 is 0xfcaec29e, whose vaults add up to 0.1166 ETH
+  for:
+  - whose
+  - notes
+- id: operator-1-book
+  call: '0xfe7f432aeb34162d1e0e2452d36e7793b5224c8e'
+  data: '0x10f01eba000000000000000000000000fcaec29e70d57d769e35f62c3b1563470d1766b0'
+  at: 6277869
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 0xfcaec29e is player 1 from the block that created the player book
+  for:
+  - whose
+  - notes
+- id: operator-2
+  call: '0x19a21c1715494413a5052924234c58d24b09b15c'
+  data: '0x630664340000000000000000000000000000000000000000000000000000000000000002'
+  is: '0x00000000000000000000000000000000000000000000000000de2efb3b47617800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: player 2 is 0xe45cf1ee, whose vaults add up to 0.0625 ETH
+  for:
+  - whose
+  - notes
+- id: operator-2-book
+  call: '0xfe7f432aeb34162d1e0e2452d36e7793b5224c8e'
+  data: '0x10f01eba000000000000000000000000e45cf1ee4904a6899714188c42fa7005570df3ed'
+  at: 6277869
+  is: '0x0000000000000000000000000000000000000000000000000000000000000002'
+  says: 0xe45cf1ee is player 2 from the block that created the player book
+  for:
+  - whose
+  - notes
 ---
 
 
@@ -224,9 +275,11 @@ The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the func
 ### Checks
 
 At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from player 1 (no code, 2 transactions) it succeeds; with a state override that gives player 1 one byte of code it reverts with the same reason. getPlayerVaults(1) gives 0.1166 ETH; player 10 holds an EIP-7702 delegation, has 0.0000802 ETH in its vaults, and withdraw reverts today. The contract holds 0.5417 ETH.
+- Whose: the operator's own accounts, registered as the player book was created: player 1 (0xfcaec29e, 0.1166 ETH), player 2 (0xe45cf1ee, 0.0625 ETH). Together 0.1792 ETH, 33.1% of the 0.5417 ETH held, so mixed. All 13 player ids were read.
 
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-20: checked by parithosh:01a25a43-beea (#3947): code-size, player-id and balance checks added; unchecked scan count dropped and helper-contract wording replaced.
 - 2026-12-20: #3960 read at block 26,670,000 (player ids 1-1500): 12 players owed 0.53457683 ETH; 1 refused today (0.00008024 ETH): 0xb327d112a560f832765a12c72451de40af3c2be2 (0.00008024 ETH, delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b); 1 delegated, 0 contracts.
+- 2026-12-23: #4849: every player read; `whose` users to mixed, by the operator's own accounts.

@@ -1,11 +1,10 @@
 ---
 id: simpleaccount-0472a05a-signed-shortcut-lost
 format: 2
-title: Smart wallet signed operations need a vouching key once the account takes code
+title: 'Smart wallet''s signed operations stop once its signing key takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only when a key's account takes real code; an EIP-7702 delegation still signs; the owner can
-  act by direct call.
+justification: 'The EntryPoint checks the signature before the signer''s code can run; the owner can still act by a direct call.'
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -25,8 +24,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Tell owners the signing wallet can vouch in the transaction and direct execute calls never needed a signature;
-  no upgrade is required.
+unfixed: no-vouch
+action: 'Tell owners to use direct execute calls once the owner''s account takes real code; signed operations stop then.'
 evidence_level: source
 checks:
 - id: rec
@@ -64,6 +63,8 @@ checks:
   says: validateUserOp begins by requiring the call to come from the EntryPoint
   for:
   - action
+  - justification
+  - notes
   - what
 - id: epgate
   source: '0x552d410c9c4231841413f6061baacb5c8fbfb0de'
@@ -72,6 +73,8 @@ checks:
   has: 'require(msg.sender == address(entryPoint()), "account: not from EntryPoint");'
   says: that requirement is msg.sender being the entryPoint
   for:
+  - justification
+  - notes
   - what
 - id: owner
   call: '0x0472a05a777825f045c00538536699c7b4a9e9b9'
@@ -156,6 +159,7 @@ checks:
   for:
   - action
   - justification
+  - notes
   - what
 - id: nonce
   call: '0x0472a05a777825f045c00538536699c7b4a9e9b9'
@@ -260,12 +264,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The recovery-against-owner-or-controller lines, the direct-execute dry runs and the entry-point checks settle the corrected PQ-19 covered card."
   claims: "61ec813038ac22fb1799ba9d022a024256dd4c67ffab2a99e0d89456d0b224bd"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp only accepts the EntryPoint, so the signer's code cannot run before the check; execute stays open to the owner by a direct call"
+  claims: "5b9810127af0c21d5a6a48b9c9495669b80aa3743784a4299c01a9ee91f25733"
 related: []
 ---
 
 ## What happens
 
-The wallet accepts a signed operation when ECDSA recovers its stored owner or a controller a config contract names. A signed operation from an account with real code stops recovering plainly; a helper sender calls the signing wallet first, whose vouch keeps it, and direct execute never needed it.
+The wallet accepts a signed operation when ECDSA recovers its stored owner or a controller that a config contract names. If that account takes real code, its operations fail: the EntryPoint checks the signature before the signer's code can run to vouch. The owner can still call execute directly.
 
 ## Evidence
 
@@ -276,7 +286,7 @@ The wallet accepts a signed operation when ECDSA recovers its stored owner or a 
 
 ### Mechanism
 
-An ERC-1967 proxy of the verified SimpleAccount 0x552d410c9c4231841413f6061baacb5c8fbfb0de. validateUserOp (BaseAccount.sol lines 42-50) requires msg.sender to be the entryPoint (lines 44 and 54), then recovers the signature with OpenZeppelin ECDSA (line 104; the precompile gets all remaining gas, ECDSA.sol line 139) and accepts it only when the recovered address equals the stored owner (line 90) or the controller read at each validation from the configuration contract (lines 91, 151). Any other recovery returns SIG_VALIDATION_FAILED (line 106). No function rewrites owner: replacing that key needs an implementation upgrade, gated at lines 56-59 to the owner, the controller, or the wallet itself. execute is open to the EntryPoint or to the owner directly (lines 96-98), so the owner's own calls need no signature. The configuration contract has an owner (aacowner) and a controller setter...
+An ERC-1967 proxy of the verified SimpleAccount 0x552d410c9c4231841413f6061baacb5c8fbfb0de. validateUserOp (BaseAccount.sol lines 42-50) requires msg.sender to be the entryPoint (lines 44 and 54), then recovers the signature with OpenZeppelin ECDSA (line 104; the precompile gets all remaining gas, ECDSA.sol line 139) and accepts it only when the recovered address equals the stored owner (line 90) or the controller read at each validation from the configuration contract (lines 91, 151). Any other recovery returns SIG_VALIDATION_FAILED (line 106). No function rewrites owner: replacing that key needs an implementation upgrade, gated at lines 56-59 to the owner, the controller, or the wallet itself. execute is open to the EntryPoint or to the owner directly (lines 96-98), so the owner's own calls need no signature. The configuration contract has an owner (aacowner) and a controller setter... Amended text: validateUserOp runs only inside the EntryPoint's validation, before any code of the signer, so nothing vouches there: unfixed no-vouch, as on the other smart accounts of this shape, until the owner rules on self-bundling (#3673).
 
 ### Checks
 
@@ -288,9 +298,9 @@ An ERC-1967 proxy of the verified SimpleAccount 0x552d410c9c4231841413f6061baacb
 - Ruled out: a fresh controller for the configuration contract: its setter passes for its owner and reverts for another address with its admin error (setctrl, setctrlother).
 - Ruled out: a fixed gas amount on the recovery: OpenZeppelin's recover gives the precompile all remaining gas (ECDSA.sol line 139); no replay is listed for this code.
 - Ruled out: nothing fails with nobody migrating: both accepted keys are accounts without code at the block (ownerc, ctrlc) and the signed path is live (nonce).
-- Ruled out: Pattern and coverage corrected per the refuter: the owner can act by direct call, so the signed operation is a shortcut beside a direct path (PQ-19), and per the 2026-12-20 ruling on the sorting batch the holder can arrange the vouch, so the card car
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed no-vouch: the check runs in ERC-4337 validation (#4903).

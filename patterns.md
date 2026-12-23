@@ -908,6 +908,35 @@ recipient (a keeper, an operator, a round's end) or the recipient's receive code
 confirmed by a call from a third party (or a call with code at the recipient) that fails where the recipient without
 code succeeds.
 
+## PQ-41: An operator's fee transfer that every user withdrawal must pass
+
+**Category:** migration-notice
+
+**In words:** Sends the operator's fee by a 2,300-gas transfer inside each user's withdrawal; once the operator's account has code that refuses it, users cannot withdraw.
+
+A user sells, burns or withdraws in its own transaction, and the same call sends a fee to the operator's wallet with
+`transfer` (or with a `send` whose failure reverts), which forwards the 2,300-gas stipend. If the operator moves that
+wallet to real code whose receive does not fit the stipend, the transfer fails, and with it every user's withdrawal.
+The users did nothing, and their own accounts can be plain. The operator's account is cold in a user's transaction, so
+a proxy wallet that reads its implementation from storage is enough (PQ-40 gives the measured receive costs). A user
+who warms that wallet with an access list gets through when its receive then fits; code that refuses the transfer even
+warm shuts everyone out.
+
+The operator acts first: it names another wallet where the contract has a setter, or keeps the wallet plain, or moves
+it only to code whose receive fits the stipend cold. Where no setter exists, only the operator's own account can undo
+the block. The card names the wallet, the setter and who can call it, or says there is none.
+
+What tells it apart: under PQ-40 the payee loses its own ETH when its own account takes code; here the payee of a
+small fee takes code and other people's ETH is stuck. Under PQ-14 the call fails for everyone the day the change
+activates; here it fails only once the operator migrates. No signature is checked on the path, unlike PQ-16, PQ-17,
+PQ-19 and PQ-21. Not this pattern: a fee sent with an unchecked `send` or `call` (the withdrawal goes through without
+it), a fee the operator collects in a call of its own, a wallet that is already a contract, and a withdrawal with
+another path that pays no fee.
+
+**Detection:** a `transfer`, or a `send` inside `require`, to a stored or fixed operator address, on the only path by
+which users take ETH out. Confirmed by a real user withdrawal replayed on the state before it: it succeeds, and it
+reverts with code at the operator's address that needs more than 2,300 gas.
+
 ## PQ-42: A payment to the previous holder that the next holder's call must make
 
 **Category:** migration-notice

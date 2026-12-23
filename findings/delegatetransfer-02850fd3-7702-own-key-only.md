@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 23-byte delegation, the verified DelegateTransfer source requiring ecrecover == the account, and the account's nonce 1, used nonce 1 and 0 ETH all hold on the re-run checks."
   claims: "a015b6c0903b1633832a4dca73a8f83bc37da79f9eb487075593d0067c81a729"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's facts, bytecode and node calls hold on the re-run checks after the unbacked header clauses were dropped."
+  claims: "848d21477e564f9cdc0c93bda51d1d328f245fa1feff1b6308e769ba40323286"
 related: []
 ---
 
@@ -207,8 +213,7 @@ The address is an EOA whose code is the EIP-7702 delegation indicator 0xef0100 t
 - Ruled out: a direct unsigned exit: the only function without a signature check is receive(), which accepts ETH and moves nothing out.
 - Ruled out: a fixed gas amount: ecrecover is called with all gas, not a constant amount.
 - Ruled out: a break under EIP-8151 with nobody migrating: the account holds an EIP-7702 delegation, which still recovers, and the signed path has already run once at this account.
-- Ruled out: value: the account holds 0 ETH at the block; the card claims no token balance and takes value.usd 0 from the tool's facts.
-- Ruled out: other accounts run the same delegation code (header copies 75); their state differs and each is its own row; this card states this address's own state only.
+- Ruled out: value: the account holds 0 ETH at the block; the card claims no token balance.
 
 ### History
 

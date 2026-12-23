@@ -26,6 +26,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Give the owner's new code an ERC-1271 answer for this account's hashes, or move ownership with transferOwnership,
   before migrating.
 evidence_level: source
@@ -156,6 +157,18 @@ checks:
   says: the owner can install a new owner
   for:
   - action
+- id: validate-sel
+  bytecode: '0x0000000000001c05075915622130c16f6febc541'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -188,12 +201,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: impl, userop and ecdsa/fallback (Solady ecrecover first, ERC-1271 second, lines 153-177) settle the signed path; direct and checkowner keep the owner's direct call (PQ-19)."
   claims: "6d15ec3cd9b1a5934976268b2a07f06e585c35220e1ffd5517f2c700750a32b8"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the owner in the bundler's transaction before the owner's code can run, so no vouch can be set; the ERC-1271 fallback is the card's own path, not the amendment."
+  claims: "cb9e35e0cad6fc810848785a00425c1c517163f741fc18db4c2422045bcc7e5d"
 related: []
 ---
 
 ## What happens
 
-This smart account runs operations from the ERC-4337 entry point when they carry its owner's ECDSA signature. If the owner's account takes real code, the recovery fails and the account asks that code through ERC-1271; an EIP-7702 delegation keeps working. The owner can still call it directly.
+This smart account runs entry-point operations when they carry its owner's ECDSA signature. If the owner's account takes real code, the recovery fails and the account asks that code through ERC-1271; the owner can still call it directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -219,3 +238,4 @@ The address is an EIP-1967 proxy to the Account implementation (storage slot rea
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

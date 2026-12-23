@@ -23,7 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
+unfixed: third-party
 action: Deploy a replacement contract with a new minter key before the minter's account takes real code.
 evidence_level: source
 checks:
@@ -335,12 +335,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeem recovers the voucher signer and requires MINTER_ROLE held only by the constructor-set minter; the recipient sends redeem and cannot make it vouch (no-vouch); no other card covers it."
   claims: "88b7407862d2748105c042c71695a8cea813dc3079e53d374285b787f5f9fb34"
+- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The voucher's recipient submits the voucher and loses the mint; the minter does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
+  claims: "0465bf1c0eaeb29930c57b82f6351b6d0d5edc4d984fbd6ffa119953dd8c86bc"
 related: []
 ---
 
 ## What happens
 
-LazyNFT mints a token when a voucher signed by its fixed minter is redeemed. If that key's account takes real code, every valid redemption reverts; an EIP-7702 delegation still works. The voucher's recipient sends the call, and the contract calls nothing first, so the minter's code cannot vouch.
+LazyNFT mints a token when a voucher signed by its fixed minter is redeemed. If that key's account takes real code, every valid redemption reverts: the recipient loses the mint, the minter does not lose; EIP-7702 delegations still work. The recipient sends the call, so the minter cannot vouch.
 
 ## Evidence
 
@@ -352,20 +358,20 @@ LazyNFT mints a token when a voucher signed by its fixed minter is redeemed. If 
 
 ### Mechanism
 
-Its constructor calls _setupRole(MINTER_ROLE, minter) (LazyNFT.sol 19-23); _setupRole calls _grantRole (AccessControl.sol 205-207), which sets only the member flag and no admin role (227-232). grantRole (144) requires getRoleAdmin(role); getRoleAdmin(MINTER_ROLE) reads 0x00 (DEFAULT_ADMIN_ROLE, 57), the minter does not hold it, and nothing else grants a role, so no function replaces the minter. redeem (LazyNFT.sol 46-67) calls _verify (112-115), which hashes tokenId, recipient and uri under EIP-712 (89-96) and calls ECDSA.recover (ECDSA.sol 104-108); it requires hasRole(MINTER_ROLE, signer) (51) and msg.sender == voucher.recipient (54), then mints tokenId to the signer (57), sets the URI (58) and transfers it to redeemer (61). Under EIP-8151 ecrecover returns nothing when the recovered account has real code (an EIP-7702 delegation still recovers); OpenZeppelin's tryRecover returns InvalidSignature for a zero answer (ECDSA.sol 171-174) and recover reverts, so every valid redemption fails once the minter has real code. The caller is the voucher's recipient, not the minter; redeem makes no call to the minter before the recovery, so the minter's code cannot run first to vouch. At the block the minter holds MINTER_ROLE, has no code and nonce 44; the contract's ETH balance is 0; activity is not established.
+Its constructor calls _setupRole(MINTER_ROLE, minter) (LazyNFT.sol 19-23); _setupRole calls _grantRole (AccessControl.sol 205-207), which sets only the member flag and no admin role (227-232). grantRole (144) requires getRoleAdmin(role); getRoleAdmin(MINTER_ROLE) reads 0x00 (DEFAULT_ADMIN_ROLE, 57), the minter does not hold it, and nothing else grants a role, so no function replaces the minter. redeem (LazyNFT.sol 46-67) calls _verify (112-115), which hashes tokenId, recipient and uri under EIP-712 (89-96) and calls ECDSA.recover (ECDSA.sol 104-108); it requires hasRole(MINTER_ROLE, signer) (51) and msg.sender == voucher.recipient (54), then mints tokenId to the signer (57), sets the URI (58) and transfers it to redeemer (61). Under EIP-8151 ecrecover returns nothing when the recovered account has real code (an EIP-7702 delegation still recovers); OpenZeppelin's tryRecover returns InvalidSignature for a zero answer (ECDSA.sol 171-174) and recover reverts, so every valid redemption fails once the minter has real code. The voucher's recipient loses the mint and the minter does not lose. The caller is the voucher's recipient, not the minter; redeem makes no call to the minter before the recovery, so the minter's code cannot run first to vouch. At the block the minter holds MINTER_ROLE, has no code and nonce 44; the contract's ETH balance is 0; activity is not established.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: redeem calls ECDSA.recover only; no isValidSignature selector in the runtime code.
-- Ruled out: a way to replace the minter: the constructor grants MINTER_ROLE to the minter only; grantRole requires getRoleAdmin(MINTER_ROLE) = 0x00 (DEFAULT_ADMIN_ROLE), which the minter does not hold and no other path grants; no setter or upgrade selector exists.
+- Ruled out: a way to replace the minter: the constructor grants MINTER_ROLE to the minter only; grantRole needs getRoleAdmin(MINTER_ROLE) = 0x00, which the minter lacks and no path grants; no setter or upgrade selector.
 - Ruled out: an empty answer taken as a match: tryRecover returns InvalidSignature for a zero recovery and recover reverts (ECDSA.sol 171-174).
 - Ruled out: a fixed gas amount: ECDSA.recover calls ecrecover with all remaining gas; no replay of this address is in the dossier.
 - Ruled out: PQ-15: the signature is checked in the same call that mints the token; nothing is stored for a later check.
 - Ruled out: a direct path around the signature: redeem is the only function that mints.
 - Ruled out: a dormant path: no pause, cap or expiry; the minter holds MINTER_ROLE at the block.
-- Ruled out: a signer that can send the checking call: the voucher's recipient must be the caller (line 54); a call from the minter for another account's voucher reverts 'You are not authorized to redeem this code'.
-- Ruled out: third-party: the loser is the voucher's recipient, who sends the call, and the minter is the signer; unfixed is no-vouch.
+- Ruled out: a signer that can send the checking call: the voucher's recipient must be the caller (line 54); a call from the minter for another's voucher reverts 'You are not authorized to redeem this code'.
+- Ruled out: the interim no-vouch reading: the voucher's recipient loses the mint and the minter (signer) does not lose; third-party holds (#3442, #3437; #4368).
 - Ruled out: activity: not established; no use leads and no log scan was run.
 
 ### History

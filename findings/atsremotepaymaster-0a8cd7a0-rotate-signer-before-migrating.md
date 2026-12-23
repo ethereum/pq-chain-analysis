@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 6
 impact: liveness
+unfixed: no-vouch
 action: Replace the signer with setBackendSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -88,6 +89,18 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: validate-sel
+  bytecode: '0x0a8cd7a0e3f70baa801acc2d576be05bfd8b4b1e'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -95,13 +108,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored backend signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "7f306566b62d73c19c4fb765c728c05355b53c8ef6e1a0a87e73e7f9ee16e616"
 related: []
 ---
 
 ## What happens
 
-ATSRemotePaymaster checks an ECDSA signature in _validatePaymasterUserOp and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setBackendSigner changes the signer.
+ATSRemotePaymaster checks an ECDSA signature in _validatePaymasterUserOp and accepts only the signer it keeps in storage; setBackendSigner changes it. If that account takes real code its signatures are refused; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -127,3 +146,4 @@ _validatePaymasterUserOp (contracts/ATSRemotePaymaster.sol, line 99) recovers a 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

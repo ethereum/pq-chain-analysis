@@ -4,8 +4,8 @@ format: 2
 title: Betting pool claims stop if its fixed voucher signer moves to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the voucher signer moves its account to real code; the key is fixed and cannot be
-  replaced.
+justification: Winners send their own claims and cannot make the fixed voucher signer vouch; nothing replaces
+  the signer.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Keep the voucher signer's account free of real code while any bet holds entry fees; the fixed key cannot
   be replaced.
 evidence_level: source
@@ -56,6 +57,19 @@ checks:
   - evidence-1
   - what
   - whose
+- id: claimant
+  source: '0x78517a9e0eda44742873304536071bf410628a07'
+  file: contracts/FactoryBet.sol
+  lines:
+  - 204
+  - 208
+  has: require(_voucher.user == tx.origin, "signature not match with user");
+  says: only the voucher's user can send its claim, so the winner submits and the fixed signer's account cannot
+    run first
+  for:
+  - evidence-3
+  - justification
+  - what
 - id: participate
   source: '0x78517a9e0eda44742873304536071bf410628a07'
   file: contracts/FactoryBet.sol
@@ -72,7 +86,7 @@ checks:
   file: contracts/FactoryBet.sol
   line: 73
   has: function CreateFactoryBet(uint256 _betPrice) public {
-  says: anyone can open a new bet
+  says: any address may open a new bet
   for:
   - what
 - id: signercode
@@ -149,26 +163,34 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim pays only after ecrecover equals a signer constant in the code (lines 188-190, 204-208), with no setter or proxy; the signer has no code and nonce 0; the contract holds 0 ETH and its one bet has ended. No other card covers it."
   claims: "ed5a14437ae2554297743d90c3e88c275ab860bd93b2288f34c2093df251ef00"
+- who: "skylenet:T-01a29996-0694-73da-bc6d-635ac760fed2, Amazon Ergo"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim requires the voucher's user to be tx.origin, so winners send their own claims and cannot make the fixed code-constant signer vouch; no setter replaces it: third-party, as on #4180's fixed-signer cards."
+  claims: "5c030bb1ee4bff431552f6bc18f5b8847587b6a91cfdb802fbe1893bfd1747a5"
 related: []
 ---
 
 ## What happens
 
-This betting pool pays winners only through claim, which needs a voucher signed by one address fixed in the code. If that account takes real code, no claim pays and entry fees stay locked; an EIP-7702 delegation keeps working. Its one bet has ended and it holds no ETH; anyone can open a new bet.
+This betting pool pays winners only through claim, which needs a voucher signed by one address fixed in the code. The winner sends its own claim, so the signer's account cannot run first to vouch; if it takes real code, claims stop and entry fees stay locked. The pool holds no ETH.
 
 ## Evidence
 
 - [verifySignature](https://etherscan.io/address/0x78517a9e0eda44742873304536071bf410628a07#code) compares the recovered address with the constant 0x81f7…6393; claim requires it before paying.
 - The [signer](https://etherscan.io/address/0x81f755788e49dce5e47c1a99369296ff15736393) has no code and has sent no transaction.
+- [claim](https://etherscan.io/address/0x78517a9e0eda44742873304536071bf410628a07#code) requires the voucher's user to be tx.origin, so the winner sends the claim and the fixed signer's account cannot run first to vouch.
 
 ## Reviewer notes
 
 ### Mechanism
 
-claim (FactoryBet.sol lines 193-210) requires the bet to be ended and not paused, then verifySignature (lines 179-191), which builds an EIP-712 digest of the voucher (user, amount, timestamp) and compares ecrecover with the constant 0x81f755788e49dCe5E47c1a99369296Ff15736393. It then sends the voucher amount to tx.origin once per address. participate (lines 131-147) takes the entry price, sends 10% to royalMan and keeps the rest; no other function sends ETH out. The signer is a constant in the code and the contract has no proxy or setter, so an account with real code at the signer would end all claims. At the block, betCount is 1, bet 0 is ended with a total pool of 0.75 ETH, and the contract holds 0 ETH. CreateFactoryBet is public, so the path can be used again.
+claim (FactoryBet.sol lines 193-210) requires the bet to be ended and not paused, then verifySignature (lines 179-191), which builds an EIP-712 digest of the voucher (user, amount, timestamp) and compares ecrecover with the constant 0x81f755788e49dCe5E47c1a99369296Ff15736393. It then requires the voucher's user to equal tx.origin and sends the voucher amount to tx.origin once per address. The winner therefore sends its own claim, and the fixed signer's account cannot run first in that transaction to vouch; the signer cannot send a winner's claim. participate (lines 131-147) takes the entry price, sends 10% to royalMan and keeps the rest; no other function sends ETH out. The signer is a constant in the code and the contract has no proxy or setter, so an account with real code at the signer would end all claims. At the block, betCount is 1, bet 0 is ended with a total pool of 0.75 ETH, and the contract holds 0 ETH. CreateFactoryBet is public, so the path can be used again.
 
 ### Checks
 
+- Amended EIP-8151: the winner who loses sends claim, and the fixed signer's account cannot run first in that transaction to vouch; the signer cannot send the winner's claim (claimant), and nothing replaces the key (unfixed: third-party).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size branch for the signer: verifySignature has only ecrecover (lines 188-190).
 - Ruled out: a direct path: no owner or creator function sends ETH out; only participate (royalties) and claim do.
@@ -180,3 +202,4 @@ claim (FactoryBet.sol lines 193-210) requires the bet to be ended and not paused
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: sorted under the amended EIP-8151: winners send their own claims and cannot make the fixed signer vouch, so the card stays with unfixed: third-party.
