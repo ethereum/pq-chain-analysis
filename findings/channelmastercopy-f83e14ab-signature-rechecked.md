@@ -1,11 +1,11 @@
 ---
 id: channelmastercopy-f83e14ab-signature-rechecked
 format: 2
-title: Connext Vector channel funds lock if a participant's account takes real code
+title: Channel participant loses its balance if the other's account takes real code
 status: candidate
-severity: HIGH
-justification: Fixed clone with no update path; co-signed states and withdrawals stop verifying, and nothing else
-  moves the funds.
+severity: CRITICAL
+justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
+  loses.'
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -27,8 +27,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
-action: Have alice and bob co-sign a withdrawal of the channel's balance before either account takes real code.
+impact: funds-loss
+action: Ask both participants to withdraw the balance with both signatures before either account takes real code; the code
+  cannot change.
 evidence_level: source
 checks:
 - id: clone
@@ -99,6 +100,7 @@ checks:
   says: alice's account has no code
   for:
   - action
+  - evidence-3
   - whose
 - id: bob-eoa
   code: '0x79e0367295139f82e710ec6a21952ee69ea9f158'
@@ -106,6 +108,7 @@ checks:
   says: bob's account has no code
   for:
   - action
+  - evidence-3
   - whose
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
@@ -115,6 +118,7 @@ checks:
   is: '5457640000000000'
   says: the channel holds 0.00546 ETH
   for:
+  - evidence-3
   - notes
 - id: defund-phase
   source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
@@ -154,6 +158,7 @@ checks:
   is: '0'
   says: alice has no ETH registered as exitable
   for:
+  - evidence-3
   - notes
 - id: no-exit-bob
   call: '0xf83e14ab0ccb59d7715d3101f93c363302820fd8'
@@ -164,6 +169,15 @@ checks:
   is: '0'
   says: bob has no ETH registered as exitable
   for:
+  - evidence-3
+  - notes
+- id: now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getCurrentBlockTimestamp()(uint256)
+  is: 1794969479
+  says: the block's timestamp is after both dispute expiries, so the defund phase is over
+  for:
+  - evidence-3
   - notes
 - id: past-dispute
   storage: '0xf83e14ab0ccb59d7715d3101f93c363302820fd8'
@@ -171,6 +185,7 @@ checks:
   is: '0x00000000000000000000000000000000000000000000000000000000000000aa'
   says: the last dispute stored a state at nonce 170
   for:
+  - evidence-3
   - notes
 - id: past-expiry
   storage: '0xf83e14ab0ccb59d7715d3101f93c363302820fd8'
@@ -178,6 +193,7 @@ checks:
   is: '0x0000000000000000000000000000000000000000000000000000000066a76beb'
   says: its defund phase ended in July 2024, so no dispute is open at the block
   for:
+  - evidence-3
   - notes
 - id: eip-amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
@@ -215,29 +231,37 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures; only the migrated participant's code could vouch. No dispute open, nothing exitable; the newer-state question stays."
   claims: "d2bf39b8861c9db39335919afb52adfc33bc6f777d0f5317868718c32e5e2a21"
+- who: "skylenet:T-01a2a005-68db-715e-ab33-ae6cd41c1838, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; the nonce-170 windows passed with nothing exitable, and a new dispute needs a newer state both signed, so the other party loses; no timeout exit exists."
+  claims: "ef806c79330b30c8cd60f84712ddf4839fe49e2a439ea988b3a22b3959c0389a"
 related: []
 ---
 
 ## What happens
 
-This Connext channel pays out only on a state or withdrawal both participants signed with ECDSA. If one takes real code, the other can't enforce the latest state it holds, and the funds stay locked. Neither amended rule helps: only that account's code can vouch; warming it only cuts the price.
+This channel pays out only on both participants' ECDSA signatures. If either account takes real code, the other can neither withdraw nor answer an old dispute, and loses. Neither amended rule helps: only that account's code can vouch, not the other's; warming it only lowers the price.
 
 ## Evidence
 
 - [disputeChannel](https://etherscan.io/address/0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea#code) requires both alice's and bob's signatures on the channel state.
 - [withdraw](https://etherscan.io/address/0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea#code) requires both signatures on the withdrawal data.
+- The [channel](https://etherscan.io/address/0xf83e14ab0ccb59d7715d3101f93c363302820fd8) holds 0.00546 ETH; its July 2024 dispute at nonce 170 is past both windows with nothing exitable, and both participants are accounts without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is a 45-byte minimal clone that delegates to ChannelMastercopy 0x8407ef1b…, with no upgrade path. disputeChannel (CMCAdjudicator 114-150) checks alice's and bob's signatures on the channel state (verifySignaturesOnChannelStateHash 386-403) before storing it; defundChannel then makes balances exitable from that stored state, and exit pays them. withdraw (CMCWithdraw 52-62, 85-100) needs both signatures on the withdrawal data too. checkSignature compares ECDSA.recover over a channel-prefixed hash with the stored participant (LibChannelCrypto 19-28). Each party holds the other's signature on the latest state and relies on it to get its balance out; if one participant's account takes real code, EIP-8151 makes its recovery return no address, so neither disputeChannel nor withdraw passes and the funds stay in the channel. State at the block: alice and bob are accounts without code; the channel holds 0.00546 ETH; a past dispute at nonce 170 has ended, and resetDispute lets a new one start. No call in the 90 days before the block; the last recorded recovery was at block 20,397,314.
+The address is a 45-byte minimal clone that delegates to ChannelMastercopy 0x8407ef1b…, with no upgrade path. disputeChannel (CMCAdjudicator 114-150) checks alice's and bob's signatures on the channel state (verifySignaturesOnChannelStateHash 386-403) before storing it; defundChannel then makes balances exitable from that stored state, and exit pays them. withdraw (CMCWithdraw 52-62, 85-100) needs both signatures on the withdrawal data too. checkSignature compares ECDSA.recover over a channel-prefixed hash with the stored participant (LibChannelCrypto 19-28). Each party holds the other's signature on the latest state and relies on it to get its balance out; if one participant's account takes real code, EIP-8151 makes its recovery return no address, so withdraw and disputeChannel revert for every state it signed, including the newer state the other holds off chain. State at the block: alice and bob are accounts without code; the channel holds 0.00546 ETH; a dispute at nonce 170 stored a state whose consensus window ended 2024-07-27 and defund window 2024-07-29, and nothing is exitable; a new dispute needs a newer state both signed, and resetDispute only clears the old one. No call in the 90 days before the block; the last recorded recovery was at block 20,397,314.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 30 addresses run this code.
 - Ruled out: an ERC-1271 path: checkSignature only compares ECDSA.recover with the participant (LibChannelCrypto 19-28).
 - Ruled out: a one-party exit: exit pays only exitable amounts, set by defundChannel or withdraw, both behind the two signatures; neither participant can take the balance back alone.
+- Ruled out: taken back without migrating: the nonce-170 dispute's windows passed and nothing is exitable; defundChannel runs only in the defund phase, a new dispute needs a newer state both signed, and resetDispute moves nothing, so neither takes the balance alone.
 - Ruled out: an update path: the address is a fixed minimal clone of the mastercopy.
 - Ruled out: other copies of this code: each is its own row.
 
@@ -250,3 +274,4 @@ The address is a 45-byte minimal clone that delegates to ChannelMastercopy 0x840
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: #4646: says why the amended EIP-8151 does not help, and reads the dispute state: the path exists, and no dispute is open. Rating unchanged; it is HIGH where the family's re-read cards (#3673) are CRITICAL, a question for a reader of another model family.
+- 2026-12-22: #4666: re-read beside the eight Connext channels under the lead's 2026-12-19 ruling (#3673); rated CRITICAL, funds-loss: the nonce-170 windows passed with nothing exitable, and a new dispute needs a newer state both signed, so the timeout exception does not apply.
