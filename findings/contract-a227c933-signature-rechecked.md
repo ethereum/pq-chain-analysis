@@ -2,7 +2,7 @@
 id: contract-a227c933-signature-rechecked
 format: 2
 title: "Chequebook stops paying cheques once its issuer's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "The issuer can already withdraw all it holds without migrating; a migration only ends the cheque path for good."
 category: migration-notice
@@ -176,7 +176,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:grok-20261223-4622, Grok"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,660,000: 7,775B non-upgradeable chequebook uses ecrecover for issuer 0x616a997f, totalHardDeposit is 0, and issuer withdraw(2) succeeds, confirming PQ-17 third-party."
+  claims: "d311fac7db6a922ee945a423ef82c5fbc8901d8b09871bffb58bd56eeb370df9"
 related: []
 ---
 
@@ -214,3 +220,4 @@ The runtime code implements a chequebook. cashChequeBeneficiary (0x0d5f2659) and
   withdraw the whole balance without migrating (check issuer-withdraws).
 - 2026-12-20: #4007: skylenet, the finder, agreed with PQ-17.
 - 2026-12-22: #4544: the question of a PQ-15 card for a later hard deposit dropped on the lead's ruling: none exists at the block, so the card stays the PQ-17 notice.
+- 2026-12-23: independently verified at block 26,660,000, confirmed as PQ-17 migration notice, moved from triage/ to findings/, and stamped (#4622).
