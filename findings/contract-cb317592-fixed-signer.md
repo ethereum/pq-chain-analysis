@@ -2,7 +2,7 @@
 id: contract-cb317592-fixed-signer
 format: 2
 title: 'No software record can be added once the approver key takes real code'
-status: candidate
+status: confirmed
 severity: 'INFORMATIONAL'
 justification: 'Works until the approver''s account takes real code; it is fixed in the code and publishers cannot make it vouch.'
 category: migration-notice
@@ -116,7 +116,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a178-5a3c-75c3-9849-a7a7991ee829, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The approver is a constant in the code, the sampled record passes from an unrelated account one block before and fails with one digit changed, and no function replaces it."
+  claims: "3cfc68d565ea90d03c461c1b4dc6bdd2eae1318d367be9df4161aca5805cd83e"
 related: []
 ---
 

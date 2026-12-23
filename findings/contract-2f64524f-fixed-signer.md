@@ -2,7 +2,7 @@
 id: contract-2f64524f-fixed-signer
 format: 2
 title: 'Swaps through this adapter stop once its quote key takes real code'
-status: candidate
+status: confirmed
 severity: 'INFORMATIONAL'
 justification: 'Works until the quote key''s account takes real code; only an upgrade replaces it, and traders cannot make it vouch.'
 category: migration-notice
@@ -100,6 +100,22 @@ checks:
   for:
   - evidence-3
   - notes
+- id: router-get
+  call: '0x937c0d72a5fdd43c456c5355f9d3ff10837a6b3e'
+  fn: router()(address)
+  is: '0x2f64524f1BF3100e247e1fdd44849AEea6D4bD43'
+  says: the router settles through this adapter
+  for:
+  - notes
+- id: executor
+  call: '0x937c0d72a5fdd43c456c5355f9d3ff10837a6b3e'
+  fn: isExecutor(address)(bool)
+  args:
+  - '0x86b2dd7e9f916307ec7543771a6153ab608f0dd0'
+  is: true
+  says: the sampled trader is an approved executor, which the router requires of its caller
+  for:
+  - notes
 - id: no-1271
   bytecode: '0x4096baa9498a6a726d2dcfe387cdfaf291b42076'
   has: 1626ba7e
@@ -121,13 +137,19 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a178-5a3c-75c3-9849-a7a7991ee829, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The quote signer is a constant in the adapter code; the sampled router swap passes one block before and fails with one digit changed, and only the proxy admin's owner can upgrade."
+  claims: "c3c997ae722057906b550ac892fc1a316f2abd9db5f53bc8c7d25bf603cf1496"
 related: []
 ---
 
 ## What happens
 
-This adapter fills a trader's swap only with a quote signed by one key, written into the code it runs. If that key's account takes real code, every swap through it fails. The trader sends the swap and cannot make the key vouch. Only an upgrade can name another key.
+This adapter fills a trader's swap only with a quote signed by one key, written into the code it runs. If that key's account takes real code, every swap through it fails. The swap is sent through the router, and the trader cannot make the key vouch. Only an upgrade can name another key.
 
 ## Evidence
 
@@ -139,7 +161,7 @@ This adapter fills a trader's swap only with a quote signed by one key, written 
 
 ### Mechanism
 
-A trader calls a router (0x937c0d72), which takes the tokens, approves the adapter and calls it (0x50230bc8). The adapter recovers the signer of the quote, requires it to equal an address in its code, takes the tokens and swaps them on a Uniswap V2 pair. The router wants the trader itself as the caller; the adapter takes a quote for whoever calls it. No function of the adapter writes a key. The upgrade path is the proxy admin's owner, by a direct call.
+A trader calls a router (0x937c0d72), which takes the tokens, approves the adapter and calls it (0x50230bc8). The router requires an approved executor as its caller; the sampled trader is one. The adapter recovers the signer of the quote, requires it to equal the QUOTE_SIGNER constant in its code, takes the tokens and swaps them on a Uniswap V2 pair. No function of the adapter writes a key. The upgrade path is the proxy admin's owner, by a direct call.
 
 ### Checks
 
@@ -149,7 +171,7 @@ A trader calls a router (0x937c0d72), which takes the tokens, approves the adapt
 - Sourcify for 0x2f64524f1bf3100e247e1fdd44849aeea6d4bd43: verified, name TransparentUpgradeableProxy
 - Sourcify and Routescan for 0x4096baa9498a6a726d2dcfe387cdfaf291b42076: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
-- In the sampled swap the trader was the quote key's own account; the address compared is a constant, whoever trades.
+- In the sampled swap the trader was the quote key's own account and an approved executor of the router; the address compared is a constant, whoever trades.
 - The adapter keeps no funds between swaps.
 - Ruled out: an ERC-1271 path, a setter for the key.
 

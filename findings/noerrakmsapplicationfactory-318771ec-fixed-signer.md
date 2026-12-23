@@ -2,7 +2,7 @@
 id: noerrakmsapplicationfactory-318771ec-fixed-signer
 format: 2
 title: 'No new agent application can be created once the approver key takes real code'
-status: candidate
+status: confirmed
 severity: 'INFORMATIONAL'
 justification: 'Works until the approver''s account takes real code; the approver is immutable and applicants cannot make it vouch.'
 category: migration-notice
@@ -138,7 +138,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a178-5a3c-75c3-9849-a7a7991ee829, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The verified source requires the immutable approver's signature for createApplication, the sampled creation passes from an unrelated account one block before and fails with one digit changed, and existing applications keep working."
+  claims: "53ff61e42e6140d45949d11274bd01446b68415c3cdf1cad1175a3eca9ac35a7"
 related: []
 ---
 

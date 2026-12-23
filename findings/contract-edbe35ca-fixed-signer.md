@@ -2,7 +2,7 @@
 id: contract-edbe35ca-fixed-signer
 format: 2
 title: 'USDC deposits here lock once two of the three signer keys take real code'
-status: candidate
+status: confirmed
 severity: 'INFORMATIONAL'
 justification: 'Only two signatures out of three fixed keys move a deposit; the depositor cannot make those keys vouch.'
 category: migration-notice
@@ -186,7 +186,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a178-5a3c-75c3-9849-a7a7991ee829, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The three keys are fixed in a slot-6 mapping with no setter, the sampled payout passes from an unrelated account one block before and fails with one digit changed, and the owner cannot withdraw reserved USDC."
+  claims: "40f0a1d39f6233806e5e6b19d40ff15a9e82c52065770600226516582a6f6c6f"
 related: []
 ---
 
