@@ -453,6 +453,12 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
+- who: "parithosh:01a25f3a-cd7a"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  rating: MEDIUM
+  pattern: PQ-15
 reviews:
 - who: r-051e873b, the row's refuter
   date: 2026-12-16

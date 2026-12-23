@@ -2,7 +2,7 @@
 id: contract-39a219ea-7702-own-key-only
 format: 2
 title: Account's signed calls stop if it takes VaultGuard7702 logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -40,12 +40,18 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: "skylenet:T-01a287aa-6942-7241-a001-c92f756d59b4, DeepSeek"
+- who: skylenet:T-01a287aa-6942-7241-a001-c92f756d59b4, DeepSeek
   date: 2026-12-18
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to VaultGuard7702; both execute functions recover the signer and pass only when it equals the account; a test account runs its own key's call and refuses another; no ERC-1271 selector, no owner and no stored key; as real code its key recovers nothing. Candidate; the open question on unpriced tokens keeps impact liveness."
-  claims: "6dd29b1c5f9fc2a6ec07f5b3e1648d81701edc4dfeb77e7af90c7bd61e762c52"
+  note: 'tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to VaultGuard7702; both execute functions recover the signer and pass only when it equals the account; a test account runs its own key''s call and refuses another; no ERC-1271 selector, no owner and no stored key; as real code its key recovers nothing. Candidate; the open question on unpriced tokens keeps impact liveness.'
+  claims: 6dd29b1c5f9fc2a6ec07f5b3e1648d81701edc4dfeb77e7af90c7bd61e762c52
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both execute functions return signer == address(this) (lines 322, 360); a call with the code at a test account runs its own key's call and another key's reverts InvalidSignature"
+  claims: "c935231d2b8e5dc0568eae9de1e8485cdcd98adec067207d682fb07b5805b294"
 related: []
 checks:
 - id: logiccode
@@ -209,6 +215,15 @@ checks:
   says: the account has a nonce of 1
   for:
   - notes
+- id: usdt0
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x39a219ead70246b479351f388d94ff91b7f34576'
+  is: '0'
+  says: the account holds no USDT
+  for:
+  - notes
 ---
 ## What happens
 
@@ -229,10 +244,7 @@ The account's code is the EIP-7702 delegation to 0x00000000484fb1df9c6682ac252c1
 ### Checks
 
 Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0 ETH and no priced tokens); nonce 1. The logic's source checks, selector checks and call checks were re-run at the block. The study's delegate scan lists 3 accounts delegated to this logic at the block; this card is one of them and the other 2 are its copies. Ruled out: an ERC-1271 path (no isValidSignature selector); a stored key, owner or admin (no owner() selector; the only storage is a nonce map); a fixed gas amount for ecrecover (ECDSA forwards all gas); another entry point (receive and fallback do nothing).
-
-### Questions
-
-- Does the account hold any token outside the priced list at block 26,650,000? Only ETH and the priced tokens were read, so impact stays liveness until that is known.
+- Reviewer (#3522): the account holds no ETH and no USDT at the block (checks bal and usdt0); no other token is read, and impact stays liveness at a value of $0.
 
 ### History
 

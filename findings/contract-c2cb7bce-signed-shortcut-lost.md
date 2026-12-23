@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 14
 impact: liveness
+unfixed: no-vouch
 action: Before moving the owner to real code, make sure its new code can call execute here directly.
 evidence_level: bytecode
 checks:
@@ -81,6 +82,18 @@ checks:
   says: the account has 0.0016 ETH deposited at EntryPoint v0.8
   for:
   - what
+- id: validate-sel
+  bytecode: '0xc2cb7bce682af8ad9e1e1c1dec183a0902456482'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -102,12 +115,18 @@ reviews:
   note: 'moved: Unverified wallet: when the owner calls execute, the call runs directly with no signature check,
     so an owner with real code loses only its signed, relayed path; nothing locks. Moved to signed-shortcut-lost,
     PQ-19, INFORMATIONAL. Refuter agreed with no objection.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "34188370fe02fd6bf9f9084898078a46d0b9292c4d04933456f19d895a82ad87"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account accepts a user operation only when its ECDSA signature recovers to the owner fixed in its code. If the owner takes real code, signed operations stop (an EIP-7702 delegation keeps working); the owner can still call execute directly and reach the 0.0016 ETH deposit.
+This ERC-4337 account accepts a user operation only when its ECDSA signature recovers to the owner fixed in its code. If the owner takes real code, signed operations stop; the owner can still call execute directly and reach the 0.0016 ETH deposit, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -132,3 +151,4 @@ Unverified code read from the runtime. validateUserOp (0x19822f7c) requires the 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

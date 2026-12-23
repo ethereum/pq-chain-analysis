@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Before the owner's account takes real code, act by calling execute directly, or upgrade to code that accepts
   its new signatures.
 evidence_level: bytecode
@@ -183,6 +184,11 @@ checks:
   says: the copy has its own owner
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -213,12 +219,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp compares the ECDSA recovery with the slot-0 owner, and execute (bytecode 0x9e6-0xa5c) also accepts CALLER == slot 0, so the owner keeps the direct path"
   claims: "9809fa3fb79b02454e301f09f5dc6b381113adbd3876d8d18189114a55464b1f"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "6d620c01f15c67e605e7502d157daee768e5dc1d2b00ceed29997cb39fcba278"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account accepts user operations signed with ECDSA by its stored owner, and direct calls from that owner. If the owner's account takes real code, user operations fail and direct calls still work; its current EIP-7702 delegation keeps both.
+This ERC-4337 account accepts user operations signed with ECDSA by its stored owner, and direct calls from that owner. If the owner's account takes real code, user operations fail and direct calls still work; no vouch can be set in the bundler's validation. Its EIP-7702 delegation keeps both.
 
 ## Evidence
 
@@ -245,3 +257,4 @@ The proxy delegates to 0x63c2…fef0b (unverified; read from bytecode). validate
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

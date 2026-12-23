@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 6
 impact: liveness
+unfixed: no-vouch
 action: Add a new signer with addVerifyingSigner and remove the old one before moving a signer's account to real
   code.
 evidence_level: bytecode
@@ -143,6 +144,18 @@ checks:
   says: the code has a function to withdraw the deposit, owner-only in the decompiled code
   for:
   - whose
+- id: validate-sel
+  bytecode: '0xd99571cc34bfc41bf469a8f346db4d32d7e957e1'
+  has: 'f465c77e'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -173,12 +186,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode: prefixed ecrecover, signer map slot 1, no 1271 selector; recent sponsored op logged; owner-only addVerifyingSigner, owner nonce 3"
   claims: "bf2462dee2ad7eba2ec3e7f458100b8fe6029df23047f661ba8ec7f1465be7c3"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "e18464241ad62e4a236189bb199d1b3c5e5aa10bdb709f6aebb825b5430d93db"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster pays gas for user operations that carry an ECDSA signature from a signer in its stored list. If that signer's account takes real code, sponsored operations fail until the owner adds a new signer; an EIP-7702 delegation keeps working.
+This ERC-4337 paymaster pays gas for user operations that carry an ECDSA signature from a signer in its stored list. If that signer's account takes real code, sponsored operations fail until the owner adds a new signer; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -205,3 +224,4 @@ Unverified code, read from bytecode and a decompiler. validatePaymasterUserOp (0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

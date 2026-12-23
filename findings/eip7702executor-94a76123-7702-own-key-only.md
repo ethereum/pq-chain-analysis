@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 1
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the account's funds out, before giving this account real code.
 evidence_level: source
 checks:
@@ -139,6 +139,12 @@ reviews:
     EIP-7702 delegation, or move the account''s funds out, before giving this account real code. INFORMATIONAL PQ-20
     (confirmed), kept from the old entry. Refuter agree. Reader (overnight rule): whose set to null (no check shows
     whose money it is).'
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "09f3f5f08dfed0d3a0abbc3bc5c2fe8e7d888fbd475daf35331bc0bfde6846c2"
 related: []
 ---
 
@@ -170,3 +176,4 @@ The account's code is an EIP-7702 delegation to EIP7702Executor (immutable, no a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

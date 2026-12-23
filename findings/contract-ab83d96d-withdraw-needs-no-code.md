@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 728790
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EXTCODESIZE gate at 0x1627 on withdraw; player 153 (22.83 ETH) withdraws without code and reverts with Safe code or a 7702 designator; contract holds 466.116 ETH"
   claims: "ee4801efa8077b831e06df4347fe96b68bf02d61855974329dea78d51acfeee8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read; whose users to mixed, by the operator's own accounts."
+  claims: "58f6977dc8a5f126836ee32d89788403c2d5e6b6fdd2cf7a45e8606ff0f43150"
 related: []
 checks:
 - id: name
@@ -193,6 +199,32 @@ checks:
   says: "the Safe code used in the override is deployed contract code"
   for:
   - evidence-2
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b610200606051116100dd577f6306643400000000000000000000000000000000000000000000000000000000610100526060516101045260006102005260006102205260006102405260006102605260006102805260006102a05260006102c05260e0610200602461010073ab83d96de35bad6f234178fbb6507203488e96265afa156100d7576102005161022051016102405101610260510161028051016102a051016102c051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x000000000000000000000000000000000000000000000000000000000000012700000000000000000000000000000000000000000000001dc0d4ceab21c39081'
+  says: 'a loop over all 512 player ids: 295 have vaults, 548.8505 ETH in all'
+  for:
+  - whose
+  - notes
+- id: operator-1
+  call: '0xab83d96de35bad6f234178fbb6507203488e9626'
+  data: '0x630664340000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000064c49c021ea24527d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: player 1 is 0xe074769b, whose vaults add up to 116.1776 ETH
+  for:
+  - whose
+  - notes
+- id: operator-1-code
+  bytecode: '0xab83d96de35bad6f234178fbb6507203488e9626'
+  has: e074769b1f54e7382d4c8d28fcf09c90e40a55c8
+  says: the game's running code names 0xe074769b
+  for:
+  - whose
+  - notes
 ---
 
 ## What happens
@@ -213,8 +245,11 @@ The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the func
 ### Checks
 
 - At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from player 153 (0x912e07d3454869b2b52e554f1d0ec9012daa5606), which has no code and has sent 139 transactions, it succeeds; with a state override that gives the account one byte of code it reverts with the same reason. getPlayerVaults(153) gives 22.83 ETH across its vaults; the contract holds 466.116 ETH.
+- Whose: the operator's own accounts, named in the game's code: player 1 (0xe074769b, 116.1776 ETH). Together 116.1776 ETH, 21.2% of the 548.8505 ETH that all vaults claim (more than the 466.1162 held), so mixed. All 512 player ids were read.
 
 ### History
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder; backed the contract's balance with a check and dropped the unchecked count of players with a vault balance; named the gate's disassembly offset.
+- 2026-12-20: #3960 read at block 26,670,000 (player ids 1-1500): 295 players owed 548.85053612 ETH; 3 refused today (0.52179368 ETH): 0xb327d112a560f832765a12c72451de40af3c2be2 (0.51768647 ETH, delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b), 0xb74d5f0a81ce99ac1857133e489bc2b4954935ff (0.00192221 ETH, delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b), 0xfce240fe5b1667773731c899729498287ad199b4 (0.00218500 ETH, delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b); 3 delegated, 0 contracts.
+- 2026-12-23: #4849: every player read; `whose` users to mixed, by the operator's own accounts.

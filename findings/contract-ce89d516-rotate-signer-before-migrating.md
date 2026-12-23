@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Before the owner's account takes real code, transfer ownership to a new key and countersign a new signer
   for each account using it.
 evidence_level: executed
@@ -166,6 +167,18 @@ checks:
   for:
   - action
   - justification
+- id: validate-sel
+  bytecode: '0x3427832bd55bc8a3d7b3930bdfe79e2013272669'
+  has: '97003203'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -202,12 +215,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode and override calls back each claim: per-account ECDSA signer, owner default or countersigned, owner live. Candidate PQ-17 INFORMATIONAL fits."
   claims: "fbfde93c49c3f024d7d687cd413279d0c00ec3ede70c8eab2d61d9e32c4d683e"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the module's validateUserOp recovers its stored ECDSA signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "e05b78e8f4e96f359d0e248c7bb223befbcca03cb8edd630ba83706e92e3a57a"
 related: []
 ---
 
 ## What happens
 
-Accounts that install this validator pass signature checks for one stored ECDSA signer: the module owner by default, or a key the owner countersigns. If that signer's account takes real code, it stops being recovered and checks fail; an EIP-7702 delegation still works.
+Accounts that install this validator pass signature checks for one stored ECDSA signer: the module owner by default, or a key the owner countersigns. If that signer's account takes real code, it stops being recovered and checks fail; the bundler's validation runs first, so no vouch can be set.
 
 ## Evidence
 
@@ -235,3 +254,4 @@ Accounts that install this validator pass signature checks for one stored ECDSA 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

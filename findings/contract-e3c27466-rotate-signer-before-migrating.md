@@ -1,10 +1,11 @@
 ---
 id: contract-e3c27466-rotate-signer-before-migrating
 format: 2
-title: Vault validators must replace their keys before moving to real code
+title: Vault releases stop for users once both validators' accounts take real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if validator accounts take real code; the validators can sign in new keys first.
+justification: Users submit the validators' signatures and cannot make them vouch; only the validators' own signatures
+  replace the set.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,9 +24,18 @@ value:
 activity:
   txs_90d: 9
 impact: funds-locked
+unfixed: third-party
 action: Have the validators sign setValidators with new keys before any validator's account takes real code.
 evidence_level: bytecode
 checks:
+- id: anyone-submits
+  call: '0xe3c27466943903b390d06cddb265263091b2d752'
+  data: '0x9a46411c00000000000000000000000093fb83cce7ad20a2b7e619ba222d2a8102904dd3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003844f5b23320000000000000000000000000000000000000000000000000c08d726ebdb5604700000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000418b84884f1261784ec8b735693ad8542745abbaa1431f66225f5ebbd8286bfbc75accc365edc6adcda6c187ac55d1a0bbef936cc94fa5fd6050bf4203d35fb45a1c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  at: 25883100
+  is: '0x'
+  says: the release that 0x1bcd...33b4 sent in block 25,883,101, paying 0x93fb...4dd3, also passes when an unrelated address sends it
+  for: [what, justification]
 - id: validators
   call: '0xe3c27466943903b390d06cddb265263091b2d752'
   fn: getValidators()(address[])
@@ -197,12 +207,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show the signed release and setValidators selectors, no ERC-1271 selector, two validators without code with nonces, threshold 1, and out-of-list signatures refused; a signed release succeeded. Candidate with open questions; INFORMATIONAL PQ-17 fits."
   claims: "bf6b8122eb7ad182d555668a1286a37271e93af68a26025f1cd2c3cb7c95c3b8"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: release and setValidators accept only validator signatures (release-sig, setval-sig, tag-setval) with threshold 1 of 2 (validators, threshold); the release of block 25,883,101 passes from an unrelated sender (anyone-submits), so users submit and cannot make validators vouch, and the set changes only by validator signatures: unfixed third-party; both validators migrating locks the vault. Every check re-ran ok."
+  claims: "ff33ee7a21b473e1ba1643af8a1fdc15bdf771461505721a156e0cbd72df8377"
 related: []
 ---
 
 ## What happens
 
-This vault takes deposits; it releases ETH and tokens, and changes its validator list, only on ECDSA signatures from that list; one of its two validators is enough. A validator whose account takes real code stops counting; an EIP-7702 delegation keeps working.
+This vault releases deposited ETH and tokens, and changes its validator list, only on ECDSA signatures from that list; one of its two validators is enough. Anyone submits a release, so users cannot make a migrated validator vouch: once both validators' accounts take real code, nothing is released.
 
 ## Evidence
 
@@ -218,6 +234,10 @@ Unverified code; its revert strings name it CreditChainVault. Deposits come in t
 
 ### Checks
 
+- Amended EIP-8151: the release of block 25,883,101 replayed from an unrelated address at block 25,883,100 succeeds, so the
+  sender need not be a validator, and the users who lose cannot make a validator vouch (unfixed: third-party); the list
+  changes only by the validators' own signatures (setValidators), which the lead's ruling on #3442 does not count as a
+  setter.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for validators with code: neither 0x1626ba7e nor 0x20c13b0b is in the code.
 - Ruled out: an owner path: there is no owner() selector; of the dispatcher's other selectors, the ones that change state revert 'insufficient signatures' without signatures, and the rest answer as zero-argument reads.
@@ -234,3 +254,4 @@ Unverified code; its revert strings name it CreditChainVault. Deposits come in t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: #3445: kept with unfixed: third-party; anyone submits a release (check anyone-submits).

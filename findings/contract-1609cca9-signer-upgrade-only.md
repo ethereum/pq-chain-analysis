@@ -1,10 +1,10 @@
 ---
 id: contract-1609cca9-signer-upgrade-only
 format: 2
-title: Smart account's owner key can only be replaced by upgrading its code
+title: Smart account locks if its owner's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Signed calls stop once the owner's account takes real code; only a self-authorized upgrade replaces
+justification: Only a listed bundler sends its operations, so the owner's code cannot vouch; only an upgrade replaces
   the key.
 category: migration-notice
 pattern: PQ-17
@@ -25,8 +25,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Before the owner's account takes real code, authorize an upgrade to post-quantum verification, or move the
-  funds out.
+unfixed: no-vouch
+action: Before the owner's account takes real code, sign an operation that upgrades the account to post-quantum
+  verification, or move the funds out.
 evidence_level: bytecode
 checks:
 - id: slot0
@@ -129,6 +130,74 @@ checks:
   says: the account holds 1.91 ETH
   for:
   - evidence-3
+- id: bundlergate
+  source: '0x5147ce3947a407c95687131be01a2b8d55fd0a40'
+  file: contracts/wallet/v2/SmartAccountV2.sol
+  lines:
+  - 45
+  - 48
+  has: VALIDATIONS.validateBundlerWhiteList(tx.origin);
+  says: an operation is validated only when the transaction's sender passes the allow-list contract
+  for:
+  - justification
+  - what
+- id: validateop
+  source: '0x5147ce3947a407c95687131be01a2b8d55fd0a40'
+  file: contracts/wallet/v2/SmartAccountV2.sol
+  line: 78
+  has: onlyWhiteListedBundler
+  says: validateUserOp carries the bundler gate
+  for:
+  - justification
+  - what
+- id: entryonly
+  source: '0x5147ce3947a407c95687131be01a2b8d55fd0a40'
+  file: contracts/wallet/v2/SmartAccountV2.sol
+  line: 92
+  has: ') public onlyEntryPoint {'
+  says: execution is open only to the EntryPoint
+  for:
+  - what
+- id: validations
+  call: '0x5147ce3947a407c95687131be01a2b8d55fd0a40'
+  fn: VALIDATIONS()(address)
+  is: '0x228e505d1f21948968fb52794ea823f65053a294'
+  says: the allow-list contract the implementation fixes
+  for:
+  - notes
+- id: unrestricted
+  call: '0x228e505d1f21948968fb52794ea823f65053a294'
+  fn: unrestrictedBundler()(bool)
+  is: false
+  says: the allow-list is not open to every bundler at the block
+  for:
+  - justification
+  - what
+- id: ownernotbundler
+  call: '0x228e505d1f21948968fb52794ea823f65053a294'
+  fn: validateBundlerWhiteList(address)
+  args:
+  - '0x546dea49678c1ad9968cd5248fc79b5842ddd60c'
+  reverts_with: called by illegal bundler
+  says: the owner may not send the bundle itself
+  for:
+  - evidence-3
+  - justification
+  - what
+- id: nomodule
+  storage: '0x1609cca90126a4f51b4800418ba5bbd81d4b9ac6'
+  slot: '0xcc69885fda6bcc1a4ace058b4a62bf5e179ea78fd58a1ccd71c22cc9b688792f'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: the module list holds only its sentinel, so no module can act for the account
+  for:
+  - notes
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800
+    gas, plus 3,100 cold or 200 warm"
+  for:
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -160,24 +229,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of '0x5147ce3, verified on Sourcify or Blockscout (#1114)"
   claims: "25b1bb682987e828571ffb3c9b0f13eb259e6d0019f4670d06723100cd33c5c7"
+- who: "skylenet:T-01a29b4d-363d-73b0-9a1b-e18d88ecca10, Amazon Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp runs in a listed bundler's transaction and the allow-list refuses the owner, so the owner's code cannot vouch; no setter replaces the key."
+  claims: "e0fe84f52b525ff846f9e28dc7f0f8efef5e0f691b7a6a18fa40262f23ce297a"
 related: []
 ---
 
 ## What happens
 
-This smart account forwards every call to a shared implementation and executes a user operation only when it recovers the stored owner's ECDSA signature. No function can replace that owner; once its account takes real code, the recovery fails for good, and nothing stored here can move again.
+This smart account runs a user operation only when it recovers the stored owner's ECDSA signature. Only a bundler its allow-list names can send it, and the owner is not one. No function replaces the owner. If its account takes real code, its code cannot run first to vouch, and the ETH stays locked.
 
 ## Evidence
 
 - [The account's code](https://etherscan.io/address/0x1609cca90126a4f51b4800418ba5bbd81d4b9ac6) is a proxy whose one-time setup already ran; calling it again reverts "Initialized already".
-- [The shared implementation](https://etherscan.io/address/0x5147ce3947a407c95687131be01a2b8d55fd0a40) recovers signatures with the ECDSA precompile; none of its 30 dispatched functions sets a new owner.
-- The stored owner has signed 10 recoveries, the latest in a [user operation](https://etherscan.io/tx/0x78a53dc58c168dc9289fbb5d01637101649073d9793e25aeb184a852583a5080) that succeeded; the account holds 1.91 ETH, and its owner has sent no transaction.
+- [The shared implementation](https://etherscan.io/address/0x5147ce3947a407c95687131be01a2b8d55fd0a40) recovers signatures with the ECDSA precompile, has no owner setter, and gates validateUserOp on its bundler allow-list.
+- The stored owner is not on that allow-list; the account holds 1.91 ETH after a [user operation](https://etherscan.io/tx/0x78a53dc58c168dc9289fbb5d01637101649073d9793e25aeb184a852583a5080) that recovered the owner's signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-0x1609cca9... is a minimal proxy whose own tiny dispatcher recognises only masterCopy() and a one-time setup(address,bytes); setup already ran (storage slot 0 holds the implementation 0x5147ce39...), and calling it again reverts "Initialized already" before the implementation is ever reached, so the proxy can never be pointed elsewhere by that path. Every other call falls through to a delegatecall into 0x5147ce39..., which stores the account's owner at slot 2 (set once, during that same one-time setup) and recovers a user operation's or isValidSignature's signature with ecrecover, requiring it to match that stored owner. None of the implementation's 30 dispatched functions is a setter for the owner (transferOwnership, setOwner and changeOwner are all absent from its selectors); several owner-adjacent functions, including one that can point the account at a new implementation, are gated by requiring the caller to be the account itself (CALLER==ADDRESS), reachable only through an internal call the stored owner authorizes by signing. So the only way to give this account a post-quantum verification scheme is for the still-unmigrated owner to authorize, by its own ECDSA-signed call, an upgrade to a different implementation; once that owner's account itself has real code, ecrecover no longer matches it, no self-call can be authorized, and whatever the account holds is stuck.
+0x1609cca9... is a minimal proxy whose own dispatcher recognises only masterCopy() and a one-time setup(address,bytes); setup already ran (slot 0 holds implementation 0x5147ce39...), and calling it again reverts "Initialized already", so the proxy cannot be repointed by that path. Every other call delegatecalls 0x5147ce39..., which stores the owner at slot 2 and recovers a user operation's or isValidSignature's signature with ecrecover, requiring it to match that owner. None of the implementation's 30 dispatched functions sets the owner (transferOwnership, setOwner and changeOwner are absent); the functions that can repoint the implementation require CALLER == ADDRESS, reachable only through a call the owner authorizes by signing. validateUserOp (SmartAccountV2.sol 70-79) also requires tx.origin to pass validateBundlerWhiteList of the fixed Validations contract 0x228e505d; unrestrictedBundler is false and the owner is refused, and the module list holds only its sentinel. Under the amended EIP-8151 an owner with real code would have to vouch from its own code before validation, in a transaction only an allow-listed bundler sends; warming the owner costs 3,000 gas instead of 5,900 but does not make the recovery pass. The only way to a post-quantum verification scheme is an upgrade the still-unmigrated owner authorizes by its own ECDSA-signed call.
 
 ### Checks
 
@@ -186,6 +261,8 @@ This smart account forwards every call to a shared implementation and executes a
 - Ruled out: an external admin upgrade: the proxy has no admin and no upgrade function of its own; only the implementation's self-gated path (CALLER==ADDRESS) can repoint it, which needs the current owner's own signed call.
 - Ruled out: breaks by itself: the recovery is a call to the precompile forwarding remaining gas, not a fixed amount.
 - Ruled out: the owner already with code: the stored owner is an empty account with no code at the block.
+- Ruled out: the owner sending its own operation: validateBundlerWhiteList reverts for it at the block and unrestrictedBundler is false.
+- Ruled out: a module acting for the account: the module list holds only its sentinel.
 - Ruled out: path closed for good: the owner is a live, unmigrated key that can still authorize an upgrade; the account is dormant (no call in the 90 days before the block) but not closed.
 
 ### History
@@ -193,3 +270,4 @@ This smart account forwards every call to a shared implementation and executes a
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
+- 2026-12-22: sorted for the amended EIP-8151 (#4385): unfixed no-vouch.

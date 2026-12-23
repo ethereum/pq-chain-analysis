@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source and checks re-run: execute recovers with ECDSA and requires address(this), reverts at the implementation address, has no ERC-1271 selector; own-key vs other-key calls differ."
   claims: "de486dc9c8f76eda45d1b182f5f3884a7667b5e5b6df5742411a16ce403134d6"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's facts, bytecode and node calls hold on the re-run checks after the unbacked header clauses were dropped."
+  claims: "e1fda1736c7b735adb5a8692717a32f6f3d2775fad448fe43726514b24c5a6a7"
 related: []
 ---
 
@@ -178,7 +184,7 @@ EggsDelegatedAccount (contracts/EggsDelegatedAccount.sol) is an EIP-7702 impleme
 - Ruled out: a stored key or second signer: line 38 compares the recovered address only with address(this); no storage slot holds a key.
 - Ruled out: a fixed gas amount: the recovery is OpenZeppelin ECDSA.recover, a plain ecrecover call with all remaining gas (ECDSA.sol line 190); no gas limit is set.
 - Ruled out: a direct path that survives: execute is the only function that calls out (line 32), and receive only accepts ETH (line 54).
-- Ruled out: an unused implementation: no proxy, clone or other copy runs this code at the block (the study's runs table records none); the card is about the delegate logic address itself, whose header facts are its own, and execute reverts at its own address (line 34; implguard).
+- Ruled out: an unused implementation: no proxy, clone or other copy runs this code at the block (the study's runs table records none); the card is about the delegate logic address itself, and execute reverts at its own address (line 34; implguard).
 - Ruled out: a break with nobody migrating: the code runs as a delegation today (own and other calls); EIP-8151 still recovers a delegated account.
 
 ### History

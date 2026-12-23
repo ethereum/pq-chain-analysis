@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2665
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isHuman gates withdraw (363); other sends pay community_addr and prize_addr; player 7 (1.704 ETH) withdraws without code and reverts with Safe code or a 7702 designator"
   claims: "06c212c7d9412533c579e3df7b25332a83593f47385af18f1ad389fb21db2489"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read; the only one owed is the operator's own address; whose users to operator."
+  claims: "8be2cea6712f9179a53e5700129fab7ee544c52fc4deb55b095951ade99a9daa"
 related: []
 checks:
 - id: gate
@@ -230,6 +236,15 @@ checks:
   says: "the Safe code used in the override is deployed contract code"
   for:
   - evidence-2
+- id: community
+  source: '0xb3b3fa00a534ab0c7437bc5e9f4f97f1f98b930d'
+  file: LuckyCoin.sol
+  line: 71
+  has: community_addr = 0x180A14aF38384dc15Ce96cbcabCfC8F47794AC3E
+  says: the player owed is the community address the source fixes
+  for:
+  - whose
+  - notes
 ---
 
 ## What happens
@@ -250,8 +265,11 @@ isHuman reads extcodesize of the caller (LuckyCoin.sol lines 144-151) and revert
 ### Checks
 
 - At block 26,664,000: withdraw called from WETH reverts with "sorry humans only================="; from player 7 (0x180a14af38384dc15ce96cbcabcfc8f47794ac3e), which has no code and has sent 514 transactions, it succeeds; with a state override that gives the account one byte of code it reverts with the same reason. getPlayerInfoByAddress gives player 7 an affiliate vault of 1.704192 ETH; the contract holds 1.704192 ETH.
+- Whose: every player id was read (5 to 19). Only player 7 is owed anything: 1.704192 ETH, the whole balance. It is 0x180a14af, the community and prize address the source fixes, so the money is the operator's.
 
 ### History
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder.
+- 2026-12-20: #3960 read at block 26,670,000 (player ids 1-1500): 1 players owed 1.70419192 ETH; 0 refused today (0.00000000 ETH); 0 delegated, 0 contracts.
+- 2026-12-23: #4849: every player read; the only one owed is the operator's own address; `whose` users to operator.
