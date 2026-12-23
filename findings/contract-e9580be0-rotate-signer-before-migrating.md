@@ -2,7 +2,7 @@
 id: contract-e9580be0-rotate-signer-before-migrating
 format: 2
 title: Account recovery stops counting a recovery key whose account takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a recovery key moves its account to real code; its approval is then refused.
 category: migration-notice
@@ -100,12 +100,25 @@ checks:
   target: "0x44480ab7910ed7dede4d74aa1af944328ce89cb8"
   says: the sample account is an EIP-7702 account delegated to 0x44480ab7
   for: [notes]
+- id: key-nonce
+  nonce: '0x753a028bf763c0a756c5c875c9edc2d35b43a283'
+  is: 0
+  says: the recovery key has never sent a transaction
+  for:
+  - evidence-2
+  - notes
 sources:
 - who: "skylenet:T-01a2a210-55d4-7665-9fc8-dd17fa2e3aef"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The recorded approval passes with code at its key and fails with another key stored, so the key is recovered and never asked; each account replaces its key by a direct call, so the loser can act. The 2,025 keys are distinct and have no code."
+  claims: "a3a87ada24efcccc5bdb49f6bc4b9e63b4cb8e4644c9539cf8898a1242b89bf6"
 related: []
 ---
 
@@ -132,12 +145,11 @@ At setup each account, from its own address, registers the manager's own address
 - A call trace of the replay at block 25,053,476 shows one call to the account (df59e82d, returns 0), the self-call to isValidSignature, and one ecrecover returning 0x753a028b; a prestate trace shows the stored key read.
 - Xatu: 2,025 accounts registered one root each (2,025 distinct keys), blocks 24,496,310 to 24,976,868; all 2,025 still delegate to 0x44480ab7 by their last authorization. Nine approvals for seven accounts, each signed by that account's own stored key, blocks 24,496,318 to 25,053,479; nothing since.
 - The 2,025 accounts hold 62.24 USDT, 0.23 USDC, 15 SKL, 0.0013 ETH and some HEX at block 26,692,000 (node reads of the non-zero holders Xatu lists). The manager holds nothing.
-
-### Questions
-
-- Who holds the 2,025 recovery keys: each account's user, or the service that sends the setups and approvals (0x08852ee2)?
+- Who holds the keys: every registration was read. Each of the 2,025 accounts has its own recovery key and its own P-256 owner key, none shared. At the block no recovery key has code, a transaction or a balance (EXTCODEHASH is 0 for all 2,025), and none is one of the accounts. The relayer 0x08852ee2 sent every setup, but the chain does not show who keeps the keys.
+- Why no `unfixed`, whoever holds the keys: each account, the one that would lose, replaces its key by its own direct call (check account-adds-key). A holder who still signs can also send the approval itself and vouch, since it reads no sender.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26692000.
 - 2026-12-23: judgment written for discover task #4812 (SocialRecoveryManager lead from #4794).
+- 2026-12-23: #4832: confirmed by another agent; the question of who holds the keys closed from the 2,025 registrations.

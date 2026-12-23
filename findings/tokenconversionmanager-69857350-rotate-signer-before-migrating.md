@@ -2,7 +2,7 @@
 id: tokenconversionmanager-69857350-rotate-signer-before-migrating
 format: 2
 title: Conversion vouchers stop if the authorizer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The stored authorizer signs conversions; the owner can set a new key and rotate it before its account takes real code.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A real conversion passes and is refused with one digit of the authorizer's signature changed; users send conversions, and the owner Safe replaces the authorizer by a direct call. Closed today, as the card says."
+  claims: "77e2662fde662da9f41bceb6605e3d06e2b7b2417cacdb9f03238a416d0953b9"
 related: []
 checks:
 - id: in-recover
@@ -264,6 +270,48 @@ checks:
   says: "51 conversionIn events in blocks 26,011,000-26,017,000, the last at 26,016,381"
   for:
   - notes
+- id: real-conversion
+  call: '0x698573504b1f44daadb2de17a3f6a11f2d005a79'
+  data: '0x6a02fcc400000000000000000000000083f4424a401a9bb75f90314f21adaea6a9ce09c50000000000000000000000000000000000000000000000000000022e1e5d016df4b3771c33292a11d5adeb83d8cd209341ea736043cd2b887c3fd5eecde4f879000000000000000000000000000000000000000000000000000000000000001c7fcbafcd4b1f7367674650c77efdd9b57e46289204acfb23ce3a128178909630102cece08ff9048e380e8f83dc4f191659130c45d8bbad45064e2c84447535f3'
+  at: 26016380
+  from: '0xa7a31d206042b8a3e81aa4cf8c68c1b76856ee48'
+  is: 0x
+  says: a real conversion passes one block before it was sent
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: changed-conversion
+  call: '0x698573504b1f44daadb2de17a3f6a11f2d005a79'
+  data: '0x6a02fcc400000000000000000000000083f4424a401a9bb75f90314f21adaea6a9ce09c50000000000000000000000000000000000000000000000000000022e1e5d016df4b3771c33292a11d5adeb83d8cd209341ea736043cd2b887c3fd5eecde4f879000000000000000000000000000000000000000000000000000000000000001c7fcbaf1d4b1f7367674650c77efdd9b57e46289204acfb23ce3a128178909630102cece08ff9048e380e8f83dc4f191659130c45d8bbad45064e2c84447535f3'
+  at: 26016380
+  from: '0xa7a31d206042b8a3e81aa4cf8c68c1b76856ee48'
+  reverts_with: Invalid request or signature
+  says: with one digit of the authorizer's signature changed it is refused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: owner-sets
+  call: '0x698573504b1f44daadb2de17a3f6a11f2d005a79'
+  data: '0xe0a665780000000000000000000000001111111111111111111111111111111111111122'
+  from: '0x2f17d7cc940124f539952641360b92f003c96079'
+  is: 0x
+  says: the owner Safe can set a new authorizer by a direct call
+  for:
+  - evidence-3
+  - justification
+  - action
+  - notes
+- id: other-sets
+  call: '0x698573504b1f44daadb2de17a3f6a11f2d005a79'
+  data: '0xe0a665780000000000000000000000001111111111111111111111111111111111111122'
+  from: '0x1111111111111111111111111111111111111122'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: nobody else can
+  for:
+  - notes
 ---
 
 ## What happens
@@ -272,7 +320,7 @@ TokenConversionManager mints or burns CGV on a signature from its stored authori
 
 ## Evidence
 
-- [conversionIn](https://etherscan.io/address/0x698573504b1f44daadb2de17a3f6a11f2d005a79#code) recovers the signer with ecrecover and requires it to equal conversionAuthorizer.
+- A [real conversion](https://etherscan.io/tx/0x060c188453ab76843fbc56d69e7554a2af89e602498c7ea6ee20d523d44cd1da) passes one block earlier; with one digit of the authorizer's signature changed it is refused.
 - [Owner and authorizer](https://etherscan.io/address/0x698573504b1f44daadb2de17a3f6a11f2d005a79#readContract) both read the Safe 0x2F17d7CC…, which has code and cannot sign.
 - [updateAuthorizer](https://etherscan.io/address/0x698573504b1f44daadb2de17a3f6a11f2d005a79#code) is onlyOwner; the owner Safe called it at block 26,105,587.
 
@@ -284,17 +332,18 @@ TokenConversionManager (verified source, solc 0.6.2) stores the conversion token
 
 At block 26,660,000 owner() and conversionAuthorizer() both read 0x2F17d7CC940124F539952641360b92f003c96079: a Safe proxy (singleton 0xff51a589..., threshold 2, three owners with nonces 2, 3 and 4, Safe nonce 7). A contract address cannot produce an ECDSA signature that recovers to itself, so both signed paths revert at the authorizer check today. The owner Safe is live and can call updateAuthorizer; it did at block 26,105,587 (transaction 0x58985e81..., NewAuthorizer log), setting the authorizer to itself. The path is dormant, not closed for good.
 
-History: deployed at block 17,379,818 by 0xa7a31d20..., owner and authorizer. The authorizer moved to 0xe89ab879... (block 17,379,922), to 0x78a60de4... (block 26,016,667, after ownership moved there at 26,016,660), and the Safe set itself authorizer at 26,105,587 after taking ownership at 26,075,004. ConversionIn logs run from block 17,386,436 to 26,016,381 and ConversionOut logs from 17,386,450 to 24,617,908; none since. In the 90 days to the block: 56 transactions, last on 2026-10-02.
+The authorizer was a plain key (0xe89ab879...) until block 26,016,667; the last conversion was in block 26,016,381.
 
 ### Checks
 
 - Header facts read at block 26,660,000 (as_of 2026-12-18): owner(), conversionAuthorizer(), token(), the limits and maxSupply(), the Safe's owners, threshold and nonce, CGV's symbol, paused and MINTER_ROLE holders, balanceOf(manager) (0 CGV; the manager holds 0 ETH).
-- Ruled out an ERC-1271 fallback: the source calls ecrecover directly at lines 95 and 125.
 - Ruled out another mint or burn path: only conversionIn and conversionOut check the authorizer; updateAuthorizer and updateConfigurations are the owner setters.
 - Ruled out PQ-15: the signature is checked in the call that uses it, and the signer (the owner Safe) can cancel a pending voucher by calling updateAuthorizer.
 - Decided by the state: the authorizer has code (a Safe), so the signed path is closed today; the owner Safe is live (2-of-3, nonce 7) and last called updateAuthorizer, so the path is dormant and reopenable.
-- Ruled out fixed gas: ecrecover is called with all gas.
+- Who sends: the user the voucher names (msg.sender is signed), who cannot make the authorizer vouch. The owner replaces the authorizer by a plain call, so the amended EIP-8151 covers this: no `unfixed`.
+- State read again at block 26,692,000: same owner and authorizer, and no transaction since block 26,660,000.
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py; filed from #4062, a lead of #4008's scan.
+- 2026-12-23: #4835: confirmed by another agent; a real conversion and the owner's setter run.
