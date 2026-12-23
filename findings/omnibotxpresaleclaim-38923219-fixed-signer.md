@@ -4,7 +4,7 @@ format: 2
 title: OmniBotX presale claims stop if the owner's account moves to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Claims need the owner's ECDSA signature and the owner can never be replaced.
+justification: 'Presale buyers need the fixed owner''s signature to record a claim; they can''t make it vouch or replace it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Deploy a new claim contract with another signer before moving the owner's account to real code.
 evidence_level: source
 checks:
@@ -81,6 +82,16 @@ checks:
   says: claiming is open at the block
   for:
   - what
+- id: who-sends
+  source: '0x38923219e9252b66325386bbf8900f4557b07675'
+  file: 'OmniBotXPresaleClaim.sol'
+  line: 27
+  has: 'keccak256(abi.encodePacked(msg.sender))'
+  says: 'the signed message is the caller''s address, so the buyer sends the claim'
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -110,12 +121,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim (OmniBotXPresaleClaim.sol:24-34) requires ecrecover == owner; owner is written only in the constructor (line 21); the node shows claiming active and an owner with no code"
   claims: "1e1bb77ef4028da66b68bcacf8518f3251d9d9ea526397017accbed5d43d70b7"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim hashes msg.sender and requires the constructor-set owner; presale buyers lose the record and can't make the owner vouch"
+  claims: "754ea6f08662d5ea6095dfd4dbed106c95455170a5d134f56d2bfe76015eade3"
 related: []
 ---
 
 ## What happens
 
-Each presale claim is recorded only with a signature from the contract owner, recovered with ECDSA. The owner is set once at deployment and no function changes it, so claims stop if that account takes real code; an EIP-7702 delegation keeps working. Claiming is open at this block.
+Each presale claim is recorded only with a signature from the contract's owner, which is set at deployment and never changes. If the owner's account takes real code, every new claim fails. Buyers send the claim and can't make the owner's account vouch. Claiming is open at this block.
 
 ## Evidence
 
@@ -125,7 +142,7 @@ Each presale claim is recorded only with a signature from the contract owner, re
 
 ### Mechanism
 
-claim(v,r,s) (lines 24-34) hashes msg.sender as an Ethereum signed message, recovers it with ecrecover (all gas, no fixed amount) and requires the result to equal owner, then sets hasClaimed[msg.sender]. owner is written only in the constructor (line 21); there is no transfer or setter. toggleClaim pauses or resumes; withdrawTokens/withdrawETH are owner-only direct calls. The claim moves no value itself: it only records the claim.
+claim(v,r,s) (lines 24-34) hashes msg.sender as an Ethereum signed message, recovers it with ecrecover (all gas, no fixed amount) and requires the result to equal owner, then sets hasClaimed[msg.sender]. owner is written only in the constructor (line 21); there is no transfer or setter. toggleClaim pauses or resumes; withdrawTokens/withdrawETH are owner-only direct calls. The claim moves no value itself: it only records the claim. The buyer sends claim and the contract never calls the owner, so the owner's code cannot run first and vouch: third-party.
 
 ### Checks
 
@@ -140,3 +157,4 @@ claim(v,r,s) (lines 24-34) hashes msg.sender as an Ethereum signed message, reco
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4903: moved back from fixed/ with unfixed third-party: presale buyers lose and cannot make the key vouch, and no direct call replaces it.

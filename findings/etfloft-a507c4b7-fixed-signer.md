@@ -4,7 +4,7 @@ format: 2
 title: ETF claim payouts stop if the fixed signer's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Claims work until the fixed signer's account takes real code; the owner can still move the ETF out.
+justification: 'Claimants need the fixed signer to be paid and can''t make it vouch; only the owner can then move the ETF.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Keep the claim signer's account free of real code while claims are open; if it must migrate, have the owner
   withdraw the ETF first.
 evidence_level: source
@@ -139,6 +140,16 @@ checks:
   says: the contract holds 96,960 ETF
   for:
   - evidence-2
+- id: who-sends
+  source: '0xa507c4b71eff1e0fb1a3519991619def9d7bed9f'
+  file: 'ETFloft.sol'
+  line: 187
+  has: 'abi.encodePacked(prefix, msg.sender, claim2amount)'
+  says: 'the claim hash names the caller, so the claimant sends it'
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -168,12 +179,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ETFloft (verified): claimETF pays EtherFree tokens only when ecrecover returns the constant 0x0009...dB2e (no code, nonce 0), no ERC-1271; the live owner can withdraw the 96,960 ETF held with recyc..."
   claims: "662fa5ec109e3f2fcb7d514b0e04d97b9ef5f0ed0e0104caae3f4fe85e8e475b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimETF binds msg.sender and compares with a constant signer; claimants lose, and only the owner's recycleETF moves the ETF"
+  claims: "ca85e271d75999cf030f8a360a113291c50ece5e3e7e5ed615dd257f4ad36f32"
 related: []
 ---
 
 ## What happens
 
-This contract pays EtherFree (ETF) tokens to a caller who presents an ECDSA claim signed by one signer address fixed in its code. If that signer's account moves to real code, every claim fails; an EIP-7702 delegation keeps working.
+This contract pays EtherFree (ETF) tokens to a caller who shows a claim signed by one address fixed in its code. If that signer's account takes real code, every claim fails, and claimants can't make it vouch. The 96,960 ETF held then leave only if the owner moves them.
 
 ## Evidence
 
@@ -184,7 +201,7 @@ This contract pays EtherFree (ETF) tokens to a caller who presents an ECDSA clai
 
 ### Mechanism
 
-claimETF (ETFloft.sol, lines 185-193) requires the hash to be the personal-sign hash of the caller and a cumulative amount, recovers the signature with ecrecover (recover, lines 152-170) and requires the result to equal the constant 0x0009595Ee9616B3EFc1a31C3826c7dDC82E8dB2e (line 188). It then pays the difference to the amount already claimed in ETF (line 192). The signer is a literal in the code; no function stores or replaces it, and the contract is not a proxy. Under EIP-8151 ecrecover returns nothing once that signer account has real code, so every claim reverts. recycleETF (lines 177-179) lets the owner transfer any amount of ETF out; the owner at the block is 0xc47b3410c1203b8f6701642bb84ae8cd1c78d82d, an account without code that has sent 33 transactions. The signer account has no code and has sent no transaction at the block, so it signs off chain and is presumed live.
+claimETF (ETFloft.sol, lines 185-193) requires the hash to be the personal-sign hash of the caller and a cumulative amount, recovers the signature with ecrecover (recover, lines 152-170) and requires the result to equal the constant 0x0009595Ee9616B3EFc1a31C3826c7dDC82E8dB2e (line 188). It then pays the difference to the amount already claimed in ETF (line 192). The signer is a literal in the code; no function stores or replaces it, and the contract is not a proxy. Under EIP-8151 ecrecover returns nothing once that signer account has real code, so every claim reverts. recycleETF (lines 177-179) lets the owner transfer any amount of ETF out; the owner at the block is 0xc47b3410c1203b8f6701642bb84ae8cd1c78d82d, an account without code that has sent 33 transactions. The signer account has no code and has sent no transaction at the block, so it signs off chain and is presumed live. The claimant sends claimETF and the contract never calls the signer, so its code cannot run first and vouch: third-party. The owner's recycleETF still moves the ETF, so impact stays liveness.
 
 ### Checks
 
@@ -199,3 +216,4 @@ claimETF (ETFloft.sol, lines 185-193) requires the hash to be the personal-sign 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4903: moved back from fixed/ with unfixed third-party: claimants lose and cannot make the key vouch, and no direct call replaces it.

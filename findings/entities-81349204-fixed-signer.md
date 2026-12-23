@@ -4,7 +4,7 @@ format: 2
 title: Art edition's cartridge registrations stop if its artist key takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the signer key's account takes real code; it is fixed in the code.
+justification: 'Cartridge owners need the fixed artist key to register; they can''t make it vouch, and nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: third-party
 action: Register every cartridge before the artist key's account takes real code; the artist cannot be replaced.
 evidence_level: source
 checks:
@@ -115,6 +116,16 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: who-sends
+  source: '0x813492045b2ace94219ff67744da02aea02671cc'
+  file: 'src/Entities.sol'
+  lines: [82, 94]
+  has: 'if (!DeviceKeys.signedBy(certDigest, certSig, artist)) revert BadCertificate();'
+  says: 'register is open to anyone holding a cartridge record: no caller check'
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -132,14 +143,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: register checks the cert with ecrecover against the immutable artist (Entities.sol:94, DeviceKeys.sol:21, EntitiesAdmin.sol:48); no other register path or 1271; artist codeless, 3 of 110 on node"
   claims: "73f21051d4524a1dbee0ec9d13aa387edc460092bedcd01825d55e54904049e8"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: register needs the immutable artist's certificate and has no caller check: the cartridge's holder sends it and loses the registration; only the artist's own code could vouch"
+  claims: "f4daa2501f7d023e687e4f548c4ea9334b6cdc28210c6fb2e6fae8d85f82f15f"
 related: []
 ---
 
 ## What happens
 
-This NFT edition registers each physical cartridge only with a certificate signed by the artist's key, recovered with
-ecrecover. The artist key is fixed in the code, so if its account takes real code, no further cartridge can be
-registered; 3 of 110 are.
+Each physical cartridge of this edition gets its on-chain token only with a certificate signed by the artist's key, which is fixed in the code. If that key's account takes real code, the owner of an unregistered cartridge can't register it and can't make the key vouch. 3 of 110 are registered.
 
 ## Evidence
 
@@ -155,7 +170,7 @@ register (Entities.sol, lines 81-118) checks the cartridge certificate with Devi
 artist (line 94), then the record's signature by the cartridge's device key. signedBy recovers with ecrecover only
 (DeviceKeys.sol, lines 10-24). Under EIP-8151 an artist whose account has real code is not recovered, so no cartridge
 registers again. The device keys are chips' keys; claim (line 165) checks them the same way, and
-moveBySessionWithSig checks the session key. moveBySession (line 178) checks only the calling session, no signature.
+moveBySessionWithSig checks the session key. moveBySession (line 178) checks only the calling session, no signature. register has no caller check, so whoever holds the cartridge sends it, and nothing calls the artist's account, so its code cannot run first and vouch: third-party.
 
 ### Checks
 
@@ -170,3 +185,4 @@ moveBySessionWithSig checks the session key. moveBySession (line 178) checks onl
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #534).
 - 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): the device-key question is a holder's own migration, the same notice, and changes no field; claim and direct session move checked in the source; INFORMATIONAL unchanged.
+- 2026-12-23: #4903: moved back from fixed/ with unfixed third-party: cartridge owners lose and cannot make the key vouch, and no direct call replaces it.
