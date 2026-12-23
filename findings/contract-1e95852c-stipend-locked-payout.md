@@ -2,7 +2,7 @@
 id: contract-1e95852c-stipend-locked-payout
 format: 2
 title: "Pyramid pays queued participants only by sends a later entrant triggers"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays."
 category: migration-notice
@@ -121,7 +121,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show the queue empty yet accepting a 1 ETH entry, and three later entries pay the head 2.7 ETH by send while a coded one gets nothing; the code hash matches the confirmed card's."
+  claims: "a98179e3a0ad3cefeb911da238b4c5b856a2a266b9685d1b5dec314ea043598e"
 related: []
 ---
 
