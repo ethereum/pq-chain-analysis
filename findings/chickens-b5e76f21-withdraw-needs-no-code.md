@@ -2,7 +2,7 @@
 id: chickens-b5e76f21-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot unstake their Chickens NFTs'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only unstake refuses an account with code; 24 accounts with a stake already have some. The owner can let one in.'
 category: migration-notice
@@ -168,7 +168,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a074-1298-7399-8af4-e60d5eebc092, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: doAction and claim carry noCheaters; an uncoded staker can unstake, the same call with code reverts, and the owner can setAuth."
+  claims: "588d1d502aa9abcdfe0256fd8f218e6bb7ae04247a908c560edf77c2d1a0e5e3"
 related: []
 ---
 

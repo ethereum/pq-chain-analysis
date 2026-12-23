@@ -2,7 +2,7 @@
 id: reservebag-d9bcf875-withdraw-needs-no-code
 format: 2
 title: 'Players whose account has code cannot withdraw their ETH from this game'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a player moves its account to code; then withdraw, the only payout, refuses it.'
 category: migration-notice
@@ -112,7 +112,19 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a074-1298-7399-8af4-e60d5eebc092, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw carries isHuman and pays the caller's player id; an uncoded player succeeds and the same call with code reverts."
+  claims: "9be664d94903f50ce49e2029362bac1be72b87d5666ef7472d652f4324cd30ba"
+- who: "skylenet:T-01a2a074-1298-7399-8af4-e60d5eebc092, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw carries isHuman and pays the caller's player id; an uncoded player succeeds and the same call with code reverts."
+  claims: "7f9b3e18bcb307ff29ee5c265338cfb65fef5461f4f595217b0a06fd2cfc72a8"
 related: []
 ---
 
@@ -122,7 +134,7 @@ This FoMo3D-style game keeps what players have won or earned and pays it only in
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0xd9bcf875d0ca721ec89fe49b57c144e7c1f6451e#code) refuses any caller that has code, with "sorry humans only".
+- [withdraw](https://etherscan.io/address/0xd9bcf875d0ca721ec89fe49b57c144e7c1f6451e#code) refuses a caller that has code, with "sorry humans only".
 - [A player](https://etherscan.io/address/0x86566607bcf96bc1ce245a2d19a50799757a4d76) owed 0.04 ETH can withdraw it today, but not once its account has code.
 
 ## Reviewer notes
