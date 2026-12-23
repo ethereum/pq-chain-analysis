@@ -15,8 +15,8 @@ contract:
   address: '0x070bbd59f5f61a91186c55be2066f395c75f4e0d'
   code: bytecode
   code_url: https://etherscan.io/address/0x070bbd59f5f61a91186c55be2066f395c75f4e0d#code
-  copies: 281
-  family: 3ca5e18d5c858e6da787f510ecf52252
+  copies: 25
+  family: '0x74e0476027fd74fcad56f9d9a8709e7ea952f41c2d392448b4fa664596087fb0'
 value:
   usd: 91
   whose: users
@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic's code accepts a user operation only when the recovered signer is the account itself. All 13 checks re-ran ok on the node at block 26,438,999."
   claims: "d42035154bb3b5d2155602f5f693fe89aadc8cf8c85233bdb2e0e9174c4ad287"
+- who: "skylenet:T-01a29197-17a0-76ec-9436-6720a333eba1, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 13 checks re-run ok at block 26,438,999: the account delegates to 0x90eb...4228, which accepts only the account's own key and gates execute to the EntryPoint or itself."
+  claims: "7cb361ea3cfffa97d9cd11031395de001681bc86f737951304f35adb774f3191"
 related: []
 ---
 
@@ -191,9 +197,11 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to unverifi
 - Ruled out: the EntryPoint as a way out: it calls execute only after validateUserOp, which needs the account's own signature.
 - Ruled out: breaks-by-itself: the recovery forwards all gas (GAS before STATICCALL), so no fixed gas amount breaks under EIP-8151; the family has no replays.
 - Ruled out: unused-implementation: this is a live account (nonce 2, 0.05 ETH), not the logic; the 281 accounts with this delegation are their own rows.
+- Copies: 25 accounts on this delegate are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000); the family is the delegate's key, 0x74e0…7fb0, per the owner's PQ-20 keying ruling (#4933). The earlier count, 281, was every account the scan found on the code family.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-23: family set to the delegate's key and copies 281 -> 25 (the accounts on this delegate in use at the block), per the owner's PQ-20 keying ruling (#4933).

@@ -14,8 +14,8 @@ contract:
   address: '0xc5e1cc098645d0efe467a08246f244b83b8a5bbb'
   code: decompiled
   code_url: code/0xd1596a99608e02d0468c876e8ab0c639ca4d4590848f3b901f724e64d4957611.sol
-  copies: 597
-  family: 5f64ccb1f89da67b1707fc3ec72e1112
+  copies: 124
+  family: '0x5268ab666d60e05843411ec61986b2ebbb317573e083e298b4deaca6c31e8285'
 value:
   usd: 0
   whose: users
@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "c42e85176e1fe702ee7b2d7cc554a8afceb32de9f23d0358438d14a2f8d15e75"
+- who: "skylenet:T-01a29197-17a0-76ec-9436-6720a333eba1, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 8 checks re-run ok at block 26,438,999: the delegate answers ERC-1271 only when the recovery equals ADDRESS; the account holds a delegation and received ETH."
+  claims: "9db0a16e3db14ed8ab194218040875fbce121d4598734e22ed5e9edbe9176d90"
 related: []
 ---
 
@@ -156,6 +162,7 @@ The account's code is an EIP-7702 delegation to 0x0a180eef (unverified, 12,829 b
 - Ruled out: A fixed gas amount: the recovery is called with GAS (all remaining gas), so nothing fails under EIP-8151 with nobody migrating; the dossier lists no replays for this family.
 - Ruled out: An ERC-1271 path for a signer with code: the signer is the account itself; the code asks no other contract about the signature.
 - Ruled out: Other copies: the dossier counts 597 addresses running this code; each is its own account and is not covered here.
+- Copies: 124 accounts on this delegate are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000); the family is the delegate's key, 0x5268…8285, per the owner's PQ-20 keying ruling (#4933). The earlier count, 597, was every account the scan found on the code family.
 
 ### History
 
@@ -163,3 +170,4 @@ The account's code is an EIP-7702 delegation to 0x0a180eef (unverified, 12,829 b
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-23: family set to the delegate's key and copies 597 -> 124 (the accounts on this delegate in use at the block), per the owner's PQ-20 keying ruling (#4933).

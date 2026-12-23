@@ -17,8 +17,8 @@ contract:
   project: ambire
   code: verified
   code_url: https://etherscan.io/address/0x8d6220c9961e8dd1844108c854f514e120226e20#code
-  copies: 282
-  family: a8dadc5a689089c3da1b5dcf9f99e9f5
+  copies: 39
+  family: '0xcbcbca0d2e88bb14ed42b4a287fb8971c57b29d1d9ee6d44cb9f843e9ef20b0f'
 value:
   usd: 822973
   whose: users
@@ -287,6 +287,12 @@ reviews:
     block (count 0), removed the question, so the card is confirmed; this also closes the refuter''s gap about a
     privilege left by an earlier delegation. Refuter agreed with no objection (it reported two parallel reads once,
     against its brief).'
+- who: "skylenet:T-01a29197-17a0-76ec-9436-6720a333eba1, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 24 checks re-run ok at block 26,438,999: the account delegates to AmbireAccount7702, whose signed paths need a privilege only the account itself holds; no privilege logs."
+  claims: "6c7a284f4ce7617138a16b8b319fe8db31df4bab779c66cf85153a46a30bb819"
 related: []
 ---
 
@@ -317,8 +323,10 @@ EOA (nonce 25) delegated by EIP-7702 to AmbireAccount7702 0x8d62...6e20 (verifie
 - Ruled out: rotate-signer-before-migrating (second row here): added keys keep the SmartWallet (ERC-1271) mode and executeBySender after taking real code; proposed not-affected.
 - Ruled out: conflict: earlier cards ambire-d7974ab5 (both LOW) re-rated, as the accepted cards for Ambire accounts 0x66b71dc6 and 0x9701ae64.
 - Ruled out: reader: the open question on its LogPrivilegeChanged logs is answered by the reader's scan from Pectra (22,431,084) to 26,438,999 in 10,000-block windows: none; the check cites the range from its delegation block 25,324,637.
+- Copies: 39 accounts on this delegate are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000); the family is the delegate's key, 0xcbcb…0b0f, per the owner's PQ-20 keying ruling (#4933). The earlier count, 282, was every account the scan found on the code family.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: family set to the delegate's key and copies 282 -> 39 (the accounts on this delegate in use at the block), per the owner's PQ-20 keying ruling (#4933).
