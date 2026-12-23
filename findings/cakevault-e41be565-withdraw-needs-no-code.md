@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: notContract and origin guards match source, 8 coded holders read as delegation with stakes, shares, held EHX and earlier tx match."
   claims: "645b0210ec1f81c320a96fd547afc9e06a98add44e97e71c81b88c405302e947"
+- who: "skylenet:T-01a2a10b-8d43-760d-810c-bfceb75812c9, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and withdrawAll refuse a coded caller and pay only the caller; shares, given-stake and given-code back the recount of 138 depositors with 9 delegated"
+  claims: "6267040d650884d69f7afbd3ebb60ff72a489b67f8fb6564c45ca91ce25e4552"
 related: []
 checks:
 - id: plain
