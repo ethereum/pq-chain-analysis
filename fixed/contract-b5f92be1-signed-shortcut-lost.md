@@ -495,6 +495,12 @@ checks:
   - action
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800
+    gas, plus 3,100 cold or 200 warm
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -509,6 +515,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its four owner keys (three ECDSA, one P-256), the ECDSA key check, the direct execute path and its 0 ETH and 2 raw USDT balance hold on the re-run checks."
   claims: "ab69ce5790a42ba426a7bb5458528870197000cac3d2af907ccf1a07d6476e48"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "71b39f34ab183453df2a2edb71330b9214871aa8d1471775749946755de5fa07"
 related: []
 ---
 
@@ -539,7 +556,7 @@ Proxy 0xb5f9... is 93 bytes: reads the EIP-1967 slot, delegatecalls 0x36d3...8c0
 - Ruled out: exits: transferFromNative reverts NativeAllowanceExceeded; transferFromToken 0xc95c2f23; batchApproveToken NotFromSelf; initialize InvalidInitialization.
 - Ruled out: P-256 owner: validator 2 uses precompile 0x100; ECDSA recovery forwards all gas, so the price change fails nothing; no replay; hook 0x4d8770... only on 0x6ddd....
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy.
-- Ruled out: value: 0 ETH, 2 raw USDT (0.000002 USDT at 6 decimals, about $0.000002); unpriced tokens not scanned; 114,469 copies are own rows.
+- Ruled out: value: 0 ETH, 2 raw USDT (0.000002 USDT at 6 decimals, about $0.000002); unpriced tokens not scanned.
 
 ### History
 

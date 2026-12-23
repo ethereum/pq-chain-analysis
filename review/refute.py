@@ -41,6 +41,7 @@ REMOVAL = {
     "proxies": "Proxies or clones run this code with their own state, so the code is in use even if this address is not.",
     "disproof-read": "The read that decides the disproof does not say what the author says, or it is not at the pinned block.",
     "reopened": "What the author calls closed or unset can be opened or set again by someone, and then the finding applies.",
+    "live-copies": "The removal rests on this address not being in use or on its own state (rests_on), and its list of live addresses that run this code leaves one out or names one that is not live (the dossier's copies, the study's family, tools/copies.py's list); or it says it rests on the code when it rests on this address.",
 }
 RESULTS = ("does-not-apply", "tried-holds", "refutes", "could-not-check")
 COLD = ("what_is_wrong", "how_bad", "whose_money", "what_can_the_team_do")

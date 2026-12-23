@@ -162,6 +162,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the verified BeaconChainProofs requires exactly eight validator fields and reads the withdrawal credentials at index 1; EigenPod's verifyWithdrawalCredentials and verifyStaleBalance both go through verifyValidatorFields against an EIP-4788 root, while checkpoints prove balances from the balances list; the pod is a beacon proxy whose UpgradeableBeacon answers owner() 0x369e6f59, a contract, and only that owner can call upgradeTo; the pinned pq spec gives the Validator a 32-byte XMSS pubkey, a vrf_root second field and nine fields, so both proof paths stop at the fork. The whose judgment is users: the pod sends ETH out only through withdrawRestakedBeaconChainETH, callable only by EigenLayer's pod manager, whose withdrawSharesAsTokens passes the withdrawing staker as the recipient. No other card covers this address."
   claims: "6b40606328b109f1f76548f1bf9e314045ffc9e75364ac1bfa9eff9ffea01440"
+- who: "T-01a291f8-0423-71c9-ada6-7ab690428239, Z.ai GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proof-path claims hold as before (eight-field record, EIP-4788 roots, beacon owner a Safe); the beacon proxy_of and admin re-read unchanged."
+  claims: "a2aa4afe4a6c12b9b90e3e05418954f1555560c2c63694fc58ded0afce8a1d01"
+- who: "T-01a291f8-0423-71c9-ada6-7ab690428239, Z.ai GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proof-path claims hold as before (eight-field record, EIP-4788 roots, beacon owner a Safe); the beacon proxy_of and admin re-read unchanged."
+  claims: "32329a52312dece3f43b5c486537c339ce5ddd1b4e61ade184cf4f338ee38ca5"
+- who: "skylenet:T-01a291f8-0423-71c9-ada6-7ab690428239, Z.ai GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proof-path claims hold as before (eight-field record, EIP-4788 roots, beacon owner a Safe); the beacon proxy_of and admin re-read unchanged."
+  claims: "8de608a9da72bb67c009fbb629b50fc9094a2478cf01ce3e8fdf9eb34180eb65"
+- who: "skylenet:T-01a2a3e2-037c-7359-a632-fa2ff6cf446b, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks and header facts re-ran at block 26,660,000: eight-field proof library, EIP-4788 roots, beacon owner Safe and 34,744 numPods all hold."
+  claims: "b141b86b7b1d6c809f2f8f6d2193708dc3c0aba332421a852856a1ba320dcafb"
 related: []
 ---
 
@@ -189,8 +213,7 @@ This address is a beacon proxy of EigenLayer's EigenPod beacon 0x5a2a4f2f, whose
 - Sourcify/Blockscout/Routescan for 0xda3a73f0e56b6f97204031f278f43d2175b6f50d: verified, name BeaconProxy
 - Sourcify/Blockscout/Routescan for 0x53cc2d82e08370fe1e44a96f69cec7d5b54ae868: verified, name EigenPod
 - value at block 26,660,000: 162.40 ETH + 1 priced token = $243,503; whose is users: the pod owner's withdrawn restaked ETH, paid out only by the pod manager to the staker (withdrawSharesAsTokens).
-- Copies: every pod is the same beacon proxy code (keccak of the runtime code 0xabfd2dfb…); EigenLayer's pod manager reports 34,744 pods deployed. This card is the pod with the most active validators (2,975) of five recent callers sampled; the other pods are its copies.
-- Read the verified EigenPod source on Etherscan (implementation 0x53cc2d82, compiler 0.8.30). Earlier implementations of the same beacon (0xcb27a481, 0x792ffea0, 0x6d225e97, 0xb132a8da, 0xe2e2db23) last ran before block 24,350,000.
+- Copies: every pod is the same beacon-proxy code (keccak of the runtime code 0xabfd2dfb…), and the pod manager's numPods reports 34,744 pods deployed; re-read for the copies task from the Xatu creation record and the manager's PodDeployed logs (13 the creation export missed), each address re-read at the block, and the beacon slot read per address, keeping only the pods behind EigenLayer's beacon 0x5a2a4f2f. This card has the most active validators (2,975) of five recent callers sampled; the other pods are its copies.
 - Found from the scan for code that pushes the beacon-roots address: up to 4,708 accounts a million blocks delegatecalled this implementation, the last at block 26,659,990. Texts: EIP-8530 at ethereum/EIPs 94433ac718cc93de3a0cc1ce674c019ccd4d1d5f; consensus-specs specs/_features/pq at 901d0903e7f59fba1243f9ad3bd8e2d490560360 (pq branch).
 
 ### History

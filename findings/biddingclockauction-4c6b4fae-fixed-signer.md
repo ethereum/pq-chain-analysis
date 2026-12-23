@@ -1,10 +1,11 @@
 ---
 id: biddingclockauction-4c6b4fae-fixed-signer
 format: 2
-title: Pony bidding wallet locks deposits if its system key moves to real code
+title: Pony auction deposits lock if its fixed system key takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the system key's account takes real code; no function here can replace that key.
+justification: Breaks only if the system key takes code; bidders submit its signature, cannot make it vouch, and nothing
+  replaces it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,8 +25,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: 'Keep the system key''s account free of real code: no function here replaces that key, and every withdrawal
-  needs its signature.'
+unfixed: third-party
+action: 'Keep the system key''s account free of real code: bidders submit its signatures, so it cannot vouch, and no
+  function here replaces it.'
 evidence_level: source
 checks:
 - id: ecdsa
@@ -60,6 +62,18 @@ checks:
   for:
   - action
   - evidence-1
+  - what
+- id: bidder-sends
+  source: '0x4c6b4faea2db52fc3c64049a75f46d4b879e7ff3'
+  file: BiddingClockAuction.sol
+  lines:
+  - 2594
+  - 2601
+  has: msg.sender.transfer(_amount);
+  says: the bidder sends the withdrawal itself, from its own deposit, with the system's signature
+  for:
+  - action
+  - justification
   - what
 - id: withdraw-dkl
   source: '0x4c6b4faea2db52fc3c64049a75f46d4b879e7ff3'
@@ -194,12 +208,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawEth/withdrawDekla (2590-2623) need signedBySystem (318-321, recover == systemAddress); setSystemAddress (2560) is internal, called only from the constructor (2694); node: key 0x315f...1267 has no code"
   claims: "439c9cbeb8b6909ce1a564fc8dda800c59fa3f5675b79740f95ef0c73d44a022"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawEth/withdrawDekla (2590-2623) are sent by the bidder and need a signature of systemAddress, set only in the constructor (2560, 2694); bidders cannot make it vouch"
+  claims: "687bb6170f817499d90244c5eb2992ec12f810f04f69c2ffb358ddff064d0f4e"
 related: []
 ---
 
 ## What happens
 
-This pony auction contract holds bidders' ETH and token deposits and returns them to bidders only with a signature from a stored system key. That key is set once at deployment; nothing here replaces it. If its account takes real code, withdrawals stop for good. An EIP-7702 delegation keeps working.
+This pony auction returns bidders' ETH and token deposits only with a signature from a system key set at deployment; nothing replaces it. Bidders send their own withdrawals, and a system account with real code cannot vouch there: its code does not run first. Withdrawals would then stop for good.
 
 ## Evidence
 
@@ -210,7 +230,7 @@ This pony auction contract holds bidders' ETH and token deposits and returns the
 
 ### Mechanism
 
-recover (lines 216-238) applies the eth_sign prefix and calls ecrecover. signedBySystem (lines 310-323) returns true only when the recovered address equals systemAddress. withdrawEth (lines 2590-2605) and withdrawDekla (lines 2608-2623) debit the caller's deposit only after signedBySystem accepts a signature over the amount and the caller's nonce. systemAddress is written only by setSystemAddress (line 2560), which is internal and called only from the constructor (line 2694). At the block systemAddress is 0x315fb673a6fa8720cf0341795faad602061d1267, an account with no code and nonce 998, the contract is not paused, and it records 2.14 ETH of deposits while holding 0.27275 ETH. cancelAuction also needs a system signature, but C-level keys can pause and return escrowed ponies through cancelAuctionWhenPaused, so ponies are not locked.
+recover (lines 216-238) applies the eth_sign prefix and calls ecrecover. signedBySystem (lines 310-323) returns true only when the recovered address equals systemAddress. withdrawEth (lines 2590-2605) and withdrawDekla (lines 2608-2623) debit the caller's deposit only after signedBySystem accepts a signature over the amount and the caller's nonce. systemAddress is written only by setSystemAddress (line 2560), which is internal and called only from the constructor (line 2694). At the block systemAddress is 0x315fb673a6fa8720cf0341795faad602061d1267, an account with no code and nonce 998, the contract is not paused, and it records 2.14 ETH of deposits while holding 0.27275 ETH. cancelAuction also needs a system signature, but C-level keys can pause and return escrowed ponies through cancelAuctionWhenPaused, so ponies are not locked. Amended text: the bidder sends withdrawEth or withdrawDekla and loses its deposit if the check fails; the system key's code never runs in that transaction, so it cannot vouch, and nothing but the constructor sets the key. recover forwards all gas, so the 5,900-gas cold price stops nothing.
 
 ### Checks
 
@@ -226,3 +246,4 @@ recover (lines 216-238) applies the eth_sign prefix and calls ecrecover. signedB
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.

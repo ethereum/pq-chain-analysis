@@ -15,14 +15,14 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x4d41490c1118c5670f631df418c187b2afb3f375#code
   copies: 232
-  family: 229375886da3cf8451f9a711103becac
+  family: '0x4f2a1cb6cfaa45711ad3a972e33c2ac9bc21c7cb25b385fb3278171b518d3154'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
   txs_90d: 1
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or install account code that checks another key, before giving this account
   real code.
 evidence_level: bytecode
@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: cmp and err show the signed entries revert unless the recovered signer equals ADDRESS; tx 0xe70a0b89 (selector 0x44302e68, sent by another address) succeeded; replay-self fails with real code"
   claims: "f310c38e52865b897e7fd8c5b6fe2251d486a520e0c3db5a00a4730d1d69a95e"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "975bb7d7cbe6c315768e0104ecc62e137b4de6be7fb06fb7a70863c2e535e484"
 related: []
 ---
 
@@ -168,3 +174,4 @@ The address is an EOA (nonce 11) delegated by EIP-7702 to 0xd75ba5e1…, unverif
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 576 -> 232, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

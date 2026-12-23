@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x8d6220c9961e8dd1844108c854f514e120226e20#code
   copies: 39
-  family: a8dadc5a689089c3da1b5dcf9f99e9f5
+  family: '0xcbcbca0d2e88bb14ed42b4a287fb8971c57b29d1d9ee6d44cb9f843e9ef20b0f'
 value:
   usd: 822973
   whose: users

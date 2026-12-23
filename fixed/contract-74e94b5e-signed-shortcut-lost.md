@@ -523,12 +523,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its four owner keys (three ECDSA, one P-256), the ECDSA key check, the direct execute path and its 0 ETH, 10 raw USDT, 1 raw USDC and 18 raw WETH balances hold on the re-run checks."
   claims: "4235acc1e4b4f94e57a4c6f29dabb952ea9cab58f4f061fa161f7a30b3c913c0"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "20ab1a722a3a3afa6d3b040a7f2e9a21ea31f8ef919afa4e249dfb933298898a"
 related: []
 ---
 
 ## What happens
 
-This proxy has four owner keys: three ECDSA and one P-256. An ECDSA owner whose account takes real code loses its signed operations and ERC-1271 replies: the check calls ecrecover, not the owner's account. The owner can still call execute directly; an EIP-7702 delegation keeps working.
+This proxy has four owner keys: three ECDSA and one P-256. An ECDSA owner whose account takes real code loses its signed operations and ERC-1271 replies. The owner can still call execute directly; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -553,8 +564,7 @@ Proxy 0x74e9… is 93 bytes: it reads the EIP-1967 implementation slot and deleg
 - Ruled out: exits: transferFromNative reverts NativeAllowanceExceeded; selector 0xb4765db7 0xc95c2f23; selector 0xae7dbde1 NotFromSelf; initializer 0x466e5483 InvalidInitialization.
 - Ruled out: P-256 owner: validator 2 uses precompile 0x100; ECDSA recovery forwards all gas, so the price change fails nothing; no replay; hook 0x4d8770… on 0x9bc8….
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy.
-- Ruled out: value: 0 ETH and dust (10 raw USDT, 1 raw USDC, 18 raw WETH); unpriced tokens not scanned; the other 114,469 addresses are own rows.
-- Ruled out: vouch: the signed paths call ecrecover directly; the wallet does not call the owner's account; warming changes only gas.
+- Ruled out: value: 0 ETH and dust (10 raw USDT, 1 raw USDC, 18 raw WETH); unpriced tokens not scanned.
 
 ### History
 

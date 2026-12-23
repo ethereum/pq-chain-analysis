@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
+unfixed: no-vouch
 action: Move each account's owner to a new key with proposeOwner and acceptOwner before the old owner's address
   takes real code.
 evidence_level: bytecode
@@ -126,6 +127,18 @@ checks:
   says: the module emitted OwnerChanged in that transaction's block
   for:
   - evidence-2
+- id: validate-sel
+  bytecode: '0x3d429d67eb0d1d5f11bd19e1939ed5903442ca18'
+  has: '97003203'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -152,12 +165,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode validator compares recovery with per-account stored owner, no 1271; proposeOwner/acceptOwner; installed by an account (tx cited)"
   claims: "0f63bba198a5f7fcb37b935f83540bee80a590d5ae2f5b86ddee2a167b43647f"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the module's validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "2fc63d190a4d4fd381ef31ff1148e31e8b4b74731da4063889361d3259a1647a"
 related: []
 ---
 
 ## What happens
 
-This validator module approves a smart account's operations and signatures when they are signed with ECDSA by the one owner it stores for that account. An owner whose address takes real code stops being accepted; an EIP-7702 delegation keeps working.
+This validator module approves a smart account's operations and signatures when they are signed with ECDSA by the one owner it stores for that account. An owner whose address takes real code stops being accepted; the bundler's validation runs first, so no vouch can be set.
 
 ## Evidence
 
@@ -182,3 +201,4 @@ Unverified ERC-7579 validator (isModuleType(1) is true). It keeps one owner per 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

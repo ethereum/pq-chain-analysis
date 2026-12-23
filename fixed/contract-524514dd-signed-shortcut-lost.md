@@ -527,6 +527,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 797-byte proxy, its two owner keys, the ECDSA key check, the direct execute path and its 0.001505685259691689 ETH and 1,000 USDT balances hold on the re-run checks."
   claims: "43c8baa74810766b74b9c2b85a987480760e1b5855418ffd50c44bd89487898c"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "1b17d355d0b7ef9c0b8ad4e2f08e227c718485fa572bf1a69eefc1c7714c5a7b"
 related: []
 ---
 
@@ -558,7 +569,7 @@ Proxy 0x524514dd... is 797 bytes: it reads the EIP-1967 slot and delegatecalls 0
 - Ruled out: fixed-gas-recovery: the ECDSA recovery forwards all gas, so the price change fails nothing; no replay.
 - Ruled out: external validator: key 0x3a37... uses contract 0xA921... (176-byte proxy to 0x47f00f...); the ECDSA claim rests on key 0x65a8... (validator 1).
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself; proxiableUUID returns the slot on the implementation, reverts on the proxy.
-- Ruled out: value: 0.001505685259691689 ETH and 1,000 USDT; unpriced tokens not scanned; the other 114,469 copies are their own rows.
+- Ruled out: value: 0.001505685259691689 ETH and 1,000 USDT; unpriced tokens not scanned.
 
 ### History
 

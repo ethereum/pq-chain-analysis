@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0xb197b363d5329b31fd0aeeac74c7b12602b71a69#code
   proxy_of: null
   copies: 113
-  family: '0x80e0f4a5918796d74c4276a4cbb2b9f77787af2eba4ed2eefd1c00277f624ebb'
+  family: '0xbdc3449b8d9f7fc7f271c7ebeac311e4d8146d721ffb0a91a6ff720a32c5b066'
   upgradeable: null
   admin: null
 value:

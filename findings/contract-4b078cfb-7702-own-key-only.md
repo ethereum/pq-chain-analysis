@@ -16,14 +16,14 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x4b078cfbbb5af94e0785ebe69026efff5d19a10f#code
   copies: 159
-  family: 59f091998391878a3ec8f01034133635
+  family: '0x01aa73b0c0235e8d45f04139a4b4b6825ff1a92503f315d1137d06d630f1d935'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
   txs_90d: 1
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the ETH out or switch to logic with another key, before this account
   takes real code.
 evidence_level: bytecode
@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own and badsig show the signed call reverts 'bad sig' unless ECDSA recovers ADDRESS; sel1271 absent, valzero shows its CALL sends no ETH; deleg, store and bal back evidence-3"
   claims: "5ad8dbbb6104f3bd9764c5b909a5f93a79d69e40e83c8a9336f127682a8de582"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "6c73633561519c479d878b3d46ffa6db25ff2d29168a7f6fbd1d6c88ff560bcb"
 related: []
 ---
 
@@ -188,3 +194,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x40a4382dcd16c926
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 424 -> 159, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

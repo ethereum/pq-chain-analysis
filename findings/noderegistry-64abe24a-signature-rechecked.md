@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x64abe24afbba64cae47e3dc3ced0fcab95e4edd5'
   name: NodeRegistry
-  project: slockit
+  project:
   code: bytecode
   code_url: https://etherscan.io/address/0x64abe24afbba64cae47e3dc3ced0fcab95e4edd5#code
   copies: 1
@@ -33,7 +33,6 @@ checks:
   says: the published Incubed NodeRegistry source names NodeRegistry and Slock.it
   for:
   - name
-  - project
   - what
 - id: sel-reveal
   selector: '0x64abe24afbba64cae47e3dc3ced0fcab95e4edd5'
@@ -523,6 +522,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node confirm revealConvict fails for a real-code signer, six deposits stay withdrawable, no upgrade path exists, and no other finding covers this address."
   claims: "b4106ebde9c80826577f01e822dfbd771f5a5ada154a0a1cdbd603b3cfc4c5a4"
+- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim about the contract's mechanism still holds (unchanged, all re-run ok). The team name slockit rested only on a `ref` check, never re-run; since the address and every address it calls are unverified on Sourcify and Routescan, nothing re-runnable names a team, so contract.project is emptied and the open question is recorded. The card stays a candidate."
+  claims: "0df1003bbb987c27b3519c2282443d9f538923794505474f483078c282d3002a"
 related: []
 ---
 
@@ -545,17 +550,22 @@ convict(bytes32) stores block.number under convictMapping[msg.sender][keccak256(
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: ERC-1271 or a code-size branch for a signer with real code: the bytecode has neither selector and revealConvict compares ecrecover's output directly.
+- Ruled out: ERC-1271 or a code-size branch: the bytecode has neither selector; revealConvict compares ecrecover's output directly.
 - Ruled out: A fixed gas amount: the precompile call forwards all remaining gas; this is not a fixed-gas finding.
 - Ruled out: A signer taking its deposit back without migrating: the owner can unregister and withdraw only after the node's timeout, and during the active state and the locked period the convictor can still reveal; real code at the signer stops conviction immediately, so this is not a notice.
-- Ruled out: An update path: the address is not a proxy (EIP-1967 slots zero, no upgrade selector), has no owner, and adminRemoveNodeFromRegistry reverts 'only in 1st year' at the block (deadline 1,601,645,451, 2020-10-02).
-- Ruled out: An alternative slashing path: only revealConvict pays a caller; adminRemoveNodeFromRegistry only unregisters and is expired; returnDeposit pays the owner only.
+- Ruled out: An update path: not a proxy (EIP-1967 slots zero, no upgrade selector), no owner, and adminRemoveNodeFromRegistry reverts 'only in 1st year' (deadline 2020-10-02).
+- Ruled out: An alternative slashing path: only revealConvict pays a caller; adminRemoveNodeFromRegistry only unregisters, expired; returnDeposit pays the owner only.
 - Ruled out: A signer already with code: all six registered signers have empty code at the block and all six nodes are Active in signerIndex.
 - Ruled out: A same-call signature: registerNodeFor also calls ecrecover, but checks the signature in the same call that registers the node; revealConvict checks a signature made off chain after the convictor committed, which is this card's issue.
 - Ruled out: The amended EIP-8151: only the signer's own code can vouch for its signature, and the signer is the party that gains when revealConvict fails; warming the signer only changes the price.
 - Ruled out: The matching-signature call check overrides the node entry to a test signer whose key we hold (a hypothetical), because no node signer key is available; the code path is the deployed code.
 
+### Questions
+
+- which team runs it; the address and `blockRegistry` are unverified; the Incubed source naming Slock.it is a `ref`, not re-run (#4199).
+
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: team name removed: nothing re-runnable names it (#4199).

@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
+unfixed: no-vouch
 action: Before moving the owner's account to real code, switch to direct calls from the owner, or upgrade this account.
 evidence_level: bytecode
 checks:
@@ -238,6 +239,11 @@ checks:
   says: upgradeToAndCall is not refused to the account itself, so a signed operation can upgrade through execute
   for:
   - evidence-2
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -273,12 +279,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node checks settle it: validok/validbad show ECDSA-only userOps to owner 0x33fc (no 1271 selectors); execowner and upgowner show the owner's direct calls work, a PQ-19 shortcut loss"
   claims: "085d704228eae931ffdb068eedc77bcbe8f202c911e16a9bb8a5d99e0d9ccb60"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the other findings are copies at other addresses."
+  claims: "7056030f0f6277691810de97755cfb63e8c265e354fc0f2498b8963e04c2ee32"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account runs user operations only when an ECDSA signature recovers to its stored owner. If the owner's account takes real code, those operations fail; an EIP-7702 delegation keeps working. The owner can still call the account directly to move its funds or upgrade it.
+This ERC-4337 account runs user operations only when an ECDSA signature recovers to its stored owner. If the owner's account takes real code, those operations fail; the owner can still call the account directly to move its funds or upgrade it, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -307,3 +319,4 @@ EIP-1967 proxy delegating to an unverified ERC-4337 account for EntryPoint v0.6 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

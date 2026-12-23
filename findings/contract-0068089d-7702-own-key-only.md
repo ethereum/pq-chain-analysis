@@ -16,14 +16,14 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x0068089d93f9de3e473f592a0a3539d2d1cb1bf8#code
   copies: 33
-  family: 9edf3bb2bc6f3c8c5e8991a340de7bc1
+  family: '0xa4c36b3b05ae5e053da5f517e169a5c8e8cf76fc966e2e02dbfa1b4b0542632b'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the funds out first, before giving this account real code.
 evidence_level: bytecode
 checks:
@@ -118,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode of 0x36d098ba at the block: only 3 selectors, ADDRESS at 0xbf compared at 0x13c, all-gas STATICCALL at 0x49b, no CALLER; the self-call check reverts 'EIP7702: invalid signature'."
   claims: "72775ec7c2751a920af6865f6983257ae0ae9018c6b2899dc723b3f35eb80cef"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (6 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "d42057419ef629d0b02c03132543e04a67c31ef5a0e8002464d6be00516579c6"
 related: []
 ---
 
@@ -149,3 +155,4 @@ The account holds an EIP-7702 delegation to 0x36d098ba. That code has three func
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 54 -> 33, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

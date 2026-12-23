@@ -15,7 +15,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xa9a46630b51abb8fb33de9c9cf4d04b537154e75#code
   copies: 25
-  family: bb602f2e398c19dae79ea9812f0c7fb0
+  family: '0xfa89a5586cdac3b61801a85b17321d0dfba3b3346aea58833261cda6782b0f16'
 value:
   usd: 16
   whose: users
@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: dispatch-five, signer-cmp-1..3 and e13-entry pass; disassembly at the block: 9e625f6c/bf104f48 compare signer with ADDRESS before any CALL, 11e7c58e/874988d8 only forward"
   claims: "e7e8670f061d377a385cd3ec777b61b98885c1555b0642cd04d288519930e117"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (5 ok); the only change is impact: value.usd is $16 (a header fact from the dossier, not re-read), so the lead's #3785 ruling makes it funds-locked."
+  claims: "6c4fa37adb807a9ddd72440c3ee6e833baade88dd1547782945f0797acdfcd39"
 related: []
 ---
 
@@ -200,3 +206,4 @@ The account holds only an EIP-7702 delegation to 0xeb96...ce54 (unverified, 8,70
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-19: copies 280 -> 25, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-20: impact set to funds-locked (was liveness): holds $16 by value.usd; the lead's ruling on #3785 (#3895).

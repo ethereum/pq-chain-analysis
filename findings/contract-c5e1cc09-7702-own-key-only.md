@@ -15,14 +15,14 @@ contract:
   code: decompiled
   code_url: code/0xd1596a99608e02d0468c876e8ab0c639ca4d4590848f3b901f724e64d4957611.sol
   copies: 124
-  family: 5f64ccb1f89da67b1707fc3ec72e1112
+  family: '0x5268ab666d60e05843411ec61986b2ebbb317573e083e298b4deaca6c31e8285'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
   txs_90d: 1
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before giving this account real
   code.
 evidence_level: bytecode
@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature compares the recovery with ADDRESS (bytecode checks); the decompiled code gates other entries to self, Morpho, Balancer, PoolManager or a self-initiated Spark call"
   claims: "12bc04537c45248d7829919b462873f7c01ed8a1ed7d4b59f131d0ab448e9d81"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "c42e85176e1fe702ee7b2d7cc554a8afceb32de9f23d0358438d14a2f8d15e75"
 related: []
 ---
 
@@ -164,3 +170,4 @@ The account's code is an EIP-7702 delegation to 0x0a180eef (unverified, 12,829 b
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-19: copies 597 -> 124, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

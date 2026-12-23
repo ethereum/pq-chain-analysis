@@ -16,14 +16,14 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x01b511ad1fe4ed0d7ad915e928b403535d82f256#code
   copies: 30
-  family: a8e92f26419fcb412128236829def780
+  family: '0x606db67621655bab4cac50ff633bd49330cb77538dad357767f9be8800fdd7d5'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
   txs_90d: 9
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: bytecode
@@ -198,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Recovery compared with ADDRESS, sponsor and self-call gates in bytecode, stranger calls revert 0x29c3b7ee while the self call passes, no 0x1626ba7e; live delegation holding 0.00023 ETH"
   claims: "2645914dee3e91f1072816d21c6b457b4a179c26e6b689d722b780cc14d56ab0"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "c81ad16838be98eb373e1b742e171e72056835dd513ace541067a91e00b18dc8"
 related: []
 ---
 
@@ -231,3 +237,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 31 -> 30, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

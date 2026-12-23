@@ -21,7 +21,7 @@ value:
   whose: operator
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: source
@@ -221,6 +221,12 @@ reviews:
     the delegation keeps working. INFORMATIONAL PQ-20, liveness. whose operator: the account is Facility 0x4e01...4a4f''s
     facilitator key (refuter''s fix with its checks; title and what-1 say so), applied by the reader; resubmitted
     ACCEPTED.'
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (18 ok, 2 written records); the only change is impact: value.usd is $208 (a header fact from the dossier, not re-read), so the lead's #3785 ruling makes it funds-locked. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "c92572ffcea8bcfc72f671e7fc518085eeea88e0c91badf16f85368c0f31ce0b"
 related: []
 ---
 
@@ -253,3 +259,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Simple7702 0x3f770
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-05: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to funds-locked (was liveness): holds $208 by value.usd; the lead's ruling on #3785 (#3895).

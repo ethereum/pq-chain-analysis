@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 56
 impact: liveness
+unfixed: no-vouch
 action: Replace the signer with setVerifyingSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -155,6 +156,18 @@ checks:
   for:
   - evidence-2
   - notes
+- id: validate-sel
+  bytecode: '0x1805262288a1e931ea3fca239d206f2f3ce93c16'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -169,12 +182,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EntryPoint deposit 0 and AA31 runs before the paymaster check (EntryPoint.sol:662,665); public deposit() (BasePaymaster.sol:109) reopens it; setVerifyingSigner by live owner"
   claims: "9eaad2669291019e2ab5bdd238d5818c933788e555497327f55e4c9c6cf69034"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored verifying signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "2a9f63f16263c93ab894fb8ca713cdb14dab6de173d0dbfa23d6d3d1b3299c9f"
 related: []
 ---
 
 ## What happens
 
-BronPaymaster's signed sponsorship is shut: its EntryPoint deposit is 0, so AA31 reverts the op before the signature check runs. Anyone can call deposit() to fund it, then a signer with real code breaks the sponsorship. EIP-7702 delegations work; setVerifyingSigner replaces the signer first.
+BronPaymaster's signed sponsorship is shut: its EntryPoint deposit is 0, so AA31 reverts the op before the signature check runs. A deposit restores it; then a signer with real code breaks it, and no vouch can be set in the bundler's validation. setVerifyingSigner replaces the signer first.
 
 ## Evidence
 
@@ -201,3 +220,4 @@ _validatePaymasterUserOp (project/contracts/BronPaymaster.sol, line 142) recover
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the zero EntryPoint deposit, the AA31 gate it fails, and anyone's way to fund it; migration notice and rating stand.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Before the owner moves to real code, upgrade this account to logic that asks a contract owner by ERC-1271,
   or call it directly.
 evidence_level: bytecode
@@ -146,6 +147,11 @@ checks:
   for:
   - evidence-2
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -175,12 +181,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 v0.6 owner-account proxy of unverified 0xf0bfad0c (bytecode): relayed operations (18 run) need the owner's ECDSA signature (no ERC-1271, no transferOwnership, initialize locked), but the o..."
   claims: "b3c01dccc37b46bc6762a8ebce79f05fd06116b1a1a63ea2eb77497f68eb52ad"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the other findings are copies at other addresses."
+  claims: "052b82342a2c4015cda471574aa16bbb028cdf6288bd02fc2361cfcc56683126"
 related: []
 ---
 
 ## What happens
 
-This smart account runs operations its owner signs with ECDSA and a bundler relays through the EntryPoint; it has run 18. If the owner's account takes real code, those signatures stop counting; an EIP-7702 delegation keeps working, and the owner can still call the account directly.
+This smart account runs operations its owner signs with ECDSA and a bundler relays through the EntryPoint; it has run 18. If the owner's account takes real code, those signatures stop counting; the owner can still call the account directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -205,3 +217,4 @@ The address is an ERC1967 proxy whose implementation slot points at unverified c
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -16,14 +16,14 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x9a4cfb6bbb22112c36f9e585b47ccc27b7270f0f#code
   copies: 60
-  family: 25389f99c26b41da2a992d6b3ac72b77
+  family: '0xbd4ebedf300e5ca968e63901183fbfc8befc517f20534c2348dd47c4db7ad7b1'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the funds out, before this account takes this logic as real code.
 evidence_level: source
 checks:
@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeBatch reverts unless the recovered signer is address(this) (GiddyEoaDelegator.sol:81-89); the only other entries are views and empty receive/fallback; live delegation holding ETH"
   claims: "c7ea214e8ea4d2753648dddffc3f07e87d2ebad0d0ce7a3c5c668a82537aa039"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "2fbff5bc72b6dbd81c615169dfd3c2cefa96c68c14aad71c7132f59dc81beea0"
 related: []
 ---
 
@@ -184,3 +190,4 @@ The address is an externally owned account whose code is an EIP-7702 delegation 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 88 -> 60, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

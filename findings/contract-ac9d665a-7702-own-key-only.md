@@ -16,7 +16,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xac9d665a297b9900beeaab49c50d230fa4778082#code
   copies: 150
-  family: 1af9a3b9dd1d6fa64e0e7b71ebd7ffe0
+  family: '0x2b6ce204a8a343140778348f8b876340783140b25e0c1e774cbacd523c0b554c'
 value:
   usd: 1
   whose: users

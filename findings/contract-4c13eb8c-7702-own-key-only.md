@@ -1,7 +1,7 @@
 ---
 id: contract-4c13eb8c-7702-own-key-only
 format: 2
-title: Account's funds lock if it takes guardian logic as real code
+title: Account's signed requests stop if it takes guardian logic as real code
 status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
@@ -30,7 +30,7 @@ value:
 activity:
   txs_90d: null
   last: null
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to logic with another key, before this account takes real code.
 evidence_level: bytecode
 sources:
@@ -46,6 +46,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran at the block: the account delegates to 0x11c22299; own/other show its signed entry accepts the account's own key and refuses another; the logic has no ERC-1271 selector; the account has nonce 13 and 0.00000623 ETH; as real code its key recovers nothing and it cannot send, so its funds lock. Candidate with no open question."
   claims: "d09229dacbcc7ec09ca4b23e634c1bc654004e98491c61be13220392d3932bc2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own/other (account's key accepted, another key reverts 0x30cd7471), deleg, no1271, bal and nonce pass at the block; EIP-8151 ref backs that its signed requests stop as real code"
+  claims: "b0d16a0adf9b56bd793ae29c20c806eaab6e5473687ab3d851e37d7e9992af39"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (6 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "9360adca4f90a371dc7349b8667a26067b18f76b222f0892d9a18a2c4452d858"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own/other show the signed entry takes only the account's key; deleg, no1271, bal and nonce pass; title, text and liveness agree that signed requests stop."
+  claims: "2e5f7622597385dce8c9ad9eda38c01d7b72c2b0d1b3ffee16300ac28292b782"
 related: []
 checks:
 - id: own
@@ -123,7 +141,7 @@ checks:
 ---
 ## What happens
 
-This account delegates to unverified guardian logic at 0x11c22299 through EIP-7702, which keeps working. Its signed request accepts only the account's own key. As real code the account's own key recovers nothing, and it cannot send transactions, so its funds lock.
+This account delegates to unverified guardian logic at 0x11c22299 through EIP-7702, which keeps working. Its signed request accepts only the account's own key. As real code the account's own key recovers nothing, so its signed requests stop.
 
 ## Evidence
 
@@ -134,13 +152,18 @@ This account delegates to unverified guardian logic at 0x11c22299 through EIP-77
 
 ### Mechanism
 
-The account's code is the EIP-7702 delegation to 0x11c222991bfb46a14653babf3bea028405cbd584, unverified guardian logic. Its signed entry 0xb5893d42 accepts a 65-byte signature that recovers to address(this): the call checks own and other differ only in the signing key, and another key reverts 0x30cd7471. The logic has no ERC-1271 selector. As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; as real code the account's own key would recover nothing, and EIP-3607 stops it sending, so its funds lock.
+The account's code is the EIP-7702 delegation to 0x11c222991bfb46a14653babf3bea028405cbd584, unverified guardian logic. Its signed entry 0xb5893d42 accepts a 65-byte signature that recovers to address(this): the call checks own and other differ only in the signing key, and another key reverts 0x30cd7471. The logic has no ERC-1271 selector. As a delegation address(this) is the account and ecrecover still returns it under EIP-8151; as real code the account's own key would recover nothing, and EIP-3607 stops it sending; whether its funds lock is the open question below.
 
 ### Checks
 
-Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0.00000623 ETH; value.usd rounds to 0); nonce 13. The logic's call checks were re-run at the block. The study's delegate scan lists 1 account delegated to this logic at the block; this card is it and has no copies. Ruled out: an ERC-1271 path (no isValidSignature selector); a direct unsigned path (the signed entry checks the signature against the account; another key reverts).
+Header facts read at block 26,650,000 by tools/new_finding.py: the account's code is a 23-byte delegation to this logic; value $0 (0.00000623 ETH; value.usd rounds to 0); nonce 13. The logic's call checks were re-run at the block. The study's delegate scan lists 1 account delegated to this logic at the block; this card is it and has no copies. Ruled out: an ERC-1271 path (no isValidSignature selector).
+
+### Questions
+
+- Reviewer (#3522): performUpkeep (0x4585e33b) has no caller check and, while the guardian is active (it expires 2027-06-16), sweeps the listed tokens and ETH above 0.001 to the destination the account stored (0xc770f2ee1d4730b5a724574421be077a81c90334), with no signature. Until then the funds do not lock if the account takes real code; after expiry they would. Is the card's impact funds-locked, or liveness until expiry? It needs a call check of performUpkeep from a stranger and a read of the expiry before it can be confirmed.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: re-filed on this delegating account from the delegate-logic card (task #3490); scaffolded at block 26,650,000.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

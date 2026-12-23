@@ -1,11 +1,11 @@
 ---
 id: contract-e33da1d4-fixed-signer
 format: 2
-title: BABYCOIN withdrawals stop if the fixed signer's account takes real code
+title: BABYCOIN claimants' withdrawals stop if the fixed signer takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Withdrawals need a signature from one signer fixed in the code; it breaks only if that key moves
-  to real code.
+justification: Claimants send their own signed withdrawals and cannot make the fixed signer vouch; nothing replaces
+  the signer.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,10 +24,38 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: 'Keep the signer''s account free of real code, or sign out the remaining tokens first: the signer cannot
   be replaced.'
 evidence_level: bytecode
 checks:
+- id: claimant-sends
+  call: '0xe33da1d4d71140f61189d28d4ce847dfc9b7f1f1'
+  data: '0x744fb6ca00000000000000000000000000000000000000000000000000000000000004ac00000000000000000000000000000000000000000000000d8d726b7177a8000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041e7ea77d7fd126e3240af0226e28fd5e9296c6d596b81e1db14673ca021bef5fb080b83ce5a04846aa26d25995b0e9e3f2d13befa169353160c8ebdf7cf6f089a1c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x456825cc37bb817fbb83f3a79e193ed493b4eecf'
+  at: 14977713
+  is: '0x'
+  says: the one signed withdrawal on chain passes when its claimant 0x4568...eecf sends it, at the block before it ran
+  for: [what, justification]
+- id: bound-to-sender
+  call: '0xe33da1d4d71140f61189d28d4ce847dfc9b7f1f1'
+  data: '0x744fb6ca00000000000000000000000000000000000000000000000000000000000004ac00000000000000000000000000000000000000000000000d8d726b7177a8000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041e7ea77d7fd126e3240af0226e28fd5e9296c6d596b81e1db14673ca021bef5fb080b83ce5a04846aa26d25995b0e9e3f2d13befa169353160c8ebdf7cf6f089a1c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  at: 14977713
+  reverts_with: Invalid signature
+  says: the same withdrawal sent by any other address is refused, so the signature is bound to the claimant who sends it
+  for: [what, justification]
+- id: paid-claimant
+  logs: '0xd2cb4366d8111d65ebff6c29852fef7a1628ae80'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  from: 14977714
+  to: 14977714
+  topics:
+  - '0x000000000000000000000000e33da1d4d71140f61189d28d4ce847dfc9b7f1f1'
+  - '0x000000000000000000000000456825cc37bb817fbb83f3a79e193ed493b4eecf'
+  count: 1
+  says: that withdrawal paid BABYCOIN from this contract to the claimant who sent it
+  for: [what]
 - id: signer-const
   bytecode: '0xe33da1d4d71140f61189d28d4ce847dfc9b7f1f1'
   has: 7f0000000000000000000000007768b3500fa7f9174aa3579c5a3c35e2f4c3026a73ffffffffffffffffffffffffffffffffffffffff16
@@ -118,12 +146,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (0x744fb6ca) compares the ecrecover result with the constant signer 0x7768b350\u2026026a pushed from the code; balance, token, signer code and owner/paused check out at the block"
   claims: "61569eef42f86919be284031e8f8c460617b78f1cf6614a3c489fc71735f15a2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw recovers a signature bound to its sender and compares it with a signer pushed as a code constant (signer-const, recover); the one withdrawal passes for its claimant and reverts Invalid signature from any other sender (claimant-sends, bound-to-sender) and paid that claimant (paid-claimant), so claimants send and cannot make the signer vouch; no setter replaces the constant: unfixed third-party, INFORMATIONAL migration notice. Every check re-ran ok."
+  claims: "341fa03462c7906beddb04a8fea5fd9bf6d39eb5364f58008c5c9272c5dbb102"
 related: []
 ---
 
 ## What happens
 
-This contract pays out BABYCOIN through withdraw, which accepts only a signature that recovers to one signer address fixed in its code. If that signer's account takes real code, every withdrawal fails; an EIP-7702 delegation keeps working. It holds 99,750 BABYCOIN at the block.
+This contract pays out BABYCOIN through withdraw, which takes a signature bound to the claimant who sends it and recovering to one signer fixed in code. Claimants cannot make that signer vouch, and nothing replaces it: if its account takes real code, every withdrawal fails. It holds 99,750 BABYCOIN.
 
 ## Evidence
 
@@ -137,6 +171,10 @@ withdraw(uint256,uint256,bytes) (selector 0x744fb6ca) hashes its arguments, reco
 
 ### Checks
 
+- Amended EIP-8151: the one withdrawal on chain (block 14,977,714) was sent by its claimant 0x4568...eecf, who is neither
+  the signer nor the owner, and paid that claimant; replayed from another address it reverts 'Invalid signature', so
+  the signed message binds the sender. Claimants who lose send the transaction and cannot make the fixed signer vouch
+  (unfixed: third-party). The tokens came from 0xbc81...ffae in block 14,222,542, neither the owner nor the signer.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: fixed gas: the recovery forwards GAS to the precompile (DUP6 GAS STATICCALL), so it does not break with nobody migrating.
 - Ruled out: a setter: the dispatcher has 11 selectors (pause, unpause, paused, owner, transferOwnership, renounceOwnership, token, signer, nonce, CLAIM_CALL_HASH_TYPE, withdraw); none replaces the signer, which is a code constant, and none moves tokens without a signature.
@@ -151,3 +189,4 @@ withdraw(uint256,uint256,bytes) (selector 0x744fb6ca) hashes its arguments, reco
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: #3445: kept with unfixed: third-party; claimants send their own signed withdrawals.
