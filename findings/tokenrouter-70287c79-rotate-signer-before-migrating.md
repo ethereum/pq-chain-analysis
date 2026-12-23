@@ -120,6 +120,14 @@ checks:
   says: Wormhole's own documentation lists this address as the Ethereum Settlement Token Router
   for:
   - project
+- id: project-source
+  source: '0xe33c682aa6f7f6e31f0e861aaccd7db9c002b965'
+  file: src/TokenRouter/assets/State.sol
+  line: 20
+  has: abstract contract State is ITokenRouterState, WormholeCctpTokenMessenger {
+  says: the implementation's verified source builds the router on Wormhole's CCTP token messenger
+  for:
+  - project
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol
@@ -198,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify (WormholeCctpTokenMessenger.sol 302), immutable core (55), with-caller/t-caller and owner upgrade (Admin.sol 83) settle it"
   claims: "e7f83b6b47f31c269ccef1a3c3958b62647f24c5faf2a116ee3cf19509efc217"
+- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the fill, verify and upgrade checks re-run ok, and the project claim (wormhole) is now backed by a re-run source check: the router's verified State contract inherits Wormhole's own CCTP token messenger. No other finding here covers this issue."
+  claims: "d2c174ead9ff044fa0e3609b142bf64f362814c2a066d4ddda5fb39f62fc5602"
 related:
 - tokenrouter-70287c79-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -233,3 +247,4 @@ redeemFill (RedeemFill.sol 26-70) calls verifyVaaAndMint (51): the immutable Wor
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-22: team name backed by a re-run check (#4199).

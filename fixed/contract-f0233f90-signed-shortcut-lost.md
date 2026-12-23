@@ -465,6 +465,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its two owner keys (one ECDSA, one P-256), the ECDSA key check, the direct execute path and its 0 ETH and 15 raw USDT balance hold on the re-run checks."
   claims: "dadeefd17d11d1bbbc0820143e07ded49d735373bbe775a0a8171727db84880a"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "b7ccbbf89e695e76f781d9431bcd1147b76f6f20f86ce8e6013e906e265eb967"
 related: []
 ---
 
@@ -496,7 +507,7 @@ Proxy 0xf023… is 93 bytes: it reads the EIP-1967 implementation slot and deleg
 - Ruled out: P-256 owner: validator 2 uses precompile 0x100; ECDSA recovery forwards all gas, so the price change fails nothing.
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy.
 - Ruled out: value: 0 ETH, 15 raw USDT (about $0.000015, rounds to $0); unpriced tokens not scanned.
-- Ruled out: unused-implementation: this 93-byte contract is an initialized proxy with two owners (initialize reverts InvalidInitialization), not the logic; the other 114,469 copies are their own rows.
+- Ruled out: unused-implementation: this 93-byte contract is an initialized proxy with two owners (initialize reverts InvalidInitialization), not the logic.
 - Ruled out: amended text: the owner's account can vouch for its signature in the transaction; the direct call stays open.
 
 ### History

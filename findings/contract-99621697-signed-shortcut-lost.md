@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Before the owner account takes real code, call execute directly, or upgrade to code that asks an owner with
   code by ERC-1271.
 evidence_level: bytecode
@@ -168,6 +169,11 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -198,12 +204,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 v0.6 SimpleAccount-style proxy of unverified 0xf0bfad0c (bytecode): signed operations count only for the owner's ECDSA key (a valid signature from another key returns 1; no ERC-1271; no ow..."
   claims: "e692bd2890bf2d48327f6c8533b989df56b3468760ac4227f922b3d43249053e"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "8fcb4d763aa1630af4e41feda2c385e5d410a5cf443cb9c642b1914365a8c619"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account accepts a signed user operation when ECDSA recovers its owner. If the owner's account takes real code, signed and gasless operations fail; an EIP-7702 delegation keeps working. The owner can still call execute, or upgrade the account, directly with no signature.
+This ERC-4337 smart account accepts a signed user operation when ECDSA recovers its owner. If the owner's account takes real code, signed and gasless operations fail; the owner can still call execute, or upgrade the account, directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -230,3 +242,4 @@ The address is an ERC1967Proxy whose implementation slot points to 0xf0bfad0c5fd
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

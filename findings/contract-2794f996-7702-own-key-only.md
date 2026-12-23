@@ -280,6 +280,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run: the delegation, the unverified logic's ecrecover-to-ADDRESS compare, the missing ERC-1271 selectors and the real batch tx at block 23,288,518 hold."
   claims: "544aed1a8fca6ec28d3c845cd23c3ba934a45061852dc37947bfcabec0e11664"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's facts, bytecode and node calls hold on the re-run checks after the unbacked header clauses were dropped."
+  claims: "3dbbc332677288e0689a53292abf39e75e484904caa845df33ff4a0ecb21f855"
 related: []
 ---
 
@@ -307,7 +313,6 @@ The account's code is the 23-byte EIP-7702 delegation to 0xd5cf29d8832997b736bf2
 - Ruled out: stored key: owner() reverts; the only SLOAD is slot 0, the batch nonce, and the only SSTORE is the nonce bump.
 - Ruled out: another action: only 0x25ba5f6d, nonce() and domainSeparator() are dispatched; any other selector reverts.
 - Ruled out: unused implementation: this is the delegating account (delegation, nonce 1, slot 0 = 1), not the logic 0xd5cf29d8.
-- Ruled out: other copies: the row's data says 3 addresses run this code; the dossier lists none; this card covers this account only.
 - Ruled out: breaks by itself: the delegation keeps working under EIP-8151; the dossier lists no replay.
 - Ruled out: replay: the dossier has no scan or use data; the checks are direct calls at the block and at the account's past blocks.
 - Ruled out: old rating: the old row rated it LOW; a migration notice is INFORMATIONAL.

@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: no-vouch
 action: Call execute directly, or upgrade to logic with another owner, before the owner's account takes real code.
 evidence_level: bytecode
 checks:
@@ -124,6 +125,18 @@ checks:
   - action
   - justification
   - what
+- id: validate-sel
+  bytecode: '0x10c14bf223735f7a3f7a257bf20a51555e2c81fe'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -136,12 +149,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SimpleAccount clone: validateUserOp recovers the owner by ECDSA with no ERC-1271 selector; execute passes for the owner and reverts for others on chain."
   claims: "16443e058e3147f0e14385b19e38d104e50c51b9bba8ed7d5f38aadd76b0f646"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "d76e2a7cc589b8897220aec46021c4c5fd6126f579af82bebc8f51221f9ce541"
 related: []
 ---
 
 ## What happens
 
-This account, named FortuneFiProxy by its own source, runs user operations signed by its owner with ECDSA (no ERC-1271 route), but the owner can also call execute directly. If the owner's account takes real code, its signed user operations stop; the direct call keeps moving its funds.
+This account (FortuneFiProxy by its source) runs user operations signed by its owner with ECDSA, but the owner can also call execute directly. If the owner's account takes real code, signed operations stop; the direct call keeps moving funds, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -166,3 +185,4 @@ The address is a 133-byte ERC-1967 proxy named FortuneFiProxy, of an unverified 
 ### History
 
 - 2026-12-09: scaffolded and judged from a disassembly of the unverified implementation and on-chain calls.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 469
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; fallback-gated shows the fallback gated too; the 471-byte code's one ETH-sending CALL (0x17c) pays the caller."
   claims: "93e9ecb4849732ba114d90c221cd18e5046c9f305308311387e49f64fb4f5575"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: the only depositor is the contract's deployer; whose users to operator."
+  claims: "ea8dac54609589406474556122c4b2bf488cab996dcb33a057a6a8dc66df9e21"
 related: []
 checks:
 - id: "withdraw-selector"
@@ -155,6 +161,23 @@ checks:
   for:
   - "what"
   - "justification"
+- id: deployer
+  tx: '0x25c2fd94bc365ef4b32e744caec3ded7302d9bf9c864fb857c8e73992ca54306'
+  ok: true
+  says: 0x06959f59 deployed the contract in this transaction
+  for:
+  - whose
+  - notes
+- id: deployer-balance
+  call: '0xfd6759790d94ca60dc3cbf635e06eac681f1807d'
+  fn: balances_(address)(uint256)
+  args:
+  - '0x06959f59dba49a81c98ac17bc77193d720180808'
+  is: '300000000000000000'
+  says: the deployer's recorded balance is 0.3 ETH, all the contract holds
+  for:
+  - whose
+  - notes
 ---
 
 
@@ -176,9 +199,11 @@ The unverified runtime code keeps balances in a mapping read by balances_(addres
 ### Checks
 
 At block 26,664,000: balances_(0x0695...) gives 0.3 ETH, equal to the contract balance; withdraw from 0x0695... (no code, 56 transactions) succeeds; from WETH it reverts with "sorry humans only"; with a state override that gives 0x0695... one byte of code it reverts with the same reason; the fallback called from WETH reverts with the same reason. The contract holds 0.3 ETH.
+- Whose: the one depositor, 0x06959f59, is the account that deployed the contract; its 0.3 ETH is the whole balance and nobody else is recorded, so it is the operator's.
 
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-20: checked by parithosh:01a25a43-beea (#3947): the fallback found to reach the same gated payout; What, justification and Mechanism corrected; code-size, balance and fallback checks added.
 - 2026-12-20: #3960 read at block 26,670,000 (all transaction senders): 1 depositor owed 0.30000000 ETH; 0 refused today (0.00000000 ETH); 0 delegated, 0 contracts.
+- 2026-12-23: #4849: the only depositor is the contract's deployer; `whose` users to operator.

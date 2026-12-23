@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Replace the signer with setPendingVerifyingSigner and rotateVerifyingSigner before that signer's account
   moves to real code.
 evidence_level: bytecode
@@ -104,6 +105,18 @@ checks:
   says: another caller is refused with OwnableUnauthorizedAccount
   for:
   - action
+- id: validate-sel
+  bytecode: '0x55c2b0764a6410287dc0c306f54bf3fa4898285b'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -129,12 +142,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Stored ECDSA signer (slot 2, no code, nonce 0) is checked with ecrecover and no 1271; owner-only setPendingVerifyingSigner/rotateVerifyingSigner exist, so PQ-17 INFORMATIONAL fits."
   claims: "e89f544e69e0ba3fc229b0f38cf62a43ab42c4e2c21d0ebea5b0c628165e2907"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "27195a28d4af869a3c5dfaf2f0a395400ddfdc884d8af705481ab6995e9542e0"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors gas for operations signed with ECDSA by one stored signer. If that signer moves its account to real code, its signatures stop validating until the owner installs a new signer. An EIP-7702 delegation keeps working.
+This ERC-4337 paymaster sponsors gas for operations signed with ECDSA by one stored signer. If that signer moves its account to real code, its signatures stop validating until the owner installs a new signer; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -158,3 +177,4 @@ The implementation (unverified, OpenZeppelin 5.x style ECDSA errors, UUPS, Ownab
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -4,8 +4,8 @@ format: 2
 title: Launchpool claims stop if its signer's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: If the signer's account takes real code, users' claims revert; users send the claim and cannot make
-  the signer vouch.
+justification: Breaks only if the signer's account takes real code; the team's Safe can grant the role that replaces
+  the signer.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -25,7 +25,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: third-party
 action: Replace the signer with changeDefaultSigner or changeLaunchpoolSigner before the signer's account takes
   real code.
 evidence_level: source
@@ -233,6 +232,34 @@ checks:
   for:
   - action
   - evidence-2
+- id: grantcall
+  call: '0x7208496805fbc7b3179ed633db7eb8d237438dd6'
+  fn: grantRole(bytes32,address)()
+  args:
+  - '0x2714cbbaddbb71bcae9366d8bf7770636ec7ae63227b573986d2f54fffacb39d'
+  - '0x1111111111111111111111111111111111111111'
+  from: '0xC8Cbf6DA545bF01A7E35f0FA5506983493229a15'
+  is: 0x
+  says: the default admin Safe can grant the developer role
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: grantdenied
+  call: '0x7208496805fbc7b3179ed633db7eb8d237438dd6'
+  fn: grantRole(bytes32,address)()
+  args:
+  - '0x2714cbbaddbb71bcae9366d8bf7770636ec7ae63227b573986d2f54fffacb39d'
+  - '0x1111111111111111111111111111111111111111'
+  from: '0x00000000000000000000000000000000000000aa'
+  reverts_with: '0xe2517d3f'
+  says: a caller without the admin role cannot grant the developer role
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
 - id: implslot
   storage: '0x7208496805fbc7b3179ed633db7eb8d237438dd6'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -348,24 +375,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawClaim(s) require ECDSA.recover equal to getLaunchpoolSigner(poolId) or defaultSigner; if that signer has real code, users' claims revert; users send and cannot make the signer vouch; developer role or admin Safe can replace it (third-party)."
   claims: "20f6fb85b5f76ca1307364a138495db5e3063a4655bf8754ee2f9ac91321066a"
+- who: "reader-179, DeepSeek"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: claim signatures recover to the pool's signer, and the default admin Safe can grant the developer role that replaces it."
+  claims: "11ae323df90bf27e0fa0f181f0392033223fd1b9b17d2748bd0a9d62a8a81767"
 related: []
 ---
 
 ## What happens
 
-A vested claim is paid when the signer stored for its pool, or the default signer, signs it with ECDSA. If that signer's account takes real code, users' claims revert until the team replaces the signer; users send the claim, so the signer's code cannot vouch. An EIP-7702 delegation still works.
+A vested claim is paid when the signer stored for its pool, or the default signer, signs it with ECDSA. If that signer's account takes real code, users' claims revert until the signer is replaced; the team's Safe can grant the developer role that replaces it. An EIP-7702 delegation still works.
 
 ## Evidence
 
 - The [verified implementation](https://etherscan.io/address/0xee2ee9be5c797434b2cb47ea0f8a7529f347d3e7#code) recovers each claim signature with ECDSA and requires it to equal the signer stored for the pool, or the default signer.
-- [changeDefaultSigner](https://etherscan.io/address/0xee2ee9be5c797434b2cb47ea0f8a7529f347d3e7#code) and changeLaunchpoolSigner let a developer replace the signer; the [default admin](https://etherscan.io/address/0xc8cbf6da545bf01a7e35f0fa5506983493229a15) can grant that role and owns the proxy admin that can upgrade.
+- [changeDefaultSigner](https://etherscan.io/address/0xee2ee9be5c797434b2cb47ea0f8a7529f347d3e7#code) and changeLaunchpoolSigner let a developer replace the signer; the [default admin](https://etherscan.io/address/0xc8cbf6da545bf01a7e35f0fa5506983493229a15), a 3-of-5 Safe, can grant that role and owns the proxy admin.
 - The default signer [0xD72B…EbA4](https://etherscan.io/address/0xd72b10f5ea60ded1b0ead84310684b3cc46eeba4) has no code at the block, and the contract is not paused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdrawClaim (MonLaunchpool.sol 189-234), withdrawClaims (238-319) and withdrawClaimsAndLock (326-406) each require getLaunchpoolSigner(pool.id) == ECDSA.recover(_hashTypedData(pool, totalClaimAmount), signature); _hashTypedData (412-430) puts msg.sender in the signed struct as the user. getLaunchpoolSigner (178-183) returns launchpoolSigner[poolId], or defaultSigner when that is zero. ECDSA.recover (ECDSA.sol 89-169) calls ecrecover at line 142 and treats address(0) as InvalidSignature (line 143), reverting ECDSAInvalidSignature (line 167). Under EIP-8151 ecrecover returns empty for an account with real code unless its own code vouched in the same transaction, so such a signer makes every claim revert; the user who sends the claim cannot make the signer's code vouch. defaultSigner is 0xD72B10F5…EbA4 (no code, nonce 0); getLaunchpoolSigner(0) returns it. defaultSigner is written in initialize (153) and by changeDefaultSigner (473-479); launchpoolSigner by changeLaunchpoolSigner (489-492); both onlyRole(DEVELOPER_ROLE). DEVELOPER_ROLE's admin is DEFAULT_ADMIN_ROLE, held by defaultAdmin 0xC8Cbf6DA…9a15 (Safe, 3/5), which can grant it (AccessControlUpgradeable 143; AccessControlDefaultAdminRulesUpgradeable 102-107). The EIP-1967 admin 0x6c1efb…8765 is a ProxyAdmin owned by the same Safe, with upgradeAndCall.
+withdrawClaim (MonLaunchpool.sol 189-234), withdrawClaims (238-319) and withdrawClaimsAndLock (326-406) each require getLaunchpoolSigner(pool.id) == ECDSA.recover(_hashTypedData(pool, totalClaimAmount), signature); _hashTypedData (412-430) puts msg.sender in the signed struct as the user. getLaunchpoolSigner (178-183) returns launchpoolSigner[poolId], or defaultSigner when that is zero. ECDSA.recover (ECDSA.sol 89-169) calls ecrecover at line 142 and treats address(0) as InvalidSignature (line 143), reverting ECDSAInvalidSignature (line 167). Under EIP-8151 ecrecover returns empty for an account with real code unless its own code vouched in the same transaction, so such a signer makes every claim revert until replaced by the team's Safe. defaultSigner is 0xD72B10F5…EbA4 (no code, nonce 0); getLaunchpoolSigner(0) returns it. defaultSigner is written in initialize (153) and by changeDefaultSigner (473-479); launchpoolSigner by changeLaunchpoolSigner (489-492); both onlyRole(DEVELOPER_ROLE). DEVELOPER_ROLE's admin is DEFAULT_ADMIN_ROLE, held by defaultAdmin 0xC8Cbf6DA…9a15 (Safe, 3/5), which can grant it (AccessControlUpgradeable 143; AccessControlDefaultAdminRulesUpgradeable 102-107). The EIP-1967 admin 0x6c1efb…8765 is a ProxyAdmin owned by the same Safe, with upgradeAndCall.
 
 ### Checks
 
@@ -375,12 +408,13 @@ withdrawClaim (MonLaunchpool.sol 189-234), withdrawClaims (238-319) and withdraw
 - Ruled out: a signature another party holds and relies on (PQ-15): the claim is submitted in the same call that checks it.
 - Ruled out: a direct payout without the signature: the only token transfers are the safeTransferFrom calls in the three claim functions, behind the signer check (lines 194, 262, 354).
 - Ruled out: an unset or dead signer: defaultSigner is 0xD72B…EbA4, nonzero, with no code and nonce 0 at the block; getLaunchpoolSigner(0) returns it.
-- Ruled out: a paused or closed path: paused() is false at the block; pause and unpause are onlyRole(DEVELOPER_ROLE), which the default admin can grant.
-- Ruled out: the amended EIP-8151 covering it: the user submits the claim in their own transaction and the signer's code cannot vouch there; it stays with unfixed third-party.
+- Ruled out: a paused or closed path: paused() is false at the block; pause is onlyRole(DEVELOPER_ROLE).
+- Ruled out: a key lost for good: the setters are onlyRole(DEVELOPER_ROLE); its admin DEFAULT_ADMIN_ROLE is the Safe 0xC8Cbf6DA…9a15 (3/5), which can grant it (grantcall) and owns the ProxyAdmin.
 - Ruled out: this address being an unused implementation: it is the proxy holding the state (defaultSigner, defaultAdmin, unpaused), running 0xee2ee9be…d3e7.
-- Ruled out: the row's old note: it described mint() in ERC721V1.sol, a file in the proxy's source bundle; the code the proxy runs is MonLaunchpool (0xee2ee9be…), with claim functions and setters.
+- Ruled out: the row's old note: it described mint() in ERC721V1.sol; the code the proxy runs is MonLaunchpool (0xee2ee9be…), with claim functions and setters.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: unfixed removed; the team's Safe can grant the developer role.

@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Before moving the owner's address to real code, call the account directly from it, or upgrade the account
   to ask it through ERC-1271.
 evidence_level: bytecode
@@ -167,6 +168,11 @@ checks:
   says: the account has no deposit at the entry point
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -198,12 +204,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the bytecode ECDSA recovery against the stored owner, a foreign key refused, the owner direct execute and upgradeTo paths with other callers refused, the stored owner and the balance. PQ-19 at INFORMATIONAL fits, and the card stays a candidate because the logic is bytecode evidence."
   claims: "166af58bcb9141676970bef916d010e91e6cfe7c47b35c32e969d734507c264c"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the other findings are copies at other addresses."
+  claims: "5000de5df9d097358fce08295efdff2d6c280d957d19645757fd4cae35f2fc69"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account runs entry point operations signed by its owner with ECDSA. If the owner's address takes real code, those signed operations fail; an EIP-7702 delegation keeps working. The owner can still call the account directly. It has never run an operation and holds no ETH or deposit.
+This ERC-4337 account runs entry point operations signed by its owner with ECDSA. If the owner's address takes real code, those signed operations fail; the owner can still call the account directly, and no vouch can be set in the bundler's validation. It has run no operation and holds nothing.
 
 ## Evidence
 
@@ -228,3 +240,4 @@ The address is an EIP-1967 proxy to unverified code 0x4cc8335e with the ERC-4337
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 63
 impact: liveness
+unfixed: no-vouch
 action: Replace the signer with setVerifyingSigner before moving the signer key's account to real code.
 evidence_level: bytecode
 checks:
@@ -141,6 +142,11 @@ checks:
   says: the implementation never asks a signer through ERC-1271
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -170,12 +176,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validate-ok returns 0 and 1 with slot 13 (verifyingSigner) overridden; signer is owner and an EOA; set-owner/set-other show the owner can rotate it; no ERC-1271 in code"
   claims: "0f8e4cf8d13423fcf84a6b96c0951062676f2121e39658984acb680b37f7f301"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored signer key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "2b0f8bdbf4149e4e18dd212706719ccbb84f15b0c0601edefaa245a4125d7906"
 related: []
 ---
 
 ## What happens
 
-This paymaster pays EntryPoint gas for user operations that carry a signature from its stored signer key. If that key's account moves to real code, the paymaster rejects them; an EIP-7702 delegation keeps working. The owner, the same key, can set a new signer.
+This paymaster pays EntryPoint gas for user operations that carry a signature from its stored signer key. If that key's account moves to real code, the paymaster rejects them; the check runs in the bundler's transaction, so no vouch can be set. The owner, the same key, can set a new signer.
 
 ## Evidence
 
@@ -201,3 +213,4 @@ An EIP-1967 UUPS proxy for an unverified ERC-20 gas paymaster (EntryPoint v0.7).
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
