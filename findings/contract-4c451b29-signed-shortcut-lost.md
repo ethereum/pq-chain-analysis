@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Call the account directly, or upgrade it to logic that accepts the new account, before moving the owner
   key's account to real code.
 evidence_level: bytecode
@@ -147,6 +148,18 @@ checks:
   says: the account holds no ETH
   for:
   - what
+- id: validate-sel
+  bytecode: '0x4cc8335e1368e1f7fcadced71d34da6e60a8a699'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -177,12 +190,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the bytecode ecrecover and owner comparison in the unverified logic 0x4cc8335e, the owner direct execute and upgradeTo paths with other callers refused, the stored owner and the balance. PQ-19 at INFORMATIONAL fits, and the card stays a candidate because the logic is bytecode evidence."
   claims: "8140cecaa59079fc7640ddd0f7609b36783b916cdb70e5724999df943cba6e5e"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "9c2bc0f10cbaa6b4a57a5933c987c615be164192fdc7bffc639810132fa122c2"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account runs operations its owner signs with an ECDSA key. If the owner's account takes real code, those signatures stop counting; an EIP-7702 delegation keeps working. The owner can still call and upgrade it directly. It holds no ETH and has run no signed operation.
+This ERC-4337 smart account runs operations its owner signs with an ECDSA key. If the owner's account takes real code, those signatures stop counting; the owner can still call and upgrade it directly, and no vouch can be set in the bundler's validation. It holds no ETH and has run none.
 
 ## Evidence
 
@@ -208,3 +227,4 @@ The address is an ERC-1967 proxy whose implementation slot holds 0x4cc8335e (unv
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

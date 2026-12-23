@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the tokens out first, before giving this account real code.
 evidence_level: bytecode
 checks:
@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code recovers the signer with ecrecover and reverts unless it is the account's own address. All 9 checks re-ran ok on the node at block 26,438,999."
   claims: "93027b8cadc1ffa5526863e91917865af30dc30ea44ebf349e548f9445ec102b"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok). The only change is impact, to liveness: value.usd is 0, and the account's token (about 0.0055 RLS, by its balanceOf check) has no market the card shows, which the lead's ruling on #3895 rates liveness. The no-pool search is provenance in History and no claim rests on it. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "80c012d2a4221dadf5bb48d8a4818979b38627672329e72e1a3025baa8be7ebb"
 related: []
 ---
 
@@ -175,3 +181,4 @@ The address holds an EIP-7702 delegation to unverified code (no verified source)
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0, and the RLS it holds has no Uniswap V2 or V3 pool against WETH at the block, so no market shows it is worth something; the lead's ruling on #3895 (#3895).

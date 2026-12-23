@@ -1,11 +1,10 @@
 ---
 id: contract-a32d571f-rotate-signer-before-migrating
 format: 2
-title: Bridge validators must leave the set before their accounts take real code
+title: Bridge batches stop once two of its four validators' accounts take real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if validators migrate; with two of the four equal-power keys gone, no batch or new set
-  passes.
+justification: Anyone submits the validators' signatures, so bridge users cannot make them vouch; no direct call replaces the set.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,10 +23,19 @@ value:
 activity:
   txs_90d: 38
 impact: funds-locked
+unfixed: third-party
 action: Rotate each validator key out of the set with a signed set update before that validator's account takes
   real code.
 evidence_level: executed
 checks:
+- id: anyone-submits
+  call: '0xa32d571fa4dc0011539a0c2fbc8fdfba1dd9a76f'
+  data: '0x2ba5ab6900000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000026000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000440000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000019347bd0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000e1ad8f5e5183241f1f2dc99ab3d6dc6e4ce82b2b0000000000000000000000002bd81599f49b2fc5ec042ab82183a954850c1992000000000000000000000000e3ce654ff2604428eddbb49558fb21b3d63d11b0000000000000000000000000cf45559828212ebc0d690c6482e73f06fb9f5195000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001c67c17895e1686b154d025da69aa88ff7dc3dcce67e8b519155a2c7609087847550a9beedf5febd49fd9abd3f3f6c370ab02e54d1fbc2a0764cbbfaf5779d80a0000000000000000000000000000000000000000000000000000000000000001bf6b218875b28c2185767c92ac96805223417b4616a4345f9504c3435043512b553343c314383bb6a3785f7b8f5a2dd8e078aeaa7a4472a82b64c5149b82c737f000000000000000000000000000000000000000000000000000000000000001ba855d5dc331171849b4f14fa1a0fcbb29eecf82b943be0470351e5574c59117a0f246c61ef0b2e06547044e496c8720bbd00abc5ff3f3d24e1fe6a0f42ebef38000000000000000000000000000000000000000000000000000000000000001cd59ede73850befd3af09b0d477d9cd496c63d8bb607099b405007a96844ec0755965e666acff0eb0674d43d74ade055ed4f523ea27455c7028299fcc4a61ee2f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000113e100000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c52c1cd83ce0c055a79d125b361cba346c0fcae7'
+  from: '0x1111111111111111111111111111111111111111'
+  at: 26425860
+  is: '0x'
+  says: the batch that relayer 0xf7d4 submitted in block 26,425,861 also passes when an unrelated address submits it
+  for: [what, justification]
 - id: threshold
   bytecode: '0xa32d571fa4dc0011539a0c2fbc8fdfba1dd9a76f'
   has: 63aaaaaaaa
@@ -124,12 +132,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode has selector 0x027ecf18 (set-update) gated only on the 0xaaaaaaaa/2^32 threshold over slot 3's stored validator set; slot 5 (nonce) is 0, so rotation is still open"
   claims: "e0b825092e30594b52662532cf4732d1c61ec21e7e1aebd2a7d2d5c239e2474c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-runs as stated at the block: the batch input submitted from an unrelated address returns success (anyone-submits), the 0xaaaaaaaa threshold over a 2^32 total with four equal validators (checkpoint-4x) means two validators with real code leave only half the power, the set update 0x027ecf18 is itself signed by the validators (set-update, update-entry) and has never run (set-nonce), and the replay with real code at a signing validator fails. unfixed: third-party fits: the users who wait on batches cannot make the validators vouch. INFORMATIONAL migration notice, impact funds-locked with no unsigned exit for the 23,928 USDC."
+  claims: "0571aa4e699cb50fe23d5d8be386422ba9de891d7f989328cc5b44e1289c708e"
 related: []
 ---
 
 ## What happens
 
-This bridge sends out USDC batches that validators holding over two thirds of the voting power sign with ECDSA, and a new validator set needs the same signatures. A validator whose account takes real code stops counting; an EIP-7702 delegation keeps working.
+This bridge sends out USDC batches that validators holding over two thirds of the power sign with ECDSA, and anyone submits them. A validator whose account takes real code stops counting, and users waiting on a batch cannot make it vouch: two of the four equal validators stop every batch.
 
 ## Evidence
 
@@ -144,6 +158,9 @@ Unverified code, read from bytecode and a decompiler. Selector 0x2ba5ab69 takes 
 
 ### Checks
 
+- Amended EIP-8151: the batch replayed from an unrelated address at block 26,425,860 succeeds, so the submitter need not be a
+  validator and the users who lose cannot make a validator vouch (unfixed: third-party); the set changes only by
+  validators' signatures (0x027ecf18).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for validators with code: neither 0x1626ba7e nor 0x20c13b0b is in the bytecode.
 - Ruled out: a fixed gas amount: every STATICCALL in the code forwards GAS.
@@ -158,3 +175,4 @@ Unverified code, read from bytecode and a decompiler. Selector 0x2ba5ab69 takes 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: #3437: kept with unfixed: third-party; anyone submits the batch (check anyone-submits).

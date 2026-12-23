@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 1
-impact: funds-locked
+impact: liveness
 action: Keep the account on its EIP-7702 delegation, or sweep it empty, before its key holder gives it real code.
 evidence_level: source
 checks:
@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 7702 delegation to sweep code; sweepTokenToCollector onlyHub and requires recovery to address(this), no 1271; hub sweep tx cited; key holder still moves funds directly"
   claims: "75579c36a0182a6049fb067237b3e686698f48d9c989b57468f08a273ab608f0"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "f06371ffa74a86148542aa4428a5a6311b303c1bf045a8e3f631c07f0b5832d8"
 related: []
 ---
 
@@ -160,3 +166,4 @@ The address is an EOA with an EIP-7702 delegation to DelegatedSweepWallet (0xe07
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

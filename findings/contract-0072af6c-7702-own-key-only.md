@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or register a validator with another key via addValidator, before moving this
   account to real code.
 evidence_level: source
@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: the storage clone logged no ValidatorStatusUpdated from its creation (block 24,949,337) to the block (vstat), so only the built-in ECDSA validator is registered. All 12 checks re-ran ok on the node at block 26,438,999."
   claims: "b519233fd166d3347e2cab72ddd4e1931b6212a7dfed2705f0b30ed5dc25a8a2"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "2426adac904f05bd9cc82ca75a682b5ffc45488a5b0441a9d1acb41b1af15e35"
 related: []
 ---
 
@@ -212,3 +218,4 @@ The account (an EOA with an EIP-7702 delegation to WalletCore) runs batches thro
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: the storage clone's ValidatorStatusUpdated logs from its creation (block 24,949,337) to the block are none (vstat): no validator other than the built-in ECDSA one is registered.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

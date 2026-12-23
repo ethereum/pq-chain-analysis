@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 48018
 impact: liveness
+unfixed: no-vouch
 action: Set a new verifying signer with changeVerifyingSigner from the owner before the current signer's account
   takes real code.
 evidence_level: executed
@@ -216,6 +217,18 @@ checks:
   says: anyone else is refused
   for:
   - whose
+- id: validate-sel
+  bytecode: '0x7a956fd329d0c616f2d1dde98bb35694f397df46'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -244,12 +257,18 @@ reviews:
     one can get sponsorship without the signature, so not the automation ruling; the live owner can changeVerifyingSigner.
     Collected fees are the operator''s (owner sweep plus postOp fee accounting). LOW -> INFORMATIONAL PQ-17, liveness.
     Refuter objected only to whose; the reader set operator with its checks and resubmitted ACCEPTED.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored verifying signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "4d2f2fc9d6248124d5e5c2a32707db05bee9b234f5770b3e0b3a16a27905e64a"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors an operation only when its ECDSA signature recovers to the verifying signer the owner stores. If that signer's account takes real code, sponsored operations fail until the owner sets another signer; an EIP-7702 delegation keeps working.
+This ERC-4337 paymaster sponsors an operation only when its ECDSA signature recovers to the verifying signer the owner stores. If that signer's account takes real code, sponsored operations fail until the owner sets another signer; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -277,3 +296,4 @@ Unverified; read from bytecode, decompiler as a lead. validatePaymasterUserOp (0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-04: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

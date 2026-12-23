@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Call the wallet directly from the owner account once it has real code; its user operations and signatures
   stop counting.
 evidence_level: bytecode
@@ -166,6 +167,11 @@ checks:
   says: grantOwnership refuses non-owners
   for:
   - evidence-2
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -195,12 +201,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode validateUserOp accepts the real hash and rejects another; owner's direct execute and grantOwnership succeed, stranger refused; no 1271 call"
   claims: "ec2b1d2b33422ad4bda44ef039e010ec45aea052d00af5a7ba1c5924ee04b908"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "c99646bf8c239d11cfe78c8455229cf52729aa58ee6c873148d2809dcf1a984e"
 related: []
 ---
 
 ## What happens
 
-This smart wallet holds no ETH; one owner key acts through ECDSA-signed user operations or by calling the wallet directly. If the owner's account takes real code, its signatures stop counting; its direct calls keep working.
+This smart wallet holds no ETH; one owner key acts through ECDSA-signed user operations or by calling the wallet directly. If the owner's account takes real code, its signatures stop counting and its direct calls keep working; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -226,3 +238,4 @@ The address is an ERC1967 proxy to unverified code at 0xd920690dbce161953383d5e3
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
