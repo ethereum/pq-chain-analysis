@@ -2,7 +2,7 @@
 id: contract-9f2170aa-stipend-locked-payout
 format: 2
 title: "A coin-flip game pays wins only by a transfer in the oracle's callback"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the oracle's callback pays a win, by transfer, and it runs once; a coded winner loses its win and its stake."
 category: migration-notice
@@ -157,7 +157,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show nobody has played yet a card holder's 0.02 ETH bet is accepted, and the oracle's callback pays a win of 0.04 ETH by transfer while a coded player gets nothing; the code hash matches the confirmed card's."
+  claims: "e8ae6b87e2f30a62f3db3bf7d096fc7e2e6fcc78d1189bca1da2a32518680cc0"
 related: []
 ---
 
