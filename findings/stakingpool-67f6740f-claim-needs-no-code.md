@@ -2,7 +2,7 @@
 id: stakingpool-67f6740f-claim-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot claim this pool''s rewards'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a staker moves its account to code; then the claim refuses it until the governor allows it.'
 category: migration-notice
@@ -174,7 +174,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a1e6-13f3-72b2-b931-13870a8721d5, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the proxy runs the gated code, getReward refuses a staker with code unless the governor sets allowContract or the allowlist (run through the proxy), withdraw still returns the stake, the governor can set it, and no other card covers this address"
+  claims: "1e921a51495eef4ff89a4b551a9420151cd6b20a5606f1dbb85f89d3e039f32a"
 related: []
 ---
 
@@ -191,7 +197,7 @@ This staking pool pays a staker's rewards only when the staker's account has no 
 
 ### Mechanism
 
-This is a proxy; it runs the code at 0xe7499c93. getReward() and getReward(address), which anyone can call for a staker, both read the staker's code hash and pay only the staker. Before paying they refuse a blocklisted staker, and a staker with code unless allowContract is set or the staker is on the allowlist. withdraw returns the stake and has no such check; exit withdraws and then claims, so it fails with the claim. Unclaimed rewards stay recorded per account. The governor can allow every account with code (allowContract) or a single one (allowlist) with setConfig, and the proxy's admin can replace the code; nothing obliges either to.
+This is a proxy; it runs the code at 0xe7499c93. getReward() and getReward(address), which any account can call for a staker, both read the staker's code hash and pay only the staker. Before paying they refuse a blocklisted staker, and a staker with code unless allowContract is set or the staker is on the allowlist. withdraw returns the stake and has no such check; exit withdraws and then claims, so it fails with the claim. Unclaimed rewards stay recorded per account. The governor can allow every account with code (allowContract) or a single one (allowlist) with setConfig, and the proxy's admin can replace the code; nothing obliges either to.
 
 ### Checks
 
