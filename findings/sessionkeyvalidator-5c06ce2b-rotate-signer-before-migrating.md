@@ -151,6 +151,31 @@ checks:
   says: ZeroDev's own repository lists this address as the SessionKeyValidator of its Kernel v2.1 to v2.4 deployments
   for:
   - project
+- id: team-kernel
+  source: '0x5c06ce2b673fd5e6e56076e40dd46ab67f5a72a5'
+  file: src/validator/SessionKeyValidator.sol
+  line: 158
+  has: Kernel.execute.selector
+  says: 'the validator is written for the Kernel account: it checks calls against Kernel''s own functions'
+  for:
+  - project
+- id: team-kernel-impl
+  call: '0x5de4839a76cf55d0c90e2061ef4386d962e15ae3'
+  fn: isAllowedImplementation(address)(bool)
+  args:
+  - '0xf048ad83cb2dfd6037a43902a2a5be04e53cd2eb'
+  is: true
+  says: Kernel's factory allows the verified Kernel account 0xf048ad83
+  for:
+  - project
+- id: team-source
+  source: '0x5de4839a76cf55d0c90e2061ef4386d962e15ae3'
+  file: src/factory/AdminLessERC1967Factory.sol
+  line: 7
+  has: https://github.com/zerodevapp/kernel
+  says: that factory's verified source gives ZeroDev's repository, zerodevapp/kernel, as Kernel's home
+  for:
+  - project
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -183,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds on the node: the deployed code matches the verified SessionKeyValidator source, enable stores the session under the account's own call and disable removes it, the recovery is a plain ecrecover with no ERC-1271 magic in the deployed code, and the owner-side plain-call rotation supports the covered reading with no unfixed"
   claims: "f08e83685fcebf26ec8d1444790b457ac94f1283b4e41fd8fd488b2c23483f67"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team name now rests on Kernel's verified factory, which names zerodevapp/kernel as Kernel's repository, and on the validator's use of Kernel; every check passes again and no other claim changed."
+  claims: "cad5ac184c013fb3099a23ca33f74db2d3e0c87def963ac09e97baa05911aa4b"
 related: []
 ---
 
@@ -218,3 +249,4 @@ enable(bytes) (selector 0x0c959556) stores SessionData(merkleRoot, validAfter, v
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4840: the team name backed by Kernel's verified factory.
