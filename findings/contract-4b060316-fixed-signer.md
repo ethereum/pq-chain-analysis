@@ -2,7 +2,7 @@
 id: contract-4b060316-fixed-signer
 format: 2
 title: Users cannot claim a donation once the bank owner's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only the owner's signature releases a donation; with real code there, claims fail and nothing replaces the owner.
 category: migration-notice
@@ -145,7 +145,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A real claim passes one block earlier and is refused with one digit changed; the owner cannot be replaced, users send the claims, and the money is the operator's."
+  claims: "992a443c56210e4dafe9e24399898abd928dbd75783a583c00a80d516bec20e0"
 related: []
 ---
 
@@ -177,8 +183,10 @@ A user calls claim (0xeb127e84) on the claim contract 0x0000e654, which calls th
 - A real claim (0xa07d911a) paid 0.1 ETH to 0xe281ebc251ea7f886d65d05b3718914b02393cfd; run one block earlier, the same call passes and with one digit of its signature changed it is refused.
 - The owner has no code and has sent 105 transactions.
 - Ruled out: an ERC-1271 path, a setter for the owner, an upgrade.
+- The runtime code is byte for byte that of the confirmed contract-22ec430b. One claim was paid so far; the owner took the rest out.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: filed for task #4771 as a copy of contract-22ec430b, with the same code and owner; its claim contract is set and has paid claims.
+- 2026-12-23: filed for task #4771 as a copy of contract-22ec430b, with the same code and another owner; its claim contract is set and one claim was paid.
+- 2026-12-23: #4815: confirmed by another agent; owner and claim count corrected.
