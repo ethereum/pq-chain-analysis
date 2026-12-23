@@ -2,7 +2,7 @@
 id: tokenconversionmanager-89e6943c-rotate-signer-before-migrating
 format: 2
 title: 'TokenConversionManager: replace the signer before its account moves to real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The stored authorizer signs conversions; the owner can set a new key and rotate it before its account takes real code.'
 category: migration-notice
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 action: Set a new authorizer with updateAuthorizer, and replace that key before its account takes real code.
-evidence_level: onchain
+evidence_level: source
 checks:
 - id: in-recover
   source: '0x89e6943ce8cc550e3ab91217d1feacf4d665d1ee'
@@ -273,7 +273,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a34b-9375-727a-83da-89f3f105e675, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The verified source requires the stored authorizer's ecrecover and the owner Safe can replace it by a direct call, so the path is dormant and the migration notice holds."
+  claims: "d4a0fbb33618afff8287e889c1477eea2644df6349cac16a16f6605080f07b87"
 related:
 - tokenconversionmanager-69857350-rotate-signer-before-migrating
 - tokenconversionmanager-0e91cca2-rotate-signer-before-migrating
@@ -312,3 +318,4 @@ At the block the owner and the authorizer are the Safe 0x2f17d7cc (2 of 3, live)
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4844: filed as a copy in use of tokenconversionmanager-69857350.
+- 2026-12-23: #4855: confirmed; the owner Safe can replace the authorizer by a plain call, so the path is dormant and the amended EIP-8151 covers it.

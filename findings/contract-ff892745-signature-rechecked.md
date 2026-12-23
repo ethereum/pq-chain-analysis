@@ -2,7 +2,7 @@
 id: contract-ff892745-signature-rechecked
 format: 2
 title: 'Channel hub loses its balance if the user''s account takes real code'
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'No update path, and on the chain''s record what is left is the hub''s own money: only the operator''s funds are at stake.'
 category: voided-by-migration
@@ -99,6 +99,14 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: "the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price"
   for: [what]
+- id: challenge-registry
+  ref: https://github.com/connext/indra/blob/92a0d619ad4302eb171843f878a60a259077260d/modules/contracts/contracts/adjudicator/ChallengeRegistry.sol
+  says: "the dispute registry records challenges and outcomes and has no function that moves ETH or tokens"
+  for: [what, notes]
+- id: conditional-target
+  ref: https://github.com/connext/indra/blob/92a0d619ad4302eb171843f878a60a259077260d/modules/contracts/contracts/funding/ConditionalTransactionDelegateTarget.sol
+  says: "a dispute's outcome is paid only when the multisig delegatecalls this target, which reads the registry's outcome"
+  for: [what, notes]
 - id: user-deposit
   tx: '0xece70035d40c900684ae8ff6d4039ef65d8c20849b77054dc1ccfa5df8fe30de'
   to: '0xff8927454c3796124e7f00121616b8c495c7f893'
@@ -182,7 +190,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a34b-9375-727a-83da-89f3f105e675, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both user deposits left in co-signed payouts and only the hub's 20 DAI remains; every exit, disputes included, needs both owners' signatures and the proxy cannot change."
+  claims: "fb82be37edfb9a0dc1a472bc448f332f309f220a6b68d56ec6937f695937a253"
 related:
 - contract-635f7d62-signature-rechecked
 ---
@@ -201,9 +215,9 @@ This Connext Indra channel pays out only by a transaction both owners signed. Th
 
 ### Mechanism
 
-The address is a fixed proxy that delegates to Indra's MinimumViableMultisig master copy 0x1239fc3a (unverified; its bytecode carries Indra's message prefix and revert reasons, and matches the source at connext/indra 92a0d619). Its only state-changing functions are setup, refused once owners are set, and execTransaction, which requires each owner's ECDSA signature over the transaction hash and then runs the call. Indra pays every exit this way, so each owner relies on the other's signatures it already holds. There is no timeout path: neither owner can take anything out alone. If either owner's account takes real code, every held transaction with its signature fails. The proxy has no upgrade function.
+The address is a fixed proxy that delegates to Indra's MinimumViableMultisig master copy 0x1239fc3a (unverified; its bytecode carries Indra's message prefix and revert reasons, and matches the source at connext/indra 92a0d619). Its only state-changing functions are setup, refused once owners are set, and execTransaction, which requires each owner's ECDSA signature over the transaction hash and then runs the call or delegatecall. Indra pays every exit this way, so each owner relies on the other's signatures it already holds. A dispute's result is paid by that same execTransaction: the ChallengeRegistry only records challenges and outcomes, and the conditional-transaction target pays an outcome when the multisig delegatecalls it. There is no timeout path and no exit that avoids the other owner's signature. If either owner's account takes real code, every held transaction with its signature fails. The proxy has no upgrade function.
 
-State: the user deposited 0.04787 ETH (block 9,961,726), the hub 20 DAI (9,961,730). Co-signed payouts sent that ETH to 0xcbec1558 (9,961,751) and a second deposit of 0.05366 ETH (9,961,788) to 0x9b7b2b4f (9,961,792), each less 3 wei. What is left, 20 DAI and 6 wei, is on the chain's record the hub's.
+State: the user deposited 0.04787 ETH (block 9,961,726), the hub 20 DAI (9,961,730). Co-signed payouts sent that ETH to 0xcbec1558 (9,961,751) and a second deposit of 0.05366 ETH (9,961,788) to 0x9b7b2b4f (9,961,792), each less 3 wei. The withdrawn record is the user's two deposits less 6 wei, so the user's part is nothing and the hub's part is all 20 DAI and 6 wei: 100%, `whose` is operator.
 
 ### Checks
 
@@ -213,11 +227,14 @@ State: the user deposited 0.04787 ETH (block 9,961,726), the hub 20 DAI (9,961,7
 - Sourcify and Etherscan for 0xff8927454c3796124e7f00121616b8c495c7f893: not verified
 - value at block 26,660,000: 0.00 ETH + 1 priced token = $20
 - Ruled out: an exit the hub can make alone: execTransaction needs both signatures, and setup is refused.
+- Ruled out: an exit through a dispute: the registry only records challenges and outcomes, and the multisig pays an outcome through execTransaction, so it needs both signatures too.
 - Ruled out: a user share on chain: both of its deposits left again, and no DAI ever did.
 - All calls and token transfers of the channel were read from Xatu, from its first in April 2020 to the block; the balances and the counters match them. The only one after April 2020 is an airdrop of 27,568 BTT (0xc6699281) in block 14,171,841, which neither owner paid in.
+- Whose arithmetic: the withdrawn record 0.101532639708475486 ETH is the user's two deposits less 6 wei, so the hub's part is 100% of the 20 DAI and 6 wei left.
 - Rating: as contract-635f7d62: only the operator's money is left. An off-chain payment to the user would leave no trace on chain; nothing points to one.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4844: filed as another channel of contract-635f7d62's master copy, rated from its own state.
+- 2026-12-23: #4855: confirmed; the dispute path read, and no exit avoids the other owner's signature.
