@@ -2,7 +2,7 @@
 id: contract-3e78f37b-signed-shortcut-lost
 format: 2
 title: Signed unlock vouchers stop if the unlocker key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Signed unlock vouchers stop if the unlocker's account takes real code; the unlocker can still call unlock directly.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A voucher passes only when its signature recovers to an unlocker; the unlocker's direct unlock still passes with code at its account, so only the signed shortcut is lost."
+  claims: "7ab60e96b3c085d18f35fee247b1b9193825146d37832cd2070b002ae588fad1"
 related: []
 checks:
 - id: impl-slot
@@ -283,6 +289,48 @@ checks:
   - what
   - evidence-1
   - notes
+- id: signed-refused
+  call: '0x3e78f37b3902be9e0b3d370339294489023dc1f5'
+  data: '0x2b0229a0000000000000000000000000bddc20ed7978b7d59ef190962f441cd18c14e19f000000000000000000000000000000000000000000000000000000006b25a907000000000000000000000000f600b9042d4e01552fff5aa579944d3f930e5dd9000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000419c145a4daa5be29156488e5acc30921e44dfe5f4d89ed27c4eae90df17b034840d7a32477458935bd03b7e147207f7f4a03ab3a4cbb19e3a9a4ac361b56948901c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xaf2358e98683265cbd3a48509123d390ddf54534'
+  reverts_with: Wrong signature
+  says: a voucher that another key signed is refused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: signed-passes
+  call: '0x3e78f37b3902be9e0b3d370339294489023dc1f5'
+  data: '0x2b0229a0000000000000000000000000bddc20ed7978b7d59ef190962f441cd18c14e19f000000000000000000000000000000000000000000000000000000006b25a9070000000000000000000000003680e2c4a1b8ba1ecdabc886b8237a481659732b000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000419c145a4daa5be29156488e5acc30921e44dfe5f4d89ed27c4eae90df17b034840d7a32477458935bd03b7e147207f7f4a03ab3a4cbb19e3a9a4ac361b56948901c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xaf2358e98683265cbd3a48509123d390ddf54534'
+  override:
+    '0x3e78f37b3902be9e0b3d370339294489023dc1f5':
+      stateDiff:
+        '0x6624177288670b8a8bef4bf7a67312d92179460bd7942cd357180c320731a901': '0x0000000000000000000000000000000000000000000000000000000000000001'
+  is: 0x
+  says: the same voucher passes once the key that signed it holds the role
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: direct-with-code
+  call: '0x3e78f37b3902be9e0b3d370339294489023dc1f5'
+  fn: unlock(address,address)()
+  args:
+  - '0xbddc20ed7978b7d59ef190962f441cd18c14e19f'
+  - '0xaf2358e98683265cbd3a48509123d390ddf54534'
+  from: '0xf600b9042d4e01552fff5aa579944d3f930e5dd9'
+  override:
+    '0xf600b9042d4e01552fff5aa579944d3f930e5dd9':
+      code: '0x60006000fd'
+  is: 0x
+  says: the unlocker's direct unlock still passes when its account has code
+  for:
+  - what
+  - justification
+  - action
+  - notes
 ---
 
 ## What happens
@@ -291,7 +339,7 @@ This hook reverts transfers for blacklisted addresses. A blacklisted address cal
 
 ## Evidence
 
-- [Implementation](code/25c4da4d712333c8993c5324c2b9157df772c56b4cab3c2bf6ca51a6c148bfbe.sol) recovers the unlockByUser signer with ecrecover and requires UNLOCKER_ROLE and a recent timestamp.
+- [Implementation](code/25c4da4d712333c8993c5324c2b9157df772c56b4cab3c2bf6ca51a6c148bfbe.sol) takes unlockByUser only if the signature recovers to an UNLOCKER_ROLE holder: another key's is refused, run at the block.
 - [Transfers](https://etherscan.io/address/0x975bd2ab5fa5929d07b0c82c7b5b06df5287bff9#code) call assureCanTransfer, which reverts BLACKLIST for a blacklisted sender.
 - [Proxy](https://etherscan.io/address/0x3e78f37b3902be9e0b3d370339294489023dc1f5) runs the implementation; unlocker 0xF600… holds UNLOCKER_ROLE and has no code.
 
@@ -301,21 +349,21 @@ This hook reverts transfers for blacklisted addresses. A blacklisted address cal
 
 0x3e78f37b... is an EIP-1967 TransparentUpgradeableProxy (implementation slot 0x668c1dae..., admin slot ProxyAdmin 0xc7f3995a..., whose owner() is 0xF600b904...). The implementation has no verified source; the linked file is its decompiled runtime code at block 26,660,000. It is an anti-bot hook: tokens call assureCanTransfer(sender, from, to, amount) (0x5d37a8dd); it reverts "BLACKLIST" for a blacklisted from and "SUPER BLACKLIST" for a super-blacklisted to. Blacklisted addresses sit in a per-token set (slot 0xa1) read by getBlacklist(token); setParameters configured 11 tokens.
 
-unlockByUser(token, timestamp, unlocker, signature) (0x2b0229a0) lets a blacklisted caller leave that set: it requires block.timestamp - timestamp < 300 ("Signature is timeout"), hasRole(UNLOCKER_ROLE, unlocker) ("Wrong unlocker address"), ecrecover of the message == unlocker ("Wrong signature"), then removes the caller from the set. There is no ERC-1271 branch and no code check before ecrecover. UNLOCKER_ROLE is 0x54c9b4c8..., read from slot 0x97.
+unlockByUser(token, timestamp, unlocker, signature) (0x2b0229a0) lets a blacklisted caller leave that set: it requires block.timestamp - timestamp < 300 ("Signature is timeout"), hasRole(UNLOCKER_ROLE, unlocker) ("Wrong unlocker address"), ecrecover of the message == unlocker ("Wrong signature"), then removes the caller from the set. UNLOCKER_ROLE is 0x54c9b4c8..., read from slot 0x97.
 
 At block 26,660,000 the only UNLOCKER_ROLE holder is 0xF600b904..., an account with no code (nonce 98); it also holds DEFAULT_ADMIN_ROLE and owns the ProxyAdmin. 0x7f61be44... also holds it (no code, nonce 0). The same key can do the same act by a direct call: unlock(token, user) (0xe674a0bd) requires UNLOCKER_ROLE and removes user from the same per-token set (a call from 0xF600b904... succeeds at the block), and removeBlacklist(token, users[]) (0x0dfbe128) does the same for DEFAULT_ADMIN_ROLE. The admin can also replace the unlocker with addUnlocker (0xeb90dde8) and removeUnlocker (0x2075e548).
 
-State: 19 addresses are blacklisted across four of the eleven tokens (12 in 0x1ab052db..., 4 in 0x259ce0cb..., 2 in 0x5c39ef4b..., 1 in 0xbddc20ed...), and 3 are on the super blacklist. unlockByUser and unlock were never called in all history (no trace with either selector from block 15,680,481 to 26,660,000); the calls are assureCanTransfer and _checkPair plus admin calls. The path is open today: the unlocker has no code and holds the role, and blacklisted addresses exist.
-
-Under EIP-8151 an unlocker whose account takes real code stops recovering, so unlockByUser fails for its vouchers; it loses only the signed shortcut, since it can call unlock directly and the admin can replace it.
+State: 19 addresses are blacklisted across four of the eleven tokens (12 in 0x1ab052db..., 4 in 0x259ce0cb..., 2 in 0x5c39ef4b..., 1 in 0xbddc20ed...), and 3 are on the super blacklist. unlockByUser and unlock were never called up to block 26,660,000. The path is open today: the unlocker has no code and holds the role, and blacklisted addresses exist.
 
 ### Checks
 
 - Header facts read at block 26,660,000 (as_of 2026-12-18): proxy slots, ProxyAdmin owner, roles, code and nonce of the unlocker, blacklists, and value (0 ETH).
 - Ruled out an ERC-1271 branch: the decompiled verifyMessage calls ecrecover directly.
-- Ruled out PQ-15: the signature is checked in the call that uses it, and the unlocker can revoke by calling addBlacklist and can be replaced by the admin.
 - Ruled out PQ-17: the unlocker can do the same act by a direct call (unlock(token, user)), so PQ-19 applies.
+- Covered: the caller of unlockByUser is the blacklisted address, so the unlocker cannot send it, but it does the same act for that address with unlock, also with code at its account. That is why there is no `unfixed`.
+- State read again at block 26,692,000: same implementation, same unlocker without code, no transaction from it since block 26,660,000.
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py; filed from #4062, a lead of #4008's scan.
+- 2026-12-23: #4835: confirmed by another agent; the signed path and the direct path with code at the unlocker run.
