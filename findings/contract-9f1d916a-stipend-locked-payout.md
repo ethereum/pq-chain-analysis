@@ -2,7 +2,7 @@
 id: contract-9f1d916a-stipend-locked-payout
 format: 2
 title: "NanoPyramid pays queued participants only by sends a later entrant triggers"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays."
 category: migration-notice
@@ -137,7 +137,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show the queue empty yet accepting a 0.1 ETH entry, and a later entry pays the head 0.14 ETH by send while a coded one gets nothing; the code hash matches the confirmed card's."
+  claims: "45e896bf637e624b46dddd1f83344de41881a3d0e0a7dba01055e0a5502d0351"
 related: []
 ---
 
