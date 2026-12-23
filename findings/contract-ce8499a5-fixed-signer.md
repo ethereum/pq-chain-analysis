@@ -2,7 +2,7 @@
 id: contract-ce8499a5-fixed-signer
 format: 2
 title: Voucher holders cannot redeem ETH if the deployer's signing key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the deployer's account takes real code; the key is set only at deployment and voucher holders go unpaid.
 category: migration-notice
@@ -78,7 +78,7 @@ checks:
 - id: signer-nonce
   nonce: "0xed625c9aba1245fa8e22eb1f1825881517a9dce7"
   is: 53
-  says: the signer has sent 53 transactions
+  says: the signer's nonce is 53, so the account is in use
   for:
   - evidence-2
 - id: next-nonce
@@ -194,7 +194,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify pays the caller only for a voucher signed by the address in slot 0; the code's one SSTORE is the nonce in slot 1, and the signer is a 7702 delegation that still recovers."
+  claims: "2282ac3fbc6da698f9f82e552f707cbf32ff6c59ebe350b93ac5be99c7d22176"
 related: []
 ---
 
@@ -205,14 +211,14 @@ This contract pays ETH to whoever calls verify with a voucher for the next nonce
 ## Evidence
 
 - [verify](https://etherscan.io/address/0xce8499a59b0a9501e278fdbe5c6918741e5a71d6#code) recovers the signer of nonce and amount, requires it to equal the address in storage slot 0, then pays the caller.
-- The [signer](https://etherscan.io/address/0xed625c9ABa1245Fa8e22eb1f1825881517A9DCE7), the deployer, has sent 53 transactions and is an EIP-7702 delegation, which still signs.
+- The [signer](https://etherscan.io/address/0xed625c9ABa1245Fa8e22eb1f1825881517A9DCE7), the deployer, is an EIP-7702 delegation, which still signs.
 - One voucher was redeemed, and the contract still holds [0.08 ETH](https://etherscan.io/address/0xce8499a59b0a9501e278fdbe5c6918741e5a71d6).
 
 ## Reviewer notes
 
 ### Mechanism
 
-verify(nonce, amount, v, r, s) (selector 0x2a5bb563) requires nonce to equal nextNonce and the balance to cover amount. It recovers the signer of the prefixed message whose 32 bytes are the packed nonce and amount (not their hash), and requires it to equal the address in slot 0. It then stores nextNonce + 1 and sends amount to msg.sender with transfer. The runtime code has one SSTORE, the nonce update in slot 1, so slot 0 is written only at deployment; there is no owner, setter, DELEGATECALL or proxy slot. The voucher names no recipient: whoever holds it and calls verify is paid. Holders send verify with vouchers they received; they lose the payout when the key does not vouch, and its holder loses nothing by that: third-party. The signer can still sign a voucher and redeem it from its own account, whose wallet then vouches in the same transaction; that takes the rest out but does not pay a voucher's holder. The same deployer made contract-0d42e238-fixed-signer at its next nonce, with the same shape and a hashed message.
+verify(nonce, amount, v, r, s) (selector 0x2a5bb563) requires nonce to equal nextNonce and the balance to exceed amount. It recovers the signer of the prefixed message whose 32 bytes are the packed nonce and amount (not their hash), and requires it to equal the address in slot 0. It then stores nextNonce + 1 and sends amount to msg.sender with transfer. The runtime code has one SSTORE, the nonce update in slot 1, so slot 0 is written only at deployment; there is no owner, setter, DELEGATECALL or proxy slot. The voucher names no recipient: whoever holds it and calls verify is paid. Holders send verify with vouchers they received; they lose the payout when the key does not vouch, and its holder loses nothing by that: third-party. The signer can still sign a voucher and redeem it from its own account, whose wallet then vouches in the same transaction; that takes the rest out but does not pay a voucher's holder. The same deployer made contract-0d42e238-fixed-signer at its next nonce, with the same shape and a hashed message.
 
 ### Checks
 
@@ -233,3 +239,4 @@ verify(nonce, amount, v, r, s) (selector 0x2a5bb563) requires nonce to equal nex
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: judged for task #4673 from the disassembly, the state at the block and calls with overrides.
+- 2026-12-23: #4701: the code read again. Its one storage write is the nonce in slot 1, so nothing replaces the signer. whose stays users. The count of 53 transactions is dropped: 53 is the signer's nonce, which its delegation raised too. Confirmed.
