@@ -2,7 +2,7 @@
 id: contract-7a6aa2e2-stipend-locked-payout
 format: 2
 title: "Auction refunds bidders only by a send its manager makes"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the manager refunds and pays bidders; a coded bidder's payment fails, and it can't claim it."
 category: migration-notice
@@ -147,7 +147,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show the last round ended and the manager's draw reopening it, and before the last real refund the manager's call pays a bidder 0.004 ETH while a coded one gets nothing; the code hash matches the confirmed card's."
+  claims: "faf2c93100a24bf0ff11f3a7f7d5fbc839e89aba442cc6eb79573b4d751d69ea"
 related: []
 ---
 
