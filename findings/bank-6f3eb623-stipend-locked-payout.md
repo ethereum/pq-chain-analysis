@@ -2,7 +2,7 @@
 id: bank-6f3eb623-stipend-locked-payout
 format: 2
 title: "Bank's closing call wipes a depositor whose account refuses its payment"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "The manager's call returns most deposits by unchecked send and clears them; a coded depositor loses its deposit."
 category: migration-notice
@@ -149,7 +149,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show Bank empty yet accepting a 0.1 ETH deposit, and the manager's decay pays a stored depositor 0.1 ETH by send while a coded one gets nothing; the code hash matches the confirmed card's."
+  claims: "c8f7b7d4a90cca3ca1a29d65955fce2b9a028b80d33a0268a14a7202dc30f251"
 related: []
 ---
 
