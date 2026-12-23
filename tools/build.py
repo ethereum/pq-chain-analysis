@@ -44,6 +44,7 @@ STUDY_SECTIONS = ("Goal", "Setup", "Procedure", "Reproduce", "Results", "Limits"
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 ADDRESS = re.compile(r"^0x[0-9a-f]{40}$")
 TX = re.compile(r"^0x[0-9a-f]{64}$")
+PRECOMPILES = frozenset((*range(0x01, 0x12), 0x100))  # ecrecover to the BLS12-381 ones, and P-256 (EIP-7951)
 COMMIT = re.compile(r"[0-9a-f]{40}")
 PATTERN_HEADING = re.compile(r"^## (PQ-\d+): (.+)$", re.M)
 CATEGORY_ITEM = re.compile(r'^- \*\*([a-z][a-z-]*)\*\* \("([^"]+)"\):', re.M)
@@ -194,6 +195,9 @@ def override_problem(ov) -> str | None:
     for a, spec in ov.items():
         if not isinstance(a, str) or not ADDRESS.match(a):
             return f"{a!r} is not a lowercase 0x address, quoted"
+        if int(a, 16) in PRECOMPILES:  # #4859: clients answer a replaced precompile differently
+            return (f"{a} is a precompile, and clients do not all run a replaced one: sign with a test key and put its "
+                    "address in the signer's slot with `stateDiff`")
         if not isinstance(spec, dict) or not spec or not set(spec) <= {"code", "state", "stateDiff"}:
             return f"{a}: `code`, `state` or `stateDiff`, nothing else"
         if "state" in spec and "stateDiff" in spec:
@@ -854,7 +858,10 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
               ("a balance, which it does not take", '{"' + other + '": {"balance": "0x1"}}', "nothing else"),
               ("an empty map", "{}", "a map of address"),
               ("a short slot", '{"' + other + '": {"state": {"0x01": "0x' + "0" * 64 + '"}}}', "maps slots to values"),
-              ("an uppercase address", '{"0x' + "A" * 40 + '": {"code": "0x6000"}}', "lowercase 0x address"))],
+              ("an uppercase address", '{"0x' + "A" * 40 + '": {"code": "0x6000"}}', "lowercase 0x address"),
+              ("replaced ecrecover", '{"0x' + "0" * 39 + '1": {"code": "0x6000"}}', "is a precompile"),
+              ("replaced P-256 verification", '{"0x' + "0" * 37 + '100": {"code": "0x6000"}}', "is a precompile"),
+              ("an address just past the precompiles", '{"0x' + "0" * 38 + '12": {"code": "0x6000"}}', None))],
         *[(f"absent as {what}", {"change": (ed, "  fn: upgradeTo(address)\n  absent: true", f"  fn: upgradeTo(address)\n  absent: {value}")},
            "absent must be true or false")
           for what, value in (("a hex string", "'0x1626ba7e'"), ("bare hex", "1626ba7e"), ("a number", "1"), ("a list", "['0x1626ba7e']"))],
