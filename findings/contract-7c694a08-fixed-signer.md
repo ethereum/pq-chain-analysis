@@ -2,7 +2,7 @@
 id: contract-7c694a08-fixed-signer
 format: 2
 title: Users cannot claim a donation once the bank owner's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only the owner's signature releases a donation; with real code there, claims fail and nothing replaces the owner.
 category: migration-notice
@@ -129,12 +129,50 @@ checks:
   for:
   - what
   - justification
+- id: claim-refused
+  call: '0x7c694a0859fba9aafcf61b46ce49f34fdc26d9bb'
+  data: '0x4d61223e000000000000000000000000000000000000000000000000000000000000001c9c145a4daa5be29156488e5acc30921e44dfe5f4d89ed27c4eae90df17b034840d7a32477458935bd03b7e147207f7f4a03ab3a4cbb19e3a9a4ac361b56948900000000000000000000000000000000000000000000000000000000077359400'
+  from: '0x1111111111111111111111111111111111111122'
+  override:
+    '0x7c694a0859fba9aafcf61b46ce49f34fdc26d9bb':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x0000000000000000000000001111111111111111111111111111111111111122'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000000000000000000000000000000000000000000000'
+  reverts: true
+  says: with a claim contract set, a claim that another key than the owner's signed is refused
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: claim-passes
+  call: '0x7c694a0859fba9aafcf61b46ce49f34fdc26d9bb'
+  data: '0x4d61223e000000000000000000000000000000000000000000000000000000000000001c9c145a4daa5be29156488e5acc30921e44dfe5f4d89ed27c4eae90df17b034840d7a32477458935bd03b7e147207f7f4a03ab3a4cbb19e3a9a4ac361b56948900000000000000000000000000000000000000000000000000000000077359400'
+  from: '0x1111111111111111111111111111111111111122'
+  override:
+    '0x7c694a0859fba9aafcf61b46ce49f34fdc26d9bb':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x0000000000000000000000001111111111111111111111111111111111111122'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000000000000000000000000000000000000000000000'
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x000000000000000000000000121720bdf33f47e239a70ea9b7ded6d58105b3fb'
+  is: 0x
+  says: the same claim passes once the account its signature recovers to is the owner
+  for:
+  - what
+  - evidence-2
+  - notes
 sources:
 - who: "skylenet:T-01a2a1bc-aad1-765c-ac3e-ee8972b2205b, DeepSeek"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With a claim contract set in storage, a claim passes only when its signature recovers to the owner; nothing replaces the owner. Dormant until the owner sets a claim contract, as the card says."
+  claims: "fab1c04097bed0e05a86c9087f78c510abb816ecf713be2346cb2d6a6b7bbc5c"
 related: []
 ---
 
@@ -145,7 +183,7 @@ This donation bank pays ETH to a user who claims with a signature by the bank's 
 ## Evidence
 
 - The [bank](https://etherscan.io/address/0x7c694a0859fba9aafcf61b46ce49f34fdc26d9bb#code) names one owner and has no claim contract set at the block; the owner can set a claim contract by a direct call.
-- The [decompiled code](code/988bdef954bc562e70a40ec2f1d89d82f8527e9718c99d9800a576d7a545b424.sol) recovers the claim's signer and compares it with the owner, and has no function that changes the owner.
+- The [decompiled code](code/988bdef954bc562e70a40ec2f1d89d82f8527e9718c99d9800a576d7a545b424.sol) recovers the claim's signer and compares it with the owner (both run at the block), and has no function that changes the owner.
 - The [owner](https://etherscan.io/address/0x378d032c779c48ee382c9d8db22ba3cb23a1cac1) has no code at the block and has sent transactions.
 
 ## Reviewer notes
@@ -166,8 +204,10 @@ A claim contract (the address stored in caller, which the owner sets) calls the 
 - setCaller from the owner returns 0x; from another account it reverts "nice try".
 - The owner has no code and has sent 105 transactions.
 - Ruled out: an ERC-1271 path, a setter for the owner, an upgrade.
+- The two claim checks set a claim contract and an amount of zero in storage, because none is set and the bank is empty. The code is that of the confirmed contract-22ec430b, byte for byte.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: filed for task #4771 as a copy of contract-22ec430b, with the same code and owner; no claim contract is set here and it holds nothing. The sibling 0x4b060316 has its claim contract set and has paid claims.
+- 2026-12-23: filed for task #4771 as a copy of contract-22ec430b, with the same code and another owner; no claim contract is set here and it holds nothing. The sibling 0x4b060316, with the same owner, has paid one claim.
+- 2026-12-23: #4815: confirmed by another agent; the signature check run at this address, the owner corrected in the entry above.

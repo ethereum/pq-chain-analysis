@@ -2,7 +2,7 @@
 id: contract-8618be45-fixed-signer
 format: 2
 title: Hashrate reward claims stop once two keeper keys take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until two of three fixed keepers' accounts take real code; claimants cannot make them vouch.
 category: migration-notice
@@ -149,12 +149,29 @@ checks:
   - action
   - justification
   - what
+- id: other-keys
+  call: '0x8618be4590142a236689b25f784e4ff9279ae058'
+  data: '0xcddfeb8300000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b25a90700000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000041a92b32b15a681be75cfb67bfb0dbe768d201619847ac27538c2e09e9362783ce24371a7f90a94a49970b604c518be2165ca5a67519ea6a9d7fbd90158d9e44a61c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a4513d879abaf7ae7992e65802a383603978549a0a6c6a50f63b2cae042fbe5864843e059d103bdf0673760b0017f0859efda05e6ce03fdc510da30c3f675e9b1b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111122'
+  reverts_with: '0x42c8b573'
+  says: a heartbeat that two other keys signed is refused (BadSignatures)
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
 sources:
 - who: "skylenet:T-01a2a1bc-aad1-765c-ac3e-ee8972b2205b, DeepSeek"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two signatures of other keys are refused here; keepers are fixed in the code, claimants send the voucher, and the code differs from the confirmed contract only in fixed addresses and hashes."
+  claims: "1621b9d6170f8dba8d5549ae9d1d46fcab14be32033eac0fdd4bff7a5e2a5899"
 related: []
 ---
 
@@ -164,7 +181,7 @@ Rig owners claim hashrate rewards in WBTC with a voucher two of three keepers si
 
 ## Evidence
 
-- The [contract](https://etherscan.io/address/0x8618be4590142a236689b25f784e4ff9279ae058#code) compares the voucher's signers with three fixed keeper addresses and has no function that replaces a keeper; its fallback root is empty at the block.
+- The [contract](https://etherscan.io/address/0x8618be4590142a236689b25f784e4ff9279ae058#code) compares signers with three fixed keepers: a call that two other keys signed is refused, run at the block. No function replaces a keeper.
 - The [first keeper](https://etherscan.io/address/0x0d158f8ee87575c3bff3d82fb21ae5d426b405df) and the other two have no code at the block.
 - The [reward vault](https://etherscan.io/address/0xfb35fc8b7dce15465ba87ab33902f2742b3acad0) holds no WBTC, USDC, USDT or WETH at the block.
 
@@ -174,7 +191,7 @@ Rig owners claim hashrate rewards in WBTC with a voucher two of three keepers si
 
 The claim (0xebf9c6df) takes a voucher with two signatures, binds it to the caller, a 24-hour interval and a deadline, marks it used, and requires two different keepers among keeper0, keeper1 and keeper2, constants in the code; the vault then pays the claimant. Activation (0xa9339df4) takes the same two signatures. Two keepers also sign the heartbeat (0xcddfeb83), which stores the time and a Merkle root.
 
-Two exits need no voucher. A claim by Merkle proof needs the root in slot 0x11, which is empty and is written only by the heartbeat. forceDeactivate(uint256), which needs no signature 90 days after the last heartbeat, closes a rig and has the vault pay its accrued WBTC to the rig's stored owner. Closing rig 3 is refused at this address (0x80cb55e2), so the 90-day exit is not shown to work here. Keepers that no longer vouch stop claims and activations; claimants send the calls and cannot make the keepers vouch: third-party.
+Two exits need no voucher. A claim by Merkle proof needs the root in slot 0x11, which is empty and is written only by the heartbeat. forceDeactivate(uint256), which needs no signature 90 days after the last heartbeat, closes a rig and has the vault pay its accrued WBTC to the rig's stored owner. No rig was activated here, so closing rig 3 is refused (0x80cb55e2, NotActive); the confirmed contract of the same code shows that exit working. Keepers that no longer vouch stop claims and activations; claimants send the calls and cannot make the keepers vouch: third-party.
 
 ### Checks
 
@@ -188,8 +205,10 @@ Two exits need no voucher. A claim by Merkle proof needs the root in slot 0x11, 
 - The reward vault is 0xfb35fc8b7dce15465ba87ab33902f2742b3acad0 and holds no WBTC, USDC, USDT or WETH.
 - No transaction has called this address at the block; closing rig 3 is refused (0x80cb55e2).
 - Ruled out: ERC-1271 (no 1626ba7e); a setter (no keeper-management selector, no proxy).
+- The code differs from the confirmed contract-7c864e32's only in fixed addresses and a hash (keepers, vault, token contracts, domain).
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: filed for task #4771 as a copy of contract-7c864e32, with the same code apart from its keeper constants and vault; no claim or rig has been created here yet.
+- 2026-12-23: #4815: confirmed by another agent; the signature check run at this address, the refused exit explained.
