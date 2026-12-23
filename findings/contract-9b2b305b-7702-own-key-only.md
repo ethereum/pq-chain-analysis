@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeWithSig requires recover == address(this) (Cypher7702SwapExecutor.sol:105), other entries onlySelf (line 58); nonce 53 at both blocks and 2.47 ETH under a live delegation"
   claims: "195aa89da45e7dad8651947f704b4dd0c5692df989b357d39a136daf0aa1dcf7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 260 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "d7a18c55df77f84e370d5cc48b27e5bc9bf8a259f347c14be5b71498cc5b8810"
 related: []
 ---
 
@@ -173,3 +179,4 @@ The account's code is an EIP-7702 delegation to Cypher7702SwapExecutor (0xd5a7b2
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 267 -> 260, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

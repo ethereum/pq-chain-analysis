@@ -126,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: DelegateCollect.sol 39 and 65 send ETH or tokens out only if ecrecover equals address(this), with no other key or caller path; deleg and bal back whose users"
   claims: "1bd94a6474a32979be0f0b3d7e5e825a45563120aa6957b3390a4ea1627149f6"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 77 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "9bd3b912f3f37cffcd856deacc5f21b09759609bce62323a1cff77aa18bbca26"
 related: []
 ---
 
@@ -157,3 +163,4 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to Delegate
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 225 -> 77, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

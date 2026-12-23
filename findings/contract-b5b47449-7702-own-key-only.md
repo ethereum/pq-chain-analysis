@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode compares the recovered address with ADDRESS and reverts 0x5cd5d233; the logic has no CALLER opcode (disassembly at the block); 0 ETH, liveness matches"
   claims: "ba96a88af9bdb096a3f72c7c853cda2141af604dfb92f74843209593766d3e81"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 198 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "c76e4782db38839da055bb8604bdbef6659006276cd14d14688b7e8c886df97c"
 related: []
 ---
 
@@ -165,3 +171,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x6ed83f85518cb881
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 201 -> 198, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

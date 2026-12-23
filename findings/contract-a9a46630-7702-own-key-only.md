@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (5 ok); the only change is impact: value.usd is $16 (a header fact from the dossier, not re-read), so the lead's #3785 ruling makes it funds-locked."
   claims: "6c4fa37adb807a9ddd72440c3ee6e833baade88dd1547782945f0797acdfcd39"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 25 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "92fc565593be5177b76f0215b66d15f3675699efbc2183a6ba604e6bccddb806"
 related: []
 ---
 
@@ -207,3 +213,4 @@ The account holds only an EIP-7702 delegation to 0xeb96...ce54 (unverified, 8,70
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-19: copies 280 -> 25, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
 - 2026-12-20: impact set to funds-locked (was liveness): holds $16 by value.usd; the lead's ruling on #3785 (#3895).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

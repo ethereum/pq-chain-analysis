@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The account's 7702 delegate requires the recovered signer to equal ADDRESS (ownsig), a foreign signature reverts (ercreject), no 1271 path; only the stored factory executes"
   claims: "6e17a8849518fadc8efda281f2dc4fc5ca73efab29829e3643478756a8a81c36"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 30 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "25e596bb4527d03c92d151b88632595c64d84e2e70c692fd67f9ad4143d5032a"
 related: []
 ---
 
@@ -235,3 +241,4 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 delegation indicator 
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-19: copies 51 -> 30 in use (#3670).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

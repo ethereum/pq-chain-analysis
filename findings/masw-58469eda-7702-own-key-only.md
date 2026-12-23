@@ -204,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode and calls show executeBatch requires caller == named relayer and the recovered signer == the account (badsig, selfbad revert 0x8baa579f); no 1271; node backs balances and the batch"
   claims: "8de7cc02d12783206b46ffbe13426dc4a153e42004aa31e94e8eb4ed86f5dbfe"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 188 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "51caba9a2f50448a26942eb75a85496c90e59aab623552b6cc68924acb5b2791"
 related: []
 ---
 
@@ -239,3 +245,4 @@ The address is an EOA (nonce 1008) whose code is the EIP-7702 indicator to MASW 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 200 -> 188, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: family keyed by the delegate (#4933, #3670).

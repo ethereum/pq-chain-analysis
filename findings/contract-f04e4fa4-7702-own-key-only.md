@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Recovered signer must equal ADDRESS (self-sig bytecode); replays succeed under EIP-8151 and fail with real code; 0xb61d27f6/0xb6e0b5ae revert 0x48f5c3ed for a stranger (node, run here)"
   claims: "d771c96da06dacd6c2dbb3f1b078b8e3f037c7cb450439f9e40730e7bd9f66b7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 321 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "57eb24ed13711dfe79a35ccaa0729602f0cc92b0559ffbe820dd79269fc3ea55"
 related: []
 ---
 
@@ -172,3 +178,4 @@ The address is an externally owned account whose code is an EIP-7702 delegation 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 606 -> 321, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

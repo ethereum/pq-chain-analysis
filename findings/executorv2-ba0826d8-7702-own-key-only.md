@@ -252,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ExecutorV2.sol 74, 87-107, 270 and SanityChecks 17-27 gate batches on onlySelf or a signer equal to address(this); no 1271 (no1271); replays rself fail and r8151 succeed"
   claims: "74a996bf3667e9024507eccd69c29a7713254989267348fc89ffb3b664957898"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 137 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "a0cb83af32b6ad56a88912d289607e237d008b66ec30d838aef9afa98be88433"
 related: []
 ---
 
@@ -284,5 +290,6 @@ The address is an EOA (nonce 13) whose code is the EIP-7702 indicator to Executo
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-02: reviewed again, rewritten.
 - 2026-12-19: copies 1,399 -> 137 in use (#3670).
+- 2026-12-23: keyed by the delegate (#4933).

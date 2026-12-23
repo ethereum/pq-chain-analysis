@@ -224,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signed execute requires the recovered address == ADDRESS (bytecode, foreign call reverts InvalidSignature); unsigned execute and invalidateNonce revert OnlySelf; no 1271/4337; node backs balances"
   claims: "a6a06a8c900909a63d8994d33539eb89c452122667eed896faf998fa2edd57c6"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 165 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "0b89790e5758da5f3f1a4b5a9ef18aa4887ed2b7f024e30afeb03ebe6a4852aa"
 related: []
 ---
 
@@ -261,3 +267,4 @@ EOA (nonce 222) whose code is the EIP-7702 indicator to 0x242e...8713, unverifie
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-19: copies 3,805 -> 165, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

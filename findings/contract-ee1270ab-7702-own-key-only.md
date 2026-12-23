@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signed batch requires signer == ADDRESS (cmp, rexec 'invalid signature'); owner slot 0 zero and owner calls revert; other batch entries revert 'reentrant' with slot 2 = 0; 0.0009 ETH read"
   claims: "0fd7c8e200303f9262c3b81af33655ba34d8090dcc6bf23b84ad3fc0e054d403"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 33 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "47988234ca551a798712248d940697e44e816067c1619585dd9964ad94389e6e"
 related: []
 ---
 
@@ -248,3 +254,4 @@ An EOA (nonce 12) delegated by EIP-7702 to unverified logic 0x597c...06f1 (EIP-7
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-19: copies 779 -> 33, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: family keyed by the delegate (#4933, #3670).

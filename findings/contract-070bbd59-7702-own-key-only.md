@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: selfcmp compares the recovered signer with ADDRESS, gate limits execute and batch to the EntryPoint or the account, no1271 absent; deleg and bal back the 0.05 ETH"
   claims: "8b80026031876adb295ae4e3ead0208e30efdb9f96a97241f1d5d5a2d3322b37"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 25 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "5cd9b1723f6eec59ea6ebde1454fee8b2f9cb6364943b6b944d2c821c6ee6ac6"
 related: []
 ---
 
@@ -205,3 +211,4 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to unverifi
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-19: copies 281 -> 25, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

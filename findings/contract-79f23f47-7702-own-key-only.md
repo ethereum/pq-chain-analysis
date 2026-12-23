@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: DfnsSmartAccount.sol 47 requires ECDSA recover to equal address(this) before line 76 runs calls; only a nonce is stored (store) and no 1271 (no1271); deleg and bal back whose users"
   claims: "447b1d2dc30580545f68c2cc72dc86fcdd5604bef9776d4545de84c0284576ec"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 131 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "6d90e09636a71dd102fa4562876e6b08bb31de3e54c580d524818e4caa909c37"
 related: []
 ---
 
@@ -192,3 +198,4 @@ The address is an EOA whose code is the EIP-7702 indicator to DfnsSmartAccount 0
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 1,343 -> 131, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

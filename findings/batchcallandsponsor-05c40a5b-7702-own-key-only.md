@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BatchCallAndSponsor.sol:57,72-73,85 accepts only the account's own recovered key or self-call, with no ERC-1271 or stored key; the relno, badsig, selfno, btx and blog checks pass."
   claims: "8c51792567b15c7a17b893069f0d2ed1d1a24e8059a76a92387c9fc3a74e26d2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 60 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "d3f7429cab4b8fc85f8017346aec4859d6af66e3e933566d903cc0d32b1a3b84"
 related: []
 ---
 
@@ -247,3 +253,4 @@ The address is an EOA (nonce 4) whose code is the EIP-7702 indicator to BatchCal
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 81 -> 60, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

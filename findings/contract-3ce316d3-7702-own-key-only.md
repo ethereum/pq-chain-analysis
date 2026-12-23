@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Relayed batches need a signature recovering to ADDRESS (own, relayer, unauth); the self path (self, selfok) dies under EIP-3607; the immutable owner can only set relayers (owner-cannot-set)"
   claims: "62d5f31fbc379ba0d06e2623471939ff28fcfaabd19ef0a917d77ac7e8db2a65"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 242 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "7e9e15b732dd164874e079de474a175c9e9cb4f91ea256d58f8a765037688477"
 related: []
 ---
 
@@ -227,3 +233,4 @@ EOA (nonce 417) delegated by EIP-7702 to unverified logic 0x14eb85c766a24fa18a20
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-19: copies 267 -> 242 (#3670).
+- 2026-12-23: family keyed by the delegate (#4933, #3670).

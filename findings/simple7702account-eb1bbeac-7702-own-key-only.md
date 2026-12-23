@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Simple7702Account.sol 32, 36, 40 accept only a signer equal to address(this); execute needs self or EntryPoint (self, plain); uoptx and uoplog show its use"
   claims: "ea64c09ebf2f8fb5477041e0f22fb6ea285745a7e51514daab102a7c50315119"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 158 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "7b51d3b9342683f3397810248a0267e263f3c65c8bf7accd1d138e90da442a36"
 related: []
 ---
 
@@ -225,3 +231,4 @@ The address is an EOA (nonce 179) whose code is the EIP-7702 indicator to eth-in
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 464 -> 158, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

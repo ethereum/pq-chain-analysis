@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All four call entries require recover == address(this) (GasSponsor.sol:250-254, 281-284), isValidSignature too (line 209); 0.0435 ETH and 1.14 USDC read at the block"
   claims: "f749453d556593c3ceefef43a68ae986341f8db8cbff04732e77d887605fb9a3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 27 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "430771a32a60f3a861c71dbd810c0cb741740bc11550440643b7620f2f53d663"
 related: []
 ---
 
@@ -251,4 +257,5 @@ An EOA (nonce 1, 0.0435 ETH and 1.14 USDC) whose code is the EIP-7702 indicator 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-04: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: copies 51 -> 27, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 51 -> 27, in use, with their list (#3670).
+- 2026-12-23: family keyed by the delegate (#4933, #3670).

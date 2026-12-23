@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "109bfe1649e5add9605d3e3f780640e67f3e8d1a82870e976f098e35a8908451"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 226 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "e3f3b7cab8a4a68cdb7c960e9d992f3eda196716b8d0771cdd16a5c8c4f789be"
 related: []
 ---
 
@@ -204,6 +210,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x0000fe19cc85d172
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: copies 229 -> 226, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
-- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-10: reviewed again, rewritten from re-run checks.
+- 2026-12-19: copies 229 -> 226, in use, with their list (#3670).
+- 2026-12-20: impact liveness (was funds-locked): it holds nothing; #3785 (#3895).
+- 2026-12-23: family keyed by the delegate (#4933, #3670).

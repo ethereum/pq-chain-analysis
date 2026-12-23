@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The only batch path needs a signer equal to ADDRESS (own, badsig), both 1271 checks accept only ADDRESS (erc1271, erc1271old, erc1271-no), and 0x7b6d6a18 only hashes (hashonly)"
   claims: "8ab3c7acc59a079e5191884ee8ff67e2184f6894be3aeff459adfb4e99ef9af2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 196 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "b636da30e620862e5462f21d9043f4060619c5c6525b6ca3563ae8fe29301e01"
 related: []
 ---
 
@@ -242,3 +248,4 @@ An EOA (nonce 3, 0.0047 ETH) delegated by EIP-7702 to unverified logic 0xd2c66eb
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-19: copies 2,646 -> 196 in use (#3670).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

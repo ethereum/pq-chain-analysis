@@ -204,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "c81ad16838be98eb373e1b742e171e72056835dd513ace541067a91e00b18dc8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 30 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "754d5f602a5ee590b89e412c190e542bf4a086e157391332355e8b1f2b4e81cb"
 related: []
 ---
 
@@ -238,3 +244,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 31 -> 30, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

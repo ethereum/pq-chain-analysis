@@ -118,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every signed path goes through _requireSelf/_validateSignature, recover == address(this) (TKGasDelegate.sol:340-347); node shows the delegation, 0.118 ETH and signed nonce 2 at both blocks"
   claims: "59274239ee51b950e324ac5930689e871e1490eb97b9f8dd7c24ccd3294e09fd"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 36 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "b4a1df75e35b8dcf25e9c555db455b1be686a46b348c75fc21711fbab32ad7b5"
 related: []
 ---
 
@@ -148,3 +154,4 @@ The account (code 0xef0100 + 0x000066a0...0084) is an EIP-7702 delegation to TKG
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 2,229 -> 36, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

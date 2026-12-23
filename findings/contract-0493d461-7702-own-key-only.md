@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok). The only change is impact, to liveness: value.usd is 0, and the account's token (about 0.0055 RLS, by its balanceOf check) has no market the card shows, which the lead's ruling on #3895 rates liveness. The no-pool search is provenance in History and no claim rests on it. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "80c012d2a4221dadf5bb48d8a4818979b38627672329e72e1a3025baa8be7ebb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 41 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "0a4793c0945b33645488f1daf1731a82ecaaeab2f3a87394fd8686684ef80ee6"
 related: []
 ---
 
@@ -190,3 +196,4 @@ The address holds an EIP-7702 delegation to unverified code (no verified source)
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-19: copies 85 -> 41, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0, and the RLS it holds has no Uniswap V2 or V3 pool against WETH at the block, so no market shows it is worth something; the lead's ruling on #3895 (#3895).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

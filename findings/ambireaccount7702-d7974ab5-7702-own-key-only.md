@@ -293,6 +293,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: AmbireAccount7702.sol:17,22 and AmbireAccount.sol:97-101,156-161,183-188,312-317 need a privileged key, the stored ones only the account writes; setno, bysenderno and privlogs (0 logs) pass."
   claims: "1cf1a044dbfb7c87615ca2b6720ffd8d4c6049c48529d56f7c6328bb94b77a6d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 39 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "4643a3b4f35c9ff71fa711b276b1ab9cb2b53d1e249db0228fdf53df020d5191"
 related: []
 ---
 
@@ -330,3 +336,4 @@ EOA (nonce 25) delegated by EIP-7702 to AmbireAccount7702 0x8d62...6e20 (verifie
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 282 -> 39, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

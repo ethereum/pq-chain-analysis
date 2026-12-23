@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The account's isValidSignature accepts its own authorization signature and refuses another key's (own1271, other1271); executeMoveERC20 and pause refuse other callers (execgate, pause-on-account)"
   claims: "0ff65a0afaa9ad5a796da22114496ed9eec3c8f99a4755fa03407bb37d124281"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 184 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "950ba1b55688defd6f2d9549f4ca67309aa98f7f1accf696d722a223c6b48232"
 related: []
 ---
 
@@ -216,3 +222,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x6d94554900937c5b
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 29 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): the service only moves tokens on a signature that recovers to the account itself; every owner/admin path is unreachable through the delegated account.
 - 2026-12-19: copies 41 -> 184 in use (#3670).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

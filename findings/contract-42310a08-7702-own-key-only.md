@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ec and cmp show the delegate compares the recovered signer with ADDRESS; not-operator and operator-needs-sig show nobody acts without the account's key; bal, usdt, usdc back evidence-2"
   claims: "4886c3c6b8c913ed62683db90f8ddb9181fb00d7cca97adfd9a9fd8bfa8b5462"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 113 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "c905e89c86bddf5f57809bddbf4390e2496fc64f5eed001758bf6ebe19caac46"
 related: []
 ---
 
@@ -184,3 +190,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xb197b363d5329b31
 - 2026-12-10: back to its #764 version at block 26590000, which lane reader-29's filing in #900 had overwritten with
   its own reading at block 26438999 (status candidate); that reading is kept as a source.
 - 2026-12-19: copies 47 -> 113, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

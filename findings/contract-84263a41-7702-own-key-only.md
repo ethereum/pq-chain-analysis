@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (16 ok, 2 written records). The new checks fl-disp, fl-open, fl-go, fl-bal, fl-recv and fl-call back the rewritten sentences: flush (0x6b9f96ea) checks no caller and sends the account's ETH to the fixed EOA 0x95b6b59c with a CALL with value. impact stays liveness: that exit survives real code. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "ddf7d56d405b51bdf5de5df4eb89ff883d316774ddec89386a552ee0fd7997b0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 168 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "c552cd5637701b673e67b2cc1b6b5cc5ec5b5ef65d0d446f4937704f0d0a0eaa"
 related: []
 ---
 
@@ -223,3 +229,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x64d9de27a6d76971
 - 2026-12-09: checked for #852 by parithosh:01a25bae-faff; closed both open questions: the fixed receiver is an EOA key with 130 transactions (who holds that key is not on chain), and every entry point of the delegate is enumerated above.
 - 2026-12-20: the sweep exit is backed by checks of flush's path in the delegate's code, and narrowed to the account's ETH, which is what those checks show (#3895).
 - 2026-12-19: copies 8 -> 168, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

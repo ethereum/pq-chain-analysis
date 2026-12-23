@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BatchCallAndSponsor.sol:60-61 requires signer == address(this), line 73 requires msg.sender == address(this), 103-104 only accept ETH; bal 0.21 ETH, tx and bnonce back the signed batch"
   claims: "5dd01bab134d9f3e5a4b2329ce4634d7dcfcd787f56354f0ed9e86e46fc84041"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 472 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "ea8deeef23333bb5436e22a86a810f859ae6353e4fa2785953be652458a01dec"
 related: []
 ---
 
@@ -199,3 +205,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to BatchCal
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 601 -> 472, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

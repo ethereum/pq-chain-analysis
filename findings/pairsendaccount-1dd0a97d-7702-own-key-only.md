@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute is onlyDelegated (PairSendAccount.sol:72-75) and needs recover == address(this) (:85) unless self-called; relay only forwards to execute (:181); isValidSignature same key (:134)"
   claims: "13787a126ee13f748c4758aff3039eda1f2f5dd6097b15a5576601d5b44093bb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 32 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "a1182863e562d71fbbb271129fa7ec7700f71e237bbe4f8746e3e386179e74f0"
 related: []
 ---
 
@@ -193,3 +199,4 @@ The address is an EOA whose code is the EIP-7702 indicator to PairSendAccount 0x
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 33 -> 32, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

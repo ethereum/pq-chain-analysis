@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Validation needs ECDSA recovering to ADDRESS after the co-signer (merkle, ownsig, ownraw, cosign); call functions answer only the EntryPoint (execgate, execno); funds-locked holds"
   claims: "6138d06fc21fd2a400cb7398a6fe5218066fff0fea123c6d065218c7d0a73e56"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 168 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "12e78679c1481103e12d04e5b4e5166e2a2b721eb41c29e4e2a7a966e6dbe564"
 related: []
 ---
 
@@ -247,3 +253,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to 0x13e00e
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 336 -> 168 in use (#3670).
+- 2026-12-23: family keyed by the delegate (#4933, #3670).

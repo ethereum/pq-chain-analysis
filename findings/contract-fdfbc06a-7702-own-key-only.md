@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute(calls,sig) needs ECDSA.recover == address(this) (BatchCallAndSponsor.sol:60-61), execute(calls) needs msg.sender == this (:73); no other value path; node shows delegation, ETH and LINK"
   claims: "a8b9b5211d329aebcc10e431fd8dbe4e1898439c3f138174be419517901b33f4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 64 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "759c90d22e53011b146a3edc2aae9ab96050db3a2372552ff84bde400e50d9b6"
 related: []
 ---
 
@@ -169,3 +175,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: copies 3,108 -> 64, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

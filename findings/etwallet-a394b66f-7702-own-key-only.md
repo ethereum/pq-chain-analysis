@@ -203,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: pullTo and isValidSignature accept only recover == address(this) (ETWallet.sol:369, 153); trades are onlySelf (:106-109); unlockCallback needs the pool manager (:303); node backs balances and the pull"
   claims: "64f9409f33287cbbafca91ed36b2192bca6805ccbacfa572818ec8c96901a25b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 182 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "82856cf5291aea9591c93adec224d3b335dc40eabaf29adc9ec7719fa1be4720"
 related: []
 ---
 
@@ -237,4 +243,5 @@ EOA (nonce 22) delegated by EIP-7702 to ETWallet 0xa58588fbff536471a529833eb7fb8
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: copies 183 -> 182, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 183 -> 182, in use, with their list (#3670).
+- 2026-12-23: family keyed by the delegate (#4933, #3670).
