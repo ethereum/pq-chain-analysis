@@ -2,7 +2,7 @@
 id: contract-ce64c32e-fixed-signer
 format: 2
 title: No payee can be approved once the fixed signing key's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Spent today. If the deployer funds it again and the fixed key has real code, no payee can be approved.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0c3-05c8-7633-8027-2d6a215b3151, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed signer recovered with ecrecover, no ERC-1271 path; the payee submits another key's signature, so only the signer's code could vouch. Reopen shows funding restores the path."
+  claims: "1b5826a4ca3bad0a945f5df9539ee0798b72012188ced00968f1ff73f8645194"
 related: []
 unfixed: third-party
 checks:

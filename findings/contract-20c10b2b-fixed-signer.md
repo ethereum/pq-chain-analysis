@@ -1,8 +1,8 @@
 ---
-id: contract-76453317-fixed-signer
+id: contract-20c10b2b-fixed-signer
 format: 2
 title: No payee can be approved once the fixed signing key's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Spent today. If the deployer funds it again and the fixed key has real code, no payee can be approved.
 category: migration-notice
@@ -11,12 +11,12 @@ study: null
 as_of: 2026-12-21
 block: 26680000
 contract:
-  address: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
+  address: '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
   name: null
   project: null
   label: null
   code: decompiled
-  code_url: code/11148b6f436f888cdad182d5126ebe48ae351312dbb0f46cf13605a226ce9bd2.sol
+  code_url: code/8ffc2be55b1a4b8b41073b1aa260d8fc12481f800150735c3a87e3aed09142c3.sol
   proxy_of: null
   copies: 1
   family: null
@@ -37,41 +37,47 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0c3-05c8-7633-8027-2d6a215b3151, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed signer recovered with ecrecover, no ERC-1271 path; the payee submits another key's signature, so only the signer's code could vouch. Reopen shows funding restores the path."
+  claims: "2c987b7888a685a265648260aecc1a00a53179dba4b54b2a0bd51dae2daf6805"
 related: []
 unfixed: third-party
 checks:
 - id: signer
-  call: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
-  data: '0xdee7150b'
-  is: '0x000000000000000000000000deadbb28e28e7b881255a84ff865ea08a207917a'
-  says: the contract names 0xdeadbb28e28e7b881255a84ff865ea08a207917a as its signer
+  call: '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
+  data: '0x7c03f8c4'
+  is: '0x0000000000000000000000008ac0eaa4207ebe3b0461f9149219d9e9bd509fbf'
+  says: the contract names 0x8ac0eaa4207ebe3b0461f9149219d9e9bd509fbf as its signer
   for:
   - what
   - evidence-2
   - justification
   - notes
 - id: owner
-  call: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
-  data: '0x622ee93a'
-  is: '0x0000000000000000000000008b2fe6db50556ebe072e811e4b05330b5fc4f5ee'
-  says: the contract names the deployer 0x8b2fe6db50556ebe072e811e4b05330b5fc4f5ee as its owner
+  call: '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
+  data: '0x31fc399c'
+  is: '0x0000000000000000000000000f5a5994774544504d2dba88870a20d8cd37d21d'
+  says: the contract names the deployer 0x0f5a5994774544504d2dba88870a20d8cd37d21d as its owner
   for:
   - what
   - whose
   - action
   - notes
 - id: token
-  call: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
-  data: '0x37422e39'
+  call: '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
+  data: '0xa390524c'
   is: '0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   says: the contract pays in USDC
   for:
   - what
   - notes
 - id: not-funded
-  call: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
-  data: '0xac9b84dc00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c00000000000000000000000000000000000000000000000000000000000000'
+  call: '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
+  data: '0x835db29500000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c00000000000000000000000000000000000000000000000000000000000000'
   reverts_with: '0xd5ef09ba'
   from: '0x1111111111111111111111111111111111111111'
   says: at the block an approval is refused because the escrow is not funded, before its signature is read
@@ -80,8 +86,8 @@ checks:
   - evidence-3
   - notes
 - id: paid
-  tx: '0xe50804a9a5f411dc332d512a2bc407b401d0f5a609592a594032a0430f23b143'
-  to: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
+  tx: '0x9747d65131e921f908246533d2363d4dc6bb7a3ee55511f6b4b99c4dd5e1ba9f'
+  to: '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
   ok: true
   says: a payee sent the approval and was paid the advance
   for:
@@ -92,7 +98,7 @@ checks:
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
   args:
-  - '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
+  - '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
   is: '0'
   says: the contract holds no USDC
   for:
@@ -100,10 +106,10 @@ checks:
   - evidence-3
   - notes
 - id: refund
-  call: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
-  data: '0xca40f8930000000000000000000000000000000000000000000000000000000002faf080'
+  call: '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
+  data: '0xaaa0c0560000000000000000000000000000000000000000000000000000000002faf080'
   reverts_with: allowance
-  from: '0x8b2fe6db50556ebe072e811e4b05330b5fc4f5ee'
+  from: '0x0f5a5994774544504d2dba88870a20d8cd37d21d'
   says: funding it again passes the contract's own checks and stops only at the token's allowance, which the deployer has not given
   for:
   - what
@@ -113,8 +119,8 @@ checks:
   - action
   - notes
 - id: refund-other
-  call: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
-  data: '0xca40f8930000000000000000000000000000000000000000000000000000000002faf080'
+  call: '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
+  data: '0xaaa0c0560000000000000000000000000000000000000000000000000000000002faf080'
   reverts: true
   from: '0x1111111111111111111111111111111111111111'
   says: nobody else can fund it
@@ -122,7 +128,7 @@ checks:
   - whose
   - notes
 - id: recover
-  bytecode: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
+  bytecode: '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
   has: 60015afa
   says: the code calls ecrecover
   for:
@@ -130,7 +136,7 @@ checks:
   - evidence-1
   - notes
 - id: no-1271
-  bytecode: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
+  bytecode: '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
   has: 1626ba7e
   absent: true
   says: the code never asks a signer for an ERC-1271 answer
@@ -144,22 +150,22 @@ checks:
   - what
   - justification
 - id: closed
-  tx: '0x48275c004855d7ffaadeb89476349d0c8410712f7e61ee36b9640c49962e698d'
-  to: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
+  tx: '0xca0e4c36323eeb5dad26d3f45b061ee9ad997f63e2866f0fd3fba47ce045a97f'
+  to: '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
   ok: true
   says: the last call to it paid the rest
   for:
   - notes
 - id: reopen
-  call: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
-  data: '0xac9b84dc00000000000000000000000000000000000000000000000000000000000ca360000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000415993d6bc91a03aeb6588db9e364d1d501ab2cef1d0d7da472f54290366eb74873bfa9aeb8e1e676f80c298fa4586e0cf4fc1fadc0e6a9876a81ffaefc842a2961c00000000000000000000000000000000000000000000000000000000000000'
+  call: '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd'
+  data: '0x835db29500000000000000000000000000000000000000000000000000000000001f552a0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000004157a5ff03ef51e78739ebd664d93bd5104d8d7af09b95caf319b6f81f3105de25538619830f6071e505b3e581179b03ecd4541dad9a2469ead364b8c63672d49c1c00000000000000000000000000000000000000000000000000000000000000'
   reverts_with: '0x2e1018c0'
   from: '0x1111111111111111111111111111111111111111'
   override:
-    '0x76453317eae089e0d1a30ac45927e59fe12a3d09':
+    '0x20c10b2bb0be22b1f5c23277cfac1642f11298dd':
       stateDiff:
         '0x0000000000000000000000000000000000000000000000000000000000000000': '0x0000000000000000000000000000000000000000000000000000000002faf080'
-        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x00000000000000000000000000000000000000000000000000000000a3e9ab80'
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x00000000000000000000000000000000000000000000000000000000001e8480'
         '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000000000000000000000000000000000000002faf080'
         '0x0000000000000000000000000000000000000000000000000000000000000006': '0x0000000000000000000000000000000000000000000000000001000000000001'
   says: with the deployer's funding in place, the payee's call passes NotFunded() and reaches the signature check
@@ -175,23 +181,23 @@ This unverified escrow pays USDC to a payee who submits an approval signed by on
 
 ## Evidence
 
-- [A payee](https://etherscan.io/tx/0xe50804a9a5f411dc332d512a2bc407b401d0f5a609592a594032a0430f23b143) was paid here after sending an approval; the [decompiled escrow](code/11148b6f436f888cdad182d5126ebe48ae351312dbb0f46cf13605a226ce9bd2.sol) recovers its signer with ecrecover.
-- The [contract](https://etherscan.io/address/0x76453317eae089e0d1a30ac45927e59fe12a3d09#code) names one signing key, fixed in its code, and has no function that replaces it.
-- The [contract](https://etherscan.io/address/0x76453317eae089e0d1a30ac45927e59fe12a3d09) holds no USDC. Funding it again as its deployer passes the contract's own checks at the block.
+- [A payee](https://etherscan.io/tx/0x9747d65131e921f908246533d2363d4dc6bb7a3ee55511f6b4b99c4dd5e1ba9f) was paid here after sending an approval; the [decompiled escrow](code/8ffc2be55b1a4b8b41073b1aa260d8fc12481f800150735c3a87e3aed09142c3.sol) recovers its signer with ecrecover.
+- The [contract](https://etherscan.io/address/0x20c10b2bb0be22b1f5c23277cfac1642f11298dd#code) names one signing key, fixed in its code, and has no function that replaces it.
+- The [contract](https://etherscan.io/address/0x20c10b2bb0be22b1f5c23277cfac1642f11298dd) holds no USDC. Funding it again as its deployer passes the contract's own checks at the block.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The design of 0x0c79f913e05fa33bd090e342fac8032ef90722fc, with its own signer, constants and shuffled selectors. The deployer funds it (0xca40f893). The payee's call (0xac9b84dc, `(uint256,bytes)`) recovers an EIP-712 approval with ecrecover, compares it with the signer constant 0xdeadbb28e28e7b881255a84ff865ea08a207917a (getter 0xdee7150b), pays the caller an advance and stores it; a second call pays the rest against a Groth16 proof. No flag marks the escrow as completed: the funding function wants only that it is not funded now. The payee submits a signature that is not its own, and only the key's own code can vouch for it.
+The design of 0x0c79f913e05fa33bd090e342fac8032ef90722fc, with its own signer, constants and shuffled selectors. The deployer funds it (0xaaa0c056). The payee's call (0x835db295, `(uint256,bytes)`) recovers an EIP-712 approval with ecrecover, compares it with the signer constant 0x8ac0eaa4207ebe3b0461f9149219d9e9bd509fbf (getter 0x7c03f8c4), pays the caller an advance and stores it; a second call pays the rest against a Groth16 proof. No flag marks the escrow as completed: the funding function wants only that it is not funded now. The payee submits a signature that is not its own, and only the key's own code can vouch for it.
 
 ### Checks
 
-- eth_getCode at block 26,680,000: 13,401 bytes
+- eth_getCode at block 26,680,000: 14,194 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,680,000: no answer
-- Sourcify and Etherscan for 0x76453317eae089e0d1a30ac45927e59fe12a3d09: not verified
+- Sourcify and Etherscan for 0x20c10b2bb0be22b1f5c23277cfac1642f11298dd: not verified
 - value at block 26,680,000: 0.00 ETH + 0 priced tokens = $0
 - On a local fork at block 26,680,000 and with a state-override call: funded again by its deployer, the payee's call no longer stops at the unfunded check and refuses an approval of another key as the wrong signer (0x2e1018c0).
 - Ruled out: an ERC-1271 path, a setter for the signer, an upgrade.
