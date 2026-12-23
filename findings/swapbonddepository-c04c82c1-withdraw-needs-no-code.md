@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: 'Redeem before the account moves to code; a delegated account can clear its delegation first and then redeem.'
+action: 'Redeem before the account moves to code; for a holder that is refused, redeem from another whitelisted account.'
 evidence_level: onchain
 checks:
 - id: gate
@@ -133,7 +133,7 @@ This contract owes SWAP tokens to 6 accounts that bought bonds. It pays them in 
 
 ### Mechanism
 
-redeem carries onlyWhitelisted and notContract on the caller, checks that the bond has vested, and sends the whole bond to the recipient the caller names. So another whitelisted account can redeem for a holder as a repair; the holder's own call is refused once its account has code. The owner can add an account to the whitelist with updateWhitelist.
+redeem carries onlyWhitelisted and notContract on the caller, checks that the bond has vested, and sends the whole bond to the recipient the caller names. That is the repair: another whitelisted account can redeem a refused holder's bond for it. The holder can't do it itself, and nothing obliges the other account to. The owner can add an account to the whitelist with updateWhitelist.
 
 At the block, 7 vested bonds are open, 186,772.52 SWAP in all, for 6 accounts; 5 of these accounts are whitelisted, and none of them has code. The contract holds 186,772.52 SWAP. SWAP has no price source here, so the value on this card leaves it out. An EIP-7702 delegation can be cleared first; code adopted in place under EIP-8298 would stay.
 
@@ -148,3 +148,4 @@ At the block, 7 vested bonds are open, 186,772.52 SWAP in all, for 6 accounts; 5
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4710: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
+- 2026-12-23: the question is answered (the lead on #4710, 03:52 UTC): an exit counts only if the holder can use it itself, so the entry stays. The whitelisted redeem is named as the repair.
