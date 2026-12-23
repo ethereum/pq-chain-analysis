@@ -2,7 +2,7 @@
 id: contract-d76e0e16-stipend-locked-payout
 format: 2
 title: "One-ether lottery pays its winner only by a send another player triggers"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "The last ticket's buyer triggers the prize by unchecked send; a coded winner gets nothing and the draw is cleared."
 category: migration-notice
@@ -129,7 +129,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show no ticket waiting yet a 1 ETH ticket is accepted, and the sixth ticket pays the winner 5 ETH by send while a coded winner gets nothing; the code hash matches the confirmed card's."
+  claims: "19ec0b4deed24e0540c78b308318329f8a55a3719562d2030cec3c64f3251931"
 related: []
 ---
 
