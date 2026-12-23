@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 158
+  whose: users
   basis: held
 activity:
   txs_90d: 312
@@ -119,6 +120,15 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0xf3dd84c3b47c16d2258e9fec6296885974f1a448"
+  file: "bridge-final/TapBridge.sol"
+  line: 70
+  has: "(bool success, ) = admin.call{value: getFee()}(\"\");"
+  says: "a call forwards only the fee to the admin; the ETH held is what users sent beyond it, and no function returns it"
+  for:
+  - whose
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -133,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bridge users hold the key's signature and lose the tokens for what they bridged in; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the b"
   claims: "181a6cff3057c37502e53d6df556685ad10bd1041cd1e4ef902407d740579e2b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge users hold the key's signature and lose the tokens for what they bridged in; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the b"
+  claims: "354fd52e3961f865e347d772815a27575d1103e8046a16a15dbd8780830f99c2"
 related: []
 ---
 
@@ -150,7 +166,7 @@ TapBridge mints the tokens of a bridge-in only on a voucher signed by one canist
 
 ### Mechanism
 
-bridgeIn (bridge-final/TapBridge.sol, line 37) recovers a signer on line 55 and tests it on line 56 against a signer fixed at deployment (canister() returns 0xe815aa9f156ca4b03aa0bcaeae0332b92aa1ae7d). Neither isValidSignature selector is in the code, so that account is never asked. canister is written on line 28 of bridge-final/TapBridge.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: bridge users send the key's signature and lose the tokens for what they bridged in when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+bridgeIn (bridge-final/TapBridge.sol, line 37) recovers a signer on line 55 and tests it on line 56 against a signer fixed at deployment (canister() returns 0xe815aa9f156ca4b03aa0bcaeae0332b92aa1ae7d). Neither isValidSignature selector is in the code, so that account is never asked. canister is written on line 28 of bridge-final/TapBridge.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: bridge users send the key's signature and lose the tokens for what they bridged in when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The ETH held is what users overpaid; no function pays it out whatever the signer does.
 
 ### Checks
 
