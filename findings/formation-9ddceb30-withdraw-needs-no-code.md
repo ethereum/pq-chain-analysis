@@ -349,6 +349,13 @@ checks:
   says: 0x5ed293d6 has 1e-18 DAI in it
   for:
   - notes
+- id: head-code
+  code: '0x5853ed4f26a3fcea565b3fbc698bb19cdf6deb85'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
@@ -367,6 +374,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, its guards, emergency exit, the DAI total, the governance Safe and the coded depositors re-run at the block; no other function pays the deposit."
   claims: "8a9645b13a7c12f6addd8cf546e20dccb842b8b6e0243b7e3dfbed179fb13371"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "afaa6ad9d0b7afdb6448042c16ecf95edea9b34490cbd5c002d88683846e8f16"
 related: []
 ---
 
@@ -385,7 +398,7 @@ This DAI vault keeps the DAI that users put in and gives it back only to the use
 
 withdraw carries a check that reads the caller's code size, and pays only the caller. withdraw also refuses a deposit made in the same block and one that would leave the account unhealthy. Emergency exit is on, which stops deposits but not withdrawals. Governance, a Safe, can change the oracle, the limits and the vault adapter, but no function pays one account's deposit for it.
 
-At the block, 42 accounts have a deposit, 768.446 DAI in all; 3 of them have code, EIP-7702 delegations, with 10.0028 DAI. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. repay and liquidate, which pay down a loan against the deposit, refuse an account with code too.
+At the block, 42 accounts have a deposit, 768.446 DAI in all; 3 of them have code, EIP-7702 delegations, with 10.0028 DAI. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. repay and liquidate, which pay down a loan against the deposit, refuse an account with code too. At the head (block 26,691,755), all 3 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -399,3 +412,4 @@ At the block, 42 accounts have a deposit, 768.446 DAI in all; 3 of them have cod
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4614: every claim checked against the chain at the block; token, total, governance, emergency exit, guards and every coded depositor added.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

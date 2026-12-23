@@ -151,6 +151,13 @@ checks:
   for:
   - evidence-3
   - notes
+- id: head-code
+  code: '0xa2727ba9b5497060e15d760051c8ed32edc5135e'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
@@ -163,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The contract holds 145,649,583.25 FANV for 175 accounts; withdraw refuses coded accounts and FANV transfers are off; the token owner can open trading by a direct call; 11 stakers already have code."
   claims: "efa5d89ff32560ad54f57f7689d54e89d23889d56a1d601643a1ccfcf7e1679c"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (with trading on, the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "98823386943b02eb0135eae25f52b6a66d612b214b2226182ea56114abeb65da"
 related: []
 ---
 
@@ -180,7 +193,7 @@ This contract keeps the FANV that 175 accounts locked. withdraw pays a deposit t
 
 ### Mechanism
 
-withdraw takes the number of a deposit, reads the caller's code size, checks that the lock has ended, and sends the deposit to the caller. It has no other exit: the owner's functions pause withdrawals, set the emergency unlock and give up or pass on the ownership, and none sends tokens. The path is dormant. What reopens it is FANV's openTrading(bool,uint256), 0x2d4103d6, which only the token's owner can call; it sets the flag in byte 1 of the token's slot 0x16. FANV lets its own owner send while the switch is off, so the owner could return deposits by hand from its own FANV; nothing obliges it to.
+withdraw takes the number of a deposit, reads the caller's code size, checks that the lock has ended, and sends the deposit to the caller. It has no other exit: the owner's functions pause withdrawals, set the emergency unlock and give up or pass on the ownership, and none sends tokens. The path is dormant. What reopens it is FANV's openTrading(bool,uint256), 0x2d4103d6, which only the token's owner can call; it sets the flag in byte 1 of the token's slot 0x16. FANV lets its own owner send while the switch is off, so the owner could return deposits by hand from its own FANV; nothing obliges it to. At the head (block 26,691,755), all 11 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -198,3 +211,4 @@ withdraw takes the number of a deposit, reads the caller's code size, checks tha
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4710: filed as dormant on the lead's answer (03:52 UTC): closed for everyone today, and an owner can open it.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

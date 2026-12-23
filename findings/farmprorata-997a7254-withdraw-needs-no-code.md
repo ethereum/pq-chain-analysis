@@ -224,6 +224,13 @@ checks:
   for:
   - action
   - notes
+- id: head-code
+  code: '0x7acc52714368f2e3d86f7f331905f6b8c22ead8a'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
@@ -242,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
   claims: "13fde687fdf96fb89fda41f36ced94a771986ae19d30069814076a0e1cd7eb56"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "62d9155c012bef617c8dd82b35ed41794eb95ebd7d3b3dd459b877bb64b56f7d"
 related: []
 ---
 
@@ -260,7 +273,7 @@ This DYP farm keeps users' iDYP/WETH LP tokens and pays them out only to the use
 
 withdraw carries a check that reads the caller's code size, turns the LP tokens into the token the caller names and pays the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. Its owner can move any token out with claimAnyToken once a waiting time is over, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 19 accounts have a stake, 555.562 LP tokens in all; 3 of them have code, EIP-7702 delegations. The contract holds 0.561963, so most of the stakes can't be paid, code or not. A withdrawal first pays the caller's pending rewards; for 18 of the 19 accounts that payment fails at the block, so a withdrawal of 0.001 LP tokens fails for them even without code, until the farm holds enough rewards. For the 3 coded stakers the cleared call passes the code check and then fails at that reward payment. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
+At the block, 19 accounts have a stake, 555.562 LP tokens in all; 3 of them have code, EIP-7702 delegations. The contract holds 0.561963, so most of the stakes can't be paid, code or not. A withdrawal first pays the caller's pending rewards; for 18 of the 19 accounts that payment fails at the block, so a withdrawal of 0.001 LP tokens fails for them even without code, until the farm holds enough rewards. For the 3 coded stakers the cleared call passes the code check and then fails at that reward payment. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first. At the head (block 26,691,755), all 3 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -274,3 +287,4 @@ At the block, 19 accounts have a stake, 555.562 LP tokens in all; 3 of them have
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 19 stakers, 3 with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

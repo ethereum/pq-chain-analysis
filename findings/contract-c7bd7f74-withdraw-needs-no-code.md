@@ -150,6 +150,13 @@ checks:
   says: the runtime code carries the fixed fee address
   for:
   - notes
+- id: head-code
+  code: '0xe567968d6757ae00403606cec41f4aeb12cd8b95'
+  is: empty
+  at: 26691755
+  says: at the head that account has cleared its delegation and has no code
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -168,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw is the only payout and refuses a caller with code; the coded player's own call reverts, and a full player-id scan found 75 balances."
   claims: "d58ba3f0b961a4b08bfd77ade86caa422a6fdddd947d20fd6a6bc0ce186a1da5"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as empty at the head."
+  claims: "0a510e1df0b2d199843c2e800a2d872b80fb421d39d3a81ec3f63f0497598a23"
 related: []
 ---
 
@@ -186,7 +199,7 @@ This FoMo3D-style game keeps what players have won or earned and pays it only in
 
 withdraw reads the caller's code size and pays the player id of the caller. The decompiled code shows no other function that pays a player.
 
-At the block, 75 players are owed 1.33260 ETH in all; 1 of them has code, an EIP-7702 delegation. The game holds 2.30097 ETH; the rest is the pot and the operator's share. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 75 players are owed 1.33260 ETH in all; 1 of them has code, an EIP-7702 delegation. The game holds 2.30097 ETH; the rest is the pot and the operator's share. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), 0xe567968d has cleared its delegation (at block 26,665,049) and has no code; the exit no longer refuses it.
 
 ### Checks
 
@@ -201,3 +214,4 @@ At the block, 75 players are owed 1.33260 ETH in all; 1 of them has code, an EIP
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4656: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
 - 2026-12-23: #4690: confirmed; a scan of every player id added the affiliate vaults and the seven players the history-only count missed.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): 0xe567968d has cleared its delegation and has no code.

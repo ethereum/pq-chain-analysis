@@ -507,6 +507,13 @@ checks:
   says: the vault's owner is 0xa038df4f, the staker with a delegation in pool 5
   for:
   - notes
+- id: head-code
+  code: '0xa038df4fadf1948929fad6ec44650a73f47b31c4'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -519,6 +526,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: notContract gates withdraw, withdrawAll, harvest; a staker with code is refused, one without passes; 7 coded stakers read; transferToken pays only owners; ProxyAdmin owner is live"
   claims: "1cf34174c199caa4e8dc4793d20a89a5a2559392e9d85f0e074109be2aa4a72c"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "3099b1a705214ff1eec9f9ff3a6f78b6836740cdf5037298923479ca0120d667"
 related: []
 ---
 
@@ -537,7 +550,7 @@ This Decubate staking vault gives users their stake back only when the user itse
 
 This is a proxy; it runs the code at 0x378dd49c. withdraw, withdrawAll and harvest carry notContract, which reads the caller's code size, and pay only the caller. notContract also requires the caller to be the transaction's sender, which a migrated account that sends its own transactions passes. The stakes sit in Decubate's master contract 0xfd2acda6, itself a proxy, not here: its pools 0, 1, 2, 4 and 5 stake GPT, 18,261,658.74 GPT recorded for this vault, the stakers' money; the master contract holds 7,258,685.28 GPT for all its stakers, less than it records for this vault. The owner's transferToken, here and in the master contract, sends tokens only to that owner; no function returns a stake to its holder. The vault's owner is 0xa038df4f, itself a staker with a delegation. The proxy's admin is a ProxyAdmin owned by 0x78b4fa34, an account without code that has sent transactions. It can replace the code, and only that would let an account with code out in place; nothing obliges it to.
 
-At the block, 38 accounts have a stake in 5 pools; 7 of them have code, all of it EIP-7702 delegations. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay.
+At the block, 38 accounts have a stake in 5 pools; 7 of them have code, all of it EIP-7702 delegations. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 7 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -552,3 +565,4 @@ At the block, 38 accounts have a stake in 5 pools; 7 of them have code, all of i
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4649: every claim checked against the chain at the block; holdings, rescue paths and the proxy's owner added. The counts of 38 stakers and 7 with code stand.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
