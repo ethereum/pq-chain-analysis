@@ -42,13 +42,8 @@ reviews:
   date: 2026-12-23
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The order recovers the fan's session key and a third-party sender can submit it; the key and fan pay directly, and the fan withdraws with code at its account, so the signer can vouch and the amended EIP-8151 covers the signed path."
+  note: "tools/verify_card.py, another model, from --prepare: The order recovers the fan's session key and a third-party sender can submit it; the key and fan pay directly, and the fan withdraws with code at its account, so only the signed shortcut is lost."
   claims: "6caae31c4da848f5dfa7fb2038c8664bb3f0f0700778b8b52dfa1a1c5524b078"
-- who: "skylenet:T-01a2a21d-4113-736b-bf6f-1d8aed7f446f, Amazon Ergo"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: 'fixed: the session key can call its own wallet first so its code vouches, then submit the order itself; the fan can also withdraw and pay directly at any time, so nothing is lost.'
 related: []
 checks:
 - id: opened
