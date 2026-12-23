@@ -2,7 +2,7 @@
 id: contract-438fa757-signed-shortcut-lost
 format: 2
 title: A fan's session key loses its signed payments once it has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The key and the fan can still pay a site by a direct call; only the payment order that others submit stops.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a21d-4113-736b-bf6f-1d8aed7f446f, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The order recovers the fan's session key and a third-party sender can submit it; the key and fan pay directly, and the fan withdraws with code at its account, so only the signed shortcut is lost."
+  claims: "6caae31c4da848f5dfa7fb2038c8664bb3f0f0700778b8b52dfa1a1c5524b078"
 related: []
 checks:
 - id: opened
@@ -60,7 +66,7 @@ checks:
     '0x438fa757def8840924c87322d25059ebe8fd465d':
       stateDiff:
         '0x4160cd38046b8b6b5dcb1ca7ba66184e81139f5286774c97591702ed4ea5cca5': '0x00000000000000000000000089a22c86411889141caac542fb65bb9e7460667f'
-  says: with a test key as that fan's session key, a payment order it signed passes from any sender
+  says: with a test key as that fan's session key, a payment order it signed passes when a third-party sender submits it
   for:
   - what
   - evidence-2
@@ -135,8 +141,13 @@ checks:
   at: 25990400
   is: 0x
   from: '0xe57c9725e13326078d2e41f4d7df7719c8c465fe'
-  says: the fan can withdraw its balance while the session runs
+  override:
+    '0xe57c9725e13326078d2e41f4d7df7719c8c465fe':
+      code: '0x00'
+  says: with code at the fan, it can withdraw its balance while the session runs
   for:
+  - what
+  - justification
   - whose
   - notes
 - id: no-1271
@@ -164,7 +175,7 @@ checks:
 
 ## What happens
 
-A fan deposits ETH for one site and names a session key. That key pays the site by a direct call, or by a signed order anyone can submit. If the key's account takes real code, the signed order is refused unless its own code vouches. The key and the fan can still pay directly.
+A fan deposits ETH for one site and names a session key. That key pays the site by a direct call, or by a signed order a third party can submit. If the key's account takes real code, the signed order is refused unless its own code vouches. The key and the fan can still pay directly.
 
 ## Evidence
 
@@ -176,7 +187,7 @@ A fan deposits ETH for one site and names a session key. That key pays the site 
 
 ### Mechanism
 
-A balance per (fan, site): 0xc7c0ba05 deposits and names a session key, its expiry and its limits. pay(address,address,uint256,uint256,bytes32) (0x37709124) accepts the fan or the stored session key as caller. 0xd2766d75 takes the same payment as an EIP-712 order (digest by 0x34028138) from any sender and compares the recovered address with the fan or the stored key; there is no ERC-1271 path. Not PQ-15: the fan can withdraw its balance (withdrawAll, 0x09cae2c8) at any time, also during a session, so a site that holds a signed order relies on nothing that the key's migration would take away. The signed order is a shortcut beside the direct call: PQ-19.
+A balance per (fan, site): 0xc7c0ba05 deposits and names a session key, its expiry and its limits. pay(address,address,uint256,uint256,bytes32) (0x37709124) accepts the fan or the stored session key as caller. 0xd2766d75 takes the same payment as an EIP-712 order (digest by 0x34028138) from a third-party sender and compares the recovered address with the fan or the stored key; there is no ERC-1271 path. Not PQ-15: the fan can withdraw its balance (withdrawAll, 0x09cae2c8) at any time, also during a session, so a site that holds a signed order relies on nothing that the key's migration would take away. The signed order is a shortcut beside the direct call: PQ-19.
 
 ### Checks
 

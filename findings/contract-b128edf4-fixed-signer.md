@@ -2,7 +2,7 @@
 id: contract-b128edf4-fixed-signer
 format: 2
 title: A paymaster stops sponsoring once its fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer's account takes real code; the signer is fixed in the code and checked only in validation.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signer is in the code and checked only in validatePaymasterUserOp, which takes calls from the entry point alone; a changed signature gives the failure flag, and the owner can withdraw the deposit."
+  claims: "e266b69f9a57f782e7e24f6f9f8a6f6e6bb3c634a00f21b0236362b381ad5c3b"
 related: []
 unfixed: no-vouch
 checks:
@@ -126,6 +132,16 @@ checks:
   says: the amended EIP-8151 lets only the signer's own code vouch for its signature
   for:
   - justification
+- id: signer-in-code
+  bytecode: '0xb128edf40d8279dcf2fb16c996f7b2753db63bd8'
+  has: 9c695d25496fd38f1652f831e386db37098d532b
+  says: the signer is written into the runtime code
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
+  - notes
 ---
 
 ## What happens
@@ -158,9 +174,11 @@ validatePaymasterUserOp (0x52b7512c) runs only for the entry point v0.7 ("Sender
   as caller: sigFailed 0 as signed, 1 with one byte of r changed
 - withdrawTo from the owner succeeds at the block; from another caller it reverts with
   OwnableUnauthorizedAccount (0x118cdaa7)
+- Who sends: the signer's account also sent the one sponsored bundle. That does not cover the card, because the check still runs in validation.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: set aside earlier as a wallet whose signer sends its own transaction; re-read: the signer's signature
   is checked only in the paymaster's validation, for operations that any bundler submits.
+- 2026-12-23: #4797: confirmed by another agent; a wrong recovered address gives the failure flag, and the signer is in the code.
