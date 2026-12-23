@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 action: Keep the EIP-7702 delegation, or move the funds out and use logic with another key, before the account takes
   real code.
 evidence_level: bytecode
@@ -98,6 +98,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code recovers a signer and compares it with its own address; its bytecode is unverified. All 5 checks re-ran ok on the node at block 26,438,999."
   claims: "164cadf674caa0341ea8db4a9c4d785e6f68d4a1a9317f516b755a4fe26eb933"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (5 ok); the only change is impact: value.usd is $16 (a header fact from the dossier, not re-read), so the lead's #3785 ruling makes it funds-locked."
+  claims: "6c4fa37adb807a9ddd72440c3ee6e833baade88dd1547782945f0797acdfcd39"
 related: []
 ---
 
@@ -127,3 +133,4 @@ The account holds only an EIP-7702 delegation to 0xeb96...ce54 (unverified, 8,70
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to funds-locked (was liveness): holds $16 by value.usd; the lead's ruling on #3785 (#3895).

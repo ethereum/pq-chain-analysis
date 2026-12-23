@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 23
 impact: liveness
+unfixed: no-vouch
 action: Add a new keeper key with setKeeper and remove the old one before moving a keeper's account to real code.
 evidence_level: bytecode
 checks:
@@ -124,6 +125,11 @@ checks:
   for:
   - action
   - evidence-2
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -153,12 +159,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode reads keepers[recovered] (slot 5) after ecrecover; owner is a keeper with no code; setKeeper owner-only by eth_call; no pause guard found (0x8432e3a6 is setDeadlineWindow)."
   claims: "c487ac48f6f6abf4b0aab42e3188bb1549b2b035bb3f4cdb462736eb3e2ca4c3"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the module's validateUserOp recovers a stored keeper in the bundler's transaction, before the keeper's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "1762d1dc63fa559cb80b3eae6c1d298b3e9b7bb329ea1ee82fabc810a30322c4"
 related: []
 ---
 
 ## What happens
 
-This smart-account validator module accepts a user operation when its signature recovers to an address marked as a keeper. The owner's account is a keeper and has no code; once a keeper takes real code its signatures stop counting. An EIP-7702 delegation keeps working.
+This smart-account validator module accepts a user operation when its signature recovers to an address marked as a keeper. The owner's account is a keeper and has no code; once a keeper takes real code its signatures stop counting, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -187,3 +199,4 @@ Unverified ERC-7579 validator module (isModuleType 1) used with EntryPoint v0.8.
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

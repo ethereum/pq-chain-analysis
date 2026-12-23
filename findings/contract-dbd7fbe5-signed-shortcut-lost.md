@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 179
 impact: liveness
+unfixed: no-vouch
 action: Before the owner key's account takes real code, plan to call execute directly, or upgrade to logic that
   asks the owner by ERC-1271.
 evidence_level: executed
@@ -148,6 +149,18 @@ checks:
   says: the account holds no ETH at the block
   for:
   - whose
+- id: validate-sel
+  bytecode: '0x847baa23f56eb3759f3fa623827dc3978eb42657'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -175,12 +188,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode recovers an EIP-191 signer vs slot-0 owner with no 1271 selector; cited op succeeded and its signature recovers to the owner; owner's direct execute/upgrade calls succeed"
   claims: "93863101c6f1719082dbd6a714c44a97e9a4895b7dbd8a31b085b7ac5fd783c7"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "1ed6a28dfd2a8c27c03b5ee5109ad7c811e9107f1f2b9065c33d808295eedacf"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account runs operations that its owner signs with ECDSA, and also lets the owner call it directly. If the owner's account takes real code, its signed operations fail and only direct calls remain; an EIP-7702 delegation keeps working.
+This ERC-4337 account runs operations that its owner signs with ECDSA, and also lets the owner call it directly. If the owner's account takes real code, its signed operations fail and only direct calls remain; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -207,3 +226,4 @@ The address is an EIP-1967 proxy to unverified code at 0x847baa23..., a SimpleAc
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

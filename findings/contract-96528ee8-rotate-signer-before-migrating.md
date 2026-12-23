@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 2
 impact: liveness
+unfixed: no-vouch
 action: Have the owner set a new signer with setPendingVerifyingSigner, then rotateVerifyingSigner, before the signer's
   account takes real code.
 evidence_level: bytecode
@@ -134,6 +135,18 @@ checks:
   says: the paymaster holds no ETH itself
   for:
   - notes
+- id: validate-sel
+  bytecode: '0x96528ee8bd7367285ab469d9a5969147992478fb'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -158,12 +171,18 @@ reviews:
     in two calls. Have the owner set a new signer with setPendingVerifyingSigner, then rotateVerifyingSigner, before
     the signer''s INFORMATIONAL PQ-17 (candidate), kept from the old entry. Refuter agree. Reader (overnight rule):
     whose set to null (no check shows whose money it is).'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "cfb9c7757833d996ab3d4f8304aa09f0fc628303da6a8b610d87a0807bf57941"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster approves sponsored operations with an ECDSA signature from one stored signer key. If the signer's account takes real code, its signature stops counting; an EIP-7702 delegation keeps working. The owner can replace the key in two calls.
+This ERC-4337 paymaster approves sponsored operations with an ECDSA signature from one stored signer key. If the signer's account takes real code, its signature stops counting; the check runs in the bundler's transaction, so no vouch can be set. The owner can replace the key in two calls.
 
 ## Evidence
 
@@ -192,3 +211,4 @@ Unverified code, read from its disassembly. validatePaymasterUserOp (0x52b7512c,
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

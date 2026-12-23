@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Act on this account by direct calls from the owner once it takes real code; its signed user operations then
   stop validating.
 evidence_level: bytecode
@@ -179,6 +180,18 @@ checks:
   reverts_with: not owner
   for:
   - notes
+- id: validate-sel
+  bytecode: '0x1a73a9f690bf7f37171b45c6e36a72a6484442bf'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -203,12 +216,18 @@ reviews:
     keeps working. It holds 0.00046 ETH. Act on this account by direct calls from the owner once it takes real code;
     its signed user operations then INFORMATIONAL PQ-19 (candidate), moved from the old entry. Refuter agree. Reader
     (overnight rule): whose set to null (no check shows whose money it is).'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "0b89117fff6c1a9ca04bb1b6b185ce0dc17604fd1c547669a53a881c6d910f2b"
 related: []
 ---
 
 ## What happens
 
-This account accepts user operations that its owner signs with ECDSA; the owner can also make the same calls directly. If the owner's account takes real code, its signature stops validating and only direct calls remain; an EIP-7702 delegation keeps working. It holds 0.00046 ETH.
+This account accepts user operations that its owner signs with ECDSA; the owner can also make the same calls directly. If the owner's account takes real code, its signature stops validating and only direct calls remain; no vouch can be set in the bundler's validation. It holds 0.00046 ETH.
 
 ## Evidence
 
@@ -235,3 +254,4 @@ Unverified code, read from the runtime bytecode. validateUserOp (0x19822f7c) nee
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

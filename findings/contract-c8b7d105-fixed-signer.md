@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Deploy a paymaster with a new signer, and withdraw this deposit with the owner key, before the signer account
   takes real code.
 evidence_level: bytecode
@@ -129,6 +130,11 @@ checks:
   for:
   - action
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -156,12 +162,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: fixed signer recovered by ECDSA, no setter, no 1271; PQ-17 via patterns step 3 (fixed key, new deployment); step 6: live, deposit set, no pause"
   claims: "98933f456e1bfe0a344848a2c41d80efbbdd09939639725a8ae1b77977bb5fed"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "d9de3a41f978bdaea133a5fe476a674af9e0bf12d3db4d426c6421e7d34d556e"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster pays for user operations that one fixed signer approves with ECDSA, from a 0.002 ETH EntryPoint deposit; nothing pauses it. The signer, also the owner, is a plain account today. Once it takes real code, no operation is sponsored; an EIP-7702 delegation keeps working.
+This ERC-4337 paymaster pays for user operations that one fixed signer approves with ECDSA, from a 0.002 ETH EntryPoint deposit; nothing pauses it. The signer, also the owner, is a plain account. Once it takes real code, no operation is sponsored; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -186,3 +198,4 @@ validatePaymasterUserOp (0x52b7512c) reverts 'Sender not EntryPoint' unless Entr
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

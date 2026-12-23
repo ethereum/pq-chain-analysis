@@ -117,6 +117,16 @@ checks:
   says: openChannel refuses a channel id already in use ("Occupied channelId")
   for:
   - notes
+- id: eth-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xd71ca97b641273af01292cda6a0771162c34589b'
+  at: 26670000
+  is: '0'
+  says: the contract's ETH at block 26,670,000
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
@@ -130,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: intendSettle 0x130d33fe (L318) takes an old co-signed or one-signed null state; the answer, intendSettle with higher seqNum (L398), needs both co-sigs by ecrecover; owner sets only limits"
   claims: "f1b5d693f8df8656a61644f484063e78e262d141a627a1e55d848bbaab54f17e"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: intendSettle needs both peers' ecrecover signatures (intend, ecrecover); Stake bullet states 0 ETH (eth-now) and says plainly the checks do not enumerate its channels."
+  claims: "a547813aef8424db8348bd071497c635acb996a7a097308e6cbee2826192f41f"
 related: []
 ---
 
@@ -154,6 +170,8 @@ The signed simplex state carries the channel id, which openChannel derives in th
 - Header facts: this address alone, at block 26,660,000.
 - Scan: not a row of review/ and no card or triage entry names it (tools/find.py).
 - Ruled out: a fix by the owner: it can only set deposit limits and transfer ownership; there is no upgrade function.
+
+- Stake (block 26,670,000): the contract holds 0 ETH (eth-now). Its channels are keyed by a 64-bit id; the checks do not enumerate them, so channels in tokens are not read here.
 
 ### History
 
