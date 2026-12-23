@@ -276,6 +276,10 @@ family	address	why
 3506ea2115157e22235a163e82b13159	0x7e227919a7da551af542e4574328ef4eeee9398c	check bank gives FAIL: 0 here, and the card's what rest on it
 3506ea2115157e22235a163e82b13159	0xd076d68cc7efb6b54a303bf3a1f01d8cf2d2a3b5	check bank gives FAIL: 0 here, and the card's what rest on it
 4379653ad3f912cf53d8c0dfc9499bed	0x2c4e730d2a181d0260fafdecff5132c74942fedb	check delay gives FAIL: 123 here, and the card's what rest on it
+51a9b1614ae411e02e95ed2c5fc029f7	0x21e1caa59b38dfbea58f5955448f079042dbf142	check period gives FAIL: 100000 here, and the card's what rest on it
+51a9b1614ae411e02e95ed2c5fc029f7	0x5cbf93322d5e9f0991e424d5942daf57e4d6bc50	check period gives FAIL: 100000 here, and the card's what rest on it
+51a9b1614ae411e02e95ed2c5fc029f7	0xa44b11267e1ef458a41ddf05e20a7749b79b335b	check period gives FAIL: 100000 here, and the card's what rest on it
+51a9b1614ae411e02e95ed2c5fc029f7	0xbd08c2be35c1aca9a6d45f53e2d1856090c9d8ff	check period gives FAIL: 100000 here, and the card's what rest on it
 65a51c97f0056517699a0b94a12d7e38	0x20edeb88f0a2379957ff2011702538eca721d3b8	check nbets gives FAIL: 0 here, and the card's what rest on it
 7954d619cf6c1f40c3e632e6aac31116	0x8c77b6d3552c90aaa37f2e2f4c121255752d69ef	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
 7954d619cf6c1f40c3e632e6aac31116	0xcc856ef74c01ea3b18815db18167bff2959ce263	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
