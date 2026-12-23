@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xda3a73f0e56b6f97204031f278f43d2175b6f50d#code
   proxy_of: "0x53cc2d82e08370fe1e44a96f69cec7d5b54ae868"
-  copies: 34731
+  copies: 34744
   family: '0xabfd2dfbb9f1b63da008db9f3d405ec3c11d9cf641d23724b472062fd1753584'
   upgradeable: "yes"
   admin: "0x369e6f597e22eab55ffb173c6d9cd234bd699111"
@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The proof-path claims hold as before (eight-field record, EIP-4788 roots, beacon owner a Safe); the beacon proxy_of and admin re-read unchanged."
   claims: "8de608a9da72bb67c009fbb629b50fc9094a2478cf01ce3e8fdf9eb34180eb65"
+- who: "skylenet:T-01a2a3e2-037c-7359-a632-fa2ff6cf446b, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks and header facts re-ran at block 26,660,000: eight-field proof library, EIP-4788 roots, beacon owner Safe and 34,744 numPods all hold."
+  claims: "b141b86b7b1d6c809f2f8f6d2193708dc3c0aba332421a852856a1ba320dcafb"
 related: []
 ---
 
@@ -207,7 +213,7 @@ This address is a beacon proxy of EigenLayer's EigenPod beacon 0x5a2a4f2f, whose
 - Sourcify/Blockscout/Routescan for 0xda3a73f0e56b6f97204031f278f43d2175b6f50d: verified, name BeaconProxy
 - Sourcify/Blockscout/Routescan for 0x53cc2d82e08370fe1e44a96f69cec7d5b54ae868: verified, name EigenPod
 - value at block 26,660,000: 162.40 ETH + 1 priced token = $243,503; whose is users: the pod owner's withdrawn restaked ETH, paid out only by the pod manager to the staker (withdrawSharesAsTokens).
-- Copies: every pod is the same beacon-proxy code (keccak of the runtime code 0xabfd2dfb…), and the pod manager's numPods reports 34,744 pods deployed; re-read for the copies task from the Xatu creation record, each address re-read at the block, and the beacon slot read per address, keeping the pods behind EigenLayer's beacon 0x5a2a4f2f (the rest run the same proxy code behind other beacons). This card is the pod with the most active validators (2,975) of five recent callers sampled; the other pods are its copies.
+- Copies: every pod is the same beacon-proxy code (keccak of the runtime code 0xabfd2dfb…), and the pod manager's numPods reports 34,744 pods deployed; re-read for the copies task from the Xatu creation record and the manager's PodDeployed logs (13 the creation export missed), each address re-read at the block, and the beacon slot read per address, keeping only the pods behind EigenLayer's beacon 0x5a2a4f2f. This card has the most active validators (2,975) of five recent callers sampled; the other pods are its copies.
 - Found from the scan for code that pushes the beacon-roots address: up to 4,708 accounts a million blocks delegatecalled this implementation, the last at block 26,659,990. Texts: EIP-8530 at ethereum/EIPs 94433ac718cc93de3a0cc1ce674c019ccd4d1d5f; consensus-specs specs/_features/pq at 901d0903e7f59fba1243f9ad3bd8e2d490560360 (pq branch).
 
 ### History
