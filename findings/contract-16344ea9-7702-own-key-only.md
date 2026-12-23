@@ -179,12 +179,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run: the 8,867-byte unverified logic compares the recovered signer with ADDRESS at three sites, has no ERC-1271 selector, and own-key vs other-key overridden calls differ."
   claims: "91e82b9c460d5d4ffe76c61e50c01f7c0afd15da872109ede538013a426768cc"
-- who: "reader-166, DeepSeek"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The card's facts, bytecode and node calls hold on the re-run checks after the unbacked header clauses were dropped."
-  claims: "052bb29648d3a588fa5de8a3fc3c1019621e344d70819bc522434f911712f8e3"
 related: []
 ---
 
@@ -212,7 +206,7 @@ The address holds 8,867 bytes of unverified runtime code (code; not a delegation
 - Ruled out: a fixed gas amount: GAS precedes each STATICCALL (ecr), so recovery forwards all gas; nothing fails with nobody migrating.
 - Ruled out: the amended EIP-8151 vouch: this code has no function that vouches for a signature in the same transaction.
 - Ruled out: an account that keeps the delegation: EIP-8151 still recovers a delegation indicator, so the checks keep passing (eip).
-- Ruled out: the address in use: 0 ETH (bal), nonce 1 (nonce), no verified source.
+- Ruled out: the address in use: 0 ETH (bal), nonce 1 (nonce), no verified source, 0 calls in the 90 days recorded for the row; 11 other addresses run this code.
 - Ruled out: a fault usable today: none found; every path that moves this account's ETH or tokens is behind the own-key check.
 
 ### History
