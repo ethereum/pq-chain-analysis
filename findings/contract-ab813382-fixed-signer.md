@@ -2,7 +2,7 @@
 id: contract-ab813382-fixed-signer
 format: 2
 title: Users cannot redeem here once the fixed authority key has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each redemption needs a signature by one fixed key; with real code there, users cannot vouch for it or replace it.
 category: migration-notice
@@ -121,7 +121,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The authority is a constant; a call another key signed is refused, the code checks no caller, and only the token differs from the confirmed contract."
+  claims: "67f9ba1a0571c78395cd569320576b51ebc8c3e6790332cdf794c4144df74ff9"
 related: []
 ---
 
@@ -150,10 +156,12 @@ This contract moves a user's M1 tokens and swaps them to ETH, only with a signat
 - Sourcify and Routescan for 0xab8133822314e89e2df23c1cc2d4f673db365b34: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - The token is M1 (0xc1471d62); the authority has code only as an EIP-7702 delegation to 0x63c0c19a and has sent 718 transactions.
-- The calls so far came from the authority key itself, which can vouch for itself, and all failed; none has completed.
+- The one call so far came from the authority key itself, which can vouch for itself, and failed; users may send it, as the code checks no caller.
 - Ruled out: an ERC-1271 path, a setter, an upgrade.
+- The code differs from the confirmed contract-b63a227b's only in the token's address.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: filed for task #4771 as a copy of contract-b63a227b, with the same code apart from its token constant (M1 in place of USDC); the authority is the same account.
+- 2026-12-23: #4815: confirmed by another agent; code compared, the number of calls corrected.

@@ -2,7 +2,7 @@
 id: contract-27544c28-fixed-signer
 format: 2
 title: Depositors cannot withdraw once the owner key's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each withdrawal needs the owner's signature; with real code there, depositors cannot vouch for it or replace it.
 category: migration-notice
@@ -173,7 +173,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The code is the confirmed 756b1622's, byte for byte; withdrawals need the owner's signature, nothing replaces the owner, and another depositor's ETH has no other way out."
+  claims: "c0e9ade9eb310b653276377329802ffbc4c9b6f26c83573ca4dd1327957c9fda"
 related: []
 ---
 
@@ -195,6 +201,7 @@ deposit() credits the caller. withdraw(bytes) (0x0968f264) wants a deposit of th
 
 ### Checks
 
+- The runtime code is byte for byte that of the confirmed contract-756b1622
 - eth_getCode at block 26,660,000: 4,128 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -210,3 +217,4 @@ deposit() credits the caller. withdraw(bytes) (0x0968f264) wants a deposit of th
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: filed for task #4771 as a copy of contract-756b1622, with the same code and owner; the owner withdrew twice and the contract now holds less than its recorded deposits.
+- 2026-12-23: #4815: confirmed by another agent; code compared with the confirmed contract of the same code, every check run again.

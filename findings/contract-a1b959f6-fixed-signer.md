@@ -2,7 +2,7 @@
 id: contract-a1b959f6-fixed-signer
 format: 2
 title: Users cannot deposit once the fixed signing key's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: If the fixed key has real code, every deposit is refused; a user cannot vouch for it and nothing replaces it.
 category: migration-notice
@@ -144,7 +144,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signer is a constant and no function sets it; a deposit signed for the sibling contract fails with bad sig here. Users send deposits and lose only the act."
+  claims: "9114654cad9e977abdfc7d73a3e58998725e8921d28b78ba86ae6152433f2c3a"
 related: []
 ---
 
@@ -176,8 +182,11 @@ register() stores the caller's block. deposit (0xaa0b7db7, `(uint256,uint256,byt
 - The signing key has no code and has sent no transaction; a key that has never sent one is presumed live.
 - The contract holds 1 wei; the owner can take it, another account cannot.
 - Ruled out: an ERC-1271 path, a setter for the signer, an upgrade.
+- Run at block 25,285,711 with a gas price set (the code refuses a call without one) and the depositor registered, a deposit the same key signed for the sibling 0x99d06328 fails with 'bad sig': the domain names each contract.
+- One user registered here; no deposit followed.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: filed for task #4771 as a copy of contract-99d06328, with the same code apart from the EIP-712 domain separator; the same signer and owner.
+- 2026-12-23: #4815: confirmed by another agent; the signature check run at this address.

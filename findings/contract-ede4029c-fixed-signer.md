@@ -1,10 +1,10 @@
 ---
 id: contract-ede4029c-fixed-signer
 format: 2
-title: A bridge gets no new checkpoints once its fixed validators have real code
-status: candidate
+title: A bridge gets no new checkpoints once its one fixed validator has real code
+status: confirmed
 severity: INFORMATIONAL
-justification: Each checkpoint needs the fixed validators' signatures; with real code there, senders cannot make them vouch.
+justification: Each checkpoint needs one fixed validator's signature; with real code there, senders cannot make it vouch.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 unfixed: third-party
-action: Before a validator's account takes real code, move the bridge to a checkpoint contract with new validator keys.
+action: Before the validator's account takes real code, move the bridge to a checkpoint contract with a new validator key.
 evidence_level: bytecode
 checks:
 - id: sent
@@ -127,23 +127,55 @@ checks:
   for:
   - what
   - justification
+- id: validator-code
+  code: '0x2ab5bb28ba02df952f6b64dd2dc2c628cba08e11'
+  is: empty
+  says: the one validator has no code at the block
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: validator-nonce
+  nonce: '0x2ab5bb28ba02df952f6b64dd2dc2c628cba08e11'
+  is: 0
+  says: the validator has never sent a transaction
+  for:
+  - notes
+- id: vault-freeze
+  selector: '0x03a068513bfd50fc05c955c52481a2dc3bb5bee9'
+  fn: freeze()
+  says: the vault has freeze()
+  for:
+  - notes
+- id: vault-window
+  selector: '0x03a068513bfd50fc05c955c52481a2dc3bb5bee9'
+  fn: exitWindow()
+  says: the vault has exitWindow()
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a2a1bc-aad1-765c-ac3e-ee8972b2205b, DeepSeek"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A real checkpoint passes and is refused with one digit changed; the stored set is one validator and no function changes it; another account sends the checkpoints."
+  claims: "27a54965462c1fd104e2cef516b6c8e93d6d6e31fba27c2a7c33f11f1e296635"
 related: []
 ---
 
 ## What happens
 
-This contract stores checkpoints of another chain, each signed by a fixed set of validators. A USDC vault reads them. If too many validators' accounts take real code, no new checkpoint is accepted. Whoever sends one cannot make the validators vouch, and nothing replaces them.
+This contract stores checkpoints of another chain, each signed by a validator set fixed as a hash. That set is one account. A USDC vault reads the checkpoints. If the validator's account takes real code, no new checkpoint is accepted. Whoever sends one cannot make it vouch, and nothing replaces it.
 
 ## Evidence
 
-- A [checkpoint](https://etherscan.io/tx/0x82c2274ee244bffc8663a54425730e3d59285485d52cf12c9e1f2baeda0f3ec3) was stored this way; with one digit of a validator's signature changed, the same call is refused.
-- The [decompiled code](code/3fd139eb138c6f1b7927c272ea3775bbbcdc2ccd67967f36b9446eec4499f542.sol) compares the validators' hash with a stored one that no function changes.
+- A [checkpoint](https://etherscan.io/tx/0x82c2274ee244bffc8663a54425730e3d59285485d52cf12c9e1f2baeda0f3ec3) was stored this way; with one digit of the validator's signature changed, the same call is refused.
+- The [decompiled code](code/3fd139eb138c6f1b7927c272ea3775bbbcdc2ccd67967f36b9446eec4499f542.sol) compares the validator set's hash with a stored one that no function changes; the set in that checkpoint is one [account](https://etherscan.io/address/0x2ab5bb28ba02df952f6b64dd2dc2c628cba08e11).
 - A [USDC vault](https://etherscan.io/address/0x03a068513bfd50fc05c955c52481a2dc3bb5bee9#code) has this contract's address fixed in its code and holds 0.266347 USDC.
 
 ## Reviewer notes
@@ -160,11 +192,13 @@ This contract stores checkpoints of another chain, each signed by a fixed set of
 - owner() and admin() at block 26,660,000: no answer
 - Sourcify and Routescan for 0xede4029cf0d5d33244405c2619bcd9cf5ad6b262: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
-- The vault is 0x03a068513bfd50fc05c955c52481a2dc3bb5bee9 and holds 0.266347 USDC.
-- The checkpoints so far came from one sender; the last was stored in block 26,541,504.
+- The vault is 0x03a068513bfd50fc05c955c52481a2dc3bb5bee9 and holds 0.266347 USDC. Its transactions all came from its deployer. It has freeze() and an exit window for the case that checkpoints stop, so this card says liveness.
+- The checkpoints so far came from one sender, not the validator; the last was stored in block 26,541,504.
 - Ruled out: an ERC-1271 path, a change of the validators, an upgrade.
+- The checkpoint in check real carries one validator, 0x2ab5bb28, and its hash is the stored one. The code is that of the confirmed contract-14cf439e, byte for byte.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: filed for task #4771 as a copy of contract-14cf439e, with the same code and validator set; three checkpoints were stored here, the last at block 26,541,504.
+- 2026-12-23: #4815: confirmed by another agent; the card now says that the fixed set is one validator.
