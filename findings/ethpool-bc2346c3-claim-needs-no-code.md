@@ -423,6 +423,26 @@ checks:
   for:
   - what
   - notes
+- id: total-stake
+  call: '0xbc2346c3c7f3998a12a1c8e7be44734ecc832763'
+  fn: totalSupply()(uint256)
+  args: []
+  is: 11875000000000000
+  says: the pool records 0.011875 WETH of stake in all
+  for:
+  - what
+  - notes
+- id: held
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xbc2346c3c7f3998a12a1c8e7be44734ecc832763'
+  is: 11875000000000000
+  says: the pool holds 0.011875 WETH, the same amount
+  for:
+  - what
+  - whose
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -435,12 +455,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on getReward, the 2 coded refusals, the 19 holders with 2.60076 onETH, every guard and the stake exit re-run at the block; no other function pays the rewards."
   claims: "1e85b41c0a738850c470d686455ce49fe077be68e3b69d0808f7c15a68a44e50"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on getReward, the 2 coded refusals, the 19 holders with 2.60076 onETH, the stake held, every guard and the stake exit re-run at the block; no other function pays the rewards."
+  claims: "957d871e274b36f27552e237728e28361ec7445cac4c6551e179cda8f396f385"
 related: []
 ---
 
 ## What happens
 
-This staking pool pays each staker's onETH rewards only when the staker's account has no code. A staker whose account moves to code can still take its stake out, but not its rewards, until the pool's governor allows it. The value at stake is the rewards owed. 2 stakers already have code.
+This pool pays onETH rewards only to an account without code. A staker whose account moves to code can still take its stake out, but not its rewards, until the governor allows it. The WETH held is stake, not rewards. The value at stake is the rewards owed. 2 stakers already have code.
 
 ## Evidence
 
@@ -469,4 +495,5 @@ At the block, 19 accounts have 2.60076 onETH of rewards that a claim would pay n
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
+- 2026-12-22: said that the tokens held are the stake, as the lead asked on #4605.
 - 2026-12-22: #4659: every guard on the claim path and the stake exit read; holder counts, coded holders and claims re-derived at the block; confirmed.

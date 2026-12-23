@@ -304,6 +304,26 @@ checks:
   for:
   - what
   - notes
+- id: total-stake
+  call: '0x19eb6536777713acdaca8dd9a3ad9843d74e9e3b'
+  fn: totalSupply()(uint256)
+  args: []
+  is: 25024812
+  says: the pool records 25.024812 USDC of stake in all
+  for:
+  - what
+  - notes
+- id: held
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x19eb6536777713acdaca8dd9a3ad9843d74e9e3b'
+  is: 25024812
+  says: the pool holds 25.024812 USDC, the same amount
+  for:
+  - what
+  - whose
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -316,12 +336,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on getReward, the 2 holders with 0.0166932 onETH, every guard, the stake exit and no other payout path re-run at the block."
   claims: "edb8dd5343feb48bd498d4bae92dffed413f779ef83bf6091f52d01fe0bd7434"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on getReward, the 2 holders with 0.0166932 onETH, the stake held, every guard, the stake exit and no other payout path re-run at the block."
+  claims: "64b0a740192ea99513278a1f440a4f3d066b422f3a585183fb84425fab94bba4"
 related: []
 ---
 
 ## What happens
 
-This staking pool pays each staker's onETH rewards only when the staker's account has no code. A staker whose account moves to code can still take its stake out, but not its rewards, until the pool's governor allows it. The value at stake is the rewards owed.
+This pool pays onETH rewards only to an account without code. A staker whose account moves to code can still take its stake out, but not its rewards, until the governor allows it. The USDC held is stake, not rewards. The value at stake is the rewards owed.
 
 ## Evidence
 
@@ -350,4 +376,5 @@ At the block, 2 accounts have 0.0166932 onETH of rewards that a claim would pay 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
+- 2026-12-22: said that the tokens held are the stake, as the lead asked on #4605.
 - 2026-12-22: #4659: every guard on the claim path and the stake exit read; holder counts, coded holders and claims re-derived at the block; confirmed.
