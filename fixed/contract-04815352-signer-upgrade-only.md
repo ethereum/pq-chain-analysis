@@ -244,12 +244,12 @@ checks:
   - justification
   - action
   - notes
-- id: handleops-outside
+- id: handleops-code
   call: '0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789'
   data: '0x1fad948c0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000000'
-  from: '0x000000000000000000000000000000000000beef'
+  from: '0x0481535279c2e29999d6744dcb51ba8894cadfef'
   is: 0x
-  says: an empty bundle sent from an outside account passes at the block
+  says: an empty bundle sent from an account with code (this wallet's address) passes at the block
   for:
   - justification
   - notes
@@ -302,7 +302,7 @@ reviews:
   date: 2026-12-23
   by: ai-assisted
   verdict: confirmed
-  note: "fixed: the owner's account sends handleOps itself (public, nonReentrant only: handleops-open, handleops-outside) after its code vouches for the operation's signature, so the wallet's validation passes (the owner's self-bundling rule, 2026-12-23)."
+  note: "fixed: the owner's account sends handleOps itself (public, nonReentrant only, and it takes a caller with code: handleops-open, handleops-code) after its code vouches for the operation's signature, so the wallet's validation passes (the owner's self-bundling rule, 2026-12-23)."
 related: []
 ---
 
@@ -330,7 +330,7 @@ The wallet's fallback looks up the function called in a facet map and delegates 
 - Ruled out: A fixed gas amount for the recovery: the study's replay record holds no transaction of this wallet.
 - Ruled out: A rescue from outside the wallet: the facet-changing function reverts with 'LibDiamond: Caller not self' for a caller that is not the wallet.
 - Ruled out: A wallet nobody uses: it has used 22 operation nonces and holds 0.0001 ETH, and its owner account has no code today, so the notice applies to a live account.
-- Covered by the amended text: the owner's signature is recovered in validation (validateUserOp), which takes only the entry point's call, but the entry point's handleOps is public with only the nonReentrant modifier (line 92), and an empty bundle sent from an outside account passes. The owner's account sends its own operation in a bundle after its code vouches (the owner's self-bundling rule, 2026-12-23; the earlier no-vouch reading, #3471, is dropped).
+- Covered by the amended text: the owner's signature is recovered in validation (validateUserOp), which takes only the entry point's call, but the entry point, v0.6, has handleOps public with only the nonReentrant modifier (line 92), and an empty bundle sent from an account with code passes. The owner's account sends its own operation in a bundle after its code vouches (the owner's self-bundling rule, 2026-12-23; the earlier no-vouch reading, #3471, is dropped).
 
 ### Questions
 
