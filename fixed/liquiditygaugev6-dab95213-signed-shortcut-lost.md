@@ -95,7 +95,7 @@ checks:
   from: '0x72e5bff8eb7885f8c7693a0359907f866db6e6cf'
   override:
     '0x72e5bff8eb7885f8c7693a0359907f866db6e6cf':
-      code: '0x631626ba7e60005260206000f3'
+      code: '0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3'
   reverts: true
   says: 'with an ERC-1271 stub at the owner and a signature that does not verify, permit reverts: the contract never
     asks the owner''s account'
@@ -103,6 +103,16 @@ checks:
   - evidence-1
   - evidence-3
   - what
+- id: stub-answers
+  call: '0x72e5bff8eb7885f8c7693a0359907f866db6e6cf'
+  data: '0x1626ba7e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x72e5bff8eb7885f8c7693a0359907f866db6e6cf':
+      code: '0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3'
+  is: '0x1626ba7e00000000000000000000000000000000000000000000000000000000'
+  says: the stub in no-1271-call answers ERC-1271's magic value when it is called
+  for:
+  - notes
 - id: permit-ok
   call: '0xdab95213c08fff4f3232ea8d0c8fe42027e430f3'
   data: '0xd505accf00000000000000000000000072e5bff8eb7885f8c7693a0359907f866db6e6cf000000000000000000000000dddddddddddddddddddddddddddddddddddddddd0000000000000000000000000000000000000000000000000de0b6b3a76400000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000001b608d6441db0d2354b980c7cc771c73c4fe03559ef125f8af3d00e841aa3f18d33c25be60dd78f8550a02c85397713fb3762ac8ce51a39737e3894c8a623935f0'
@@ -172,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: permit exists (0xd505accf) and asserts ecrecover(digest) == _owner (line 573); approve exists (0x095ea7b3) and sets the caller's allowance with no signature (line 527); neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the 10,725 runtime bytes, and the executed differential proves the recovered address is the only gate (a valid test-key permit returns true; with an ERC-1271 stub at the owner a non-verifying signature still reverts); the recovery precompile is called with all remaining gas (60015afa); the gauge is an initialized instance (factory set), not killed, and empty at block 26,438,999 (totalSupply 0), its symbol reading crvInosETH-gauge. PQ-19 fits (a signed permit lost for an account with real code beside a direct approve), and migration-notice always rates INFORMATIONAL because nothing breaks unless a holder moves its own account to code. No other card is filed for this contract."
   claims: "1e7852892e091ccfc343efdd379dec14995561ebc9017c4c0282ee981ebfc51d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit needs ecrecover to return the owner and still reverts with a stub that does answer ERC-1271; approve needs no signature; every check holds at the block"
+  claims: "4452ee71a47ebd6478b4f5716cf519ffc7488846e06fa24da0b5333c9cf0a8ed"
 related: []
 ---
 
@@ -203,3 +219,4 @@ permit (LiquidityGaugeV6.vy, line 534) hashes the EIP-2612 message (keccak256 of
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4898: the ERC-1271 stub in no-1271-call never gave the magic value; it is replaced by one that does (stub-answers), and permit still reverts.
