@@ -2,7 +2,7 @@
 id: contract-756f5dae-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot withdraw once FANV can move again'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Withdrawals are closed today; once the token owner opens transfers, an account with code is still refused.'
 category: migration-notice
@@ -135,7 +135,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a193-7f9f-7654-bc90-2a628ccb135a, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The contract holds the 0.0036 FANV of 5 deposits; withdraw refuses any account with code and FANV transfers are off; the token owner can open trading by a direct call, and none of the 5 has code."
+  claims: "c068b56a458a24aae086893625aa3773ea80918bfe4f9b0665fb98c4ba7745e5"
 related: []
 ---
 
