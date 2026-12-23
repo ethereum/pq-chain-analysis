@@ -2,7 +2,7 @@
 id: optionorder-41b8163f-claim-needs-no-code
 format: 2
 title: 'Traders whose account has code cannot claim their PAYA rewards'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a trader moves its account to code; then the only claim refuses it until the governor allows it.'
 category: migration-notice
@@ -195,7 +195,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a1e6-13f3-72b2-b931-13870a8721d5, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the proxy runs the gated code, claim refuses a caller with code unless the governor sets allowContract or the allowlist (run through the proxy), the governor can set it, and no other card covers this address"
+  claims: "b03fe9eeef1ec108dac42e93ea7268e3e1a3dd9beca525cf21d6d49e82703303"
 related: []
 ---
 
