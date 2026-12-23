@@ -146,7 +146,7 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `contract.upgradeable` | `yes`, `no`, `config-only` | The card shows only yes or no |
 | `contract.admin` | address or `none` | Who can upgrade or reconfigure. Not shown |
 | `value.usd` | integer | What this address holds, its copies not included: ETH and the priced tokens of `tools/tokens.json`, on-chain prices |
-| `value.whose` | `users`, `operator`, `mixed` | Whose money `value.usd` is, by its `basis` (sale proceeds and fees: `operator`; deposits users take back: `users`). Required from `confirmed` up, except when `value.usd` is 0: then the address holds nothing for it to describe, and it may stay empty |
+| `value.whose` | `users`, `operator`, `mixed` | Whose money `value.usd` is, by its `basis` (sale proceeds and fees: `operator`; deposits users take back: `users`). When both have a part at `block`, the operator's (its cut of the open pot plus what its own accounts are owed) decides: under 1% `users`, over 99% `operator`, between `mixed`; when players' vaults claim the whole balance, only the operator's own accounts count (the owner, 2026-12-23). Required from `confirmed` up, except when `value.usd` is 0: then the address holds nothing for it to describe, and it may stay empty |
 | `value.basis` | `held`, `market-cap`, `escrow` | `held`: what it holds; `market-cap`: the supply of a token whose permit is affected, an upper bound; `escrow`: what a forged message could release elsewhere |
 | `activity.txs_90d` | integer | Transactions with a call to it, any function, in the 90 days to `block` |
 | `activity.last` | date | The last of them. Not shown |
@@ -331,7 +331,20 @@ PQ-18) by a warm signer; a holder's own signature (PQ-16, PQ-17, PQ-19, PQ-21) b
 |---|---|---|
 | `third-party` | someone else loses, or the one who acts gains from the failure: the sender leaves the signer cold, or the signer does not vouch | A fraud proof that reads a failed recovery as a fact; a contract that reads an empty answer as its unset owner |
 | `no-signature` | what locks is not a signature check | ETH that leaves only by a 2,300-gas push that someone other than the holder sends and does not lose by its failure, or only to receive code that cannot take the stipend even when warm |
-| `no-vouch` | the check runs where the signer's code cannot have run first, or where nobody can warm the signer | An EIP-8141 `VERIFY` frame (it starts with no vouch, and the public mempool's rules let nobody warm a signer other than the sender before it); a bundler's validation of a signer that is not the sender |
+| `no-vouch` | the check runs where the signer's code cannot have run first, or where nobody can warm the signer, or a user's own signature is checked in a call that only a set party who loses nothing by its failure sends | An EIP-8141 `VERIFY` frame (it starts with no vouch, and the public mempool's rules let nobody warm a signer other than the sender before it); a bundler's validation of a signer that is not the sender; an arbitrator's release on a user's signature |
+
+The owner's rulings of 2026-12-23 settle three questions on this:
+
+- **Coverage asks whether the fix reaches the transaction that checks the signature, never what is lost.** What is lost
+  sets `impact`. A mint, claim or purchase that a user sends on a project's or an operator's signature is
+  `third-party` when no direct call replaces that key, even when nothing but the refused act is at stake: the user
+  cannot make that key vouch. A key that a direct call replaces, behind a plain caller check, is covered (PQ-17).
+- **A user's own signature in a call someone else sends** is `no-vouch` only when the sender is a set party that loses
+  nothing if the check fails (an admin, an arbitrator, a relayer role). A sender who loses by it (a buyer, a taker, an
+  operator who earns a fee from it) calls the user's wallet first in the same transaction, so its vouch is set: covered.
+- **A holder who bundles its own ERC-4337 operation is its sender**, when the EntryPoint takes `handleOps` from anyone:
+  its wallet vouches first, so its own signature is covered. The signer of someone else's operation (a paymaster's
+  verifier) is not its sender.
 
 The other patterns of EIP-8151 are not covered at all: the signer decides and someone else loses (PQ-15, PQ-22,
 PQ-23, PQ-35), the account's own logic, as deployed, never vouches (PQ-20), or no signature is involved (PQ-26).

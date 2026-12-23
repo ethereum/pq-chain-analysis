@@ -369,7 +369,8 @@ right, and nobody can act for it unless an administrator can. Acting before migr
 changes only by an upgrade or an administrator.
 
 Under the amended text the user's account can vouch for its own signature from its code, in the transaction that
-exits, so the way out stays open once its wallet does that. Not covered: an exit that someone else must submit and
+exits, so the way out stays open once its wallet does that. When someone else sends the transaction, the owner's sender
+rule decides (`AGENTS.md`, "The amended text"). Not covered: an exit that someone else must submit and
 that fails for good when they do not call the user's wallet first, one that also needs another party's signature that
 party will not vouch for, or funds that arrive only by a 2,300-gas transfer that locks them (`AGENTS.md`, "Severity").
 
@@ -403,7 +404,9 @@ The owner's rulings of 2026-12-19 (#3442, #3437) apply this to services that sig
 
 - Users who submit the key's signatures (a voucher, a claim, a bridge message) cannot make that key vouch. When the
   key is fixed in the code, replaceable only by an upgrade, or replaced only by signatures of the keys it replaces,
-  the card says `unfixed: third-party`, and names the upgrade path when there is one.
+  the card says `unfixed: third-party`, and names the upgrade path when there is one. That holds for a refused mint,
+  claim or purchase too, even when nothing but the refused act is at stake: what is lost sets `impact`, not the
+  coverage (the owner, 2026-12-23).
 - When only the signers or their operator can send the transaction that pays (the card shows that caller gate), or
   the money is the operator's own, the signers vouch in their own transaction: covered.
 - A payout by a 2,300-gas transfer to a recipient the signers name in what they sign does not lock: they can name an
@@ -444,7 +447,8 @@ direct call. Under EIP-8151 a user whose account has real code loses the signed 
 is locked; gasless and relayed flows stop for that user.
 
 Under the amended text the signed path works again for an account whose wallet vouches in the transaction that uses
-the signature, and the direct call was never lost. Not covered: funds behind either path that leave only by a
+the signature, and the direct call was never lost. When someone else sends the signed call, the owner's sender rule
+decides (`AGENTS.md`, "The amended text"). Not covered: funds behind either path that leave only by a
 2,300-gas transfer that locks them (`AGENTS.md`, "Severity"; `unfixed: no-signature`).
 
 **Detection:** a function whose recovered address must equal a named user, next to a direct function for the same
@@ -463,7 +467,9 @@ holds is locked. The account avoids it by keeping the delegation, or by moving t
 `impact` is what the holder loses by migrating unprepared: `funds-locked` when the account holds value, even where
 EIP-3607 alone would already stop its transactions (the owner, 2026-12-07). The vouch of the amended text does not
 help: only the account's own code can write it, and this logic, as deployed, never does. Logic that vouches is other
-logic, which is what the card already tells the holder to move to.
+logic, which is what the card already tells the holder to move to. One card per delegate address: its `copies` are the
+accounts that delegate to exactly that address, never those that delegate to another address with the same code (the
+owner, 2026-12-23).
 
 **Detection:** the recovered address is compared with the address the code runs at, and no stored key or ERC-1271
 path stands beside it. Confirmed by replaying a real transaction with the delegate's code placed at the account.
@@ -479,8 +485,9 @@ path stands beside it. Confirmed by replaying a real transaction with the delega
 Registering, joining or placing an order requires an ECDSA signature of the entrant, and no direct call does the same.
 Under EIP-8151 an account with real code can no longer enter. Nothing it already holds is affected.
 
-Under the amended text an account whose wallet vouches for its signature in the same transaction can enter again. Not
-covered: funds it already has there that leave only by a 2,300-gas transfer that locks them (`AGENTS.md`, "Severity";
+Under the amended text an account whose wallet vouches for its signature in the same transaction can enter again. When
+someone else sends the signed call, the owner's sender rule decides (`AGENTS.md`, "The amended text"). Not covered:
+funds it already has there that leave only by a 2,300-gas transfer that locks them (`AGENTS.md`, "Severity";
 `unfixed: no-signature`).
 
 **Detection:** a function whose recovered address becomes the participant, with no function that registers the caller.
@@ -617,7 +624,7 @@ an address without code, which does not.
 
 **Category:** quantum-exposure
 
-**In words:** Trusts a proof that another chain's validators signed something; a quantum computer could forge their signatures, and an honest proof of the forgery would pass.
+**In words:** Trusts a proof that signatures were checked inside it (a chain's validators or a rollup's users); a quantum computer could forge them, and the proof would pass.
 
 **Trigger:** committee-keys
 
