@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Before the owner account takes real code, plan to call execute directly from it, or upgrade the account
   to a new key.
 evidence_level: bytecode
@@ -168,6 +169,11 @@ checks:
   for:
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -200,12 +206,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validate and erc1271 calls fail for a non-owner key, ecdsa-err shows ECDSA recovery, and exec-owner/upgrade-owner show the owner keeps every act by direct call"
   claims: "e84e3d0704c8c3c3eb1bb31a82ff9fb34019566bb4bf07ad4cc18b5ef2c9bdb4"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "1687d290206c24827e1e3bbab3f7370c9535108c8fc1e5641f32e295be2210e9"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account accepts a user operation or an ERC-1271 signature when ECDSA recovers its stored owner. If the owner's account takes real code, those signatures fail; the owner can still call execute directly. An EIP-7702 delegation keeps working.
+This ERC-4337 account accepts a user operation or an ERC-1271 signature when ECDSA recovers its stored owner. If the owner's account takes real code, those signatures fail; the owner can still call execute directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -232,3 +244,4 @@ The address is an ERC1967Proxy whose implementation slot names 0x6a9d5e41 (unver
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

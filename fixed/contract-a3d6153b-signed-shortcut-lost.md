@@ -449,12 +449,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its two owner keys (one ECDSA, one P-256), the ECDSA key check, the direct execute path and its 0 ETH and 20 raw USDT balance hold on the re-run checks."
   claims: "7e9d2195125d847faeaf5750b39289541be2bc7fffe46cf73cdab1b317b4672b"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "18862b048e101d5830014057f75d073c30f8ebbd6ce6a4ce1da0389d2875fa4a"
 related: []
 ---
 
 ## What happens
 
-This proxy has two owner keys: one ECDSA and one P-256. An ECDSA owner whose account takes real code loses its signed operations and ERC-1271 replies: the wallet calls ecrecover directly, not the owner's account. The owner can still call execute directly; an EIP-7702 delegation keeps working.
+This proxy has two owner keys: one ECDSA and one P-256. An ECDSA owner whose account takes real code loses its signed operations and ERC-1271 replies. The owner can still call execute directly; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -479,8 +490,7 @@ Proxy 0xa3d6… is 93 bytes: reads the EIP-1967 slot, delegatecalls 0x36d3…8c0
 - Ruled out: exits: transferFromNative reverts NativeAllowanceExceeded; initialize reverts InvalidInitialization.
 - Ruled out: P-256 owner: validator 2 uses precompile 0x100; ECDSA recovery forwards all gas, so the price change fails nothing; no replay; no hook on either key.
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself (others revert NotFromSelf); proxiableUUID returns the slot on the implementation, reverts on the proxy.
-- Ruled out: value: 0 ETH, 20 raw USDT (0.000020 USDT, rounds to $0); the other 114,469 copies are own rows.
-- Ruled out: vouch: the EntryPoint, relayer or ERC-1271 caller sends the transaction and the owner's account code cannot run first to vouch; the direct call stays open, so nothing is locked.
+- Ruled out: value: 0 ETH, 20 raw USDT (0.000020 USDT, rounds to $0).
 
 ### History
 

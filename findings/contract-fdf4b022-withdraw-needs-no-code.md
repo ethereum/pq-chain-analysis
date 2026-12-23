@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1166
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; team-withdraw, team-withdraw-all and team-only show 0xca7dd375 paying team keys; the other sends go to the slot-0 fee wallet."
   claims: "1a6943f9c3cf29b37c8192a6704390fb15b6a660d3c3c745931474464afbf1d2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read; whose users to mixed, by the operator's own accounts."
+  claims: "1a29c92ca92de504e7f920ccd2f529ffddcc57cf9c8869a3e49b12e5ccbd8332"
 related: []
 checks:
 - id: "name"
@@ -209,6 +215,32 @@ checks:
   says: "the second team key has sent transactions"
   for:
   - "action"
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b604d606051116100b0577f630664340000000000000000000000000000000000000000000000000000000061010052606051610104526000610200526000610220526000610240526060610200602461010073fdf4b0221d272c442541225b1a3aa0ce76c8d2435afa156100aa5761020051610220510161024051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000a50ecb9aa52ad28'
+  says: 'a loop over all 77 player ids: 7 have vaults, 0.7434 ETH in all'
+  for:
+  - whose
+  - notes
+- id: operator-6
+  call: '0xfdf4b0221d272c442541225b1a3aa0ce76c8d243'
+  data: '0x630664340000000000000000000000000000000000000000000000000000000000000006'
+  is: '0x00000000000000000000000000000000000000000000000001039f8645d248070000000000000000000000000000000000000000000000000000002d0e623c580000000000000000000000000000000000000000000000000000000000000000'
+  says: player 6 is 0xb2de9ff5, whose vaults add up to 0.0731 ETH
+  for:
+  - whose
+  - notes
+- id: operator-6-tx
+  tx: '0x6d344afe934244facef8e686e026a9d5b7b9aa863303d000d3b976cc9be10d68'
+  ok: true
+  says: 0xb2de9ff5 sent the transaction that created the player book
+  for:
+  - whose
+  - notes
 ---
 
 
@@ -231,9 +263,11 @@ The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the func
 ### Checks
 
 At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from player 16 (no code, 13 transactions) it succeeds; with a state override that gives player 16 one byte of code it reverts with the same reason. getPlayerVaults(16) gives 0.2866 ETH. The contract holds 0.7454 ETH.
+- Whose: the operator's own accounts, the player book's deployer: player 6 (0xb2de9ff5, 0.0731 ETH). Together 0.0731 ETH, 9.8% of the 0.7454 ETH held, so mixed. All 77 player ids were read.
 
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-20: checked by parithosh:01a25a43-beea (#3947): a team withdrawal found to pay out; justification, action, What and Mechanism corrected; team, code-size, player-id and balance checks added; scan count dropped.
 - 2026-12-20: #3960 read at block 26,670,000 (player ids 1-1500): 7 players owed 0.74335422 ETH; 0 refused today (0.00000000 ETH); 0 delegated, 0 contracts.
+- 2026-12-23: #4849: every player read; `whose` users to mixed, by the operator's own accounts.

@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Call the wallet directly from the owner account once it has real code; its user operations and signatures
   stop counting.
 evidence_level: bytecode
@@ -148,6 +149,11 @@ checks:
   says: grantOwnership refuses non-owners
   for:
   - evidence-2
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -176,12 +182,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 14 checks pass: the proxy runs 0xd920\u20269607; validateUserOp from the EntryPoint accepts the real hash and rejects another; an owner's direct execute and grantOwnership work and a stranger's revert; the wallet holds 0.0009 ETH. No other card covers this address."
   claims: "cca1920fc214821ab1b1734d404213337542fe2d40b0403782eda7266f32a643"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "03ecdc555309fd9e5ddf90f47b463fd39ca9b27b547e3caec9a608ce18bb7544"
 related: []
 ---
 
 ## What happens
 
-This smart wallet holds 0.0009 ETH for one owner key, which acts through ECDSA-signed user operations or by calling the wallet directly. If the owner's account takes real code, its signatures stop counting; its direct calls keep working.
+This smart wallet holds 0.0009 ETH for one owner key, which acts through ECDSA-signed user operations or by calling the wallet directly. If the owner's account takes real code, its signatures stop counting and its direct calls keep working; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -206,3 +218,4 @@ The address is an ERC1967 proxy to unverified code at 0xd920690dbce161953383d5e3
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

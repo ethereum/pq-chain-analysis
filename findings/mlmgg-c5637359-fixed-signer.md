@@ -1,11 +1,10 @@
 ---
 id: mlmgg-c5637359-fixed-signer
 format: 2
-title: Invitees lose registration if their referrer's account takes real code
+title: Referrers lose referrals if their account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Live at the block; breaks only if a registered referrer moves to real code, so invitees lose the
-  registration.
+justification: Live at the block; if a referrer takes real code it loses its referrals, and invitees need another referrer's invite.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,7 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: third-party
+unfixed: no-vouch
 action: Tell registered referrers to send their invites before moving to real code; no function replaces their keys.
 evidence_level: source
 checks:
@@ -41,6 +40,18 @@ checks:
   - action
   - evidence-1
   - justification
+  - what
+- id: src-referrer-rewards
+  source: '0xc56373599b4676af44c8af5a8e963639afb642a6'
+  file: MLMgg.sol
+  lines:
+  - 275
+  - 306
+  has: address_data_ref.count_levels[i]=address_data_ref.count_levels[i]+1;
+  says: useInvite counts the referral for the referrer and credits balancelevels or mints MLM rewards from unregisteredRewards
+  for:
+  - justification
+  - notes
   - what
 - id: src-ecdsa
   source: '0xc56373599b4676af44c8af5a8e963639afb642a6'
@@ -399,12 +410,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checks pass: useInvite recovers the referrer by ecrecover and requires it registered, no setter or upgrade, the path is live and the referrer code-free; invitees lose, third-party"
   claims: "2d4b076b3f0d9aeba0075b6eae405e5f3e0b2f6d04a105142cb834d62ca8a8d0"
+- who: "siriusthemaster:grok-20261223-4571, Grok"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,438,999 including MLMgg.sol lines 275-306: useInvite counts referrals and credits balancelevels or mints MLM rewards to the referrer, while the invitee submits the call (msg.sender != referrer), so the referrer loses referrals/rewards and cannot vouch (unfixed: no-vouch) and the invitee needs another referrer's invite."
+  claims: "5d2a6c660947d86ed2fab997f76df9d35feab219d39d3e5d97c231909091b2b0"
 related: []
 ---
 
 ## What happens
 
-The invite function recovers a referrer from an ECDSA signature of the invite id and requires it registered; registration is permanent. The path is live at the block. If a registered referrer takes real code, its invites fail; the invitee loses the registration and cannot make the referrer vouch.
+The invite function recovers a registered referrer from an ECDSA signature of the invite id. If that referrer takes real code, its invites fail: it loses its referrals and reward shares and cannot vouch because the invitee sends the call, while the invitee needs another referrer's invite.
 
 ## Evidence
 
@@ -416,24 +433,25 @@ The invite function recovers a referrer from an ECDSA signature of the invite id
 
 ### Mechanism
 
-Verified ERC-20 token, 22,365 bytes, no proxy or upgrade path. useInvite (MLMgg.sol 256-317) requires an unregistered caller with no referrer and an unused inviteId; it recovers the referrer with ecrecover(inviteId, v, r, s) (319-322; signature split at 326-339), requires _address_data[referrer].registered (263) and msg.sender != referrer (264), sets the caller's referrer and registers it (269-270) and pays rewards. Registration is written only in the constructor (174) and useInvite (270), which requires the caller unregistered, so no function replaces a registered referrer. useInvite has no owner or pause guard; owner() is zero and the onlyOwner setters do not touch it. The path is live at the block: the referrer 0x737b75746f955b0a28ede456f255c64cfa756791 from the last invite is registered with no code and nonce 15; an unregistered caller with a fresh inviteId and an empty recovery reaches 'Referrer not registered'. Under EIP-8151 ecrecover returns nothing for an account with real code; the result is zero, getAddressData(0) is false, and line 263 reverts. The invitee (msg.sender) submits the signature and loses the registration; useInvite never calls the recovered address, so the invitee cannot make the referrer vouch.
+Verified ERC-20 token (22,365 bytes, no proxy or upgrade path). useInvite (MLMgg.sol 256-317) requires an unregistered caller with no referrer and an unused inviteId, recovers the referrer via ecrecover(inviteId, v, r, s) (319-322; split 326-339), checks _address_data[referrer].registered (263) and msg.sender != referrer (264), and sets the caller's referrer and registered flag (269-270). Registration is written only in the constructor (174) and useInvite (270), with no owner or pause guard (owner() is zero). When unregisteredRewards != 0 (275-306), useInvite increments the referrer's count_levels and credits balancelevels or mints MLM rewards to the referrer. Under EIP-8151 ecrecover returns zero for an account with real code, reverting at line 263. Because the invitee submits the call and useInvite never calls the referrer, the referrer cannot vouch and loses its referrals and reward shares; the invitee can register with another registered referrer's invite.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path: neither isValidSignature selector is in the runtime; the recovered address is compared only with the registration flag.
-- Ruled out: a fixed gas amount: the source uses ecrecover builtin and the runtime calls precompile 1 with GAS then STATICCALL.
-- Ruled out: a way to replace a registered referrer: registration is set only in the constructor and useInvite (caller unregistered); no function clears it; no owner or upgrade path.
-- Ruled out: a closed or dormant path: no pause, flag, window or cap; the referrer is registered with no code; an unregistered call reaches the recovery guard.
-- Ruled out: a later re-check: the signature is checked in the same useInvite call that registers the invitee; no later step re-checks it.
-- Ruled out: an EIP-7702 delegation at the referrer: it still recovers; only real code stops the recovery.
-- Ruled out: a direct call without the signature: only useInvite sets a referrer, always from the signature; a registered caller is refused, the referrer cannot refer itself, and no other function writes these fields.
-- Ruled out: other copies: the dossier lists none.
-- Ruled out: holdings: the contract holds no ETH and no MLM; the supply is held by accounts, and the referral service is at stake.
-- Ruled out: who loses: the invitee who submits the signature loses the registration; the referrer does not lose funds and cannot send useInvite.
-- Ruled out: no replay in the dossier; the card rests on the verified source and the block reads.
+- Ruled out: ERC-1271 path: neither isValidSignature selector is in runtime.
+- Ruled out: fixed gas amount: runtime calls precompile 1 with GAS then STATICCALL.
+- Ruled out: replacing a referrer: set only in constructor and useInvite (unregistered caller); no clear, owner, or upgrade path.
+- Ruled out: dormant path: no pause or cap; referrer 0x737b75746f955b0a28ede456f255c64cfa756791 is registered with no code and nonce 15; empty recovery reverts 'Referrer not registered'.
+- Ruled out: later re-check: signature is checked once inside useInvite.
+- Ruled out: EIP-7702 delegation: still recovers; only real code stops recovery.
+- Ruled out: direct call without signature: only useInvite sets referrers, and msg.sender != referrer.
+- Ruled out: other copies: none in dossier.
+- Ruled out: holdings: contract holds 0 ETH and 0 MLM.
+- Ruled out: vouching: useInvite counts referrals and credits or mints reward shares to the referrer (MLMgg.sol 275-306), so the referrer loses referrals and rewards if its account takes real code; the invitee sends the call, so the referrer cannot vouch (no-vouch), while the invitee needs another referrer's invite.
+- Ruled out: no replay in dossier; rests on verified source and block reads.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: set unfixed to no-vouch, updated What happens, justification, Mechanism and Checks for referrer referral/reward loss (MLMgg.sol 275-306), and re-verified (#4571).

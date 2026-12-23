@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Tell the owner to call execute directly once its account has real code, or to replace the key with proposeOwner
   and acceptOwnership first.
 evidence_level: bytecode
@@ -189,6 +190,11 @@ checks:
   says: the code carries the function by which a new owner key takes over
   for:
   - action
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -221,12 +227,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks re-run: the proxy's implementation and admin slots, the owner and its empty code, slot 0, the entry point and nonce and deposit reads, validateUserOp refused for a non-entry-point caller and its signature compared with the owner, execute and executeBatch open to the owner and refused to a stranger, upgradeTo and its owner guard, proposeOwner and acceptOwnership, and both ERC-1271 selectors absent. PQ-19 INFORMATIONAL follows: only the signed user-operation path is lost, by the owner's own migration."
   claims: "8bac5ae4910e90c431a155b70e66a4c6b37dc6029a54f12cc2313758ea775888"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "5d52bdee5beb5a86ea9346bfcd5f05efa38628dc827f00d1a3c2cf552eefeb7b"
 related: []
 ---
 
 ## What happens
 
-The account acts for its owner through signed user operations: the entry point asks validateUserOp, which recovers the operation hash with ECDSA and compares it with the stored owner. An owner whose account takes real code loses that path; calls to execute from the owner's address still run.
+The account acts for its owner through signed user operations: validateUserOp recovers the operation hash with ECDSA and compares it with the stored owner. An owner whose account takes real code loses that path; direct execute calls still run, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -254,3 +266,4 @@ The code is unverified, so this reads the runtime bytecode; the proxy delegates 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

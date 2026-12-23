@@ -4,8 +4,7 @@ format: 2
 title: Trecena's approval key cannot be replaced if its account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the fixed approval key's account takes real code; that account can vouch in each approval
-  transaction.
+justification: 'If the fixed key''s account takes real code, warriors lose their approvals; they cannot make it vouch or replace it.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,7 +23,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Plan for the approval key's account to vouch in every approval transaction before it takes real code.
+unfixed: third-party
+action: 'Keep the approval key''s account free of real code, or deploy a new contract with an approval key that can be replaced.'
 evidence_level: source
 checks:
 - id: recover
@@ -143,6 +143,7 @@ checks:
   for:
   - action
   - justification
+  - notes
   - what
 - id: sep-caller
   source: '0xc735dde9827a20218d2e82270837291f6bbea627'
@@ -153,6 +154,7 @@ checks:
   for:
   - action
   - justification
+  - notes
   - what
 sources:
 - study: ecrecover-caller-census
@@ -188,12 +190,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Each claim rests on a passing check: immutable TemploMayor, ECDSA-only approvals, no caller gate with caller and warrior signed separately, 37.37 USDC as read."
   claims: "5293a14cbe2fb9b3dc1ca726b6c0060bbad4d496168e2700a7d6fa67d51cb3bf"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the warrior or bettor sends the fixed key's approval and loses the entry; nobody who loses can make the immutable key vouch, and no function replaces it"
+  claims: "31b6c4da740c96087f3e565db32d42d78e562becb6f4f359b408593e37286800"
 related: []
 ---
 
 ## What happens
 
-Users bet USDC here only after they send a signature from one approval key fixed in the contract. If that key's account takes real code, an approval counts only in a transaction where that account vouches for it; an EIP-7702 delegation keeps working. Bets already made still pay out without it.
+Warriors offer USDC only after one key, fixed at deployment, signs their approval. If that key's account takes real code, the approvals warriors send fail: they lose the entry, the key does not, and they cannot make it vouch. An EIP-7702 delegation keeps working; payouts need no signature.
 
 ## Evidence
 
@@ -204,7 +212,7 @@ Users bet USDC here only after they send a signature from one approval key fixed
 
 ### Mechanism
 
-ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (lines 337-430) hash an EIP-712 message that binds msg.sender, the warrior, the current cycle id and an expiry block, recover it with OpenZeppelin ECDSA.recover, and revert unless the result equals the immutable TemploMayor (set once in the constructor, line 141). Ready and Rearm set isApproved for the cycle; SunOffering and MoonOffering (via _executeOffering, line 459) revert for a warrior not approved in the current cycle, so every bet needs a fresh Mayor signature per 13-day cycle. The functions take any caller (line 342), and the signed message names the caller and the warrior separately (lines 347-348), so the Mayor key's account can send an approval for any warrior and vouch in the transaction; under EIP-8151 an approval sent by anyone else no longer counts once that account has real code. ECDSA.recover reverts on an empty result (ECDSA.sol lines 148-149). ReceiveRewards (lines 501-541) pays msg.sender from its own offerings with no signature, so placed bets are not locked. The 1% fee goes to TemploTrecena at offering time (line 495); the USDC left is bettors' net offerings.
+ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (lines 337-430) hash an EIP-712 message that binds msg.sender, the warrior, the current cycle id and an expiry block, recover it with OpenZeppelin ECDSA.recover, and revert unless the result equals the immutable TemploMayor (set once in the constructor, line 141). Ready and Rearm set isApproved for the cycle; SunOffering and MoonOffering (via _executeOffering, line 459) revert for a warrior not approved in the current cycle, so every bet needs a fresh Mayor signature per 13-day cycle. The functions take any caller (line 342), and the signed message names the caller and the warrior separately (lines 347-348). Under EIP-8151 an approval no longer counts once that account has real code. ECDSA.recover reverts on an empty result (ECDSA.sol lines 148-149). ReceiveRewards (lines 501-541) pays msg.sender from its own offerings with no signature, so placed bets are not locked. The 1% fee goes to TemploTrecena at offering time (line 495); the USDC left is bettors' net offerings. Amended text: the warrior submits the approval and loses the entry when it fails; the key does not lose. The key's account could send approvals itself and vouch, but no warrior can make it do so, and no function replaces the key: unfixed third-party (patterns.md PQ-17; #4883).
 
 ### Checks
 
@@ -221,3 +229,4 @@ ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (lines 337-430) h
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4883, #4903).

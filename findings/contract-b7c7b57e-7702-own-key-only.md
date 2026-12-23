@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 23-byte delegation, the unverified logic's ecrecover-to-ADDRESS compares and ERC-1271 own-key check, and the account's nonce 1 and zero ETH all hold on the re-run checks."
   claims: "c7130521752f0902672be826cd1f460262d5b3f6936bc441e7a399a0318a0325"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's facts, bytecode and node calls hold on the re-run checks after the unbacked header clauses were dropped."
+  claims: "f9d56a68a6920c69ff09abb9b9129e15405312fd544effc7ec6d0836e9cdfc64"
 related: []
 ---
 
@@ -180,7 +186,7 @@ The address 0xb7c7b57ef042fe6dc59437915bdf4e8e4e6d0c81 is an EOA whose 23-byte c
 - Ruled out: ERC-1271: isValidSignature also requires the recovered signer to equal ADDRESS (0x3a4) before returning its magic value; it accepts no other key.
 - Ruled out: A stored key, owner or setter: the code has no SLOAD, SSTORE or DELEGATECALL and no owner or admin function.
 - Ruled out: A fixed gas amount: both ecrecover calls use GAS then STATICCALL (0x387-0x388, 0x817-0x818), forwarding all remaining gas, so the higher EIP-8151 recovery cost does not break them.
-- Ruled out: An unused implementation: the address itself holds the delegation at the block (code 0xef0100 + delegate, nonce 1); other accounts running the same logic are their own rows, so this card covers this account alone.
+- Ruled out: An unused implementation: the address itself holds the delegation at the block (code 0xef0100 + delegate, nonce 1); this card covers this account alone.
 - Ruled out: onERC721Received (0x150b7a02) returns the receiver magic value without a signature and moves nothing; the fallback reverts with 'method invalid'.
 - Ruled out: Nothing fails with nobody migrating: the account is a delegation at the block and still recovers under EIP-8151, and the precompile call forwards all gas.
 

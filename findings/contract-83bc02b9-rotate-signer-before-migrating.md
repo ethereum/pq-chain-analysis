@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Add a replacement signer with addSigner and remove the retiring key with removeSigner before that signing
   account takes real code.
 evidence_level: executed
@@ -212,6 +213,11 @@ checks:
   says: removeSigner from an outsider holding neither role reverts the manager-role error at the block
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -255,12 +261,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is check-backed: a non-member's valid signature fails validation, signer writes are role-guarded, the deployer is signer and manager with a live EOA key; no other card covers this address."
   claims: "3eea9fde95c1d58d78cc4a018225be86dceca0d75a80f05260f7eecfbe282acd"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer-set member in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "fc15401da4e57f014d5f900d2d3ad26812e504962482090d7ad04196bee4a226"
 related: []
 ---
 
 ## What happens
 
-The paymaster accepts an operation's signature only when it recovers to an address in its stored signer set. The deployer or a MANAGER_ROLE holder can change that set; a stored signer without either role cannot. A signer whose account takes real code stops counting until a replacement is installed.
+The paymaster accepts an operation's signature only when it recovers to an address in its stored signer set; the deployer or a MANAGER_ROLE holder changes it. If a signer's account takes real code it stops counting until a replacement is installed; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -282,15 +294,16 @@ Only the entry point can reach the validation; any other caller reverts. validat
 - Ruled out: The sender-gas-limits pattern: the study lists no replay of any real transaction against this contract.
 - Ruled out: An empty signer set closing the path for good: the deployer is a stored signer and holds the manager role at the block, so a live key can still populate the set.
 - Ruled out: A second copy of this code in use elsewhere: at the block no other address ran this code, so this card describes this address alone.
-- Ruled out: A stored signer rotating its own key: the write guard reads the default-admin and manager role records and never the signers mapping (disassembly), and a caller without either role reverts (executed); the gateway strips eth_call state overrides, so an override-based probe of a signer without roles could not be run.
+- Ruled out: A stored signer rotating its own key: the write guard reads the default-admin and manager role records and never the signers mapping (disassembly), and a caller without either role reverts (executed); the gateway strips eth_call state overrides, so an override-based probe could not be run.
 
 ### Questions
 
 - Which addresses sit in the signer set beside the deployer is readable only from the signer-added and signer-removed event logs, which this review cannot scan.
 - Who holds the withdrawal and stake roles that guard withdrawTo, withdrawStake and addStake is readable only from role-granted logs; the deployer holds neither.
-- Whether sponsored operations currently flow through this paymaster is not settled: the entry point deposit sits unstaked and the 90-day transaction counts disagree between the study's row data and the scaffold.
+- Whether sponsored operations currently flow through this paymaster is not settled: the deposit sits unstaked and the 90-day counts disagree between the study's row data and the scaffold.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

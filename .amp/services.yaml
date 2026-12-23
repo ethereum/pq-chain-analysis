@@ -2,5 +2,5 @@ services:
   # Every node read goes through the gateway (review/README.md, "Setup"): http://127.0.0.1:8546/<your name>.
   # Its upstream is ETH_RPC_URL, which must be an archive node.
   gateway:
-    command: exec python3 review/gateway.py --upstream "$ETH_RPC_URL"
+    command: exec python3 review/gateway.py
     port: 8546

@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xaf32279149101fa3f6e3d1768f051593049dcd9f#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x3a6098e5557b82ac610873e23f3951bfbf00e23c05aa62990fafedfc5da2bf65'
   upgradeable: "no"
   admin: "0x7ac328ebda09d27098e2c40d18bb9c39cb95bc34"
 value:
@@ -102,6 +102,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyTicket pays the stored winner by unchecked send and rolls an unpaid jackpot into the next round; the push run pays 0.01 ETH at the block."
   claims: "301a2c60f1ce6235ce70f6a3c1360b00fdc7426ed835d700f3118a37d6d258a4"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyTicket sends the jackpot (slot 0x0d) to lastPlayer with the stipend and ignores the result (code at 1907), then sets jackpot to the balance; push-plain/push-coded re-ran ok"
+  claims: "65784982022fd0f119b0959a3dbf37454dc47c5f1e7cf3ace140d283785456f2"
 related: []
 ---
 
@@ -122,7 +128,7 @@ Etherscan's verified source: buyTicket (lines 70-112): when the round's blocks h
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000; 2 addresses run this code.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Source: Etherscan shows verified source; Sourcify and Routescan have none, so the card rests on the node's reads and the line numbers refer to Etherscan's text.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.

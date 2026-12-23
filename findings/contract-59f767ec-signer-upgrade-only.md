@@ -270,6 +270,27 @@ checks:
   for:
   - evidence-3
   - project
+- id: pool-owner
+  call: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
+  fn: owner()(address)
+  is: '0xa3464e1b86ee6941a600f9f69c61a47322af918f'
+  says: the pool's owner is the Safe 0xa3464e1b
+  for:
+  - project
+- id: ankr-owner
+  call: '0xe95a203b1a91a908f9b9ce46459d101078c2c3cb'
+  fn: owner()(address)
+  is: '0xa3464e1b86ee6941a600f9f69c61a47322af918f'
+  says: the same Safe owns the token 0xe95a203b
+  for:
+  - project
+- id: ankr-name
+  call: '0xe95a203b1a91a908f9b9ce46459d101078c2c3cb'
+  fn: name()(string)
+  is: Ankr Staked ETH
+  says: that token is Ankr Staked ETH
+  for:
+  - project
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -298,6 +319,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: claimBonds and claimFutures recover the signer with ecrecover and compare it with slot 252, which has no code; initialize is locked and only a proxy upgrade through the ProxyAdmin (owned by a 3-of-5 Safe) can replace the signer; users submit the claims and cannot make the signer vouch, so unfixed third-party fits; candidate at bytecode evidence; no other card covers this contract."
   claims: "10ac95388bb72f238e278cc8bceefd9b444770928c84c28f26d53f778be66a25"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team name now rests on calls: the pool's owner is the Safe that also owns Ankr Staked ETH; every check passes again and no other claim changed."
+  claims: "932b9241ea2fa42f551ac03af899ef1d73811078619c2059230ec48d109fcc81"
 related: []
 ---
 
