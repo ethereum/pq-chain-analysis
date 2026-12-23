@@ -274,6 +274,8 @@ family	address	why
 283a98576d905e97411165cc1068d256	0xf3ad3111a838e8573161431f09adfc788310cb6f	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
 3506ea2115157e22235a163e82b13159	0x7e227919a7da551af542e4574328ef4eeee9398c	check bank gives FAIL: 0 here, and the card's what rest on it
 3506ea2115157e22235a163e82b13159	0xd076d68cc7efb6b54a303bf3a1f01d8cf2d2a3b5	check bank gives FAIL: 0 here, and the card's what rest on it
+4379653ad3f912cf53d8c0dfc9499bed	0x2c4e730d2a181d0260fafdecff5132c74942fedb	check delay gives FAIL: 123 here, and the card's what rest on it
+4379653ad3f912cf53d8c0dfc9499bed	0x4e28bb3f33b62499edee844f02953b87098beed9	its code is not verified (Sourcify and Routescan have none; Blockscout gave no answer), the card's is verified: no copy card from this parent; a hand reading
 65a51c97f0056517699a0b94a12d7e38	0x20edeb88f0a2379957ff2011702538eca721d3b8	check nbets gives FAIL: 0 here, and the card's what rest on it
 7954d619cf6c1f40c3e632e6aac31116	0x8c77b6d3552c90aaa37f2e2f4c121255752d69ef	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
 7954d619cf6c1f40c3e632e6aac31116	0xcc856ef74c01ea3b18815db18167bff2959ce263	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
