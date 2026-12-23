@@ -67,12 +67,16 @@ it. For a pattern fixed by the vouch, a loser who sends the transaction but is n
 vouch, so it counts (PQ-17's owner rulings, #3442 and #3437). `no-signature`: the
 card names the path that locks, and no signature is checked on it; for a 2,300-gas transfer, the card shows a push
 that someone other than the holder sends and does not lose by its failure, or receive code that cannot take the
-stipend even when warm. `no-vouch`: the card shows that the check runs
-where the signer's code cannot have run first. For `third-party`, when the one who loses is the signer, or for a
-pattern fixed by a warm signer the sender, it is false. A card of a pattern with a `Fixed by` line that does not say
-`unfixed` is judged as it is written, against the study's text, and for what it leaves out: when its own sentences
-show one of the three reasons above (someone other than the signer loses, and for a pattern fixed by a warm signer
-someone other than the sender, for example), the missing `unfixed` is `false`. Otherwise it is on its way to
+stipend even when warm. `no-vouch`: the card shows that the check runs where the signer's code cannot have run first,
+or that a user's own signature is checked in a call that only a set party who loses nothing by its failure sends (an
+admin, an arbitrator, a relayer role). A sender who loses by it (a buyer, a taker, an operator who earns a fee from it)
+calls the user's wallet first, and a holder who bundles its own ERC-4337 operation is its sender: `no-vouch` is false
+there (the owner, 2026-12-23). For `third-party`, when the one who loses is the signer, or for a pattern fixed by a warm
+signer the sender, it is false. What is lost sets `impact`, never the coverage: a card that calls a refused mint, claim
+or purchase covered because nothing else is at stake, when no direct call replaces the key, is `false`. A card of a
+pattern with a `Fixed by` line that does not say `unfixed` is judged as it is written, against the study's text, and
+for what it leaves out: when its own sentences show one of the three reasons above (someone other than the signer loses,
+and for a pattern fixed by a warm signer someone other than the sender, for example), the missing `unfixed` is `false`. Otherwise it is on its way to
 `fixed/`.
 The card's header facts are the tools', not the author's claims, and are never grounds for `unproven`:
 `verify.py` re-reads the address and its `contract.name`, `contract.code`, `contract.proxy_of`,
