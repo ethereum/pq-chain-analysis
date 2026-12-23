@@ -2,7 +2,7 @@
 id: stakingpool-ee91a4c9-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot claim this pool''s rewards'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a staker moves its account to code; then the claim refuses it until the governor allows it.'
 category: migration-notice
@@ -79,6 +79,7 @@ checks:
   has: function setConfig(bytes32 key, uint value) external governance
   says: the governor can set allowContract
   for:
+  - evidence-3
   - what
   - justification
   - action
@@ -123,6 +124,55 @@ checks:
   for:
   - what
   - evidence-2
+  - notes
+- id: owed-total
+  call: '0xee91a4c96004114b335435bcada1e2a9b74178b2'
+  fn: rewards(address)(uint256)
+  args:
+  - '0x0000000000000000000000000000000000000000'
+  is: 909156909983951474204
+  says: the pool's own total of unpaid rewards is what 0xa1667439 is owed, so nobody else is owed any
+  for:
+  - what
+  - notes
+- id: period-over
+  call: '0xee91a4c96004114b335435bcada1e2a9b74178b2'
+  fn: periodFinish()(uint256)
+  is: 1621148400
+  says: rewards stopped accruing in May 2021
+  for:
+  - notes
+- id: claim-with-allowance
+  call: '0xee91a4c96004114b335435bcada1e2a9b74178b2'
+  data: '0x3d18b912'
+  from: '0xa1667439b3d21df1371d813544355b2edbc935ac'
+  is: 0x
+  override:
+    '0xd5ee7f431ffb7f03a19cfae69a1e75a450ec2021':
+      stateDiff:
+        '0xba3e638d4a16bf4d2ddd0309467a7e2eb523894ea09bcc57050b6cb98fde2dc2': '0x00000000000000000000000000000000000000000000021e19e0c9bab2400000'
+  says: with an allowance of 10,000 MATTER set, the claim passes for the account without code
+  for:
+  - what
+  - evidence-2
+  - action
+  - notes
+- id: coded-with-allowance
+  call: '0xee91a4c96004114b335435bcada1e2a9b74178b2'
+  data: '0x3d18b912'
+  from: '0xa1667439b3d21df1371d813544355b2edbc935ac'
+  reverts_with: No allowContract
+  override:
+    '0xd5ee7f431ffb7f03a19cfae69a1e75a450ec2021':
+      stateDiff:
+        '0xba3e638d4a16bf4d2ddd0309467a7e2eb523894ea09bcc57050b6cb98fde2dc2': '0x00000000000000000000000000000000000000000000021e19e0c9bab2400000'
+    '0xa1667439b3d21df1371d813544355b2edbc935ac':
+      code: '0x00'
+  says: with that allowance, the claim still refuses the account once it has code
+  for:
+  - what
+  - justification
+  - action
   - notes
 - id: allow-off
   call: '0xee91a4c96004114b335435bcada1e2a9b74178b2'
@@ -169,6 +219,7 @@ checks:
   is: 0x
   says: the governor can allow accounts with code
   for:
+  - evidence-3
   - what
   - action
   - notes
@@ -178,6 +229,7 @@ checks:
   is: '0xca70014dd4fa26ec92b8093794edfa3616ba97c0'
   says: the rewards contract has one governor
   for:
+  - evidence-3
   - action
   - notes
 - id: rd-approve
@@ -187,6 +239,7 @@ checks:
   has: function approvePool(address pool, uint amount) public governance
   says: the rewards contract's governor approves the pool's allowance
   for:
+  - evidence-3
   - action
   - notes
 - id: stake
@@ -242,7 +295,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check reads as stated at the block; one account is owed, by the pool total. With the allowance raised its claim passes, and with code it reverts with No allowContract. The third bullet rests on approvePool and setConfig, both governance functions."
+  claims: "bca54c4731d8d386c8b1f7defbf839366032b0dbc1dc85455e8626c98293bde6"
 related:
 - stakingpool-67f6740f-claim-needs-no-code
 ---
@@ -261,7 +320,7 @@ This pool keeps LP tokens staked and owes MATTER rewards to one account. getRewa
 
 ### Mechanism
 
-This is a proxy; it runs the code at 0xe7499c93. getReward() and getReward(address), which can be called for a staker, both read the staker's code hash and pay only the staker. Before paying they refuse a blocklisted staker, and a staker with code unless allowContract is set or the staker is on the allowlist. The only account owed rewards is 0xa1667439, the pool's configured eco address, with 909.16 MATTER; it has no code. The pool's stake is 308.609016578307551407 LP tokens of 0xaac10f73, held by three accounts: 0xa1667439 (0.000089 LP, no code), 0x790a6c3c (3.074 LP, an EIP-7702 delegation) and 0x789fb9af (305.534 LP, no code). withdraw returns the stake and has no such check. getReward pays by rewardsToken.safeTransferFrom(rewardsDistribution, acct, reward). The rewards contract 0x2b74eb5a is a RewardsDistributor proxy; its allowance to this pool is 908.44 MATTER, 0.72 less than the reward owed, so the claim reverts today for everyone. Both governors are live accounts: the rewards distributor's governor 0xca70014d can raise the allowance with approvePool, and the pool's governor 0x3d0a2a1d can allow accounts with code with setConfig; the proxy's admin 0x46e121f8 can replace the code. Nothing obliges them to.
+This is a proxy; it runs the code at 0xe7499c93. getReward() and getReward(address), which can be called for a staker, both read the staker's code hash and pay only the staker. Before paying they refuse a blocklisted staker, and a staker with code unless allowContract is set or the staker is on the allowlist. The only account owed rewards is 0xa1667439, the pool's configured eco address, with 909.16 MATTER; it has no code. The pool's stake is 308.609016578307551407 LP tokens of 0xaac10f73, held by three accounts: 0xa1667439 (0.000089 LP, no code), 0x790a6c3c (3.074 LP, an EIP-7702 delegation) and 0x789fb9af (305.534 LP, no code). withdraw returns the stake and has no such check. getReward pays by rewardsToken.safeTransferFrom(rewardsDistribution, acct, reward). The rewards contract 0x2b74eb5a is a RewardsDistributor proxy; its allowance to this pool is 908.44 MATTER, 0.72 less than the reward owed, so its claim reverts today. Both governors are live accounts: the rewards distributor's governor 0xca70014d can raise the allowance with approvePool, and the pool's governor 0x3d0a2a1d can allow accounts with code with setConfig; the proxy's admin 0x46e121f8 can replace the code. Nothing obliges them to.
 
 ### Checks
 
@@ -271,13 +330,13 @@ This is a proxy; it runs the code at 0xe7499c93. getReward() and getReward(addre
 - Sourcify for 0xee91a4c96004114b335435bcada1e2a9b74178b2: verified, name AdminUpgradeabilityProxy
 - Sourcify for 0xe7499c938afecc334c4e7748e47b5b4189854841: verified, name StakingPool
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
-- The reward holder 0xa1667439 has no code at the block; its earned(address) is 909.16 MATTER (909,156,909,983,951,371,460 wei).
-- The pool's total stake is 308.609016578307551407 LP tokens of 0xaac10f73, held by 0xa1667439, 0x790a6c3c and 0x789fb9af; 0x790a6c3c has an EIP-7702 delegation; withdraw has no code check.
 - rewardsDistribution() is 0x2b74eb5a, a RewardsDistributor proxy; its allowance to this pool is 908.44 MATTER, 0.72 short of the reward owed. getReward() from 0xa1667439 reverts with SafeERC20: low-level call failed; with one byte of code it reverts with No allowContract.
-- The rewards distributor's governor is 0xca70014d (nonce 16) and its approvePool raises the allowance; the pool's governor is 0x3d0a2a1d (nonce 245) and setConfig can set allowContract; the proxy's admin can replace the code.
 - The same code stands at 0x67f6740f722afb340c7463654ad7b13bfbbe17d2 (the parent entry) and at 0x7ce706ffbe8a6639276a9d09b082624148c4162d.
+- Second reader: all 36 accounts that ever used this pool or its twin were read at the block. Only 0xa1667439 is owed rewards; the pool's own total, rewards(address(0)), is larger by 102,744 wei of rounding. The stakes add up to totalSupply().
+- With the pool's allowance set to 10,000 MATTER in a call, 0xa1667439's claim passes, and with code on the account it reverts with No allowContract.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: filed from #4793, a search for copies in use of the entries filed since #4771: this proxy runs the same code as stakingpool-67f6740f-claim-needs-no-code and holds stakes and owed rewards.
+- 2026-12-23: checked for #4823 by a second reader: the owed accounts counted from the pool's state, the claim run with a raised allowance; confirmed.
