@@ -267,6 +267,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds on the node: the wallet validates entry-point operations against one stored 40-byte (verifier, signer) key at threshold 1, the refuter's stubbed-verifier probe flips a failing operation to valid exactly as the recovery-and-compare answer predicts, addSigners and removeSigners run only from the wallet or its entry point, and the deployment transaction stored the key, so the covered reading with no unfixed stands"
   claims: "fed89ef3a317933571eefc518b27b28c0cd209f7a47ae793dfc09ef055ac4410"
+- who: "skylenet:T-01a29823-6895-7634-9c36-3d6fd57b5c02, glm"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds on the node: the wallet validates entry-point operations against one stored (verifier, signer) key at threshold 1, the stubbed-verifier probe flips a failing operation to valid exactly as the recovery-and-compare answer predicts, addSigners and removeSigners run only from the wallet or its entry point, and the deployment transaction stored the key, so the covered reading with no unfixed stands; the reworded reviewer note states the same executed facts"
+  claims: "f41b650ea7ff8f4ddc49b4327adfec68640c085a2674f8502a069309667328ae"
 related: []
 ---
 
@@ -284,7 +290,7 @@ The wallet validates operations only for its entry point, against one stored sig
 
 ### Mechanism
 
-This wallet is an ERC-1967 proxy over an unverified implementation built for the study's v0.9 ERC-4337 entry point; the entry point's code contains the validation selector 0x19822f7c this implementation dispatches. It reverts with AccountUnauthorized(caller) for every caller but the entry point (executed). The signer set lives in namespaced storage: a count (1), a threshold (1) and a map keyed by the raw key bytes; the single key's slot, keccak(key, base), holds 1. The key is 40 bytes: a verifier address (a stateless contract whose one function, 0x024ad318, bounds s to the curve's half order and recovers with ecrecover) followed by a signer address (no code, zero transactions). The deployment transaction (block 26,246,285, through a factory) added that key (its event topic is keccak of the 40 bytes) and set the threshold. addSigners and removeSigners run only from the wallet itself or the entry point (executed from all three callers). From the entry point, a packed UserOperation whose signature does not verify returns failed validation (1), not a revert. The validator's call-and-compare against the stored key's verifier is read from bytecode. Under the amended EIP-8151 the signer's account can vouch from code that runs first in its own bundled operation, so the wallet is covered; the holder can also replace the key first.
+This wallet is an ERC-1967 proxy over an unverified implementation built for the study's v0.9 ERC-4337 entry point; the entry point's code contains the validation selector 0x19822f7c this implementation dispatches. It reverts with AccountUnauthorized(caller) unless the entry point calls it (executed). The signer set lives in namespaced storage: a count (1), a threshold (1) and a map keyed by the raw key bytes; the single key's slot, keccak(key, base), holds 1. The key is 40 bytes: a verifier address (a stateless contract whose one function, 0x024ad318, bounds s to the curve's half order and recovers with ecrecover) followed by a signer address (no code, zero transactions). The deployment transaction (block 26,246,285, through a factory) added that key (its event topic is keccak of the 40 bytes) and set the threshold. addSigners and removeSigners run only from the wallet itself or the entry point (executed from all three callers). From the entry point, a packed UserOperation whose signature does not verify returns failed validation (1), not a revert. The validator's call-and-compare against the stored key's verifier is read from bytecode. Under the amended EIP-8151 the signer's account can vouch from code that runs first in its own bundled operation, so the wallet is covered; the holder can also replace the key first.
 
 ### Checks
 
