@@ -406,6 +406,13 @@ checks:
   says: "the eco address has 80,002.33 MATTER of rewards owed"
   for:
   - notes
+- id: head-code
+  code: '0x8d1b28afff0d6d5f6d87e55ee19f1b5358e336cd'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -418,6 +425,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on getRewardA, the coded refusal, the 23 holders with 256,651.45 MATTER, compound, every guard and the stake exit re-run at the block."
   claims: "468226232b39ce4d168e99b0072c55189efea9c3f2988d1c88fc4466db4ffb51"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "e3d8c2c7b29eea5d06a2c33b3b232cc5ce4f3ddece7c1c7bfb8e4b338d014add"
 related: []
 ---
 
@@ -434,23 +447,23 @@ This staking pool pays each staker's MATTER rewards only when the staker's accou
 
 ### Mechanism
 
-This is a proxy; it runs the code at 0x2ee6ad8f. getReward() and getRewardA(address), which a third party can call for a staker, both read the staker's code hash and pay only the staker. Before paying they refuse a blocklisted staker, and a staker with code unless allowContract is set or the staker is allowlisted; rewards2Token is not set, and the rewardsDistribution contract has approved the pool for the rewardsToken. compound() carries the same blocklist and code checks and stakes the reward instead of paying it out; stakingToken and rewardsToken are both MATTER here, and the configured eco address 0xa1667439 receives a share of each reward update and is one of the holders. withdraw returns the stake and has no such check; exit pays rewards only through getReward(), and no other function pays the rewards to a staker. Unclaimed rewards stay recorded per account. The governor can allow every account with code (allowContract) or a single one (allowlist) with setConfigA, and can change the rewards allowance on the rewardsDistribution contract with approvePool; the proxy's admin can replace the code; nothing obliges any of them to.
+This is a proxy; it runs the code at 0x2ee6ad8f. getReward() and getRewardA(address), which a third party can call for a staker, both read the staker's code hash and pay only the staker. Before paying they refuse a blocklisted staker, and a staker with code unless allowContract is set or the staker is allowlisted; rewards2Token is not set, and the rewardsDistribution contract has approved the pool for the rewardsToken. compound() carries the same blocklist and code checks and stakes the reward instead of paying it out; stakingToken and rewardsToken are both MATTER here, and the configured eco address 0xa1667439 receives a share of each reward update and is one of the holders. withdraw returns the stake and has no such check; exit pays rewards only through getReward(), and no other function pays the rewards to a staker. Unclaimed rewards stay recorded per account. The governor can allow every account with code (allowContract) or a single one (allowlist) with setConfigA, and change the rewards allowance on the rewardsDistribution contract with approvePool; the proxy's admin can replace the code; nothing obliges them to.
 
-At the block, 23 accounts have 256,651.45 MATTER of rewards that a claim would pay now; 1 of them has code, an EIP-7702 delegation, with 2,326.73 MATTER. A delegated account can clear its delegation with its key and then claim; code adopted in place under EIP-8298 would stay. The eco address is one of the 23 accounts, with 80,002.33 MATTER owed.
+At the block, 23 accounts have 256,651.45 MATTER of rewards that a claim would pay now; 1 of them has code, an EIP-7702 delegation, with 2,326.73 MATTER. A delegated account can clear its delegation with its key and then claim; code adopted in place under EIP-8298 would stay. The eco address is one of the 23, with 80,002.33 MATTER owed. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100); none has other code.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block, through the proxy: 0xa1667439, which has no code, can claim, and is refused once it has one byte of code. 0x8d1b28af is refused as it is.
-- A claim call from each account with rewards was run at the block: it succeeded for every account without code and reverted with No allowContract for the one with code.
-- The guards were read at the block: allowContract is 0, no holder is blocklisted or allowlisted, rewards2Token is 0, and the rewardsDistribution contract has approved the pool for at least the total owed.
+- A claim call from each account with rewards ran at the block: it succeeded without code and reverted with No allowContract for the one with code.
+- The guards were read at the block: allowContract is 0, no holder is blocklisted or allowlisted, rewards2Token is 0, and the rewardsDistribution contract has approved the pool for the total owed.
 - A withdraw call from an account with code succeeded.
-- compound() from the account with code reverts with No allowContract and from an account without code succeeds.
-- Every account that ever staked, withdrew or was paid a reward here was listed, and the unclaimed rewards, code, blocklist and allowlist of those with rewards read at the block. The configured eco address was included.
+- Every account that staked, withdrew or was paid a reward here was listed, and the unclaimed rewards, code, blocklist and allowlist of those with rewards read at the block. The eco address was included.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4659: every guard on the claim path and the stake exit read; holder counts, coded holders and claims re-derived at the block; confirmed.
+- 2026-12-23: #4773: code read at the head (26,691,755): an EIP-7702 delegation.
