@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Call execute directly, or upgrade to logic with another owner, before the owner's account takes real code.
 evidence_level: bytecode
 checks:
@@ -145,6 +146,18 @@ checks:
   - action
   - justification
   - what
+- id: validate-sel
+  bytecode: '0x4cc8335e1368e1f7fcadced71d34da6e60a8a699'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -175,12 +188,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the bytecode signature check in the unverified logic 0x4cc8335e, the owner direct execute and upgradeTo paths with other callers refused, the stored owner and the balance. PQ-19 at INFORMATIONAL fits, and the card stays a candidate because the logic is bytecode evidence."
   claims: "252bea2c8d4cb3b94f61c3d756a2583780fe5e2d2c8834d3cac0f6d6f3b9885c"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "8228ead7f9c33917a7fc04e1552c060a27b273fb55177aea0c248002f35c02af"
 related: []
 ---
 
 ## What happens
 
-This smart account runs user operations only when its owner signs them with ECDSA, with no ERC-1271 route; the owner can also call execute directly. If the owner's account takes real code, its signed operations stop; the direct call keeps working. The account holds no ETH.
+This smart account runs user operations only when its owner signs them with ECDSA, with no ERC-1271 route; the owner can also call execute directly. If the owner's account takes real code, its signed operations stop; the direct call keeps working, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -206,3 +225,4 @@ The address is an 845-byte ERC-1967 proxy whose implementation slot points at un
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

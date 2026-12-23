@@ -4,8 +4,8 @@ format: 2
 title: Bag owner must rotate each bag key before that key's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if a bag key's account takes real code; the bag owner can first rotate it with that key's
-  signature.
+justification: If a bag key's account takes real code, the bag's owner can't open the bag or rotate the key, or make it
+  vouch.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Rotate each bag key with rotateBvgsKey, as the bag owner with the current key's signature, before that key's
   account takes real code.
 evidence_level: bytecode
@@ -307,6 +308,46 @@ checks:
   says: a successful bagERC20 transaction to the contract
   for:
   - notes
+- id: bagging0
+  call: '0xdf011f5cff95818ef48501a9b0757831756a1490'
+  data: '0x4126614d000000000000000000000000993bde7214f7428adce225b18709873f1b82a19f0000000000000000000000000a82d47bf75e6a9efb3a43f90d0a1a7c3974cea800000000000000000000000095ad61b0a150d79219dcf64e1e6cc01f0b64c4ce0000000000000000000000000000000000000000000000000000000005f5e100b9e8661f23080e49a19e29ce017b8ecb7571be97a6dfaa7a897f7aa3845646f7'
+  from: '0x993bde7214f7428adce225b18709873f1b82a19f'
+  at: 22448178
+  is: 0x
+  says: one block before bag 0 was made, the owner's bagERC20 call, which names 0x0a82d47b as the bag's key, succeeds
+  for:
+  - notes
+- id: bagged0
+  call: '0xdf011f5cff95818ef48501a9b0757831756a1490'
+  fn: getActiveBvgsPublicKeyForToken(uint256)(address)
+  args:
+  - 0
+  from: '0x993bde7214f7428adce225b18709873f1b82a19f'
+  at: 22448179
+  is: '0x0a82d47bf75e6a9efb3a43f90d0a1a7c3974cea8'
+  says: right after it, bag 0's stored key is the one that call named
+  for:
+  - notes
+- id: bagging1
+  call: '0xdf011f5cff95818ef48501a9b0757831756a1490'
+  data: '0x4126614d000000000000000000000000993bde7214f7428adce225b18709873f1b82a19f000000000000000000000000c1b2e79ee667decbb715378a40e55bdc5a70cafb000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000001f956a0fa0fe38c9afd0355005b7521fd3ce3750e1841c3851c426fa59198bf59'
+  from: '0x993bde7214f7428adce225b18709873f1b82a19f'
+  at: 22491442
+  is: 0x
+  says: one block before bag 1 was made, the owner's bagERC20 call, which names 0xc1b2e79e as the bag's key, succeeds
+  for:
+  - notes
+- id: bagged1
+  call: '0xdf011f5cff95818ef48501a9b0757831756a1490'
+  fn: getActiveBvgsPublicKeyForToken(uint256)(address)
+  args:
+  - 1
+  from: '0x993bde7214f7428adce225b18709873f1b82a19f'
+  at: 22491443
+  is: '0xc1b2e79ee667decbb715378a40e55bdc5a70cafb'
+  says: right after it, bag 1's stored key is the one that call named
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -332,12 +373,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "f95a49843688bd953d09fb4eb0874f1ba09437d815d494b59cd728d244ba75ce"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds as a candidate: each unbag and rotate needs the stored key's signature in the owner's own call; the owner loses and nothing shows it holds the key. The bagging calls now re-run."
+  claims: "f2067e72a25181fda058b7d0e101316c3607ff9bf408737a7abe67f973164cd6"
 related: []
 ---
 
 ## What happens
 
-A bag's tokens leave on its owner's call with an ECDSA signature of the bag's stored key; no ERC-1271 path. If that key's account takes real code, the bag locks; an EIP-7702 delegation still works. The owner can rotate it first. Dormant: both bags keep their first nonce; neither key has signed.
+A bag's owner gets its tokens out only with an ECDSA signature of the bag's stored key. If that key's account takes real code, the owner can neither open the bag nor change the key, and can't make the key vouch. The owner can rotate it first. Dormant: both bags keep their first nonce.
 
 ## Evidence
 
@@ -349,7 +396,7 @@ A bag's tokens leave on its owner's call with an ECDSA signature of the bag's st
 
 ### Mechanism
 
-Unverified bytecode, read from the disassembly. Each bag (token id) keeps a record at keccak(id, 15): word 0 a nonce (1 at mint), word 1 the bag key. unbagERC20 and rotateBvgsKey (read and simulated; other functions also take a signature and were not simulated) first require msg.sender == ownerOf(id), checks the deadline, rebuilds an EIP-712 digest (typehash 0x5fd4fde1..., id, nonce, an action number, a hash of the call's arguments and the caller), requires it to equal the digest passed in (else 0x8b56642d), recovers the signer with OpenZeppelin ECDSA (precompile 1, all gas forwarded) and requires it to equal word 1 (else InvalidSignature), then increments the nonce. rotateBvgsKey (action 0) then writes the new key into word 1 when it is not zero. Simulated with eth_call state overrides: with word 1 of bag 0 set to a test key, signed unbagERC20 and rotateBvgsKey calls from the bag owner succeed; from the contract owner they revert NotOwner. Transfers are disabled, so the bag owner cannot change. Each signed path needs one key: the bag key, plus the owner's own direct call, which EIP-8151 does not touch.
+Unverified bytecode, read from the disassembly. Each bag (token id) keeps a record at keccak(id, 15): word 0 a nonce (1 at mint), word 1 the bag key. unbagERC20 and rotateBvgsKey (read and simulated; other functions also take a signature and were not simulated) first require msg.sender == ownerOf(id), checks the deadline, rebuilds an EIP-712 digest (typehash 0x5fd4fde1..., id, nonce, an action number, a hash of the call's arguments and the caller), requires it to equal the digest passed in (else 0x8b56642d), recovers the signer with OpenZeppelin ECDSA (precompile 1, all gas forwarded) and requires it to equal word 1 (else InvalidSignature), then increments the nonce. rotateBvgsKey (action 0) then writes the new key into word 1 when it is not zero. Simulated with eth_call state overrides: with word 1 of bag 0 set to a test key, signed unbagERC20 and rotateBvgsKey calls from the bag owner succeed; from the contract owner they revert NotOwner. Transfers are disabled, so the bag owner cannot change. Each signed path needs the bag key's signature and the owner's own call. The owner sends that call and loses if the key's account takes real code, and nothing shows that the owner holds the key, so its vouch can't be counted on: third-party.
 
 ### Checks
 
@@ -363,9 +410,10 @@ Unverified bytecode, read from the disassembly. Each bag (token id) keeps a reco
 
 ### Questions
 
-- Who holds each bag key: the bag owner itself, or a bvgs.io service that signs for it? The chain shows only that the owner chose the key when bagging.
+- Who holds each bag key: the bag owner itself, or a service that signs for it off chain? The chain shows that the owner's bagging call named the key (`bagging0`, `bagging1`), not who holds it. If the owner holds both, it can vouch, and `unfixed` goes.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: #4609: `unfixed: third-party` after casparschwa's reading on #4280: naming a key does not show that the owner holds it. The claim that the owner named each key now has checks that re-run it.

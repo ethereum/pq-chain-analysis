@@ -20,6 +20,7 @@ value:
   usd: 47
   basis: held
 activity: {}
+impact: funds-locked
 action: Keep the EIP-7702 delegation, or move to logic that accepts another key, before putting real code on this
   account.
 evidence_level: bytecode
@@ -112,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks deleg, own, other and real pass at block 26438999: the 7702 delegate returns 0x1626ba7e for the account's own key and 0xffffffff for another key; bal reads 0.0194 ETH."
   claims: "eb4deaa655cce8c439d5b07693ad9b8cb4b21839e5a1d2bde0eb9bc7177fa39d"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (5 ok); the only change is impact: value.usd is $47 (a header fact from the dossier, not re-read), so the lead's #3785 ruling makes it funds-locked. The open question on the unverified delegate's other functions stays open and does not bear on impact."
+  claims: "eb21f8a1645b1dbf3bb5c26cadbe21ca83f41c95a6124691937f52e23d707e44"
 related: []
 ---
 
@@ -145,3 +152,4 @@ Differential eth_call at block 26,438,999: with a throwaway address's code repla
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to funds-locked (was not set): holds $47 by value.usd; the lead's ruling on #3785 (#3895).

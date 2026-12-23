@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real code.
 evidence_level: onchain
 checks:
@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: replay of the cited relayed call shows ecrecover returning the account and the result compared with ADDRESS before the batch runs; no ERC-1271 selector"
   claims: "20c91dbcd916c2f2b58a40ccc4bcdbbcbac136f0da5fa9e0fb6dd70390b2c3d9"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "d54e254b4f3569b6b7cf7e97aff6b1d599b75ec9dc50ca51712c0e4e526c8610"
 related: []
 ---
 
@@ -155,3 +161,4 @@ The address is an EOA delegating to unverified 0x3993dacd0ca1237820c3cccb9c112a8
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: confirmed for #1426 after re-reading at the block.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

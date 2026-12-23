@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 5672
 impact: liveness
+unfixed: no-vouch
 action: Add a new issuer key and remove the old one before the issuer's account moves to real code.
 evidence_level: bytecode
 checks:
@@ -143,6 +144,18 @@ checks:
   says: the code has no ERC-1271 selector
   for:
   - notes
+- id: validate-sel
+  bytecode: '0x5d0ae8cbad6a88eda0fbe5e916992f9aed417bbb'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -171,12 +184,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: issuer-key claim settled: bytecode recovers the voucher signer and compares it with stored issuers (flow, active); owner can rotate (addsel, owner); no ERC-1271 path (no1271)"
   claims: "4e04019cb53f39333eb4dad215db7ba21188ea603f4cd4917f367ec394f2eb39"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "4ff53536925bd5964fb580d6a399122c95a0ee5d849ad116497eddddb510d89f"
 related: []
 ---
 
 ## What happens
 
-This paymaster pays gas for user operations that carry a voucher signed with ECDSA by an active issuer. If the issuer's account takes real code, its vouchers fail and sponsoring stops until the owner adds a new issuer; an EIP-7702 delegation keeps working.
+This paymaster pays gas for user operations that carry a voucher signed with ECDSA by an active issuer. If the issuer's account takes real code, its vouchers fail and sponsoring stops until the owner adds a new issuer; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -201,3 +220,4 @@ Unverified code, read from bytecode and a decompiler. validatePaymasterUserOp (0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

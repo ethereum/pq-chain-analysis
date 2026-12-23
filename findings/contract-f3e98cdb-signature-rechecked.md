@@ -121,6 +121,16 @@ checks:
   - what
   - justification
   - action
+- id: eth-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xf3e98cdb247fe6e636cf4e8fb20bd55ba9c2a846'
+  at: 26670000
+  is: '36'
+  says: the contract's ETH at block 26,670,000
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
@@ -134,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Provider close 0x644a72f8 is answered by 0x1f933b3d, whose both branches recover the provider's signature; no owner, upgrade or provider setter; CRITICAL fits users' loss."
   claims: "5d800dd2ee940a8ed71daa2514334bb7ddfc3659aaf88bd56ad86f4bf0e8d18a"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The user's answer 0x1f933b3d matches ecrecover to provider(); Stake bullet states 36 wei (eth-now) and words unread channels as a limit of the checks."
+  claims: "2faf01f87ed26d490f12e9fd8d56e96e1ca1038ff2c3dee0f5a6be7dda3bbd13"
 related: []
 ---
 
@@ -159,6 +175,8 @@ The provider close (0x644a72f8) is callable by the provider and records a state 
 - Ruled out: an ERC-1271 path: the code dispatches neither ERC-1271 selector.
 - Ruled out: a fix by an owner or upgrade: neither exists.
 - The contract holds 36 wei at the block; the issue applies to channels opened through it.
+
+- Stake (block 26,670,000): the contract holds 36 wei of ETH (eth-now). Its users' channels are not enumerated by these checks; naming them, and any channel in a token, needs a scan of its open events.
 
 ### History
 
