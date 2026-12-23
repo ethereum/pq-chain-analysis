@@ -154,11 +154,23 @@ def git(*args: str) -> str:
     return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True, text=True, errors="replace").stdout
 
 
-def fetch(ref: str) -> str:
+def fetch(ref: str, head: str = "") -> str:
     """Fetch REF from origin and give its commit (also FETCH_HEAD): at depth 1 in CI's shallow checkout, whole in a full
-    clone, whose history a shallow fetch would cut off at that commit."""
+    clone, whose history a shallow fetch would cut off at that commit. When REF is `pull/N/head` and GitHub has no such
+    ref (#4817 had `refs/pull/N/merge` only), the merge ref's second parent, if it is HEAD, the head GitHub's API names
+    (FETCH_HEAD is then the merge commit); "" when neither gives HEAD."""
     shallow = git("rev-parse", "--is-shallow-repository").strip() == "true"
-    git("fetch", "--quiet", "--no-tags", *(["--depth", "1"] if shallow else []), "origin", ref)
+    try:
+        git("fetch", "--quiet", "--no-tags", *(["--depth", "1"] if shallow else []), "origin", ref)
+    except subprocess.CalledProcessError:
+        if not (head and (pr := re.fullmatch(r"pull/(\d+)/head", ref))):
+            raise
+        try:  # depth 2 in a shallow checkout: the merge commit and its parents
+            git("fetch", "--quiet", "--no-tags", *(["--depth", "2"] if shallow else []), "origin", f"pull/{pr[1]}/merge")
+            second = git("rev-parse", "--verify", "--quiet", "FETCH_HEAD^2").strip()
+        except subprocess.CalledProcessError:
+            return ""
+        return second if second == head else ""
     return git("rev-parse", "FETCH_HEAD").strip()
 
 
@@ -495,7 +507,7 @@ def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str], str]:
     built with merge_tree(). `why not` when the pull request moved since its checks, or the merge conflicts."""
     pr = json.loads(gh("api", f"repos/{repo}/pulls/{n}"))
     main = fetch("main")
-    if pr["head"]["sha"] != head or pr["state"] != "open" or fetch(f"pull/{n}/head") != head:
+    if pr["head"]["sha"] != head or pr["state"] != "open" or fetch(f"pull/{n}/head", head) != head:
         return "the pull request moved while the gate ran: the gate runs again on its new commit", [], main
     conflicts, tree = merge_tree(ROOT, main, head)
     if conflicts:
@@ -623,15 +635,24 @@ def run(n: int, dry: bool) -> int:
     if not dry:
         status(repo, head, "pending", "checking")  # a run that dies leaves this, not an older answer
     files = gh_list(f"repos/{repo}/pulls/{n}/files", "{status, filename, previous_filename}", "per_page=100")
-    if fetch(f"pull/{n}/head") != head:
+    if not (got := fetch(f"pull/{n}/head", head)):
+        why = (f"the gate cannot fetch this pull request's head `{head[:12]}`: GitHub gives it neither as `pull/{n}/head` "
+               f"nor as the second parent of `pull/{n}/merge`; comment `/verify` to try again, or an owner merges it")
+        if dry:
+            print(f"- {why}")
+            return 0
+        comment(repo, n, f"**Gate:** not merged: {why}.", force=bool(said))
+        status(repo, head, "failure", "the gate cannot fetch the head commit")
+        return 0
+    if got != head:
         return 0  # a push since this run started: the gate runs again on the new commit
-    new, old = texts(files, "FETCH_HEAD", "HEAD")
+    new, old = texts(files, head, "HEAD")  # by hash: after the merge ref, FETCH_HEAD is not the head
     why = blockers(author, pr["draft"], {x["name"] for x in pr.get("labels") or []}, files, new, old,
                    workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8")), queue(), lanes_held(repo, author), pr["changed_files"],
                    lambda p: first_author(repo, p))
-    if len(files) <= MAX_FILES and (odd := odd_modes("FETCH_HEAD", files)):
+    if len(files) <= MAX_FILES and (odd := odd_modes(head, files)):
         why.append("it holds files that are not plain files (a symlink, an executable): " + ", ".join(f"`{p}`" for p in odd[:10]))
-    if conflicts := merge_tree(ROOT, fetch("main"), head)[0]:  # after texts(), which read FETCH_HEAD: GitHub runs no check
+    if conflicts := merge_tree(ROOT, fetch("main"), head)[0]:  # GitHub runs no check
         why.insert(0, conflict_why(conflicts))                  # on a conflicting pull request, so say so rather than wait
     if not why:
         late = wait_checks(repo, head)  # gate.yml starts when the check workflow ends: both jobs have a result by then
@@ -1062,7 +1083,7 @@ def selftest() -> int:
         subprocess.run, globals()["RETRY_PAUSE"] = real_run, real_pause
     calls, fresh_main = {}, "d" * 40
     real_fetch, real_gh2, real_merge_tree = fetch, gh, merge_tree
-    globals()["fetch"] = lambda ref: {"main": fresh_main, "pull/7/head": "c" * 40}[ref]
+    globals()["fetch"] = lambda ref, head="": {"main": fresh_main, "pull/7/head": "c" * 40}[ref]
     globals()["gh"] = lambda *a, **k: json.dumps({"head": {"sha": "c" * 40}, "state": "open"})
     def fake_merge_tree(repo_root, base, head):
         calls["merge_tree"] = (base, head)
@@ -1151,6 +1172,73 @@ def selftest() -> int:
             globals().update(real)
     for k, v in env_before.items():
         os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+    # GitHub can have refs/pull/N/merge and no refs/pull/N/head (#4817): fetch() takes the merge ref's second parent
+    # when it is the head GitHub's API names, in CI's shallow checkout and in a full clone, which stays full
+    real_root, tmp = ROOT, Path(tempfile.mkdtemp())
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+    sh = lambda *a, cwd=tmp / "w": subprocess.run(["git", *a], cwd=cwd, env=env, check=True, capture_output=True, text=True).stdout.strip()
+    try:
+        sh("init", "-q", "--bare", "-b", "main", str(tmp / "o"), cwd=tmp)
+        sh("init", "-q", "-b", "main", str(tmp / "w"), cwd=tmp)
+        for name in ("a", "b"):
+            (tmp / "w" / name).write_text(name)
+            sh("add", name)
+            sh("commit", "-q", "-m", name)
+        base = sh("rev-parse", "HEAD~1")
+        pr_head = sh("rev-parse", "HEAD")
+        sh("checkout", "-q", "-b", "side", base)
+        (tmp / "w" / "c").write_text("c")
+        sh("add", "c")
+        sh("commit", "-q", "-m", "c")
+        sh("merge", "-q", "--no-edit", pr_head)  # the merge ref: main's side first, the pull request's head second
+        sh("push", "-q", str(tmp / "o"), f"{base}:refs/heads/main", "HEAD:refs/pull/7/merge", f"{pr_head}:refs/pull/8/head")
+        for clone in ("full", "shallow"):
+            sh("clone", "-q", *(["--depth", "1"] if clone == "shallow" else []), f"file://{tmp / 'o'}", clone, cwd=tmp)
+            globals()["ROOT"] = tmp / clone
+            for ref, named, want, case in [
+                ("pull/7/head", pr_head, pr_head, "no head ref, the merge ref's second parent is the named head"),
+                ("pull/7/head", base, "", "no head ref, the merge ref's second parent is not the named head"),
+                ("pull/9/head", pr_head, "", "no head ref and no merge ref"),
+                ("pull/8/head", pr_head, pr_head, "a head ref"),
+            ]:
+                try:
+                    got = fetch(ref, named)
+                    if got != want or (want and git("show", f"{want}:b") != "b"):
+                        wrong.append(f"fetch() in a {clone} clone, {case}: {got!r}, not {want!r} with its files")
+                except subprocess.CalledProcessError as e:
+                    wrong.append(f"fetch() in a {clone} clone, {case}: raised {e.stderr.strip()[-200:]}")
+            if clone == "full" and git("rev-parse", "--is-shallow-repository").strip() != "false":
+                wrong.append("fetch() made a full clone shallow")
+        try:
+            fetch("pull/9/merge", pr_head)
+            wrong.append("fetch() of a missing ref that is no pull request's head did not raise")
+        except subprocess.CalledProcessError:
+            pass
+    finally:
+        globals()["ROOT"] = real_root
+        shutil.rmtree(tmp, ignore_errors=True)
+    # ... and when it cannot, run() says so in one line on the pull request and fails its status, without a traceback
+    real = {k: globals()[k] for k in ("gh", "gh_list", "fetch", "comment", "status")}
+    env_before = {k: os.environ.get(k) for k in ("GITHUB_REPOSITORY", "COMMENT", "COMMENT_BY")}
+    for k in env_before:
+        os.environ.pop(k, None)
+    os.environ["GITHUB_REPOSITORY"] = "o/r"
+    said, states = [], []
+    globals().update(gh=lambda *a, **k: json.dumps({"head": {"sha": "c" * 40}, "state": "open", "user": {"login": "alice"},
+                                                    "draft": False, "labels": []}),
+                     gh_list=lambda *a, **k: [], fetch=lambda ref, head="": "",
+                     comment=lambda repo, n, text, force=False: said.append(text),
+                     status=lambda repo, head, state, text: states.append(state))
+    try:
+        if globals()["run"](7, False) != 0 or len(said) != 1 or len(said[0].splitlines()) != 1 or "cannot fetch" not in said[0] \
+                or states != ["pending", "failure"]:
+            wrong.append(f"run() on a head it cannot fetch: comments {said}, statuses {states}")
+    except Exception as e:
+        wrong.append(f"run() on a head it cannot fetch: {type(e).__name__}: {e}")
+    finally:
+        globals().update(real)
+        for k, v in env_before.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
     print("\n".join(wrong) if wrong else "selftest passed")
     return 1 if wrong else 0
 
