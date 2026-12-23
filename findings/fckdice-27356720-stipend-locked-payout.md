@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x273567205659bc007124e228ed8505aa025bac00#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 12
+  family: '0x5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b'
   upgradeable: "no"
   admin:
 value:
@@ -113,6 +113,15 @@ checks:
   is: '0x64b3202ceb73cf195a48d7dc2567c6fe3ec1db52'
   says: 'the withdrawer is 0x64b3202c, not the bettor'
   for: [notes]
+- id: other-copies
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000000000000000000014044a40646e872fed563911acc7076f3a4a9ad40000000000000000000000003afd629c1ba654674eba9fa782267cb58fe0e19d00000000000000000000000042055510bd01364ec11b1daee53382d4d0291fd000000000000000000000000059c0317bc19d0d582928724491d928dfbbcf68f70000000000000000000000007bd3b5215a55b97dc6e37e9df37d943c17e419450000000000000000000000008485f2d819cdb9e710c48e67fb27313cf207e41d000000000000000000000000a63f3308aac19fa7cc2c826ff35ce31d1f897bff000000000000000000000000ca6627a87f01b9f3f61c8d0cf693fed6586d3885000000000000000000000000ddf4793712e33cea8c44d8648b40d845869a53bf000000000000000000000000e969b08a8e63f7707f365b5340fd9ba9b18d7e7b000000000000000000000000ebcd4939199a42da699a936a8fa7619bc667d0be'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x5f5f5b80361460385780353f7f5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b14909101906020016002565b505f5260205ff3'
+  is: '0x000000000000000000000000000000000000000000000000000000000000000b'
+  says: 'the 11 other listed addresses have this contract''s code hash'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -147,7 +156,7 @@ At the block: balance 1.6172 ETH. The simulated bet is 0.1 ETH from 0x4f8397904a
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. Eleven other addresses run this code (`other-copies`).
 - Source: Sourcify's copy of the verified source.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim after a failed refund: none.
@@ -159,3 +168,4 @@ At the block: balance 1.6172 ETH. The simulated bet is 0.1 ETH from 0x4f8397904a
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes: anyone can refund its expired bets, and a refused refund is not kept.
 - 2026-12-22: #4578: re-rated funds-loss on the lead's ruling (14:55 on #4578): a refused refund is freed for the house to withdraw (lines 461 and 194); the count of open bets is cut to the bet the push runs back.
 - 2026-12-22: #4578: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-23: #4546: `copies` is 12, and the family has a list; three stopped copies have no card.
