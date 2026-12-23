@@ -124,7 +124,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: seedRedeem and withdrawProfit refuse a coded caller and pay an uncoded one; all 643 registered accounts were read from state; 149 can redeem 170,938.5 FZC."
+  claims: "a881b841da9757ab556f14930dd56189bbbcc1a76613bda302e7c0f7bf52f041"
 related: []
 ---
 

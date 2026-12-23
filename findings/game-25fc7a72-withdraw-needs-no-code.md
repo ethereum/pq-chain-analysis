@@ -124,7 +124,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawProfit refuses a coded caller and pays an uncoded one; both registered accounts were read from state; seedRedeem fails for lack of the second token."
+  claims: "cb93013f72e8ded4c377a54ec27bcc8b5c2a34dbfeb744bdb297b96749b253ae"
 related: []
 ---
 

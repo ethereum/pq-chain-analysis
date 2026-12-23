@@ -121,7 +121,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and emergencyWithdraw refuse a coded caller and pay an uncoded one; the two stakers' depositsOf sum to the 13 NFTs held; the contract is not paused."
+  claims: "b350bcf76547432ecef22d41c32c25ca9c52b574331a3ebc28993fec80e25c75"
 related: []
 ---
 

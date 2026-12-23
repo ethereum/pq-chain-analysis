@@ -112,7 +112,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimTokens refuses a coded caller and pays an uncoded one; Allotments for the two addresses the owner allotted hold 1,090 PYE still claimable."
+  claims: "2a14663d479371e2de67eba8a17ace61b377215035588db798f7de09bce863bf"
 related: []
 ---
 

@@ -120,7 +120,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unstake refuses a coded caller and pays an uncoded one; the stakers array has two addresses, and getUserBalances shows 0x64977acf holds 10 APE (coded), 0x18c6a47a none."
+  claims: "331d9616cefdab269a55ac126b3bc2a317c69bbd135dbf99d5bb6d0b65454cf1"
 related: []
 ---
 

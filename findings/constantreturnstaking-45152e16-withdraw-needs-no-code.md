@@ -112,7 +112,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim refuses a coded caller and pays an uncoded one; getNumberOfHolders is 1 and getStakersList reads its stake; claim returns 656,773 iDYP."
+  claims: "731020abaf7a7d7cdf9b20569f286dbba161dd874f7db8d219a096d628c65cb9"
 related: []
 ---
 

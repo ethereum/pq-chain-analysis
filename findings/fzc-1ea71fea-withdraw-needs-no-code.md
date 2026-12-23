@@ -124,7 +124,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem and withdrawProfit refuse a coded caller and pay an uncoded one; all 12 registered accounts were read from state and each exit was run with the token's code replaced."
+  claims: "89eaf8ea48d2c1cc69746ebeb3b335ef1358fd9a3dd4b9756d4e94aff047a6b5"
 related: []
 ---
 

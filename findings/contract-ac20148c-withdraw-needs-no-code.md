@@ -112,7 +112,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem refuses a coded caller and pays an uncoded one; all 6 registered accounts were read from state; 3 can redeem 600 CMME."
+  claims: "b6c7f81d8b96f4a8257ec77c1d78aa502e4ac2c6efa43c326d3fa75f7870fc84"
 related: []
 ---
 

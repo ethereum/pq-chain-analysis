@@ -112,7 +112,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim refuses a coded caller and pays an uncoded one; the UserSubscribed events name six subscribers, two unclaimed for 19,600 QQQAITest."
+  claims: "ed7350e7dc93d682b25b3f2367d3a76a8cec12a26e384c4665fd867629d71d17"
 related: []
 ---
 

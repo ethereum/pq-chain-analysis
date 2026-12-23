@@ -153,7 +153,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawWrap refuses a coded caller and pays an uncoded one; userBalanceInternal over every holder sums to _totalSupply2; seven users hold 0.0700031 fETH, one coded."
+  claims: "a1b11e4039c9c3a1a44d78750ec8257e797374527aff19540e7dd551ccf96978"
 related: []
 ---
 

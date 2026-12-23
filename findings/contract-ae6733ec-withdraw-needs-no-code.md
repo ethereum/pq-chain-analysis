@@ -112,7 +112,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawProfit and redeem refuse a coded caller; all 1,586 registered accounts were read from state; 1,204 can withdrawProfit 153,210.48 CMME."
+  claims: "ee4938535eda55ebde5746251f7ff188c5c3175788a428c46cfd8f193157e296"
 related: []
 ---
 

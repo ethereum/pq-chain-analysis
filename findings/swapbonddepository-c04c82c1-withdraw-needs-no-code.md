@@ -116,7 +116,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem refuses a coded caller and pays an uncoded one; bondInfo and percentVestedFor give seven vested bonds for six accounts, 186,772.52 SWAP; the whitelisted redeem is the repair."
+  claims: "047e476526221078cd512e28e202a6ce59d6751945dc9119defbb5ecc340421f"
 related: []
 ---
 

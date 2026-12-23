@@ -153,7 +153,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimTokens refuses a coded caller and pays an uncoded one; Allotments for the 2,153 allotted addresses give 1,785 users owed 1,462,698,322.19 PYE, 35 with code."
+  claims: "fd2fbefabe6b103a032b69fbffa5fc4227e1b31c57d705d8e90a84f8a6838964"
 related: []
 ---
 

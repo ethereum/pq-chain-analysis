@@ -174,7 +174,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a133-3ce0-702e-9113-65d748d47982, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw refuses a coded caller and pays an uncoded one; TokensDeposited accounts sum to totalDeposited; 196 depositors, 16 with code, 192 can withdraw half."
+  claims: "f4a099e7395cb69b08fc8548930d9ea08ad8fb5e86658e6eba6c99eb86474bb8"
 related: []
 ---
 
