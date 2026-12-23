@@ -6,7 +6,8 @@ status: published
 started: 2026-12-18
 published: 2026-12-18
 topic: eip-8151
-code: none
+code:
+  - https://github.com/ethereum/pq-chain-analysis/tree/a557f4205bbb31adfbb992d4d5c202124dfc034f/studies/uncovered-stakeholders/code
 spec:
   repo: ethereum/EIPs
   path: EIPS/eip-8151.md
@@ -109,13 +110,22 @@ SELECT DISTINCT address, concat('0x',substring(tp,27)) FROM (SELECT address, arr
 
 ## Reproduce
 
-The batch reader (20 lines of Solidity) and the Python driver were run from the session's workspace; they are not
-in this repository, as `studies/README.md` asks. With direct XATU access and an archive node:
+The code is in [`code/`](code/): `queries.sql` (the XATU queries), `Lens.sol` with its bytecode `Lens.hex` (the batch
+reader), `lens.py`, `stake.py` (one function per family), `agg_inputs.py` (the counts that the queries returned) and
+`summary.py`. With direct XATU access and an archive node:
 
-1. Run the queries above and save the candidate lists.
-2. For each list, make one `eth_call` per batch at block 26,650,000 with a state override that places the reader.
-   The reader returns `extcodesize`, the first 32 bytes of `extcodecopy` and `balance` for each account, and the
-   view calls listed in Procedure.
+1. Write `cards.tsv` next to `code/`: one tab-separated row per card of the six patterns at the base commit, with its
+   pattern, id, address, name, `value.usd` and status.
+2. Run `queries.sql` and save each candidate list next to `code/`, under the file name that `stake.py` opens. These raw
+   lists are not in the repository.
+3. In `code/`, run each family, then the summary. The results go to `out/`.
+
+```sh
+export ETH_RPC_URL=<archive node> LENS_BLOCK=26650000
+for f in channels_vector pq20 pq23 pq26_fomo pq26_other named; do
+  uv run --with eth-abi --with eth-utils --with pycryptodome python stake.py $f; done
+uv run python summary.py
+```
 
 The FoMo3D id scan is about 300 calls and took about 20 minutes. Everything else took a few minutes.
 
