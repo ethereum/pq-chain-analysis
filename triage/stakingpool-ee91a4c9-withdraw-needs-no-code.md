@@ -223,6 +223,20 @@ checks:
   for:
   - what
   - notes
+- id: governor-live
+  nonce: '0x3d0a2a1dded59cc1ce1edf59295e1491748fd52b'
+  min: 1
+  says: the pool's governor is a live account
+  for:
+  - action
+  - notes
+- id: rd-governor-live
+  nonce: '0xca70014dd4fa26ec92b8093794edfa3616ba97c0'
+  min: 1
+  says: the rewards contract's governor is a live account
+  for:
+  - action
+  - notes
 sources:
 - who: "skylenet:T-01a2a210-4800-70a3-ac67-53ecd672e57d, DeepSeek"
   date: 2026-12-23
@@ -247,7 +261,7 @@ This pool keeps LP tokens staked and owes MATTER rewards to one account. getRewa
 
 ### Mechanism
 
-This is a proxy; it runs the code at 0xe7499c93. getReward() and getReward(address), which can be called for a staker, both read the staker's code hash and pay only the staker. Before paying they refuse a blocklisted staker, and a staker with code unless allowContract is set or the staker is on the allowlist. The only account owed rewards is 0xa1667439, the pool's configured eco address, with 909.16 MATTER; it has no code. The pool's stake is 308.609016578307551407 LP tokens of 0xaac10f73, held by three accounts: 0xa1667439 (0.000089 LP, no code), 0x790a6c3c (3.074 LP, an EIP-7702 delegation) and 0x789fb9af (305.534 LP, no code). withdraw returns the stake and has no such check. getReward pays by rewardsToken.safeTransferFrom(rewardsDistribution, acct, reward). The rewards contract 0x2b74eb5a is a RewardsDistributor proxy; its allowance to this pool is 908.44 MATTER, 0.72 less than the reward owed, so the claim reverts today for everyone. The rewards distributor's governor 0xca70014d can raise the allowance with approvePool, and the pool's governor 0x3d0a2a1d can allow accounts with code with setConfig; the proxy's admin 0x46e121f8 can replace the code. Nothing obliges them to.
+This is a proxy; it runs the code at 0xe7499c93. getReward() and getReward(address), which can be called for a staker, both read the staker's code hash and pay only the staker. Before paying they refuse a blocklisted staker, and a staker with code unless allowContract is set or the staker is on the allowlist. The only account owed rewards is 0xa1667439, the pool's configured eco address, with 909.16 MATTER; it has no code. The pool's stake is 308.609016578307551407 LP tokens of 0xaac10f73, held by three accounts: 0xa1667439 (0.000089 LP, no code), 0x790a6c3c (3.074 LP, an EIP-7702 delegation) and 0x789fb9af (305.534 LP, no code). withdraw returns the stake and has no such check. getReward pays by rewardsToken.safeTransferFrom(rewardsDistribution, acct, reward). The rewards contract 0x2b74eb5a is a RewardsDistributor proxy; its allowance to this pool is 908.44 MATTER, 0.72 less than the reward owed, so the claim reverts today for everyone. Both governors are live accounts: the rewards distributor's governor 0xca70014d can raise the allowance with approvePool, and the pool's governor 0x3d0a2a1d can allow accounts with code with setConfig; the proxy's admin 0x46e121f8 can replace the code. Nothing obliges them to.
 
 ### Checks
 
@@ -260,7 +274,7 @@ This is a proxy; it runs the code at 0xe7499c93. getReward() and getReward(addre
 - The reward holder 0xa1667439 has no code at the block; its earned(address) is 909.16 MATTER (909,156,909,983,951,371,460 wei).
 - The pool's total stake is 308.609016578307551407 LP tokens of 0xaac10f73, held by 0xa1667439, 0x790a6c3c and 0x789fb9af; 0x790a6c3c has an EIP-7702 delegation; withdraw has no code check.
 - rewardsDistribution() is 0x2b74eb5a, a RewardsDistributor proxy; its allowance to this pool is 908.44 MATTER, 0.72 short of the reward owed. getReward() from 0xa1667439 reverts with SafeERC20: low-level call failed; with one byte of code it reverts with No allowContract.
-- The rewards distributor's governor is 0xca70014d and its approvePool raises the allowance; the pool's governor is 0x3d0a2a1d and setConfig can set allowContract; the proxy's admin can replace the code.
+- The rewards distributor's governor is 0xca70014d (nonce 16) and its approvePool raises the allowance; the pool's governor is 0x3d0a2a1d (nonce 245) and setConfig can set allowContract; the proxy's admin can replace the code.
 - The same code stands at 0x67f6740f722afb340c7463654ad7b13bfbbe17d2 (the parent entry) and at 0x7ce706ffbe8a6639276a9d09b082624148c4162d.
 
 ### History
