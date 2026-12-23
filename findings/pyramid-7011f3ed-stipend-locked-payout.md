@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter pays the head with an unchecked 2,300-gas send and advances; the head's fixed 49-byte code refuses the stipend, and 521 entries behind it are paid to accounts without code."
   claims: "6e24a1680b3762cc620ddeb39c0d2acd6b64afb456d921a0d115f7aeba7a8749"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0xe0a70800 have the parent's code hash at block 26,660,000 (other-copy); the 2.7 ETH send still passes."
+  claims: "a4f71d567f5591184628a8d043c299ddb2280fc9198787b67c2eb4c4a342de2e"
 related: []
 ---
 

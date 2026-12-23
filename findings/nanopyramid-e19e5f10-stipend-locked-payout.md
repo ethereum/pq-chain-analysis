@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() pays the queue head by unchecked send and advances either way; checks pass at block 26,660,000."
   claims: "5af01e6833372219498122c66d429020da46c361e381462ee6a521389ca06c93"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x9f1d916a have the parent's code hash at block 26,660,000 (other-copies); enter's send and queue still pass."
+  claims: "b9d096d39192da99bde2207f008a5eed53214d2b0cff15312f712e84c45a7ab3"
 related: []
 ---
 

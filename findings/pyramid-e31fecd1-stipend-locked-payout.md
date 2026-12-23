@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every third entry sends the head 2.7 ETH unchecked (Pyramid.sol 79); push runs back it; participant 1 already coded is set aside"
   claims: "0a74e016e21bb3eeba28e6bc6125ed97ea9a8a6faf9ce10cf0c5e096e5601d89"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x1e95852c have the parent's code hash at block 26,660,000 (other-copies); every third entry's send still passes."
+  claims: "fc85ef4919921b46782b562fe3be08239714e2a17ebd8e7f8ac56fba3287d80e"
 related: []
 ---
 

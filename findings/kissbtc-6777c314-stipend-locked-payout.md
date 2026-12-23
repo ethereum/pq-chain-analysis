@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: __callback only from the connector's callback account, pays by unchecked send (KissBTC.sol:558,586); the account it used is unlisted and its live admin can relist it: dormant (#4338 r4)"
   claims: "b1ac11c949cfa09a2d8d8b64b129b613175b4e22272424b15b75abf7c4824cee"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 3 and 0x01bfbb9b, 0x8194dc00 have the parent's code hash at block 26,660,000 (other-copies); the callback send still passes."
+  claims: "35c7ab84a728ffccfb85185856212699201954e447118ad1091bf66a76661e66"
 related: []
 ---
 

@@ -109,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only entry buyTicket; at the limit (slot 0 = 6) the buyer's call draws and pays 5 ETH by a gas-0 CALL at 0x2f5, result popped, then clears; checked in the runtime code"
   claims: "566639ddbba26dd14f5e17a99243b6c79a41799082849a78b02cbfefc816c8ff"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0xd76e0e16 have the parent's code hash at block 26,660,000 (other-copies); the draw and 5 ETH stipend send still pass."
+  claims: "e449b6910492c82994f4aa05d11c457a3f101855d98af5f48cf2ef2478677584"
 related: []
 ---
 

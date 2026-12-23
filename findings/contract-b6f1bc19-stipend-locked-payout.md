@@ -100,6 +100,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: only slot 12/13 callers reach the winners' unchecked send at 0x1967 (guards at 0x3ee, 0xc51); no bet now and the card says new bets need the owner"
   claims: "2fedf5ee3f65fb48d3faa33ea46350a32e9f62c396f3506c22a74c8878c4ea0b"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x71ca2024 have the parent's code hash at block 26,660,000 (other-copies); senders, bankroll and the stipend send still pass."
+  claims: "63984374fca6ad3e6a3f500c9db50fdfd6cc03e5c619ab462b8ded6c2a4896ef"
 related: []
 ---
 

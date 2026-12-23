@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() queues the sender and pays the head by unchecked send in a later entrant's transaction; no withdraw, collectedFees 0; head 0x5c3f567f no code; 3.4384 ETH held."
   claims: "0341ca620b579f6fb6546c141ca40d1729378091e537c21b049b692d15e32ded"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0xc8c7b130 have the parent's code hash at block 26,660,000 (other-copy); enter's record and send still pass."
+  claims: "16b3c9eac5b269fa3c947fb9cd889f2e04b5e22f90c136c212ae7eeb61585f09"
 related: []
 ---
 
