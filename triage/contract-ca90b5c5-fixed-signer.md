@@ -1,0 +1,156 @@
+---
+id: contract-ca90b5c5-fixed-signer
+format: 2
+title: Players cannot take a game prize once its server key takes real code
+status: candidate
+severity: INFORMATIONAL
+justification: Works until the server key's account takes real code; the key is fixed in the code and players cannot make it vouch.
+category: migration-notice
+pattern: PQ-17
+study: ecrecover-caller-census
+as_of: 2026-12-21
+block: 26680000
+contract:
+  address: "0xca90b5c5d7d766c9d593f673a6863e5583417d19"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0xca90b5c5d7d766c9d593f673a6863e5583417d19#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 4
+  whose: operator
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+unfixed: third-party
+action: Pay out every won prize, or deploy a game whose server key a function can replace, before that key's account takes real code.
+evidence_level: bytecode
+checks:
+- id: play-fn
+  bytecode: "0xca90b5c5d7d766c9d593f673a6863e5583417d19"
+  has: 630b337e55
+  says: the dispatcher has the player's signed function 0x0b337e55
+  for:
+  - what
+- id: signer-in-code
+  bytecode: "0xca90b5c5d7d766c9d593f673a6863e5583417d19"
+  has: 610bd69184336113a2565b6001600160a01b037f00000000000000000000000063c64ac987b937a3143777596da5a1003dff7b5681169116
+  says: the recovered address is compared with a server key written into the runtime code
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
+- id: signer-code
+  code: "0x63c64ac987b937a3143777596da5a1003dff7b56"
+  is: empty
+  says: the server key's account has no code
+  for:
+  - evidence-2
+- id: signer-nonce
+  nonce: "0x63c64ac987b937a3143777596da5a1003dff7b56"
+  is: 0
+  says: the server key has never sent a transaction, so it is presumed live
+  for:
+  - evidence-2
+- id: admin
+  bytecode: "0xca90b5c5d7d766c9d593f673a6863e5583417d19"
+  has: 7f0000000000000000000000003d5ca9afb232493fc1e97daf4328857062b0133e6001600160a01b031633
+  says: a constant admin is checked against the caller in the funding and withdrawal functions
+  for:
+  - whose
+  - notes
+- id: pot
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args:
+  - "0xca90b5c5d7d766c9d593f673a6863e5583417d19"
+  is: "3813528"
+  says: the game holds this much USDC
+  for:
+  - evidence-3
+  - whose
+- id: flags
+  storage: "0xca90b5c5d7d766c9d593f673a6863e5583417d19"
+  slot: "0x6"
+  is: "0x0000000000000000000000000000000000000000000000000000000000010000"
+  says: the game's flags at the block, funded and not yet claimed
+  for:
+  - evidence-3
+  - notes
+- id: no1271
+  bytecode: "0xca90b5c5d7d766c9d593f673a6863e5583417d19"
+  has: 1626ba7e
+  absent: true
+  says: no ERC-1271 selector in the runtime code
+  for:
+  - notes
+- id: play
+  tx: "0xfa3bea1bea2a5edc1897fc1d2d65773d7781aeb71ab40776bb0baf65a2c43638"
+  to: "0xca90b5c5d7d766c9d593f673a6863e5583417d19"
+  ok: true
+  says: a player, not the server key, sent a signed call
+  for:
+  - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: real code recovers nothing unless its own code vouched; EIP-7702 delegations recover
+  for:
+  - action
+  - justification
+  - what
+sources:
+- study: ecrecover-caller-census
+  who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This single-pot USDC game lets a player claim its prize only with a message signed by one server key, written into its code. If that key's account takes real code, the signed call fails: players send it and cannot make the key vouch, and nothing replaces it. The admin funds the pot.
+
+## Evidence
+
+- [The signed function](https://etherscan.io/address/0xca90b5c5d7d766c9d593f673a6863e5583417d19#code) compares the recovered signer with a constant server key; there is no setter and no proxy.
+- The [server key](https://etherscan.io/address/0x63c64ac987b937a3143777596da5a1003dff7b56) has no code and has never sent a transaction.
+- The [game](https://etherscan.io/address/0xca90b5c5d7d766c9d593f673a6863e5583417d19) holds 3.813528 USDC, funded and not yet claimed at the block.
+
+## Reviewer notes
+
+### Mechanism
+
+The signed function (0x0b337e55) checks the game's flags in slot 6 (funded, not paused by the admin, not yet claimed) and a cap, recovers the signer of a message bound to the caller and requires it to equal the server key, an immutable pushed from the code. A constant admin is compared with the caller in the owner functions; in this family's decompile they fund the pot by transferFrom, withdraw it to the admin or pause it, and none takes an address, so none replaces the key. Players send the call and lose their prize when the key does not vouch; they cannot make it vouch: third-party. The pot is the operator's money (the lead's ruling on #4674).
+
+### Checks
+
+- eth_getCode at block 26,680,000: 11,033 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() and admin() at block 26,680,000: no answer
+- Sourcify and Routescan for 0xca90b5c5d7d766c9d593f673a6863e5583417d19: not verified
+- value at block 26,680,000: 0.00 ETH + 1 priced token = $4
+
+- The server key is compared right after the recovery (the bytecode check); the admin is a constant compared with the caller.
+- Ruled out: ERC-1271 (no 1626ba7e); a setter (no admin function takes an address).
+
+### Questions
+
+- Whether the passed session deadline in slot 3 blocks or resets the next claim: read from the bytecode, not traced.
+- Copies of this code with their own keys are in the census; they go to tools/copies.py once this entry is confirmed.
+
+### History
+
+- 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
+- 2026-12-23: judged for task #4674 from the bytecode and the state at the block; filed on the lead's ruling there that a player's prize gated by the fixed server key is third-party, whose money it is aside.
