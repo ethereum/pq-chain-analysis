@@ -2,7 +2,7 @@
 id: ordinalstake-64064507-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their oDoge back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -167,12 +167,68 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: origin
+  source: '0x6406450701134ad1510907ffd7df5f419be0ebcf'
+  file: ordinalStake.sol
+  line: 517
+  has: 'require(msg.sender == tx.origin, "proxy contract not allowed");'
+  says: 'the check also requires the caller to be the transaction''s origin'
+  for:
+  - notes
+- id: exit
+  source: '0x6406450701134ad1510907ffd7df5f419be0ebcf'
+  file: ordinalStake.sol
+  lines:
+  - 686
+  - 687
+  has: 'withdraw(_balances[msg.sender]);'
+  says: 'exit routes through withdraw, so it is refused too'
+  for:
+  - notes
+- id: owner-only
+  source: '0x6406450701134ad1510907ffd7df5f419be0ebcf'
+  file: ordinalStake.sol
+  lines:
+  - 735
+  - 737
+  has: 'onlyOwner'
+  says: 'only the owner can call recoverERC20'
+  for:
+  - notes
+- id: owner-lock
+  source: '0x6406450701134ad1510907ffd7df5f419be0ebcf'
+  file: ordinalStake.sol
+  line: 739
+  has: 'require(block.timestamp >= periodFinish + 2 hours, "Lock Time is not over");'
+  says: 'recoverERC20 only works two hours after the reward period ends'
+  for:
+  - notes
+- id: locked
+  call: '0x6406450701134ad1510907ffd7df5f419be0ebcf'
+  fn: 'locked()(bool)'
+  is: true
+  says: 'the reward lock is on'
+  for:
+  - notes
+- id: period
+  call: '0x6406450701134ad1510907ffd7df5f419be0ebcf'
+  fn: 'periodFinish()(uint256)'
+  is: 1687464391
+  says: 'the reward period ended before the block, so the lock no longer blocks withdraw'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a058-257d-7426-8d64-497c13c8880c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
+  claims: "ddf8eb79c08dd396b1e3e66fc7172a53cff57a1e73a89142b3296b454437a167"
 related: []
 ---
 
@@ -182,14 +238,14 @@ This oDoge staking pool keeps the oDoge that users put in and gives it back only
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x6406450701134ad1510907ffd7df5f419be0ebcf#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x6406450701134ad1510907ffd7df5f419be0ebcf#code) refuse every account with code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x8c93bf7eb8d384c9fa261c9138bba607feedc0bf) with 260,414,212,714.98 oDoge in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. exit calls withdraw, so it is refused too. The owner can take any token out with recoverERC20 two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
+withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. Withdraw waits for the reward period to end while the contract is locked, and that period ended before the block. exit calls withdraw, so it is refused too. The owner can take any token out with recoverERC20 two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
 
 At the block, 17 accounts have a stake, 3.281 trillion oDoge in all; 1 of them has code, an EIP-7702 delegation, with 260,414,212,714.98 oDoge. The contract holds 0.16379 oDoge, less than the recorded total, so not every stake can be paid in full, code or not. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
@@ -204,3 +260,4 @@ At the block, 17 accounts have a stake, 3.281 trillion oDoge in all; 1 of them h
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 17 stakers, 1 with code.

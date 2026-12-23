@@ -2,7 +2,7 @@
 id: dao1farmingsafeswap-daed3a8d-withdraw-needs-no-code
 format: 2
 title: 'Farmers whose account has code cannot get their LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -44,6 +44,7 @@ checks:
   - evidence-1
   - justification
   - action
+  - notes
 - id: size
   source: '0xdaed3a8da5429706710f14afeacd12a33d5e6731'
   file: DAO1FarmingSafeswap.sol
@@ -120,12 +121,49 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: holders
+  call: '0xdaed3a8da5429706710f14afeacd12a33d5e6731'
+  fn: 'getNumberOfHolders()(uint256)'
+  is: 1
+  says: '1 account has a stake'
+  for:
+  - notes
+- id: claim-pay
+  source: '0xdaed3a8da5429706710f14afeacd12a33d5e6731'
+  file: DAO1FarmingSafeswap.sol
+  line: 591
+  has: 'require(Token(trustedRewardTokenAddress).transfer(account, pendingDivs), "Could not transfer tokens.");'
+  says: 'claim pays the reward token, not the deposited token'
+  for:
+  - notes
+- id: owner-only
+  source: '0xdaed3a8da5429706710f14afeacd12a33d5e6731'
+  file: DAO1FarmingSafeswap.sol
+  line: 772
+  has: 'onlyOwner'
+  says: 'only the owner can call transferAnyERC20Token'
+  for:
+  - notes
+- id: owner-refuse
+  source: '0xdaed3a8da5429706710f14afeacd12a33d5e6731'
+  file: DAO1FarmingSafeswap.sol
+  line: 774
+  has: 'require(_tokenAddr != trustedDepositTokenAddress, "Admin cannot transfer out deposit tokens from this vault!");'
+  says: 'transferAnyERC20Token refuses the deposited token'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a058-257d-7426-8d64-497c13c8880c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
+  claims: "1d25328c7cdf28268ce399decac67c2d32c577b3b850c893a84f39ae8455a894"
 related: []
 ---
 
@@ -135,14 +173,14 @@ This DAO1 farm keeps the LP tokens that users put in and gives them back only to
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xdaed3a8da5429706710f14afeacd12a33d5e6731#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xdaed3a8da5429706710f14afeacd12a33d5e6731#code) refuse every account with code. No other function returns a stake to its owner.
 - [The contract](https://etherscan.io/address/0xdaed3a8da5429706710f14afeacd12a33d5e6731#code) holds 0.000351792 LP tokens. 0xa38b5411 can take out 0.000351792 LP tokens today, but not once its account has code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can't move the deposited tokens out: transferAnyERC20Token refuses them.
+withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. claim pays only the reward token, not the deposit. The owner can't move the deposited tokens out: transferAnyERC20Token refuses them.
 
 At the block, 1 account has a stake, 0.000351792 LP tokens in all; it has no code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
 
@@ -157,3 +195,4 @@ At the block, 1 account has a stake, 0.000351792 LP tokens in all; it has no cod
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 1 staker, none with code.

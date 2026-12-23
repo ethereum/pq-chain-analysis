@@ -2,7 +2,7 @@
 id: contract-d4be7a10-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their iDYP back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with one already has some.'
 category: migration-notice
@@ -140,12 +140,25 @@ checks:
   says: the code has transferAnyERC20Token
   for:
   - notes
+- id: owner-only
+  call: '0xd4be7a106ed193bee39d6389a481ec76027b2660'
+  data: '0xd493b9ac000000000000000000000000bd100d061e120b2c67a24453cf6368e63f1be0560000000000000000000000002b959d06ccbe862d7605e65d635e2f310a39d6c40000000000000000000000000000000000000000000000000000000000000000'
+  reverts: true
+  says: 'transferAnyERC20Token refuses an account that is not the owner'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a058-257d-7426-8d64-497c13c8880c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
+  claims: "36374da2a4d85400d5b207fa32cb3e3ee9fe41c169b437e7177b817c365055db"
 related: []
 ---
 
@@ -176,3 +189,4 @@ At the block, 10 accounts have a stake, 3,040,394.61 iDYP in all; 1 of them has 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 10 stakers, 1 with code.

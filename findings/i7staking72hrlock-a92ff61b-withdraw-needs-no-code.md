@@ -2,7 +2,7 @@
 id: i7staking72hrlock-a92ff61b-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their i7 back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -44,6 +44,7 @@ checks:
   - evidence-1
   - justification
   - action
+  - notes
 - id: size
   source: '0xa92ff61be891b302413e0608c67fba7d7cfebc76'
   file: VenStaking.sol
@@ -163,12 +164,41 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: holders
+  call: '0xa92ff61be891b302413e0608c67fba7d7cfebc76'
+  fn: 'getNumberOfHolders()(uint256)'
+  is: 6
+  says: '6 accounts have a stake'
+  for:
+  - notes
+- id: owner-only
+  source: '0xa92ff61be891b302413e0608c67fba7d7cfebc76'
+  file: VenStaking.sol
+  line: 741
+  has: 'onlyOwner'
+  says: 'only the owner can call transferAnyERC20Token'
+  for:
+  - notes
+- id: owner-lock
+  source: '0xa92ff61be891b302413e0608c67fba7d7cfebc76'
+  file: VenStaking.sol
+  line: 742
+  has: 'require (tokenAddress != TRUSTED_TOKEN_ADDRESS || now > contractStartTime.add(ADMIN_CAN_CLAIM_AFTER), "Cannot Transfer Out main tokens!");'
+  says: 'transferAnyERC20Token cannot move the staked token until 395 days after deployment'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a058-257d-7426-8d64-497c13c8880c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
+  claims: "0146519818fe30cfc58c2da12a3f0c5bb15c4c50b5420df9ed10fc959e6fddce"
 related: []
 ---
 
@@ -178,14 +208,14 @@ This i7 staking pool keeps the i7 that users put in and gives it back only to th
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xa92ff61be891b302413e0608c67fba7d7cfebc76#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xa92ff61be891b302413e0608c67fba7d7cfebc76#code) refuse every account with code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0xe484a76aadfbceaafeaae60b8bfc3749ad78a628) with 2,410.65 i7 in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can move tokens out with transferAnyERC20Token once a waiting time is over, so it could repay a refused user by hand; nothing obliges it to.
+withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. The owner can move tokens out with transferAnyERC20Token once a waiting time is over, so it could repay a refused user by hand; nothing obliges it to.
 
 At the block, 6 accounts have a stake, 8,514.53 i7 in all; 1 of them has code, an EIP-7702 delegation, with 2,410.65 i7. The contract holds 0.988784 i7, less than the recorded total, so not every stake can be paid in full, code or not. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
@@ -200,3 +230,4 @@ At the block, 6 accounts have a stake, 8,514.53 i7 in all; 1 of them has code, a
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 6 stakers, 1 with code.

@@ -2,7 +2,7 @@
 id: contract-6eace5a5-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their WETH/BITE LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -105,12 +105,31 @@ checks:
   says: the code has recoverERC20
   for:
   - notes
+- id: exit-sel
+  selector: '0x6eace5a593b422443fb7750268004a1fece81c6a'
+  fn: 'exit()'
+  says: 'the code has exit'
+  for:
+  - notes
+- id: owner-only
+  call: '0x6eace5a593b422443fb7750268004a1fece81c6a'
+  data: '0x8980f11f0000000000000000000000005259d715a527702988692f4c79f62f1ee6e630cd0000000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: 'recoverERC20 answers only the owner'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a058-257d-7426-8d64-497c13c8880c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
+  claims: "305d458755644b85344ea72936d4e835b19166b8fac90050599baf6a0440670f"
 related: []
 ---
 
@@ -141,3 +160,4 @@ At the block, 5 accounts have a stake, 608.274 WETH/BITE LP tokens in all; none 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 5 stakers, none with code.
