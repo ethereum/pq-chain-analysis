@@ -4,8 +4,7 @@ format: 2
 title: Stock trading stops if its price signer's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the signer's account takes real code; no function replaces that key, so trading would
-  stop.
+justification: 'If the key takes real code, holders lose the sale of their stock tokens and cannot make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Keep the price signer's account free of real code, or deploy a new trading contract with a new key and move
   users first.
 evidence_level: source
@@ -122,7 +122,19 @@ checks:
   count: 1
   says: a StockTraded event at block 22,375,358 (2025-04-29), the last signed trade the study found
   for:
+  - justification
+  - notes
   - what
+- id: "who-sends"
+  source: "0x206886d62a0c8cf4c2cb40e35cfd3038b3ad9096"
+  file: "contracts/swisscheese/trade/StockTrade.sol"
+  line: 274
+  has: "function sellStock("
+  says: "sellStock is external and burns from its sender: the holder sends it"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -155,12 +167,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyStock and sellStock require ECDSA recover == signerWalletAddress (StockTrade.sol:202-203), written only in the constructor (line 54, the source's sole assignment); signer read at the block"
   claims: "347d95bcfa162349f4294516fe6afc0ed46ddbe03ec68795b0b9d8f7abbd9d80"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: holders hold the key's signature and lose the sale of their stock tokens; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "fdd07d53368c3a0a284d3840f8d11f5c60443f901a7f781a05b16506e4f4cd43"
 related: []
 ---
 
 ## What happens
 
-Every stock buy and sell here needs a price signature from one signer key, set at deployment; no function replaces it. Trading is idle, its last trade in April 2025, but can resume. If the key's account takes real code, all trades fail; an EIP-7702 delegation keeps working.
+Stock tokens are bought and sold here only at a price signed by one key set at deployment; no function replaces it. If its account takes real code, holders cannot sell here and cannot make it vouch; an EIP-7702 delegation keeps working. The last trade was in April 2025.
 
 ## Evidence
 
@@ -172,7 +190,7 @@ Every stock buy and sell here needs a price signature from one signer key, set a
 
 ### Mechanism
 
-buyStock (line 217) and sellStock (line 274) both run the validateSignature modifier (lines 177-208). It hashes the caller, token, amounts, side and timestamp, applies the Ethereum signed-message prefix, recovers with OpenZeppelin ECDSA and requires the result to equal signerWalletAddress (lines 202-203). signerWalletAddress (line 40) is written only in the constructor (line 54); no other line of the source assigns it, and the contract is not a proxy. At the block the stored signer is 0x0acbf91e8ec7c00fff8ded25381c9d85e7141065, an account with no code and nonce 0, and the GOOGL stock token used in the 2023 buy is still enabled. Under EIP-8151, if that account takes real code, recover returns nothing and every trade reverts with Invalid Signature until a new contract is deployed. Admin functions (createStockToken, updateStockTokenConfig, withdrawFunds) go through the permission manager, not the signer, so the operator can still withdraw what the contract holds.
+buyStock (line 217) and sellStock (line 274) both run the validateSignature modifier (lines 177-208). It hashes the caller, token, amounts, side and timestamp, applies the Ethereum signed-message prefix, recovers with OpenZeppelin ECDSA and requires the result to equal signerWalletAddress (lines 202-203). signerWalletAddress (line 40) is written only in the constructor (line 54); no other line of the source assigns it, and the contract is not a proxy. At the block the stored signer is 0x0acbf91e8ec7c00fff8ded25381c9d85e7141065, an account with no code and nonce 0, and the GOOGL stock token used in the 2023 buy is still enabled. Under EIP-8151, if that account takes real code, recover returns nothing and every trade reverts with Invalid Signature until a new contract is deployed. Admin functions (createStockToken, updateStockTokenConfig, withdrawFunds) go through the permission manager, not the signer, so the operator can still withdraw what the contract holds. Amended text: holders send the key's signature and lose the sale of their stock tokens when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -187,3 +205,4 @@ buyStock (line 217) and sellStock (line 274) both run the validateSignature modi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

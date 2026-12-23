@@ -4,7 +4,7 @@ format: 2
 title: Harpie Vault users cannot change recipient if server signer takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if Harpie moves its server signer to real code; stored assets still go to the set recipient.
+justification: 'If the key takes real code, users lose the change of recipient and cannot make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Keep the server signer an ordinary account (an EIP-7702 delegation keeps working); it is fixed in the code.
 evidence_level: source
 checks:
@@ -85,6 +86,16 @@ checks:
   says: the server signer is an ordinary account today
   for:
   - action
+- id: "who-sends"
+  source: "0x9cde019f455b9a3c33d95912edceabbe0cad3444"
+  file: "contracts/Vault.sol"
+  lines: [86, 91]
+  has: "bytes32 data = keccak256(abi.encodePacked(msg.sender, _newRecipientAddress"
+  says: "changeRecipientAddress is external and the signed data names its sender: the user's wallet sends it"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -107,12 +118,18 @@ reviews:
     (the recovery is compared with the literal 0x0f68b960..., read in the bytes), no setter, no ERC-1271, no direct
     bypass; the recipient already set still withdraws unsigned: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17.
     Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: users send the key's signature and lose the change of recipient; serverSigner is immutable; the set recipient still withdraws; they cannot make the key vouch"
+  claims: "caaa49ac8c12137f05418b9d56d6974e30d89aaa2a07ac25fd1d364a22986306"
 related: []
 ---
 
 ## What happens
 
-Harpie's Vault holds tokens taken from users' protected wallets; a user changes who may withdraw them only with an ECDSA signature from a server signer fixed at deployment. If that signer's account takes real code, recipients can no longer be changed; the set recipient still withdraws.
+Harpie's Vault holds tokens taken from users' protected wallets; a user changes who may withdraw them only with a signature from a server signer fixed at deployment. If its account takes real code, users lose that change and cannot make it vouch; the set recipient still withdraws.
 
 ## Evidence
 
@@ -123,7 +140,7 @@ Harpie's Vault holds tokens taken from users' protected wallets; a user changes 
 
 ### Mechanism
 
-changeRecipientAddress (Vault.sol 86-97) hashes the caller, new recipient, expiry, nonce, vault and chain id, recovers it with OpenZeppelin ECDSA and requires serverSigner, a private immutable set in the constructor (45, 72). In the runtime code, the address pushed right after ADDRESS and CHAINID in that function is 0x0f68b96058346da4e8e2403a3a0f971897f98916, an ordinary account with nonce 0. No function replaces it. withdrawERC20 and withdrawERC721 (146-172) pay the registered recipient for a fee with no signature; setupRecipientAddress (79-82) sets a first recipient by direct call.
+changeRecipientAddress (Vault.sol 86-97) hashes the caller, new recipient, expiry, nonce, vault and chain id, recovers it with OpenZeppelin ECDSA and requires serverSigner, a private immutable set in the constructor (45, 72). In the runtime code, the address pushed right after ADDRESS and CHAINID in that function is 0x0f68b96058346da4e8e2403a3a0f971897f98916, an ordinary account with nonce 0. No function replaces it. withdrawERC20 and withdrawERC721 (146-172) pay the registered recipient for a fee with no signature; setupRecipientAddress (79-82) sets a first recipient by direct call. Amended text: users send the key's signature and lose the change of recipient when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -135,3 +152,4 @@ changeRecipientAddress (Vault.sol 86-97) hashes the caller, new recipient, expir
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

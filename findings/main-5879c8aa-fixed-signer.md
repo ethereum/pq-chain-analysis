@@ -4,7 +4,7 @@ format: 2
 title: Index fund sales need its fixed backend key, which also holds nearly every share
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the backend key's account moves to real code; no function can replace that key.
+justification: 'If the key''s account takes real code, users cannot buy or sell; they cannot make it vouch, and nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -22,8 +22,8 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-action: Have the backend key vouch for its own sales after it moves to real code, or sell out first; this contract
-  cannot replace the key.
+unfixed: third-party
+action: 'Sell out, or keep the backend key''s account free of real code; this contract cannot replace the key.'
 evidence_level: source
 checks:
 - id: const
@@ -61,6 +61,8 @@ checks:
   has: if (recoveredSigner != BACKEND_ADDRESS)
   says: a buy is refused unless the recovered signer is the backend
   for:
+  - justification
+  - notes
   - what
 - id: cmp-sell
   source: '0x5879c8aa0cd837b9b39183cc77390c115e6c2899'
@@ -82,6 +84,8 @@ checks:
   says: sell checks the backend signature over the caller's own address
   for:
   - evidence-2
+  - justification
+  - notes
   - what
 - id: burn
   source: '0x5879c8aa0cd837b9b39183cc77390c115e6c2899'
@@ -192,12 +196,18 @@ reviews:
     (sell-sender, burn, payout), so the key sends its own sale and its account can vouch for that signature in the
     same transaction. BACKEND_ADDRESS is a private constant with no setter, so vouching or selling first is the
     only path.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: users send the key's signature and lose the buy or sale; BACKEND_ADDRESS is a constant; they cannot make the key vouch"
+  claims: "2465cd26ae831e86f68ff83b36bdf36636ed8afcc67dd5a1774b18c0f173016f"
 related: []
 ---
 
 ## What happens
 
-This index fund mints and redeems its TIFDAO shares only with a signature from one backend key fixed in its code. If that key's account takes real code, each sale needs it to vouch; it holds nearly all shares and sends its own sales.
+This index fund mints and redeems its TIFDAO shares only with a signature from one backend key fixed in its code. If that key's account takes real code, users who send a buy or a sale are refused and cannot make it vouch. The key itself holds all but a dust amount of the shares.
 
 ## Evidence
 
@@ -209,7 +219,7 @@ This index fund mints and redeems its TIFDAO shares only with a signature from o
 
 ### Mechanism
 
-buy, sell, sellRemovedToken and reinvestFundEther each run a modifier that calls isValidSignature* (Validate.sol). Each hashes the call's inputs with msg.sender, adds the Ethereum Signed Message prefix, recovers the signer with ecrecover (_recoverSigner, line 311) and returns false unless it equals BACKEND_ADDRESS, a private constant (line 13); the modifier then reverts. sell burns the caller's TIFDAO (Main.sol line 601), swaps the fund's largest token for ETH and pays the caller (Swap.sol line 124). Users send these calls themselves with a signature from the team's signing server, so under the amended EIP-8151 nobody but the backend key's own transaction can make that key vouch. Main holds the minter role of the TIFDAO token, whose supply is 13,249 tokens at the block.
+buy, sell, sellRemovedToken and reinvestFundEther each run a modifier that calls isValidSignature* (Validate.sol). Each hashes the call's inputs with msg.sender, adds the Ethereum Signed Message prefix, recovers the signer with ecrecover (_recoverSigner, line 311) and returns false unless it equals BACKEND_ADDRESS, a private constant (line 13); the modifier then reverts. sell burns the caller's TIFDAO (Main.sol line 601), swaps the fund's largest token for ETH and pays the caller (Swap.sol line 124). Users send these calls themselves with a signature from the team's signing server. Main holds the minter role of the TIFDAO token, whose supply is 13,249 tokens at the block. Amended text: users who buy or sell send the key's signature and lose the trade when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -225,3 +235,4 @@ buy, sell, sellRemovedToken and reinvestFundEther each run a modifier that calls
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted to fixed/: the backend key holds nearly the whole TIFDAO supply and sends its own sales,
   so its account can vouch in that transaction.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

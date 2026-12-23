@@ -4,7 +4,7 @@ format: 2
 title: Hyperlane Superseed ISM validators are fixed; reroute before they take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only once 3 validators take real code; the owner Safe can route Superseed to a new ISM first.
+justification: 'If 3 validators take real code, recipients lose the message; they cannot make one vouch; only a new ISM helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -20,6 +20,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Before a validator's account takes real code, route Superseed to a new ISM without that key via set(5330,
   …) on the routing ISM.
 evidence_level: source
@@ -219,6 +220,26 @@ checks:
   says: validator 0xdc2b...2b88 has no code
   for:
   - what
+- id: "mailbox-open"
+  source: "0x7b4d881c122a5e61adcffb56a2e3ce9927d53455"
+  file: "Mailbox.sol"
+  lines: [13115, 13119]
+  has: "function process(bytes calldata _metadata, bytes calldata _message)"
+  says: "process is external and payable, with no caller restriction"
+  for:
+  - what
+  - justification
+  - notes
+- id: "mailbox-verify"
+  source: "0x7b4d881c122a5e61adcffb56a2e3ce9927d53455"
+  file: "Mailbox.sol"
+  lines: [13149, 13159]
+  has: "require( ism.verify(_metadata, _message), \"Mailbox: ISM verification failed\" );"
+  says: "the Mailbox calls the recipient's ISM verify and reverts delivery if it fails"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -242,12 +263,18 @@ reviews:
     take real code (EIP-7702 delegations keep working). Before a validator''s account takes real code, route Superseed
     to a new ISM without that key via set(5330, INFORMATIONAL PQ-17 (confirmed), moved from the old unrated entry.
     Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recipients hold the key's signature and lose their message; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "3556949296492403e20115a252a101d2e1ff5848e9eafc2bafb051ff6023ecc4"
 related: []
 ---
 
 ## What happens
 
-This Hyperlane ISM passes a Superseed message when 4 of its 6 validators sign; each is recovered by ECDSA, and the set is fixed in its code. The default route no longer reaches it; if Superseed is routed back, it fails once 3 validators take real code (EIP-7702 delegations keep working).
+This Hyperlane ISM passes a Superseed message on 4 of 6 fixed validators' signatures. If 3 take real code, delivery fails. A relayer sends the message; its recipient loses it and cannot make a validator vouch. EIP-7702 delegations keep working. The default route no longer reaches it, but can again.
 
 ## Evidence
 
@@ -257,7 +284,7 @@ This Hyperlane ISM passes a Superseed message when 4 of its 6 validators sign; e
 
 ### Mechanism
 
-The clone is a meta-proxy of 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; validatorsAndThreshold decodes the validators and threshold (4 of 6) from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. The Mailbox default ISM no longer reaches this clone for Superseed, so it is dormant; the owner Safe (6 signatures) can route the origin back or to a new ISM with set on the routing ISM. No validator has code at the block.
+The clone is a meta-proxy of 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; validatorsAndThreshold decodes the validators and threshold (4 of 6) from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. The Mailbox default ISM no longer reaches this clone for Superseed, so it is dormant; the owner Safe (6 signatures) can route the origin back or to a new ISM with set on the routing ISM. No validator has code at the block. Amended text: recipients send the key's signature and lose their message when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -269,3 +296,4 @@ The clone is a meta-proxy of 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; validat
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

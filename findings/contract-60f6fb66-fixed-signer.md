@@ -4,8 +4,7 @@ format: 2
 title: wSPCTR Hyperlane ISM validators are fixed; replace it before they take real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only once 2 of 3 validators take real code; the owner Safe can point the route at a new ISM
-  first.
+justification: 'If 2 validators take real code, recipients lose the message; they cannot make one vouch; only a new ISM helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,6 +21,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Before a validator's account takes real code, deploy an ISM without it and set it on the route and the Mailbox
   from the owner Safe.
 evidence_level: bytecode
@@ -269,6 +269,8 @@ checks:
   says: a process call to the Mailbox succeeded
   for:
   - evidence-2
+  - justification
+  - notes
   - what
 - id: proc-log
   logs: '0x0a7520ae3e228a43ae389da617a78c1af3e5c343'
@@ -279,6 +281,8 @@ checks:
   says: at block 25,968,415 the Mailbox processed a message for the route
   for:
   - evidence-2
+  - justification
+  - notes
   - what
 - id: mint-log
   logs: '0x3afa0c546c094f03cfe577ee2c21b3e728f08ec4'
@@ -330,12 +334,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "6deeac73f7ba39bab8a4c9c9aa90dc223a03ff2c9286cb10837f4cefbf26c12e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recipients hold the key's signature and lose their message; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "8a0c01a68b339db0cf4828392326f8bc903ef2c0815f12edbeadfd0b9e8c4fd6"
 related: []
 ---
 
 ## What happens
 
-The wSPCTR route accepts a message only if this ISM recovers ECDSA signatures of 2 of its 3 validators, fixed in its code; one was delivered at block 25,968,415. Once 2 validators take real code (EIP-7702 delegations still work), deliveries stop until the owner Safe sets a new ISM.
+This Hyperlane ISM passes wSPCTR messages on 2 of 3 fixed validators' signatures. If 2 take real code, delivery fails. A relayer sends the message; its recipient loses it and cannot make a validator vouch. EIP-7702 delegations keep working. The owner Safe can set a new ISM.
 
 ## Evidence
 
@@ -347,7 +357,7 @@ The wSPCTR route accepts a message only if this ISM recovers ECDSA signatures of
 
 ### Mechanism
 
-This address is a 278-byte Hyperlane MetaProxy: it pushes 0x43d2b448339a46cd1264c19370962037901fc704 and delegatecalls it with the calldata plus its own code tail, abi.encode(address[3] validators, uint8 2). The implementation (unverified, 3,189 bytes, module type 5, message-id multisig, version 9.0.17) decodes the set from that tail; it holds no owner, setter, upgrade or ERC-1271 selector. verify recovers each signature (one STATICCALL that forwards all gas, and the OpenZeppelin ECDSA revert string) and walks the validator list, reverting with !threshold when a recovered address does not match. Mailbox 0x0a7520ae3e228a43ae389da617a78c1af3e5c343 (origin domain of the route: 1397769044) uses recipientIsm(route) = this ISM, and it is also its default ISM. Warp route 0x3878db7177f351ef73454cabf6cc2d9f45365cfc stores this ISM; a delivery at block 25,968,415 minted wSPCTR (token 0x3afa0c546c094f03cfe577ee2c21b3e728f08ec4) to its recipient. Safe 1.4.1 0x48404063ce801f30357347dbbc6f8ec8eb7ebf72 (threshold 2 of 3 owners) owns both; a simulated setInterchainSecurityModule on the route and setDefaultIsm on the Mailbox succeed from it and revert for another caller. The three validators have no code at the block.
+This address is a 278-byte Hyperlane MetaProxy: it pushes 0x43d2b448339a46cd1264c19370962037901fc704 and delegatecalls it with the calldata plus its own code tail, abi.encode(address[3] validators, uint8 2). The implementation (unverified, a message-id multisig) decodes the set from that tail; it holds no owner, setter, upgrade or ERC-1271 selector. verify recovers each signature (one STATICCALL that forwards all gas, and the OpenZeppelin ECDSA revert string) and walks the validator list, reverting with !threshold when a recovered address does not match. Mailbox 0x0a7520ae3e228a43ae389da617a78c1af3e5c343 (origin domain of the route: 1397769044) uses recipientIsm(route) = this ISM, and it is also its default ISM. Warp route 0x3878db7177f351ef73454cabf6cc2d9f45365cfc stores this ISM; a delivery at block 25,968,415 minted wSPCTR (token 0x3afa0c546c094f03cfe577ee2c21b3e728f08ec4) to its recipient. Safe 1.4.1 0x48404063ce801f30357347dbbc6f8ec8eb7ebf72 (threshold 2 of 3 owners) owns both; it alone can set another ISM on either. The three validators have no code at the block. Amended text: recipients send the key's signature and lose their message when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -368,3 +378,4 @@ This address is a 278-byte Hyperlane MetaProxy: it pushes 0x43d2b448339a46cd1264
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

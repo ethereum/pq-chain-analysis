@@ -1,31 +1,32 @@
 ---
-id: contract-5eb42b1b-fixed-signer
+id: contract-eb2a48dd-fixed-signer
 format: 2
 title: Hyperlane Base ISM validators are fixed; reroute before they take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only once 3 validators take real code; the owner Safe can route Base to a new ISM first.
+justification: 'If 3 validators take real code, recipients lose the message; they cannot make one vouch; only a new ISM helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
 contract:
-  address: '0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5'
+  address: '0xeb2a48ddc7d660ffb79a71b201cb6fd8daba850f'
   code: bytecode
-  code_url: https://etherscan.io/address/0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5#code
+  code_url: https://etherscan.io/address/0xeb2a48ddc7d660ffb79a71b201cb6fd8daba850f#code
   copies: 1
 value:
   usd: 0
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Before a validator's account takes real code, route Base to a new ISM without that key via set(8453, …)
   on the routing ISM.
 evidence_level: source
 checks:
 - id: vt
-  call: '0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5'
+  call: '0xeb2a48ddc7d660ffb79a71b201cb6fd8daba850f'
   fn: validatorsAndThreshold(bytes)(address[],uint8)
   args:
   - 0x
@@ -41,21 +42,21 @@ checks:
   - justification
   - what
 - id: clone
-  bytecode: '0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5'
-  has: 73d4dacca08737d2a910b4ad401f805f83d0c170f35af4
+  bytecode: '0xeb2a48ddc7d660ffb79a71b201cb6fd8daba850f'
+  has: 735371942d3ed75b10d77f0f4184ddc85cc35a14205af4
   says: the runtime is a meta-proxy that delegatecalls this fixed implementation
   for:
   - evidence-1
   - what
 - id: noowner
-  call: '0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5'
+  call: '0xeb2a48ddc7d660ffb79a71b201cb6fd8daba850f'
   fn: owner()(address)
   reverts: true
   says: the clone has no owner function
   for:
   - what
 - id: args
-  source: '0xd4dacca08737d2a910b4ad401f805f83d0c170f3'
+  source: '0x5371942d3ed75b10d77f0f4184ddc85cc35a1420'
   file: contracts/isms/multisig/StaticMultisigIsm.sol
   line: 25
   has: return abi.decode(MetaProxy.metadata(), (address[], uint8));
@@ -65,7 +66,7 @@ checks:
   - justification
   - what
 - id: recover
-  source: '0xd4dacca08737d2a910b4ad401f805f83d0c170f3'
+  source: '0x5371942d3ed75b10d77f0f4184ddc85cc35a1420'
   file: contracts/isms/multisig/AbstractMultisigIsm.sol
   lines:
   - 86
@@ -190,6 +191,26 @@ checks:
   says: validator 0xe957...b773 has no code
   for:
   - what
+- id: "mailbox-open"
+  source: "0x7b4d881c122a5e61adcffb56a2e3ce9927d53455"
+  file: "Mailbox.sol"
+  lines: [13115, 13119]
+  has: "function process(bytes calldata _metadata, bytes calldata _message)"
+  says: "process is external and payable, with no caller restriction"
+  for:
+  - what
+  - justification
+  - notes
+- id: "mailbox-verify"
+  source: "0x7b4d881c122a5e61adcffb56a2e3ce9927d53455"
+  file: "Mailbox.sol"
+  lines: [13149, 13159]
+  has: "require( ism.verify(_metadata, _message), \"Mailbox: ISM verification failed\" );"
+  says: "the Mailbox calls the recipient's ISM verify and reverts delivery if it fails"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -213,22 +234,28 @@ reviews:
     keep working); its twin has the same set. Before a validator''s account takes real code, route Base to a new
     ISM without that key via set(8453, …) INFORMATIONAL PQ-17 (confirmed), moved from the old unrated entry. Refuter
     agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recipients hold the key's signature and lose their message; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "380bfe17a4367b62d222fda46696a33ee69e67d3174373f15ff08e0de05981eb"
 related: []
 ---
 
 ## What happens
 
-This Hyperlane ISM passes a Base message when 3 of its 5 validators sign; each is recovered by ECDSA, and the set is fixed in its code. Base messages on the default route stop once 3 of these validators take real code (EIP-7702 delegations keep working); its twin has the same set.
+This Hyperlane ISM passes a Base message on 3 of 5 fixed validators' signatures. If 3 take real code, Base messages on the default route stop. A relayer sends the message; its recipient loses it and cannot make a validator vouch. EIP-7702 delegations keep working. Its twin has the same set.
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0xd4dacca08737d2a910b4ad401f805f83d0c170f3#code) recovers threshold ECDSA signatures and matches them to validators read from the clone's own code.
+- [verify](https://etherscan.io/address/0x5371942d3ed75b10d77f0f4184ddc85cc35a1420#code) recovers threshold ECDSA signatures and matches them to validators read from the clone's own code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The clone is a meta-proxy of 0xd4dacca08737d2a910b4ad401f805f83d0c170f3; validatorsAndThreshold decodes the validators and threshold (3 of 5) from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. The default ISM sends Base to a 1-of-2 aggregation of this clone and its twin, which hold the same 5 validators. The owner Safe (6 signatures) can point Base elsewhere with set on the routing ISM. No validator has code at the block.
+The clone is a meta-proxy of 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; validatorsAndThreshold decodes the validators and threshold (3 of 5) from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. The default ISM sends Base to a 1-of-2 aggregation of this clone and its twin, which hold the same 5 validators. The owner Safe (6 signatures) can point Base elsewhere with set on the routing ISM. No validator has code at the block. Amended text: recipients send the key's signature and lose their message when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -240,3 +267,4 @@ The clone is a meta-proxy of 0xd4dacca08737d2a910b4ad401f805f83d0c170f3; validat
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

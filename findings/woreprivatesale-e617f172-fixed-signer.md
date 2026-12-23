@@ -4,7 +4,7 @@ format: 2
 title: WORE private sale ETH locks for good if its fixed signer takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the signer moves its own account to real code; it has no setter.
+justification: 'If the key takes real code, buyers lose their purchase and cannot make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Keep the presale signer key without real code until 100 are sold and withdrawn; an EIP-7702 delegation keeps
   working.
 evidence_level: source
@@ -114,7 +115,9 @@ checks:
   has: 'function buy(uint256 _purchaseAmount, bytes32 _hash, bytes memory _signature) public payable {'
   says: 'buy is public: anyone holding a pass can call it'
   for:
+  - justification
   - notes
+  - what
 - id: pass-hash
   source: '0xe617f1722955706bc487257439d9d61fd3a991a4'
   file: 'WOREPrivateSale.sol'
@@ -122,7 +125,9 @@ checks:
   has: 'keccak256(abi.encodePacked(address(this), msg.sender))'
   says: the pass the signer signs covers only this contract and the buyer's address
   for:
+  - justification
   - notes
+  - what
 - id: withdraw-admin
   source: '0xe617f1722955706bc487257439d9d61fd3a991a4'
   file: 'WOREPrivateSale.sol'
@@ -164,12 +169,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes: SIGNER is set only in the constructor and recovered at buy (430, 402); buy is public (425) and the pass covers only this contract and the buyer (412), so the operator can sign passes for its own accounts; withdraw is admin-only and needs SUPPLY >= 100 (454-455). Only the operator's sale proceeds are at stake, and the operator can act and vouch in its own transactions, so the card is covered by the amended text, as its fixed: note says."
   claims: "67178b8495bbde47dcb217c0ad65954cf8af2e70a18770ddec6bd86ca2d62c54"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyers send the key's signature and lose the purchase; SIGNER is set only in the constructor, and withdraw needs 100 sold, so the ETH locks too; they cannot make the key vouch"
+  claims: "a3cbf2e774b93dc84e999fd8d9f6be542fb2a385955559fe1af71ab57099e23c"
 related: []
 ---
 
 ## What happens
 
-Each purchase needs an ECDSA signature from a signer fixed at deployment. The 16 ETH raised leaves only by an admin withdraw that needs 100 sold; 32 are sold. If the signer's account takes real code, no purchase passes, so the 16 ETH locks for good.
+Each purchase needs an ECDSA signature from a signer fixed at deployment. If its account takes real code, buyers can't buy and can't make it vouch. The 16 ETH raised leaves only by an admin withdraw that needs 100 sold; 32 are sold, so that ETH then locks for good.
 
 ## Evidence
 
@@ -179,7 +190,7 @@ Each purchase needs an ECDSA signature from a signer fixed at deployment. The 16
 
 ### Mechanism
 
-buy (WOREPrivateSale.sol 425-436) calls _checkHash (397-403), which requires the ECDSA-recovered signer of keccak(this, msg.sender) to equal SIGNER (430). SIGNER is set only in the constructor (350); no function writes it and the contract is not upgradeable. withdraw (454-466) is admin-only and requires SUPPLY >= 100 (455); it is the only function that sends ETH. At the block SUPPLY is 32 and the contract holds 16 ETH, so withdraw cannot run until 68 more are sold, and only signed purchases raise SUPPLY. The signer account has no code and nonce 0.
+buy (WOREPrivateSale.sol 425-436) calls _checkHash (397-403), which requires the ECDSA-recovered signer of keccak(this, msg.sender) to equal SIGNER (430). SIGNER is set only in the constructor (350); no function writes it and the contract is not upgradeable. withdraw (454-466) is admin-only and requires SUPPLY >= 100 (455); it is the only function that sends ETH. At the block SUPPLY is 32 and the contract holds 16 ETH, so withdraw cannot run until 68 more are sold, and only signed purchases raise SUPPLY. The signer account has no code and nonce 0. Amended text: buyers send the key's signature and lose their purchase when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The project's 16 ETH locks with the sale; nothing shows that its admin holds the signer's key.
 
 ### Checks
 
@@ -192,3 +203,4 @@ buy (WOREPrivateSale.sol 425-436) calls _checkHash (397-403), which requires the
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

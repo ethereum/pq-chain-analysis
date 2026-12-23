@@ -4,7 +4,7 @@ format: 2
 title: Plantoid 14 reveals stop if its plantoid key moves to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the plantoid key's account takes real code; no function can replace that key.
+justification: 'If the key takes real code, supporters lose the reveal of their NFT and cannot make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -21,9 +21,11 @@ contract:
   admin: '0x7e6ce11bee2ab7f84ef0d1955ce1f546d897ab98'
 value:
   usd: 2776
+  whose: mixed
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Keep the plantoid key a plain account or EIP-7702 delegation; moving it to real code ends reveals for good.
 evidence_level: source
 checks:
@@ -81,6 +83,24 @@ checks:
   says: the plantoid key's account has no code at the block
   for:
   - action
+- id: "who-sends"
+  source: "0x580fdc17a820e3c0d17fbcd1137483c5332fceb6"
+  file: "contracts/Plantoid.sol"
+  lines: [510, 514]
+  has: ") external {"
+  says: "revealContent is external with no caller gate: anyone holding the signature sends it"
+  for:
+  - what
+  - justification
+  - notes
+- id: "money"
+  source: "0x580fdc17a820e3c0d17fbcd1137483c5332fceb6"
+  file: "contracts/Plantoid.sol"
+  lines: [333, 340]
+  has: "withdrawableBalances[artist] += _toParentOrArtist;"
+  says: "deposits go to the artist, the parent and the proposer supporters vote for"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -108,12 +128,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: revealContent requires an ECDSA recovery to plantoidAddress, which only the one-time init sets and no function replaces; the key is a codeless account, so this is an INFORMATIONAL PQ-17 migration notice with liveness impact, as filed."
   claims: "b65a56ccd9ee89e311647570fc4d8a0af71c3a9a5879eb7c858c7e658cb2d22c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: supporters send the key's signature and lose the reveal; plantoidAddress is written only in init; they cannot make the key vouch"
+  claims: "0b15a50630cf3e319171d8e637f5f39d953e3f32db80c56af940cce1467accd3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: supporters send the key's signature and lose the reveal; plantoidAddress is written only in init; they cannot make the key vouch"
+  claims: "4f768f5bffb1f66c0fae3ead121811dfa4473fbcea9f20e69766b9112ebaca15"
 related: []
 ---
 
 ## What happens
 
-Plantoid 14 reveals a supporter NFT's content only with an ECDSA signature from its plantoid key, set once at initialisation. If that key's account takes real code, reveals fail for good; an EIP-7702 delegation keeps working.
+Plantoid 14 reveals a supporter NFT's content only with an ECDSA signature from its plantoid key, set once at initialisation. If that key's account takes real code, supporters lose the reveal and cannot make it vouch; an EIP-7702 delegation keeps working. Anyone can send a reveal.
 
 ## Evidence
 
@@ -123,7 +155,7 @@ Plantoid 14 reveals a supporter NFT's content only with an ECDSA signature from 
 
 ### Mechanism
 
-This address is an EIP-1167 clone of the Plantoid template. revealContent (Plantoid.sol 510-528) hashes tokenId, URI and this address, and requires _verify to recover plantoidAddress (line 523); _verify (559-565) uses OpenZeppelin ECDSA recover with all gas. plantoidAddress is written only in the constructor and in init (line 94), which runs once (initializer). At block 26,438,999 plantoidAddress is 0x7e6c...ab98, an account with no code and nonce 53; token 1 is revealed, so the path has been used.
+This address is an EIP-1167 clone of the Plantoid template. revealContent (Plantoid.sol 510-528) hashes tokenId, URI and this address, and requires _verify to recover plantoidAddress (line 523); _verify (559-565) uses OpenZeppelin ECDSA recover with all gas. plantoidAddress is written only in the constructor and in init (line 94), which runs once (initializer). At block 26,438,999 plantoidAddress is 0x7e6c...ab98, an account with no code and nonce 53; token 1 is revealed, so the path has been used. Amended text: supporters send the key's signature and lose the reveal of their NFT when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -136,3 +168,4 @@ This address is an EIP-1167 clone of the Plantoid template. revealContent (Plant
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

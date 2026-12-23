@@ -4,8 +4,7 @@ format: 2
 title: Idle bridge stops paying in once its fixed voucher signer takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the signer moves to real code; its address is fixed in the code, so nothing can replace
-  it.
+justification: 'If the key takes real code, bridge users lose their bridge-in and cannot make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,6 +22,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: List no token on this bridge, or move to one whose signer can be replaced, before its signer takes real
   code.
 evidence_level: bytecode
@@ -73,6 +73,8 @@ checks:
   says: a bridge-in of USDT is refused as an unlisted token before any signature check
   for:
   - evidence-2
+  - justification
+  - notes
   - what
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
@@ -152,12 +154,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Runtime enforces recovery against the fixed signer; pinned reads establish an empty token list and a code-free ADMIN_ROLE holder whose listing call succeeds, so the bridge is dormant, not closed."
   claims: "c27fc92ed8dcd5528e26afd5eb594d82f9b320843fd1c68aaf32f797cb21d5d2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge users hold the key's signature and lose their bridge-in; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "dcccc66b12d3202f5e88c903b033321d06838904c9cfcb3ebe82dd8cf3335a0a"
 related: []
 ---
 
 ## What happens
 
-Bridge-ins pay out only on a voucher signed with ECDSA by one address fixed in the code. If that account takes real code, bridge-ins stop; an EIP-7702 delegation keeps working. It lists no token and holds no ETH; a live admin key can list one.
+This idle bridge pays a bridge-in only on a voucher signed by one key fixed in its code. If that key's account takes real code, bridge users lose the payment and cannot make it vouch; an EIP-7702 delegation keeps working. It lists no token and holds no ETH; a live admin can list one.
 
 ## Evidence
 
@@ -168,7 +176,7 @@ Bridge-ins pay out only on a voucher signed with ECDSA by one address fixed in t
 
 ### Mechanism
 
-Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes) (0x89ca0f2f) and CANISTER() (0xaa024ad1). bridgeIn first refuses a token that is not listed (revert 0x961c9a4f with the token, seen for USDT). It then recovers the voucher signature with an OpenZeppelin-style tryRecover that forwards all gas to the precompile and reverts with ECDSAInvalidSignature (0xf645eedf) on an empty result; then, at bytecode 0x1290-0x1308, it compares the recovered address with the constant 0x0cd939706e49d8efe297cafc365f1d4a6d9622ca compiled into the code and reverts with AddressMismatch (0x1f73225f) if they differ. The constant is not in storage and the contract has no DELEGATECALL, so nothing can replace it. The token list (selector 0x7bc52fa2, the list of token, name, decimals entries) is empty at the block; the same call on the other EthBridge, 0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413, returns its 23 tokens. Adding a token (selector 0xa8bf7356) needs ADMIN_ROLE (0xa498...1775); a call from a non-holder reverts with AccessControlUnauthorizedAccount, and the same call from 0x2866b60b7c65a222b9d20d00a0d8ef23a1079188, which holds ADMIN_ROLE, has no code and has sent 28 transactions, succeeds. So the bridge is idle but a live admin can restart it.
+Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes) (0x89ca0f2f) and CANISTER() (0xaa024ad1). bridgeIn first refuses a token that is not listed (revert 0x961c9a4f with the token, seen for USDT). It then recovers the voucher signature with an OpenZeppelin-style tryRecover that forwards all gas to the precompile and reverts with ECDSAInvalidSignature (0xf645eedf) on an empty result; then, at bytecode 0x1290-0x1308, it compares the recovered address with the constant 0x0cd939706e49d8efe297cafc365f1d4a6d9622ca compiled into the code and reverts with AddressMismatch (0x1f73225f) if they differ. The constant is not in storage and the contract has no DELEGATECALL, so nothing can replace it. The token list (selector 0x7bc52fa2, the list of token, name, decimals entries) is empty at the block; the same call on the other EthBridge, 0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413, returns its 23 tokens. Adding a token (selector 0xa8bf7356) needs ADMIN_ROLE (0xa498...1775); a call from a non-holder reverts with AccessControlUnauthorizedAccount, and the same call from 0x2866b60b7c65a222b9d20d00a0d8ef23a1079188, which holds ADMIN_ROLE, has no code and has sent 28 transactions, succeeds. So the bridge is idle but a live admin can restart it. Amended text: bridge users send the key's signature and lose their bridge-in when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -178,10 +186,10 @@ Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes)
 - Ruled out: a rated rechecked-voucher finding: no token is listed, so no voucher can be redeemed here now; the signer signs vouchers as the bridge's fixed operator after a user's bridge-out on the other chain, as settled for the other EthBridge.
 - Ruled out: the path closed for good: the ADMIN_ROLE holder 0x2866b60b7c65a222b9d20d00a0d8ef23a1079188 is a key with 28 transactions and a token listing from it succeeds at the block.
 - Ruled out: a failure under the change with nobody migrating: no transaction called this address in the 90 days to the block, and no replay is listed for it.
-- Ruled out: that this card speaks for 0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413: that bridge runs other code with the same signer and has its own card.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading narrows the holdings claim to ETH; an empty token list does not establish token balances.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

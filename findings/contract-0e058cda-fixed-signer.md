@@ -4,8 +4,7 @@ format: 2
 title: Payment channel stops paying vouchers if its fixed payer key moves to real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the payer moves to real code; as owner it can already block vouchers and reclaim the
-  balance.
+justification: 'If the payer takes real code, the recipient''s vouchers fail; it cannot make the payer vouch, who can already block them.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Have the recipient withdraw its latest voucher before the payer moves its account to real code; the payer
   key cannot change.
 evidence_level: bytecode
@@ -66,6 +66,8 @@ checks:
   for:
   - action
   - evidence-1
+  - justification
+  - notes
   - what
 - id: withdraw-sig
   call: '0x0e058cda6336ac3deea4a958c2f0d8cb1f500597'
@@ -114,6 +116,8 @@ checks:
   says: the payer, as owner, can set the condition-token minimum to the largest value
   for:
   - justification
+  - notes
+  - what
 - id: setcond-other
   call: '0x0e058cda6336ac3deea4a958c2f0d8cb1f500597'
   data: '0x54e3eb8c0000000000000000000000009297a70b01ec2da50f2ce2ca5b0965255f8ed5e2ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'
@@ -235,12 +239,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Runtime confirms recipient-only vouchers require recovery to the fixed payer; pinned reads confirm balances and owner control, and permissionless timeout pays the payer, not the recipient."
   claims: "badd3652b339cc055dddca2238605336961867e8772282767d79673d6c8c493e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recipient hold the key's signature and lose the payment its vouchers promise; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the blo"
+  claims: "39eeb6fed7c1ba9cfe4f84e63c326cacfd1bd968457c4604349d8ad4489e2c0c"
 related: []
 ---
 
 ## What happens
 
-This payment channel pays its recipient from 1,000 NCC tokens against vouchers that must recover to a payer key written into its code. If the payer's account takes real code, withdraw and close revert for every voucher; an EIP-7702 delegation keeps working.
+This channel pays its recipient from 1,000 NCC on vouchers signed by a payer key fixed in its code. If the payer's account takes real code, the recipient loses the vouchers it holds and cannot make the payer vouch; an EIP-7702 delegation keeps working. The payer can already block them.
 
 ## Evidence
 
@@ -251,7 +261,7 @@ This payment channel pays its recipient from 1,000 NCC tokens against vouchers t
 
 ### Mechanism
 
-Unverified code, read from bytecode and a decompilation. The payer (0x1704...24ff) and recipient (0x9cae...e489) are immutables (PUSH32 constants). withdraw(uint256,bytes) and close(uint256,bytes) require msg.sender == recipient, a 65-byte signature, an ecrecover (precompile 0x01, all gas forwarded) of an Ethereum-signed-message hash that includes this contract's address and the amount, a recovered address equal to the payer constant, and conditionToken.balanceOf(payer) >= a stored minimum (20 at the block). withdraw pays the cumulative amount minus withdrawn; close pays and closes. Only the payer can deposit or initiate closure (sets expiration to now + 30 days). After expiration anyone can call claimTimeout, which sends the whole token balance to the payer. Owner (slot 0, the payer): transferOwnership, updatePaymentToken, and a setter of the condition token and its minimum. No ERC-1271 path and no code-size branch. Under EIP-8151 a payer with real code recovers nothing, so every voucher fails; the payer's own calls are msg.sender checks and keep working.
+Unverified code, read from bytecode and a decompilation. The payer (0x1704...24ff) and recipient (0x9cae...e489) are immutables (PUSH32 constants). withdraw(uint256,bytes) and close(uint256,bytes) require msg.sender == recipient, a 65-byte signature, an ecrecover (precompile 0x01, all gas forwarded) of an Ethereum-signed-message hash that includes this contract's address and the amount, a recovered address equal to the payer constant, and conditionToken.balanceOf(payer) >= a stored minimum (20 at the block). withdraw pays the cumulative amount minus withdrawn; close pays and closes. Only the payer can deposit or initiate closure (sets expiration to now + 30 days). After expiration anyone can call claimTimeout, which sends the whole token balance to the payer. Owner (slot 0, the payer): transferOwnership, updatePaymentToken, and a setter of the condition token and its minimum. No ERC-1271 path and no code-size branch. Under EIP-8151 a payer with real code recovers nothing, so every voucher fails; the payer's own calls are msg.sender checks and keep working. Amended text: the recipient send the key's signature and lose the payment its vouchers promise when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -265,3 +275,4 @@ Unverified code, read from bytecode and a decompilation. The payer (0x1704...24f
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

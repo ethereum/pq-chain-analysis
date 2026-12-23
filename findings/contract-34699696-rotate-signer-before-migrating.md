@@ -4,8 +4,7 @@ format: 2
 title: Bridge gateway stops if two signers move their accounts to real code
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks unless two signers move to real code; they can rotate keys first, and the owner can
-  upgrade.
+justification: 'If two signers take real code, users lose unwraps; only the signers'' signatures or an upgrade replace the set.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -27,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Rotate a signer's key with updateSigners before that signer moves its account to real code.
 evidence_level: bytecode
 checks:
@@ -65,6 +65,7 @@ checks:
   - action
   - evidence-2
   - justification
+  - notes
   - what
 - id: unwrapq
   call: '0x34699696d60259bd5278518d043328be3c6179e6'
@@ -74,6 +75,8 @@ checks:
   reverts_with: no quorum
   says: unwrap refuses a message without the signers' quorum
   for:
+  - justification
+  - notes
   - what
 - id: invalid
   call: '0x34699696d60259bd5278518d043328be3c6179e6'
@@ -234,12 +237,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signers lists 5, quorum(5)=4, the invalid call shows recovered addresses must match the list, rotate and unwrap need quorum, owner-only upgradeTo works; header facts match the re-read"
   claims: "b2cc597d22a9457ed9f30e50cbddd47f9553da241efd3cf310412d969029bb04"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge users send the key's signature and lose the unwrap; only the signers' quorum or an upgrade replaces the set; they cannot make the key vouch"
+  claims: "a6ceb26f813fe4c5db3790c8d470b1a34babd7ceffb84fa4f14bacb6b6e3977d"
 related: []
 ---
 
 ## What happens
 
-This bridge gateway runs signed actions, such as unwrap and updateSigners, only with ECDSA signatures from 4 of its 5 stored signers. If two signers move to real code without rotating, those actions stop until the owner upgrades the code. An EIP-7702 delegation keeps working.
+This bridge gateway runs signed actions, such as unwrap and updateSigners, only with ECDSA signatures from 4 of its 5 stored signers. If two signers' accounts take real code, users lose their unwraps and cannot make them vouch; only the signers' own signatures or an upgrade replace the set.
 
 ## Evidence
 
@@ -250,7 +259,7 @@ This bridge gateway runs signed actions, such as unwrap and updateSigners, only 
 
 ### Mechanism
 
-Unverified UUPS implementation behind an EIP-1967 proxy. Every signed function (updateSigners, unwrap, upgrade(bytes), registerGateway, registerAsset and others) parses one message: a count byte, then 66-byte signatures (signer index, r, s, v-27) in ascending index order, then a body (uint32 nonce, 32-byte target chain that must equal netChainId, payload). It hashes the body twice with keccak, refuses a hash already used, requires at least quorum(n) = 2n/3+1 signatures (4 of the 5 stored signers), adds the Ethereum signed-message prefix and calls ecrecover with all remaining gas, reverting with 'signature is invalid' when a recovered address differs from signers[index]. updateSigners' payload is a count byte and 32-byte words of addresses; a local fork simulation at the block, with the stored list set to five test keys, replaced the list after a 5-signature message. upgradeTo and upgradeToAndCall are onlyOwner; the owner is a plain account that has sent 5 transactions.
+Unverified UUPS implementation behind an EIP-1967 proxy. Every signed function (updateSigners, unwrap, upgrade(bytes), registerGateway, registerAsset and others) parses one message: a count byte, then 66-byte signatures (signer index, r, s, v-27) in ascending index order, then a body (uint32 nonce, 32-byte target chain that must equal netChainId, payload). It hashes the body twice with keccak, refuses a hash already used, requires at least quorum(n) = 2n/3+1 signatures (4 of the 5 stored signers), adds the Ethereum signed-message prefix and calls ecrecover with all remaining gas, reverting with 'signature is invalid' when a recovered address differs from signers[index]. updateSigners' payload is a count byte and 32-byte words of addresses; a local fork simulation at the block, with the stored list set to five test keys, replaced the list after a 5-signature message. upgradeTo and upgradeToAndCall are onlyOwner; the owner is a plain account that has sent 5 transactions. Amended text: users of the bridge send the key's signature and lose their unwrap when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The owner can also upgrade the gateway: that is an update path, not a direct replacement of the keys.
 
 ### Checks
 
@@ -269,3 +278,4 @@ Unverified UUPS implementation behind an EIP-1967 proxy. Every signed function (
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

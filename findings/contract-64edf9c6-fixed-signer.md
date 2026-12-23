@@ -4,8 +4,7 @@ format: 2
 title: Payment channel stops paying its recipient if the payer account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the payer migrates, and the payer can already block every voucher at once without
-  migrating.
+justification: 'If the payer takes real code, the recipient''s vouchers fail; it cannot make the payer vouch, who can already block them.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Settle the channel with the recipient, or close it and open a new one, before the payer's account moves
   to real code.
 evidence_level: bytecode
@@ -38,6 +38,8 @@ checks:
     and close
   for:
   - justification
+  - notes
+  - what
 - id: cond-move
   call: '0x9297a70b01ec2da50f2ce2ca5b0965255f8ed5e2'
   fn: transfer(address,uint256)(bool)
@@ -100,6 +102,8 @@ checks:
   for:
   - action
   - evidence-1
+  - justification
+  - notes
   - what
 - id: cl-badsig
   call: '0x64edf9c69a046e84382f6df2a2a092bbe8c95988'
@@ -117,6 +121,9 @@ checks:
   reverts_with: Only recipient can withdraw
   says: withdrawals go only to the recipient
   for:
+  - justification
+  - notes
+  - what
   - whose
 - id: deposit-payer
   bytecode: '0x64edf9c69a046e84382f6df2a2a092bbe8c95988'
@@ -208,7 +215,9 @@ checks:
   is: '50000000000000000000'
   says: the channel holds 50 tokens of its payment token
   for:
+  - justification
   - notes
+  - what
 - id: no-proxy
   storage: '0x64edf9c69a046e84382f6df2a2a092bbe8c95988'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -283,12 +292,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Runtime and pinned reads establish fixed-payer recovery on both recipient exits, immediate owner-controlled voucher blocking, payer-only timeout proceeds, and the 50-token balance."
   claims: "51d4292045d0207925e023d8591b22bad82d3458feca0991f4507817107c69fa"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recipient hold the key's signature and lose the payment its vouchers promise; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the blo"
+  claims: "6776261496f526cf728574c36b6bd1d74439bb26ffb1cfe5c06206eda4d4b923"
 related: []
 ---
 
 ## What happens
 
-This payment channel pays its recipient on an ECDSA signature of the payer key, which is written into the code. If the payer's account takes real code, the recipient can no longer withdraw or close; an EIP-7702 delegation keeps working. No closure has started.
+This channel pays its recipient from 50 tokens on vouchers signed by a payer key fixed in its code. If the payer's account takes real code, the recipient loses the vouchers it holds and cannot make the payer vouch; an EIP-7702 delegation keeps working. The payer can already block them.
 
 ## Evidence
 
@@ -299,7 +314,7 @@ This payment channel pays its recipient on an ECDSA signature of the payer key, 
 
 ### Mechanism
 
-withdraw(uint256,bytes) and close(uint256,bytes) require the caller to be the recipient (a constant), then call an internal check that hashes the amount, recovers the 65-byte signature with the precompile (all remaining gas forwarded) and compares the result with the payer address pushed as a 32-byte constant; it also requires the payer's balance of the condition token (slot 2) to be at least the threshold in slot 3 (20 at the block). On success withdraw pays the signed amount minus what was already withdrawn; close also ends the channel. The payer alone calls the closure start (0x5548924e), which sets expiration to now plus closeDuration (30 days); claimTimeout then sends the whole balance to the payer. The owner (slot 0, the payer at the block) can change the payment token, the condition token and the threshold, and transfer ownership; none of these change the payer constant. At the block the channel holds 50 tokens of an unpriced token, nothing has been withdrawn, and no closure has started.
+withdraw(uint256,bytes) and close(uint256,bytes) require the caller to be the recipient (a constant), then call an internal check that hashes the amount, recovers the 65-byte signature with the precompile (all remaining gas forwarded) and compares the result with the payer address pushed as a 32-byte constant; it also requires the payer's balance of the condition token (slot 2) to be at least the threshold in slot 3 (20 at the block). On success withdraw pays the signed amount minus what was already withdrawn; close also ends the channel. The payer alone calls the closure start (0x5548924e), which sets expiration to now plus closeDuration (30 days); claimTimeout then sends the whole balance to the payer. The owner (slot 0, the payer at the block) can change the payment token, the condition token and the threshold, and transfer ownership; none of these change the payer constant. At the block the channel holds 50 tokens of an unpriced token, nothing has been withdrawn, and no closure has started. Amended text: the recipient send the key's signature and lose the payment its vouchers promise when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -314,3 +329,4 @@ withdraw(uint256,bytes) and close(uint256,bytes) require the caller to be the re
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

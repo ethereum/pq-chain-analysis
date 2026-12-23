@@ -4,8 +4,7 @@ format: 2
 title: Bid escrow stops all bids if its fixed signer account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until the signer key, fixed in the code, moves its account to real code; its holder can act
-  first.
+justification: 'If the key takes real code, bidders lose the ETH of an open bid and cannot make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Settle every bid with cancelBid or claimBid before the fixed signer account moves to real code.
 evidence_level: bytecode
 checks:
@@ -107,6 +107,17 @@ checks:
   says: the escrow holds no ETH at the block
   for:
   - what
+- id: "who-sends"
+  call: "0xec653ad12e24a5c5b4adc216da809c4db2fb02d7"
+  data: "0x51ae257c000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000001b"
+  from: "0x00000000000000000000000000000000000000aa"
+  reverts_with: "bad-signature"
+  override: {"0xec653ad12e24a5c5b4adc216da809c4db2fb02d7": {"stateDiff": {"0xe90b7bceb6e7df5418fb78d8ee546e97c83a08bbccc01a0644d599ccd2a7c2e0": "0x0000000000000000000000000000000000000000000000000000000000000001", "0xe90b7bceb6e7df5418fb78d8ee546e97c83a08bbccc01a0644d599ccd2a7c2e1": "0x000000000000000000000000000000000000000000000000016345785d8a0000"}}}
+  says: "with an open bid written into storage, any account can send the cancellation, and it stops at the signature check"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -136,12 +147,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a bytecode or node check: ecrecover is compared with the constant signer, all four bid functions are present, the signer is the owner with no code and nonce 49, and the escrow holds 0 ETH. No other card covers this contract."
   claims: "6fd1c91899b94875ec99775b60399a147c08667f0af83eb1485242026dbce176"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bidders hold the key's signature and lose the ETH of an open bid; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "4efe07bb4199bf02ee9841b66e98ad7e599eb823cf08ab0c411da236b5bbee6e"
 related: []
 ---
 
 ## What happens
 
-This bid escrow takes ETH in makeBid and upBid and pays it out in cancelBid and claimBid; all four need a signature from one address fixed in the code. That address is the owner and has no code. The escrow holds no ETH. If it takes real code, all four revert; an EIP-7702 delegation keeps working.
+This escrow takes ETH with a bid and gives it back or pays it out only on a signature from one key in its code. If that key's account takes real code, bidders cannot get an open bid back and cannot make it vouch; an EIP-7702 delegation keeps working. It holds no ETH today.
 
 ## Evidence
 
@@ -151,7 +168,7 @@ This bid escrow takes ETH in makeBid and upBid and pays it out in cancelBid and 
 
 ### Mechanism
 
-Unverified code, read from the disassembly. The routine at pc 0xc65 hashes the call's arguments with CALLER, then a STATICCALL to precompile 0x01 with all gas (pc 0xccd) recovers an address, which is compared (EQ) with PUSH20 0x3ab9e9c755476e6b560330e732fd3457a295a04f at pc 0xceb. makeBid (pc 0x7ae), upBid (0x2a7), cancelBid (0x3ee) and claimBid (0x90b) jump to it and revert with a message when it returns false. makeBid and upBid add CALLVALUE to the bid's stored amount (pc 0x81f). The three value CALLs forward all gas (0x4cc, 0xa2b to the caller; 0xae9 sends the fee to the same constant address). The nine selectors are makeBid, upBid, cancelBid, claimBid, setFee, feep, owner, transferOwnership and renounceOwnership; the owner functions write only the owner and the fee (10 at the block), so no function replaces the signer. owner() returns the same address, an account with no code and nonce 49. Not a proxy. Same code idiom as the escrow at 0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e, with another signer.
+Unverified code, read from the disassembly. The routine at pc 0xc65 hashes the call's arguments with CALLER, then a STATICCALL to precompile 0x01 with all gas (pc 0xccd) recovers an address, which is compared (EQ) with PUSH20 0x3ab9e9c755476e6b560330e732fd3457a295a04f at pc 0xceb. makeBid (pc 0x7ae), upBid (0x2a7), cancelBid (0x3ee) and claimBid (0x90b) jump to it and revert with a message when it returns false. makeBid and upBid add CALLVALUE to the bid's stored amount (pc 0x81f). The three value CALLs forward all gas (0x4cc, 0xa2b to the caller; 0xae9 sends the fee to the same constant address). The nine selectors are makeBid, upBid, cancelBid, claimBid, setFee, feep, owner, transferOwnership and renounceOwnership; the owner functions write only the owner and the fee (10 at the block), so no function replaces the signer. owner() returns the same address, an account with no code and nonce 49. Not a proxy. Same code idiom as the escrow at 0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e, with another signer. Amended text: bidders send the key's signature and lose the ETH of an open bid when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -165,3 +182,4 @@ Unverified code, read from the disassembly. The routine at pc 0xc65 hashes the c
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

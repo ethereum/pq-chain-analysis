@@ -4,7 +4,7 @@ format: 2
 title: Plague Shareholders stop minting if the signer's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until the signer's account takes real code; only an owner upgrade can then replace the signer.
+justification: 'If the signer takes real code, holders cannot mint or move; they cannot make it vouch, and only an upgrade replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -21,10 +21,12 @@ contract:
   admin: '0xea9b1ed511632e48ddd3e5a231cd2f5f3a3a4a9b'
 value:
   usd: 1022
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Upgrade the proxy to an implementation with a new signer before the current signer's account moves to real
   code.
 evidence_level: source
@@ -113,6 +115,24 @@ checks:
   says: the next token id is still 676 at the pinned block, so nothing was minted in between
   for:
   - what
+- id: "who-sends"
+  source: "0xf7c8c299460c717c47ba64410d277d7a63e7bbdf"
+  file: "contracts/PlagueShareholders.sol"
+  lines: [119, 126]
+  has: "keccak256(abi.encode(_MINT_HASH, msg.sender, shares"
+  says: "mint is external and the signed hash names its sender: the holder sends it"
+  for:
+  - what
+  - justification
+  - notes
+- id: "money"
+  source: "0xf7c8c299460c717c47ba64410d277d7a63e7bbdf"
+  file: "contracts/PlagueShareholders.sol"
+  line: 171
+  has: "function withdrawAll(address payable to) external onlyOwner {"
+  says: "the owner withdraws the whole ETH balance"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -140,12 +160,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint recovers via ECDSA and requires signedBy == immutable _signer (PlagueShareholders.sol:128,42), replaceable only by owner upgrade (line 287); all checks ok."
   claims: "f936d67fb8ffc497e7d5c0c41bfb47fed72748eac2ab7c9c719b9a87e3abf25b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: holders send the key's signature and lose the mint or move; _signer is immutable; only an owner upgrade changes it; they cannot make the key vouch"
+  claims: "a79e8c7f7452fecf2b616d8ff61ed215520e59366fd8e793fc18871d9c3e34af"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: holders send the key's signature and lose the mint or move; _signer is immutable; only an owner upgrade changes it; they cannot make the key vouch"
+  claims: "d928ec5228a952ec80d095e2328a180e2a7b85977285a7b85cabb1b2f970755c"
 related: []
 ---
 
 ## What happens
 
-The contract mints and moves its shareholder tokens only when one fixed signer signs with ECDSA. That signer has no code, and only an owner upgrade can replace it. If it takes real code, mint and move stop. No token was minted after block 24,501,220.
+The contract mints and moves its shareholder tokens only when one fixed signer signs with ECDSA. If its account takes real code, holders cannot mint or move and cannot make it vouch; only an owner upgrade replaces it. No token was minted after block 24,501,220.
 
 ## Evidence
 
@@ -156,7 +188,7 @@ The contract mints and moves its shareholder tokens only when one fixed signer s
 
 ### Mechanism
 
-mint (lines 119-140) and move (142-160) call _recoverSigner (299-302), which is ECDSA.recover over the EIP-712 digest, and revert InvalidSignature unless the result equals _signer. _signer is an immutable set in the implementation's constructor (lines 42, 78-80), so no function replaces it; the proxy's owner can point the UUPS proxy at a new implementation (_authorizeUpgrade, line 287, onlyOwner). The recovered address is never asked through ERC-1271. Under EIP-8151 a signer account that takes real code recovers nothing, so both functions revert until an upgrade. nextTokenId has been 676 since block 24,501,220, the last recovery the study saw; the contract holds ETH (mint fees) that the owner takes with withdraw/withdrawAll, which need no signature.
+mint (lines 119-140) and move (142-160) call _recoverSigner (299-302), which is ECDSA.recover over the EIP-712 digest, and revert InvalidSignature unless the result equals _signer. _signer is an immutable set in the implementation's constructor (lines 42, 78-80), so no function replaces it; the proxy's owner can point the UUPS proxy at a new implementation (_authorizeUpgrade, line 287, onlyOwner). The recovered address is never asked through ERC-1271. Under EIP-8151 a signer account that takes real code recovers nothing, so both functions revert until an upgrade. nextTokenId has been 676 since block 24,501,220, the last recovery the study saw; the contract holds ETH (mint fees) that the owner takes with withdraw/withdrawAll, which need no signature. Amended text: holders send the key's signature and lose their mint or move when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The owner can upgrade the proxy: an update path, not a direct replacement of the key.
 
 ### Checks
 
@@ -169,3 +201,4 @@ mint (lines 119-140) and move (142-160) call _recoverSigner (299-302), which is 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).

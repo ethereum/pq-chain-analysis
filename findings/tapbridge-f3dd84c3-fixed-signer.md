@@ -1,11 +1,10 @@
 ---
 id: tapbridge-f3dd84c3-fixed-signer
 format: 2
-title: 'TapBridge: its signer cannot be replaced and must not take real code'
+title: 'TapBridge stops paying bridge-ins if its fixed canister key takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a signer's account takes real code; the signer is fixed, so a new contract is then
-  needed.
+justification: 'If the key takes real code, bridge users lose their tokens; they cannot make it vouch, and nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +23,8 @@ value:
 activity:
   txs_90d: 312
 impact: liveness
-action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
+unfixed: third-party
+action: 'Keep the canister key''s account free of real code, or move the bridge to a new contract with a new key first.'
 evidence_level: source
 checks:
 - id: recover
@@ -99,6 +99,26 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: "who-sends"
+  source: "0xf3dd84c3b47c16d2258e9fec6296885974f1a448"
+  file: "bridge-final/TapBridge.sol"
+  line: 37
+  has: "function bridgeIn("
+  says: "bridgeIn is public and does not test its sender: the bridge user or a relayer sends it"
+  for:
+  - what
+  - justification
+  - notes
+- id: "mints"
+  source: "0xf3dd84c3b47c16d2258e9fec6296885974f1a448"
+  file: "bridge-final/TapBridge.sol"
+  line: 66
+  has: "TapToken(erc20Contract).mint(account, value);"
+  says: "the voucher mints the bridged tokens to the account named in it"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -106,13 +126,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge users hold the key's signature and lose the tokens for what they bridged in; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the b"
+  claims: "181a6cff3057c37502e53d6df556685ad10bd1041cd1e4ef902407d740579e2b"
 related: []
 ---
 
 ## What happens
 
-TapBridge accepts a call to bridgeIn only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+TapBridge mints the tokens of a bridge-in only on a voucher signed by one canister key fixed at deployment. If that key's account takes real code, bridge users do not get their tokens and cannot make it vouch; an EIP-7702 delegation keeps working. No function replaces the key.
 
 ## Evidence
 
@@ -124,17 +150,17 @@ TapBridge accepts a call to bridgeIn only with an ECDSA signature of a signer fi
 
 ### Mechanism
 
-bridgeIn (bridge-final/TapBridge.sol, line 37) recovers a signer on line 55 and tests it on line 56 against a signer fixed at deployment (canister() returns 0xe815aa9f156ca4b03aa0bcaeae0332b92aa1ae7d). Neither isValidSignature selector is in the code, so that account is never asked. canister is written on line 28 of bridge-final/TapBridge.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+bridgeIn (bridge-final/TapBridge.sol, line 37) recovers a signer on line 55 and tests it on line 56 against a signer fixed at deployment (canister() returns 0xe815aa9f156ca4b03aa0bcaeae0332b92aa1ae7d). Neither isValidSignature selector is in the code, so that account is never asked. canister is written on line 28 of bridge-final/TapBridge.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: bridge users send the key's signature and lose the tokens for what they bridged in when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-16, recovering 0xe815…ae7d; 312 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- Ruled out: a closed path: bridgeIn has no pause, end or cap; 312 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
-- Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
