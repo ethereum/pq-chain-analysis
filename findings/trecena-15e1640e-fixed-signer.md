@@ -4,8 +4,7 @@ format: 2
 title: Trecena's approval key cannot be replaced if its account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the fixed approval key's account takes real code; that account can still send approvals
-  itself.
+justification: 'If the fixed key''s account takes real code, warriors lose their approvals; they cannot make it vouch or replace it.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,7 +23,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Plan for the approval key's account to vouch in every approval transaction before it takes real code.
+unfixed: third-party
+action: 'Keep the approval key''s account free of real code, or deploy a new contract with an approval key that can be replaced.'
 evidence_level: source
 checks:
 - id: immutable
@@ -69,6 +69,7 @@ checks:
   for:
   - action
   - justification
+  - notes
   - what
 - id: recover
   source: '0x15e1640e09c076010dadaa5838a058baea27c030'
@@ -188,12 +189,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: Trecena, an earlier version: an immutable relayer key approves wallets that bet directly. PQ-17 INFORMATIONAL, liveness, covered (no unfixed): th"
   claims: "929216a378594318d9d77e621af92fb53cd83410e69817c5af7900e288b5a1ac"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the warrior or bettor sends the fixed key's approval and loses the entry; nobody who loses can make the immutable key vouch, and no function replaces it"
+  claims: "b7249fcb98e36fe364ef17d801c06f5cf090aa87c5d4fdd43c67c2a21494275e"
 related: []
 ---
 
 ## What happens
 
-A wallet that bets USDC here from its own account first needs an approval signed by one key, fixed at deployment. If that key's account takes real code, an approval counts only where that account vouches; it can send approvals itself. Payouts need no signature. Bets were made in game 0 only.
+A wallet that bets USDC here first needs an approval signed by one key, fixed at deployment. If that key's account takes real code, the approvals bettors send fail: they lose the entry, the key does not, and they cannot make it vouch. Payouts need no signature. Bets were made in game 0 only.
 
 ## Evidence
 
@@ -204,17 +211,17 @@ A wallet that bets USDC here from its own account first needs an approval signed
 
 ### Mechanism
 
-executeMetaApproval, revokeUserApproval and restoreUserApproval (lines 124-209) hash msg.sender, the wallet, the game, a deadline and this address, recover the signer with OpenZeppelin ECDSA (an empty answer reverts) and require it to equal relayer, an immutable set in the constructor (35, 109). Approvals write isApproved, which contribute requires when the caller is the transaction's origin (246-249); a contract caller is asked through ERC-1271 instead (224-245). Nothing restricts who sends an approval, and the approved wallet is an argument apart from the caller: the key's account can name itself as caller, vouch and send each approval. So the amended text covers this contract, as on the other Trecena cards. withdrawRewardOrRefund (283-320) pays a bettor with no signature. At the block the recorded volume is 96.03 USDC, all of it from game 0 (47.52 and 48.51), while game 45 is running; the key's account has no code and nonce 0. The contract has no owner, setter or proxy.
+executeMetaApproval, revokeUserApproval and restoreUserApproval (lines 124-209) hash msg.sender, the wallet, the game, a deadline and this address, recover the signer with OpenZeppelin ECDSA (an empty answer reverts) and require it to equal relayer, an immutable set in the constructor (35, 109). Approvals write isApproved, which contribute requires when the caller is the transaction's origin (246-249); a contract caller is asked through ERC-1271 instead (224-245). Nothing restricts who sends an approval. withdrawRewardOrRefund (283-320) pays a bettor with no signature. At the block the recorded volume is 96.03 USDC, all of it from game 0 (47.52 and 48.51), while game 45 is running; the key's account has no code and nonce 0. The contract has no owner, setter or proxy. Amended text: the warrior submits the approval and loses the entry when it fails; the key does not lose. The key's account could send approvals itself and vouch, but no warrior can make it do so, and no function replaces the key: unfixed third-party (patterns.md PQ-17; #4883).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a setter or upgrade for the key: relayer is immutable, set once in the constructor, and the address is not a proxy.
 - Ruled out: locked funds: withdrawals need no signature.
-- Ruled out: a loss for the bettors alone (third-party): the approval does not depend on the bettor sending it.
 - Ruled out: a fixed gas amount: ECDSA.recover forwards all gas.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4883, #4903).
