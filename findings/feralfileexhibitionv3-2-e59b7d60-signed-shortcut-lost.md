@@ -2,7 +2,7 @@
 id: feralfileexhibitionv3-2-e59b7d60-signed-shortcut-lost
 format: 2
 title: Feral File token holders with real code lose transfers sent on their signature
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder's account takes real code (an EIP-7702 delegation works); direct transfers
   remain.
@@ -230,12 +230,57 @@ checks:
   says: a request whose recovery returns nothing reverts, for an existing token and its holder
   for:
   - what
+- id: direct-entry
+  source: '0xe59b7d60d7d7183e09d8abb6df8b20eb4cf66632'
+  file: FeralfileExhibitionV3_2.sol
+  lines:
+  - 2789
+  - 2795
+  has: super.transferFrom(from, to, tokenId);
+  says: the most derived transferFrom applies the operator filter, then the owner-or-approved check
+  for:
+  - evidence-3
+  - what
 - id: direct-now
   call: '0xe59b7d60d7d7183e09d8abb6df8b20eb4cf66632'
   data: '0x23b872dd000000000000000000000000a4711c27924a900625bda3c63dc1eb86b44c48a6000000000000000000000000000000000000000000000000000000000000dead12d62bd0e5740a95ebb724c9e4d182c5d0d76be1ce6dcdc168167cbcaa63adbe'
   from: '0xa4711c27924a900625bda3c63dc1eb86b44c48a6'
   is: 0x
   says: a holder's direct transferFrom passes at the block
+  for:
+  - action
+  - evidence-3
+  - justification
+  - what
+- id: test-signed
+  call: '0xe59b7d60d7d7183e09d8abb6df8b20eb4cf66632'
+  data: '0x9fbf39cd000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000007cad38a5389111868c64e0a12d9aaa3d40a67610000000000000000000000000000000000000000000000000000000000000dead12d62bd0e5740a95ebb724c9e4d182c5d0d76be1ce6dcdc168167cbcaa63adbe000000000000000000000000000000000000000000000000000000006bbe3f876b26af096eceece59c0ba44fe8f8cad7aaff45d4d347352b329818e966938a5f4e4b605ed4692e707276673813a049c72ddeb7c5949579df2ae5e892244e9832000000000000000000000000000000000000000000000000000000000000001b'
+  from: '0xbeb9f810862c40a144925f568b1853d72acc492f'
+  override:
+    '0xe59b7d60d7d7183e09d8abb6df8b20eb4cf66632':
+      stateDiff:
+        '0x6d468003c746cbb363bf4d28e5c8bcf723c7a7a02f92dab9aedc2d5096257fa9': '0x0000000000000000000000007cad38a5389111868c64e0a12d9aaa3d40a67610'
+        '0x65f192a9fb39b49b45672f0751a3bb7418e316916689eebeecb6d15814ba9892': '0x0000000000000000000000000000000000000000000000000000000000000001'
+  is: 0x
+  says: with a test key made the token's owner by a storage override, its signed request passes when the trustee
+    sends it
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: test-direct-code
+  call: '0xe59b7d60d7d7183e09d8abb6df8b20eb4cf66632'
+  data: '0x23b872dd0000000000000000000000007cad38a5389111868c64e0a12d9aaa3d40a67610000000000000000000000000000000000000000000000000000000000000dead12d62bd0e5740a95ebb724c9e4d182c5d0d76be1ce6dcdc168167cbcaa63adbe'
+  from: '0x7cad38a5389111868c64e0a12d9aaa3d40a67610'
+  override:
+    '0xe59b7d60d7d7183e09d8abb6df8b20eb4cf66632':
+      stateDiff:
+        '0x6d468003c746cbb363bf4d28e5c8bcf723c7a7a02f92dab9aedc2d5096257fa9': '0x0000000000000000000000007cad38a5389111868c64e0a12d9aaa3d40a67610'
+        '0x65f192a9fb39b49b45672f0751a3bb7418e316916689eebeecb6d15814ba9892': '0x0000000000000000000000000000000000000000000000000000000000000001'
+    '0x7cad38a5389111868c64e0a12d9aaa3d40a67610':
+      code: '0x00'
+  is: 0x
+  says: with code at that account, the test holder's direct transferFrom still passes
   for:
   - action
   - evidence-3
@@ -278,7 +323,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a3e2-1298-763f-a80c-499097e3947a, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The holder signs a transfer only the owner or a trustee can send, so its code cannot vouch; a test-key request passes, and the most derived transferFrom keeps direct transfers open with code at the holder."
+  claims: "fb72dd85badcda134a2a8e7a88634ab9cf53d3d28bb3ae5403d5fadb57b1653a"
 related:
 - feralfileexhibitionv3-2-c4f0ee96-signed-shortcut-lost
 ---
@@ -309,8 +360,12 @@ authorizedTransfer (lines 2542-2549) is onlyAuthorized: the caller must be owner
 - Ruled out: a signature relied on earlier and checked later: the request is checked in the same call that moves the token.
 - Ruled out: a fixed gas amount: the recovery uses Solidity's ecrecover, which forwards the remaining gas (line 2150).
 - Ruled out: a full list of trustees is not known: addTrustee emits no event. One trustee is confirmed by a read.
+- Ruled out: a signature only the real holder can make: a test key made the token's owner by a storage override signs a request a trustee sends.
+- Ruled out: code at the holder breaking the direct path: its transferFrom passes with code at the account.
+- Ruled out: the base transferFrom being replaced: the most derived override calls it (lines 2789-2795).
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4594: filed on the lead's ruling as another exhibition that runs the code of feralfileexhibitionv3-2-c4f0ee96-signed-shortcut-lost, whose card gives the path; its state was read here.
+- 2026-12-23: #4872: confirmed; added the test-key signed request and the direct transfer with code at the holder.
