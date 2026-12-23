@@ -2,7 +2,7 @@
 id: contract-09e2fb7d-stipend-locked-payout
 format: 2
 title: "Pool pays all its contributors by sends that any one of them triggers"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Any contributor's call pays everyone by unchecked send; a coded one gets nothing and its share is split again."
 category: migration-notice
@@ -153,7 +153,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show the pool empty yet accepting a 0.05 ETH share, and with 11 contributors stored the owner's call pays the first 0.1 ETH while a coded payee gets nothing; the code hash matches the confirmed card's."
+  claims: "f225dc00550303b3d0a8cf72737d132bcf022af2ae05652e34b2cbf54ec9bbd6"
 related: []
 ---
 

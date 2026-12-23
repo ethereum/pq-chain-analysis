@@ -1,8 +1,8 @@
 ---
-id: contract-817656d7-stipend-locked-payout
+id: contract-2bae648e-stipend-locked-payout
 format: 2
 title: "Pool pays all its contributors by sends that any one of them triggers"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "The owner's or a contributor's call pays by unchecked send; a coded contributor gets nothing and no record is kept."
 category: migration-notice
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-18
 block: 26660000
 contract:
-  address: "0x817656d7f4dc7908abe654646e5e5df3e5b8bc93"
+  address: "0x2bae648ef41f7727fde50ff4cd3a829a4c015749"
   name:
   project:
   label:
   code: bytecode
-  code_url: https://etherscan.io/address/0x817656d7f4dc7908abe654646e5e5df3e5b8bc93#code
+  code_url: https://etherscan.io/address/0x2bae648ef41f7727fde50ff4cd3a829a4c015749#code
   proxy_of:
   copies: 1
   family:
@@ -34,7 +34,7 @@ action: "Keep a contributor's account free of code that can't take 2,300 gas unt
 evidence_level: bytecode
 checks:
 - id: fn-pay
-  bytecode: '0x817656d7f4dc7908abe654646e5e5df3e5b8bc93'
+  bytecode: '0x2bae648ef41f7727fde50ff4cd3a829a4c015749'
   has: 63b73c6ce9
   says: the code has the payout function withdrawEarnings()
   for:
@@ -48,7 +48,7 @@ checks:
   from: '0x00000000219ab540356cbb839cbe05303d7705fa'
   override:
     '0x00000000219ab540356cbb839cbe05303d7705fa':
-      code: '0x341561000757005b6020611fc060006000670de0b6b3a764000073817656d7f4dc7908abe654646e5e5df3e5b8bc935af16120005273817656d7f4dc7908abe654646e5e5df3e5b8bc936000527fb73c6ce90000000000000000000000000000000000000000000000000000000060205273b353a2d1caa9d0d43a72481c4bdb5eca167fd20431611fe0526020611fc060246000600073bdd8f32706a3ae219bfc096305ad40d434e75a935af161200052611fe05173b353a2d1caa9d0d43a72481c4bdb5eca167fd2043103612020526040612000f3'
+      code: '0x341561000757005b6020611fc060006000670de0b6b3a7640000732bae648ef41f7727fde50ff4cd3a829a4c0157495af161200052732bae648ef41f7727fde50ff4cd3a829a4c0157496000527fb73c6ce900000000000000000000000000000000000000000000000000000000602052739476efc766411d1bc224cd4db00896025a53ba2231611fe0526020611fc060246000600073bdd8f32706a3ae219bfc096305ad40d434e75a935af161200052611fe051739476efc766411d1bc224cd4db00896025a53ba223103612020526040612000f3'
     '0xbdd8f32706a3ae219bfc096305ad40d434e75a93':
       code: '0x3661000657005b60203603602060003760006000602036036000346000355af160005260206000f3'
   is: '0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000de0b6b3a7640000'
@@ -64,10 +64,10 @@ checks:
   from: '0x00000000219ab540356cbb839cbe05303d7705fa'
   override:
     '0x00000000219ab540356cbb839cbe05303d7705fa':
-      code: '0x341561000757005b6020611fc060006000670de0b6b3a764000073817656d7f4dc7908abe654646e5e5df3e5b8bc935af16120005273817656d7f4dc7908abe654646e5e5df3e5b8bc936000527fb73c6ce90000000000000000000000000000000000000000000000000000000060205273b353a2d1caa9d0d43a72481c4bdb5eca167fd20431611fe0526020611fc060246000600073bdd8f32706a3ae219bfc096305ad40d434e75a935af161200052611fe05173b353a2d1caa9d0d43a72481c4bdb5eca167fd2043103612020526040612000f3'
+      code: '0x341561000757005b6020611fc060006000670de0b6b3a7640000732bae648ef41f7727fde50ff4cd3a829a4c0157495af161200052732bae648ef41f7727fde50ff4cd3a829a4c0157496000527fb73c6ce900000000000000000000000000000000000000000000000000000000602052739476efc766411d1bc224cd4db00896025a53ba2231611fe0526020611fc060246000600073bdd8f32706a3ae219bfc096305ad40d434e75a935af161200052611fe051739476efc766411d1bc224cd4db00896025a53ba223103612020526040612000f3'
     '0xbdd8f32706a3ae219bfc096305ad40d434e75a93':
       code: '0x3661000657005b60203603602060003760006000602036036000346000355af160005260206000f3'
-    '0xb353a2d1caa9d0d43a72481c4bdb5eca167fd204':
+    '0x9476efc766411d1bc224cd4db00896025a53ba22':
       code: '0x5f545f555f5ff3'
   is: '0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
   says: 'the same once that account has code that needs more than 2,300 gas: nothing reaches it'
@@ -77,7 +77,7 @@ checks:
   - justification
   - action
 - id: count
-  call: '0x817656d7f4dc7908abe654646e5e5df3e5b8bc93'
+  call: '0x2bae648ef41f7727fde50ff4cd3a829a4c015749'
   data: '0xac962181'
   is: '0x0000000000000000000000000000000000000000000000000000000000000006'
   says: 'the pool is full: 6 entries are stored'
@@ -85,7 +85,7 @@ checks:
   - evidence-2
   - notes
 - id: state
-  call: '0x817656d7f4dc7908abe654646e5e5df3e5b8bc93'
+  call: '0x2bae648ef41f7727fde50ff4cd3a829a4c015749'
   data: '0x200d2ed2'
   is: '0x0000000000000000000000000000000000000000000000000000000000000000'
   says: it no longer sells shares
@@ -93,14 +93,14 @@ checks:
   - evidence-2
   - notes
 - id: buyer
-  tx: '0xa2de60f26a4208d2aa8bb7a6d4c3426aeb0c533db17c5154135c0fe88c5c5fdd'
-  to: '0x817656d7f4dc7908abe654646e5e5df3e5b8bc93'
+  tx: '0x43d26aac3da4487969a8fa7b68cf62fe1a153d47e69b4a4b0eb8f6ee4914eff7'
+  to: '0x2bae648ef41f7727fde50ff4cd3a829a4c015749'
   ok: true
   says: the shares were bought in this transaction
   for:
   - notes
 - id: payee-code
-  code: '0xb353a2d1caa9d0d43a72481c4bdb5eca167fd204'
+  code: '0x9476efc766411d1bc224cd4db00896025a53ba22'
   is: empty
   says: that contributor has no code at the block
   for:
@@ -109,7 +109,7 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x817656d7f4dc7908abe654646e5e5df3e5b8bc93'
+  - '0x2bae648ef41f7727fde50ff4cd3a829a4c015749'
   is: 0
   says: the contract holds nothing
   for:
@@ -121,7 +121,7 @@ checks:
   from: '0x00000000219ab540356cbb839cbe05303d7705fa'
   override:
     '0x00000000219ab540356cbb839cbe05303d7705fa':
-      code: '0x7368ce34241670071eb18daa687bccd2f285f7b7263f73817656d7f4dc7908abe654646e5e5df3e5b8bc933f1460005260206000f3'
+      code: '0x7368ce34241670071eb18daa687bccd2f285f7b7263f732bae648ef41f7727fde50ff4cd3a829a4c0157493f1460005260206000f3'
   is: '0x0000000000000000000000000000000000000000000000000000000000000001'
   says: its code hash equals that of 0x68ce3424, whose card is confirmed
   for:
@@ -131,7 +131,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show the pool full and empty, yet 1 ETH sent in is paid out to its stored contributor, and a coded contributor gets nothing; the code hash matches the confirmed card's."
+  claims: "f9aab22e63cb8fa3fd467c44ba6c71cc4bac8a7833eac89e981a0f05e4e6231d"
 related: []
 ---
 
@@ -141,8 +147,8 @@ This full pool splits any ETH it receives among its contributors in one call tha
 
 ## Evidence
 
-- [withdrawEarnings](https://etherscan.io/address/0x817656d7f4dc7908abe654646e5e5df3e5b8bc93#code) pays every stored contributor with an unchecked send in one call that any contributor can make.
-- [The contract](https://etherscan.io/address/0x817656d7f4dc7908abe654646e5e5df3e5b8bc93#code) is full and holds nothing at the block; ETH sent to it is still paid out to its contributor.
+- [withdrawEarnings](https://etherscan.io/address/0x2bae648ef41f7727fde50ff4cd3a829a4c015749#code) pays every stored contributor with an unchecked send in one call that any contributor can make.
+- [The contract](https://etherscan.io/address/0x2bae648ef41f7727fde50ff4cd3a829a4c015749#code) is full and holds nothing at the block; ETH sent to it is still paid out to its contributor.
 
 ## Reviewer notes
 
@@ -150,7 +156,7 @@ This full pool splits any ETH it receives among its contributors in one call tha
 
 0xca8cfce9(shares) stores msg.sender as a contributor. withdrawEarnings() (0xb73c6ce9), for the owner and the contributors, goes through the list and sends each a part of the balance with a CALL that carries the 2,300-gas stipend, whose result is dropped. The others are still paid when one refuses; the coded contributor alone loses, and no record of its share is left.
 
-Dormant: the pool holds nothing. What opens the next payout is ETH arriving, from any account. All 6 entries are 0xb353a2d1's (no code). The contract runs the code of 0x68ce34241670071eb18daa687bccd2f285f7b726, which has a confirmed card of its own.
+Dormant: the pool holds nothing. What opens the next payout is ETH arriving, from any account. All 6 entries are 0x9476efc7's (no code). The contract runs the code of 0x68ce34241670071eb18daa687bccd2f285f7b726, which has a confirmed card of its own.
 
 ### Checks
 
