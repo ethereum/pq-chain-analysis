@@ -2,7 +2,7 @@
 id: contract-76453317-fixed-signer
 format: 2
 title: No payee can be approved once the fixed signing key's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Spent today. If the deployer funds it again and the fixed key has real code, no payee can be approved.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0c3-05c8-7633-8027-2d6a215b3151, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed signer recovered with ecrecover, no ERC-1271 path; the payee submits another key's signature, so only the signer's code could vouch. Reopen shows funding restores the path."
+  claims: "d73089572541e55e5a760beec7aa183b588c7df6544553f2483c8fd4bec3fddc"
 related: []
 unfixed: third-party
 checks:
@@ -150,6 +156,23 @@ checks:
   says: the last call to it paid the rest
   for:
   - notes
+- id: reopen
+  call: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
+  data: '0xac9b84dc00000000000000000000000000000000000000000000000000000000000ca360000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000415993d6bc91a03aeb6588db9e364d1d501ab2cef1d0d7da472f54290366eb74873bfa9aeb8e1e676f80c298fa4586e0cf4fc1fadc0e6a9876a81ffaefc842a2961c00000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: '0x2e1018c0'
+  from: '0x1111111111111111111111111111111111111111'
+  override:
+    '0x76453317eae089e0d1a30ac45927e59fe12a3d09':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x0000000000000000000000000000000000000000000000000000000002faf080'
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x00000000000000000000000000000000000000000000000000000000a3e9ab80'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000000000000000000000000000000000000002faf080'
+        '0x0000000000000000000000000000000000000000000000000000000000000006': '0x0000000000000000000000000000000000000000000000000001000000000001'
+  says: with the deployer's funding in place, the payee's call passes NotFunded() and reaches the signature check
+  for:
+  - what
+  - justification
+  - notes
 ---
 
 ## What happens
@@ -176,7 +199,7 @@ The design of 0x0c79f913e05fa33bd090e342fac8032ef90722fc, with its own signer, c
 - owner() and admin() at block 26,680,000: no answer
 - Sourcify and Etherscan for 0x76453317eae089e0d1a30ac45927e59fe12a3d09: not verified
 - value at block 26,680,000: 0.00 ETH + 0 priced tokens = $0
-- On a local fork at block 26,680,000: funded again by its deployer, the payee's call no longer stops at the unfunded check and refuses an approval of another key as the wrong signer (0x2e1018c0).
+- On a local fork at block 26,680,000 and with a state-override call: funded again by its deployer, the payee's call no longer stops at the unfunded check and refuses an approval of another key as the wrong signer (0x2e1018c0).
 - Ruled out: an ERC-1271 path, a setter for the signer, an upgrade.
 
 ### History

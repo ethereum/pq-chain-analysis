@@ -2,7 +2,7 @@
 id: contract-e9e8833f-fixed-signer
 format: 2
 title: No payee can be approved once the fixed signing key's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Spent today. If the deployer funds it again and the fixed key has real code, no payee can be approved.
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0c3-05c8-7633-8027-2d6a215b3151, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed signer recovered with ecrecover, no ERC-1271 path; the payee submits another key's signature, so only the signer's code could vouch. Takeback and reopen show the cancellation cleared and the path restored."
+  claims: "e8b056efd33aa63660e507067d34166c0d5832c71c207552845a69572172a90b"
 related: []
 unfixed: third-party
 checks:
@@ -141,6 +147,48 @@ checks:
   says: the last call to it took the money back
   for:
   - notes
+- id: takeback
+  call: '0xe9e8833f5b238cb2bdb16a1a3132e50ece403e3e'
+  data: '0x90e34118'
+  is: 0x
+  from: '0x8b2fe6db50556ebe072e811e4b05330b5fc4f5ee'
+  says: the deployer takes back its cancellation by a direct call
+  for:
+  - what
+  - notes
+- id: cancel-state
+  call: '0xe9e8833f5b238cb2bdb16a1a3132e50ece403e3e'
+  data: '0x0e1884e000000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c00000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: '0x24793289'
+  from: '0x1111111111111111111111111111111111111111'
+  override:
+    '0xe9e8833f5b238cb2bdb16a1a3132e50ece403e3e':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x0000000000000000000000000000000000000000000000000000000002faf080'
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x00000000000000000000000000000000000000000000000000000000a3e9ab80'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000000000000000000000000000000000000002faf080'
+        '0x0000000000000000000000000000000000000000000000000000000000000006': '0x0000000000000000000000000000000000000000000000000001010000000000'
+  says: funded but with the cancellation still standing, the payee's call stops at the cancellation
+  for:
+  - what
+  - notes
+- id: reopen
+  call: '0xe9e8833f5b238cb2bdb16a1a3132e50ece403e3e'
+  data: '0x0e1884e000000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c00000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: '0x2e1018c0'
+  from: '0x1111111111111111111111111111111111111111'
+  override:
+    '0xe9e8833f5b238cb2bdb16a1a3132e50ece403e3e':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x0000000000000000000000000000000000000000000000000000000002faf080'
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x00000000000000000000000000000000000000000000000000000000a3e9ab80'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000000000000000000000000000000000000002faf080'
+        '0x0000000000000000000000000000000000000000000000000000000000000006': '0x0000000000000000000000000000000000000000000000000001000000000000'
+  says: once the deployer has taken back its cancellation and funded it, the payee's call passes NotFunded() and reaches the signature check
+  for:
+  - what
+  - justification
+  - notes
 ---
 
 ## What happens
@@ -167,7 +215,7 @@ The design of 0x0c79f913e05fa33bd090e342fac8032ef90722fc, with its own signer, c
 - owner() and admin() at block 26,680,000: no answer
 - Sourcify and Etherscan for 0xe9e8833f5b238cb2bdb16a1a3132e50ece403e3e: not verified
 - value at block 26,680,000: 0.00 ETH + 0 priced tokens = $0
-- On a local fork at block 26,680,000: funded again by its deployer, with the cancellation taken back, the payee's call no longer stops at the unfunded check and refuses an approval of another key as the wrong signer (0x2e1018c0).
+- On a local fork at block 26,680,000 and with a state-override call: funded again by its deployer, with the cancellation taken back, the payee's call no longer stops at the unfunded check and refuses an approval of another key as the wrong signer (0x2e1018c0).
 - Ruled out: an ERC-1271 path, a setter for the signer, an upgrade.
 
 ### History
