@@ -266,6 +266,49 @@ checks:
   says: at the head the refused account still has an EIP-7702 delegation
   for:
   - notes
+- id: usdc-short
+  call: '0x7fcd748926db454e892b25fe5112f161d414f847'
+  data: '0x441a3e7000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000001baef9d'
+  from: '0xf93733860aee7649534ec09eb98272275532fc6f'
+  reverts: true
+  says: '0xf9373386 cannot take out its 29.03 aqruUsdc today, although it has no code'
+  for:
+  - notes
+- id: usdc-idle
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xce0f6cf626e4ee9e3ebee677216fc48f28d54dbe'
+  is: 0
+  says: 'the aqruUsdc vault holds no USDC itself'
+  for:
+  - notes
+- id: usdc-funded
+  call: '0x7fcd748926db454e892b25fe5112f161d414f847'
+  data: '0x441a3e7000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000001baef9d'
+  from: '0xf93733860aee7649534ec09eb98272275532fc6f'
+  override:
+    '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48':
+      stateDiff:
+        '0xc907f62f4fe9c649c5d269ea261fcf599f805dd49d69d3cc899d5ce4ca7564bd': '0x000000000000000000000000000000000000000000000000000000003b9aca00'
+  is: 0x
+  says: 'with 1,000 USDC in the vault, the same withdrawal goes through'
+  for:
+  - notes
+- id: usdc-funded-coded
+  call: '0x7fcd748926db454e892b25fe5112f161d414f847'
+  data: '0x441a3e7000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000001baef9d'
+  from: '0xf93733860aee7649534ec09eb98272275532fc6f'
+  override:
+    '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48':
+      stateDiff:
+        '0xc907f62f4fe9c649c5d269ea261fcf599f805dd49d69d3cc899d5ce4ca7564bd': '0x000000000000000000000000000000000000000000000000000000003b9aca00'
+    '0xf93733860aee7649534ec09eb98272275532fc6f':
+      code: '0x00'
+  reverts_with: Only user can use this function
+  says: 'with that USDC, the withdrawal still refuses the account once it has code'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -284,6 +327,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
   claims: "c44000be1494c59e3957ed430dac15fc6210730bfa1f4c300750e1318f332218"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Read from the brief: every check reads as stated at the block. The 29.03 aqruUsdc withdrawal reverts because the vault holds no USDC, passes with USDC added, and refuses the account once it has code."
+  claims: "a957b1d0c6070d040ebd4399d32669f3bf07bb5fc8310170d2471623cbbfa644"
 related: []
 ---
 
@@ -302,7 +351,7 @@ This router keeps users' shares in the AQRU vaults and pays them out only when t
 
 This is a proxy; it runs the code at 0xa7d02b4a. withdraw and withdrawAll carry onlyUser, which reads the caller's code size, and redeem the caller's vault shares to the caller. The router holds the shares, so a user can't redeem them at the vault itself. onlyUser has no tx.origin half. The router's admin role can put an account on allowList with addToAllowList, and the proxy's admin can replace the code; nothing obliges either to. The role is held by 0xdfd9ce31 and 0x069e13bf, both accounts without code, and 0xd5bfcba7 is not on the list. The proxy's admin is a ProxyAdmin owned by 0xdfd9ce31, an account without code that has sent transactions. No other function of the router moves a deposit.
 
-At the block, two accounts have deposits: 0.06 aqruEth, 0.000715 aqruWbtc and 29.03 aqruUsdc in all, exactly the shares the router holds, the depositors' money. One of them, with 0.05 aqruEth, has code, an EIP-7702 delegation. Some withdrawals revert today for either account with or without code, without a reason: this check is not what stops those. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the accounts with code still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
+At the block, two accounts have deposits: 0.06 aqruEth, 0.000715 aqruWbtc and 29.03 aqruUsdc in all, exactly the shares the router holds, the depositors' money. One of them, with 0.05 aqruEth, has code, an EIP-7702 delegation. Some withdrawals revert today, with or without code, because the vault is short of the token: the aqruUsdc vault holds no USDC, and with 1,000 USDC in it the 29.03 aqruUsdc go out to an account without code. Anyone can send the vault tokens. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the accounts with code still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -319,3 +368,4 @@ At the block, two accounts have deposits: 0.06 aqruEth, 0.000715 aqruWbtc and 29
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4649: every claim checked against the chain at the block; holdings, the list's role holders and the proxy's owner added. The counts of 2 depositors and 1 with code stand.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-23: #4825: the withdrawals that revert were replayed with the vault's token balance raised: they pay; one sentence corrected, four checks added.
