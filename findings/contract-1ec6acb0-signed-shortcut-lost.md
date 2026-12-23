@@ -2,7 +2,7 @@
 id: contract-1ec6acb0-signed-shortcut-lost
 format: 2
 title: Wallet owner with real code loses signed calls that a named sender submits
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only an owner's own move to real code breaks its signed calls; it can still call its wallet directly, with no signature.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0e0-ebf1-7244-aad2-20ae168db33c, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The wallet skips the signature only for its stored owner and otherwise recovers it to that owner; a named sender submits, and the owner's direct call survives."
+  claims: "bf63731e11885373cb57ef21acfed742858d661c6945c56c7cf565c1b12cbeea"
 related: []
 unfixed: no-vouch
 checks:
@@ -97,10 +103,19 @@ checks:
   - justification
   - action
   - notes
+  - whose
 - id: sibling
   tx: '0x3feb232bfab154f256f22a72308b620761aa4772843332e308eb88d06d9199dc'
+  to: '0xbe3fe1db6dbc23a1496c99a72c63e4643603fc87'
   ok: true
-  says: a wallet with the same code ran a signed call from its named sender
+  says: a wallet with the same implementation ran a signed call from its named sender
+  for:
+  - evidence-3
+  - notes
+- id: sibling-code
+  bytecode: '0xbe3fe1db6dbc23a1496c99a72c63e4643603fc87'
+  has: 73cd6d080024b64cf55152679322bae3f8b69bcbfb
+  says: the sibling wallet delegates to the same implementation
   for:
   - evidence-3
   - notes
@@ -127,7 +142,7 @@ This wallet runs calls that its owner signs and a named sender submits. If the o
 
 - The [wallet](https://etherscan.io/address/0x1ec6acb085f1bfc863d3b1106670c65cf92b0529#code) accepts a signed call from the sender named in it and refuses the same call from anyone else, run as calls at the block.
 - The [decompiled wallet code](code/c60181798bb9a79937e847c0aaf2372f6bd90d86fff4765a4b18d61db53f2f79.sol) lets the stored owner call it without a signature; the same call from the owner passes at the block.
-- [A wallet with the same code](https://etherscan.io/tx/0x3feb232bfab154f256f22a72308b620761aa4772843332e308eb88d06d9199dc) ran a signed call this way.
+- [A wallet with the same implementation](https://etherscan.io/tx/0x3feb232bfab154f256f22a72308b620761aa4772843332e308eb88d06d9199dc) ran a signed call this way.
 
 ## Reviewer notes
 
@@ -143,11 +158,10 @@ multicall(bytes) delegates to 0xcd6d080024b64cf55152679322bae3f8b69bcbfb. It com
 - owner() and admin() at block 26,660,000: no answer
 - Sourcify and Etherscan for 0x1ec6acb085f1bfc863d3b1106670c65cf92b0529: not verified
 - value at block 26,660,000: 0.02 ETH + 1 priced token = $33
-- More than 300 wallets take this call, 250 of them from one sending account, 0xe6faad82.
-- This wallet holds 0.02 ETH and no signed call at it was found.
 - Ruled out: an ERC-1271 path.
 
 ### History
 
+- 2026-12-23: second reader: added the sibling code check and trimmed notes that no check backed.
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read the disassembly and ran the calls for #4702 and filed: the signer is the wallet's owner, which loses the signed path, and only the named sender can submit it.

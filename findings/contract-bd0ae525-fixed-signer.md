@@ -2,7 +2,7 @@
 id: contract-bd0ae525-fixed-signer
 format: 2
 title: An NFT party cannot buy or list once its fixed admin key has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Members send what one fixed key signs; with real code there the calls fail. The admin can reopen this closed party.
 category: migration-notice
@@ -38,7 +38,19 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0e0-ebf1-7244-aad2-20ae168db33c, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Purchase and marketplace approval recover to the constant admin and members send them; the admin can reopen the closed party but cannot be vouched for in a member's transaction."
+  claims: "155d5d3e57de4b461190a21dbb1bf6ba6570f5a004c7aba1a5fcc526801c60ba"
+- who: "skylenet:T-01a2a0e0-ebf1-7244-aad2-20ae168db33c, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Purchase and marketplace approval recover to the constant admin and members send them; the admin can reopen the closed party but cannot be vouched for in a member's transaction."
+  claims: "1acb1302fe6d0500aa4e52a0b3857b03b2e50085221ed95ecd1b3c765bd0906a"
 related: []
 unfixed: third-party
 checks:
@@ -75,7 +87,7 @@ checks:
   data: '0x7a41b571000000000000000000000000f8ebf7f021571b3d21008b4987b7a95f143c682afe5b45f74fd8ee9d187a5ae248a44b5e83f44e0d1a607d657c8e5d95d64ec28200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041c1e70ffe62f8967beb31bda034c3765fe8922e7ba25299195e7aa44115e6e09f2974a32fedbdfa55d22e67589200bd319a6aac0c56df76d39b69f3ec26a936ca1c00000000000000000000000000000000000000000000000000000000000000'
   is: 0x
   from: '0x1111111111111111111111111111111111111122'
-  says: anyone can still send that signed approval
+  says: a third party can still submit that signed approval
   for:
   - what
   - notes
@@ -123,6 +135,19 @@ checks:
   is: '250'
   says: members still hold 250 units of the party token
   for:
+  - whose
+  - notes
+- id: burn
+  call: '0xbd0ae525c7e61042b64197e73878cc3cf3c6afaa'
+  fn: burn(uint256)()
+  args:
+  - 1
+  is: 0x
+  from: '0x82e8b69e8a38f7c625c8b91a4e56f00c1d75f644'
+  says: a member burns party tokens and takes its share of the ETH without a signature
+  for:
+  - what
+  - justification
   - whose
   - notes
 - id: no-setter
@@ -179,5 +204,6 @@ The address is a small proxy to 0x6e2fad195d01e8dd08c8bc2709b5a70c5dafbfd9. The 
 
 ### History
 
+- 2026-12-23: second reader: added the burn check, so the members' unsigned exit is backed.
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read the decompiled code and the calls for #4702 and filed. #4673 had set the row aside because the money is the operator's; the test is who sends and who loses.

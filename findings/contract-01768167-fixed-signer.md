@@ -2,7 +2,7 @@
 id: contract-01768167-fixed-signer
 format: 2
 title: Coin holders cannot sell here once the fixed sequencer key has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each sale needs a ticket by one fixed key; with real code there, holders cannot sell, vouch for it or replace it.
 category: migration-notice
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-locked
-action: Before the sequencer key's account takes real code, let holders sell, or graduate the coin by a direct call.
+action: Keep the sequencer a key account; if it takes real code, make sure that code can still call graduate.
 evidence_level: bytecode
 sources:
 - study: ecrecover-caller-census
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0e0-ebf1-7244-aad2-20ae168db33c, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The ticket recovers to the fixed sequencer and names the caller; only the sequencer graduates, so holders have no exit once its key has code."
+  claims: "2b345adc1bc46339540296b5d54290164317aa116f67e074f501983bbf43926e"
 related: []
 unfixed: third-party
 checks:
@@ -91,6 +97,16 @@ checks:
   - evidence-1
   - justification
   - notes
+- id: sell-stranger
+  call: '0x0176816786f55a17e49e29c52a16138fb6d10a23'
+  data: '0xa90fbfb40000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000003fff87e39afab5c8000000000000000000000000000000000000000000000000000000014b2869bdc38a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ade704f00000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000418ba138a9abc36716fe29a6f4d3e90b0ba79d2d98053165774db9631ed158e9a17404f18750d1f7768c50e8ae181df812a68affdfa720f2e4afd620d34d6a15fe1c00000000000000000000000000000000000000000000000000000000000000'
+  at: 26272245
+  reverts_with: signer
+  from: '0x1111111111111111111111111111111111111122'
+  says: a stranger cannot use the holder's ticket, because it names its caller
+  for:
+  - what
+  - notes
 - id: not-graduated
   call: '0x0176816786f55a17e49e29c52a16138fb6d10a23'
   fn: graduated()(bool)
@@ -120,6 +136,22 @@ checks:
   - justification
   - notes
   - evidence-3
+- id: no-setter
+  selector: '0x0176816786f55a17e49e29c52a16138fb6d10a23'
+  fn: setSequencer(address)
+  absent: true
+  says: the code has no function that replaces the sequencer
+  for:
+  - evidence-2
+  - justification
+  - action
+  - notes
+- id: nonce
+  nonce: '0x9b37c0af2f923b963a018911e821cc8b2ca5d361'
+  is: 0
+  says: the sequencer has never sent a transaction
+  for:
+  - notes
 - id: no-1271
   bytecode: '0x0176816786f55a17e49e29c52a16138fb6d10a23'
   has: 1626ba7e
@@ -144,7 +176,7 @@ This curve holds the ETH that buyers of a coin paid in. A holder sells by sendin
 
 - [A holder](https://etherscan.io/tx/0x1bdc6d0bea11de899b75fbd7d5ffeda3c94e8ee61cf2dcc75e55f32d271b4723) sold with such a ticket; with one digit of its signature changed the call fails with "signer".
 - The [decompiled code](code/71766c2df2cd6c5fc1ad5a6e3af1cb55d96cfde4bee1314361d2a181069622ec.sol) names one sequencer, a constant, and has no function that replaces it.
-- The [curve](https://etherscan.io/address/0x0176816786f55a17e49e29c52a16138fb6d10a23) lets only the sequencer graduate the coin and send the ETH on, by a direct call without a signature.
+- The [curve](https://etherscan.io/address/0x0176816786f55a17e49e29c52a16138fb6d10a23) lets only the sequencer graduate the coin, by a direct call without a signature.
 
 ## Reviewer notes
 
@@ -160,11 +192,10 @@ Buy (0xaf06f6eb, payable) and sell (0xa90fbfb4) each take a ticket with an EIP-7
 - owner() and admin() at block 26,660,000: no answer
 - Sourcify and Etherscan for 0x0176816786f55a17e49e29c52a16138fb6d10a23: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $2
-- The only trader so far is the coin's creator, 0x6d98c4d7; the contract holds 0.0012 ETH at the block.
-- A stranger that sends the same ticket is refused with "signer": the ticket names its caller.
 - Ruled out: an ERC-1271 path, a setter for the sequencer, an upgrade.
 
 ### History
 
+- 2026-12-23: second reader: read the disassembly and every guard; added the sequencer nonce, no-setter and ticket-caller checks, and reworded the action.
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read the decompiled code and the calls for #4702 and filed. #4673 had set the row aside because the money is the operator's; the test is who sends and who loses.

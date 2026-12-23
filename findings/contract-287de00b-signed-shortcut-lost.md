@@ -2,11 +2,11 @@
 id: contract-287de00b-signed-shortcut-lost
 format: 2
 title: Traders whose accounts take real code can no longer trade on this exchange
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only a trader's own move to real code breaks its orders; it still withdraws its deposit by direct calls.
 category: migration-notice
-pattern: PQ-19
+pattern: PQ-21
 study: ecrecover-caller-census
 as_of: 2026-12-18
 block: 26660000
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0e0-ebf1-7244-aad2-20ae168db33c, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: matchTrades recovers each trader to its order and only arbiters send; no direct call places an order, while the two direct calls keep deposits withdrawable."
+  claims: "64a9063c4a49d532f2a9f410dcb76ea0cb3966aa40b54a7e2dfd4dbdd66d9ed9"
 related: []
 unfixed: no-vouch
 checks:
@@ -51,6 +57,32 @@ checks:
   - what
   - evidence-1
   - notes
+- id: last-use
+  tx: '0x53c9b8b5a4a4623180ea40c359e99a1c0f4489ff064fb5fa1e20184f844f2333'
+  to: '0x287de00b0f8514814a0577887485dab745de07be'
+  ok: true
+  says: a user's signed withdrawal ran at block 7,907,362
+  for:
+  - notes
+- id: owner
+  storage: '0x287de00b0f8514814a0577887485dab745de07be'
+  slot: 7
+  is: '0x000000000000000000000000996000afe89a79854edee32131363327962fc16d'
+  says: the exchange's owner is 0x996000af at the block
+  for:
+  - notes
+- id: balance
+  call: '0x287de00b0f8514814a0577887485dab745de07be'
+  fn: getBalance(address,address)(uint256)
+  args:
+  - '0x0000000000000000000000000000000000000000'
+  - '0x996000aFE89a79854eDee32131363327962fc16D'
+  is: '83133049950199950'
+  says: that account has an ETH balance in the exchange at the block
+  for:
+  - what
+  - notes
+  - whose
 - id: trade-arbiter
   call: '0x287de00b0f8514814a0577887485dab745de07be'
   data: '0x555a3bbf000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000002e0000000000000000000000000000000000000000000000000000000000000000200000000000000000000000089d24a6b4ccb1b6faa2625fe562bdd9a2326035900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000c77e4256863d800000000000000000000000000000000000000000000000000000000016b2e1cdf4fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffdbafc407ac15d89a5995b74306c8a5c8d8006a76e3abef26fd67cfb313cb35d65c5933fb25aa575d0e733788fe7ac0ba936fcda4fd46c5db3ad534db6a81af9dd300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000b5f0138a4d5f000000000000000000000000000000000000000000000000000000d529ae9e8600000000000000000000000000000000000000000000000000000000016b2e21cf4b0000000000000000000000000000000000000000000000000000000000000025f6ee5fef871df20e3cae760a99cd10a04917156669cdff4b151d580488f0b14c77a3dd7db5d2653dbd118973bcecd53f086352a17f18949d4d5e5e3bb5c0cceb000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000bf8372e26c64000000000000000000000000000000000000000000000000000000d529ae9e860000000000000000000000000000000000000000000000000000000221b262dd800000000000000000000000000000000000000000000000000003d48c89a602000000000000000000000000000000000000000000000000000000310706e1e68000'
@@ -99,18 +131,43 @@ checks:
   says: the arbiter also sends withdrawals that a user signs
   for:
   - notes
-- id: direct
+- id: block
   call: '0x287de00b0f8514814a0577887485dab745de07be'
-  data: '0xa2c38a2300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  fn: blockFundsForSingleSigWithdrawal(address,uint256)()
+  args:
+  - '0x0000000000000000000000000000000000000000'
+  - 1
   is: 0x
-  from: '0x1111111111111111111111111111111111111122'
-  says: a user can start a withdrawal itself, without a signature
+  from: '0x996000aFE89a79854eDee32131363327962fc16D'
+  says: a user starts a direct withdrawal by blocking part of its balance, with no signature
   for:
   - what
   - evidence-3
   - justification
   - action
   - notes
+  - whose
+- id: direct
+  call: '0x287de00b0f8514814a0577887485dab745de07be'
+  fn: initiateSingleSigWithdrawal(address,uint256)()
+  args:
+  - '0x0000000000000000000000000000000000000000'
+  - 1
+  is: 0x
+  from: '0x996000aFE89a79854eDee32131363327962fc16D'
+  override:
+    '0x287de00b0f8514814a0577887485dab745de07be':
+      stateDiff:
+        '0x875ad2b5bbe7feae10881968f9ca1c43c0d71797c4517de41f567b3312e6db6e': '0x0000000000000000000000000000000000000000000000000000000000000001'
+        '0xeea8a488e7d42694ec9f4025a593f69209158918537722c6d2b7bd0f5a97631f': '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: with the blocked amount and start time the first call sets, the user takes it out after the wait, with no signature
+  for:
+  - what
+  - evidence-3
+  - justification
+  - action
+  - notes
+  - whose
 - id: deposit
   selector: '0x287de00b0f8514814a0577887485dab745de07be'
   fn: depositEther()
@@ -148,7 +205,7 @@ Traders deposit here and sign orders; only the exchange's arbiters can submit th
 
 ### Mechanism
 
-matchTrades (0x555a3bbf) and 0x13bfa30c, which fills one order from a reserve, want a caller on the arbiter list and recover each trader from its order's signature. userSigWithdrawal (0xbc2f79eb) is a withdrawal a user signs and an arbiter sends. multiSigWithdrawal (0x9e892372) is the other way round: the user sends what an arbiter signed; the owner names arbiters by a direct call (nominateArbiter), so that key is replaceable. A user alone uses initiateSingleSigWithdrawal and takes the money after a waiting time. No order can be entered without a signature, but an order is a means to trade and the deposit has its own way out.
+matchTrades (0x555a3bbf) wants a caller on the arbiter list and recovers each trader from its order's signature. userSigWithdrawal (0xbc2f79eb) is a withdrawal a user signs and an arbiter sends. multiSigWithdrawal (0x9e892372) is the other way round: the user sends what an arbiter signed; the owner names arbiters by a direct call (nominateArbiter), so that key is replaceable. A user alone blocks part of its balance with blockFundsForSingleSigWithdrawal, waits one day, and takes it out with initiateSingleSigWithdrawal. No order can be entered without a signature, but an order is a means to trade and the deposit has its own way out.
 
 ### Checks
 
@@ -158,11 +215,12 @@ matchTrades (0x555a3bbf) and 0x13bfa30c, which fills one order from a reserve, w
 - owner() and admin() at block 26,660,000: no answer
 - Sourcify and Etherscan for 0x287de00b0f8514814a0577887485dab745de07be: not verified
 - value at block 26,660,000: 0.08 ETH + 1 priced token = $146
-- The last use found is in block 8,067,874; the arbiter list still accepts 0xad6a504a and the owner 0x996000af at the block.
+- A user's signed withdrawal ran at block 7,907,362; the arbiter list still accepts 0xad6a504a and the owner 0x996000af at the block.
 - 0.083 ETH is held at the block.
 - Ruled out: an ERC-1271 path.
 
 ### History
 
+- 2026-12-23: second reader: pattern PQ-21, not PQ-19, because no direct call places an order; added the owner, balance and direct-withdrawal checks.
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read the decompiled code and ran the calls for #4702 and filed: the signers are the traders, which lose, and only the arbiters can send.
