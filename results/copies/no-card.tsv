@@ -41163,6 +41163,11 @@ family	address	why
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffbb187211eb4c0b00827adcd10223ae4fb4da46	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffda855a9d3c3bfea57f94f5e53de468fbbdb814	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffde9c8ee4d8393918d86d2eab527b853afa3711	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0xa4ad6f2582f7d08e8b19e101f8199b68becd2ffb443bd98feeca61fdc95e5745	0x0b55b390b4fe47e3e3785731ea6fcffed03caded	spent: nothing owed at the block, and funding it again reverts on the deadline its first funding stored
+0xa4ad6f2582f7d08e8b19e101f8199b68becd2ffb443bd98feeca61fdc95e5745	0x2512196343241dd8eb2700991c28030c8b42d37f	spent: nothing owed at the block, and funding it again reverts on the deadline its first funding stored
+0xa4ad6f2582f7d08e8b19e101f8199b68becd2ffb443bd98feeca61fdc95e5745	0x472df68e6a9f09c80503597f52766e3e895abd7b	spent: nothing owed at the block, and funding it again reverts on the deadline its first funding stored
+0xa4ad6f2582f7d08e8b19e101f8199b68becd2ffb443bd98feeca61fdc95e5745	0x94a5a6469d666eedae6319dd841874674b6be749	spent: nothing owed at the block, and funding it again reverts on the deadline its first funding stored
+0xa4ad6f2582f7d08e8b19e101f8199b68becd2ffb443bd98feeca61fdc95e5745	0xcda9bd5ceac65cf3878080fe69761e6e6f614d93	spent: nothing owed at the block, and funding it again reverts on the deadline its first funding stored
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x00000a821407fe92f83d2dc70f6e4bde00046e0b	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x0003762101aaf2050fe72e50eb3930930ace6d84	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x000389ac330155208683e36d7824ad79656c0394	no copy card yet: tools/copies.py has not asked this copy the card's checks

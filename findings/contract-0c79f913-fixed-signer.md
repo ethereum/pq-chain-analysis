@@ -18,8 +18,8 @@ contract:
   code: decompiled
   code_url: code/a4ad6f2582f7d08e8b19e101f8199b68becd2ffb443bd98feeca61fdc95e5745.sol
   proxy_of: null
-  copies: 1
-  family: null
+  copies: 27
+  family: '0xa4ad6f2582f7d08e8b19e101f8199b68becd2ffb443bd98feeca61fdc95e5745'
   upgradeable: 'no'
   admin: null
 value:
@@ -177,3 +177,4 @@ One escrow, one payment. The deployer funds it in USDC (0xca3883fc). bond (0xa62
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-22: read the decompiled code for #4657 and filed.
+- 2026-12-23: copies 1 to 27 and a family added for the list of #4657: the 27 escrows of this design, each with its own keys and selectors, so their code differs. 21 of the 26 others can be funded again and have entries; five cannot.
