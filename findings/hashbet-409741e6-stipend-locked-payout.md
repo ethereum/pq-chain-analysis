@@ -2,7 +2,7 @@
 id: hashbet-409741e6-stipend-locked-payout
 format: 2
 title: "HashBet pays wins and refunds only by transfers a coded player can't take"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "The oracle pays a win and any account can refund, by transfer; a coded player gets neither and its stake locks."
 category: migration-notice
@@ -205,7 +205,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show no bet placed yet a bet is accepted once ETH and LINK are in, and the oracle's callback pays 0.0196 ETH by transfer while a coded player gets nothing; the code hash matches the confirmed card's."
+  claims: "f2190b0ae84c21b6f4ef08bfe7c28d519fcc48c114bd6d4327d5400a618117ae"
 related: []
 ---
 
