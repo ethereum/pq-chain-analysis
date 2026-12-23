@@ -309,5 +309,5 @@ withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) r
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: judged for task #4708 as a copy of the D3 bridge Master family, from the disassembly, the state at the block and calls with overrides.
-- 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): the peers, the flag, the refused addPeer and addPeers, and the withdrawal with test keys were re-run; the shape is that of the confirmed contract-fa7ed6fa-fixed-peers.
-- 2026-12-23: corrected after an independent check of the card: the deposit cited before moved nothing; the one cited now brought 0.0001 ETH from the same relay.
+- 2026-12-23: confirmed for task #4736: state and calls re-run; same shape as contract-fa7ed6fa-fixed-peers.
+- 2026-12-23: the deposit cited before moved nothing; another is cited.

@@ -344,5 +344,5 @@ withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) r
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: judged for task #4673 from the disassembly, the state at the block and calls with overrides.
-- 2026-12-23: #4701: every storage write and call in the code read again. addPeer reverts for the owner and nothing unmarks a peer. whose is mixed, not users: part of the ETH came straight from the team's account. Confirmed.
-- 2026-12-23: Mechanism corrected on #4736: withdraw reads its registry from slot 6, not slot 5, and asks isWhiteListed(from, to). Evidence 2 now names addPeers beside addPeer.
+- 2026-12-23: #4701: code read again. whose is mixed, not users: part of the ETH came straight from the team's account. Confirmed.
+- 2026-12-23: #4736: registry slot corrected to 6; addPeers named.
