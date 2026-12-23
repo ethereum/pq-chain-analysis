@@ -24,7 +24,7 @@ value:
   basis: held
 activity:
   txs_90d: 7
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or set another owner key with transferOwnership, before this account takes
   real code.
 evidence_level: bytecode
@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: ERC-1271 accepts only the key of the account's own 7702 authorization, owner slot zero so the fallback key is the account itself; no other finding filed."
   claims: "69c02002dd9283c87bc90a1d9a7b611ee9095da6159fcfc676c242b9cb274ea5"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (15 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "d48d43cd2d43c89d7e3f907e9b76e8115a93d9c613a1ba10bd7c623e2749a5c9"
 related: []
 ---
 
@@ -235,3 +241,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x78608e7a956fe1ca
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

@@ -67,6 +67,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the runtime code embeds the signer the getter returns, the signer has no code; sponsored users submit its signature and cannot make it vouch: third-party holds"
   claims: "63e1a31370fc5171b91ea7b30ebd244573dc7c8f8948ce619de0cdf763ef3c4e"
+- who: "siriusthemaster, Grok"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All four checks hold at block 26,660,000: validatePaymasterUserOp present, runtime carries signer 0x56d68da7, verifyingSigner() returns it, signer has no code."
+  claims: "dabea9f861dc2e73212c31c7b9cace8366200e715c34b873a9e37e32f44d2f27"
 related: []
 ---
 

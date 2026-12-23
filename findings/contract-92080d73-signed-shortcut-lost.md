@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Upgrade the account to a signer that accepts the new key before moving the owner address to real code, or
   act by direct calls.
 evidence_level: bytecode
@@ -164,6 +165,11 @@ checks:
   for:
   - what
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -195,12 +201,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: exec-owner, up-owner and the refused other-caller checks show direct owner paths; vuo-ep, ecdsa-str, ecrecover and no-1271 show the ECDSA-only bundler path PQ-19 describes"
   claims: "6cb3c9d1e479ed247663cf4f6c8d1b954c06123216b13388be2bc51211fdd29f"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "f7ab23da36085fb931d048dccf220fc55959cd2ad6080e52fec3dbd1e6398d20"
 related: []
 ---
 
 ## What happens
 
-This smart account holds 6.36 ETH and runs actions its owner sends directly or through the ERC-4337 EntryPoint with an ECDSA signature. If the owner address takes real code, its signed operations fail; direct calls and upgrades by the owner keep working, and an EIP-7702 delegation keeps signing.
+This smart account holds 6.36 ETH and runs actions its owner sends directly or through the EntryPoint with an ECDSA signature. If the owner address takes real code, its signed operations fail; direct calls and upgrades by the owner keep working, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -227,3 +239,4 @@ The 232-byte proxy delegates to 0x134ede25, whose selectors, revert texts and ev
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

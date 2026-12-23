@@ -1,0 +1,234 @@
+---
+id: mneesmartwallet-834a788a-signed-shortcut-lost
+format: 2
+title: Owner with real code loses this wallet's signed operations, keeps direct calls
+status: confirmed
+severity: INFORMATIONAL
+justification: The owner keeps direct calls to execute; signed user operations and messages stop.
+category: migration-notice
+pattern: PQ-19
+study: ecrecover-caller-census
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x834a788ab3d879956382a7e6425fad46dba1cc3b'
+  name: MneeSmartWallet
+  code: verified
+  code_url: https://etherscan.io/address/0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d#code
+  proxy_of: '0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d'
+  copies: 1
+  upgradeable: 'no'
+value:
+  usd: 0
+  whose: users
+  basis: held
+activity: {}
+impact: liveness
+unfixed: no-vouch
+action: 'Call execute directly from the owner account once it moves to real code: signed user operations stop then.'
+evidence_level: source
+checks:
+- id: userop-recover
+  source: '0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d'
+  file: src/MneeSmartWallet.sol
+  line: 241
+  has: (address signer, ECDSA.RecoverError err,) = ECDSA.tryRecover(ethSignedMessageHash, userOp.signature);
+  says: validateUserOp recovers the signer of the user operation with ECDSA
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: userop-cmp
+  source: '0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d'
+  file: src/MneeSmartWallet.sol
+  lines:
+  - 247
+  - 249
+  has: if (signer != s_owner) {
+  says: validation fails unless the recovered address equals the stored owner
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: onlyep
+  source: '0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d'
+  file: src/MneeSmartWallet.sol
+  lines:
+  - 143
+  - 146
+  has: if (msg.sender != entryPoint()) {
+  says: validateUserOp's modifier accepts only the EntryPoint as caller
+  for:
+  - what
+- id: ep
+  call: '0x834a788ab3d879956382a7e6425fad46dba1cc3b'
+  fn: entryPoint()(address)
+  is: '0x0000000071727De22E5E9d8BAf0edAc6f37da032'
+  says: the wallet's EntryPoint is v0.7
+  for:
+  - what
+- id: sig
+  source: '0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d'
+  file: src/MneeSmartWallet.sol
+  line: 432
+  has: address recovered = ECDSA.recover(MessageHashUtils.toEthSignedMessageHash(hash), signature);
+  says: isValidSignature recovers the signer with ECDSA and answers the magic value for the owner
+  for:
+  - evidence-1
+  - what
+- id: recover
+  source: '0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d'
+  file: lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol
+  line: 190
+  has: address signer = ecrecover(hash, v, r, s);
+  says: the recovery is Solidity's ecrecover, which forwards all gas
+  for:
+  - what
+- id: owner-set
+  source: '0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d'
+  file: src/MneeSmartWallet.sol
+  lines:
+  - 206
+  - 209
+  has: s_owner = _owner;
+  says: initialize writes the owner
+  for:
+  - what
+- id: init-done
+  call: '0x834a788ab3d879956382a7e6425fad46dba1cc3b'
+  fn: initialize(address)()
+  args:
+  - '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0xf92ee8a9'
+  says: 'initialize reverts InvalidInitialization: the wallet is already initialized'
+  for:
+  - what
+- id: owner-read
+  call: '0x834a788ab3d879956382a7e6425fad46dba1cc3b'
+  fn: s_owner()(address)
+  is: '0x04909DBd23BCe3e816156211D3CF56F6A3a4C998'
+  says: the wallet's owner at the block
+  for:
+  - what
+  - whose
+- id: owner-eoa
+  code: '0x04909dbd23bce3e816156211d3cf56f6a3a4c998'
+  is: empty
+  says: the owner has no code at the block
+  for:
+  - whose
+- id: gate
+  source: '0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d'
+  file: src/MneeSmartWallet.sol
+  line: 152
+  has: if (msg.sender != entryPoint() && msg.sender != s_owner) {
+  says: execute and executeBatch accept the EntryPoint or the owner as caller
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: direct-owner
+  call: '0x834a788ab3d879956382a7e6425fad46dba1cc3b'
+  data: '0xb61d27f60000000000000000000000008ccedbae4916b79da7f3f612efb2eb93a2bfd6cf000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000044a9059cbb00000000000000000000000004909dbd23bce3e816156211d3cf56f6a3a4c998000000000000000000000000000000000000000000000000058d15e17628000000000000000000000000000000000000000000000000000000000000'
+  from: '0x04909dbd23bce3e816156211d3cf56f6a3a4c998'
+  is: 0x
+  says: the owner's direct execute, moving the 0.4 MNEE to itself, succeeds with no signature
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: direct-other
+  call: '0x834a788ab3d879956382a7e6425fad46dba1cc3b'
+  data: '0xb61d27f60000000000000000000000008ccedbae4916b79da7f3f612efb2eb93a2bfd6cf000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000044a9059cbb00000000000000000000000004909dbd23bce3e816156211d3cf56f6a3a4c998000000000000000000000000000000000000000000000000058d15e17628000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000bEEF'
+  reverts_with: '0x250d83d3'
+  says: the same call from another sender reverts MneeSmartWallet__Unauthorized
+  for:
+  - evidence-2
+  - what
+- id: mnee
+  call: '0x8ccedbae4916b79da7f3f612efb2eb93a2bfd6cf'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x834a788ab3d879956382a7e6425fad46dba1cc3b'
+  is: '400000000000000000'
+  says: the wallet holds 0.4 MNEE (18 decimals), its owner's money
+  for:
+  - evidence-2
+  - whose
+- id: ep-nonce
+  call: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  fn: getNonce(address,uint192)(uint256)
+  args:
+  - '0x834a788ab3d879956382a7e6425fad46dba1cc3b'
+  - '0'
+  is: '3'
+  says: the EntryPoint has run three user operations of this wallet
+  for:
+  - evidence-2
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecRecover returns empty for an account with real code unless that account's own code vouched in the transaction
+  for:
+  - what
+sources:
+- study: ecrecover-caller-census
+  who: census-01a28342
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-834a788a, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-206, the reader who settled the row (also its author)
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: MNEE smart wallet clone; PQ-19, INFORMATIONAL, unfixed: no-vouch. The owner''s signed operations
+    are recovered in ERC-4337 validation; its direct execute still moves the 0.4 MNEE. The refuter agreed; no correction.'
+- who: "reader-206"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp and isValidSignature compare ECDSA with s_owner, written only by the locked initializer; execute accepts the owner directly."
+  claims: "2b27924c06df4d799cc3ac99b61d8d607dc6cafcb31e3526f07fcba2728a3038"
+related: []
+---
+
+## What happens
+
+This wallet runs user operations from the EntryPoint and answers signed messages when ECDSA recovers its owner, a key set once at creation. If the owner's account takes real code, both stop: the check runs in validation, before the owner's code. The owner can still call execute directly.
+
+## Evidence
+
+- In the [verified source](https://etherscan.io/address/0x361c9a7be56cbe7c5092b95567bc6bb921d46a0d#code), validateUserOp and isValidSignature compare an ECDSA recovery with the owner; execute also accepts the owner as caller.
+- [This wallet](https://etherscan.io/address/0x834a788ab3d879956382a7e6425fad46dba1cc3b) holds 0.4 MNEE, has run three user operations, and its owner's direct call to execute succeeds.
+
+## Reviewer notes
+
+### Mechanism
+
+The address is an EIP-1167 clone of MneeSmartWallet 0x361c9a7b..., initialized: s_owner is the EOA 0x04909dbd... (no code, nonce 0), and initialize reverts InvalidInitialization. s_owner is written in initialize (line 208) and nowhere else in the source. validateUserOp (lines 232-252) is onlyEntryPoint (EntryPoint v0.7 0x0000000071727De22E5E9d8BAf0edAc6f37da032, lines 143-148 and 417-419); it recovers the EIP-191 hash of userOpHash with OpenZeppelin tryRecover (Solidity ecrecover, all gas, ECDSA.sol line 190) and fails validation unless the result equals s_owner. isValidSignature (lines 431-439) recovers with ECDSA.recover and returns the magic value only for s_owner. Under EIP-8151 an owner whose account has real code recovers to nothing unless its code vouched first in that transaction; validation runs from the EntryPoint before any call to the owner, and an ERC-1271 answer is checked by a counterparty, so a vouch cannot be counted on there. execute and executeBatch are onlyEntryPointOrOwner (line 152): at the block an eth_call of execute (a transfer of the 0.4 MNEE to the owner) from the owner returns, and the same call from another sender reverts MneeSmartWallet__Unauthorized. So the owner loses user operations and ERC-1271 signatures and keeps the direct call; nothing locks. The EntryPoint nonce of the wallet is 3, so the signed path has been used, and it is live at the block.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: the old root issue (a wallet's fixed owner that locks): execute and executeBatch accept the owner as caller (line 152), and the owner's direct call succeeds at the block, so this is a lost signed shortcut, not a lock.
+- Ruled out: covered by the amended text: the recovery runs in ERC-4337 validation, called by the EntryPoint, before the owner's code can vouch; self-bundling is not counted (open ruling #3673).
+- Ruled out: an ERC-1271 or code-size branch for an owner with code: validateUserOp and isValidSignature only compare ECDSA recoveries (lines 241-251, 432-434).
+- Ruled out: a fixed gas amount: OpenZeppelin tryRecover uses Solidity ecrecover, which forwards all gas (ECDSA.sol line 190).
+- Ruled out: unused implementation: this address is an initialized clone with an owner, 0.4 MNEE and an EntryPoint nonce of 3; the implementation 0x361c9a7b... is a separate row.
+- Ruled out: a 2,300-gas exit: execute forwards value with a plain call (line 472), and tokens leave by the owner's own call.
+- Ruled out: the intent registry 0x8ce10b9c... can call executeBatchIntentTransfer and the commitment functions (onlyRegistry); that path checks no signature in this contract, and committed MNEE is 0 at the block.
+
+### History
+
+- 2026-12-20: reported by study ecrecover-caller-census.
+- 2026-12-22: reviewed again and rewritten from checks that were re-run.

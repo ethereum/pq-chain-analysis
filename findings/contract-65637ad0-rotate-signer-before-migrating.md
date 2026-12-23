@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 6
 impact: liveness
+unfixed: no-vouch
 action: Replace the owner key with a call from the current owner before that owner's account takes real code.
 evidence_level: bytecode
 checks:
@@ -183,6 +184,18 @@ checks:
   - action
   - justification
   - what
+- id: validate-sel
+  bytecode: '0x65637ad049554751c030869b2312cac0e9e8a50f'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -208,12 +221,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: valid/wrong/stub show owner-only ERC-4337 validation with no ERC-1271 path; xferown/xferother show owner-only replacement, matching PQ-17; owner is codeless with nonce 14."
   claims: "4654fb21edd3847c0e0b089a87e5d6919a0a9000837693d475b082f7791c9435"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the validation recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the owner's direct self-replacement call is the card's own point."
+  claims: "e8109b68215676bdf297f7fe065095a9d8f9eefae4cef6944ba73318b8efec3b"
 related: []
 ---
 
 ## What happens
 
-This contract accepts a signature only from its stored owner, and only when called from its entry point. It does not ask an owner with code through ERC-1271, so an owner whose account takes real code stops being accepted. The owner can replace itself by a direct call; other addresses cannot.
+This contract accepts a signature only from its stored owner, only when its entry point calls. It does not ask an owner with code through ERC-1271, so an owner whose account takes real code stops being accepted; no vouch can be set in the bundler's validation. The owner can replace itself directly.
 
 ## Evidence
 
@@ -234,3 +253,4 @@ valid, wrong and stub show a signed-request function that returns 0 for the stor
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

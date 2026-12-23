@@ -99,7 +99,8 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds"
   claims: "cf6db9fd54dc8d5424fccd6ef60a8dda3e3686c0d4e4a0d13ebdba4215cb2065"
-related: []
+related:
+- predepositguarantee-7b49b203-bls-deposit-signature
 ---
 
 ## What happens

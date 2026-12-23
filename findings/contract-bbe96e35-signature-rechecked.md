@@ -221,6 +221,11 @@ checks:
   absent: true
   says: nor is that selector built by a shift there
   for: [notes]
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-09
@@ -233,12 +238,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all checks re-ran ok at the block; the payout bytecode checks plus the dummy call settle the payout path, the Repair key checks settle the 12-hour upgrade"
   claims: "232d41986cf0d0eb7fc27f07f46f9620679b584f83cab78ef294330a48a43056"
+- who: "skylenet:T-01a2a09b-c6b9-71da-8c34-48cb3c5895c7, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim needs the buyer as caller and keys the record by the recovered seller; the buyer loses, only the seller's code could vouch, and warming only changes the price"
+  claims: "b3e9ba0e6f86acb49a130aa5fe9421b870de57c54df7ba7474dd78dd4ff9cf8c"
 related: []
 ---
 
 ## What happens
 
-The escrow holds a buyer's deposit for a seller's work. The buyer's claim carries the seller's signed receipt, recovered with ECDSA, and its payout later pays the token to the address the claim's call carries. If the seller's account takes code first, the claim fails and the payment never opens.
+The escrow holds a buyer's deposit for a seller's work; the buyer's claim recovers the seller's signed receipt, so a seller whose account takes code first makes it fail. Neither amended rule helps: only the seller's own code could vouch, which the buyer cannot force; warming changes only the price.
 
 ## Evidence
 
@@ -266,3 +277,4 @@ One tryRecover (0x59ec) at pc 3679 in c23ef28b, after require(buyer == CALLER) (
 - 2026-12-10: #1040: the Repair admin 0x42166ee1 has one key, 0x594aa03b; ended() is false.
 - 2026-12-10: #1040: the receipt is the seller's; the recovered signer must be the seller who settled. PQ-15 stands.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-23: #4703: says why the amended EIP-8151 does not help; sources re-checked (Sourcify, Routescan, Blockscout), unverified. Rating kept.

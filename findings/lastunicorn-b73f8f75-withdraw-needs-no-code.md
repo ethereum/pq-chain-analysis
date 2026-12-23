@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 761
-  whose: mixed
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -232,6 +232,17 @@ checks:
   for:
   - whose
   - notes
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b6043606051116100b0577f630664340000000000000000000000000000000000000000000000000000000061010052606051610104526000610200526000610220526000610240526060610200602461010073b73f8f75cc233ec7a451d44859e06167e47c19425afa156100aa5761020051610220510161024051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000006bcdee464776c32'
+  says: 'a loop over all 67 players: 30 are owed 0.4855 ETH, the game''s whole balance'
+  for:
+  - whose
+  - notes
 sources:
 - who: "CPerezz:01a28342, Claude"
   date: 2026-12-19
@@ -244,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The node confirms the code-size gate on withdraw, its full payout, and the UnicornBook's write-once address; the round-end share to TeamUnicorn makes whose mixed."
   claims: "95312b403d141f4833bea5618ad136ece36be9bc3cec143b4dfff538082f6b3e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read from state; whose mixed to users, because the vaults claim the whole balance."
+  claims: "c75fec45dde51c2b019d06c052309a34fec3dd4d9dc20a91957495eba8042b5c"
 related: []
 ---
 
@@ -260,13 +277,15 @@ This FoMo3D-style game keeps players' winnings, dividends and referral rewards a
 
 ### Mechanism
 
-withdraw (LastUnicorn.sol lines 442-444) carries isHuman, which reads the code size of the caller and reverts with "non smart contract address only" unless it is zero (lines 175-176). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 471 and 499). A player's address comes from the UnicornBook at 0x98547788f328e1011065E4068A8D72bacA1DDB49, a constant of the code (line 114). The game writes it itself only for a caller new to the game (lines 1059 and 1068); otherwise only the UnicornBook may set it (line 1023). The UnicornBook writes an address to an id only when it creates that id for a new address (PlayerBook.sol lines 403 and 407), so an id keeps the address it was created for. The other sends of ETH, in endRound and distributeExternal (lines 1133 and 1242), pay TeamUnicorn only (TeamUnicorn is a constant of the code, line 113). When a round ends, a share of the pot goes to the operator (lines 1117 and 1133), so part of what the game holds is the operator's. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (LastUnicorn.sol lines 442-444) carries isHuman, which reads the code size of the caller and reverts with "non smart contract address only" unless it is zero (lines 175-176). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 471 and 499). A player's address comes from the UnicornBook at 0x98547788f328e1011065E4068A8D72bacA1DDB49, a constant of the code (line 114). The game writes it itself only for a caller new to the game (lines 1059 and 1068); otherwise only the UnicornBook may set it (line 1023). The UnicornBook writes an address to an id only when it creates that id for a new address (PlayerBook.sol lines 403 and 407), so an id keeps the address it was created for. The other sends of ETH, in endRound and distributeExternal (lines 1133 and 1242), pay TeamUnicorn only (TeamUnicorn is a constant of the code, line 113). When a round ends, a share of the pot goes to the operator (lines 1117 and 1133), but its one round has been shared out, so what the game holds is the players'. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
 - At block 26,663,900: withdraw called from WETH reverts with "non smart contract address only"; from player 7 (0xdeadbeef9c8846c434b2b55b73d735d51ceac1aa), which has no code and has sent 21 transactions, it succeeds. Its vaults: 0.103901 ETH. No player with a balance holds an EIP-7702 delegation today.
+- Whose: all 67 players were read: 30 are owed 0.485508 ETH, the whole balance, so no pot is left for the operator to cut; none of its own accounts is owed anything.
 
 ### History
 
 - 2026-12-19: found as a selector cousin of carded PQ-26 games and read on #3658; scaffolded by tools/new_finding.py at block 26663900.
 - 2026-12-19: #3682: confirmed.
+- 2026-12-23: #4849: every player read from state; `whose` mixed to users, because the vaults claim the whole balance.

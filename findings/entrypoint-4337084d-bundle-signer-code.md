@@ -89,6 +89,11 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-23
+- who: "parithosh:01a25f3a-cd7a (Zhipu GLM), issue #4005, paymasterAndData recovered per op over the same blocks, signer sets read at block 26,660,000. MixinPaymaster 0x9ea4e12ba5549a5f47e953043480716437d5ec6a: 7,408 ops (247 a day), 3,083 senders; of 312 sampled ops, 295 (94.6%) are signed by 0x3cdb4c6407b6fc21a1e6ffdbef927d86a02bfd5d and 17 (5.4%) by 0x56763b1eef88357e6054bc51a92f97cb83770722, both registered and both EOAs with no code and nonce 0; 0x3cdb4c64 is the key the paymaster's users depend on, the one the paymaster's PQ-17 card in fixed/ names"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: reported
+  pattern: PQ-23
 reviews:
 - who: EntryPointRefuter, refuter (a fresh agent that tried to break the card)
   date: 2026-11-25
