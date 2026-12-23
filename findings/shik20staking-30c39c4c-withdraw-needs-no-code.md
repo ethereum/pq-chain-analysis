@@ -2,7 +2,7 @@
 id: shik20staking-30c39c4c-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their SHIK2.0 back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -167,12 +167,102 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: owner
+  call: '0x30c39c4cdf56913b84d8758e69a92760090a899d'
+  fn: owner()(address)
+  args: []
+  is: '0x0051020ce1805d7021edb515b7002499e2f932fb'
+  says: the owner is 0x0051020c
+  for:
+  - notes
+- id: owner-code
+  code: '0x0051020ce1805d7021edb515b7002499e2f932fb'
+  is: empty
+  says: the owner has no code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x0051020ce1805d7021edb515b7002499e2f932fb'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
+- id: total
+  call: '0x30c39c4cdf56913b84d8758e69a92760090a899d'
+  fn: totalSupply()(uint256)
+  args: []
+  is: 5690538729321933570000
+  says: the pool records 5.69054e12 SHIK2.0 staked in all
+  for:
+  - notes
+  - evidence-2
+  - whose
+- id: fee
+  call: '0x30c39c4cdf56913b84d8758e69a92760090a899d'
+  fn: earlyUnstakeFee()(uint256)
+  args: []
+  is: 2500
+  says: emergencyWithdraw sends 25% of the amount to the admin as a fee
+  for:
+  - notes
+- id: fee-transfer
+  source: '0x30c39c4cdf56913b84d8758e69a92760090a899d'
+  file: Shik20Staking.sol
+  line: 682
+  has: stakingToken.safeTransfer(stakeAdmin, adminFee);
+  says: emergencyWithdraw sends the fee to the admin
+  for:
+  - notes
+- id: lock
+  source: '0x30c39c4cdf56913b84d8758e69a92760090a899d'
+  file: Shik20Staking.sol
+  line: 653
+  has: require(block.timestamp >= periodFinish, "Lock Time is not over");
+  says: withdraw waits for the lock to end
+  for:
+  - notes
+- id: locked
+  call: '0x30c39c4cdf56913b84d8758e69a92760090a899d'
+  fn: locked()(bool)
+  args: []
+  is: true
+  says: the pool's lock is on
+  for:
+  - notes
+- id: period-finish
+  call: '0x30c39c4cdf56913b84d8758e69a92760090a899d'
+  fn: periodFinish()(uint256)
+  args: []
+  is: 1697620947
+  says: the reward period has ended at the block
+  for:
+  - notes
+- id: owner-take
+  source: '0x30c39c4cdf56913b84d8758e69a92760090a899d'
+  file: Shik20Staking.sol
+  line: 741
+  has: require(block.timestamp >= periodFinish + 2 hours, "Lock Time is not over");
+  says: the owner can take tokens out after the reward period
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 25% fee, the lock and period end, the owner's rescue and the coded stakers' stakes and codes re-run at the block."
+  claims: "5fbc2a942edcaa1cd0d85106b24e122171047c9253166c4df95b5c0b331471c1"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 25% fee, the lock and period end, the owner's rescue and the coded stakers' stakes and codes re-run at the block."
+  claims: "6ec6e667a9d7ffb5c4a8c5e3ae87fb48e7f1f0d76f687082cb2ebb94e4bbed4f"
 related: []
 ---
 
@@ -182,14 +272,14 @@ This SHIK2.0 staking pool keeps the SHIK2.0 that users put in and gives it back 
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x30c39c4cdf56913b84d8758e69a92760090a899d#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x30c39c4cdf56913b84d8758e69a92760090a899d#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0xdb39fbfb114857b8512a049814d364778b4f7f2d) with 1.845 trillion SHIK2.0 in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. exit calls withdraw, so it is refused too. The owner can take any token out with removeTokens two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
+withdraw and emergencyWithdraw carry a check that reads the caller's code size; withdraw pays the caller, and emergencyWithdraw pays the caller less a 25% fee to the admin. withdraw waits for the reward period to end, which has passed at the block. exit calls withdraw, so it is refused too. The owner can take any token out with removeTokens two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
 
 At the block, 8 accounts have a stake, 5.691 trillion SHIK2.0 in all; 1 of them has code, an EIP-7702 delegation, with 1.845 trillion SHIK2.0. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
@@ -204,3 +294,4 @@ At the block, 8 accounts have a stake, 5.691 trillion SHIK2.0 in all; 1 of them 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4614: every claim checked against the chain at the block; owner, total, fee, lock, owner rescue and every coded staker added.

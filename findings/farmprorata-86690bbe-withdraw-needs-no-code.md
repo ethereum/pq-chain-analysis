@@ -2,7 +2,7 @@
 id: farmprorata-86690bbe-withdraw-needs-no-code
 format: 2
 title: 'Farmers whose account has code cannot get their LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -163,12 +163,93 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: owner
+  call: '0x86690bbe7a9683a8bad4812c2e816fd17bc9715c'
+  fn: owner()(address)
+  args: []
+  is: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  says: the owner is 0x910090ea
+  for:
+  - notes
+- id: owner-code
+  code: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  is: empty
+  says: the owner has no code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
+- id: owner-rescue
+  source: '0x86690bbe7a9683a8bad4812c2e816fd17bc9715c'
+  file: browser/staking71.sol
+  line: 1190
+  has: require(_tokenAddr != trustedDepositTokenAddress, "Admin cannot transfer out deposit tokens from this vault!");
+  says: the owner's transferAnyERC20Token refuses the deposit token
+  for:
+  - notes
+  - evidence-1
+- id: owner-rescue-call
+  call: '0x86690bbe7a9683a8bad4812c2e816fd17bc9715c'
+  fn: transferAnyERC20Token(address,address,uint256)
+  args:
+  - '0x76911e11fddb742d75b83c9e1f611f48f19234e4'
+  - '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  - 1
+  from: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  reverts_with: Admin cannot transfer out deposit tokens from this vault!
+  says: the owner's rescue refuses the deposit token
+  for:
+  - notes
+  - evidence-1
+- id: count
+  call: '0x86690bbe7a9683a8bad4812c2e816fd17bc9715c'
+  fn: getNumberOfHolders()(uint256)
+  args: []
+  is: 12
+  says: 12 accounts have a stake
+  for:
+  - notes
+  - evidence-2
+- id: total
+  call: '0x86690bbe7a9683a8bad4812c2e816fd17bc9715c'
+  fn: totalTokens()(uint256)
+  args: []
+  is: 121425558264584
+  says: the pool records 0.000121426 UNI-V2 staked in all
+  for:
+  - notes
+  - evidence-2
+  - whose
+- id: cliff
+  call: '0x86690bbe7a9683a8bad4812c2e816fd17bc9715c'
+  fn: cliffTime()(uint256)
+  args: []
+  is: 7776000
+  says: withdraw waits 7,776,000 seconds after the last deposit
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the cliff, the staked total, the owner, the owner's rescue and the coded staker re-run at the block; no other function pays the stake."
+  claims: "11e7e09c5882176e2dcf7aebcd04415d223854db269dc9b4e8b8384b4c7c4c1b"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the cliff, the staked total, the owner, the owner's rescue and the coded staker re-run at the block; no other function pays the stake."
+  claims: "773f6ea0bda172ca63930d4ab5b1e6bbb975eedb4ec591a0321ff0d1ed8f1962"
 related: []
 ---
 
@@ -178,14 +259,14 @@ This DYP farm keeps the DYP/USDT LP tokens that users put in and gives them back
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x86690bbe7a9683a8bad4812c2e816fd17bc9715c#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x86690bbe7a9683a8bad4812c2e816fd17bc9715c#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x1b50afed405c9930eae5fb3803418b03f9615b1c) with 1.45163e-08 DYP/USDT LP tokens in it already has code, a delegation. Its emergencyWithdraw call is refused today.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can't move the deposited tokens out: transferAnyERC20Token refuses them.
+withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. Both wait out a cliff after the last deposit, and the cliff has passed for every staker at the block. The owner can't move the deposited tokens out: transferAnyERC20Token and transferAnyOldERC20Token refuse them.
 
 At the block, 12 accounts have a stake, 0.000121426 DYP/USDT LP tokens in all; 1 of them has code, an EIP-7702 delegation, with 1.45163e-08 DYP/USDT LP tokens. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
@@ -200,3 +281,4 @@ At the block, 12 accounts have a stake, 0.000121426 DYP/USDT LP tokens in all; 1
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4614: every claim checked against the chain at the block; holder count, staked total, cliff, owner and owner rescue added.

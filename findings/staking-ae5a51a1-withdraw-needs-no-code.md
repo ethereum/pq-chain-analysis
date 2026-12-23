@@ -2,7 +2,7 @@
 id: staking-ae5a51a1-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their BONES back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 3 accounts with a stake already have some.'
 category: migration-notice
@@ -167,12 +167,124 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: owner
+  call: '0xae5a51a160d896cd24f96f270ea5569cb3211038'
+  fn: owner()(address)
+  args: []
+  is: '0xe31ec0a607cc2c6a85f9fa9d60455c3cc363413c'
+  says: the owner is 0xe31ec0a6
+  for:
+  - notes
+- id: owner-code
+  code: '0xe31ec0a607cc2c6a85f9fa9d60455c3cc363413c'
+  is: empty
+  says: the owner has no code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0xe31ec0a607cc2c6a85f9fa9d60455c3cc363413c'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
+- id: total
+  call: '0xae5a51a160d896cd24f96f270ea5569cb3211038'
+  fn: totalSupply()(uint256)
+  args: []
+  is: 146040999999999990000000
+  says: the pool records 146,041 BONES staked in all
+  for:
+  - notes
+  - evidence-2
+  - whose
+- id: fee
+  call: '0xae5a51a160d896cd24f96f270ea5569cb3211038'
+  fn: earlyUnstakeFee()(uint256)
+  args: []
+  is: 0
+  says: emergencyWithdraw takes no fee
+  for:
+  - notes
+- id: lock
+  source: '0xae5a51a160d896cd24f96f270ea5569cb3211038'
+  file: Staking.sol
+  line: 679
+  has: require(block.timestamp >= periodFinish, "Lock Time is not over");
+  says: withdraw waits for the lock to end
+  for:
+  - notes
+- id: locked
+  call: '0xae5a51a160d896cd24f96f270ea5569cb3211038'
+  fn: locked()(bool)
+  args: []
+  is: false
+  says: the pool is not locked
+  for:
+  - notes
+- id: period-finish
+  call: '0xae5a51a160d896cd24f96f270ea5569cb3211038'
+  fn: periodFinish()(uint256)
+  args: []
+  is: 1700609491
+  says: the reward period has ended at the block
+  for:
+  - notes
+- id: owner-take
+  source: '0xae5a51a160d896cd24f96f270ea5569cb3211038'
+  file: Staking.sol
+  line: 779
+  has: require(block.timestamp >= periodFinish + 2 hours, "Lock Time is not over");
+  says: the owner can take tokens out after the reward period
+  for:
+  - notes
+- id: code-2
+  code: '0x3be2a0727eb9dc377b62e5853f60d952667a1fea'
+  is: delegation
+  says: one of the 3 stakers with code has a delegation
+  for:
+  - notes
+- id: stake-2
+  call: '0xae5a51a160d896cd24f96f270ea5569cb3211038'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x3be2a0727eb9dc377b62e5853f60d952667a1fea'
+  is: 1000000000000000000
+  says: 0x3be2a072 has 1 BONES in it
+  for:
+  - notes
+- id: code-3
+  code: '0x7f8aebab87a784b51421dba5f6d6826690bd3c1f'
+  is: delegation
+  says: one of the 3 stakers with code has a delegation
+  for:
+  - notes
+- id: stake-3
+  call: '0xae5a51a160d896cd24f96f270ea5569cb3211038'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x7f8aebab87a784b51421dba5f6d6826690bd3c1f'
+  is: 1000000000000000000
+  says: 0x7f8aebab has 1 BONES in it
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the fee, the lock, the owner's rescue and every coded staker's stake and code re-run at the block; no other function pays the stake."
+  claims: "7ee3f2c42537673bf8ef576bb28d00aa856fec71bc187eb1a69b8397332bbd45"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the fee, the lock, the owner's rescue and every coded staker's stake and code re-run at the block; no other function pays the stake."
+  claims: "cbc72b6cafd809027c41a65e6473231e86087b3375a78bce7c5d721508f75cef"
 related: []
 ---
 
@@ -182,14 +294,14 @@ This BONES staking pool keeps the BONES that users put in and gives it back only
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xae5a51a160d896cd24f96f270ea5569cb3211038#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xae5a51a160d896cd24f96f270ea5569cb3211038#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x253d51ed1f82fa31c949680e4bfd29ccad3c5cfd) with 1 BONES in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. exit calls withdraw, so it is refused too. The owner can take any token out with removeTokens two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
+withdraw and emergencyWithdraw carry a check that reads the caller's code size; withdraw pays the caller and emergencyWithdraw pays the caller in full; the pool is not locked at the block. exit calls withdraw, so it is refused too. The owner can take any token out with removeTokens two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
 
 At the block, 43 accounts have a stake, 146,041 BONES in all; 3 of them have code, EIP-7702 delegations, with 3 BONES. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
@@ -204,3 +316,4 @@ At the block, 43 accounts have a stake, 146,041 BONES in all; 3 of them have cod
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4614: every claim checked against the chain at the block; owner, total, fee, lock, owner rescue and every coded staker added.
