@@ -21,7 +21,7 @@ contract:
   admin: '0x15e5e1174bc246ce48289b6360746de1a19be764'
 value:
   usd: 0
-  whose: users
+  whose: operator
   basis: held
 activity: {}
 impact: liveness
@@ -223,6 +223,7 @@ checks:
   says: withdrawFunds is onlyOwner and moves the sale's ETH and tokens to the owner
   for:
   - what
+  - whose
 - id: set-rate
   source: '0xa81dfb716cf8d8df90e1bcd10a9a2701f61a0c9e'
   file: StenPresale.sol
@@ -293,6 +294,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card holds: buyWithETH needs the immutable signer's ECDSA quote; the sale is open, and buyers who submit the quote cannot make the signer vouch."
   claims: "0dbc5d0591bcf53b454eaa7bd848192b31812a3405f5b923b20959efabef4aa2"
+- who: "siriusthemaster:grok-20261223-4616, Grok"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,438,999: StenPresale buyWithETH uses immutable ECDSA signer and withdrawFunds (onlyOwner, line 4602) sends sale proceeds only to owner, so value.whose is operator."
+  claims: "702fa9b582cebbb9bf366e0e73a25eefcf09cf13b3bd7f14c3ed6e78a2c98fd8"
 related: []
 ---
 
@@ -326,3 +333,4 @@ StenPresale (StenPresale.sol lines 4491-4619) is not a proxy. signer is `address
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: set value.whose to operator (#4616).
