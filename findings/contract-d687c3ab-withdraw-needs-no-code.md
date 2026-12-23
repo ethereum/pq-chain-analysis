@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: notContract and origin guards match source, 3 coded holders read as delegation with stakes, shares, held MIDAS and earlier tx match."
   claims: "7381d8e55accd377daf6c7ba425b610435209466684d50e470dd9bb7b2e1c362"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "295076c6ff7563778b147a8857933f1d65402997b3245e26b97c6d98e6f16725"
 related: []
 checks:
 - id: plain
@@ -194,6 +200,13 @@ checks:
   says: "the code has the origin check the vault uses"
   for:
   - notes
+- id: head-code
+  code: '0x42bbfa8437ce2903a1d0dfc2941fbbe03214076f'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 ---
 
 ## What happens
@@ -209,7 +222,7 @@ This unverified vault keeps users' MIDAS and gives it back only to the user itse
 
 ### Mechanism
 
-withdraw and withdrawAll read the caller's code size and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. The vault stakes the MIDAS in a farm. Its admin can pull everything from the farm (emergencyWithdraw) and take tokens out with inCaseTokensGetStuck; nothing obliges it to repay a refused user. At the block 39 accounts have a deposit, 19,226,641.70 shares in all, against 22,721,586.29 MIDAS counted by the vault; 3 of them have code, EIP-7702 delegations, with 1,892,505.85 shares. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+withdraw and withdrawAll read the caller's code size and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. The vault stakes the MIDAS in a farm. Its admin can pull everything from the farm (emergencyWithdraw) and take tokens out with inCaseTokensGetStuck; nothing obliges it to repay a refused user. At the block 39 accounts have a deposit, 19,226,641.70 shares in all, against 22,721,586.29 MIDAS counted by the vault; 3 of them have code, EIP-7702 delegations, with 1,892,505.85 shares. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 3 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -227,3 +240,4 @@ withdraw and withdrawAll read the caller's code size and pay only the caller. Th
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4654: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4717: checked; the exit, holders and guards re-read at block 26660000.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

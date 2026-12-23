@@ -169,6 +169,13 @@ checks:
   says: one share is worth 1.13525 WETH
   for:
   - notes
+- id: head-code
+  code: '0x85ff87f383c42e150dd2058195de698512a591df'
+  is: delegation
+  at: 26691755
+  says: at the head the depositor still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
@@ -181,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw refuses a coded caller and pays an uncoded one; TokensDeposited accounts sum to totalDeposited; 196 depositors, 16 with code, 192 can withdraw half."
   claims: "f4a099e7395cb69b08fc8548930d9ea08ad8fb5e86658e6eba6c99eb86474bb8"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "f9bdb573adeb6e0cc78dfefaa03d81394d1216358a784e4cea110082e071993e"
 related: []
 ---
 
@@ -199,7 +212,7 @@ This Alchemix contract keeps WETH that users deposited and earns with it in a va
 
 withdraw carries noContractAllowed, which reads the caller's code size and compares the caller with tx.origin. It takes the WETH out of the vault and pays it to the caller. repay and liquidate carry the same check. A deposit that backs a loan can be withdrawn only as far as the loan allows. The emergency exit flag is on at the block; it stops deposits and flush, not withdraw. Governance can move the deposits to another vault with migrate; nothing obliges it to pay a depositor.
 
-At the block, 196 accounts have 53.2656 WETH on deposit; 16 of them have code, but only two of these hold more than 1 WETH and most hold a single wei; 10 have a loan. Half of the deposit could be withdrawn by 192 of them. The contract itself holds no WETH, which is why the value on this card is zero: the deposits sit in a vault, as 55.55 shares worth 63.063 WETH. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 196 accounts have 53.2656 WETH on deposit; 16 of them have code, but only two of these hold more than 1 WETH and most hold a single wei; 10 have a loan. Half of the deposit could be withdrawn by 192 of them. The contract itself holds no WETH, which is why the value on this card is zero: the deposits sit in a vault, as 55.55 shares worth 63.063 WETH. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the 16 still have EIP-7702 delegations (0xef0100), clearable with their keys; 0x07c6adbb, with no code at the block, has since adopted one and holds 5 wei, making 17; none has other code.
 
 ### Checks
 
@@ -213,3 +226,4 @@ At the block, 196 accounts have 53.2656 WETH on deposit; 16 of them have code, b
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4710: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the coded depositors are EIP-7702 delegations; 0x07c6adbb adopted one since the block.

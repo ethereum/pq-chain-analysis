@@ -2,7 +2,7 @@
 id: contract-300df87b-signed-shortcut-lost
 format: 2
 title: Signed payment mandates stop once the payer's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The user keeps its tokens and can pay by a direct transfer; only the operator's signed collection stops.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a210-3acf-7082-a3ac-ff1637665208, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The puller's call passes one block before it was sent and fails with one digit changed; the payer's call is refused, no ERC-1271 path exists, and a direct USDT transfer passes with code at the user."
+  claims: "fb811d4f29e1f58099bf945ac8cca60fbf2fdd3e7b6c3074839086d4e28d61a6"
 related: []
 checks:
 - id: moved
@@ -93,6 +99,19 @@ checks:
   - what
   - evidence-2
   - notes
+- id: direct
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  data: '0xa9059cbb000000000000000000000000dbec1dd6f01a5b43283a1e3f7b45e64e0f4f88d0000000000000000000000000000000000000000000000000000000000004533c'
+  from: '0x9fcd7dbd3334d5eed44b2031d0128d01e05a8323'
+  override:
+    '0x9fcd7dbd3334d5eed44b2031d0128d01e05a8323':
+      code: '0x60006000f3'
+  is: '0x'
+  says: the payer can pay the recipient directly with its USDT when its account has code
+  for:
+  - what
+  - justification
+  - action
 - id: no-1271
   bytecode: '0x300df87b383c94d9a3ba01060147f45efd2844b9'
   has: 1626ba7e
@@ -136,8 +155,12 @@ A payer signs a mandate, and the operator's account pulls its payments in USDT u
 - The recipient gains no claim the payer could not already end: the payer can withdraw its token approval at any time, so this is no voided promise (PQ-15).
 - The direct way to the same end is the user's own token transfer.
 - Ruled out: an ERC-1271 path; a lock, since the contract keeps no tokens of the user.
+- Its whole history (Xatu canonical_execution_transaction, to block 26,692,031) has the pull function called only from the puller 0x05804302d04496981433528ed40e459ca8958d77; the owner 0xfe9b95195046a64b1c8e03077710a0ef463479f1 sent only the setters.
+- The payer's direct USDT transfer to the recipient passes with code set at the payer (check direct).
+- The signed path is live at the block: the puller is set and no pause or end exists; the owner can change the puller.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4768, a second reading of the rows #4674 set aside: every signed function, its caller gate, and calls at the block. Filed on the lead's ruling of 2026-12-23 on #4768: a refused signature leaves the signer its tokens and a direct way to pay, so the card gives no unfixed reason.
+- 2026-12-23: confirmed for #4791: the whole history has only the operator sending the signed call; the user's direct transfer passes with code at the user (check direct); no unfixed reason.

@@ -176,6 +176,13 @@ checks:
   says: 'only the rewards distributor can call withdrawFarmTokens'
   for:
   - notes
+- id: head-code
+  code: '0x81c1c2c0618c17373488afa0ad1afd6d5f437c09'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
@@ -194,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
   claims: "dbe87456924e928cbae9ad78e7555c5c43a3707c57e681798c3d42511192ef03"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "49b69997ad0ef3a4e715ec55263544c602a52f1a9a670fdc95681db638138b65"
 related: []
 ---
 
@@ -212,7 +225,7 @@ This YFB2 farm keeps the YFB2 that users put in and gives it back only to the us
 
 withdraw carries a check that reads the caller's code size, and pays only the caller. unfarm calls withdraw, so it is refused too. The rewards distributor can take the farmed tokens out with withdrawFarmTokens, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 10 accounts have a stake, 59.1821 YFB2 in all; 1 of them has code, an EIP-7702 delegation, with 0.5 YFB2. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 10 accounts have a stake, 59.1821 YFB2 in all; 1 of them has code, an EIP-7702 delegation, with 0.5 YFB2. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -226,3 +239,4 @@ At the block, 10 accounts have a stake, 59.1821 YFB2 in all; 1 of them has code,
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 10 stakers, 1 with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

@@ -176,6 +176,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0xed86d2803a1b2e578622777683b7160173cd0524'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -188,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the 239 stakers and 588 EBG NFTs held re-run at the block; no other function returns a staked NFT."
   claims: "7dec3184c6b560e44dfea63ee376d9aafd4fa0372dff5487d2d6958a89d78be9"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "d2d41c1397ca6ff12d6909f8e68b59163bd5a8c4e27b186e066691f714680c62"
 related: []
 ---
 
@@ -206,7 +219,7 @@ This pool keeps EBG NFTs that users stake and gives them back only to the staker
 
 unstake(uint256[]) carries notContract, which reads the caller's code size, and returns a token only to its recorded staker. It skips a token whose lock is still running without an error; the locks of the tokens tested have run out (stake date plus the tier's lock). Until it calls disableEditing, the owner can rename a token's staker (changeStakersAddresses), so it could move a refused stake to another account; nothing obliges it to.
 
-At the block, 239 accounts have 588 EBG NFTs staked, and 20 of those accounts have code, all of it EIP-7702 delegations, with 30 NFTs. The pool holds 588. A delegated account can clear its delegation with its key and then unstake; code adopted in place under EIP-8298 would stay.
+At the block, 239 accounts have 588 EBG NFTs staked, and 20 of those accounts have code, all of it EIP-7702 delegations, with 30 NFTs. The pool holds 588. A delegated account can clear its delegation with its key and then unstake; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 20 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -219,3 +232,4 @@ At the block, 239 accounts have 588 EBG NFTs staked, and 20 of those accounts ha
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

@@ -150,6 +150,13 @@ checks:
   says: the owner can call emergency(NERD)
   for:
   - notes
+- id: head-code
+  code: '0xa2068d327bec74fe935ffb0f387ee0bed27d03b7'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -162,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The bytecode gate on withdraw, withdrawAll and claim, the delegated staker's refusal and the NERD balance re-run at the block; no other call returns a stake."
   claims: "817fdf8361e303975132423723090f7e2a563df7b33b0d98c69f656ab70a5bae"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "cd3dfdaab50f0f3250acbeebaca68de40ef60e4e5fed8553512d9e6ca5839399"
 related: []
 ---
 
@@ -180,7 +193,7 @@ This pool keeps the NERD that users stake and gives it back only to the staker i
 
 The source is not verified. withdraw(uint256) takes the number of one of the caller's positions, withdrawAll() all of them; both require that the caller has no code ("Not contract") and pay only the caller. The view 0x6a911f57(address,uint256) returns a position. The owner has an emergency(address) call (only the owner) that the decompiled code shows moving a token's balance to the owner, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 83 accounts have 1,141,193 NERD staked; 13 of them have code, all of it EIP-7702 delegations, with 179,718 NERD. The contract holds 1,141,193 NERD. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 83 accounts have 1,141,193 NERD staked; 13 of them have code, all of it EIP-7702 delegations, with 179,718 NERD. The contract holds 1,141,193 NERD. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 13 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -193,3 +206,4 @@ At the block, 83 accounts have 1,141,193 NERD staked; 13 of them have code, all 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

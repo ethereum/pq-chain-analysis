@@ -265,6 +265,13 @@ checks:
   says: the owner's rescue waits until two hours after the reward period
   for:
   - notes
+- id: head-code
+  code: '0x3c26d82cdc6576c0af1e2b40ca86cff352e85153'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -277,6 +284,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the seven delegated stakers' refusal, the 0.811345 Opepe held and every holder's code re-run at the block; no other exit pays the stake."
   claims: "dd4d7a42bab0ab3440088d10593a48747138343924de57a4932368173bb188bf"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "9c2e2baa5d042dc6fa6c4411b5c3532cd8a76a11785f7eb4db1570ce336fdf61"
 related: []
 ---
 
@@ -295,7 +308,7 @@ This Opepe staking pool keeps the Opepe that users put in and gives it back only
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can take any token out with recoverERC20 two hours after the reward period, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 43 accounts have a stake, 3.505 trillion Opepe in all; 7 of them have code, all of it EIP-7702 delegations, with 1.25 trillion Opepe. The contract holds 0.811345 Opepe, less than the recorded total, so whoever withdraws first is paid first. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. The executed calls take out 0.1 Opepe, because the pool holds too little for a full withdrawal.
+At the block, 43 accounts have a stake, 3.505 trillion Opepe in all; 7 of them have code, all of it EIP-7702 delegations, with 1.25 trillion Opepe. The contract holds 0.811345 Opepe, less than the recorded total, so whoever withdraws first is paid first. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. The executed calls take out 0.1 Opepe, because the pool holds too little for a full withdrawal. At the head (block 26,691,755), all 7 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -308,3 +321,4 @@ At the block, 43 accounts have a stake, 3.505 trillion Opepe in all; 7 of them h
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

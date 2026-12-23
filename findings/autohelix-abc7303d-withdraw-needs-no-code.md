@@ -252,6 +252,13 @@ checks:
   says: 'one of the 2 coded stakers has its vault shares'
   for:
   - notes
+- id: head-code
+  code: '0x7d9f5398bb4c8967f71ba2e8b09bf2aa4746b809'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -264,6 +271,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: notContract gates withdraw and withdrawAll; 2 coded depositors read, 0x7d9f5398 refused today and passes once cleared; owner functions pay no depositor; ProxyAdmin owner is live"
   claims: "ce7f3ff6d3861665dab844cbab20570cc9be28d90ce669990f5769fcfb613195"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "f54b99d874c9802f13313f9fa83125849030879c12e363c02a18addbb6652fc2"
 related: []
 ---
 
@@ -282,7 +295,7 @@ This vault stakes the HELIX that users put in and gives it back only to the user
 
 This is a proxy; it runs the code at 0xf11e3551. withdraw and withdrawAll carry notContract, which reads the caller's code size, and pay only the caller; notContract also refuses a caller that did not send the transaction itself. Shares are recorded per account and can't be transferred. The vault's owner, 0x50aa3d33, can bring the vault's stake back from MasterChef and recover tokens other than HELIX; none of its functions pays a depositor. The proxy's admin is a ProxyAdmin owned by 0xb75a9f25, an account without code that has sent transactions. Only its upgrade would let an account with code out in place; nothing obliges it to.
 
-At the block, 56 accounts have 740,130.69 vault shares; 2 of them have code, all of it EIP-7702 delegations, with 26,762.98 shares. The vault holds 2,485,237.03 HELIX, most of it staked in MasterChef. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay.
+At the block, 56 accounts have 740,130.69 vault shares; 2 of them have code, all of it EIP-7702 delegations, with 26,762.98 shares. The vault holds 2,485,237.03 HELIX, most of it staked in MasterChef. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 2 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -295,3 +308,4 @@ At the block, 56 accounts have 740,130.69 vault shares; 2 of them have code, all
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
