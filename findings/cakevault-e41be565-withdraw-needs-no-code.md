@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: notContract and origin guards match source, 8 coded holders read as delegation with stakes, shares, held EHX and earlier tx match."
   claims: "645b0210ec1f81c320a96fd547afc9e06a98add44e97e71c81b88c405302e947"
+- who: "skylenet:T-01a2a10b-8d43-760d-810c-bfceb75812c9, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and withdrawAll refuse a coded caller and pay only the caller; shares, given-stake and given-code back the recount of 138 depositors with 9 delegated"
+  claims: "6267040d650884d69f7afbd3ebb60ff72a489b67f8fb6564c45ca91ce25e4552"
 related: []
 checks:
 - id: plain
@@ -151,6 +157,30 @@ checks:
   for:
   - what
   - evidence-1
+  - notes
+- id: registered
+  tx: '0x8cc63e42c7ef1780631cdbd5d89e1cf3325d2b804a59113403b236d5d1c8e86c'
+  to: '0xe41be5650e9a177d9cc2bf95552afc41cc7770a0'
+  ok: true
+  says: the admin's registerStakes gave 57 accounts their stakes
+  for:
+  - notes
+- id: given-stake
+  call: '0xe41be5650e9a177d9cc2bf95552afc41cc7770a0'
+  fn: userInfo(address)(uint256)
+  args:
+  - '0x98cbda9a45955af7722f7515613159d55309f65a'
+  is: '66500000000000000000000'
+  says: 0x98cbda9a, one of those accounts, has 66,500 vault shares
+  for:
+  - what
+  - notes
+- id: given-code
+  code: '0x98cbda9a45955af7722f7515613159d55309f65a'
+  is: delegation
+  says: that account already has code, an EIP-7702 delegation
+  for:
+  - what
   - notes
 - id: stuck
   selector: '0xe41be5650e9a177d9cc2bf95552afc41cc7770a0'
@@ -304,7 +334,7 @@ checks:
 
 ## What happens
 
-This vault keeps users' EHX and gives it back only to the user itself, in a call that refuses an account with code. A user whose account moves to code can no longer get its EHX back. 8 accounts with a deposit already have code.
+This vault keeps users' EHX and gives it back only to the user itself, in a call that refuses an account with code. A user whose account moves to code can no longer get its EHX back. 9 accounts with a deposit already have code.
 
 ## Evidence
 
@@ -315,7 +345,7 @@ This vault keeps users' EHX and gives it back only to the user itself, in a call
 
 ### Mechanism
 
-withdraw and withdrawAll read the caller's code size and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. The vault stakes the EHX in a farm. Its admin can pull everything from the farm (emergencyWithdraw) and take tokens out with inCaseTokensGetStuck; nothing obliges it to repay a refused user. At the block 129 accounts have a deposit, 1,385,955.79 shares in all, against 3,612,045.27 EHX counted by the vault; 8 of them have code, EIP-7702 delegations, with 11.67 shares. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+withdraw and withdrawAll read the caller's code size and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. The vault stakes the EHX in a farm. Its admin can pull everything from the farm (emergencyWithdraw) and take tokens out with inCaseTokensGetStuck; nothing obliges it to repay a refused user. At the block 138 accounts have a deposit, 3,314,855.79 shares in all, every share outstanding, against 3,612,045.27 EHX counted by the vault; 9 of them have code, EIP-7702 delegations, with 66,511.67 shares. 57 of the stakes were given by the admin's registerStakes before the first deposit; 9 of those accounts never sent the vault a transaction. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
 ### Checks
 
@@ -326,10 +356,11 @@ withdraw and withdrawAll read the caller's code size and pay only the caller. Th
 - Sourcify for 0xe41be5650e9a177d9cc2bf95552afc41cc7770a0: verified, name CakeVault
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - Executed as read-only calls at the block, with and without one byte of code at the user, for up to four users without code and four with a delegation; all gave the same answers.
-- Every account that ever sent the contract a transaction was listed, and its deposit and code read at the block. Shares credited by a deposit for another user can be missing from that list.
+- Every account that ever sent the contract a transaction, appears in its events or in a call to it, or was given a stake by registerStakes was listed, and its deposit and code read at the block; the deposits add up to totalShares.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4654: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4717: checked; the exit, holders and guards re-read at block 26660000.
+- 2026-12-23: #4734: recounted from the vault's own state: 138 depositors, not 129, with every share outstanding, and 9 with code, not 8; 9 stakes the admin gave by registerStakes were missing.
