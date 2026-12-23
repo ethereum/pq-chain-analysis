@@ -2,9 +2,9 @@
 id: contract-66706105-withdraw-needs-no-code
 format: 2
 title: 'Players whose account has code cannot withdraw their ETH from this game'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'withdraw, the only payout, refuses an account with code; 1 player with ETH owed already has some.'
+justification: 'withdraw, the only payout to a player, refuses an account with code; 1 player with ETH owed already has some.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -81,9 +81,30 @@ checks:
 - id: their-code
   code: '0x06ef4eed036d21e97c6694755ed267e891d1446a'
   is: delegation
-  says: one account that is owed ETH already has an EIP-7702 delegation
+  says: the account 0x06ef4eed has an EIP-7702 delegation
   for:
   - what
+  - justification
+  - notes
+- id: coded-owed
+  call: '0x667061051d70b8b4077adbb107d1d98d05a33a4a'
+  data: '0xee0b5d8b00000000000000000000000006ef4eed036d21e97c6694755ed267e891d1446a'
+  from: '0x6cb300efad186895c725c13986b8bcb9df3399c1'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e443d579144f5c400000000000000000000000000000000000000000000000000106d98c54de77d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006d94fb0c66aa67da'
+  says: 0x06ef4eed, which has code, is owed 0.004624102540044157 ETH
+  for:
+  - what
+  - justification
+  - notes
+- id: coded-refused
+  call: '0x667061051d70b8b4077adbb107d1d98d05a33a4a'
+  data: '0x3ccfd60b'
+  from: '0x06ef4eed036d21e97c6694755ed267e891d1446a'
+  reverts_with: sorry humans only
+  says: withdraw from the coded account 0x06ef4eed reverts with sorry humans only
+  for:
+  - what
+  - evidence-1
   - justification
   - notes
 - id: held
@@ -109,35 +130,43 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0c2-f48c-72d9-89c8-36634b6820e3, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: withdraw refuses an account with code, pays an uncoded player, the coded player is owed and refused, 5,720 of 5,768 senders owed 466.8366 ETH, 184 payable, held balance matches."
+  claims: "e1f9855820b03358abaca6b1f0a4a46cfcb10dee629526d359be7e77eca7ea45"
 related: []
 ---
 
 ## What happens
 
-This FoMo3D-style game keeps what players have won or earned and pays it only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer get its ETH out. 1 player with ETH owed already has code.
+This FoMo3D-style game keeps what players have won or earned and pays it only in withdraw, which refuses an account that has code. A player whose account moves to code can no longer get its ETH out. 1 player with ETH owed already has code.
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0x667061051d70b8b4077adbb107d1d98d05a33a4a#code) refuses any caller that has code, with "sorry humans only".
+- [withdraw](https://etherscan.io/address/0x667061051d70b8b4077adbb107d1d98d05a33a4a#code) refuses an account that has code, with "sorry humans only".
 - [A player](https://etherscan.io/address/0x6cb300efad186895c725c13986b8bcb9df3399c1) that is owed 0.000259112 ETH can take ETH out today, but not once its account has code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw reads the caller's code size and pays the player id of the caller. By their public signatures, where one is known, the code's other functions buy keys, spend a player's vaults on keys, register names, run the game or read it.
+withdraw reads the caller's code size and pays the caller's earned ETH, the third word (index 2) of the player record getPlayerInfoByAddress returns. The code's other functions buy keys, register names, run the game or read state; withdraw is the only one that transfers ETH to the caller.
 
-At the block, 5,747 players are owed 8,420.94 ETH in all; 1 of them has code, an EIP-7702 delegation. The contract holds 0.0003 ETH, less than it owes, so only 16 players owed no more than that can be paid. A delegated account can clear its delegation with its key and then call again; code adopted in place under EIP-8298 would stay.
+At the block, 5,720 of the 5,768 accounts that sent the contract a successful transaction are owed ETH, 466.836645553558918878 ETH in all; 1 of them has code, an EIP-7702 delegation (0x06ef4eed036d21e97c6694755ed267e891d1446a, owed 0.004624102540044157 ETH). The contract holds 0.0003 ETH, less than it owes, so only 184 players owed no more than that could be paid from what it holds. A delegated account can clear its delegation with its key and then call again; code adopted in place under EIP-8298 would stay.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000.
 - Source: none verified. Read from the runtime code; function names come from public signature lists.
-- Executed as read-only calls at the block: 0x6cb300ef, which has no code, can take its ETH out, and is refused once it has one byte of code.
-- Every account that ever sent the contract a transaction was listed, and the ETH the game's own view says it is owed and its code read at the block.
+- Executed as read-only calls at the block: 0x6cb300ef, which has no code, can take its ETH out, and is refused once it has one byte of code; 0x06ef4eed, which has code, is refused by withdraw.
+- Read from the runtime code: withdraw is the only function that transfers ETH to the caller; the other ETH transfers do not go to the caller.
+- Every account that sent the contract a successful transaction was listed, and the ETH the game's own view says it is owed and its code read at the block.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4654: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
+- 2026-12-23: #4717: player totals and payable count corrected from the contract's state at block 26660000.
