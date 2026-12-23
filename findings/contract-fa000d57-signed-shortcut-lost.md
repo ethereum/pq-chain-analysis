@@ -2,7 +2,7 @@
 id: contract-fa000d57-signed-shortcut-lost
 format: 2
 title: Account's signed sell orders stop once its user has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The user can still take its tokens out by a direct refund call; only the signed sale by the operator stops.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25a6b-6a94-71b1-bb08-4cc5ad8d4476, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The sale trace recovers the stored user, the sale passes only from the factory operator and fails on a changed signature, while the user's own refund call passes with no signature and no ERC-1271 path exists; the user can vouch in a sale the operator submits."
+  claims: "4764d2937157e7ab3a527c55a0e6e965a5af324f3a5c806e34100a3d0776e871"
 related: []
 checks:
 - id: sold

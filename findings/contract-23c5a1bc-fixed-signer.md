@@ -2,7 +2,7 @@
 id: contract-23c5a1bc-fixed-signer
 format: 2
 title: Bridge users get no release once two validator accounts have real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Three of four fixed validators must sign; users can't vouch for them, and no function replaces one.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a25a6b-6a94-71b1-bb08-4cc5ad8d4476, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The release trace recovers three of the four code-fixed validators, quorum is 3, the release passes from an unrelated sender and fails when one signature digit changes; no setter replaces a validator, so users cannot vouch for them."
+  claims: "047e9fc05627e39e22f23b3d596e05747826ee79479ec344db67a45b3f27781b"
 related: []
 unfixed: third-party
 checks:
