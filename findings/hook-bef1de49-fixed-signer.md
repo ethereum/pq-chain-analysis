@@ -4,8 +4,7 @@ format: 2
 title: Hook Token claims stop if its fixed signer moves to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: 'A migration notice: the signer cannot be replaced, but the claims pay out only the signer''s own
-  tokens.'
+justification: 'If the fixed signer''s account takes real code, claimants lose their claims; they cannot make it vouch or replace it.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -25,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Pay pending claims or call disableMint before moving the signer's account to real code; the signer cannot
   be replaced.
 evidence_level: source
@@ -134,6 +134,16 @@ checks:
   says: the contract holds no ETH
   for:
   - whose
+- id: "who-sends"
+  source: "0xbef1de4954dd3010df857dcd831264bb7c6868ac"
+  file: "Hook.sol"
+  line: 534
+  has: "function mint(uint256 _amount, address _receiver, bytes memory sig) public returns (bool) {"
+  says: "mint is public: the claimant sends it with the signature"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -162,12 +172,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Hook Token: mint pays a claim only with a plain-ecrecover signature from _signerAddress, set only in the constructor (Hook.sol 499, 538, 554), and pays"
   claims: "146446a9c40ed02bc83b2dc6d539f974c0499d2349f8f7704fc175d8f789bb35"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint is public and pays the claimant from the signer's balance; the claimant loses and cannot make the constructor-set signer vouch"
+  claims: "10ce00e9ebdf73669c4c9bed46fa5fe3bf40351c968e4f23e459524187f4362c"
 related: []
 ---
 
 ## What happens
 
-Hook Token's mint pays a claim from the signer's own balance when the signer's ECDSA signature over the amount and receiver recovers to a key set at deployment. Claims are open at the block. If the signer's account takes real code, claims fail unless it vouches; an EIP-7702 delegation keeps working.
+Hook Token's mint pays a claim from the signer's own balance when the signer's ECDSA signature recovers to a key set at deployment. Claims are open. If the signer's account takes real code, claims fail: claimants lose them, the signer keeps its tokens, and they cannot make it vouch.
 
 ## Evidence
 
@@ -177,7 +193,7 @@ Hook Token's mint pays a claim from the signer's own balance when the signer's E
 
 ### Mechanism
 
-mint (Hook.sol 534-543) requires the receiver has not claimed and _mintEnabled is true, hashes (amount, receiver), recovers the signer with ecrecover (recoverSigner, line 554) and requires it equal _signerAddress (line 538), then moves the amount from _signerAddress's own balance to the receiver (line 541). _signerAddress is written only in the constructor (line 499); no function writes it and the contract is not upgradeable. The signer 0x0be6...40a6 is also the owner, a plain account with no code, holding about 95% of the supply. _mintEnabled is set (storage slot 13 holds 0x0109: decimals 9 and the flag 1). Anyone can call mint, so claimants submit the signatures, but what they receive is the signer's own tokens: if the signer's account takes real code and does not vouch, the signer keeps its tokens and can still pay any claimant by a direct transfer, so the money at stake is the operator's own (covered under the owner's PQ-17 ruling of 2026-12-19). The owner can close claims with disableMint (line 638).
+mint (Hook.sol 534-543) requires the receiver has not claimed and _mintEnabled is true, hashes (amount, receiver), recovers the signer with ecrecover (recoverSigner, line 554) and requires it equal _signerAddress (line 538), then moves the amount from _signerAddress's own balance to the receiver (line 541). _signerAddress is written only in the constructor (line 499); no function writes it and the contract is not upgradeable. The signer 0x0be6...40a6 is also the owner, a plain account with no code, holding about 95% of the supply. _mintEnabled is set (storage slot 13 holds 0x0109: decimals 9 and the flag 1). Anyone can call mint, so claimants submit the signatures, but what they receive is the signer's own tokens: if the signer's account takes real code and does not vouch, the signer keeps its tokens and can still pay any claimant by a direct transfer. The one who loses is the claimant, who cannot make the signer vouch or pay: unfixed third-party. The owner can close claims with disableMint (line 638).
 
 ### Checks
 
@@ -192,3 +208,4 @@ mint (Hook.sol 534-543) requires the receiver has not claimed and _mintEnabled i
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4883, #4903).

@@ -252,6 +252,25 @@ checks:
   says: 'the ERC-1271 selector is not in the runtime code: no alternative check for an account with code'
   for:
   - notes
+- id: "reselect-owner"
+  call: "0xadcaa90cabdc730855064d5b0f5242c16a9b7e10"
+  data: "0xfa37315c0000000000000000000000000000000000000000000000000000000000000af50000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000100000000000000000000000000000000000000000000000000000000001000020000000000000000000000000000000000000000000000000000000000100003000000000000000000000000000000000000000000000000000000000010000400000000000000000000000000000000000000000000000000000000001000050000000000000000000000000000000000000000000000000000000000100006000000000000000000000000000000000000000000000000000000000010000700000000000000000000000000000000000000000000000000000000001000080000000000000000000000000000000000000000000000000000000000100009000000000000000000000000000000000000000000000000000000000010000a000000000000000000000000000000000000000000000000000000000010000b"
+  from: "0xf98e8601a1eef3bce943f9b002e83db8a0951aa5"
+  is: "0x"
+  says: "an owner's plain call replaces round 2805's selected relayers"
+  for:
+  - action
+  - justification
+  - notes
+  - what
+- id: "reselect-other"
+  call: "0xadcaa90cabdc730855064d5b0f5242c16a9b7e10"
+  data: "0xfa37315c0000000000000000000000000000000000000000000000000000000000000af50000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000100000000000000000000000000000000000000000000000000000000001000020000000000000000000000000000000000000000000000000000000000100003000000000000000000000000000000000000000000000000000000000010000400000000000000000000000000000000000000000000000000000000001000050000000000000000000000000000000000000000000000000000000000100006000000000000000000000000000000000000000000000000000000000010000700000000000000000000000000000000000000000000000000000000001000080000000000000000000000000000000000000000000000000000000000100009000000000000000000000000000000000000000000000000000000000010000a000000000000000000000000000000000000000000000000000000000010000b"
+  from: "0x00000000000000000000000000000000000000aa"
+  reverts_with: "Only Owner"
+  says: "the same call from another account reverts"
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -290,6 +309,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the refuter's settled facts hold on the node: the batch entry recovers one signature per selected relayer against the authority's current selection, round 2805 was submitted by a selected relayer 18 blocks before the pin, one migrated key fails the whole advance, the owners pair carries the owner flag on the authority and its registerOwner passes the Only Owner gate, so the replacement path supports the covered reading with no unfixed"
   claims: "430f6e62dc466accb4856289777d205d6ec6ff2d1aafd14ccdd299ecf73a29f5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: an owner's plain call to 0xfa37315c replaces the round's selected relayers (run at the block; a stranger reverts), so the card stays covered"
+  claims: "92878517a7fbee0cce9d00996869be4414cbcc146f508f6c702b9267308417ec"
 related: []
 ---
 
@@ -307,7 +332,7 @@ A price oracle advances its round when one call carries one signature from each 
 
 ### Mechanism
 
-The address is an EIP-1967 proxy; its implementation (20,355 bytes, unverified) carries the batch entry 0xe648dd1a, which reads the round's selected relayers from the access-control authority in slot 7 (0xadcaa90cabdc730855064d5b0f5242c16a9b7e10), staticcalls the precompile with all remaining gas for each signature, and requires the recovered set to equal the selected set (the 'relayers sort', 'not contain' and 'round up recover' reverts). A submission carries exactly one signature per selected relayer; round 2805 was submitted 18 blocks before the pinned block by relayer 0xfA5a1F6079bc27Aa50C96a066dc27f92A58ec5C8, one of the twelve. One migrated key therefore fails the whole round advance. The authority's selection is governed by the owners pair (get_owners(): the EOA 0xf98e8601a1eef3bce943f9b002e83db8a0951aa5 and the contract 0xfdf0f03168391f996fa8d1fe6d62f4a41ab42dbc), which carries the same owner flag on the authority; registerOwner/revokeOwner behind the 'Only Owner' gate replace this contract's own lists. The runtime code has no ERC-1271 selector and no fixed-gas staticcall.
+The address is an EIP-1967 proxy; its implementation (20,355 bytes, unverified) carries the batch entry 0xe648dd1a, which reads the round's selected relayers from the access-control authority in slot 7 (0xadcaa90cabdc730855064d5b0f5242c16a9b7e10), staticcalls the precompile with all remaining gas for each signature, and requires the recovered set to equal the selected set (the 'relayers sort', 'not contain' and 'round up recover' reverts). A submission carries exactly one signature per selected relayer; round 2805 was submitted 18 blocks before the pinned block by relayer 0xfA5a1F6079bc27Aa50C96a066dc27f92A58ec5C8, one of the twelve. One migrated key therefore fails the whole round advance. The authority's selection is governed by the owners pair (get_owners(): the EOA 0xf98e8601a1eef3bce943f9b002e83db8a0951aa5 and the contract 0xfdf0f03168391f996fa8d1fe6d62f4a41ab42dbc), which carries the same owner flag on the authority; an owner's call to 0xfa37315c(round, addresses) replaces the round's selected relayers with no signature: run at the block, the new keys read as selected and the old ones do not. registerOwner/revokeOwner replace only the management lists. The runtime code has no ERC-1271 selector and no fixed-gas staticcall.
 
 ### Checks
 
@@ -322,3 +347,4 @@ The address is an EIP-1967 proxy; its implementation (20,355 bytes, unverified) 
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: the owner's direct replacement of the selected relayers run and added as checks (#4903).

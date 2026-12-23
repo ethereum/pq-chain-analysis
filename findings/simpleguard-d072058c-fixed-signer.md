@@ -4,7 +4,7 @@ format: 2
 title: SimpleGuard stops approving callers if its fixed key takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the compliance key's holder moves its account to real code; no function replaces it.
+justification: 'If the fixed compliance key''s account takes real code, callers lose their approvals; they cannot make it vouch.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Keep the compliance account free of real code, or deploy a new SimpleGuard with a new compliance key first.
 evidence_level: source
 checks:
@@ -100,6 +101,8 @@ checks:
     {
   says: confirmPendingCaller is external and recovers the signer of keccak256 of the message alone
   for:
+  - justification
+  - notes
   - what
 - id: no-1271
   bytecode: '0xd072058c5ebfa51df23476a7be1f8588d0c30bc5'
@@ -186,12 +189,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checks pass: confirmPendingCaller compares ecrecover to the constructor-fixed compliance key over keccak256(message) with no sender binding, so the key can send it and vouch; covered"
   claims: "3b148672d46113eb4842889365ab7ab6692ec62ca9a1959545cc38e1c2404109"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: compliance is set only in the constructor; the caller waiting for approval loses and cannot make the key vouch"
+  claims: "0e426696d67505aec2e902f1bc5ce668bd6e020743da20e0cfc73705568c6c96"
 related: []
 ---
 
 ## What happens
 
-SimpleGuard approves a caller after three ECDSA signatures from its compliance key. The owner can mark callers pending; the key is fixed at deployment and no function changes it. If its account takes real code, confirmations fail unless its code vouches for them; EIP-7702 delegations still work.
+SimpleGuard approves a caller after three ECDSA signatures from a compliance key fixed at deployment. If that key's account takes real code, confirmations fail: callers waiting for approval lose it, the key does not, and they cannot make it vouch. EIP-7702 delegations still work.
 
 ## Evidence
 
@@ -203,7 +212,7 @@ SimpleGuard approves a caller after three ECDSA signatures from its compliance k
 
 ### Mechanism
 
-SimpleGuard stores owner and compliance, both written only in the constructor (src/SimpleGuard.sol lines 22-25). The owner marks a caller pending with approvePendingCaller (lines 27-31). confirmPendingCaller (lines 33-56) takes a 65-byte signature over keccak256(_message), recovers the signer with ecrecover (line 44), requires it to equal compliance (line 46), marks the signature used (line 48), increments complianceCount[_caller] (line 50), and at 3 sets approvedCallers[_caller] (lines 52-54). canExecute (lines 58-63) consumes the approval and resets the count. The verified source is one 64-line file; compliance is written only at line 24 and owner only at line 23; there is no other function, upgrade path or delegatecall. Under EIP-8151 a recovery returns no address for an account with real code, so a compliance account with real code fails line 46 (compliance is nonzero). confirmPendingCaller is external and its signed digest is keccak256(_message) alone without binding the sender, so the compliance account can send the confirming transaction itself and its code can vouch under the amended text; an EIP-7702 delegation still recovers.
+SimpleGuard stores owner and compliance, both written only in the constructor (src/SimpleGuard.sol lines 22-25). The owner marks a caller pending with approvePendingCaller (lines 27-31). confirmPendingCaller (lines 33-56) takes a 65-byte signature over keccak256(_message), recovers the signer with ecrecover (line 44), requires it to equal compliance (line 46), marks the signature used (line 48), increments complianceCount[_caller] (line 50), and at 3 sets approvedCallers[_caller] (lines 52-54). canExecute (lines 58-63) consumes the approval and resets the count. The verified source is one 64-line file; compliance is written only at line 24 and owner only at line 23; there is no other function, upgrade path or delegatecall. Under EIP-8151 a recovery returns no address for an account with real code, so a compliance account with real code fails line 46 (compliance is nonzero). confirmPendingCaller is external and its signed digest is keccak256(_message) alone without binding the sender. Amended text: the compliance account could send it and vouch, but the caller who waits for approval loses and cannot make it do so: unfixed third-party. An EIP-7702 delegation still recovers.
 
 ### Checks
 
@@ -212,10 +221,10 @@ SimpleGuard stores owner and compliance, both written only in the constructor (s
 - Ruled out: a failed recovery matching: compliance() is 0x5f69044cb194bce97489250f11f5c4f8c3e1f5d0, nonzero, so the zero address ecrecover returns for an account with real code does not pass line 46 (compliance, match).
 - Ruled out: a function that replaces the key or an upgrade: the whole verified source is one 64-line file; compliance is written only in the constructor (ctor), owner only there too, and the tool read no proxy, no DELEGATECALL and no upgrade selector.
 - Ruled out: the signed path is live at the block: approvePendingCaller is owner-only and the owner is an account with no code that has sent 18 transactions (owner, owner-code, owner-nonce), so it can mark a caller pending at any time; there is no pause, cap or window.
-- Ruled out: the amended EIP-8151 not covering it: confirmPendingCaller is external with its signed digest over keccak256(_message) alone, so the compliance account can send the confirming transaction itself and vouch (public); no unfixed.
 - Ruled out: a second root issue: the recovered address is compared with the stored compliance address, not the caller or a user, and the call forwards all gas to the precompile, so this is a fixed signer rather than a signed shortcut or a gas limit.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4883, #4903).
