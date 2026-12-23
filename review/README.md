@@ -178,7 +178,12 @@ For each row you hold:
      verdict for its current text, and records the accepted check in the card it files, which the gate asks for. It
      also never replaces a card your row did not file that is already confirmed or read at a later block: settle the
      row `covered --by` that card's id, or correct that card in a pull request of its own.
-5. **Copies in use.** When an author shows this address is not in use but other addresses running its code are,
+5. **Copies in use.** A removal that rests on this address not being in use (an implementation, an idle or retired
+   copy) or on its own state (a key unset, a sale ended, a path closed) says nothing of the other addresses that run
+   its code: their state is their own (#4064: 286 code families were named only by such removals). Its draft says so
+   (`rests_on`, `AUTHOR.md`) and names the live ones in `copies_in_use` (the dossier's `copies`, the study's family
+   members in `data/runs.tsv.gz`, or `tools/copies.py`'s list), or `[]` when none is live; `review.sheet settle --as
+   removed` refuses it until one address it names has a row that is not settled `removed` or `moved`, or a card. When other addresses running its code are live,
    settle this one `removed` and add one row for the copy in use that holds the most, counting priced tokens as
    `value.usd` does (`$R review.rows add 'ISSUE|0xADDRESS' --from 'KEY' --who reader-1 --note "..."`). Its card is the
    family's. List the other copies on your task, each with what runs there read at the block (its implementation slot
