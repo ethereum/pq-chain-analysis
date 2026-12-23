@@ -20,6 +20,7 @@ contract:
   admin: '0xdd11a126e85abe70fea0d970bd1175316e7acd05'
 value:
   usd: 415
+  whose: operator
   basis: held
 activity:
   txs_90d: 2
@@ -94,6 +95,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0x48fe8692397772ecc0ab8f021159ccb26434da44"
+  file: "contracts/astros.sol"
+  line: 85
+  has: "payable(0x7F41CFb3D9241D6f968DB494Eb0a6138001390F4).transfer("
+  says: "the sale proceeds go to one fixed address"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -108,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyers hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "7241b4960f43be43473643db205ef24adafb4354c1b1cf13f1924d976c769837"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyers hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "0783430c3404688915b92bd99344e44096867e60b7463a511a388422ef36af7b"
 related: []
 ---
 

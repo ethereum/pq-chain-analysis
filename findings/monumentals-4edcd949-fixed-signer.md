@@ -20,6 +20,7 @@ contract:
   admin: '0x30fabc9c95fd74bcf92726569096747d189dbcea'
 value:
   usd: 3
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -94,6 +95,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0x4edcd9491799bc9b13e688c7ef11356c34d739a6"
+  file: "Monumentals.sol"
+  line: 1824
+  has: "function withdrawAll() public onlyOwner {"
+  says: "only the owner takes out the whole ETH balance"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -108,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presale buyers hold the key's signature and lose the presale mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "8fd28c8b06c93e43ab0e387621a540eb54231d2deca22d6c51f25a72832c2fc4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presale buyers hold the key's signature and lose the presale mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "0a8df8608bbb683e0c405a0b193cb62aa476ebd4ea4946fb8b8c8a8d255dd59c"
 related: []
 ---
 

@@ -20,6 +20,7 @@ contract:
   admin: '0x2aecc6ed8cf7d24a4e0322f6a1cbe6fa969e048c'
 value:
   usd: 397
+  whose: operator
   basis: held
 activity:
   txs_90d: 2
@@ -94,6 +95,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0x10efec00f45f918c1f7095306c5f84a22b810023"
+  file: "contracts/PixelPrimeApes.sol"
+  line: 144
+  has: "function withdrawFunds() external onlyOwner nonReentrant {"
+  says: "only the owner takes out the whole ETH balance"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -108,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyers hold the key's signature and lose the presale mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "1192ba30293b36b83f3cf9bc7a8e2f6de7d56447ce7c3496ccc201698c20d677"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyers hold the key's signature and lose the presale mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "3bde09dd32cc385b82862f54f6234d48115ad784a17cd81a93677434747f3e0e"
 related: []
 ---
 

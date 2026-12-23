@@ -20,6 +20,7 @@ contract:
   admin: '0xbd56dba641a856a0afa8dc05bfe52368965bb04b'
 value:
   usd: 56
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -94,6 +95,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0x1c6def2af6a7982c08808901049d44e89f8be026"
+  file: "ArticleToken.sol"
+  line: 2348
+  has: "pendingWithdrawals[fundsRecipient] += msg.value;"
+  says: "every mint payment is credited to the funds recipient set at deployment"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -108,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "008e8b7eeaab8a4b3aa4ac0932f0a0fb334c9cb867e8010d8b4a7c29d2e38776"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: minters hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "f610426e8215239b772b7fc9ff9928faed168e10d401aefcb0138743b625696f"
 related: []
 ---
 

@@ -20,6 +20,7 @@ contract:
   admin: '0x14f36d9f6fdbc00d92591b35ed410c0f65d216d4'
 value:
   usd: 401
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -94,6 +95,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0x7e0b5148048ff5af376f29d3fd1011a7ff72e4d6"
+  file: "contracts/parallel.sol"
+  line: 219
+  has: "function withdraw() external onlyOwner {"
+  says: "only the owner takes out the whole ETH balance"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -108,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "36f6855ad4171a38cf8f5efc6c6a59bde340f2743bd5cc1e87b67957ac249603"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: minters hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "d4ee4360ac9734908ac62509c782855131752580317e2fe0c961db743a40df33"
 related: []
 ---
 

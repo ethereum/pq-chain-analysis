@@ -20,6 +20,7 @@ contract:
   admin: '0x239ce3b4bedc7b9b5e5efb1c3a45d54655e87c92'
 value:
   usd: 90
+  whose: operator
   basis: held
 activity:
   txs_90d: 159
@@ -84,6 +85,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0x9e8b85dbb082255bd81c5b25323b694bc799a616"
+  file: "contracts/CerealClub.sol"
+  line: 250
+  has: "payable(owner()).transfer(address(this).balance);"
+  says: "only the owner takes out the whole ETH balance"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -98,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presale buyers hold the key's signature and lose the presale mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "e6750b52acf425ddbe2785b662c0702c1684f5bb281aa3bb644472d67ec6d0e4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presale buyers hold the key's signature and lose the presale mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "cdee872064d760667bad88526fa819d7e3e88710decac32b045221b487906a98"
 related: []
 ---
 

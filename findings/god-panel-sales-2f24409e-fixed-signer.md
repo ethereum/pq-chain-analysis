@@ -20,6 +20,7 @@ contract:
   admin: '0xbc28e36160fa592bea6ba851c43deae506a5ea1c'
 value:
   usd: 3
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -129,6 +130,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0x2f24409edd57d5e01f54b15882768eb3bc2fc39c"
+  file: "contracts/ssp/recovery.sol"
+  line: 16
+  has: "function retrieveERC20(address _tracker, uint256 amount)"
+  says: "only the owner takes out the tokens held"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -162,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyers hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "0c83fa29a63bb70d57e1858c2b4c510c10f8a2d3d0a699e8262b9d09d4e88669"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyers hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "9baabdd87d92df0241aaa8c1bb809f30e073e1c8e3766e9c876b6df74286cf6a"
 related: []
 ---
 

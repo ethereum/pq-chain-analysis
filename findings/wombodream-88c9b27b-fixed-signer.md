@@ -20,6 +20,7 @@ contract:
   admin: '0xe423c611d5d53250c8441755d87e322b497d88c3'
 value:
   usd: 18
+  whose: operator
   basis: held
 activity:
   txs_90d: 6
@@ -84,6 +85,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0x88c9b27b5f7899f855770895187a0aae361d7f6d"
+  file: "WomboDream.sol"
+  line: 1632
+  has: "function withdraw() public onlyOwner {"
+  says: "only the owner takes out the whole ETH balance"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -98,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "de6a1e293fb50ed3b199be9ffda14e455f95bdc942896551259d009919340d02"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: minters hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "6073501e26416add4c21ed863bd6d7aebd492187271767d8134ac11e53a64bc3"
 related: []
 ---
 

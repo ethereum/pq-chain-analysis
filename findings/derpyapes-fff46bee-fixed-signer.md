@@ -20,6 +20,7 @@ contract:
   admin: '0x25a30c05f79c00575196c577a0323dc9ce9ce23b'
 value:
   usd: 43
+  whose: operator
   basis: held
 activity:
   txs_90d: 50
@@ -120,6 +121,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0xfff46beea0dca55cc6bf39ec48e559160191093e"
+  file: "DerpyApes.sol"
+  line: 1689
+  has: "function withdrawAll() external onlyOwner {"
+  says: "only the owner takes out the whole ETH balance"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -156,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presale buyers hold the key's signature and lose the presale mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "0211f043d5dfa187aab8b6ce5d372425e5909270ee2bcc324c205d22b6dab18e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: presale buyers hold the key's signature and lose the presale mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "f776dfb304cea8bc906c710a231b40f70363844490215864c93508b3cedb59ac"
 related: []
 ---
 

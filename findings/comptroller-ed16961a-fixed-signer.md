@@ -20,6 +20,7 @@ contract:
   admin: '0x9c4fce80a2d6a08f7c51cd0f00a42b08a5788c72'
 value:
   usd: 139
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -84,6 +85,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0xed16961a447ed2c0f1051ce1b71afbdeb0b62444"
+  file: "comptroller.sol"
+  line: 667
+  has: "(bool success,) = contributor.call{value: _amt1}(\"\");"
+  says: "the sale proceeds go to the two contributors, not to holders"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -98,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelisted buyers hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "db2826fa7bebc9c168aa47f62b5e85b9dcbcc62122c2b0f198ded660ca7b89db"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whitelisted buyers hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "1139de05705843e530262cc43aa66e8243084fb25b54da5c84c6f22e6b1ec88b"
 related: []
 ---
 

@@ -20,6 +20,7 @@ contract:
   admin: '0x70a98009bd8ca9ce9473e2dc52d1900178e328ff'
 value:
   usd: 13
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -84,6 +85,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0x77a2ae79d314686b2a66a5cbc9f58ad1f345bbe1"
+  file: "NFTYGiFY.sol"
+  line: 1513
+  has: "function withdraw() external onlyOwner {"
+  says: "only the owner takes out the whole ETH balance"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -98,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "bf2f65ac2d2f94bb44a2d1b3c1915226b37dfc9c571513b603afccf788b7637a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: minters hold the key's signature and lose the mint; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "66628f9a9b3cd1560ade72c180610cebc100807a15fcaee415b2b64fe9575b58"
 related: []
 ---
 
