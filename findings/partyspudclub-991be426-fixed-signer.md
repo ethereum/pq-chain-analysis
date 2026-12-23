@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 2
+  whose: operator
   basis: held
 activity:
   txs_90d: 1
@@ -104,6 +105,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0x991be42680e2546ec01ebeb6790baa522681bf61"
+  file: "contracts/PartySpudClub.sol"
+  line: 205
+  has: "(bool success, ) = address_.call{value: amt_}('');"
+  says: "the sale proceeds go to the team addresses; no function returns them to buyers"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -117,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimants hold the key's signature and lose the free and discounted mints; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "1c8f4d197a1abb7964dee523e44deda9f695e67d3f3b056d13087673dbbc2225"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimants hold the key's signature and lose the free and discounted mints; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "8a1a55a6a73723fabd485eb1b648cb735c76ab35c084f8044e0ababb947a5860"
 related: []
 ---
 

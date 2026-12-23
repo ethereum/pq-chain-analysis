@@ -18,6 +18,7 @@ contract:
   copies: 1
 value:
   usd: 160
+  whose: users
   basis: held
 activity:
   txs_90d: 1
@@ -143,6 +144,12 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  tx: "0x6e263b16cc612496b85bdc1160db7f30f49b56034011649218393fc416a55045"
+  ok: true
+  says: "one plain transfer from another account brought the 160 USDC; the contract has no function that moves it"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -185,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimants hold the key's signature and lose the airdrop; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "2d4eab2dca1265544eeec9dd217ee6d4dcd8558320557235d282f09dc5062cb2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimants hold the key's signature and lose the airdrop; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "e43333c2d45b2243f833326f04787c4c276407ea3fb81b1414d0989b47548d1f"
 related: []
 ---
 

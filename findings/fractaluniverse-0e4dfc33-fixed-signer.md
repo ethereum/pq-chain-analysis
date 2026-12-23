@@ -20,6 +20,7 @@ contract:
   admin: '0xab8da4a15424e0a51b31317f3a69f76f1c4033c1'
 value:
   usd: 2
+  whose: operator
   basis: held
 activity:
   txs_90d: 5
@@ -84,6 +85,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0x0e4dfc3328f10e3c6e3016b90a68f09fb0f72293"
+  file: "FractalUniverse.sol"
+  line: 109
+  has: "function withdrawMoney() external onlyOwner nonReentrant {"
+  says: "only the owner takes out the whole ETH balance"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -98,6 +107,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimants hold the key's signature and lose the claim; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "0a6ad2b31d04327f092a21549f24493e1b4112d97758492878ed01b502268ba1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimants hold the key's signature and lose the claim; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "e0cf534aa0163f11214a8b474e79e0a0ddc5e2c836b55bec43f967dc03eab79a"
 related: []
 ---
 

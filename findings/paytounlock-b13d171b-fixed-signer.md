@@ -20,6 +20,7 @@ contract:
   admin: '0xfbc7ab8ecfb1e0a6741876a9be8414ecb8d62954'
 value:
   usd: 36
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -94,6 +95,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0xb13d171be94fd08e3100da72f6d2cad4d478b773"
+  file: "PayToUnlock.sol"
+  line: 101
+  has: "function withdraw() public payable onlyOwner {"
+  says: "only the owner takes out the whole ETH balance"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -108,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: users hold the key's signature and lose the paid unlock; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "2d9e777d71743cc458d0855926ce67c60aceb6297ccb6788ef44504fe69f8bd2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: users hold the key's signature and lose the paid unlock; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "dedcafca89570d20b65d9ea026db70614ca6ceb800d5794f1fe95f52e82e97f2"
 related: []
 ---
 

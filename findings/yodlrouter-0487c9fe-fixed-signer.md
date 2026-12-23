@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 28
+  whose: operator
   basis: held
 activity:
   txs_90d: 4187
@@ -93,6 +94,14 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  source: "0x0487c9fe08db1c21a9c3cf373a4d93623b8169ee"
+  file: "src/AbstractYodlRouter.sol"
+  line: 206
+  has: "function sweep(address token) external {"
+  says: "any token held is swept to the team's fee treasury"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -107,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: payers hold the key's signature and lose a payment at an outside rate; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "376e74607bf39e07a9dc39273781ee69906a2125ccc9f35a326f9c9bfc402ce8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payers hold the key's signature and lose a payment at an outside rate; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "5c845b3d0988d157ba37d535a99ef60d69a202b99639f976bdf662dca2deb340"
 related: []
 ---
 

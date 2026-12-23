@@ -21,6 +21,7 @@ contract:
   admin: '0x8da621b7e20ee9d5347c4dd261f5e926bffebb3a'
 value:
   usd: 7
+  whose: users
   basis: held
 activity:
   txs_90d: 23
@@ -173,6 +174,13 @@ checks:
   - what
   - justification
   - notes
+- id: "money"
+  call: "0x0511ab0979b10fb40ee32a97140182727f06c643"
+  data: "0xbedcf003"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "nothing held is owed to the collection owner; what is left was credited to affiliates"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -201,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: affiliates hold the key's signature and lose the referral; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "38acbd6bd8a025cbf5b32d7ff78e1b0df54c2a62af466dac7bbbecbdf051ab26"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: affiliates hold the key's signature and lose the referral; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "bda32e28852c9dc6fed176ed2332175a1afae295046dd47a3963110fd2883ccf"
 related: []
 ---
 
