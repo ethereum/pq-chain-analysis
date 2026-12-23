@@ -45,8 +45,13 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The relayer's real call passes one block before it was sent and fails with one digit changed; only the relayer can send, and the user keeps the direct USDC transfer."
   claims: "f248d3676f7b9f656e877e172e6930b0623f8185d49480cfe84e5e7b8dc4f411"
+- who: "skylenet:T-01a2a210-2342-75e8-b060-cad3b70348c7, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the relayer-only gate, the signature checks and the direct USDC transfer show the signer keeps its tokens and can pay the receiver, so no unfixed reason applies"
+  claims: "0e01a4973c8a9fea943172be3765ca283c970814a44a6158273c349d632e8a89"
 related: []
-unfixed: no-vouch
 checks:
 - id: relayer
   call: '0x16b628a4308c4932758bdba1f949b3d7960fa4a8'
@@ -138,7 +143,7 @@ checks:
 
 ## What happens
 
-This helper moves all the USDC a user has approved to it, on the user's signature, which only one relayer can submit. If the user's account takes real code, the signature is refused, and the user cannot vouch in the relayer's call. It can still send its USDC itself. The signed path is open.
+This helper moves a user's approved USDC on its signature, and only one relayer can submit it. If the user's account takes real code, the signature is refused. The signer keeps its USDC and can still pay the receiver directly, so the amended EIP-8151 covers this path. The signed path is open.
 
 ## Evidence
 
@@ -168,3 +173,4 @@ This helper moves all the USDC a user has approved to it, on the user's signatur
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed: the user signs, only the relayer can send.
+- 2026-12-23: dropped `unfixed: no-vouch` on the lead's 07:23 ruling on #4768: the signer loses nothing, keeps its USDC and can pay the receiver directly, so the amended EIP-8151 covers the path (#4792).
