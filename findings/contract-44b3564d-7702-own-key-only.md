@@ -70,6 +70,24 @@ checks:
   - action
   - what
   - whose
+- id: modcall
+  bytecode: '0x8da00456ffc3a0ba1a69d359ad1447b88a4285b0'
+  has: f362080ff1c17bc9f7a00acc3c091806e0cb98e11633036102be57
+  says: the delegate's execute paths also accept a call from the fixed inheritance module 0xf362080f
+  for:
+  - notes
+- id: prefix
+  bytecode: '0xf362080ff1c17bc9f7a00acc3c091806e0cb98e1'
+  has: 6017813b036121e8575f806003923c7fef0100
+  says: the module refuses unless the account's code is a 23-byte EIP-7702 delegation starting 0xef0100
+  for:
+  - notes
+- id: heirwait
+  bytecode: '0xf362080ff1c17bc9f7a00acc3c091806e0cb98e1'
+  has: 7f0000000000000000000000000000000000000000000000000000000000278d00
+  says: the module's heir waits out a fixed minimum of 30 days of inactivity
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -104,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account holds an EIP-7702 delegation to unverified logic that compares the recovered signer with its own address. All 5 checks re-ran ok on the node at block 26,438,999."
   claims: "6f6be710581138f9936d1768a393f9406fccda14c5598a00d4f3ee1bd05ed2d5"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude (Anthropic)"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Delegate 0x8da00456 recovers only to ADDRESS; its inheritance module 0xf362080f acts only while the account's code is a 0xef0100 delegation, so the heir path ends with real code."
+  claims: "eb74b73b7224c18c2107937937536d6334082f55703ed591824077a3492bbeb7"
 related: []
 ---
 
@@ -119,7 +143,7 @@ This account runs delegated smart-account logic that accepts a signature only wh
 
 ### Mechanism
 
-The account's code is an EIP-7702 delegation indicator to 0x8da0...85b0 (unverified, 6,922 bytes). That logic exposes isValidSignature (0x1626ba7e) and validateUserOp (0x19822f7c, callable only by EntryPoint v0.8 0x4337...f108). Both recover a signature through the ecrecover precompile with all remaining gas (PUSH1 1, GAS, STATICCALL) and compare the result with ADDRESS (AND ADDRESS SUB JUMPI at 0x0f1f and 0x104b). Execute functions accept only the account itself or the EntryPoint, plus a call from the fixed module 0xf362...98e1, which itself requires the caller to carry an EIP-7702 delegation prefix.
+The account's code is an EIP-7702 delegation indicator to 0x8da0...85b0 (unverified, 6,922 bytes). That logic exposes isValidSignature (0x1626ba7e) and validateUserOp (0x19822f7c, callable only by EntryPoint v0.8 0x4337...f108). Both recover a signature through the ecrecover precompile with all remaining gas (PUSH1 1, GAS, STATICCALL) and compare the result with ADDRESS (AND ADDRESS SUB JUMPI at 0x0f1f and 0x104b). Execute functions accept only the account itself or the EntryPoint, plus, as the heir path, calls from the fixed inheritance module 0xf362080ff1c17bc9f7a00acc3c091806e0cb98e1 (delegate 0x02b0, 0x0d0d), which moves the account's value when its stored heir calls (module 0x0e85, 0x18cf) after at least 30 days of the account's inactivity and a claim delay of at least 7 days; the module first requires the account's code to be a 23-byte EIP-7702 delegation starting 0xef0100 (module 0x2190), so the heir path ends when the account takes real code and does not reach the locked value. The DelegationManager path needs a delegation the account signed, checked by its own isValidSignature.
 
 ### Checks
 
@@ -133,3 +157,4 @@ The account's code is an EIP-7702 delegation indicator to 0x8da0...85b0 (unverif
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: #3864: the heir path of the inheritance module 0xf362080f named, with bytecode checks: it needs the account's EIP-7702 delegation prefix (the module checks the account, not its caller), so it ends with real code (lead's ruling on #3864, 05:39 UTC).

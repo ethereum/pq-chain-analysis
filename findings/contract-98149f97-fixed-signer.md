@@ -1,11 +1,11 @@
 ---
 id: contract-98149f97-fixed-signer
 format: 2
-title: Fixed owner key moving to real code would let anyone use this contract
+title: 'Fixed owner key: if it takes code, anyone could pass with a junk signature'
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the owner moves its account to real code; the owner cannot be replaced, so it must
-  not.
+justification: Breaks only if the owner key takes code; it cannot vouch in a stranger's transaction, so a junk signature
+  would pass.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
+unfixed: third-party
 action: Withdraw what it holds and retire it before the owner's account takes real code; an EIP-7702 delegation
   keeps working.
 evidence_level: bytecode
@@ -224,12 +225,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixed owner from stored v,r,s (owner-slots, owner-hash; only SSTOREs hit nonce map slot 3), live EOA owner, no setter or pause; zero-owner and zero-pass show invalid signatures pass"
   claims: "9cd2d0d12b27275880cf5d54658ab81b871f0486b2a537a3d16e99acae983d5c"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
+  claims: "9714553e2692a65327fed0c3f9ba7ec24683501857e566024ae0b5eb86599505"
 related: []
 ---
 
 ## What happens
 
-Its owner, recovered from a signature stored at deployment, signs each batch of calls and each ETH withdrawal. No function replaces that owner, an account without code, and no pause applies. If it takes real code, the owner reads as zero and invalid signatures pass.
+Its owner, recovered from a signature stored at deployment, signs each batch of calls and each ETH withdrawal. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
 
 ## Evidence
 
@@ -240,7 +247,7 @@ Its owner, recovered from a signature stored at deployment, signs each batch of 
 
 ### Mechanism
 
-owner() calls the precompile with a constant hash and v, r, s from slots 0, 1, 2; no function rewrites those slots. The fallback, for calldata of at least 117 bytes, reads r, s, v, a nonce and an executor address, requires the caller to be that executor and the nonce unused, recovers an EIP-191 hash of chain id, this address, nonce, executor and the batch, and if it equals owner() marks the nonce and makes each listed call with zero value. 0x56c91c6f(r, s, v, nonce, caller) requires the caller to be the named address, the same nonce and signature check, then sends the whole ETH balance to owner(). Each recovery writes zero to its output buffer first, so a recovery that returns nothing reads as the zero address, and the comparison has no zero check. Under EIP-8151 an owner with real code makes owner() zero, and any invalid signature also recovers zero, so both checks pass for anyone; the withdrawal then sends the ETH to the zero address.
+owner() calls the precompile with a constant hash and v, r, s from slots 0, 1, 2; no function rewrites those slots. The fallback, for calldata of at least 117 bytes, reads r, s, v, a nonce and an executor address, requires the caller to be that executor and the nonce unused, recovers an EIP-191 hash of chain id, this address, nonce, executor and the batch, and if it equals owner() marks the nonce and makes each listed call with zero value. 0x56c91c6f(r, s, v, nonce, caller) requires the caller to be the named address, the same nonce and signature check, then sends the whole ETH balance to owner(). Each recovery writes zero to its output buffer first, so a recovery that returns nothing reads as the zero address, and the comparison has no zero check. Under EIP-8151 an owner with real code makes owner() read zero, which a junk signature also recovers; the vouch would not help, as a stranger's transaction runs no owner code and the stranger would gain. Recoveries get all gas, so 5,900 gas cold would stop nothing.
 
 ### Checks
 
@@ -254,3 +261,4 @@ owner() calls the precompile with a constant hash and v, r, s from slots 0, 1, 2
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151.

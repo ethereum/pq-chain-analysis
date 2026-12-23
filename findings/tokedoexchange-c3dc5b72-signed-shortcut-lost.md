@@ -1,11 +1,11 @@
 ---
 id: tokedoexchange-c3dc5b72-signed-shortcut-lost
 format: 2
-title: Tokedo users whose accounts take real code lose signed trades and withdrawals
+title: Tokedo users with real code cannot trade, but can still withdraw themselves
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a user moves to real code; a direct withdrawal stays, but it sends ether with only
-  2,300 gas.
+justification: 'Breaks only for a user with real code: an admin sends the signed calls, so it cannot vouch; its own exit
+  still pays.'
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -26,9 +26,10 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
-action: Tell depositors to withdraw before moving their accounts to real code; the direct exit sends ether with
-  only 2,300 gas.
+impact: liveness
+unfixed: no-vouch
+action: Tell users to exit with emergencyWithdraw, which needs no signature; trades and admin withdrawals refuse real
+  code.
 evidence_level: source
 checks:
 - id: withdraw-sig
@@ -49,6 +50,8 @@ checks:
   has: public onlyAdmin returns (bool success)
   says: only an admin can call adminWithdraw
   for:
+  - evidence-1
+  - justification
   - what
 - id: maker-sig
   source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
@@ -58,6 +61,7 @@ checks:
   says: adminTrade requires each maker's ECDSA signature
   for:
   - evidence-1
+  - justification
   - what
 - id: taker-sig
   source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
@@ -67,6 +71,7 @@ checks:
   says: adminTrade requires the taker's ECDSA signature
   for:
   - evidence-1
+  - justification
   - what
 - id: trade-admin
   source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
@@ -75,6 +80,8 @@ checks:
   has: bytes32[] _rs) public onlyAdmin returns (bool success)
   says: only an admin can call adminTrade
   for:
+  - evidence-1
+  - justification
   - what
 - id: admin-set
   call: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
@@ -107,6 +114,7 @@ checks:
   says: the fee account at the block
   for:
   - whose
+  - notes
 - id: fee-eth
   call: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
   fn: tokens(address,address)(uint256)
@@ -122,11 +130,11 @@ checks:
   file: TokedoExchange.sol
   line: 228
   has: require(now.sub(lastActiveTransaction[msg.sender]) > inactivityReleasePeriod
-  says: emergencyWithdraw pays the caller without a signature once it has been inactive longer than the release
-    period
+  says: emergencyWithdraw pays the caller without a signature once it has been inactive longer than the release period
   for:
   - action
   - evidence-2
+  - justification
   - what
 - id: period
   call: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
@@ -143,10 +151,8 @@ checks:
   has: require(msg.sender.send(_amount), "msg.sender.send(_amount)");
   says: the direct exit pays ether by send, which forwards 2,300 gas
   for:
-  - action
   - evidence-2
-  - justification
-  - what
+  - notes
 - id: team
   source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
   file: TokedoExchange.sol
@@ -155,6 +161,122 @@ checks:
   says: the verified source names the contract Tokedo's exchange
   for:
   - project
+- id: gate
+  source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
+  file: TokedoExchange.sol
+  lines:
+  - 61
+  - 64
+  has: require(admins[msg.sender] && msg.sender != owner
+  says: only an account the owner listed as admin passes, and never the owner
+  for:
+  - what
+  - justification
+  - evidence-1
+- id: signed-sender
+  call: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
+  data: '0x7822383e000000000000000000000000c5d350b854a6cff0fc5a38a115a90c774dcae1b900000000000000000000000000000000000000000000000238fd42c5cf040000000000000000000000000000c6412c402908df5a37dc2f88ea607d7efb40bd2d0000000000000000000000000000000000000000000000000000016cb57bfc15000000000000000000000000000000000000000000000000000000000000001cf3c1d2cf7f1d6a90dd6e2b3fc6bb207628c636e923d7866811bcf8cf06f1dac1711d5dfc2cebfc09ed68edca0b8d8625228413e3420bf4e1575d81278d0cab740000000000000000000000000000000000000000000000000c2f74b6b870c7ce0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x23312923b35eec01f8fcf4d4fe059865628a1d3d'
+  at: 8395339
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: the last signed trade found, one block earlier, passes when its real sender sends it
+  for:
+  - notes
+  - evidence-1
+- id: signed-other
+  call: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
+  data: '0x7822383e000000000000000000000000c5d350b854a6cff0fc5a38a115a90c774dcae1b900000000000000000000000000000000000000000000000238fd42c5cf040000000000000000000000000000c6412c402908df5a37dc2f88ea607d7efb40bd2d0000000000000000000000000000000000000000000000000000016cb57bfc15000000000000000000000000000000000000000000000000000000000000001cf3c1d2cf7f1d6a90dd6e2b3fc6bb207628c636e923d7866811bcf8cf06f1dac1711d5dfc2cebfc09ed68edca0b8d8625228413e3420bf4e1575d81278d0cab740000000000000000000000000000000000000000000000000c2f74b6b870c7ce0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000beef'
+  at: 8395339
+  reverts_with: admins[msg.sender]
+  says: the same call reverts when another account sends it
+  for:
+  - justification
+  - evidence-1
+  - notes
+- id: signed-tx
+  tx: '0xe8d4d1b6a7cd1dfd77d5289bf20f9f52d3a35a18bce2f81ce1e089d7a17d62dc'
+  to: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
+  ok: true
+  says: the last signed trade found on chain
+  for:
+  - notes
+- id: fee-with
+  source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
+  file: TokedoExchange.sol
+  lines:
+  - 269
+  - 275
+  has: tokens[_token][feeAccount] = tokens[_token][feeAccount].add(fee);
+  says: an admin withdrawal credits its fee to feeAccount
+  for:
+  - notes
+- id: fee-trade
+  source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
+  file: TokedoExchange.sol
+  lines:
+  - 508
+  - 537
+  has: tokens[_addresses[1]][feeAccount] = tokens[_addresses[1]][feeAccount].add(amount[4]);
+  says: a settled trade credits its fees there too
+  for:
+  - notes
+- id: cap
+  source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
+  file: TokedoExchange.sol
+  lines:
+  - 121
+  - 123
+  has: require(_expiry < 26 weeks
+  says: an admin sets the idle wait, always under 26 weeks
+  for:
+  - what
+  - evidence-2
+- id: clock-admin
+  source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
+  file: TokedoExchange.sol
+  lines:
+  - 161
+  - 163
+  has: lastActiveTransaction[_user] = now;
+  says: an admin restarts a user's wait only after the user's signature passed
+  for:
+  - what
+  - notes
+- id: clock-adminw
+  source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
+  file: TokedoExchange.sol
+  line: 285
+  has: lastActiveTransaction[_user] = now;
+  says: adminWithdraw restarts it, also after the signature
+  for:
+  - notes
+- id: clock-trade
+  source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
+  file: TokedoExchange.sol
+  lines:
+  - 566
+  - 595
+  has: lastActiveTransaction[_addresses[2]] = now;
+  says: so does adminTrade for both users
+  for:
+  - notes
+- id: clock-ether
+  source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
+  file: TokedoExchange.sol
+  line: 216
+  has: if(msg.sender == _beneficiary) lastActiveTransaction[msg.sender] = now;
+  says: another account's ether deposit does not restart it
+  for:
+  - notes
+- id: clock-token
+  source: '0xc3dc5b72cba5922b95ebc81606b2581e577feca0'
+  file: TokedoExchange.sol
+  line: 200
+  has: if(tx.origin == _beneficiary) lastActiveTransaction[tx.origin] = now;
+  says: another account's token deposit does not restart it
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -166,54 +288,77 @@ reviews:
   date: 2026-12-10
   by: ai-assisted
   verdict: refuted
-  note: 'disagree: what-1: the card describes a running exchange, but the relayer admin''s nonce has stayed at 43
-    since block 9,000,000 and the last recovery was in 2019. The card should say the exchange has been dormant since
-    2019, so in practice depositors'' working exit is already emergencyWithdraw, and a live owner could appoint
-    a new admin to restart it.'
+  note: 'disagree: what-1: the card describes a running exchange, but the relayer admin''s nonce has stayed at 43 since
+    block 9,000,000 and the last recovery was in 2019. The card should say the exchange has been dormant since 2019,
+    so in practice depositors'' working exit is already emergencyWithdraw, and a live owner could appoint a new admin
+    to restart it.'
 - who: reader-30, the reader who settled the row
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 're-rated: TokedoExchange (verified): the admin relays withdrawals and trades only with the user''s ECDSA
-    signature; a user whose account takes real code loses those signed paths but keeps the direct emergencyWithdraw
-    exit (after two idle weeks), which pays ether by send (2,300 gas), so impact funds-locked for ether: migration
-    notice, INFORMATIONAL (PQ-19), down from the study''s LOW. The refuter objected that the card should call the
-    exchange dormant, since its admin last acted in 2019: overruled, because no guard shuts the signed path (the
-    admin is set and a key is presumed live) and the card states no activity, which no check could back. No edit.'
-- who: "reader-30"
+  note: 're-rated: TokedoExchange (verified): the admin relays withdrawals and trades only with the user''s ECDSA signature;
+    a user whose account takes real code loses those signed paths but keeps the direct emergencyWithdraw exit (after
+    two idle weeks), which pays ether by send (2,300 gas), so impact funds-locked for ether: migration notice, INFORMATIONAL
+    (PQ-19), down from the study''s LOW. The refuter objected that the card should call the exchange dormant, since its
+    admin last acted in 2019: overruled, because no guard shuts the signed path (the admin is set and a key is presumed
+    live) and the card states no activity, which no check could back. No edit.'
+- who: reader-30
   date: 2026-12-10
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: adminWithdraw/adminTrade require ecrecover == the named user (TokedoExchange.sol:260,390,579); emergencyWithdraw (226-241) pays unsigned after inactivityReleasePeriod (1209600 at block), ether by send"
-  claims: "05336e774b9734d9575f1239411277e7cf9ea14c2af7a09506bf9baf7c529314"
+  note: 'tools/verify_card.py, another model, from --prepare: adminWithdraw/adminTrade require ecrecover == the named
+    user (TokedoExchange.sol:260,390,579); emergencyWithdraw (226-241) pays unsigned after inactivityReleasePeriod (1209600
+    at block), ether by send'
+  claims: 05336e774b9734d9575f1239411277e7cf9ea14c2af7a09506bf9baf7c529314
+- who: skylenet:T-01a28f1f-6d4d-70b1-a528-dfd5c5b54c1b, DeepSeek
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: 'fixed: the user sends emergencyWithdraw itself after the idle period (no signature), so its code runs first
+    and warms it for the 2,300-gas send; the admin''s signed withdrawal is vouched by the user''s wallet when the admin
+    calls it first.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only a set party sends the signed call; its sender passes and another account reverts. Direct exit, wait cap and fee receiver are each backed by a check. Checks and header facts re-ran ok."
+  claims: "d5d82c83f4c57166bdb90b5e7be2a9d3834a60557e7326da5958b81c7c6bbc07"
 related: []
 ---
 
 ## What happens
 
-Tokedo's exchange holds users' deposits; its admin trades and withdraws them only with the user's ECDSA signature. A user whose account takes real code loses both; an EIP-7702 delegation still works. After two idle weeks the user can still withdraw directly, but ether comes by a 2,300-gas transfer.
+An admin settles trades and quick withdrawals on users' signatures. A user with real code cannot vouch in the admin's call, so both refuse it. It keeps its money: emergencyWithdraw pays the caller without a signature after an idle wait of 2 weeks now, under 26 weeks at most.
 
 ## Evidence
 
-- [adminWithdraw](https://etherscan.io/address/0xc3dc5b72cba5922b95ebc81606b2581e577feca0#code) and adminTrade require the recovered ECDSA signer to be the user named in the call.
-- [emergencyWithdraw](https://etherscan.io/address/0xc3dc5b72cba5922b95ebc81606b2581e577feca0#code) pays the caller after two idle weeks; ether goes by send, with 2,300 gas.
+- [adminTrade and adminWithdraw](https://etherscan.io/address/0xc3dc5b72cba5922b95ebc81606b2581e577feca0#code) can be sent only by an admin, and revert unless each user's signature recovers to that user.
+- [emergencyWithdraw](https://etherscan.io/address/0xc3dc5b72cba5922b95ebc81606b2581e577feca0#code) pays the caller from its own balance after the idle wait, without a signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-adminWithdraw (lines 245-289, onlyAdmin) hashes the withdrawal, requires ecrecover of the prefixed hash to equal _user (line 260), then pays _user, ether by send (line 280). adminTrade (lines 300-598, onlyAdmin) requires each maker's order signature to recover to the maker (line 390) and the taker's trade signature to recover to the taker (line 579). adminUpdateAccountActivity (line 161) does the same for activity updates; updateAccountActivity is its direct form. emergencyWithdraw (lines 226-241) takes no signature: once lastActiveTransaction is older than inactivityReleasePeriod (1,209,600 s at the block; an admin can set it below 26 weeks), it pays the caller its balance, tokens by transfer, ether by msg.sender.send (2,300 gas). Under EIP-8151 a user whose account has real code can no longer trade or use the relayed withdrawal; tokens still leave by emergencyWithdraw, ether only if the new code accepts a 2,300-gas transfer. Admin 0x2331...1d3d, an account without code, still holds admins() = true at the block; owner 0x644a...0053 has no code.
+adminTrade (TokedoExchange.sol 300-598), adminWithdraw (245-289) and adminUpdateAccountActivity (154-165) are onlyAdmin (61-64). They require ecrecover to give each maker (390), the taker (579) and the user (161, 260). With real code at a user's account the recovery is empty and the call reverts. The user does not send these calls and cannot make the admin run its code first: no-vouch under the lead's interim rule of 2026-12-21 (#209).
+
+The direct exit: emergencyWithdraw (226-241) pays msg.sender once inactivityReleasePeriod has passed since lastActiveTransaction: 1,209,600 s at the block, under 26 weeks at most (121-125, any admin). An admin cannot stretch it further for a user with real code: its three writes to that clock (163, 285, 566 and 595) come after the user's signature passed, and another account's deposits do not touch it (200, 216). ETH leaves by a 2,300-gas send (234) that the holder sends itself, so it is not a lock (#3455).
+
+What the sender earns: trades (508-537) and admin withdrawals (269-275) credit fees to feeAccount, 0xb4275b35 at the block. The sending admin 0x23312923 is another account and the contract pays it nothing.
+
+Use: the last signed trade found is of 21 August 2019 (block 8,395,340; a lead from XATU). Its sender is still an admin, so trades can be sent again.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 or code-size path for users with code: the four recoveries (lines 161, 260, 390, 579) compare ecrecover with the address directly.
+- Ruled out: covered by the vouch (the earlier reading): only an admin sends the signed calls, never the user who loses them.
+- Ruled out: funds locked: emergencyWithdraw needs no signature, and its wait has a fixed upper limit.
+- Ruled out: an ERC-1271 path for users with code: the four recoveries compare ecrecover directly.
 - Ruled out: a fixed gas amount: the recoveries are plain Solidity ecrecover calls, which forward all gas.
-- Ruled out: a direct trade path: no function trades without both signatures; trading is lost for such a user, while funds keep the direct exit.
-- Ruled out: dormancy closing the path: the dossier counts no calls in the 90 days to the block and recoveries end at block 8,395,340, but admin 0x2331...1d3d is still set and has no code, so the signed paths can run again.
+- Ruled out: a signature another party relied on: the signatures are checked in the trade itself, and a refused trade moves nothing.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209). Impact funds-locked to liveness: the holder sends its own exit (#3455), whose wait is capped (#4311).

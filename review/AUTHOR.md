@@ -178,7 +178,11 @@ You write judgment and checks. The tool writes the finding file from the dossier
   affected, only when no function and no live key can open it again (`patterns.md`, "Choosing between patterns").
 - **One card describes one address in use.** If this row's own address is not in use (an implementation never
   initialized or used alone, a retired copy) while copies of its code are, the verdict is `not-affected`: the disproof
-  says the code is not in use here, backed by checks, and names the copies in use (the reader adds each as a row).
+  says the code is not in use here, backed by checks, and names the copies in use (the reader adds a row for them).
+  A disproof says what it rests on (`rests_on`): `code` when no address that runs this code is affected; `not-in-use`
+  or `state` (this address's own state: a key unset, a sale ended, a path closed) when it holds only here. Those two
+  name in `copies_in_use` every live address that runs the same code (the dossier's `copies` and `scan`, read at the
+  block), or `[]` when none is live.
   If this address is in use, the card is about it alone: the header facts are its own, and other copies go in
   `ruled_out`.
 - **Say "real code", never just "code".** EIP-8151 still recovers an account that holds an EIP-7702 delegation, and
@@ -216,7 +220,9 @@ You write judgment and checks. The tool writes the finding file from the dossier
   callbacks is still a finding: say in What happens that the oracle's known senders have sent nothing since January
   2022, beside the code fault.
 - **Impact when the only ETH exit is a 2,300-gas transfer** (`transfer`, `send`) and the other paths need the
-  holder's signature: `funds-locked`, and the card adds "unless the new code accepts a 2,300-gas transfer".
+  holder's signature: `funds-locked` only when someone other than the holder sends the transaction that pushes it and
+  does not lose by its failure, or when you show receive code that cannot take the stipend even when warm (it writes
+  storage or forwards value). Otherwise the holder's own withdrawal takes it (`AGENTS.md`, "Severity").
 - **A fact only event logs show** (who holds a role, which prover or app is enabled, what points at this address):
   you cannot read logs. Put the exact question in `questions`; the reader reads the logs and answers in
   `feedback.md` with a check you can cite.
@@ -258,7 +264,8 @@ You write judgment and checks. The tool writes the finding file from the dossier
   further; say only "a fault usable today needs the owner's attention" in your final message, and the reader tells
   the owner privately.
 
-`not-affected`: `{"verdict": "not-affected", "disproof": {"text": "…", "checks": [ids]}, "checks": […]}`.
+`not-affected`: `{"verdict": "not-affected", "disproof": {"text": "…", "checks": [ids], "rests_on": "code|not-in-use|state"},
+"copies_in_use": ["0x…"], "checks": […]}` (`copies_in_use` only when it rests on `not-in-use` or `state`).
 `question`: `{"verdict": "question", "questions": ["…"], "checks": […]}`.
 
 ## Submit

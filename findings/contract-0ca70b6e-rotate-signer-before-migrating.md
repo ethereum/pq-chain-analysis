@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 4
 impact: liveness
+unfixed: no-vouch
 action: Replace each signer key with setSignerStatus before its account takes real code; an EIP-7702 delegation
   keeps verifying.
 evidence_level: bytecode
@@ -179,6 +180,11 @@ checks:
   says: the entry point this paymaster serves at the block
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -209,12 +215,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The runtime code calls ecrecover and looks the recovered address up in its signer list; setSignerStatus is owner-only and writes that list, and the owner is 0x610b463d..., which sent the upgrade on 2026-11-09. The paymaster holds no ETH and no deposit. PQ-17 and INFORMATIONAL fit; the card is a candidate from unverified code."
   claims: "225b10e38080bbfbfa7899a36e8d3b919721d9f04a8b6d3a0ddadfa627b67e76"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer-list member in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "106331bd8c912548ae31de7fd398810525446370d77ec03c64c6e522e2217360"
 related: []
 ---
 
 ## What happens
 
-This paymaster checks a user operation's signature by recovering the signer with ECDSA and looking it up in its signer list. Its owner can replace a signer with a call. It holds no ETH and no deposit. A signer whose account takes real code is no longer recovered, so what it signs is refused.
+This paymaster checks a user operation's signature by recovering the signer with ECDSA and looking it up in its signer list; its owner can replace a signer with a call. If a signer's account takes real code, what it signs is refused; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -246,3 +258,4 @@ The proxy is a 76-byte ERC-1967 forwarder; the code it runs, 0xdf8be9…, is unv
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

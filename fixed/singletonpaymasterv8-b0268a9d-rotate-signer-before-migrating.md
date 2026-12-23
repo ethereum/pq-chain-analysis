@@ -154,6 +154,11 @@ reviews:
     operations fail until another signer is added; an EIP-7702 delegation keeps working. It holds no ETH; its EntryPoint
     deposit is about 0.092 ETH. The signer, also the admin, should add a new signer and remove itself before its
     account takes real code. INFORMATIONAL PQ-17 (confirmed), kept from the old INFORMATIONAL entry. Refuter agreed.'
+- who: "casparschwa:T-01a289a5-377b-771f-bf53-5cdc1f1e73ed, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the signer 0x803c...cb84, an account without code that holds both the admin and the manager role (scode, sadmin, smgr), calls addSigner and removeSigner directly behind onlyAdminOrManager, a plain msg.sender role check (add, remove, gate), and installs a new signer without any signature being recovered."
 related: []
 ---
 
@@ -181,3 +186,4 @@ Both validation modes (SingletonPaymasterV7.sol, lines 150 and 176) recover the 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3781: kept in fixed/: addSigner and removeSigner replace the key by a direct caller-checked call.

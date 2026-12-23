@@ -1,10 +1,11 @@
 ---
 id: mintrich20nftcontract-0c0c75cc-fixed-signer
 format: 2
-title: MintRich token's reward fees lock if its fixed rewards signer moves to real code
+title: MintRich token's reward fees lock if its fixed rewards signer takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the rewards signer moves to real code; the signer is a constant and the clone is fixed.
+justification: Claimers submit a signature of a key fixed in the code and cannot make its account vouch; the clone is
+  fixed.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -27,7 +28,8 @@ value:
 activity:
   txs_90d: 4
 impact: funds-locked
-action: Pay out pending reward fees before moving the rewards signer to real code; an EIP-7702 delegation keeps
+unfixed: third-party
+action: Pay out pending reward fees before the rewards signer's account takes real code; an EIP-7702 delegation keeps
   working.
 evidence_level: source
 checks:
@@ -111,6 +113,46 @@ checks:
   for:
   - what
   - whose
+- id: routergate
+  source: '0x8daaebb56a513bf51b87749a69f8a9fe8c5a34f7'
+  file: src/rich/MintRich20NFTContract.sol
+  line: 239
+  has: require(msg.sender == ROUTER_ADDRESS, "Invalid caller");
+  says: only the router may call claimRewards
+  for:
+  - what
+- id: router
+  source: '0x8daaebb56a513bf51b87749a69f8a9fe8c5a34f7'
+  file: src/rich/MintRichCommonStorage.sol
+  line: 84
+  has: address internal constant ROUTER_ADDRESS = 0x6441D3675d4D04722A1e8D512B7863Da85b88294;
+  says: the router is a constant
+  for:
+  - notes
+- id: routerimpl
+  storage: '0x6441d3675d4d04722a1e8d512b7863da85b88294'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x000000000000000000000000da63b27cb5ff2cbbbf8779e9e8c9a83be4b3de2e'
+  says: the router proxy runs MintRichRewardsRouter 0xda63b27c at the block
+  for:
+  - notes
+- id: routerclaim
+  source: '0xda63b27cb5ff2cbbbf8779e9e8c9a83be4b3de2e'
+  file: src/router/MintRichRewardsRouter.sol
+  lines:
+  - 44
+  - 49
+  has: CLAIM_REWARDS_SELECTOR, msg.sender, claimInfo.totalRewards,
+  says: anyone calls claimAllRewards, which claims for the caller with the signature the caller supplies
+  for:
+  - justification
+  - what
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -132,12 +174,18 @@ reviews:
   note: 're-rated: MintRich20 NFT clone, sale closed: its 0.32 ETH of fees leave only through reward claims signed
     by the constant REWARDS_SIGNER, so they lock if that key''s account takes real code. Re-rated HIGH to INFORMATIONAL,
     PQ-17. Refuter agreed with no objection (claims also pass through a live router, which changes nothing).'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimRewards (232-256) checks the constant REWARDS_SIGNER and the router's claimAllRewards lets any claimer send, so claimers cannot make the key vouch; third-party per the 2026-12-19 ruling"
+  claims: "8cc0c2567c3f03b2e24b2f872948dc31ecb94c409f48e776ef4254158299854c"
 related: []
 ---
 
 ## What happens
 
-This MintRich token's sale is closed and it holds 0.32 ETH of trading fees. Those fees leave only through reward claims signed by one key fixed in the code. If that key's account takes real code, no claim passes and the fees stay locked; an EIP-7702 delegation keeps working.
+This MintRich token's sale is closed and it holds 0.32 ETH of trading fees. A claimer takes a share through the router with a signature of one key fixed in the code. If that key's account takes real code, claims fail: only its own code can vouch, and the claimer sends the claim.
 
 ## Evidence
 
@@ -147,16 +195,17 @@ This MintRich token's sale is closed and it holds 0.32 ETH of trading fees. Thos
 
 ### Mechanism
 
-The address is an EIP-1167 clone of 0x8daaebb5. claimRewards (MintRich20NFTContract.sol 232-256), callable only by the router 0x6441d367, recovers an EIP-712 signature with ECDSA.recover and requires it to equal REWARDS_SIGNER, a constant (MintRichCommonStorage.sol 23), then pays claimer up to totalFees - claimedFees. At the block salePhase is CLOSED, so buy and sell (checkSalePhase) revert; processSaleClosed is admin-only and spends saleBalance(), not the fee pool. The ETH balance (0.32 ETH) matches totalFees - claimedFees to within a few thousand wei, so it is the reward fee pool.
+The address is an EIP-1167 clone of 0x8daaebb5. claimRewards (MintRich20NFTContract.sol 232-256), callable only by the router 0x6441d367, recovers an EIP-712 signature with ECDSA.recover and requires it to equal REWARDS_SIGNER, a constant (MintRichCommonStorage.sol 23), then pays claimer up to totalFees - claimedFees by sendValue (all gas). The router 0x6441d367 (ERC-1967 proxy to the verified MintRichRewardsRouter 0xda63b27c) has claimAllRewards open to anyone, claiming for msg.sender with the signature it supplies (44-49). Under the amended EIP-8151 the claimer sends the transaction and loses if the check fails; warming the signer (3,000 gas, not 5,900) does not make it pass, and only the signer's own code can vouch. At the block salePhase is CLOSED, so buy and sell (checkSalePhase) revert; processSaleClosed is admin-only and spends saleBalance(), not the fee pool. The ETH balance (0.32 ETH) matches totalFees - claimedFees to within a few thousand wei, so it is the reward fee pool.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 25 addresses run this code.
 - Ruled out: an ERC-1271 path for the signer: ECDSA.recover only (line 265).
-- Ruled out: a setter or upgrade for REWARDS_SIGNER: it is a constant in a fixed clone.
+- Ruled out: a setter or upgrade for REWARDS_SIGNER: it is a constant in a fixed clone; the router's upgrade cannot change the clone's check.
 - Ruled out: the ERC-20 permit: holders can approve directly, a separate shortcut, not this card.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.

@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: no-vouch
 action: Have admins whose accounts will take real code call execute directly instead of signing user operations.
 evidence_level: source
 checks:
@@ -98,6 +99,11 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a26094-2b55-72d6-9ba9-a70cb9b2cd6b"
   date: 2026-12-10
@@ -114,12 +120,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers with ECDSA (AccountCore.sol:215); execute admits an admin directly (Space.sol:373); no active signer besides the admin"
   claims: "656b17bf710b5c06afdcc580303ec4d96341455551d40e862994e26f6ec392e2"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "b7e58d367a49fc3737dce3faf784e4a09c3fecc8154d41c5911e6e4563394ab0"
 related: []
 ---
 
 ## What happens
 
-This smart account runs a user operation only when its signer, recovered with ECDSA, is an admin or an active signer. If an admin's account takes real code, its signed operations stop working; the admin can still call execute directly.
+This smart account runs a user operation only when its signer, recovered with ECDSA, is an admin or an active signer. If an admin's account takes real code, its signed operations stop: the recovery runs before any code of the admin. The admin can still call execute directly.
 
 ## Evidence
 
@@ -148,3 +160,4 @@ The address is an ERC-1967 proxy of Space 0xe126dda0, a thirdweb-style account. 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the verified implementation (task #561).
 - 2026-12-10: second reading (#1449): active signers read; only the admin signs.
+- 2026-12-18: rewritten for the amended EIP-8151.

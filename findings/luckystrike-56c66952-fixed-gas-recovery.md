@@ -1,10 +1,11 @@
 ---
 id: luckystrike-56c66952-fixed-gas-recovery
 format: 2
-title: LuckyStrike's fixed 3,000-gas recovery stops every jackpot draw for good
+title: LuckyStrike players wait on Oraclize warming its proof signers
 status: confirmed
 severity: CRITICAL
-justification: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
+justification: The proof check has 3,000 gas; only Oraclize sends the callback, so players cannot warm the proof
+  signers.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -26,6 +27,9 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
+action: Tell players not to bet; a draw pays only if Oraclize answers again and warms the signer, and the code cannot
+  change.
 evidence_level: source
 checks:
 - id: gas
@@ -53,6 +57,23 @@ checks:
   has: function __callback(bytes32 _queryId, string _result, bytes _proof) public {
   says: the oracle callback is the only path to a jackpot draw
   for:
+  - what
+- id: cb-sender
+  source: '0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c'
+  file: LuckyStrike.sol
+  line: 2021
+  has: require(msg.sender == oraclize_cbAddress());
+  says: only Oraclize's callback address may deliver the jackpot draw
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - justification
   - what
 - id: revert
   source: '0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c'
@@ -228,23 +249,29 @@ reviews:
   rating: CRITICAL
   note: 'kept: the study lead (2026-12-01): the card now also says Provable''s two known callback senders are silent since
     early 2022 (REFUTER.md rule), backed by the sender nonce checks; nothing else changed. CRITICAL PQ-14 kept.'
+- who: "skylenet:T-01a28f1f-5ee4-7631-b36d-88218a0622ec, Amazon Ergo"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only Oraclize's callback address delivers the draw (LuckyStrike.sol:2021) and the 3,000-gas recovery fails cold, so the players whose pools are at stake cannot warm the signers; checks re-ran at the block."
+  claims: "0c8a741994c75018cb5146ac7e4a5643e514b618012185e1216d7b1dff8b75a1"
 related: []
 ---
 
 ## What happens
 
-LuckyStrike pays its jackpot pools only via an Oraclize callback that checks a proof by ecrecover. It gets a fixed 3,000 gas, so under EIP-8151 it fails; no other function pays. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+LuckyStrike pays its jackpot pools only through an Oraclize callback whose proof check has 3,000 gas: enough warm, not 5,900 cold. Only Oraclize's callback address sends it, so players cannot warm the signers, and a failed proof reverts. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
 - [safer_ecrecover](https://etherscan.io/address/0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c#code) calls the precompile with a fixed 3,000 gas.
-- [__callback](https://etherscan.io/address/0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c#code) reverts on a failed proof; only the success branch pays a jackpot pool to its winner.
+- [__callback](https://etherscan.io/address/0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c#code) reverts on a failed proof; only Oraclize's callback address may call it, and only the success branch pays a jackpot pool to its winner.
 
 ## Reviewer notes
 
 ### Mechanism
 
-__callback (line 2019) requires the Oraclize callback sender (line 2021), then reverts the whole transaction when oraclize_randomDS_proofVerify__returnCode reports a failed proof (lines 2023-2025). That check recovers the Ledger proof's signature through verifySig, which calls safer_ecrecover: call(3000, 1, ...) at line 1328, a constant 3,000 gas. Under EIP-8151 a recovery costs up to 6,100 gas, so the call always fails, the proof never verifies and every __callback reverts; only the success branch pays sum[jackpotType] to the winner and zeroes the pool (lines 2053, 2072). The four jackpot pools (daily, weekly, monthly, yearly) hold 0.005 ETH at block 26,438,999 and keep growing from instant-game bets (play, line 1917, calls allocateSum) whether or not a draw is pending. No other function pays them: getReward, withdrawFromMarketingFund and payDividends each move a different, separate pool. The contract has no proxy and no upgrade function.
+__callback (line 2019) requires the Oraclize callback sender (line 2021), then reverts the whole transaction when oraclize_randomDS_proofVerify__returnCode reports a failed proof (lines 2023-2025). That check recovers the Ledger proof's signature through verifySig, which calls safer_ecrecover: call(3000, 1, ...) at line 1328, a constant 3,000 gas. Under the amended text a recovery costs 3,000 gas warm and 5,900 cold, so the fixed call succeeds only when the callback's sender has warmed the signer. Only Oraclize's callback address sends that transaction, and the players whose pools are at stake cannot warm its signers. Left cold, the call fails, the proof never verifies and every __callback reverts; only the success branch pays sum[jackpotType] to the winner and zeroes the pool (lines 2053, 2072). The four jackpot pools (daily, weekly, monthly, yearly) hold 0.005 ETH at block 26,438,999 and keep growing from instant-game bets (play, line 1917, calls allocateSum) whether or not a draw is pending. No other function pays them: getReward, withdrawFromMarketingFund and payDividends each move a different, separate pool. The contract has no proxy and no upgrade function.
 
 ### Checks
 
@@ -252,8 +279,10 @@ __callback (line 2019) requires the Oraclize callback sender (line 2021), then r
 - Ruled out: an owner or other function paying the jackpot pools: getReward pays reward[msg.sender] (affiliate rewards), withdrawFromMarketingFund pays sum[marketingFund], payDividends pays sum[income]; none reads sum[1..4].
 - Ruled out: the fixed Ledger key (row fixed-signer on this address): it is checked through the same fixed-gas call, so it is covered by this card.
 - Ruled out: The draw path is dormant, not closed for good: the connector's admin can register a callback sender again.
+- Ruled out: the amended text covering it: only Oraclize's callback address sends the paying transaction, and the players who lose cannot warm its signers (cb-sender).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: re-read for the amended EIP-8151; only Oraclize's callback address can warm the proof signers, not the players who lose.

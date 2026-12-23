@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 14
 impact: liveness
+unfixed: no-vouch
 action: Deploy a new paymaster with a new signer before signer 0x67575ef3... takes real code; a 7702 delegation
   keeps working.
 evidence_level: executed
@@ -106,6 +107,18 @@ checks:
   - evidence-1
   - justification
   - what
+- id: validate-sel
+  bytecode: '0x4a0febaa503b3395c9bcf70230a957c3d8e80266'
+  has: 'f465c77e'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -128,12 +141,18 @@ reviews:
     takes code: a migration notice, liveness. Its 0.045 ETH deposit is already out of reach today (the owner is
     the CREATE2 deployer, which cannot call withdrawTo), independent of EIP-8151. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. Refuter agreed.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "2c325ce54aacc14780911ab5befb13af1c48ef80f2d7c61b0ab01a37825f134e"
 related: []
 ---
 
 ## What happens
 
-The paymaster sponsors user operations on EntryPoint v0.6 only when a fixed signer key signs them with ECDSA. Once that key takes real code, sponsorship stops; an EIP-7702 delegation keeps working. Its 0.045 ETH deposit is already out of reach today: its owner is the CREATE2 deployer.
+The paymaster sponsors user operations on EntryPoint v0.6 only when a fixed signer key signs them with ECDSA. Once that key takes real code, sponsorship stops; no vouch can be set in the bundler's validation. Its 0.045 ETH deposit is out of reach today: its owner is the CREATE2 deployer.
 
 ## Evidence
 
@@ -156,3 +175,4 @@ Unverified VerifyingPaymaster (EntryPoint v0.6, 0x5ff137d4...). validatePaymaste
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

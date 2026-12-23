@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Tell the wallet's owner that signed operations stop once its account takes real code; it can still call
   execute directly.
 evidence_level: bytecode
@@ -138,6 +139,11 @@ checks:
   says: the wallet holds about 0.0048 ETH
   for:
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -172,12 +178,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned reads and runtime control flow show ECDSA-only owner validation, surviving direct owner execution, and owner-or-self upgrades; no duplicate is listed."
   claims: "7071f01a4fd8d4c835f24159d77613d930e991bc73d1a992b8c83bf2ea758306"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "3a73f9558e7102da995f6f4b4910d638bc977e905c661d21830133e00919ac4c"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 wallet runs an operation sent through its entry point when the signature recovers, by ECDSA, to its stored owner. If the owner's account takes real code, its signatures stop counting; an EIP-7702 delegation keeps working, and a direct execute call still does.
+This wallet runs an operation sent through its entry point when the signature recovers, by ECDSA, to its stored owner. If the owner's account takes real code, its signatures stop counting: the recovery runs before any code of the owner. A direct execute call still works.
 
 ## Evidence
 
@@ -204,3 +216,4 @@ The proxy (EIP-1967) runs unverified code. validateUserOp (0x3a871cdd), callable
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

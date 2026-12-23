@@ -24,7 +24,7 @@ value:
   basis: held
 activity:
   txs_90d: 13
-impact: funds-locked
+impact: liveness
 action: Move the tokens and ether out before replacing this delegation with real code, or keep the delegation.
 evidence_level: bytecode
 checks:
@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account's code is 23 bytes: 0xef0100 followed by 0xd133878286c6aacd14be8c8b22ba4b2cddced698, a delegation to the rescue logic. All 12 checks re-ran ok on the node at block 26,438,999."
   claims: "a7b7c4e7c2a4bf9caca15f3d5e83769d74caefe4ac811dcb9a846a101711e41d"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "82326c28bf1281b01e249766165ae45485567489aa49bfc5d439a7a1c5832b02"
 related: []
 ---
 
@@ -213,3 +219,4 @@ The account's code is a 23-byte delegation to 0xd133…, so a call to the accoun
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

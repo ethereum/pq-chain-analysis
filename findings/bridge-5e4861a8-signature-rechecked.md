@@ -192,6 +192,12 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
+- who: "parithosh:01a25f3a-cd7a"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  rating: LOW
+  pattern: PQ-15
 reviews:
 - who: r57-5e4861a8, the row's refuter
   date: 2026-12-10

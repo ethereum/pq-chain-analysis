@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 5
 impact: liveness
+unfixed: no-vouch
 action: Enable a replacement session key before a key's account takes real code; a stuck lock clears at expiry or
   by the admin's emergency disable.
 evidence_level: source
@@ -218,6 +219,11 @@ checks:
   says: the admin role's holder at the reference block
   for:
   - admin
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -254,12 +260,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim matches source and node reads: validation requires a stored key's ECDSA signature, the library reverts on an empty precompile, and rotation, expiry and admin-disable remedies exist; no duplicate filed."
   claims: "9f4bfa3fdbfab1a84a5ecfd0ddc4e00599d6fc4cdd0c1a4016250e6556be5e62"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "c661b75f45328b4eaa269e9eb943bc3cd8877332730a57b22cab81bb79922e48"
 related: []
 ---
 
 ## What happens
 
-A wallet grants session keys a one-time right to move a locked amount; an operation passes only from a stored, enabled key of that wallet. A key whose account takes real code (not a 7702 delegation) stops validating and cannot claim. The wallets seen using it now install only its spending guard.
+A wallet grants session keys a one-time right to move a locked amount; an operation passes only from a stored, enabled key of that wallet. A key whose account takes real code (not a 7702 delegation) stops validating and cannot claim: the recovery runs before any code of the key.
 
 ## Evidence
 
@@ -289,3 +301,4 @@ enableSessionKey (only the wallet may call it) stores the key in the wallet's se
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

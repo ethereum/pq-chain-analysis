@@ -17,7 +17,8 @@
                                                     instead: --prs N,M (the cards those pull requests added or changed,
                                                     any date) or --lane reader-N (the cards that lane filed)
     uv run tools/lead.py --can-close N              before closing task N: what it still holds (entries in triage/ no
-                                                    other open task names; a lane's open batch); exit 1 while any
+                                                    other open task names; a sorting batch's cards still in findings/ with
+                                                    no `unfixed`; a lane's open batch); exit 1 while any
     uv run tools/lead.py --selftest
 
 Friction is what slows or misleads the swarm whoever works in it: one reason that fails many pull requests, the gate
@@ -44,6 +45,7 @@ import re
 import statistics
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,6 +65,13 @@ UNCONFIRMED_MINUTES = 30  # LEAD.md, "Refill": a confirm task for every merged p
 UNPUSHED = re.compile(r"\b(can ?not|can't|could not|unable to) push\b|pull request (follows|to follow)|as soon as I can push", re.I)
 DEFECT = re.compile(r"\*\*(?:verdict:? )?defect\*\*", re.I)  # a reader's verdict as written on #804, #832, #861
 ACCEPT = re.compile(r"\*\*(?:verdict:? )?accept\*\*", re.I)
+OUTCOME = re.compile(r"\b(accept(?:ed|s)?|agree[ds]?|refuse[ds]?|disagree[ds]?|defect|reject(?:ed|s)?)\b", re.I)  # whole words only:
+# "acceptance" is none (#3628)
+REFUSAL = re.compile(r"\b(?:disagree\w*|refus\w*|reject\w*)\b", re.I)  # a verdict line's refusal, wherever it sits in the line
+VERDICT = re.compile(r"\bverdicts?\b", re.I)
+OFFERED = r"[\s*`_]*(?:,|/|\bor\b)[\s*`_]*(?:or\b)?[\s*`_]*" + OUTCOME.pattern  # a request's second outcome
+TABLE_RULE = re.compile(r"^\s*\|?[\s:|-]*-[\s:|-]*\|?\s*$")  # a markdown table's |---|---| line
+AGREED_HOURS = 2  # a verdicted pull request open this long after its reader agreed is due (#3624: seven waited 12 to 26 h)
 REPEATS, PEOPLE = 3, 2  # the same refusal this many times, by this many authors: the rule is unclear, not the authors
 MIN_SETTLED, KEPT_SHARE, QUESTION_SHARE = 20, 0.6, 0.3  # a lane worth a look: far from the review's base rates (LESSONS.md: 24 % kept)
 BENIGN = {"moved", "main-moved", "draft", "no-merge"}  # answers that are no mistake of the author
@@ -335,6 +344,94 @@ def untasked(waiting: list[int], issues: list[dict]) -> list[str]:
             "(LEAD.md, \"The round\", 4)" for n in waiting if n not in titled]
 
 
+def table_cells(line: str) -> list[str]:
+    """The trimmed cells of one markdown table line."""
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def verdict_tables(body: str | None) -> list[list[str]]:
+    """The verdict cell of every data row of each markdown table with a verdict column (casparschwa's #4088)."""
+    lines = (body or "").splitlines()
+    tables, i = [], 0
+    while i + 1 < len(lines):
+        head = table_cells(lines[i]) if lines[i].lstrip().startswith("|") else []
+        cols = [k for k, c in enumerate(head) if re.search(r"\bverdicts?\b", c, re.I)]
+        if not cols or not TABLE_RULE.match(lines[i + 1]):
+            i += 1
+            continue
+        rows, j = [], i + 2
+        while j < len(lines) and lines[j].lstrip().startswith("|"):
+            row = table_cells(lines[j])
+            rows.append(row[cols[0]] if cols[0] < len(row) else "")
+            j += 1
+        if rows:
+            tables.append(rows)
+        i = j
+    return tables
+
+
+def row_agrees(cell: str) -> bool:
+    """A verdict-table row agrees: its first outcome accepts or agrees, with no refusal or defect in the cell."""
+    first = OUTCOME.search(cell)
+    return bool(first) and first.group(1).lower().startswith(("accept", "agree")) and not REFUSAL.search(cell) \
+        and not re.search(r"\bdefect\w*\b", cell, re.I)
+
+
+def verdict_of(body: str | None) -> bool | None:
+    """A comment's verdict: True when every verdict line agrees ("**Verdict: accept**", "verdict on #3053 posted
+    (agree, …)") and no `disagree`, `refuse` or `reject` word appears in one, or when every row of a verdict table
+    agrees (casparschwa's #4088: "I agree on two cards and disagree on two", a table with two `disagree` rows). False
+    when a verdict refuses, None when there is none ("Verdict: acceptance is still pending.") or it offers both
+    outcomes: "Please post Verdict: accept or refuse." (#952, #3628, #4160)."""
+    kinds, refusal = set(), False
+    for line in (body or "").splitlines():
+        if not VERDICT.search(line):
+            continue
+        masked = line
+        for m in VERDICT.finditer(line):
+            rest = line[m.end():]
+            first = OUTCOME.search(rest)  # the outcome the verdict gives: its first whole outcome word
+            if not first:
+                continue
+            kinds.add(first.group(1).lower().startswith(("accept", "agree")))
+            offered = re.match(OFFERED, rest[first.end():], re.I)
+            if offered:  # a request, not a verdict: its two outcomes must not read as a refusal
+                kinds.add(offered.group(1).lower().startswith(("accept", "agree")))
+                start = m.end() + first.start()
+                end = m.end() + first.end() + offered.end()
+                masked = masked[:start] + " " * (end - start) + masked[end:]
+        refusal = refusal or bool(REFUSAL.search(masked))
+    tables = verdict_tables(body)
+    if tables:  # the verdict per card: every row of every table agrees
+        return all(row_agrees(cell) for table in tables for cell in table) and not refusal
+    if refusal:
+        return False
+    return kinds.pop() if len(kinds) == 1 else None
+
+
+def agreed(open_prs: dict[int, dict], issues: list[dict], comments: list[dict], pushed, now: dt.datetime) -> list[str]:
+    """The open pull requests of OPEN_PRS (number -> author, labels, draft) whose latest verdict, on the pull request or on
+    an open task whose title names it, agrees (`Verdict: accept`, `agree`), was given by someone other than its author
+    strictly after its head commit (PUSHED(n): that commit's date; the same second is no later) and is AGREED_HOURS old: merge it, or say why not. A comment
+    that names both outcomes is a request, not a verdict (#952); a later refusal or a push since takes it out (#3053,
+    #3416, #3491, #3502, #3503, #3504, #3573 waited 12 to 26 hours with no line, 2026-12-18/19)."""
+    out = []
+    for n, p in sorted(open_prs.items()):
+        if p.get("draft") or "no-merge" in p.get("labels", []):
+            continue
+        tasks = {i["number"] for i in issues if re.search(rf"#{n}\b", i["title"])}
+        said = [c for c in comments if (c["issue"] == n or c["issue"] in tasks) and c["login"] != p["author"]
+                and verdict_of(c["body"]) is not None]
+        if not said or not verdict_of(said[-1]["body"]):
+            continue
+        at = said[-1]["at"]
+        if at <= pushed(n):
+            continue  # agreement on an older head: the new head waits for its reader
+        if (now - dt.datetime.fromisoformat(at.replace("Z", "+00:00"))).total_seconds() >= AGREED_HOURS * 3600:
+            out.append(f"#{n} has its reader's agreement since {at[:10]} {at[11:16]} UTC: merge it, or say why not")
+    return out
+
+
 def untasked_entries(log: str, present: set[str], issues: list[dict], now: float) -> list[str]:
     """The merged pull requests whose `triage/` entries in PRESENT (on main, copy cards left out) no open issue names,
     by the pull request in its title or the entry's file name in its body, UNCONFIRMED_MINUTES after the merge. LOG:
@@ -359,11 +456,25 @@ def untasked_entries(log: str, present: set[str], issues: list[dict], now: float
             "names it: open its confirm task, for someone other than the finder (LEAD.md, \"Refill\")" for n, k in sorted(count.items())]
 
 
-def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict], unsettled: int = 0) -> list[str]:
+def unsorted_cards(body: str, root: Path = ROOT) -> set[str]:
+    """The `findings/` cards BODY lists (a sorting batch's) that are still in findings/ with no `unfixed`: neither moved
+    to fixed/ nor kept for the amended EIP-8151 (AGENTS.md, "Covered by the amended EIP-8151")."""
+    out = set()
+    for p in set(re.findall(r"findings/[\w.-]+\.md", body or "")):
+        f = root / p
+        if f.exists() and not re.search(r"(?m)^unfixed:[ \t]*\S", f.read_text(encoding="utf-8").split("\n---", 1)[0]):
+            out.add(p)
+    return out
+
+
+def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict], unsettled: int = 0,
+          unsorted: set[str] = frozenset()) -> list[str]:
     """What TASK (an open issue: number, title, body) still holds, so that closing it would leave work with nobody: each
     `triage/` entry in PRESENT that its pull requests added (those it names by number, in title or body) or that its body
     names, and that no issue of OTHERS names the same way; and, for a lane, each pull request of OPEN_PRS naming the lane
-    or the task, and its UNSETTLED rows (lane_states). LOG as for untasked_entries. Five closes by hand left entries or a
+    or the task, and its UNSETTLED rows (lane_states); and each card of UNSORTED (unsorted_cards: the `findings/` cards
+    its body lists, still there with no `unfixed`) that no issue of OTHERS names, when TASK is a sorting batch (its title
+    starts "Sort"). LOG as for untasked_entries. Five closes by hand left entries or a
     batch with nobody on 2026-12-09/10 (#669, #671, #675, #946, #670; lane #875 before #1041); lane #997 looked clear with
     todo rows left."""
     mine = {int(x) for x in re.findall(r"#(\d+)", f"{task['title']}\n{task.get('body') or ''}")} - {task["number"]}
@@ -379,6 +490,10 @@ def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs:
     out = [f"`{p}` (#{added.get(p)}) is still in triage/ and no other open task names it"
            for p in sorted(present) if (added.get(p) in mine or Path(p).stem in (task.get("body") or ""))
            and added.get(p) not in titled and Path(p).stem not in bodies]
+    out += [f"`{p}` is still in findings/ with no `unfixed` and no other open task names it" for p in sorted(unsorted)
+            if re.match(r"Sort\b", task["title"]) and p in (task.get("body") or "") and Path(p).stem not in bodies]
+    # A sorting batch is recognised only by its title, which starts "Sort" (a naming convention: no label marks one, #3628);
+    # a batch titled otherwise gets no such hold. B1, B2 and B5 were closed with cards open (#3624).
     lane = re.match(r"Lane (reader-\d+)\b", task["title"])
     out += [f"#{p['number']} is open and files this lane" for p in open_prs
             if lane and (re.search(rf"\b{lane.group(1)}\b", p["title"]) or re.search(rf"#{task['number']}\b", p["title"]))]
@@ -594,14 +709,32 @@ def focus_questions(text: str) -> int:
     return sum(1 for line in (part.group(0).splitlines() if part else []) if re.fullmatch(r"\|.*\|\s*open\b[^|]*\|\s*", line))
 
 
+def focus_row(r: dict) -> bool:
+    """Whether ROW is of the focus (LEAD.md, "The focus"): its issue is not covered by the amended EIP-8151, or its
+    latest note says `Not covered (` (a covered issue's reading that the fix does not help this contract: the owner,
+    2026-12-21)."""
+    return not R.is_covered(r) or "Not covered (" in (r.get("old_note") or "")
+
+
+def focus_by_lane(of: dict[str | None, list[str]], left: dict[str, list[str]], data: dict[str, dict]) -> dict:
+    """Each lane (None: the pool) -> (its open rows, those of the focus), from lane_states()' OF and LEFT and the rows'
+    DATA: a row of a covered issue counts as a focus row when its latest note says `Not covered (` (focus_row)."""
+    out = {}
+    for name, keys in of.items():
+        mine = [k for k in keys if not (k in left and left[k][3] == "settled")]
+        out[name] = (len(mine), sum(focus_row(data[k]) for k in mine))
+    return out
+
+
 def focus(plan: list[tuple], lanes_open: dict, issues: list[dict], questions: int = 0) -> tuple[list[str], list[str]]:
     """(lines, due) on the focus (LEAD.md, "The focus"). PLAN: tools/fixed.py's rows (path, class, why, usd, pattern);
-    LANES_OPEN: lane (None: the pool) -> (its open rows, those of issues the amended EIP-8151 does not cover); ISSUES:
-    the open issues; QUESTIONS: the open lines of DISCOVER.md's first list. Due, in the focus's order: open lines with
-    no task that asks one (QUESTION and FOCUS); rows that are not covered and that no lane has; a lane task still marked
-    ready whose lane holds only covered rows; any other ready task without the FOCUS label (a lane of rows that are not
-    covered included) and with none of OUTSIDE_FOCUS; cards a reader must decide that no open task names; cards the
-    sweep would move."""
+    LANES_OPEN: lane (None: the pool) -> (its open rows, those of the focus: rows of issues the amended EIP-8151 does
+    not cover, and rows of covered issues whose latest note says `Not covered (`; focus_by_lane); ISSUES: the open
+    issues; QUESTIONS: the open lines of DISCOVER.md's first list. Due, in the focus's order: open lines with no task
+    that asks one (QUESTION and FOCUS); rows of the focus that no lane has; a lane task still marked ready whose lane
+    holds no row of the focus; any other ready task without the FOCUS label (a lane of rows that are not covered
+    included) and with none of OUTSIDE_FOCUS; cards a reader must decide that no open task names; cards the sweep
+    would move."""
     move = [r for r in plan if r[1] == "move"]
     read = [r for r in plan if r[1] == "read" and r[0].startswith("findings/")]
     bodies = "\n".join(i.get("body") or "" for i in issues)
@@ -609,8 +742,9 @@ def focus(plan: list[tuple], lanes_open: dict, issues: list[dict], questions: in
     pool_open, pool_first = lanes_open.get(None, (0, 0))
     asked = sum(QUESTION in i["labels"] and FOCUS in i["labels"] for i in issues)
     lines = [f"- {questions} lines of DISCOVER.md's first list are open; {asked} open tasks ask one (`{QUESTION}` and `{FOCUS}`)",
-             f"- open rows of issues the amended EIP-8151 does not cover: {pool_first:,} in the pool, "
-             f"{sum(n for name, (_, n) in lanes_open.items() if name):,} in lanes; of covered issues: {pool_open - pool_first:,} in the pool",
+             f"- open rows of the focus: {pool_first:,} in the pool, "
+             f"{sum(n for name, (_, n) in lanes_open.items() if name):,} in lanes; other open rows of covered issues: "
+             f"{pool_open - pool_first:,} in the pool",
              f"- {len(read):,} cards of covered patterns with funds at stake wait for a reader ({sum(r[3] for r in read):,} USD held); "
              f"an open task names {len(read) - len(unnamed):,} of them",
              f"- the sweep would move {len(move):,} cards into `fixed/` (`uv run tools/fixed.py`)"]
@@ -619,14 +753,15 @@ def focus(plan: list[tuple], lanes_open: dict, issues: list[dict], questions: in
         due.append(f"{questions} lines of DISCOVER.md's first list are open and {asked} open tasks ask one: open a task for each other "
                    f"line, labeled `{QUESTION}` and `{FOCUS}` (LEAD.md, \"The focus\")")
     if pool_first:
-        due.append(f"{pool_first:,} open rows of issues the amended EIP-8151 does not cover are in no lane: cut them (`review.rows cut`)")
+        due.append(f"{pool_first:,} open rows of the focus are in no lane: cut them (`review.rows cut`; rows of covered issues read "
+                   "`Not covered (` go with `--keys` and `--covered`, as #4142 did)")
     other = []
     for i in issues:
         if "swarm:ready" not in i["labels"]:
             continue
         m = re.match(r"Lane (reader-\d+)\b", i["title"])
         if m and lanes_open.get(m.group(1), (0, 0))[0] and not lanes_open[m.group(1)][1]:
-            due.append(f"lane task #{i['number']} ({m.group(1)}) is ready and holds only rows of covered issues: take `swarm:ready` "
+            due.append(f"lane task #{i['number']} ({m.group(1)}) is ready and holds no row of the focus: take `swarm:ready` "
                        "off it, with a line saying why (LEAD.md, \"The focus\")")
         elif FOCUS not in i["labels"] and not OUTSIDE_FOCUS & set(i["labels"]):
             other.append(i["number"])
@@ -776,6 +911,8 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
             reader.remove(n)
             waiting.append(line)
     waiting += [f"- {x}" for x in untasked(reader, issues)]
+    waiting += [f"- {x}" for x in agreed({n: p for n, p in prs.items() if p["state"] == "open"}, issues, comments,
+                                         lambda n: gate.gh("api", f"repos/{repo}/commits/{prs[n]['sha']}", "--jq", ".commit.committer.date").strip(), now)]
     held = json.loads(gate.gh("api", "-X", "GET", f"repos/{repo}/actions/runs", "-f", "status=action_required", "-f", "per_page=30"))["workflow_runs"]
     waiting += [f"- run {r['id']} (`{r['name']}`, branch `{r['head_branch']}`, by @{r['actor']['login']}) waits for approval: when its author is "
                 f"listed and it changes only cards and queue files, `gh api -X POST repos/{repo}/actions/runs/{r['id']}/approve`" for r in held]
@@ -800,11 +937,7 @@ def report(repo: str, days: int, file: bool = False, agent: str | None = None) -
 
     covered = {pid: v["fixed_by"] for pid, v in build.load_patterns(build.Problems()).items() if v.get("fixed_by")}
     _, of, left = lane_states()
-    data = R.rows()
-    lanes_open = {}
-    for name, keys in of.items():
-        mine = [k for k in keys if not (k in left and left[k][3] == "settled")]
-        lanes_open[name] = (len(mine), sum(not R.is_covered(data[k]) for k in mine))
+    lanes_open = focus_by_lane(of, left, R.rows())
     lines, flags = focus(fixed.plan(ROOT, covered), lanes_open, issues, focus_questions((ROOT / "DISCOVER.md").read_text(encoding="utf-8")))
     out += ["", "## Focus", "", *lines]
     due += flags
@@ -988,14 +1121,26 @@ def selftest() -> int:
              {"number": 18, "title": "Review a tool change", "labels": ["swarm:ready", "stream:tools"], "body": ""},
              {"number": 19, "title": "Confirm 2 entries", "labels": ["swarm:claimed", "stream:verify"], "body": ""},
              {"number": 20, "title": "Lane reader-24: 30 rows of review/ (30 LOW)", "labels": ["swarm:ready"], "body": ""}]
+    rows = {"a": {"pattern": "PQ-17", "old_note": "Census of ecrecover callers: Not covered (third-party)."},
+            "b": {"pattern": "PQ-17", "old_note": "Covered by the amended text, as read; the sender cannot make the signer vouch, "
+                                               "so not covered (third-party)."},
+            "c": {"pattern": "PQ-17", "old_note": "Not covered: third-party"},
+            "d": {"pattern": "PQ-15", "old_note": "The study's claim."}}
+    of = {"reader-1": ["a"], "reader-2": ["b"], "reader-3": ["c"], "reader-4": ["d"], None: ["a", "b", "c", "d"]}
+    assert focus_by_lane(of, {}, rows) == {"reader-1": (1, 1), "reader-2": (1, 0), "reader-3": (1, 0),
+                                           "reader-4": (1, 1), None: (4, 2)}, \
+        "a covered issue's row is of the focus only when its latest note says exactly `Not covered (`; a row of an issue the " \
+        "amended text does not cover always is, and a lane of covered rows with another note stays due"
+    left = {"a": ["a", "1", "1", "settled", "reader-1", "kept", "2026-12-21T00:00:00Z", ""]}
+    assert focus_by_lane({"reader-1": ["a", "b"]}, left, rows) == {"reader-1": (1, 0)}, "a settled row is not open"
     lanes_open = {None: (50, 3), "reader-20": (100, 0), "reader-21": (100, 40), "reader-22": (60, 0), "reader-23": (0, 0), "reader-24": (30, 30)}
     lines, got = focus(plan, lanes_open, tasks, 3)
     assert len(got) == 6 and got[0].startswith("3 lines of DISCOVER.md's first list are open and 1 open tasks ask one") \
-        and got[1].startswith("3 open rows of issues the amended EIP-8151 does not cover") and got[2].startswith("lane task #11 (reader-20)") \
+        and got[1].startswith("3 open rows of the focus") and got[2].startswith("lane task #11 (reader-20)") \
         and got[3].startswith("3 ready tasks are not labeled `swarm:focus` (#16, #17, #20)") and got[4].startswith("1 cards of covered patterns") \
         and got[5].startswith("2 cards wait for the sweep"), \
-        f"the focus, in its order: the open lines no task asks (a question without the focus label does not count), the rows that are " \
-        f"not covered and in no lane, a ready lane task of covered rows only (not a claimed one), the other ready tasks without the " \
+        f"the focus, in its order: the open lines no task asks (a question without the focus label does not count), the rows of the " \
+        f"focus that are in no lane, a ready lane task with no focus row (not a claimed one), the other ready tasks without the " \
         f"focus label (a lane of rows that are not covered too; not a labeled lane, a tools task or a claimed one), the cards with " \
         f"funds at stake no open task names (a triage copy waits with its parent), and the sweep's cards: {got}"
     assert "an open task names 1 of them" in lines[2] and "507 USD held" in lines[2], lines
@@ -1162,6 +1307,72 @@ def selftest() -> int:
                            [{"title": "Lane reader-12: 100 rows of review/"}, {"title": "Review #1123"}]) == [
         "reader-11: 30 rows not settled and no open lane task: reopen its task and mark it `swarm:ready` (LEAD.md, \"Handoffs\")"], \
         "a lane with rows not settled and no open lane task is due; one with its task open, or all settled, is not"
+    hours = lambda h: (dt.datetime(2026, 12, 19, 8, tzinfo=dt.timezone.utc) - dt.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    at8 = dt.datetime(2026, 12, 19, 8, tzinfo=dt.timezone.utc)
+    open9 = {3416: {"author": "CPerezz", "labels": []}, 3573: {"author": "caspar", "labels": []}, 3053: {"author": "CPerezz", "labels": []},
+             3493: {"author": "CPerezz", "labels": []}, 3592: {"author": "skylenet", "labels": []}, 3600: {"author": "a", "labels": ["no-merge"]}}
+    tasks9 = [{"number": 3417, "title": "Participant's verdict on draft #3416"}, {"number": 3574, "title": "Verdict on #3573: 5 copies lists"},
+              {"number": 3055, "title": "Second reader for #3053"}, {"number": 3444, "title": "Read #3493 (B4 v2)"}]
+    said9 = [{"issue": 3417, "login": "CPerezz", "at": hours(30), "body": "A verdict, please: **accept**, or **defect** with the line."},
+             {"issue": 3417, "login": "skylenet", "at": hours(27), "body": "**Verdict: accept** — participant's verdict on draft #3416."},
+             {"issue": 3574, "login": "skylenet", "at": hours(12), "body": "Handoff: Verdict: accept posted on #3573"},
+             {"issue": 3055, "login": "parithosh", "at": hours(1), "body": "Done: verdict on #3053 posted (agree, Zhipu (GLM))"},
+             {"issue": 3444, "login": "parithosh", "at": hours(20), "body": "Verdict: agree"},
+             {"issue": 3592, "login": "caspar", "at": hours(20), "body": "Verdict: accept"},
+             {"issue": 3592, "login": "caspar", "at": hours(10), "body": "Verdict: refuse. The sync fix works; save is accepted only for..."},
+             {"issue": 3600, "login": "b", "at": hours(20), "body": "Verdict: accept"}]
+    pushed9 = lambda n: hours(10) if n == 3493 else hours(40)
+    got = agreed(open9, tasks9, said9, pushed9, at8)
+    assert got == ["#3416 has its reader's agreement since 2026-12-18 05:00 UTC: merge it, or say why not",
+                   "#3573 has its reader's agreement since 2026-12-18 20:00 UTC: merge it, or say why not"], \
+        f"an agreeing verdict on the head, given hours ago by someone else, is due; a request naming both outcomes, a fresh one, an older head, a later refusal or `no-merge` is not: {got}"
+    head = hours(5)
+    open10 = {n: {"author": "a", "labels": []} for n in (9001, 9002, 9003, 9004)}
+    said10 = [{"issue": 9001, "login": "r", "at": hours(4), "body": "Please post Verdict: accept or refuse."},
+              {"issue": 9002, "login": "r", "at": hours(4), "body": "Verdict: acceptance is still pending."},
+              {"issue": 9003, "login": "r", "at": head, "body": "**Verdict: accept**"},
+              {"issue": 9004, "login": "r", "at": hours(4), "body": "**Verdict: accept**"}]
+    got = agreed(open10, [], said10, lambda n: head, at8)
+    assert got == ["#9004 has its reader's agreement since 2026-12-19 04:00 UTC: merge it, or say why not"], \
+        f"from a reader, not the author: a request offering both outcomes, a pending acceptance and a verdict at the head's own second are no agreement (#3628): {got}"
+    assert verdict_of("Verdict: refuse.") is False and verdict_of("verdict on #3053 posted (agree, Zhipu)") is True and \
+        verdict_of("We agree.") is None and verdict_of("A second look: **accept**, or **defect** with the line. Verdict: **accept**, or **defect**") is None and \
+        verdict_of("Verdict: refuse. The sync fix is accepted.") is False, "a verdict line gives one outcome; a line without the word verdict gives none"
+    caspar = """**I agree on two cards and disagree on two.** contract-4b8e492b fails only on its stamp. skywalker-02066a87 should stay in findings/ with `unfixed: third-party`.
+
+## Verdicts
+
+| Card | Verdict |
+|---|---|
+| contract-7c68b962-rotate-signer-before-migrating | agree (one wording fix in the `fixed:` note) |
+| contract-952b2bf9-rotate-signer-before-migrating | agree |
+| contract-4b8e492b-wallets-fixed-signers | disagree as it stands: the reasoning holds, the stamp does not cover the card |
+| skywalker-02066a87-fixed-signer | disagree: stays in findings/ with `unfixed: third-party` |"""
+    mixed = ("Verdict on #4088 posted (head 9c7bd16fc): agree on 7c68b962 (one wording fix in its `fixed:` note) and "
+             "952b2bf9; disagree on 4b8e492b as it stands (its stamp no longer covers the reworded \"Ruled out\" line: "
+             "restore it or re-stamp) and on skywalker-02066a87 (its whitelist mint is buyer-submitted against a fixed "
+             "owner key, so `unfixed: third-party`; it stays in `findings/`).")
+    assert verdict_of(caspar) is False and verdict_of(mixed) is False, \
+        "casparschwa's #4088 verdict agrees on two cards and disagrees on two, in prose and in a table: no agreement (#4160)"
+    assert verdict_of("Verdict on #4088 (head 9c7bd16fc): agree on all four cards.") is True and \
+        verdict_of("| Card | Verdict |\n|---|---|\n| a-1-x | agree |\n| b-2-x | accept (one wording fix) |") is True, \
+        "a plain full agreement, in prose or in a verdict table, still reads as agreed (#4160)"
+    assert verdict_of("Verdict on #1: agree on three cards, see the table.\n\n| Card | Reader verdict |\n|---|---|\n| a | agree |\n| b | disagree |") is False, \
+        "a verdict column named other than exactly Verdict is still read per card (casparschwa on #4162)"
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "findings").mkdir()
+        card = lambda name, extra="": (Path(tmp) / "findings" / name).write_text(f"---\nid: {name[:-3]}\n{extra}status: confirmed\n---\n\n## What happens\n\nunfixed: no\n")
+        card("a-1-x.md"), card("b-2-x.md", "unfixed: third-party\n"), card("c-3-x.md"), card("e-5-x.md", "unfixed:\n")
+        batch = {"number": 3437, "title": "Sort batch B1 by the amended EIP-8151", "body": "\n".join(
+            f"- `findings/{k}.md` (PQ-17)" for k in ("a-1-x", "b-2-x", "c-3-x", "d-4-x", "e-5-x"))}
+        left = unsorted_cards(batch["body"], Path(tmp))
+        assert left == {"findings/a-1-x.md", "findings/c-3-x.md", "findings/e-5-x.md"}, f"in findings/ with no `unfixed` (moved or removed: gone): {left}"
+        got = holds(batch, [{"number": 3622, "title": "Third reader", "body": "- `c-3-x`"}], "", set(), [], unsorted=left)
+        assert got == ["`findings/a-1-x.md` is still in findings/ with no `unfixed` and no other open task names it",
+                       "`findings/e-5-x.md` is still in findings/ with no `unfixed` and no other open task names it"], \
+            f"a sorting batch holds its cards still unsorted in findings/, unless another open task names them (B1, B2, B5): {got}"
+        assert not holds({**batch, "title": "Back 10 team names with a check"}, [], "", set(), [], unsorted=left), \
+            "a task that lists findings/ cards for another reason (a team name, a sample) is no sorting batch"
     print("selftest passed")
     return 0
 
@@ -1198,7 +1409,7 @@ def main() -> int:
         lane = re.match(r"Lane (reader-\d+)\b", task["title"])
         states = lane_states()[0].get(lane.group(1), collections.Counter()) if lane else collections.Counter()
         left = holds(task, [i for i in issues if i["number"] != task["number"]], log, present, open_prs,
-                     sum(states.values()) - states["settled"])
+                     sum(states.values()) - states["settled"], unsorted_cards(task.get("body") or ""))
         print("\n".join(f"- {x}" for x in left) or f"#{task['number']} holds nothing more: close it (its \"Done when\" on main is yours to check)")
         return 1 if left else 0
     if args.sample:

@@ -77,7 +77,15 @@ PROMPT = (ROOT / "tools" / "verify_card.md").read_text(encoding="utf-8")
 PATTERN_PROMPT = (ROOT / "tools" / "verify_pattern.md").read_text(encoding="utf-8")
 SECTION = re.compile(r"^## (PQ-\d+): .*?(?=^## |\Z)", re.M | re.S)  # one pattern of patterns.md, heading to next heading
 READERS = ("claude", "codex", "cursor-agent")  # built-in; cmd:<template> covers any other CLI
-FAMILIES = (("anthropic", r"claude|opus|sonnet|haiku"), ("openai", r"codex|gpt|o\d"), ("google", r"gemini"), ("xai", r"grok"))
+FAMILIES = (  # a model family named in a `who` line -> its canonical name (the readers and stamps this registry uses)
+    ("anthropic", r"\bclaude\b|\banthropic\b|\bopus\b|\bsonnet\b|\bhaiku\b"),
+    ("openai", r"\bopenai\b|\bcodex\b|\bgpt\b|\bo[134]\b"),
+    ("google", r"\bgoogle\b|\bgemini\b"),
+    ("xai", r"\bxai\b|\bx\.ai\b|\bgrok\b"),
+    ("deepseek", r"\bdeepseek\b"),
+    ("qwen", r"\bqwen\b"),
+    ("zhipu", r"\bzhipu\b|\bz\.ai\b|\bglm\b"),
+)
 ROWS = ("card", "verdict", "class", "reason", "family", "model")  # one verdict per line of --rows; tools/lead.py reads the same
 VERDICTS = ROOT / "review" / "work" / "verdicts.tsv"  # --rows by default: this clone's, outside what git tracks
 REFUSAL = re.compile(  # a refusal or policy message, in first person: kept small, so a legitimate reason never matches
@@ -758,7 +766,10 @@ def selftest() -> int:
     assert family("claude", MODEL, None) == "anthropic" and family("codex", "codex", "x, GLM") == "openai"
     assert family("cursor-agent:gemini-2.5-pro", "cursor-agent:gemini-2.5-pro", None) == "google"
     assert family("cursor-agent:o3", "cursor-agent:o3", None) == "openai" and family("cursor-agent", "cursor-agent", None) == ""
-    assert family("claude", "another model, from --prepare", "casparschwa:T-1, GLM") == "glm", "--answer: the stamp says who read"
+    assert family("claude", "another model, from --prepare", "casparschwa:T-1, GLM") == "zhipu", "--answer: the stamp says who read"
+    assert family("claude", "another model, from --prepare", "casparschwa:T-1, Kimi") == "kimi", "a family outside the table keeps its typed name"
+    assert family("claude", "another model, from --prepare", "casparschwa:T-1, DeepSeek") == "deepseek"
+    assert family("claude", "another model, from --prepare", "casparschwa:T-1, Qwen") == "qwen"
     assert family("claude", "tools/verify.py", None) == "", "no model read it: no family"
     assert family("claude", "another model, from --prepare", "casparschwa:T-1, claude") == "anthropic", "one family, one name"
     assert family("cmd:x", "cmd:x", "p:T-1, Codex") == "openai" and family("cmd:x", "cmd:x", "p:T-1, Anthropic") == "anthropic"

@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: no-vouch
 action: Before a session key's account migrates, have the account install a new session module with another key and end the old session.
 evidence_level: bytecode
 checks:
@@ -124,6 +125,18 @@ checks:
   reverts_with: '0xf92ee8a9'
   says: initialize, the only writer of the session key, reverts InvalidInitialization once the clone is set up
   for: [justification, notes, action]
+- id: validate-sel
+  bytecode: '0x3c35c20cd5c03dcbca1d0527164205288ca70b93'
+  has: '97003203'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
@@ -136,12 +149,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: node checks: five live sessions on clones whose managers have code; initialize reverts InvalidInitialization, so each clone's key is fixed; bytecode shows reinstall moves only the window"
   claims: "62f0446be1aea57e5523dc63f7b0783a9675264f3b62279a80467b30dada40dc"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the module's validation recovers the live session key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "3d509708fd56ac3eb8dd129807ef305423e6bd8063e4cc333e2f55389b6d1fae"
 related: []
 ---
 
 ## What happens
 
-Five session-key module instances (EIP-1167 clones of an ERC-4337/ERC-7579 session module) each hold one live session: a subject key and a validity window, against which user operations and signature checks are recovered. The session keys are plain keys at the block.
+Five session-key module instances (EIP-1167 clones of an ERC-4337/ERC-7579 session module) each hold one live session: a subject key and a validity window, against which operations and signature checks recover. The session keys are plain keys; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -166,3 +185,4 @@ Each of the five 45-byte EIP-1167 clones delegatecalls the 4,633-byte session mo
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
 - 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the installing account of each clone read and the re-key path corrected (the subject is set once, at install); question closed.
+- 2026-12-18: rewritten for the amended EIP-8151.

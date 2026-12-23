@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Call changeOwner to set a new owner before moving the current owner's account to real code.
 evidence_level: source
 checks:
@@ -287,6 +288,11 @@ checks:
   says: EIP-8151 makes ecrecover return nothing for an account with real code
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -319,12 +325,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds from the re-run checks at block 26,438,999: Wallet.sol (contract Wallet, line 2626) is an ERC-4337 account; validateUserOp (2666-2674) requires caller == entryPoint (2671, entryPoint 0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789), recovers the eth-signed userOpHash with OpenZeppelin ECDSA.recover (2672) and returns 0 only when recovered == owner (2673); approveToken, transferToken, transferToLockUp, execute and executeBatch require the stored EntryPoint; changeOwner (2642-2646) and updateEntryPoint are owner-only; changeOwner simulated from the owner succeeds. owner() 0x32897b1bf1d5e930e80a2adfaaa600c8d592e07c holds no code and has nonce 83. ECDSA library reverts on empty ecrecover (2323-2324); no ERC-1271 selector; no fixed gas; wallet emitted Executed in block 21,893,442 (tx 0xf20276e5... to the EntryPoint succeeded). PQ-17 migration notice INFORMATIONAL fits; no other finding for this address."
   claims: "79793ff7d54615f657b1a881fb090f567084c791b7074ccc5ebff788b23c7eb6"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "7ed8103c9f469f1eedcc1047a626d4c27b530bb34efae475babf45d8c49f65ac"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 wallet runs calls and token transfers from its stored EntryPoint after an ECDSA recovery equals the owner. If the owner's account takes real code, signatures stop recovering and user operations fail; an EIP-7702 delegation still works. The owner can call changeOwner first.
+This ERC-4337 wallet runs calls and token transfers from its stored EntryPoint after an ECDSA recovery equals the owner. If the owner's account takes real code, user operations fail: the recovery runs before any code of the owner. The owner can call changeOwner first.
 
 ## Evidence
 
@@ -353,3 +365,4 @@ Wallet.sol (contract Wallet, line 2626) is an ERC-4337 account. validateUserOp (
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

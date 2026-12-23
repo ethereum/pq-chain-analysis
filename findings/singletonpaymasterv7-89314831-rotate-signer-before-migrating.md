@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Add a new signer with addSigner and remove the old one before the signer's account takes real code.
 evidence_level: source
 checks:
@@ -117,6 +118,11 @@ checks:
   for:
   - what
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -140,12 +146,18 @@ reviews:
     its EntryPoint deposit is about 0.0066 ETH. Add a new signer with addSigner and remove the old one before the
     signer''s account takes real code. INFORMATIONAL PQ-17 (confirmed), kept from the old INFORMATIONAL entry. Refuter
     agreed.'
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "f837ea691024a66aa810f560b5c4eae4483253aa63eebaf5d9cc8dda14bebdbc"
 related: []
 ---
 
 ## What happens
 
-This paymaster sponsors user operations only when a stored signer signs them with ECDSA. If that signer's account takes real code, sponsored operations fail until the owner adds another signer; an EIP-7702 delegation keeps working. It holds no ETH; its EntryPoint deposit is about 0.0066 ETH.
+This paymaster sponsors user operations only when a stored signer signs them with ECDSA. If that signer's account takes real code, sponsoring stops until the owner adds another signer: the recovery runs before any code of the signer. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -167,3 +179,4 @@ validatePaymasterUserOp routes to _validateVerifyingMode or _validateERC20Mode (
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
