@@ -222,6 +222,49 @@ checks:
   says: at the head the refused account still has an EIP-7702 delegation
   for:
   - notes
+- id: withdraw-short
+  call: '0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a'
+  data: '0x983d95ce000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000943'
+  from: '0x03ee3efcc86ed67862924ffa904e27fdb3081e6d'
+  reverts: true
+  says: 'withdraw of one NFT reverts today for 0x03ee3efc, which has no code'
+  for:
+  - notes
+- id: weth-held
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a'
+  is: 1819299551182178
+  says: 'the pool holds 0.00181930 WETH, the reward token'
+  for:
+  - notes
+- id: withdraw-funded
+  call: '0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a'
+  data: '0x983d95ce000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000943'
+  from: '0x03ee3efcc86ed67862924ffa904e27fdb3081e6d'
+  override:
+    '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2':
+      stateDiff:
+        '0x7c8c34d92eaea045cef6affc3d62ddbfa70b833a47b263dd719fc1035e3f0123': '0x00000000000000000000000000000000000000000000003635c9adc5dea00000'
+  is: 0x
+  says: 'with 1,000 WETH in the pool, the same withdraw goes through'
+  for:
+  - notes
+- id: withdraw-funded-coded
+  call: '0xee425bbbec5e9bf4a59a1c19efff522ad8b7a47a'
+  data: '0x983d95ce000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000943'
+  from: '0x03ee3efcc86ed67862924ffa904e27fdb3081e6d'
+  override:
+    '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2':
+      stateDiff:
+        '0x7c8c34d92eaea045cef6affc3d62ddbfa70b833a47b263dd719fc1035e3f0123': '0x00000000000000000000000000000000000000000000003635c9adc5dea00000'
+    '0x03ee3efcc86ed67862924ffa904e27fdb3081e6d':
+      code: '0x00'
+  reverts_with: No Contracts Allowed!
+  says: 'with that WETH, withdraw still refuses the account once it has code'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -240,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
   claims: "8ae2981df519df92ef7c3b3f7ba8d0904351e3ed9bbe2070d3eea852006b6fba"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Read from the brief: every check reads as stated at the block. withdraw reverts for lack of WETH, pays once WETH is added, and refuses the staker once it has code. The rest of the card is unchanged."
+  claims: "a72951dbd32866f42cf7c33e744a24a23edc5bf7f5cd00b01b8b0046dd226bfd"
 related: []
 ---
 
@@ -258,7 +307,7 @@ This pool keeps CAWS NFTs that users stake and gives them back only to the stake
 
 withdraw and emergencyWithdraw carry noContractsAllowed, which reads the caller's code size, and pay only the caller. The owner has no function that moves a staked NFT.
 
-At the block, 108 accounts have 233 NFTs staked, and 8 of those accounts have code, with 40 NFTs. The pool holds 233. withdraw fails for everyone tried, because it also pays rewards; emergencyWithdraw, which gives them up, still works. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 8 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
+At the block, 108 accounts have 233 NFTs staked, and 8 of those accounts have code, with 40 NFTs. The pool holds 233. withdraw also pays rewards in WETH and reverts today because the pool holds only 0.00181930 WETH. Anyone can send it WETH; with enough of it, withdraw pays an account without code. emergencyWithdraw, which gives the rewards up, works today. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 8 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -273,3 +322,4 @@ At the block, 108 accounts have 233 NFTs staked, and 8 of those accounts have co
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-23: #4825: withdraw was replayed with WETH in the pool: it is short of WETH, not broken; two sentences and four checks added.

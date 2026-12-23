@@ -203,6 +203,58 @@ checks:
   says: at the head the refused account still has an EIP-7702 delegation
   for:
   - notes
+- id: withdraw-short
+  call: '0x8b0e324eede360cab670a6ad12940736d74f701e'
+  data: '0x2e1a7d4d000000000000000000000000000000000000000000000000000008ca5aaae68d'
+  from: '0x4d55fb73c65de29b8251aba448fa9656fa30b573'
+  reverts: true
+  says: 'withdraw of the whole stake reverts today for 0x4d55fb73, which has no code'
+  for:
+  - notes
+- id: weth-owed
+  call: '0x8b0e324eede360cab670a6ad12940736d74f701e'
+  fn: getPendingDivsEth(address)(uint256)
+  args:
+  - '0x4d55fb73c65de29b8251aba448fa9656fa30b573'
+  is: 56172637687647843
+  says: 'the farm owes 0x4d55fb73 0.05617264 WETH of rewards'
+  for:
+  - notes
+- id: weth-held
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x8b0e324eede360cab670a6ad12940736d74f701e'
+  is: 468926348867243
+  says: 'the farm holds 0.00046893 WETH'
+  for:
+  - notes
+- id: withdraw-funded
+  call: '0x8b0e324eede360cab670a6ad12940736d74f701e'
+  data: '0x2e1a7d4d000000000000000000000000000000000000000000000000000008ca5aaae68d'
+  from: '0x4d55fb73c65de29b8251aba448fa9656fa30b573'
+  override:
+    '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2':
+      stateDiff:
+        '0xd1de06953ad4cbebb1717b0435e735b037b07da8796cdf369b33ec28d45ca638': '0x00000000000000000000000000000000000000000000003635c9adc5dea00000'
+  is: 0x
+  says: 'with 1,000 WETH in the farm, the same withdraw goes through'
+  for:
+  - notes
+- id: withdraw-funded-coded
+  call: '0x8b0e324eede360cab670a6ad12940736d74f701e'
+  data: '0x2e1a7d4d000000000000000000000000000000000000000000000000000008ca5aaae68d'
+  from: '0x4d55fb73c65de29b8251aba448fa9656fa30b573'
+  override:
+    '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2':
+      stateDiff:
+        '0xd1de06953ad4cbebb1717b0435e735b037b07da8796cdf369b33ec28d45ca638': '0x00000000000000000000000000000000000000000000003635c9adc5dea00000'
+    '0x4d55fb73c65de29b8251aba448fa9656fa30b573':
+      code: '0x00'
+  reverts_with: No Contracts Allowed!
+  says: 'with that WETH, withdraw still refuses the account once it has code'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -221,6 +273,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
   claims: "a384f0c43a0291810f94a14cb2f16344557dbaaeb50b2da85a5a4c214feddf29"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Read from the brief: every check reads as stated at the block. The farm holds less WETH than it owes the one account named; with WETH added withdraw pays it, and with code it reverts with No Contracts Allowed! emergencyWithdraw and the rest of the card are unchanged."
+  claims: "697438d5fb9f4cb26b22f8a9a2014bf8bcc6787c99d54847b434aadd483a32a4"
 related: []
 ---
 
@@ -239,7 +297,7 @@ This Uniswap LP farm keeps the LP tokens that users put in and gives it back onl
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can't move the deposited tokens out: transferAnyERC20Token refuses them.
 
-At the block, 3 accounts have a stake, 1.52381e-05 LP tokens in all; 1 of them has code, all of it EIP-7702 delegations, with 4.91692e-06 LP tokens. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. withdraw, which also pays rewards, fails for everyone tried; emergencyWithdraw, which gives them up, still works. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
+At the block, 3 accounts have a stake, 1.52381e-05 LP tokens in all; 1 of them has code, all of it EIP-7702 delegations, with 4.91692e-06 LP tokens. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. withdraw also pays the WETH reward and reverts today because the farm is short of WETH: it holds 0.00046893 and owes 0x4d55fb73 alone 0.05617264. Anyone can send it WETH; with enough of it, withdraw pays an account without code. emergencyWithdraw, which gives the rewards up, works today. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -253,3 +311,4 @@ At the block, 3 accounts have a stake, 1.52381e-05 LP tokens in all; 1 of them h
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-23: #4825: withdraw was replayed with WETH in the farm: it is short of WETH, not broken; two sentences and five checks added.
