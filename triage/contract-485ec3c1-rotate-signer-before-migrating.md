@@ -1,0 +1,180 @@
+---
+id: contract-485ec3c1-rotate-signer-before-migrating
+format: 2
+title: Guardian recovery stops counting a guardian whose account takes code
+status: candidate
+severity: INFORMATIONAL
+justification: Breaks only if the guardian moves its account to real code; its recovery signature is then refused.
+category: migration-notice
+pattern: PQ-17
+study:
+as_of: 2026-12-23
+block: 26692000
+contract:
+  address: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x36e4f782aa079727dfe560e3df0366dca7db1fe0"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d: 5
+  last: 2026-10-22
+impact: liveness
+action: Before the guardian moves its account to code, move what the wallet holds to one whose guardians can answer by ERC-1271.
+evidence_level: executed
+checks:
+- id: ecrecover
+  bytecode: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  has: 60019060a0016020604051602081039080840390855afa
+  says: the code calls the ecrecover precompile in the OpenZeppelin try-recover layout
+  for: [what, evidence-1, notes]
+- id: no-1271
+  bytecode: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  has: 1626ba7e
+  absent: true
+  says: the ERC-1271 isValidSignature selector is nowhere in the code, so a guardian with code is never asked
+  for: [what, evidence-1, justification, action]
+- id: complete-recovery
+  selector: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  fn: completeRecovery(bytes[])
+  says: the code has completeRecovery(bytes[])
+  for: [what, notes]
+- id: start-recovery
+  selector: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  fn: startRecovery(address)
+  says: the code has startRecovery(address)
+  for: [notes]
+- id: no-add-guardian
+  selector: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  fn: addGuardian(address)
+  absent: true
+  says: the code has no addGuardian(address)
+  for: [notes]
+- id: no-set-guardians
+  selector: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  fn: setGuardians(address[],uint256)
+  absent: true
+  says: the code has no setGuardians(address[],uint256)
+  for: [notes]
+- id: stranger-completes
+  call: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  data: "0x2ef1f99b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000412ab43174866de18b6397a62b504a2e2e7174d28f8c36d3a9694e53add9e137d9275264cd47b42ea9225b0201f04d27811121694eb168c773ef6a6ce035b2f66d1b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x00000000000000000000000000000000000dead1"
+  override:
+    "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000005": "0x000000010000000000000001000000000000000000000000000000000000beef"
+        "0x1eb00e85dc42fb194571950b089b1bd69ab1e8bd7497f343620c6b12dd75e59b": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x"
+  says: with a recovery open and test key 0x0376aac0 made a guardian, a stranger's completeRecovery with that key's ECDSA signature succeeds
+  for: [what, evidence-2, notes]
+- id: stranger-not-guardian
+  call: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  data: "0x2ef1f99b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000412ab43174866de18b6397a62b504a2e2e7174d28f8c36d3a9694e53add9e137d9275264cd47b42ea9225b0201f04d27811121694eb168c773ef6a6ce035b2f66d1b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x00000000000000000000000000000000000dead1"
+  override:
+    "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000005": "0x000000010000000000000001000000000000000000000000000000000000beef"
+  reverts_with: Invalid signatures
+  says: the same call reverts with Invalid signatures when the signing key is not a guardian, so the recovered address is what counts
+  for: [what, evidence-2, notes]
+- id: start-stranger
+  call: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  fn: startRecovery(address)()
+  args: ["0x000000000000000000000000000000000000beef"]
+  from: "0x00000000000000000000000000000000000dead1"
+  reverts_with: Not guardian
+  says: startRecovery from an address that is not a guardian reverts
+  for: [notes]
+- id: start-guardian
+  call: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  fn: startRecovery(address)()
+  args: ["0x000000000000000000000000000000000000beef"]
+  from: "0xc1d124d3a036c953b40ba8ffe250271f434af3a5"
+  is: "0x"
+  says: the guardian starts a recovery by calling startRecovery itself
+  for: [notes]
+- id: guardian-count
+  call: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  fn: guardianCount()(uint256)
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: the wallet has one guardian at the block
+  for: [what, evidence-3, justification]
+- id: guardian-0
+  call: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  fn: guardians(uint256)(address)
+  args: ["0"]
+  is: "0x000000000000000000000000c1d124d3a036c953b40ba8ffe250271f434af3a5"
+  says: the guardian is 0xc1d124d3
+  for: [evidence-3]
+- id: guardian-plain
+  code: "0xc1d124d3a036c953b40ba8ffe250271f434af3a5"
+  is: empty
+  says: the guardian's account has no code at the block
+  for: [evidence-3, justification]
+- id: recovery-period
+  call: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  fn: recoveryPeriod()(uint256)
+  is: "0x0000000000000000000000000000000000000000000000000000000000000002"
+  says: the recovery delay is 2 seconds
+  for: [notes]
+- id: withdraw-stranger
+  call: "0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc"
+  fn: withdrawAll(address)()
+  args: ["0x000000000000000000000000000000000000beef"]
+  from: "0x00000000000000000000000000000000000dead1"
+  reverts_with: Not owner
+  says: withdrawAll from an address that is not the owner reverts
+  for: [notes]
+sources:
+- who: skylenet:T-01a2a210-55d4-7665-9fc8-dd17fa2e3aef
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: [contract-9c8a18b5-rotate-signer-before-migrating]
+---
+
+## What happens
+
+This wallet lets its guardians name a new owner. A guardian starts the recovery by calling it; completing it takes the guardians' ECDSA signatures, recovered with ecrecover, from whoever sends it. No guardian is asked by ERC-1271, so a guardian that moves its account to real code no longer counts.
+
+## Evidence
+
+- The [contract's code](https://etherscan.io/address/0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc#code) calls the ecrecover precompile and has no ERC-1271 isValidSignature selector.
+- With a test key made a guardian on a fork, a stranger's [completeRecovery](https://etherscan.io/address/0x485ec3c18be0d5f6ea7c1e583d233959ff8dcbdc#code) carrying that key's signature succeeds; an outside key's reverts.
+- The wallet has one [guardian](https://etherscan.io/address/0xc1d124d3a036c953b40ba8ffe250271f434af3a5), an account with no code, and holds nothing.
+
+## Reviewer notes
+
+### Mechanism
+
+startRecovery(newOwner) is a direct call that must come from a guardian; it records the new owner, the time after which the recovery completes (now plus recoveryPeriod) and the signature count, half the guardians rounded up (slot 5). completeRecovery(bytes[]) reads no sender: after the delay it takes exactly that many 65-byte signatures over an EIP-712 digest (the domain separator in slot 0, then the new owner, the time and the count), recovers each with ecrecover, requires each recovered address to be a guardian (mapping at slot 3), and sets the new owner. No path asks a guardian's code. The dispatcher has ten functions and none adds or replaces a guardian, so the guardian set is fixed at deployment; withdrawAll is the owner's.
+
+Under EIP-8151 as pinned by the study, a guardian whose account has real code is never recovered, so a recovery that needs its signature cannot complete. Under the amended text a guardian with code can vouch for its own signature in a transaction where its code runs first. With one guardian the guardian can send completeRecovery itself and vouch, so the amendment covers this wallet as configured; a wallet of this code with two or more guardians would need the sender to have each co-signer's code run first.
+
+### Checks
+
+- eth_getCode at block 26,692,000: 2,681 bytes; not a proxy; no verified source on Sourcify, Blockscout or Routescan
+- The code is the same program as 0x9c8a18b5cd9a802c22ba4bffdad7d557bfce4491: the two differ only in the compiler metadata at the end
+- Decompiled and disassembled locally: completeRecovery's first reads are slot 5 and the digest; no CALLER before the signature loop
+- The fork test used a throwaway key (0x0376aac07ad725e01357b1725b5cec61ae10473c), slot 5 set to count 1, time 1, new owner 0xbeef, and its guardian slot keccak(key, 3) set to 1
+- guardianCount, guardians(0), recoveryPeriod and isGuardian read at the block; the guardian holds 0.005 ETH and has no code
+- Xatu: five transactions call it, all in the week it was deployed (blocks 26,247,997 to 26,248,009); none since
+- value at block 26,692,000: 0.00 ETH + 0 priced tokens = $0
+
+### History
+
+- 2026-12-23: scaffolded by tools/new_finding.py at block 26692000.
+- 2026-12-23: judgment written for discover task #4794 (the unverified account-recovery codes #3828 left unread).
