@@ -2,7 +2,7 @@
 id: autohelix-4f0bd19d-withdraw-needs-no-code
 format: 2
 title: 'Depositors whose account has code cannot get their HELIX back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a staker moves its account to code; then the only exit refuses it until an upgrade.'
 category: migration-notice
@@ -118,12 +118,110 @@ checks:
   - evidence-2
   - justification
   - action
+- id: origin
+  source: '0x3d8e311f837251cc88923e69cd5c9608ac783819'
+  file: contracts/staking/AutoHelix.sol
+  line: 84
+  has: 'require(msg.sender == tx.origin, "AutoHelix: proxy not allowed");'
+  says: the same check refuses a caller that did not send the transaction
+  for:
+  - notes
+- id: pay
+  source: '0x3d8e311f837251cc88923e69cd5c9608ac783819'
+  file: contracts/staking/AutoHelix.sol
+  line: 333
+  has: TransferHelper.safeTransfer(address(token), msg.sender, currentAmount);
+  says: withdraw pays the caller
+  for:
+  - notes
+- id: emergency
+  source: '0x3d8e311f837251cc88923e69cd5c9608ac783819'
+  file: contracts/staking/AutoHelix.sol
+  line: 233
+  has: IMasterChef(masterchef).emergencyWithdraw(0);
+  says: the owner's emergency call brings the vault's stake back from MasterChef to the vault
+  for:
+  - notes
+- id: stuck
+  source: '0x3d8e311f837251cc88923e69cd5c9608ac783819'
+  file: contracts/staking/AutoHelix.sol
+  line: 240
+  has: 'require(_token != address(token), "AutoHelix: invalid token");'
+  says: the owner's token recovery refuses HELIX
+  for:
+  - notes
+- id: owner
+  call: '0x4f0bd19dcdfc9d537af43781417d681a45cc4f46'
+  fn: owner()(address)
+  args: []
+  is: '0x0000000000000000000000000000000000000000'
+  says: the vault's owner is the zero address
+  for:
+  - notes
+- id: admin
+  storage: '0x4f0bd19dcdfc9d537af43781417d681a45cc4f46'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x00000000000000000000000039f746cc364417a3bee37595dec4d13ff87960b0'
+  says: the proxy's admin is 0x39f746cc
+  for:
+  - notes
+- id: admin-owner
+  call: '0x39f746cc364417a3bee37595dec4d13ff87960b0'
+  fn: owner()(address)
+  args: []
+  is: '0xb75a9f255767bbb6469308250dd09a132eb4b10e'
+  says: that ProxyAdmin is owned by 0xb75a9f25
+  for:
+  - notes
+- id: admin-owner-code
+  code: '0xb75a9f255767bbb6469308250dd09a132eb4b10e'
+  is: empty
+  says: that owner is an account without code
+  for:
+  - notes
+- id: admin-owner-nonce
+  nonce: '0xb75a9f255767bbb6469308250dd09a132eb4b10e'
+  min: 1
+  says: that owner has sent transactions
+  for:
+  - notes
+- id: held
+  call: '0x4f0bd19dcdfc9d537af43781417d681a45cc4f46'
+  fn: balanceOf()(uint256)
+  args: []
+  is: 1260304151515000000000
+  says: the vault and its MasterChef stake hold 1,260.30 HELIX
+  for:
+  - whose
+  - notes
+- id: shares
+  call: '0x4f0bd19dcdfc9d537af43781417d681a45cc4f46'
+  fn: totalShares()(uint256)
+  args: []
+  is: 1197356551794311239869
+  says: the vault records 1,197.36 shares, all of them 0x50aa3d33's
+  for:
+  - notes
+- id: paused
+  call: '0x4f0bd19dcdfc9d537af43781417d681a45cc4f46'
+  fn: paused()(bool)
+  args: []
+  is: true
+  says: the vault is paused, and the plain withdrawal above still goes through
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29fd6-ddf4-749b-9ec1-29aacddc4e9c, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: notContract gates withdraw and withdrawAll; the one depositor passes without code and is refused with one byte; owner is zero, and its functions pay no depositor; ProxyAdmin owner is live"
+  claims: "f530e078d3c8f1d1c63b8b5fdf1262fa3b25eaed244891133026b8e3af22aee0"
 related: []
 ---
 
@@ -133,16 +231,16 @@ This vault stakes the HELIX that users put in and gives it back only to the user
 
 ## Evidence
 
-- [withdraw and withdrawAll](https://etherscan.io/address/0x3d8e311f837251cc88923e69cd5c9608ac783819#code) refuse any caller that has code. No other function returns a deposit to its owner.
+- [withdraw and withdrawAll](https://etherscan.io/address/0x3d8e311f837251cc88923e69cd5c9608ac783819#code) refuse a caller that has code. No other function returns a deposit to its owner.
 - [The contract](https://etherscan.io/address/0x4f0bd19dcdfc9d537af43781417d681a45cc4f46#code) lets 0x50aa3d33, with 1,197.36 vault shares, leave today, but not once its account has code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-This is a proxy; it runs the code at 0x3d8e311f. withdraw and withdrawAll carry notContract, which reads the caller's code size, and pay only the caller. Shares are recorded per account and can't be transferred. The proxy's admin can replace the code, and only that would let an account with code out in place; nothing obliges it to.
+This is a proxy; it runs the code at 0x3d8e311f. withdraw and withdrawAll carry notContract, which reads the caller's code size, and pay only the caller; notContract also refuses a caller that did not send the transaction itself. Shares are recorded per account and can't be transferred. The vault's owner is the zero address, so its owner functions (pause, bringing the stake back from MasterChef, recovering tokens other than HELIX) can no longer be called; none of them pays a depositor. The vault is paused, which does not stop withdraw. The proxy's admin is a ProxyAdmin owned by 0xb75a9f25, an account without code that has sent transactions. Only its upgrade would let an account with code out in place; nothing obliges it to.
 
-At the block, 1 account has 1,197.36 vault shares; none has code. An EIP-7702 delegation can be cleared first; code adopted in place under EIP-8298 would stay.
+At the block, 1 account has 1,197.36 vault shares; none has code. The vault holds 1,260.30 HELIX, most of it staked in MasterChef. An EIP-7702 delegation can be cleared first; code adopted in place under EIP-8298 would stay.
 
 ### Checks
 
