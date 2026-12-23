@@ -546,6 +546,11 @@ checks:
   says: the verified source calls both channel participants users who deposit their own funds
   for:
   - whose
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -578,12 +583,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "eb88485873b40cdda7bb4113a0b945e99ba7dc85661f727c552f652a3a7fe776"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs (CMCWithdraw 92-99, CMCAdjudicator 351-358); only the migrated party's code could vouch; recovery gets all gas; 12,099 USDT held, no dispute"
+  claims: "5750df1c15c9055e196da6c41cf7ffd8a03a039bd89a3e0a47c7ebe9cb16f960"
 related: []
 ---
 
 ## What happens
 
-This two-party channel pays out only on ECDSA signatures of both participants. Once one account takes real code, no withdrawal or new dispute passes, and a dispute opened earlier on an old balance cannot be answered: the other loses. It is live and holds USDT; no dispute is open.
+This channel pays out only on both participants' ECDSA signatures. If either account takes real code, the other can neither withdraw nor answer an old dispute, and loses. Neither amended rule helps: only that account's code can vouch, not the other's; warming it only lowers the price.
 
 ## Evidence
 
@@ -595,15 +606,15 @@ This two-party channel pays out only on ECDSA signatures of both participants. O
 
 ### Mechanism
 
-The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105b6b4...0476. alice and bob are set once in setup (CMCCore lines 44-52) and stored in slots 1 and 2; nothing replaces them. withdraw (CMCWithdraw lines 52-99) and disputeChannel (CMCAdjudicator lines 85-122, 343-359) each require LibChannelCrypto.checkSignature for alice and bob: ECDSA.recover of a prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts when the precompile returns no address. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. So every way out starts with both signatures. Under EIP-8151 a participant whose account has real code recovers to nothing: withdraw and disputeChannel revert for every state it signed, and the balance stays in the channel. If a dispute on an older state were opened before the account took real code, the other participant's newer state is rejected and defundChannel pays by the older one. At the block: slots 3 to 8 are zero (no dispute ever stored, no phase set), 12,099 USDT held (32,059 USDT deposited for bob, 19,960 transferred out, none for alice), no exitable USDT, no ETH, both participants without code or delegation.
+A 45-byte EIP-1167 clone of ChannelMastercopy 0xd105b6b4...0476. alice and bob are set once in setup (CMCCore lines 44-52) in slots 1 and 2; nothing replaces them. withdraw (CMCWithdraw lines 52-99) and disputeChannel (CMCAdjudicator lines 85-122, 343-359) each require LibChannelCrypto.checkSignature for alice and bob: ECDSA.recover of a prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts when the precompile returns nothing. Funds leave by withdraw, or by exit, which pays only amounts registered by defundChannel or defundTransfer; both need a state stored by disputeChannel and its defund phase. So every way out starts with both signatures. Under EIP-8151 a participant whose account has real code recovers to nothing: withdraw and disputeChannel revert for every state it signed, and the balance stays in the channel. If a dispute on an older state were opened before the account took real code, the other participant's newer state is rejected and defundChannel pays by the older one. At the block: getChannelDispute is all zero (no dispute ever stored, no phase set), 12,099 USDT held (32,059 USDT deposited for bob, 19,960 transferred out, none for alice), no exitable USDT, no ETH, both participants without code or delegation.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto lines 13-19) only compares the ECDSA-recovered address; no ERC-1271 call.
-- Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount(USDT) is 0 for both participants and the dispute slots are zero; the source has no owner, admin or rescue function.
-- Ruled out: a lapsed dispute that makes migration add nothing: no channel state was ever stored (getChannelDispute and slots 3-8 all zero), so neither party can already take the balance back alone.
-- Ruled out: an unused address: this clone has its own participants and USDT; its last withdraw with both signatures (tx 0x9a1275c4..., block 12,234,326) succeeded. The other clones of the mastercopy are other channels, not read here.
+- Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount(USDT) is 0 for both participants and getChannelDispute is all zero; the source has no owner, admin or rescue function.
+- Ruled out: a lapsed dispute that makes migration add nothing: no channel state was ever stored (getChannelDispute all zero), so neither party can already take the balance back alone.
+- Ruled out: an unused address: this clone has its own participants and USDT; a transaction to it in block 12,234,326 (tx 0x9a1275c4...) succeeded. The other clones of the mastercopy are other channels, not read here.
 - Ruled out: a failure with nobody migrating: the recovery forwards all gas (gas-all); no replay is listed for this code.
 - Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
 
@@ -614,3 +625,4 @@ The address is a 45-byte EIP-1167 clone of ChannelMastercopy 0xd105b6b4...0476. 
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
 - 2026-12-11: rule #1764 checks added (each received token; no sweep); no claim changed.
 - 2026-12-12: value.whose set to users and backed by a check (task #2225).
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

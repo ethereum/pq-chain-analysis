@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Before 0xc2be…1fc6 takes real code, self-call updateImplement to a controllable singleton, or move the wallet's
   funds out.
 evidence_level: source
@@ -116,6 +117,18 @@ checks:
   - action
   - evidence-2
   - justification
+- id: validate-sel
+  bytecode: '0xac78f1101883a68babcfbaccccaadc7d55e657ba'
+  has: '3a871cdd'
+  says: the implementation's runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -142,12 +155,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of '0xac78f11, verified on Sourcify or Blockscout (#1114)"
   claims: "ba43aaf6ecbb37071e2a7d28bb6afca6a510aadba19c80e45c9ad04935318d37"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; only a prior self-call changes the check."
+  claims: "ecd27193aaf11a09af1ad7b6daa86bd4030efd37fa17132cb6796aef121e3c24"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account accepts an operation only when its single stored owner signed it, recovered with ECDSA. If the owner's account takes real code every signed op fails; a 7702 delegation still works. Only a prior self-call changes the check.
+This ERC-4337 smart account accepts an operation only when its single stored owner signed it, recovered with ECDSA. If the owner's account takes real code every signed op fails; only a prior self-call changes the check, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -174,3 +193,4 @@ This ERC-4337 smart account accepts an operation only when its single stored own
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
+- 2026-12-18: rewritten for the amended EIP-8151.

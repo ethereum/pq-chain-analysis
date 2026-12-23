@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 4
 impact: liveness
+unfixed: no-vouch
 action: Replace the verifying signer with setVerifyingSigner before moving that key's account to real code.
 evidence_level: source
 checks:
@@ -106,6 +107,11 @@ checks:
   says: a user operation that used this paymaster succeeded at block 26,346,784
   for:
   - evidence-3
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -135,12 +141,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp compares the recovered signer with the stored verifyingSigner, setVerifyingSigner rotates it under a live owner, and the replay shows the signer-with-code failure"
   claims: "03fc5db2d71b91ed9819fd22905e3573d17c0b0426d173a67a1d0f0a8044e713"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "c4d18a9760a4b75ff292e836d41fcb71b804919a3d0c3be21058b4f6a1e8f849"
 related: []
 ---
 
 ## What happens
 
-This paymaster pays gas for operations it signed: it recovers the signature with ECDSA and requires the stored verifying signer. If that key takes real code, recovery returns nothing, so every sponsored operation is refused until the owner sets a new signer. An EIP-7702 delegation still works.
+This paymaster pays gas for operations it signed: it requires the stored verifying signer. If that key takes real code, recovery returns nothing and sponsoring stops until the owner sets a new signer: the recovery runs before any code of the signer.
 
 ## Evidence
 
@@ -167,3 +179,4 @@ The EntryPoint calls validatePaymasterUserOp (BasePaymaster.sol line 37), which 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

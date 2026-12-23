@@ -75,6 +75,11 @@ checks:
   ref: "https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/s1-check-at-block.txt"
   says: "one valid recovery loaded at the block: 33 bytes kept today and under EIP-8151, 1 byte (empty answer) with code at the signer"
   for: [what, evidence-2, justification, action]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 repro:
   code: https://github.com/CPerezz/pq-chain-analysis/blob/86507b9d77f948595a7f41dca46bd53fe22a9f45/studies/eip-8151-impact/results/area-s/scripts/s1_check.py
   command: "ETH_RPC_URL=<archive node> uv run --with coincurve --with pycryptodome python s1_check.py 26438999 0x70a3e3112467e177585ef070b63521c9368f9aa1"
@@ -100,12 +105,18 @@ reviews:
   verdict: confirmed
   rating: MEDIUM
   note: "the refuter found value figures not backed by a committed file and one chain wrongly marked not found; both fixed, checks re-run"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The oracle stores the precompile's answer for a caller-chosen input (loader), so the address that took code can be anyone's, the cheater's own included, and only its own code could vouch; the empty answer comes from code, not gas. The rating is unchanged."
+  claims: "e37055e89d954dc3a2e2cd6e5c220d22598ca096fddf6f09993530af58589172"
 related: []
 ---
 
 ## What happens
 
-Fault proofs for the OP Stack chain BOB get each recovered signer from this contract, which asks L1's precompile. Under EIP-8151 that answer is empty once the address has code on L1, so a dispute can be decided against the honest result.
+Fault proofs for the OP Stack chain BOB read recovered signers from L1's precompile here. With code at the address on L1 the answer is empty, and a dispute can go wrong. No amendment helps: only that address's code vouches, a cheater picks its own, and gas is not the cause.
 
 ## Evidence
 
@@ -129,3 +140,4 @@ Fault proofs for the OP Stack chain BOB get each recovered signer from this cont
 
 - 2026-11-25: reported and executed (study eip-8151-impact, area S: static flag, manufactured calls, dispute game factories).
 - 2026-11-25: reviewed by a refuter agent; value evidence committed and two value notes corrected; settled as reproduced.
+- 2026-12-18: rewritten for the amended EIP-8151.

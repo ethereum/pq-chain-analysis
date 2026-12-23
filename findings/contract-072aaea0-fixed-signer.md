@@ -2,7 +2,7 @@
 id: contract-072aaea0-fixed-signer
 format: 2
 title: Trading account locks if its fixed signer key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer moves its own account to real code.
 category: migration-notice
@@ -22,6 +22,7 @@ value:
 activity:
   txs_90d: 7
 impact: funds-locked
+unfixed: no-vouch
 action: Before moving key 0x208d1e45... to real code, move this account's assets and its EntryPoint deposit out
   with a signed user operation.
 evidence_level: bytecode
@@ -72,6 +73,13 @@ checks:
   for:
   - action
   - what
+- id: validate-sel
+  bytecode: '0x072aaea048994c6124a1cc9f23e27e72adbb3ba0'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -94,12 +102,24 @@ reviews:
     functions accept only EntryPoint v0.8 and unlockCallback only the Uniswap V4 PoolManager, so the signer has
     no direct path; its 0.0002 ETH EntryPoint deposit locks if the signer takes real code. Re-rated HIGH to INFORMATIONAL,
     PQ-17. Refuter agreed with no objection.'
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery with EntryPoint as caller and the signer fixed in code; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds."
+  claims: "87dbef020b1ad8c11cb2f60150e54dfbb0e9bf701df947ba4ce51c8c89aa3cd7"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. validateUserOp (EntryPoint v0.8-only caller) recovers the signature and compares it with the constant signer in the code; every state-changing function compares the caller with the EntryPoint or the V4 PoolManager, never the signer, the runtime has no SSTORE or DELEGATECALL, so the signer cannot be replaced and its key is never recovered where the signer's code could have run first: no vouch can be set, unfixed no-vouch holds."
+  claims: "a9f5b6df5a5d372138c8c153d0054a393219707fd7863e202ed33f858b169f10"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account accepts an operation only when its ECDSA signature recovers to a signer fixed in its code; fund-moving functions accept only EntryPoint v0.8. If that signer takes real code, its 0.0002 ETH EntryPoint deposit locks; an EIP-7702 delegation keeps working.
+This ERC-4337 account accepts operations only when ECDSA recovers a signer fixed in its code; fund-moving functions accept only EntryPoint v0.8. If the signer takes real code, its deposit locks; validateUserOp runs where the signer's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

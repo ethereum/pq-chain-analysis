@@ -2,7 +2,7 @@
 id: contract-0000005d-7702-own-key-only
 format: 2
 title: Account's batch logic would refuse its own key once it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account itself moves to real code.
 category: migration-notice
@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 2
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move funds out first, before this account takes real code that runs this
   logic.
 evidence_level: bytecode
@@ -106,6 +106,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation to 0x76c81ef8 and its ADDRESS-EQ signer check, CALLER==ADDRESS batch and absent isValidSignature all pass on the node; dispatcher has no other execute path."
   claims: "7ee6ce5f558460cca676fb4e6727a1debcfd776c6e7e5994254e6c7ab069ff85"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account delegates to batch logic that compares the recovered signer with its own address. All 6 checks re-ran ok on the node at block 26,438,999."
+  claims: "3b73afa7f0bf7bdde85052de81f29f7708ab9028bed2db377f27d7a45476bccf"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (6 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "9522f418c7a8c5b91656d6a7e6384ff6b3e8ab5a0837f990dbe4fc2be370e712"
 related: []
 ---
 
@@ -135,3 +147,5 @@ The account's code is an EIP-7702 delegation to 0x76c81ef8 (unverified). Its sig
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

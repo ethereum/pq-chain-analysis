@@ -4,6 +4,17 @@ Every row is one contract under one root issue that the EIP-8151 study filed in 
 before anyone read the contract. Each row ends as a reviewed format-2 card in `findings/`, a removal, or a question
 for the owner. Rows already settled are in `findings/` (format 2) and are not in this queue.
 
+**Since 2026-12-17, what the amended EIP-8151 does not cover comes first** (the owner; SWARM.md, "Focus"). EIP-8151's
+December amendments (a vouch from the signer's own account; a warm recovery at today's price) cover most of this
+queue's issues (`AGENTS.md`, "Severity"; `patterns.md`, `Fixed by`). Of the issues with open rows, two are not
+covered: `7702-own-key-only` and `signature-rechecked`. `review.rows cut` and `take` deal their rows first, and `cut`
+stops when only covered rows are left: no new lane of covered rows is cut. If your lane holds covered rows, finish the
+rows you have taken, file them, and release the task (SWARM.md, "Stopping early"); the rest stay in the lane. A card
+of a covered issue is still written and checked as before. When the amended text does not cover its contract, its
+draft says so (`"unfixed"`, with the sentence that shows why: `AUTHOR.md`) and it stays in `findings/`; otherwise it
+ends in `fixed/`, by the lead's sweep when nothing is at stake on it, and after a reader's `fixed:` note when it says
+funds are locked or lost (`AGENTS.md`, "A finding").
+
 **Returned on 2026-12-07:** the 27,323 rows that the idle rule (an address that held nothing and got no call "has no
 finding") had dropped before the hand-over, without review. The owner withdrew the rule ("file everything we find"),
 so they are open rows again, from queue position 20,000: 36 the study rated CRITICAL, 453 HIGH, 519 MEDIUM, the rest
@@ -69,7 +80,7 @@ What the review has learned about these rows:
 ## Setup (once)
 
 ```
-python3 review/gateway.py --upstream https://YOUR-ARCHIVE-NODE &       # every read goes through it (port 8546)
+ETH_RPC_URL=https://YOUR-ARCHIVE-NODE python3 review/gateway.py &      # every read goes through it (port 8546)
 export R="uv run --quiet --with pyyaml --with eth-abi --with pycryptodome python -m"
 ETH_RPC_URL=http://127.0.0.1:8546/reader-1 uv run tools/new_finding.py --selftest     # known answers: must pass
 $R review.rows status                                                  # first run builds review/work/state.db
@@ -150,7 +161,7 @@ For each row you hold:
      correction you made, so that the next reader can tell your words from the author's.
    - **A refuter objects, or an agent fails: you settle it.** Keep the refuter's answer
      (`mv refute.json refute-before-edit.json` in the row's folder), correct `draft.json` yourself, run
-     `$R review.submit 'KEY' --who reader-1` until `ACCEPTED`, and settle with `--note` saying how each objection was
+     `$R review.submit 'KEY' --who reader-1 --correct` until `ACCEPTED`, and settle with `--note` saying how each objection was
      resolved. Never start a second agent for the same objection: it costs a full round and the evidence shows the
      reader resolves these.
    - `question`: you cannot settle it with a check. It stays open for the owner and is never filed.
@@ -160,7 +171,7 @@ For each row you hold:
      tools/verify_card.py --card review/work/out/DIR/finding.md --save review/work/out/DIR/verify.json` (through the
      gateway, like every read of a lane: it refuses traces, which the check then does without; SWARM.md,
      `tools/verify_card.md`). A rejection is yours to resolve, by its class: `false` or `unproven`, correct
-     `draft.json`, run `$R review.submit` until `ACCEPTED` again (it rewrites `finding.md`), and check again;
+     `draft.json`, run `$R review.submit 'KEY' --who reader-1 --correct` until `ACCEPTED` again (it rewrites `finding.md`), and check again;
      `not-affected` or `duplicate`, settle `redo` with the verdict in `feedback.md` (a removal needs an author's
      disproof), or `covered --by` the row that carries the card; `sensitive`, settle `question` with a note that says
      nothing of the fault, and report it as SWARM.md says. `review.file` refuses to write a card with no accepted

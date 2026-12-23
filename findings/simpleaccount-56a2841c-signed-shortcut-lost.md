@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Keep the owner on an EIP-7702 delegation, or plan to call execute directly from it, before its account takes
   real code.
 evidence_level: source
@@ -110,6 +111,11 @@ checks:
   says: the account holds no ETH
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -139,12 +145,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the owner-only ECDSA recovery in _validateSignature, the owner direct execute and upgrade paths, the stored owner and the balance. PQ-19 at INFORMATIONAL fits: only the signed path is lost if the owner account takes real code."
   claims: "4339b91f5d4620914f2619849449281031c4f5abf7cd44fccb9875618494b028"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "72255ebc056ecfe853dfecb5f087041da49602693a2bef27310537dba98dd894"
 related: []
 ---
 
 ## What happens
 
-This smart account runs operations sent through the ERC-4337 entry point when its stored owner signs them with ECDSA. If the owner's account takes real code, those signatures stop counting; an EIP-7702 delegation keeps working. The owner can still call the account directly.
+This smart account runs operations sent through the ERC-4337 entry point when its stored owner signs them with ECDSA. If the owner's account takes real code, they stop: the recovery runs before any code of the owner. The owner can still call the account directly.
 
 ## Evidence
 
@@ -169,3 +181,4 @@ The address is an ERC-1967 proxy whose implementation slot points to SimpleAccou
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

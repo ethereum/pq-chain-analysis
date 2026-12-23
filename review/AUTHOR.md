@@ -43,6 +43,11 @@ worse than no card.
 recovery costs up to 6,100 gas instead of 3,000. So a contract that trusts a recovered address stops accepting
 signatures of accounts that moved to code, and a call that gives the precompile a fixed 3,000 gas fails for everyone.
 
+That is the text the study pinned, and what its replays ran. The text was amended since (`AGENTS.md`, "The amended
+text"): the account's own code can vouch for a signature in the same transaction, and recovering a warm address
+costs 3,000 gas as today (5,900 cold), so a fixed 3,000 gas fails only for a cold signer. You judge `unfixed`
+(below) by the amended text.
+
 ## Which root issue it is
 
 Decide from the code what the recovered address is compared with, and what happens when the comparison fails.
@@ -151,6 +156,10 @@ You write judgment and checks. The tool writes the finding file from the dossier
   documentation, or a `call`, that names the team; otherwise leave it out) and `label` (an explorer's public tag, as a
   lead, a plain string), or to state `proxy_of`, `upgradeable`, `admin` or `name` where the tool read nothing or
   something else: `{"value": …, "checks": [ids]}`.
+- `unfixed` (only for a pattern `patterns.md` marks `Fixed by`, and only when the amended EIP-8151 does not cover this
+  contract: `AGENTS.md`, "Severity"): `third-party`, `no-signature` or `no-vouch`. What happens then says, with its
+  check, who loses and why a warm signer or a vouch does not help. Leave it out when the amended text covers the
+  contract: the card then goes to `fixed/`.
 - `whose`: `users`, `operator` or `mixed`, with the check that shows it; `null` if you cannot show it.
 - `action`: one line for the contract's team, starting with a verb; `null` if you are not sure.
 - `evidence_level`: `source` (verified source), `bytecode` (unverified code: the finding stays a candidate),
@@ -207,7 +216,9 @@ You write judgment and checks. The tool writes the finding file from the dossier
   callbacks is still a finding: say in What happens that the oracle's known senders have sent nothing since January
   2022, beside the code fault.
 - **Impact when the only ETH exit is a 2,300-gas transfer** (`transfer`, `send`) and the other paths need the
-  holder's signature: `funds-locked`, and the card adds "unless the new code accepts a 2,300-gas transfer".
+  holder's signature: `funds-locked` only when someone other than the holder sends the transaction that pushes it and
+  does not lose by its failure, or when you show receive code that cannot take the stipend even when warm (it writes
+  storage or forwards value). Otherwise the holder's own withdrawal takes it (`AGENTS.md`, "Severity").
 - **A fact only event logs show** (who holds a role, which prover or app is enabled, what points at this address):
   you cannot read logs. Put the exact question in `questions`; the reader reads the logs and answers in
   `feedback.md` with a check you can cite.

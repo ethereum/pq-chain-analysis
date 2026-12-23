@@ -1,11 +1,10 @@
 ---
 id: escrow-1ea22e00-signed-shortcut-lost
 format: 2
-title: Escrow's signed instant refund stops if a party's account takes real code
+title: Escrow senders lose the early refund if the receiver's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until a sender or receiver moves to real code; the refund after the timelock then still returns
-  the funds.
+justification: Only the receiver can vouch for its signature, so the sender waits for the refund after the timelock.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,8 +24,9 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Tell users that both parties must sign an instant refund before either account takes real code; the timed
-  refund stays open.
+unfixed: third-party
+action: Send instantRefund before the receiver's account takes real code; after that, the sender gets the refund once
+  the timelock passes.
 evidence_level: source
 checks:
 - id: sig-sender
@@ -57,6 +57,22 @@ checks:
   - evidence-1
   - justification
   - what
+- id: parties-create
+  source: '0x1ea22e0064e343ce6e318f490816000080c892df'
+  file: project/contracts/Escrow.sol
+  line: 148
+  has: escrows[hashlock] = EscrowData(
+  says: create writes an escrow's parties
+  for:
+  - notes
+- id: parties-commissions
+  source: '0x1ea22e0064e343ce6e318f490816000080c892df'
+  file: project/contracts/Escrow.sol
+  line: 215
+  has: escrows[hashlock] = EscrowData(
+  says: createWithCommissions is the only other place an escrow's parties are written
+  for:
+  - notes
 - id: ir-pays
   source: '0x1ea22e0064e343ce6e318f490816000080c892df'
   file: project/contracts/Escrow.sol
@@ -74,8 +90,8 @@ checks:
   - 339
   - 356
   has: if (timelock > block.number) { revert TimelockNotExpired(timelock); }
-  says: 'refund() takes no signature and no caller check: once the timelock block is reached anyone can call it,
-    and it pays the escrow to its sender'
+  says: 'refund() takes no signature and does not read msg.sender: once the timelock block is reached it pays the
+    escrow to its sender'
   for:
   - action
   - evidence-2
@@ -270,12 +286,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: instantRefund recovers both signatures with ECDSA.recover only (Escrow.sol:419-427); refund (339-357) is unsigned after the timelock, and all five open escrows (sum 40956630) are past it."
   claims: "a9bb1253c501eace635301ad2e053248aaf405834abbdaa3b8e0f2578aa85100"
+- who: "skylenet:T-01a29f53-7e13-7620-a29b-eccc64596a0a, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: instantRefund (419-427) needs the stored receiver's ECDSA signature and pays the sender; only create paths write the receiver (148, 215), no owner: the sender can't get a vouch, third-party"
+  claims: "bdd753125c166123800f410b94b4dcf4d7f2f2aded397f985636d17cf9874437"
 related: []
 ---
 
 ## What happens
 
-This escrow holds tokens for swaps: the receiver claims with a secret, and after a timelock anyone can refund the sender. An earlier refund needs ECDSA signatures from both sender and receiver. If either account takes real code, that refund fails; an EIP-7702 delegation keeps signing.
+This escrow holds tokens for swaps: the receiver claims with a secret, and after a timelock a direct refund pays the sender. An earlier refund needs both parties' ECDSA signatures. If the receiver's account takes real code, the sender loses it and cannot make the receiver vouch.
 
 ## Evidence
 
@@ -287,7 +309,7 @@ This escrow holds tokens for swaps: the receiver claims with a secret, and after
 
 ### Mechanism
 
-instantRefund (lines 396-434) hashes (hashlock, sender, receiver) as EIP-712, recovers both signatures with OpenZeppelin ECDSA.recover, requires them to equal the escrow's stored sender and receiver, marks it Refunded and pays the amount to the sender. refund (339-357) takes no signature and checks no caller: once block.number reaches the timelock anyone can call it, and it pays the stored sender. release (263-299) pays the receiver on the sha256 preimage before the timelock. transfer (599-620) forwards all gas for ETH and calls the token's transfer for ERC-20, so an account with real code can still be paid. The contract has no owner and no upgrade path. At the block, five USDC escrows are open, all past their timelock; their amounts sum to the 40.956630 USDC it holds.
+instantRefund (lines 396-434) hashes (hashlock, sender, receiver) as EIP-712, recovers both signatures with OpenZeppelin ECDSA.recover, requires them to equal the escrow's stored sender and receiver, marks it Refunded and pays the amount to the sender. refund (339-357) takes no signature and does not read msg.sender: once block.number reaches the timelock it pays the stored sender. release (263-299) pays the receiver on the sha256 preimage before the timelock. transfer (599-620) forwards all gas for ETH and calls the token's transfer for ERC-20, so an account with real code can still be paid. The contract has no owner and no upgrade path. Under the amended text a sender with real code can send instantRefund and vouch for its own signature. The receiver's signature counts only when the receiver's own code vouches; the sender, who loses the early refund, can warm the receiver's address, which changes the price alone, but cannot make that code run, and nothing replaces the stored receiver, which only create and createWithCommissions write (lines 148 and 215): third-party. At the block, five USDC escrows are open, all past their timelock; their amounts sum to the 40.956630 USDC it holds.
 
 ### Checks
 
@@ -296,9 +318,11 @@ instantRefund (lines 396-434) hashes (hashlock, sender, receiver) as EIP-712, re
 - Ruled out: PQ-15 (signature rechecked later): both signatures are checked in the same call that uses them, and the timed refund returns the same funds to the sender.
 - Ruled out: PQ-16 (funds locked): refund() pays the sender after the timelock with no signature, and release() pays the receiver on the preimage; nothing stays locked.
 - Ruled out: a fixed gas amount or a 2,300-gas exit: ECDSA.recover calls the precompile with all gas (line 148), and ETH is paid with a call that forwards all gas (line 615).
+- Ruled out: coverage by the amended text: it covers the sender's own signature, since the sender can send the call; the receiver gains nothing from the refund and is the only one who can vouch for its signature.
 - Ruled out: unused implementation: the address is not a proxy and is called directly (its latest known instant refund is checked); the dossier lists no copies.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: read against the amended EIP-8151 and moved back from fixed/: the receiver's vouch is not the sender's to give (#4623).

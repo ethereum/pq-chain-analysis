@@ -10,6 +10,7 @@ import json
 import sqlite3
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 from . import refute as F
@@ -120,6 +121,27 @@ def reopened_keeps_refutation():
     assert not any((S.out_dir(key) / f).exists() for f in ("refute.json", "refute-before-edit.json")), "a redo's old refutation survived submit"
 
 
+def refuter_cannot_overwrite_the_draft():
+    """While a refuter judges an accepted draft, submit refuses to replace it; a reader's --correct may (README)."""
+    key = row("selftest-refuter-submit")
+    submit(key, REMOVAL)
+    kept = (S.out_dir(key) / "draft.json").read_text()
+    (S.out_dir(key) / "refuter-draft.json").write_text(json.dumps(dict(REMOVAL, disproof=dict(REMOVAL["disproof"], text=REMOVAL["disproof"]["text"] + " The refuter's."))))
+    try:
+        run(S.main, key, "--who", "r-selftest", "--draft", str(S.out_dir(key) / "refuter-draft.json"))
+    except SystemExit as e:
+        assert "review.refute" in str(e), f"the refusal does not name review.refute: {e}"
+    else:
+        raise AssertionError("submit let a refuter replace the accepted draft")
+    assert (S.out_dir(key) / "draft.json").read_text() == kept, "the refused submit changed draft.json"
+    answer(key, "disagree")
+    corrected = dict(REMOVAL, disproof=dict(REMOVAL["disproof"], text=REMOVAL["disproof"]["text"] + " Corrected."))
+    (S.out_dir(key) / "refute.json").rename(S.out_dir(key) / "refute-before-edit.json")
+    (S.out_dir(key) / "draft.json").write_text(json.dumps(corrected))
+    run(S.main, key, "--who", WHO, "--correct")
+    assert json.loads((S.out_dir(key) / "draft.json").read_text()) == corrected, "the reader's --correct was not accepted"
+
+
 def finding_draft(issue: str, pattern: str, **extra) -> dict:
     text = lambda t: {"text": t, "checks": ["src"]}
     return {"verdict": "finding", "pattern": pattern, "issue": issue, "severity": "INFORMATIONAL",
@@ -128,6 +150,22 @@ def finding_draft(issue: str, pattern: str, **extra) -> dict:
             "whose": {"value": "users", "checks": ["src"]}, "what": [text("A scratch sentence.")],
             "evidence": [text("[A scratch bullet](https://example.org/selftest).")], "mechanism": "A scratch mechanism, forty characters or more.",
             "ruled_out": [], "questions": [], "checks": CHECKS, **extra}
+
+
+def confirmed_value_needs_whose():
+    """A draft that would render a confirmed card holding value with no `whose` is refused, as the gate's missing-whose
+    would refuse it; a card holding nothing, or one with `whose`, is accepted."""
+    for whose, usd, accepted in ((None, 1200, False), (None, 0, True), ({"value": "users", "checks": ["src"]}, 1200, True)):
+        key = row(f"selftest-whose-{usd}-{bool(whose)}")
+        ROWS[key]["facts"]["value_usd"] = usd
+        try:
+            submit(key, finding_draft("signed-4337-gas-limits", "PQ-18", whose=whose))
+            got = True
+        except SystemExit:
+            got = False
+        assert got == accepted, f"whose {whose}, usd {usd}: {'accepted' if got else 'refused'}"
+        if not accepted:
+            assert not (S.out_dir(key) / "finding.md").exists(), "a refused submit wrote finding.md"
 
 
 def submit_keeps_related():
@@ -178,6 +216,148 @@ def clean_leaves_no_pointer():
                  "Held for a private lead (review2/work/disclosures/y-lead.md).", "Held for the owner: see review/work/disclosures/a-lead.md (maintainer's clone)."):
         out = R.clean(note)
         assert "disclosures" not in out and "-lead.md" not in out and " md" not in out and "private" not in out, f"{note!r} -> {out!r}"
+
+
+@contextmanager
+def queue_files():
+    """An isolated queue and real Git ref, with invented rows only."""
+    import gzip
+    import subprocess
+    from unittest.mock import patch
+    with tempfile.TemporaryDirectory(prefix="review-selftest-queue-") as tmp:
+        reg = Path(tmp)
+        here = reg / "review"
+        here.mkdir()
+        paths = {"REGISTRY": reg, "HERE": here, "WORK": here / "work", "DATA": here / "data",
+                 "QUEUE": here / "queue.tsv", "LEDGER": here / "ledger.tsv", "ADDED": here / "added.jsonl",
+                 "STATE": here / "state", "STEPS": here / "ledger", "ADDS": here / "added",
+                 "HELD": here / "held", "LANES": here / "lanes.tsv", "_ROWS": {}}
+        with patch.multiple(R, **paths):
+            R.DATA.mkdir()
+            with gzip.open(R.DATA / "rows.jsonl.gz", "wt") as f:
+                f.write("")
+            R.LANES.write_text(f"who\tfirst\tlast\n{WHO}\t1\t10\nother-reader\t11\t20\n")
+            def git(*args):
+                return subprocess.run(["git", "-C", str(reg), *args], check=True, capture_output=True, text=True).stdout
+            git("init", "-q")
+            git("config", "user.name", "Selftest")
+            git("config", "user.email", "selftest@example.invalid")
+            git("config", "commit.gpgsign", "false")
+            yield git
+
+
+def save_keeps_neutral_notes():
+    """Every step and added-row note stays neutral, on repeat saves and in a fresh database; other rows stay intact."""
+    for who in (WHO, "shared-reader"):
+        with queue_files():
+            c = R.db()
+            added = R.ADDS / f"{who}.jsonl" if who == WHO else R.ADDED
+            ledger = R.STEPS / f"{who}.tsv" if who == WHO else R.LEDGER
+            records = []
+            for i, (note, outcome) in enumerate(((R.NEUTRAL, "question"), ("a check cannot settle it", "question"),
+                                                ("A scratch question remains.", "question"), ("a check cannot settle it", "kept")), 1):
+                key = f"scratch-{i}|{ADDRESS}"
+                records.append({"key": key, "src": "review", "issue": "scratch", "address": ADDRESS,
+                                "wave": 1, "ord": i, "who": who, "old_note": "Invented addition note."})
+                c.execute("INSERT INTO rows (key, wave, ord, state, who, outcome, reason) VALUES (?, 1, ?, 'settled', ?, ?, ?)",
+                          (key, i, who, outcome, note))
+                for n, (actor, step, result, detail) in enumerate(((who, "take", None, None),
+                        ("a-scratch", "author", "kept", "Invented author note."),
+                        ("r-scratch", "refuter", "agree", "Invented refuter note."), (who, "reader", outcome, note))):
+                    c.execute("INSERT INTO ledger VALUES (?, ?, ?, ?, ?, ?)", (key, str(n), actor, step, result, detail))
+            added.parent.mkdir(exist_ok=True)
+            added.write_text("".join(json.dumps(r) + "\n" for r in records))
+            other = R.STEPS / "other-reader.tsv"
+            other.parent.mkdir(exist_ok=True)
+            other.write_text(R.LEDGER_HEAD + "0\tother\tother-reader\ttake\t\tInvented other lane.\n")
+            for fresh in (False, False, True):
+                if fresh:
+                    c.close()
+                    (R.WORK / "state.db").unlink()
+                R.save(who)
+                got = R.steps({"": ledger.read_text()})
+                assert len(got) == 16
+                for entry in got:
+                    if entry[1] in (f"scratch-1|{ADDRESS}", f"scratch-2|{ADDRESS}"):
+                        assert entry[5] == R.NEUTRAL
+                        if entry[3] in R.SUB:
+                            assert entry[4] == "question"
+                    elif entry[3] == "author":
+                        assert entry[4:] == ["kept", "Invented author note."]
+                notes = [json.loads(line)["old_note"] for line in added.read_text().splitlines()]
+                assert notes == [R.NEUTRAL, R.NEUTRAL, "Invented addition note.", "Invented addition note."]
+                assert other.read_text() == R.LEDGER_HEAD + "0\tother\tother-reader\ttake\t\tInvented other lane.\n"
+
+
+def save_keeps_later_round():
+    """Reopening a neutral question preserves later steps and reason, both before and after settling it kept."""
+    for settled in (False, True):
+        with queue_files():
+            key = f"scratch-reopened|{ADDRESS}"
+            c = R.db()
+            c.execute("INSERT INTO rows (key, wave, ord, state, who, outcome, reason) VALUES (?, 1, 1, ?, ?, ?, ?)",
+                      (key, "settled" if settled else "taken", WHO, "kept" if settled else None, "Invented later reason."))
+            R.ADDS.mkdir()
+            added = R.ADDS / f"{WHO}.jsonl"
+            added.write_text(json.dumps({"key": key, "src": "review", "issue": "scratch-reopened", "address": ADDRESS,
+                                         "wave": 1, "ord": 1, "who": WHO, "old_note": "Invented addition note."}) + "\n")
+            early = [(WHO, "take", "", ""), ("a-scratch", "author", "kept", "Invented early note."),
+                     (WHO, "reader", "question", R.NEUTRAL)]
+            later = [(WHO, "reopen", "", "Invented reopen note."),
+                     ("a-scratch", "author", "kept", "Invented later author note."),
+                     ("r-scratch", "refuter", "agree", "Invented later refuter note.")]
+            if settled:
+                later += [(WHO, "reader", "kept", "Invented later reason."), (WHO, "file", "kept", "Invented file note.")]
+            # Equal times make the insertion-order boundary observable, rather than relying on distinct seconds.
+            for actor, step, outcome, detail in early + later:
+                c.execute("INSERT INTO ledger VALUES (?, '1', ?, ?, ?, ?)", (key, actor, step, outcome, detail))
+            for fresh in (False, False, True):
+                if fresh:
+                    c.close()
+                    (R.WORK / "state.db").unlink()
+                R.save(WHO)
+                got = R.steps({"": (R.STEPS / f"{WHO}.tsv").read_text()})
+                assert [x[2:] for x in got[len(early):]] == [list(x) for x in later], "later round was rewritten"
+                if not settled:
+                    assert all(x[5] == R.NEUTRAL for x in got[:len(early)]), "neutral settlement was not scrubbed"
+                else:
+                    assert [x[2:] for x in got[:len(early)]] == [list(x) for x in early]
+                    assert json.loads(added.read_text())["old_note"] == "Invented addition note."
+                queue = R.state({"": (R.STATE / f"{WHO}.tsv").read_text()})
+                assert queue[key][7] == "Invented later reason.", "later reason was rewritten"
+
+
+def sync_keeps_main_steps():
+    """Matching steps take main's corrected cells, even empty ones; local-only steps and the session guard survive."""
+    with queue_files() as git:
+        c = R.db()
+        key = f"scratch|{ADDRESS}"
+        c.execute("INSERT INTO rows (key, wave, ord, state, who) VALUES (?, 1, 1, 'taken', ?)", (key, WHO))
+        entries = [("0", key, WHO, "take", "", ""),
+                   ("1", key, "a-scratch", "author", "question", "Invented main correction."),
+                   ("2", key, "r-scratch", "refuter", "", "")]
+        for at, key, who, step, _, _ in entries:
+            c.execute("INSERT INTO ledger VALUES (?, ?, ?, ?, 'kept', 'Invented stale note.')", (key, at, who, step))
+        local = ("3", key, WHO, "reader", "question", "Invented local question.")
+        c.execute("INSERT INTO ledger VALUES (?, ?, ?, ?, ?, ?)", (local[1], local[0], *local[2:]))
+        path = R.STEPS / f"{WHO}.tsv"
+        path.parent.mkdir()
+        path.write_text(R.LEDGER_HEAD + "".join("\t".join(x) + "\n" for x in entries))
+        git("add", "review/ledger", "review/lanes.tsv")
+        git("commit", "-qm", "Invented main ledger")
+        for _ in range(2):
+            run(R.main, "sync", "--who", WHO, "--ref", "HEAD")
+            assert R.steps({"": path.read_text()}) == [list(x) for x in entries + [local]]
+        with path.open("a") as f:
+            f.write(f"4\t{key}\t{WHO}\treader\tquestion\tInvented other session.\n")
+        git("add", "review/ledger")
+        git("commit", "-qm", "Invented other session step")
+        try:
+            run(R.main, "sync", "--who", WHO, "--ref", "HEAD")
+        except SystemExit as e:
+            assert "another session uses your name" in str(e)
+        else:
+            assert False, "sync accepted an unknown step under the same reader name"
 
 
 def submit_needs_the_row_held():
@@ -349,6 +529,29 @@ def sources_keep_their_names():
             check = {"id": "s", "source": ADDRESS, "file": name, "line": 2, "has": "function", "says": "-", "for": ["notes"]}
             status, found = DS.verify.run_check(check, 1, {})
             assert status == DS.verify.OK, f"a source check on {name} does not resolve: {found}"
+
+
+def second_only_source_asked_again():
+    """A dossier does not record the empty source of a negative from a second source alone (Blockscout gave no answer):
+    the next run asks again (#4056). A negative every site gave is recorded."""
+    from . import dossier as DS
+    work, old_work = Path(tempfile.mkdtemp(prefix="review-selftest-dossier-")), DS.WORK
+    try:
+        DS.WORK = work
+        for second_only, recorded in ((True, False), (False, True)):
+            key = f"selftest-second-only-{second_only}|{ADDRESS}"
+            folder = work / "dossier" / DS.key_dir(key)
+            folder.mkdir(parents=True)
+            (folder / "dossier.json").write_text(json.dumps({"row": {"address": ADDRESS}, "facts": {}, "implementation": None, "sources": {}}))
+            (DS.verify.SECOND_ONLY_SOURCES.add if second_only else DS.verify.SECOND_ONLY_SOURCES.discard)(ADDRESS)
+            DS.verify._SOURCES[ADDRESS] = {}
+            DS.ensure(key)
+            got = json.loads((folder / "dossier.json").read_text())["sources"]
+            assert (ADDRESS in got) == recorded, f"second-only {second_only}: the empty source is {'' if ADDRESS in got else 'not '}recorded"
+    finally:
+        DS.WORK = old_work
+        DS.verify._SOURCES.pop(ADDRESS, None)
+        DS.verify.SECOND_ONLY_SOURCES.discard(ADDRESS)
 
 
 def set_aside_unreviewed():
@@ -535,14 +738,148 @@ def recipes_file_zero_value_without_whose():
         assert card["value"]["usd"] == 0 and card["value"].get("whose") is None, card["value"]
 
 
+def scratch_card(fid: str, address: str = ADDRESS, related=()) -> str:
+    return f"---\nid: {fid}\nstatus: candidate\nblock: 1\ncontract:\n  address: '{address}'\nrelated: [{', '.join(related)}]\n---\n"
+
+
+@contextmanager
+def filing(tag: str):
+    """`review.file` on scratch rows, in a scratch registry that has findings/ and fixed/. Gives the registry; `file`,
+    which settles a row as kept on a card of the given id and `related`, files it and returns its key (`old=True` gives
+    the row an `old_path` of that same id's card); and `sweep`, which moves a card to fixed/ as tools/fixed.py does."""
+    from unittest.mock import patch
+    from . import file as Fi
+    reg, who, c = Path(tempfile.mkdtemp(prefix="review-selftest-registry-")), f"reader-selftest-{tag}", R.db()
+    for d in ("findings", "fixed"):
+        (reg / d).mkdir()
+
+    def file(issue: str, fid: str, related=(), old: bool = False) -> str:
+        key = f"{issue}|{ADDRESS}"
+        if key not in R.rows():
+            R.rows()[key] = {"key": key, "src": "finding" if old else "review", "issue": issue, "address": ADDRESS,
+                             "old_path": f"findings/{fid}.md" if old else None}
+            c.execute("INSERT INTO rows (key, src, issue, address, wave, ord, state, who, settled_at, outcome) VALUES (?, ?, ?, ?, 1, 0, 'settled', ?, ?, 'kept')",
+                      (key, R.rows()[key]["src"], issue, ADDRESS, who, R.now()))
+            S.out_dir(key).mkdir(parents=True)
+            (S.out_dir(key) / "verify.json").write_text('{"model": "scratch"}')
+        R.log(c, key, who, "settle", "kept")
+        (S.out_dir(key) / "draft.json").write_text(json.dumps({"id": fid, "related": list(related)}))
+        run(Fi.main, "--who", who)
+        return key
+
+    def sweep(fid: str) -> None:
+        (reg / "findings" / f"{fid}.md").rename(reg / "fixed" / f"{fid}.md")
+    render = lambda draft, d, backs: (draft["id"], scratch_card(draft["id"], related=draft["related"]), {"id": draft["id"], "block": 1})
+    with patch.object(Fi, "REGISTRY", reg), patch.object(Fi, "WORK", R.WORK), patch.object(Fi, "ready", return_value=None), \
+         patch.object(R, "save", return_value="saved"), patch.object(S, "shape", return_value=([], {})), patch.object(S, "render", render), \
+         patch.object(S, "card", lambda head, text: text), patch.object(Fi.verify_card, "stamped", lambda text, *a: text):
+        yield reg, file, sweep
+
+
+def cards(reg: Path) -> list[str]:
+    return sorted(str(p.relative_to(reg)) for p in reg.rglob("*.md"))
+
+
+def file_keeps_links_to_a_fixed_card():
+    """A card that tools/fixed.py moved to fixed/ is still filed: filing a card related to it writes the link into both
+    cards and deletes neither (also when the moved card has the name of its row's old file)."""
+    with filing("fixed-links") as (reg, file, sweep):
+        file("selftest-swept", "scratch-swept", old=True)
+        sweep("scratch-swept")
+        file("selftest-linked", "scratch-linked", related=["scratch-swept"])
+        assert cards(reg) == ["findings/scratch-linked.md", "fixed/scratch-swept.md"], cards(reg)
+        assert "\nrelated: [scratch-linked]\n" in (reg / "fixed" / "scratch-swept.md").read_text(), "the card in fixed/ did not get the link back"
+        assert "\nrelated: [scratch-swept]\n" in (reg / "findings" / "scratch-linked.md").read_text(), "the link to a card in fixed/ was dropped"
+
+
+def refiling_replaces_a_fixed_card():
+    """A row filed again after its card moved to fixed/ leaves one card of that id, in findings/: filed under the same id,
+    or (its old card in fixed/ left behind) under another, which a card of fixed/ that named it follows."""
+    with filing("fixed-again") as (reg, file, sweep):
+        file("selftest-again", "scratch-again")
+        sweep("scratch-again")
+        file("selftest-again", "scratch-again")
+        assert cards(reg) == ["findings/scratch-again.md"], cards(reg)
+        file("selftest-names", "scratch-names", related=["scratch-again"])
+        sweep("scratch-again")
+        sweep("scratch-names")
+        file("selftest-again", "scratch-renamed")
+        assert cards(reg) == ["findings/scratch-renamed.md", "fixed/scratch-names.md"], cards(reg)
+        assert "\nrelated: [scratch-renamed]\n" in (reg / "fixed" / "scratch-names.md").read_text(), "a card in fixed/ still names the id its neighbour left"
+    with filing("fixed-again-old") as (reg, file, sweep):  # the same when the card has the name of its row's old file
+        file("selftest-again-old", "scratch-again-old", old=True)
+        sweep("scratch-again-old")
+        file("selftest-again-old", "scratch-again-old")
+        assert cards(reg) == ["findings/scratch-again-old.md"], cards(reg)
+        sweep("scratch-again-old")
+        file("selftest-again-old", "scratch-old-renamed")
+        assert cards(reg) == ["findings/scratch-old-renamed.md"], cards(reg)
+    with filing("fixed-candidate") as (reg, file, sweep):  # a candidate of this contract the row never filed is replaced, as in findings/
+        (reg / "fixed" / "scratch-candidate.md").write_text(scratch_card("scratch-candidate"))
+        file("selftest-candidate", "scratch-candidate")
+        assert cards(reg) == ["findings/scratch-candidate.md"], cards(reg)
+
+
+def link_reaches_a_fixed_card():
+    """`review.file --link` writes the link into both cards when one of them is in fixed/, whichever of the two the
+    row filed."""
+    from . import file as Fi
+    with filing("fixed-link") as (reg, file, sweep):
+        a, b, _ = (file(f"selftest-link-{x}", f"scratch-link-{x}") for x in "abc")
+        sweep("scratch-link-b")
+        Fi.link(a, "scratch-link-b")
+        Fi.link(b, "scratch-link-c")
+        got = {p: (reg / p).read_text().split("\nrelated: ")[1].split("\n")[0] for p in cards(reg)}
+        assert got == {"findings/scratch-link-a.md": "[scratch-link-b]", "fixed/scratch-link-b.md": "[scratch-link-a, scratch-link-c]",
+                       "findings/scratch-link-c.md": "[scratch-link-b]"}, got
+
+
+def file_keeps_a_fixed_card_it_never_filed():
+    """An id that a card of fixed/ has is taken, as in findings/: a row of another contract with the same name and first
+    eight digits files under a longer id, and a row does not replace a confirmed card it never filed. Neither card of
+    fixed/ changes."""
+    with filing("fixed-taken") as (reg, file, sweep):
+        theirs, confirmed = reg / "fixed" / "scratch-5e1f7e57-taken.md", reg / "fixed" / "scratch-confirmed.md"
+        theirs.write_text(scratch_card(theirs.stem, ADDRESS[:10] + "0" * 32))
+        confirmed.write_text(scratch_card(confirmed.stem).replace("candidate", "confirmed"))
+        before = theirs.read_text(), confirmed.read_text()
+        file("selftest-taken", theirs.stem)
+        file("selftest-confirmed", confirmed.stem)
+        assert cards(reg) == ["findings/scratch-5e1f7e575e1f-taken.md", "fixed/scratch-5e1f7e57-taken.md", "fixed/scratch-confirmed.md"], cards(reg)
+        assert (theirs.read_text(), confirmed.read_text()) == before, "a card of fixed/ that the row never filed changed"
+
+
+def sheet_finds_a_fixed_card():
+    """`review.sheet` finds a card in fixed/: a row settles as covered by it and is ready to file, and reopening the row
+    that filed it takes the card from there."""
+    from . import file as Fi
+    reg = Path(tempfile.mkdtemp(prefix="review-selftest-registry-"))
+    (reg / "fixed").mkdir()
+    card = reg / "fixed" / "scratch-fixed-card.md"
+    card.write_text(scratch_card(card.stem))
+    covered, filed, c = row("selftest-covered-by-fixed"), row("selftest-reopen-fixed"), R.db()
+    c.execute("UPDATE rows SET state = 'settled', outcome = 'kept' WHERE key = ?", (filed,))
+    R.log(c, filed, WHO, "file", "kept", f"findings/{card.name}")
+    saved, T.REGISTRY, Fi.REGISTRY = (T.REGISTRY, Fi.REGISTRY), reg, reg
+    try:
+        run(T.main, "settle", covered, "--as", "covered", "--who", WHO, "--by", card.stem, "--note", "the fixed card carries this fault")
+        assert Fi.ready(covered, "covered", None, None) is None, "a row covered by a card in fixed/ waits for it"
+        T.reopen(filed, WHO, "a scratch reopen")
+    finally:
+        T.REGISTRY, Fi.REGISTRY = saved
+    assert state(covered) == ("settled", "covered"), state(covered)
+    assert not card.exists() and state(filed) == ("taken", None), "reopening the row left its card in fixed/"
+
+
 def main():
     scratch()
     failed = []
-    for test in (settled_before_second_refuter, reopened_keeps_refutation, submit_keeps_related, submit_reads_verification_live,
-                 clean_leaves_no_pointer, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
+    for test in (settled_before_second_refuter, reopened_keeps_refutation, refuter_cannot_overwrite_the_draft, confirmed_value_needs_whose, submit_keeps_related, submit_reads_verification_live,
+                 clean_leaves_no_pointer, save_keeps_neutral_notes, save_keeps_later_round, sync_keeps_main_steps, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
                  file_keeps_a_card_it_just_wrote, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
-                 sources_keep_their_names):
+                 sources_keep_their_names, second_only_source_asked_again, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, link_reaches_a_fixed_card,
+                 file_keeps_a_fixed_card_it_never_filed, sheet_finds_a_fixed_card):
         try:
             test()
             print(f"ok    {test.__name__}")

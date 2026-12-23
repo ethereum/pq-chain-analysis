@@ -2,7 +2,7 @@
 id: xenvoque-f7120a8c-7702-own-key-only
 format: 2
 title: Account logic accepts only its own key, so real code locks its funds
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Its logic accepts only its own signature; with real code it can neither approve nor send, so its
   funds are locked.
@@ -24,7 +24,7 @@ value:
   basis: held
 activity:
   txs_90d: 13
-impact: funds-locked
+impact: liveness
 action: Move the tokens and ether out before replacing this delegation with real code, or keep the delegation.
 evidence_level: bytecode
 checks:
@@ -174,6 +174,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 23-byte delegation runs delegate code that pushes ADDRESS and returns approval only for a recovery to the account itself (cmp, foreign, caller), and the account holds 0.87 1INCH plus ether."
   claims: "f705442a012a94581a8df71b8a02ccc494fd16c5257ff7736a20be9e9bf134ef"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account's code is 23 bytes: 0xef0100 followed by 0xd133878286c6aacd14be8c8b22ba4b2cddced698, a delegation to the rescue logic. All 12 checks re-ran ok on the node at block 26,438,999."
+  claims: "a7b7c4e7c2a4bf9caca15f3d5e83769d74caefe4ac811dcb9a846a101711e41d"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "82326c28bf1281b01e249766165ae45485567489aa49bfc5d439a7a1c5832b02"
 related: []
 ---
 
@@ -206,3 +218,5 @@ The account's code is a 23-byte delegation to 0xd133…, so a call to the accoun
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

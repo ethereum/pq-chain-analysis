@@ -1,0 +1,251 @@
+---
+id: listoorvault-71ca992c-rotate-signer-before-migrating
+format: 2
+title: Signed call compares a recovered signer with one stored keeper
+status: candidate
+severity: INFORMATIONAL
+justification: 'Notice: the signer is a stored keeper account that its owner can replace.'
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x71ca992c6e021eec733fef397b847879734ff557'
+  name: ListoorVault
+  code: verified
+  code_url: https://etherscan.io/address/0x71ca992c6e021eec733fef397b847879734ff557#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x61515e2f0aaa048eb1bbd72e0210825cd61aab5c'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 3
+impact: liveness
+action: Replace the keeper through setKeeper before its account takes real code.
+evidence_level: source
+checks:
+- id: src-name
+  source: '0x71ca992c6e021eec733fef397b847879734ff557'
+  file: src/ListoorVault.sol
+  says: the contract is ListoorVault
+  has: contract ListoorVault is Ownable2Step, IERC1271
+  line: 57
+  for:
+  - name
+- id: src-header
+  source: '0x71ca992c6e021eec733fef397b847879734ff557'
+  file: src/ListoorVault.sol
+  says: isValidSignature takes a digest and a signature
+  has: function isValidSignature(bytes32 digest, bytes calldata signature)
+  line: 208
+  for:
+  - notes
+- id: src-recover-order
+  source: '0x71ca992c6e021eec733fef397b847879734ff557'
+  file: src/ListoorVault.sol
+  says: the order signature's recovered account is compared with keeper
+  has: ECDSA.recover(digest, orderSignature) != keeper
+  line: 235
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: src-recover-cancel
+  source: '0x71ca992c6e021eec733fef397b847879734ff557'
+  file: src/ListoorVault.sol
+  says: the cancellation signature's recovered account is compared with keeper
+  has: ECDSA.recover(digest, cancellationSignature) != keeper
+  line: 221
+  for:
+  - what
+- id: src-policy
+  source: '0x71ca992c6e021eec733fef397b847879734ff557'
+  file: src/ListoorVault.sol
+  says: after the comparison the order goes through a policy check
+  has: _validatePolicy(order);
+  line: 237
+  for:
+  - what
+- id: src-setkeeper
+  source: '0x71ca992c6e021eec733fef397b847879734ff557'
+  file: src/ListoorVault.sol
+  says: setKeeper has the onlyOwner modifier
+  has: function setKeeper(address newKeeper) external onlyOwner
+  lines:
+  - 271
+  - 273
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: src-assign
+  source: '0x71ca992c6e021eec733fef397b847879734ff557'
+  file: src/ListoorVault.sol
+  says: setKeeper assigns keeper
+  has: keeper = newKeeper;
+  line: 273
+  for:
+  - action
+  - evidence-2
+  - justification
+- id: src-counter
+  source: '0x71ca992c6e021eec733fef397b847879734ff557'
+  file: src/ListoorVault.sol
+  says: setKeeper then calls incrementCounter on seaport
+  has: seaport.incrementCounter();
+  line: 274
+  for:
+  - notes
+- id: entry
+  says: the runtime code has the selector of isValidSignature(bytes32,bytes)
+  selector: '0x71ca992c6e021eec733fef397b847879734ff557'
+  fn: isValidSignature(bytes32,bytes)
+  for:
+  - notes
+- id: keeper
+  says: keeper() returns the stored account
+  call: '0x71ca992c6e021eec733fef397b847879734ff557'
+  fn: keeper()(address)
+  is: '0x61515E2F0aaa048Eb1BBD72e0210825CD61AAb5c'
+  for:
+  - what
+- id: slot2
+  says: storage slot 2 holds that account
+  storage: '0x71ca992c6e021eec733fef397b847879734ff557'
+  slot: '0x2'
+  is: '0x00000000000000000000000061515e2f0aaa048eb1bbd72e0210825cd61aab5c'
+  for:
+  - notes
+- id: keeper-code
+  says: that account has no code
+  code: '0x61515e2f0aaa048eb1bbd72e0210825cd61aab5c'
+  is: empty
+  for:
+  - action
+  - what
+- id: keeper-nonce
+  says: that account has sent transactions
+  nonce: '0x61515e2f0aaa048eb1bbd72e0210825cd61aab5c'
+  min: 1
+  for:
+  - action
+  - what
+- id: own
+  says: with slot 2 set to a test key's address, that key's signature passes the signature check (reverts 0x4115fe35)
+  call: '0x71ca992c6e021eec733fef397b847879734ff557'
+  data: '0x1626ba7ef0d851612512acd4f408f843a652556216c3249d7e985e47ae791823a3d769eb00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000260000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000071ca992c6e021eec733fef397b847879734ff5570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041355b3fa6cae3683e93e850289ffdad91ace7b410e654e72604d7bcb1556660b8217a9c28709790015f53597f1f3eaf93be1df5dbbdc973780b1b0389ff4cc0b51c00000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x71ca992c6e021eec733fef397b847879734ff557':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x000000000000000000000000b62fcfd54006fde0f084ae6520e97e3747dc7095'
+  reverts_with: '0x4115fe35'
+  for:
+  - notes
+- id: other
+  says: 'same override, another key''s signature: reverts 0xca31867a'
+  call: '0x71ca992c6e021eec733fef397b847879734ff557'
+  data: '0x1626ba7ef0d851612512acd4f408f843a652556216c3249d7e985e47ae791823a3d769eb00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000260000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000071ca992c6e021eec733fef397b847879734ff557000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004157e973915a38a9d7c427a1437760fa68cc1c9587d7ad48f6772b82994f344e9a13d5257f7f4b56a5af26eb20a7fffe9a2cf648b710420eb3425c96223d8646f01b00000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x71ca992c6e021eec733fef397b847879734ff557':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x000000000000000000000000b62fcfd54006fde0f084ae6520e97e3747dc7095'
+  reverts_with: '0xca31867a'
+  for:
+  - notes
+- id: stored
+  says: 'no override, the test key''s signature: reverts 0xca31867a'
+  call: '0x71ca992c6e021eec733fef397b847879734ff557'
+  data: '0x1626ba7ef0d851612512acd4f408f843a652556216c3249d7e985e47ae791823a3d769eb00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000260000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000071ca992c6e021eec733fef397b847879734ff5570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041355b3fa6cae3683e93e850289ffdad91ace7b410e654e72604d7bcb1556660b8217a9c28709790015f53597f1f3eaf93be1df5dbbdc973780b1b0389ff4cc0b51c00000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: '0xca31867a'
+  for:
+  - notes
+- id: owner
+  says: owner() returns an account
+  call: '0x71ca992c6e021eec733fef397b847879734ff557'
+  fn: owner()(address)
+  is: '0x61515E2F0aaa048Eb1BBD72e0210825CD61AAb5c'
+  for:
+  - action
+  - justification
+- id: setter
+  says: the runtime code has the selector of setKeeper(address)
+  selector: '0x71ca992c6e021eec733fef397b847879734ff557'
+  fn: setKeeper(address)
+  for:
+  - notes
+- id: setter-owner
+  says: setKeeper(address) called from the owner() account does not revert
+  call: '0x71ca992c6e021eec733fef397b847879734ff557'
+  from: '0x61515E2F0aaa048Eb1BBD72e0210825CD61AAb5c'
+  data: '0x748747e6000000000000000000000000b62fcfd54006fde0f084ae6520e97e3747dc7095'
+  is: 0x
+  for:
+  - notes
+- id: setter-stranger
+  says: the same call from another account reverts with 0x118cdaa7 and its address
+  call: '0x71ca992c6e021eec733fef397b847879734ff557'
+  from: '0x00000000000000000000000000000000000000aa'
+  reverts_with: '0x118cdaa700000000000000000000000000000000000000000000000000000000000000aa'
+  data: '0x748747e6000000000000000000000000b62fcfd54006fde0f084ae6520e97e3747dc7095'
+  for:
+  - notes
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: r-0x71ca992c, the row's refuter
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-92, the reader who settled the row
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-17 INFORMATIONAL: Notice: the signer is a stored keeper account that its owner can replace.
+    (candidate); the refuter was agree, with no objections.'
+- who: "reader-92"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Lines 221/235 compare the recovered signer with keeper; keeper (slot 2) has no code, nonce 1176; setKeeper is onlyOwner (271-273); override pair own/other differs as stated."
+  claims: "04fb84d4865c5fb66b1e5288c16426f0c8336948b861e1c442c9cfdde7c21e33"
+related: []
+---
+
+## What happens
+
+Orders and cancellations are checked by comparing the recovered signer with the keeper account (lines 221 and 235); line 237 then runs a policy check. The keeper has no code and has sent transactions; setKeeper has onlyOwner.
+
+## Evidence
+
+- [Source line 235](https://etherscan.io/address/0x71ca992c6e021eec733fef397b847879734ff557#code) compares the recovered signer with keeper.
+- [Source lines 271-273](https://etherscan.io/address/0x71ca992c6e021eec733fef397b847879734ff557#code) show setKeeper with onlyOwner assigning keeper.
+
+## Reviewer notes
+
+### Mechanism
+
+src-recover-order and src-recover-cancel compare the recovered account with keeper; src-setkeeper, src-assign and src-counter show the replacement path; own, other and stored differ in slot 2 (override) or the signature.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: An ERC-1271 call for a keeper with code: not read in the source lines checked here.
+
+### Questions
+
+- Guards after the signer comparison beyond line 237 and whether anything calls it today are not read.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-17: reviewed again and rewritten from checks that were re-run.

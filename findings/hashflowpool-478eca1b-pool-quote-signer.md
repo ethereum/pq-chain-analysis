@@ -18,11 +18,12 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1#code
   proxy_of: '0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1'
-  copies: 1
+  copies: 51
+  family: '0xca28fad3051a7f14abc7d795428753921b4b36ee93f908cbc1519a8ac3cb8685'
   upgradeable: 'no'
 value:
   usd: 0
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d: 9791
@@ -86,6 +87,30 @@ checks:
   says: updateSigner only replaces the signer address.
   for:
   - evidence-3
+- id: ops-only
+  source: "0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1"
+  file: "contracts/pools/HashflowPool.sol"
+  line: 97
+  has: "_msgSender() == operations,"
+  says: only the pool's operations account withdraws or changes the signer
+  for: [whose, notes]
+- id: withdraw
+  source: "0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1"
+  file: "contracts/pools/HashflowPool.sol"
+  line: 385
+  has: ") external override authorizedOperations {"
+  says: removeLiquidity is limited to the operations account
+  for: [whose, notes]
+- id: operations
+  call: "0x478eca1b93865dca0b9f325935eb123c8a4af011"
+  fn: operations()(address)
+  is: "0x97f7d4093e5bdd0776e2ca90c90124c5e16ca569"
+  says: the market maker's operations account for this pool
+  for: [whose, notes]
+- id: project-ref
+  ref: "https://github.com/hashflownetwork/x-protocol/tree/e41cfaadac7d9bacfa368be904a93bd98b5a2df6/evm/deployed-contracts"
+  says: Hashflow's own deployment record names its factory 0xdE828fdc and pool implementation 0xCa310B1B, which this pool runs
+  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -106,6 +131,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: tradeRFQT pays from the quote's external account., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "8087311dca1472c952ba28135bff8f03bb9e9203e286245500c197ec9d5146ba"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose operator holds: removeLiquidity and updateSigner are authorizedOperations (operations only) and operations() names the maker's account; no deposit path for others."
+  claims: "02d09c4e28280d8df4bd6cb7df7351845ff05e4cc17dc5aeff8ad9be097d3a4e"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose operator holds (authorizedOperations lines, operations() read); project hashflow rests on Hashflow's own deployment record at commit e41cfaad naming the factory and pool logic."
+  claims: "06ebba723794beab09304c6aff6eb335f63ebd9bf580a7295b3ab16382878070"
 related: []
 ---
 
@@ -129,9 +166,12 @@ The router (authorizedRouter) calls tradeRFQT (line 131), tradeRFQM (176), trade
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: The pool itself holds no tokens; exposure is the external account's approvals.
+- whose: operator. The pool takes no deposits from others: only its operations account (the market maker) withdraws (removeLiquidity) or changes the signer, and an external account pays only when it approved the pool. The pool holds $0 at the block.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-17: whose set to operator for #3362 by casparschwa's agent, from the operations-only withdrawal and the pool's operations() read.
+- 2026-12-17: project check added for #3362: a ref to Hashflow's deployment record at commit e41cfaad.

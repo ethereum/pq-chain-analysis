@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Replace the verifying signer with setSigner before the signer's account moves to real code.
 evidence_level: source
 checks:
@@ -91,6 +92,11 @@ checks:
   says: Biconomy's own documentation lists this address as its Verifying Paymaster V1.1.0
   for:
   - project
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -117,12 +123,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp compares recover with the stored signer; setSigner owner-only; Biconomy docs at a commit list the address"
   claims: "51fc64c263d44bc44c5ae672ae0a9856239e4352e373ae1b66081e6f0b18c4f0"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored signer; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "da918282ed5f53c1a5920ab6d7295ada3737df2b4a9cf2cd86aef303e33e10b9"
 related: []
 ---
 
 ## What happens
 
-This paymaster pays gas for user operations that one stored signer key approves with an ECDSA signature. If that key's account takes real code, every approval fails and sponsoring stops; an EIP-7702 delegation keeps working. The owner can replace the signer.
+This paymaster pays gas for user operations that one stored signer key approves with an ECDSA signature. If that key's account takes real code, sponsoring stops: the recovery runs before any code of the signer. The owner can replace the signer.
 
 ## Evidence
 
@@ -152,3 +164,4 @@ validatePaymasterUserOp (BasePaymaster.sol, 29-36) accepts calls from the EntryP
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

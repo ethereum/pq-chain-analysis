@@ -40,6 +40,30 @@ A contract can appear in any number of findings. A duplicate is the same contrac
 findings, and `tools/build.py` refuses it. Two findings that really are different issues of one pattern on one
 contract say so by naming each other in `related`.
 
+### Covered by the amended EIP-8151: `fixed/`
+
+EIP-8151 changed after the study's pinned text: an account with real code can vouch for one signature (2026-12-09),
+and recovering a warm address costs what it costs today (2026-12-15). "Severity" says what each does and which cards
+it covers. What it covers is no longer lost for good: whoever would lose keeps a way that needs no change to the
+contract (a sender that warms the signer, a wallet that vouches, a key that is replaced). Such a card is no longer a
+finding: it leaves `findings/` for `fixed/`, kept as it was filed. `findings/` holds what is still at stake: the
+outreach board reads only it, and the site shows a fixed card greyed, with its condition, and counts it apart.
+
+- `patterns.md` marks a covered pattern with a `**Fixed by:**` line. A card of such a pattern is in `fixed/`, or in
+  `findings/` with `unfixed` and the reason the amended text does not cover this contract.
+- `uv run tools/fixed.py` shows where every such card stands. Its sweep (`--apply`, the lead's) moves a card only when
+  nothing is at stake on it (`impact: liveness`), and a copy card of `triage/` (written by `tools/copies.py` from a
+  reviewed card) once that card is in `fixed/`: it stays a `candidate` there.
+- A card that says funds are locked or lost, or names no impact, is read first, in a sorting batch (SWARM.md, "Tasks
+  and claims"). Its reader either moves it (`git mv findings/<id>.md fixed/<id>.md`) and adds to its `reviews`, by
+  hand, an entry with `who`, `date`, `by`, `verdict: confirmed` and a `note` that starts `fixed:` and says who sends
+  the transaction and whose wallet vouches, or who warms the signer (no `claims`: it is the reader's finding, not the
+  record of a check); or keeps it in `findings/`, adds `unfixed`, rewrites what the card says for the amended text,
+  and checks it again like any card whose claims change. A second reader reviews the batch before it merges.
+- The gate merges no pull request that moves a card into or out of `fixed/`: the sweep's is an owner's to merge, a
+  sorting batch's the lead's once its second reader agrees (SWARM.md, "Needs a human go").
+- EIP-8151 is a draft: when its text changes again, the `Fixed by` lines follow, and cards move back.
+
 ## Filing one contract
 
 1. Look it up: `uv run tools/find.py 0xADDRESS` shows its cards, its triage entries and its rows of `review/`. Already
@@ -53,7 +77,8 @@ contract say so by naming each other in `related`.
    `severity` (the reporter's proposal), `justification`, `category` (the pattern's), `impact`, `action`,
    `evidence_level`, `value.whose`, the three sections, and the `checks` that back them. A team in
    `contract.project` needs a check with `for: [project]`: best a `source` check of the verified line that names it,
-   else a `ref` (a page at a full commit hash) or a `call` ("Checks").
+   else a `ref` (a page at a full commit hash) or a `call` ("Checks"). For a pattern `patterns.md` marks `Fixed by`,
+   also `unfixed`, when the amended EIP-8151 does not cover this contract ("Severity").
 4. Run `uv run tools/build.py` (the format) and `ETH_RPC_URL=<node> uv run tools/verify.py triage/<id>.md` (the facts
    and the checks, re-read from an archive node), and fix what they report.
 5. Say on your task what you filed, and every question you left.
@@ -126,6 +151,7 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `activity.txs_90d` | integer | Transactions with a call to it, any function, in the 90 days to `block` |
 | `activity.last` | date | The last of them. Not shown |
 | `impact` | `funds-loss`, `funds-locked`, `liveness` | What happens if nobody acts; for a migration notice, if the key holder migrates unprepared |
+| `unfixed` | `third-party`, `no-signature`, `no-vouch` | Only on a card of a pattern `patterns.md` marks `Fixed by`: why the amended EIP-8151 does not cover this contract ("Severity"). Such a card stays in `findings/` |
 | `action` | text | Up to 140 characters, for the contract's team, starting with a verb. Empty when nobody is sure |
 | `evidence_level` | `source`, `bytecode`, `onchain`, `trace`, `executed` | The strongest evidence behind it |
 | `primitive` | `ecrecover`, `bn254`, `kzg`, `bls12381`, `p256`, `sw_*`, `rsa` | For search; not shown |
@@ -278,7 +304,37 @@ patterns", picks the pattern.
 
 A gas amount fixed in the code (pattern PQ-14) with no update path is `CRITICAL` whatever the contract holds or locks
 today: nobody can know whether value arrives later, and the function is dead for good. With an update path it is
-`LOW`. The `HIGH` and `MEDIUM` rows above do not apply to it.
+`LOW`. The `HIGH` and `MEDIUM` rows above do not apply to it. Under the amended text this rating applies only to a
+card that says `unfixed` (a wrong verdict): an amount of 3,000 gas or more passes once the signer is warm, so a
+function that only stops is covered ("The amended text", below).
+
+**The amended text** (ethereum/EIPs at `aa898f9d7fb96663cb153d90f97319749a0bffa0`; the study's replays and most cards
+were made against `8194528a`) changes two things, and no contract:
+
+- The price. A recovery costs 2,800 gas, plus 200 when the recovered address is already warm (3,000, today's price)
+  and plus 3,100 when it is cold (5,900). A call that gives the precompile a fixed 3,000 or 3,072 gas, or a
+  transaction with no gas to spare, works as today once whoever sends the transaction warms the signers: an access
+  list, or in a frame transaction an earlier frame. Cold, it still runs out of gas.
+- The vouch. An account with real code makes `ecrecover` return its address for one signature by writing a slot of
+  its own transient storage. Only its own code can write it, it holds to the end of the transaction (of the frame, in
+  a frame transaction), and it exists only where that code has run first: once it is set, any contract's check of
+  that signature passes, whoever sent the transaction (the reference implementation's tests run this:
+  ethereum/execution-specs#4152). No wallet vouches today.
+
+Both need someone to act in every transaction. So the amended text covers a card only when the one who has to act is
+the one who would lose. Ask: **who loses, and is it the one who sends the transaction (and can warm the signer) or the
+one whose account vouches?** `patterns.md` marks the patterns it covers (`Fixed by`): fixed gas and gas limits (PQ-14,
+PQ-18) by a warm signer; a holder's own signature (PQ-16, PQ-17, PQ-19, PQ-21) by a vouch. Their cards are in
+`fixed/` ("A finding"). A card of such a pattern stays in `findings/`, rated as above, when it says why in `unfixed`:
+
+| `unfixed` | The amended text does not cover it because | For example |
+|---|---|---|
+| `third-party` | someone else loses, or the one who acts gains from the failure: the sender leaves the signer cold, or the signer does not vouch | A fraud proof that reads a failed recovery as a fact; a contract that reads an empty answer as its unset owner |
+| `no-signature` | what locks is not a signature check | ETH that leaves only by a 2,300-gas push that someone other than the holder sends and does not lose by its failure, or only to receive code that cannot take the stipend even when warm |
+| `no-vouch` | the check runs where the signer's code cannot have run first, or where nobody can warm the signer | An EIP-8141 `VERIFY` frame (it starts with no vouch, and the public mempool's rules let nobody warm a signer other than the sender before it); a bundler's validation of a signer that is not the sender |
+
+The other patterns of EIP-8151 are not covered at all: the signer decides and someone else loses (PQ-15, PQ-22,
+PQ-23, PQ-35), the account's own logic, as deployed, never vouches (PQ-20), or no signature is involved (PQ-26).
 
 A simple update is a change to the contract itself, or to the contracts that trust it: an upgrade or a setting
 (study lead, 2026-11-25). When the fix needs new software from the team first, such as a new proof program and prestate,
@@ -288,8 +344,12 @@ nobody can. When only the system's own permissioned actors can bring that verdic
 where only the chain's proposer and challenger may play), it is `MEDIUM`.
 
 A key that has never sent a transaction is presumed live; an admin is unable to act only when that is shown (zero or
-dead address, renounced, a contract with no way to call). For a migration notice, when the holder's only ETH exit
-is a 2,300-gas transfer (`transfer`, `send`) and every other path needs its signature, `impact` is `funds-locked`.
+dead address, renounced, a contract with no way to call). For a migration notice, a 2,300-gas transfer (`transfer`,
+`send`) that is the holder's only ETH exit, every other path needing its signature, makes `impact` `funds-locked` only
+when someone other than the holder sends the transaction that pushes it and does not lose by its failure, or when the
+card names receive code that cannot take the stipend even when warm (code that writes storage or forwards value). A
+holder's own withdrawal runs the holder's code first, or warms it with an access list, and a wallet that only
+forwards to its implementation then takes the stipend (the owner, 2026-12-19, #3455).
 
 One finding describes one address in use. A row whose address is not in use (an implementation never used alone, a
 retired copy) is not affected there; each copy in use is its own finding. What an address holds and whether anything

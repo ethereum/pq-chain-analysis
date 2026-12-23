@@ -108,6 +108,11 @@ checks:
   reverts: true
   says: the contract answers no owner
   for: [upgradeable, action]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -127,12 +132,36 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Kept claims rest on running checks (ecrecover use, the real claim, the key's empty address, no upgrade path); sentences only an unrecorded replay proves are now Questions, so a candidate."
   claims: "00f7af938a86a507d2dac5b25c13090c5716cf329822c666c9af583c32a6461c"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
+  claims: "7b08614a58f787a7ad846a0a7970cd377a7e4707457a84bd6372f3cd88cf0636"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Kept claims all re-ran ok at the block, and the trace shows the real claim recovering the secret's address by ecrecover and paying the deploying operator; the PQ-19 card is a different issue."
+  claims: "b3e19798fcb60d81fe36e314bb20ac91bf515b54cb500d87ee2b8e5020bd6456"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim settles: the trace and re-run checks show the claim checking its revealed secret with ecrecover and paying the deploying operator; my reads add zero ETH/USDT at the block."
+  claims: "e7b5e8240cb54afc8be250adbbe4e6ca62274b6163105b9d8c394e47de8db7e5"
+- who: "skylenet:T-01a264c0-363f-73ff-ada8-1422e47f7d10, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Kept claims all re-ran ok at the block: the real claim's ecrecover check maps the revealed secret to its commitment address and paid the deploying operator; replay-backed sentences stay Questions."
+  claims: "00f7af938a86a507d2dac5b25c13090c5716cf329822c666c9af583c32a6461c"
 related: []
 ---
 
 ## What happens
 
-Swaps here pay the claimer when it reveals a secret key, checked with ecrecover.
+Swaps here pay the claimer when it reveals a secret key, checked with ecrecover. Whoever sees that secret first can give its address code, and the claim then fails. No amendment helps: whoever gave the address code gains from the failure, and the answer is empty from code, not gas.
 
 ## Evidence
 
@@ -158,12 +187,11 @@ of the commitment's address.
   secret it reverts `0x7ca55c77`. `0x4fee6009` (the refund) reverts `TooEarly()` before the deadline and succeeds for
   any caller after it; `0x2d7337fa`, which the claimer alone may call, sends the deposit back at any time (real use:
   2026-11-19). So once a claim is blocked, the deposit goes back to the depositor after the deadline.
-- Not upgradeable: no proxy slot, no upgrade selector, no owner; storage holds only EIP-712 strings and swap states.
-- Who claims: 8 of its 9 claims paid 0x693baed4, which deployed the contract and sent them; one paid 0x8ef97109,
+- Not upgradeable: no proxy slot, upgrade selector or owner; storage holds EIP-712 strings and swap states.
+- Who claims: 8 of 9 claims paid 0x693baed4, which deployed the contract and sent them; one paid 0x8ef97109,
   funded by that swap's depositor. On the deployer's earlier contract 0x5683472d (a `review/` row), it also deposits
   for users since 2026-11-20, paid by claims it sends.
-- Activity: 22 transactions from 2026-11-16 to 2026-12-07; swaps of 5 to 95
-  USDT. It held nothing at the block.
+- Activity: 22 transactions, 2026-11-16 to 2026-12-07; swaps of 5 to 95 USDT; nothing held at the block.
 
 ### Questions
 
@@ -173,6 +201,7 @@ of the commitment's address.
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282); found among the callers of `ecrecover` with hash 0 in the study's
+- 2026-12-18: rewritten for the amended EIP-8151.
   traces of blocks 26,339,000 to 26,438,999.
 - 2026-12-09: claimers and swap sizes corrected from all its transactions.
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)). The

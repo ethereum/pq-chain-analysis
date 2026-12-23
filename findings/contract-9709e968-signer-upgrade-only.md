@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Upgrade this account, as owner or controller, to code that accepts the controller another way before that
   key's account takes real code.
 evidence_level: bytecode
@@ -180,6 +181,18 @@ checks:
   says: the account holds about 0.0138 ETH of its owner's
   for:
   - whose
+- id: validate-sel
+  bytecode: '0xd38d63491c11de2f54a0be8761fcccb8432a8b17'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -207,12 +220,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 account proxy of unverified 0xd38d6349 (bytecode): operations need an ECDSA signature of the owner (0xd066, nonce 4) or a controller key (0x3b6f) set once at setup; no ERC-1271; only an up..."
   claims: "5c794d17cd8f32972972fed882bd10060ef05e8b743380ad9a4c46c5f1679ca1"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the owner or controller key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "235f0dffbae4a34d5f874fe631b7d1507a675e5f2e4bbe1cf63e0c0dec8d6928"
 related: []
 ---
 
 ## What happens
 
-This smart account runs operations through the ERC-4337 entry point when its owner or a controller key set at deployment signs them with ECDSA. If the controller's account takes real code, its signatures stop counting. The owner can still call execute directly, and either key can upgrade the code.
+This smart account runs entry-point operations when its owner or a deployment-set controller key signs them with ECDSA. If the controller's account takes real code, its signatures stop counting; no vouch can be set in the bundler's validation. The owner can still call execute directly.
 
 ## Evidence
 
@@ -239,3 +258,4 @@ Unverified UUPS implementation of an ERC-4337 v0.6 SimpleAccount variant behind 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

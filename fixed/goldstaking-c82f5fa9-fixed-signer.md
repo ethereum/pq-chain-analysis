@@ -1,0 +1,163 @@
+---
+id: goldstaking-c82f5fa9-fixed-signer
+format: 2
+title: The stake signer must stay free of real code
+status: candidate
+severity: INFORMATIONAL
+justification: stake recovers its signer with ecrecover and compares it with the stored admin, which is assigned
+  in the constructor.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0xc82f5fa9d0428eaa26e3ae748ae49873d1c95bf5'
+  name: GoldStaking
+  code: verified
+  code_url: https://etherscan.io/address/0xc82f5fa9d0428eaa26e3ae748ae49873d1c95bf5#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x1642463fe605a54e2cac23601fda99815622a4be'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+action: Keep the signing account free of real code, or deploy a replacement contract with a new signer first.
+evidence_level: source
+checks:
+- id: name
+  source: '0xc82f5fa9d0428eaa26e3ae748ae49873d1c95bf5'
+  file: GoldStaking.sol
+  line: 27
+  has: contract GoldStaking is Ownable
+  says: the contract's declared name
+  for:
+  - name
+- id: recover
+  source: '0xc82f5fa9d0428eaa26e3ae748ae49873d1c95bf5'
+  file: GoldStaking.sol
+  line: 285
+  has: address signatory = ecrecover(digest, v, r, s);
+  says: stake recovers the signature with ecrecover
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: require
+  source: '0xc82f5fa9d0428eaa26e3ae748ae49873d1c95bf5'
+  file: GoldStaking.sol
+  line: 286
+  has: require(signatory == admin, "Invalid signatory");
+  says: the recovered address must equal admin
+  for:
+  - evidence-1
+  - what
+- id: ctor
+  source: '0xc82f5fa9d0428eaa26e3ae748ae49873d1c95bf5'
+  file: GoldStaking.sol
+  lines:
+  - 99
+  - 101
+  has: admin = _admin;
+  says: the constructor assigns admin
+  for:
+  - evidence-2
+  - justification
+  - what
+- id: admin-slot
+  storage: '0xc82f5fa9d0428eaa26e3ae748ae49873d1c95bf5'
+  slot: '0x1'
+  is: '0x00000000000000000000000004b9aaca1ad41cb19f6c21aa512cec2765d87698'
+  says: storage slot 1 holds the address 0x04b9aaca1ad41cb19f6c21aa512cec2765d87698
+  for:
+  - what
+- id: admin-code
+  code: '0x04b9aaca1ad41cb19f6c21aa512cec2765d87698'
+  is: empty
+  says: that account has no code
+  for:
+  - action
+  - what
+- id: admin-nonce
+  nonce: '0x04b9aaca1ad41cb19f6c21aa512cec2765d87698'
+  is: 0
+  says: that account's nonce reads 0
+  for:
+  - what
+- id: stop-req
+  source: '0xc82f5fa9d0428eaa26e3ae748ae49873d1c95bf5'
+  file: GoldStaking.sol
+  line: 263
+  has: 'require(stakeStopTime == 0, "Stake: Not started yet");'
+  says: stake requires stakeStopTime to read 0
+  for:
+  - what
+- id: stop-read
+  call: '0xc82f5fa9d0428eaa26e3ae748ae49873d1c95bf5'
+  fn: stakeStopTime()(uint256)
+  is: 0
+  says: stakeStopTime reads 0
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+  pattern: PQ-17
+reviews:
+- who: r-0xc82f5fa9, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-114, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-17 INFORMATIONAL: stake recovers its signer with ecrecover and compares it with the stored
+    admin, which is assigned in the constructor. (candidate); the refuter was agree, with no objections.'
+- who: "reader-114"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: stake (GoldStaking.sol:285-286) ecrecovers and requires admin; ctor assigns admin; admin has no code, nonce 0; stakeStopTime guard line 263 and read 0 all checked."
+  claims: "6c25601e7e2a73a2097db9158da2b13fc5243a2d778245ba85945767839e9e17"
+related: []
+---
+
+## What happens
+
+The stake function recovers its signature with ecrecover and requires the result to equal the stored admin address. The constructor assigns admin. Its account has no code and its nonce reads 0. stake requires stakeStopTime to read 0, and it reads 0.
+
+## Evidence
+
+- [stake](https://etherscan.io/address/0xc82f5fa9d0428eaa26e3ae748ae49873d1c95bf5#code) recovers the signature and requires the result to equal admin.
+- [The constructor](https://etherscan.io/address/0xc82f5fa9d0428eaa26e3ae748ae49873d1c95bf5#code) assigns admin.
+
+## Reviewer notes
+
+### Mechanism
+
+recover and require show stake's signature check against admin; ctor shows the assignment; admin-slot, admin-code and admin-nonce read the signer account; stop-req and stop-read show the stakeStopTime guard.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 branch: not claimed; the recover check shows the ecrecover line only.
+
+### Questions
+
+- Does any function other than the constructor write admin? The source search found none; no check here proves the absence over the whole source.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-15: reviewed again and rewritten from checks that were re-run.

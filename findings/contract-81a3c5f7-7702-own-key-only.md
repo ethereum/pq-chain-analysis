@@ -2,7 +2,7 @@
 id: contract-81a3c5f7-7702-own-key-only
 format: 2
 title: Account logic that accepts only its own key fails once it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the account's funds out, before this account takes real code.
 evidence_level: bytecode
 checks:
@@ -128,6 +128,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "e9ea9f9ae915565998b2d81ccf0ee854266c8cae9822d50ca60e80943a66068a"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: two signed functions compare recovery with ADDRESS, a third requires CALLER==ADDRESS, no ERC-1271 or stored key; the dormancy line states the study's activity data."
+  claims: "50083cf0653e384a2bdfb9307d06bd471b3c31b660ef82453aa8d2d310166ca0"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok, 1 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. 'its ETH would lock' stays true (the eth check reads 29,282,811,602,852 wei), and that amount rounds to $0, which the ruling rates liveness."
+  claims: "3a146d38f7f8e8b944690e8752f5f2d6172e269ae9faed9c0dc16c0dac71bbc7"
 related: []
 ---
 
@@ -155,11 +167,11 @@ The address is an EOA (nonce 61; a nonce also counts EIP-7702 authorizations) wh
 - Ruled out: The dossier's example transaction 0xd9531e148549dc55c6596ac626f13fc6added52e68ca5b45487a8d57f0509166 (block 22,933,491) went to 0xd4bc53434c5e12cb41381a556c3c47e1a86e80e3 and touched Permit2 0x000000000022d473030f116ddee9f6b43ac78ba3; its recovery of this account is not shown to be this logic's, so it is not cited.
 - Ruled out: Other copies: 3 more addresses run this delegate; this card is this address only.
 
-### Questions
-
-- Who holds this account's key (a person or an operator)? No check shows it, so whose is left empty.
+- Settled: no check names the key holder, a person or an operator, as the card says; the header's value.usd is 0, so value.whose stays empty, and the card claims no owner.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed from re-run checks; the key-holder question settled as a scope note (see Checks).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

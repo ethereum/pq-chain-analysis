@@ -99,6 +99,11 @@ checks:
   min: 1
   says: that account has sent transactions
   for: [action, justification]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -112,14 +117,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all claims settled by the re-run checks: the key check is ecrecover (Sarcophagus.sol 1063-1078) and cleanUpSarcophagus pays half the bond to the caller (1164-1165)"
   claims: "1fc5c0fd3e8dfefb6376d927a4a36443ca2709045aff8883047fcd6d98487b05"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
+  claims: "a6aa2c3bf9d5b1efa504c10cd0366d8cd2ad1cf60b94437770315a97b2f51301"
 related: []
 ---
 
 ## What happens
 
-An archaeologist unwraps a sarcophagus here by sending its private key, checked with ecrecover. Under EIP-8151 with
-EIP-7851, whoever sees that key first can give its address code: the unwrap then fails for good, and after the window
-anyone can clean up and take half the archaeologist's bond.
+An archaeologist unwraps a sarcophagus by sending its private key, checked with ecrecover. Whoever sees it first can give its address code: the unwrap fails, and anyone can later take half the bond. No amendment helps: who gave it code gains, and code, not gas, empties the answer.
 
 ## Evidence
 
@@ -156,3 +165,4 @@ embalmer (lines 1146-1177). So the blocker can collect half the bond itself.
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judged and checked (task #282).
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).
+- 2026-12-18: rewritten for the amended EIP-8151.

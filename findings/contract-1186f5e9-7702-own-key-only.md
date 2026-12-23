@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: bytecode
@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the signed and unsigned batches both require the account itself (ownkey, badsig, self, plain executed), no ERC-1271 path (no1271), so with real code the held balance has no mover left (eip, eip3607)"
   claims: "5328e509f293e78ef75690773449cdfb199dee4126d5c97dfcbdc8d639f77fa3"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "d37d52567f9801c45f1bf16b5fea7ae3f662161593617d65a943336917b2b342"
 related: []
 ---
 
@@ -192,3 +198,4 @@ The address is an EOA (nonce 3) whose code is the EIP-7702 indicator to unverifi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

@@ -2,7 +2,7 @@
 id: contract-2d684d42-signer-upgrade-only
 format: 2
 title: Smart account's owner must upgrade it before moving its key to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the owner key's account takes real code; only an upgrade the owner signs can change that
   key.
@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
+unfixed: no-vouch
 action: Upgrade the account to code that accepts a new owner, or move its funds out, before the owner key's account
   takes real code.
 evidence_level: bytecode
@@ -168,6 +169,13 @@ checks:
     false
   for:
   - evidence-2
+- id: validate-sel
+  bytecode: '0x56d3544eb3aa0b4520b2985b45f8b78317b9c747'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -197,12 +205,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode validateUserOp recovers the owner, no 1271; owner's direct execute and upgradeTo revert; owner written only by initialize"
   claims: "5a6a6069bef6b5434e1a820b98a53ed0537844a62a9074c721d709c50d7e147c"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "d6302cebe6f70a796d4355a02d2287ab5413336a055eefa968298b704b097aef"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block, including the cited operation whose recovery returns the stored owner. validateUserOp (EntryPoint-only) recovers the owner's ECDSA signature and compares it with the stored owner; no ERC-1271 selector, execute and executeBatch take only the EntryPoint, upgradeTo self-only, no owner setter, so the key is never recovered where the owner's code could have run first and no vouch can be set: unfixed no-vouch holds."
+  claims: "976adeb7a7bda2cc63e579bda7a175b34d928d9a2b17611d83d2e9ea5d5e1b3f"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account runs a user operation only when its signature recovers the stored owner key; its calls must come through the EntryPoint. It holds a few millionths of an ETH. If the owner's account takes real code, the owner can no longer move it; an EIP-7702 delegation keeps working.
+This ERC-4337 smart account runs calls only through the EntryPoint when ECDSA recovers its stored owner key. If the owner's account takes real code, the owner cannot move the account's funds; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 2155
 impact: liveness
+unfixed: no-vouch
 action: Set a new owner key with transferOwnership from the smart account before moving the old owner's account
   to real code.
 evidence_level: source
@@ -84,6 +85,11 @@ checks:
   says: an owner with an EIP-7702 delegation (23 bytes) counts as a key account; real code does not
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -112,12 +118,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by source checks that re-ran ok: the owner stored per account is compared with an ECDSA recovery, and the account can replace it with transferOwnership, so this is a PQ-17 migration notice rated INFORMATIONAL with a correct action."
   claims: "634f108952485290d8411248f327ee3d45225f21b92d0b61d4e0830f1659a7fc"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the module's validateUserOp recovers the stored owner; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
+  claims: "cf13cb82c4e31d17236bb7b878e844eb0a93fa7f812de9ef8f46f6466c9ac862"
 related: []
 ---
 
 ## What happens
 
-This validator approves each smart account's operations and signed messages when the account's stored owner key signs them with ECDSA. An owner whose account moves to real code can no longer sign for the smart account; an EIP-7702 delegation keeps working.
+This validator approves each smart account's operations and signed messages when the account's stored owner key signs them with ECDSA. An owner whose account moves to real code can no longer sign for the smart account: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -140,3 +152,4 @@ validateUserOp (K1MeeValidator.sol line 174) reads getOwner(userOp.sender), whic
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

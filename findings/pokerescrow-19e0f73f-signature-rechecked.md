@@ -130,6 +130,11 @@ checks:
   for:
   - action
   - justification
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -158,12 +163,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settle re-checks each session key's state signature with ECDSA.recover (PokerEscrow.sol:586, ecrecover); refund gate (679/690/697) and live UUPS owner (upgradesFrozen false) match the card"
   claims: "c562bbecbc4d99273e803ad8dd8b02a74e17c133a783c978d4a828feb8fbf5ef"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover-settle (line 586) and ecrecover (ECDSA.sol:190, all gas) show settle needs every session key; the winner cannot make the loser's key vouch"
+  claims: "23bffee2a2633830e2a17d840ca8437baa84c5e834455714c0a59e136e5ba3f5"
 related: []
 ---
 
 ## What happens
 
-This escrow holds the players' token stakes for a match and pays them out on a result that every player's session key signed. A losing player who gives its session key's account real code before the result is submitted voids its signature, so the winner cannot collect that result.
+This escrow holds the players' token stakes for a match and pays on a result all their session keys signed. If a loser's key takes real code before the result is submitted, the winner cannot collect it. Only the key's own code could vouch, which the winner cannot make it do.
 
 ## Evidence
 
@@ -190,3 +201,4 @@ createMatch pulls each player's stake plus fee after checking the player's own w
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

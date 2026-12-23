@@ -1,0 +1,264 @@
+---
+id: contract-26c5aa36-rotate-signer-before-migrating
+format: 2
+title: Stored swap signer must be replaced before its account takes real code
+status: candidate
+severity: INFORMATIONAL
+justification: A stored signer key authorises swaps; if its account takes real code, signatures fail until the owner
+  replaces it.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  code: bytecode
+  code_url: https://etherscan.io/address/0x26c5aa3616ca0178c5c1240c1e502710bb619136#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x076e53b8d94b4c9913fe78a9014e59eb676a4360'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+action: Replace the stored signer with setTxSigner before that signer's account takes real code.
+evidence_level: bytecode
+checks:
+- id: slot1
+  storage: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  slot: '0x1'
+  is: '0x00000000000000000000000162b385ef2974b65c574150043867c048fe06547d'
+  says: slot 1 holds the signer 0x62b385ef2974b65c574150043867c048fe06547d in its low 160 bits and the selection
+    flag set in bit 160
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: owner-call
+  call: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  fn: owner()(address)
+  is: '0x076e53b8d94b4c9913fe78a9014e59eb676a4360'
+  says: owner() returns 0x076e53b8d94b4c9913fe78a9014e59eb676a4360
+  for:
+  - evidence-2
+- id: owner-code
+  code: '0x076e53b8d94b4c9913fe78a9014e59eb676a4360'
+  is: empty
+  says: the owner account has no code at the block
+  for:
+  - evidence-3
+- id: owner-nonce
+  nonce: '0x076e53b8d94b4c9913fe78a9014e59eb676a4360'
+  is: 2
+  says: the owner account has sent 2 transactions, so it is live
+  for:
+  - action
+  - evidence-3
+  - what
+- id: signer-code
+  code: '0x62b385ef2974b65c574150043867c048fe06547d'
+  is: empty
+  says: the signer account has no code at the block, so ecrecover still returns it today
+  for:
+  - action
+  - evidence-3
+  - justification
+  - what
+- id: signer-nonce
+  nonce: '0x62b385ef2974b65c574150043867c048fe06547d'
+  is: 0
+  says: the signer account has never sent a transaction, so its key is presumed live
+  for:
+  - notes
+- id: verify-ok
+  call: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  data: '0xceff9df60000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000001b9f21fc2318f6651b1286200744c56a1b25b3db89f2829eff3050e7d2b83936ad6e23965a9a5aed1615ff6f5f54888da793354134354e53087a54dc339eec473500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  is: 0x
+  override:
+    '0x26c5aa3616ca0178c5c1240c1e502710bb619136':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266'
+  says: with slot 1 set to the address whose key signed this message, the verifier accepts the signature and returns
+    no data
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: verify-bad
+  call: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  data: '0xceff9df60000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000001b9f21fc2318f6651b1286200744c56a1b25b3db89f2829eff3050e7d2b83936ad6e23965a9a5aed1615ff6f5f54888da793354134354e53087a54dc339eec473500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: 'ECDSA: invalid signature'
+  says: 'without overriding slot 1, the same signature does not match the stored signer and reverts with ECDSA:
+    invalid signature'
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: verify-wrong
+  call: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  data: '0xceff9df60000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000001b9f21fc2318f6651b1286200744c56a1b25b3db89f2829eff3050e7d2b83936ad6e23965a9a5aed1615ff6f5f54888da793354134354e53087a54dc339eec473500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: 'ECDSA: invalid signature'
+  override:
+    '0x26c5aa3616ca0178c5c1240c1e502710bb619136':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x0000000000000000000000000000000000000000000000000000000000000002'
+  says: with slot 1 set to a different address, the verifier rejects the signature
+  for:
+  - evidence-1
+- id: swap-rejects
+  call: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  data: '0x70932be70000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000001b9f21fc2318f6651b1286200744c56a1b25b3db89f2829eff3050e7d2b83936ad6e23965a9a5aed1615ff6f5f54888da793354134354e53087a54dc339eec473500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: 'ECDSA: invalid signature'
+  says: 'the signed swap function reverts with ECDSA: invalid signature when the recovered address is not the stored
+    signer'
+  for:
+  - what
+- id: set-owner
+  call: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  data: '0x6f6b9d250000000000000000000000001111111111111111111111111111111111111111'
+  from: '0x076e53b8d94b4c9913fe78a9014e59eb676a4360'
+  is: 0x
+  says: the owner can call setTxSigner with a new signer
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: set-other
+  call: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  data: '0x6f6b9d250000000000000000000000001111111111111111111111111111111111111111'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: another account cannot call setTxSigner
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: ecdsa-err
+  bytecode: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  has: 45434453413a20696e76616c6964207369676e6174757265
+  says: 'the code contains the ECDSA: invalid signature revert string'
+  for:
+  - evidence-1
+- id: compare-slot1
+  bytecode: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  has: 6001549092506001600160a01b03808416911614
+  says: the verifier loads slot 1 and compares it with the recovered address
+  for:
+  - evidence-1
+- id: staticcall-gas
+  bytecode: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  has: 6020604051602081039080840390855afa
+  says: the verifier calls ecrecover with all remaining gas through STATICCALL
+  for:
+  - evidence-1
+  - what
+- id: set-write
+  bytecode: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  has: 600180546001600160a01b0319166001600160a01b0392909216919091179055
+  says: setTxSigner writes the new address into slot 1
+  for:
+  - evidence-2
+  - what
+- id: typehash
+  bytecode: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  has: a57f850f69677ab79e841e6ca204c550abfff8febf752c466db79f1978ef8110
+  says: the verifier uses the EIP-712 type hash constant 0xa57f850f... in its digest
+  for:
+  - notes
+- id: swap-sel
+  bytecode: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  has: 9fbf10fc
+  says: the code contains Stargate router swap selector 0x9fbf10fc
+  for:
+  - notes
+- id: transferfrom-sel
+  bytecode: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  has: 23b872dd
+  says: the code contains the ERC-20 transferFrom selector 0x23b872dd
+  for:
+  - notes
+- id: no-1271-final
+  bytecode: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  has: 1626ba7e
+  absent: true
+  says: the ERC-1271 isValidSignature(bytes32,bytes) selector 0x1626ba7e is not in the code
+  for:
+  - notes
+- id: no-1271-legacy
+  bytecode: '0x26c5aa3616ca0178c5c1240c1e502710bb619136'
+  has: 20c13b0b
+  absent: true
+  says: the legacy ERC-1271 isValidSignature(bytes,bytes) selector 0x20c13b0b is not in the code
+  for:
+  - notes
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+  pattern: PQ-17
+reviews:
+- who: r-26c5aa36, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-126, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: This contract checks ECDSA signatures against a stored signer and its live owner can replace
+    it with setTxSigner, so it is a PQ-17 migration notice; the study filed the row LOW and a notice is INFORMATIONAL.
+    The code is unverified, so the card stays a candidate and rests on disassembly and calls with state overrides;
+    the refuter agreed on every part and confirmed the setter works from the owner and reverts from another sender.
+    No correction to the draft.'
+- who: "reader-126"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds on the bytecode: the signed swap recovers with ecrecover and compares with slot 1, and the owner replaces it with setTxSigner."
+  claims: "3c4cb55eaea08851fb86d90cba92a0561c6132216e3e8e31e13f4c4f5ae085c1"
+related: []
+---
+
+## What happens
+
+The contract checks an ECDSA signature against a signer address stored in its storage before running its signed swap. If that signer's account takes real code, signatures stop recovering and the path fails until the owner replaces it with setTxSigner. An EIP-7702 delegation still recovers.
+
+## Evidence
+
+- [Bytecode](https://etherscan.io/address/0x26c5aa3616ca0178c5c1240c1e502710bb619136#code) recovers the signer and compares it with slot 1; a different signer reverts with ECDSA: invalid signature.
+- The [owner](https://etherscan.io/address/0x076e53b8d94b4c9913fe78a9014e59eb676a4360) can replace the stored signer with setTxSigner; slot 1 holds signer 0x62b385ef2974b65c574150043867c048fe06547d.
+- The signer [0x62b385ef2974b65c574150043867c048fe06547d](https://etherscan.io/address/0x62b385ef2974b65c574150043867c048fe06547d#code) has no code at the block; the owner is an EOA with nonce 2.
+
+## Reviewer notes
+
+### Mechanism
+
+Selector 0xceff9df6 (view) builds an EIP-712 digest from the tuple, the type hash 0xa57f850f69677ab79e841e6ca204c550abfff8febf752c466db79f1978ef8110 and the domain separator in slot 2, calls ecrecover through a STATICCALL to 0x01 with all remaining gas, compares the recovered address with the low 160 bits of slot 1 and reverts with "ECDSA: invalid signature" on a mismatch. Selector 0x70932be7 (payable) calls this verifier first; with a valid signature it decodes the tuple, calls transferFrom(CALLER, this, amount) for a non-native token, executes the tuple's call array with CALL, approves USDC to Stargate router 0x8731d54e9d02c286767d56ac03e8037c07e01e98 and calls swap (0x9fbf10fc). setTxSigner(address) (0x6f6b9d25) is onlyOwner, requires the new signer to differ from the current one and writes the new address into the low 160 bits of slot 1. At block 26,438,999 slot 1 is 0x00000000000000000000000162b385ef2974b65c574150043867c048fe06547d: signer 0x62b385ef2974b65c574150043867c048fe06547d and selection flag bit 160 set. Slot 0 owner is 0x076e53b8d94b4c9913fe78a9014e59eb676a4360 (no code, nonce 2); the signer has no code at the block.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: Signer unset: slot 1 low 160 bits is 0x62b385ef2974b65c574150043867c048fe06547d, not zero (check slot1).
+- Ruled out: Owner dead or a contract: owner 0x076e53b8d94b4c9913fe78a9014e59eb676a4360 has no code and nonce 2; setTxSigner from the owner succeeds and from another sender reverts "Ownable: caller is not the owner" (checks owner-code, owner-nonce, set-owner, set-other).
+- Ruled out: Signer already has real code: code at 0x62b385ef2974b65c574150043867c048fe06547d is empty at block 26,438,999 (check signer-code), so ecrecover still returns it today.
+- Ruled out: ERC-1271 path: the verifier calls ecrecover directly and compares with slot 1; the ERC-1271 selectors 0x1626ba7e and 0x20c13b0b are absent (checks no-1271-final, no-1271-legacy).
+- Ruled out: Rechecked later (PQ-15): the verifier is called in the same transaction that uses the signature, and no function rechecks a signature later.
+- Ruled out: Direct path: no function runs the signed swap without the signature.
+- Ruled out: Fixed gas (PQ-14): the STATICCALL to 0x01 forwards all remaining gas (GAS), not a constant below 6,100 (check staticcall-gas).
+- Ruled out: Dormant or closed: the dossier records 0 transactions in the 90 days to the block, but the signer is set and the owner is a live account that can call setTxSigner, so the signed path is open.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-15: reviewed again and rewritten from checks that were re-run.

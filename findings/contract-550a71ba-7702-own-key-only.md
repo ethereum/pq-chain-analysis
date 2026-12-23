@@ -2,7 +2,7 @@
 id: contract-550a71ba-7702-own-key-only
 format: 2
 title: Account's ETH locks if it moves to this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; as an EIP-7702 delegation it keeps working.
 category: migration-notice
@@ -120,6 +120,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The delegate code compares the ecrecover result with ADDRESS and reverts on a mismatch (own, prec), it has no isValidSignature (no1271), and the account delegates to it and holds 0.0154 ETH"
   claims: "46204850196bc3398e0d60f58b95458cd38944ab7cffe0b94723c1f14e2c63bd"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic recovers the signature with the precompile and reverts unless the result is the account's own address. All 8 checks re-ran ok on the node at block 26,438,999."
+  claims: "18134ac9d485d252b46622194c5cae4f7572d29dba77ca992a5fc4c144e3a062"
 related: []
 ---
 
@@ -153,3 +159,4 @@ The account's code is the EIP-7702 indicator to 0x522d1a5d219999305ee6e5fecb26e9
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -2,7 +2,7 @@
 id: contract-6dff6587-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its unverified batch logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping the EIP-7702 delegation avoids
   it.
@@ -188,6 +188,12 @@ reviews:
     the own key; no owner or stored key. As real code the 0.0047 ETH locks. Last relayed batch found 2026-05-14;
     the key sent a transfer itself on 2026-11-04. LOW -> INFORMATIONAL PQ-20, funds-locked, candidate (unverified).
     Refuter agreed with no objection.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic runs a signed batch only if the signer is the account; its two ERC-1271 checks accept only the account's key. All 18 checks re-ran ok on the node at block 26,438,999."
+  claims: "97befe03640338d4afdaad76bc1731edf80efc390e461b2a101744ce7e9676ac"
 related: []
 ---
 
@@ -222,3 +228,4 @@ An EOA (nonce 3, 0.0047 ETH) delegated by EIP-7702 to unverified logic 0xd2c66eb
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

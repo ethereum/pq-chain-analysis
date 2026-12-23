@@ -2,7 +2,7 @@
 id: contract-117bfc50-7702-own-key-only
 format: 2
 title: Account's batch-call logic accepts only its own key, so real code ends it
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks while the account keeps its EIP-7702 delegation; only a move to real code ends its
   signed calls.
@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 1
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move funds and switch to logic with another key, before this account takes
   real code.
 evidence_level: bytecode
@@ -118,6 +118,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check and replay re-runs as stated; an INFORMATIONAL migration notice"
   claims: "51ea7f2adf1c1fa16024056263e21e243b5b64afb7628cef094f8b4630c91dca"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok: execute recovers to ADDRESS only (0x5cd5d233), three selectors total, relayer use logged, nonce 1, ETH matches; no duplicate."
+  claims: "43e8e04e061369713ec7c36f768208807b0d866bd24c5afbca9bf411b61f3611"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok: execute recovers to ADDRESS only (0x5cd5d233), three selectors total, relayer use logged, nonce 1, ETH matches; no duplicate."
+  claims: "884943a1d0288acc8538f94ebd8be9550ec3696e2b1196d2ee88c2a9b70020eb"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "618f3680420584d42316d86c5765d7e4d19b235676045362ae5d00ea154a32e7"
 related: []
 ---
 
@@ -143,12 +161,11 @@ The account (nonce 112) holds an EIP-7702 delegation to unverified code 0x42025f
 - Ruled out: a fixed gas amount: the precompile call forwards all gas (GAS before STATICCALL at 0x1ef).
 - Ruled out: a failure under EIP-8151 alone: the family's replay of tx 0x07813bc5 succeeds under the eip8151 run (another account of the same code); with the delegation in place the recovery still returns the account.
 - Ruled out: other copies: 16 more addresses run this code; this card covers this account only.
-
-### Questions
-
-- Which tokens besides ETH does this account hold at the block? Only its ETH balance was read.
+- Ruled out: further holdings: the funds-locked impact stands on the ETH alone (0.0000045); the card claims no token holding, and a held token would not change the impact or the finding's shape.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed from re-run checks; the holdings question settled as a scope note (see Checks).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

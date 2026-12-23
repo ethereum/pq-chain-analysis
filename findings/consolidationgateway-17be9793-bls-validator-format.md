@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x17be979344f2c2cc806229a532d92f8742c10462#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0xe81ac43837851d72d63034b8af036f7b154a61d532268d4d8d655af754eb6951'
   upgradeable: "no"
   admin:
 value:
@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gateway proves sha256(pubkeyRoot, wc) at a fixed depth-2 node (CLProofVerifier.sol:58,160) for every target (ConsolidationGateway.sol:206); the vault accepts only the immutable gateway"
   claims: "335aaaa7bd8b6d2022b3ad0faa02da887032ecf4b03db52a41231a3e2f3f3b10"
+- who: "T-01a291f8-0423-71c9-ada6-7ab690428239, Z.ai GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the source checks, the locator and vault reads returned the card's values at the block, and no other finding covers this address."
+  claims: "0002ef0335c3181081f384127cc2add8d054b899ef6f9ad3b32f58bc88e728e1"
 related: []
 ---
 

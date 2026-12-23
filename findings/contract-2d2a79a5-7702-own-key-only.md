@@ -2,7 +2,7 @@
 id: contract-2d2a79a5-7702-own-key-only
 format: 2
 title: Account logic accepts only its own key, so real code would lock the account
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only the account's own key is accepted; it would break if the account takes this logic as real code.
 category: migration-notice
@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 3
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: bytecode
@@ -159,6 +159,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg/delcode read the real delegation; ownsig/othersig/stub1271/direct/selfdirect are PQ-20's own replay-with-delegate-code test, matching the own-key-only wording."
   claims: "3ec45125a324c30687266cb8125f28af1fab1f55689183d697f8ef4c5589b1d8"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executed: own-key batch runs, another key reverts bad signer even with 1271 stub, direct call not self; delegation check ok; no duplicate."
+  claims: "80f2f2361e24bc8384d012b40408b0c19c403a363b520cde0c44c8977a50a6f1"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "bbc37efb76772f67277806da3c859b3cb7aaee8f34a53d5808a2077a55b6e3e7"
 related: []
 ---
 
@@ -186,3 +198,4 @@ deleg shows the account's code is a delegation to the code named in delcode. own
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: no-vouch
 action: Use execute directly, or upgrade to logic with another signer, before the owner's account takes real code.
 evidence_level: source
 checks:
@@ -120,6 +121,11 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257ad (Claude)"
   date: 2026-12-09
@@ -137,14 +143,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: _validateSignature recovers with ECDSA only, execute takes the owner directly, and the owner has no code."
   claims: "53579e127c39f66bf88a3b08ed378f4c8dddbfa6a133e3b4cc002c927573be44"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp against a stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "3240414f766caf59c3de9dcea6d5e346269f18231a160a3d975b7119e2315f30"
 related: []
 ---
 
 ## What happens
 
-This SimpleAccount runs user operations signed with ECDSA by its owner, a plain address; the owner can also call
-execute or upgrade the account directly. If the owner's account takes real code, its user operations stop; an
-EIP-7702 delegation keeps working.
+This SimpleAccount runs user operations signed with ECDSA by its owner; the owner can also call execute directly. If the owner's account takes real code, they stop: the recovery runs before any code of the owner. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -174,3 +184,4 @@ this is a lost signed shortcut, as on the registry's SimpleAccount cards.
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #554, family 13 of the post-snapshot proxy rows).
+- 2026-12-18: rewritten for the amended EIP-8151.

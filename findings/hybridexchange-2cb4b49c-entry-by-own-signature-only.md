@@ -4,8 +4,7 @@ format: 2
 title: HybridExchange traders whose accounts take real code can no longer trade
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only for a trader that moves its own account to real code; that trader can then no longer
-  trade here.
+justification: A trader moving its own account to real code loses trading; the relayer sends the match, so it cannot vouch there.
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -26,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Tell traders that an account with real code cannot sign orders here; an EIP-7702 delegation keeps working.
 evidence_level: source
 checks:
@@ -42,9 +42,29 @@ checks:
   file: HybridExchange.sol
   line: 461
   has: return msg.sender == relayer || relayerDelegates[relayer][msg.sender] == true;
-  says: the relayer is whoever sends the match for its own address, or a delegate it approved
+  says: the caller must be the relayer named in the orders or a delegate it approved
   for:
   - notes
+- id: relayer-field
+  source: '0x2cb4b49c0d6e9db2164d94ce48853bf77c4d883e'
+  file: HybridExchange.sol
+  line: 902
+  has: order.relayer = orderAddressSet.relayer;
+  says: the order's relayer comes from the one order address set that matchOrders passes to every order
+  for:
+  - justification
+  - what
+- id: relayer-hash
+  source: '0x2cb4b49c0d6e9db2164d94ce48853bf77c4d883e'
+  file: HybridExchange.sol
+  lines:
+  - 276
+  - 290
+  has: bytes32(order.relayer),
+  says: the relayer is inside the signed order hash, so a match cannot use a relayer the traders did not sign
+  for:
+  - justification
+  - what
 - id: taker-sig
   source: '0x2cb4b49c0d6e9db2164d94ce48853bf77c4d883e'
   file: HybridExchange.sol
@@ -243,12 +263,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: getOrderInfo (HybridExchange.sol:875-878) requires isValidSignature, ECDSA only (191-214), for taker and makers; proxy whitelist true at the block, so the path is live"
   claims: "e0a8030fe0e2466b8ae0010dcb4f4b15edad3128ad88fe56e31086811086d488"
+- who: "skylenet:T-01a29c97-7813-74f5-aa5c-f9659f511b52, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The relayer or its delegate sends matchOrders, and every order hashes the one shared relayer, so a trader cannot send or vouch on orders naming another relayer; all checks re-ran at 26,438,999."
+  claims: "1d74942134d2b332c95fd69edb1736ccbb23fbb471c3fc75af02dd770159a1ce"
 related: []
 ---
 
 ## What happens
 
-HybridExchange matches a trade only if every order carries its trader's ECDSA signature, even when the trader sends it. A trader whose account takes real code can no longer trade here; an EIP-7702 delegation keeps working. The asset proxy that moves traders' tokens still accepts this exchange.
+Only the relayer or its delegate sends a match; each order needs its trader's ECDSA signature. The relayer field is shared, so a trader cannot send or vouch on orders naming another relayer. A trader with real code can trade only if all orders name it; an EIP-7702 delegation still works.
 
 ## Evidence
 
@@ -260,7 +286,7 @@ HybridExchange matches a trade only if every order carries its trader's ECDSA si
 
 ### Mechanism
 
-matchOrders (lines 776-825) requires the caller to be the relayer named in the orders or its delegate (781, 461), which anyone can be for their own relayer address. It calls getOrderInfo for the taker order (785) and for each maker order (795). getOrderInfo (854-881) rejects filled, expired and cancelled orders and then requires isValidSignature(orderHash, trader, signature) (875-878). isValidSignature (191-214) recovers with ecrecover over the eth_sign prefix (201) or the raw EIP-712 hash (208), reverts on any other method (210) and returns trader == recovered (213). Settlement moves tokens between traders and the relayer through the asset proxy stored in proxyAddress (765, 1325), whose transferFrom accepts only whitelisted callers (Proxy.sol 124, 185-187); its owner adds or removes callers (130, 138). cancelOrder (837-844) needs no signature: the trader calls it directly. At the block the proxy whitelists this exchange and its owner is the contract 0xb153…f3b7, so the path is live.
+matchOrders (lines 776-825) requires the caller to be the relayer named in the orders or its delegate (781, 461). It calls getOrderInfo for the taker order (785) and for each maker order (795) with the same orderAddressSet. getOrderFromOrderParam (892-904) sets order.relayer from that set (902) and hashOrder (276-290) hashes it, so every order in a match names the same relayer. A trader naming itself can match only counterparties that signed it too; on orders naming another relayer the trader is not the sender, its code does not run first and it cannot vouch. getOrderInfo (854-881) rejects filled, expired and cancelled orders and then requires isValidSignature(orderHash, trader, signature) (875-878). isValidSignature (191-214) recovers with ecrecover over the eth_sign prefix (201) or the raw EIP-712 hash (208), reverts on any other method (210) and returns trader == recovered (213). Settlement moves tokens between traders and the relayer through the asset proxy stored in proxyAddress (765, 1325), whose transferFrom accepts only whitelisted callers (Proxy.sol 124, 185-187); its owner adds or removes callers (130, 138). cancelOrder (837-844) needs no signature: the trader calls it directly. At the block the proxy whitelists this exchange and its owner is the contract 0xb153…f3b7, so the path is live.
 
 ### Checks
 
@@ -271,8 +297,10 @@ matchOrders (lines 776-825) requires the caller to be the relayer named in the o
 - Ruled out: Signature rechecked later: the signature is checked in the same call that settles; a failed match leaves the order unfilled and nobody who relied on it loses.
 - Ruled out: Fixed gas: the recovery uses the Solidity ecrecover builtin, which forwards all gas; the proxy calls forward all gas (1358-1359).
 - Ruled out: Global pause or trading switch: matchOrders has none; the exchange owner can only change the fee discount table (643-645). The one switch outside is the proxy whitelist.
+- Ruled out: covered by the amended EIP-8151: the relayer or its delegate sends the match (781), and every order hashes the one orderAddressSet relayer (785, 795, 902, 284); a trader naming itself can match only counterparties that signed it too, so its code does not run first in another relayer's match: no-vouch (#209).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209)

@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 2
-impact: funds-locked
+impact: liveness
 action: Tell the holder to keep the EIP-7702 delegation, or move to logic with another key, before taking real code.
 evidence_level: source
 checks:
@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 7702eip.sol line 47 accepts only ECDSA.recover==address(this), used by userop validation (39) and isValidSignature (42-44); execute is limited to self or EntryPoint (50-56)."
   claims: "541f38ff8b1cfb5d776bed416cae2001b3643f505959e1b93121b58610a93589"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "0eb119ea00b6d1efad6c17dfa10597013900895b41462c10cf399df73e51dba3"
 related: []
 ---
 
@@ -166,3 +172,4 @@ The address is an EOA (nonce 24) whose code is the EIP-7702 indicator to a verif
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

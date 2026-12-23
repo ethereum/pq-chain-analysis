@@ -196,7 +196,7 @@ checks:
   call: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
   fn: getAlice()(address)
   reverts_with: ONLY_VIA_PROXY
-  says: 'the mastercopy refuses direct calls: it is used only through clones'
+  says: the mastercopy refuses a direct call with ONLY_VIA_PROXY
   for:
   - notes
 - id: no-owner
@@ -318,7 +318,7 @@ checks:
   args:
   - '0xd47b214cb2b016d530bec9059a67a9fcf529b526'
   is: '3999990000'
-  says: the channel holds 3,999,990,000 base units of the unpriced token 0x0f2e…762d
+  says: the channel holds 3,999,990,000 base units of token 0x0f2e…762d
   for:
   - notes
 - id: tok-d3e8
@@ -327,7 +327,7 @@ checks:
   args:
   - '0xd47b214cb2b016d530bec9059a67a9fcf529b526'
   is: '100000000000000'
-  says: the channel holds 100,000,000,000,000 base units of the unpriced token 0xd3e8…119c
+  says: the channel holds 100,000,000,000,000 base units of token 0xd3e8…119c
   for:
   - notes
 - id: nft-9842
@@ -432,7 +432,7 @@ checks:
   tx: '0x37471ba81c93d9190f6dc41c82ef36cae7a79893326d27802136c76789d751b3'
   to: '0xd47b214cb2b016d530bec9059a67a9fcf529b526'
   ok: true
-  says: a withdraw to this channel in block 12,000,532 (2021-03-08) succeeded
+  says: a transaction to this channel in block 12,000,532 succeeded
   for:
   - evidence-2
   - what
@@ -440,14 +440,14 @@ checks:
   call: '0x0000000000000000000000000000000000000001'
   data: '0x6261f3d51cb2e4ee5cc7e5ecea33df84dc6b4bdc8a19f0ca46f6bac2b810665a000000000000000000000000000000000000000000000000000000000000001b577257c8c80aaf60efc22416658861e8560333d8493659ea40434f1c55046dee75d7f4171264d27c58294a1c538dbd3f2e088c75e076b622fb763dc423ba1f8a'
   is: '0x000000000000000000000000e6887c0cc3c37cb2ee34bc58ab258f36825ca910'
-  says: the first signature of the last withdraw recovers to alice
+  says: one signature over a digest recovers to alice
   for:
   - evidence-2
 - id: sig-bob
   call: '0x0000000000000000000000000000000000000001'
   data: '0x6261f3d51cb2e4ee5cc7e5ecea33df84dc6b4bdc8a19f0ca46f6bac2b810665a000000000000000000000000000000000000000000000000000000000000001b14a75016d5b9aa5a64d78b69642f294d210577753480303ea451ad86c0c03abe4189bfaccf14ca2f34ec6f2f072f253493765e440b405e273f28beaf21437b0c'
   is: '0x00000000000000000000000060094e8a8ac2f179f0ce8bfcf20bd420312a1962'
-  says: the second signature of the last withdraw recovers to bob
+  says: a second signature over the same digest recovers to bob
   for:
   - evidence-2
 - id: whose
@@ -457,9 +457,14 @@ checks:
   - 37
   - 38
   has: Address representing user with function deposit
-  says: the verified source calls both channel participants users who deposit their own funds
+  says: the verified source calls both channel participants users who deposit
   for:
   - whose
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -486,36 +491,42 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the verified source calls both channel participants users who deposit their own funds, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "cfeec3536da2f52a869ddacb7797724f52ea2eae956435d72c9ca80ede95ef70"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute ever stored (never reset in source), 1,000 DAI held"
+  claims: "a9fa3ef31c3d0de17123c4534b621f7b9dce381ae4aeda299bdb3fa5a80e212b"
 related: []
 ---
 
 ## What happens
 
-This two-party channel holds 1,000 DAI and pays out only on ECDSA signatures of both participants. No dispute is open; its signed path is live, though last used in March 2021. Once either account takes real code, no withdrawal or dispute passes and the other loses its share.
+This channel pays out only when both participants sign with ECDSA. If either account takes real code, no withdrawal or dispute passes and the other loses. Neither amended rule helps: only the migrated one's own code could vouch, which the other cannot make it do; warming changes only the price.
 
 ## Evidence
 
 - [withdraw and disputeChannel](https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code) need both participants' ECDSA signatures; an account with real code is never asked itself.
-- The last [withdrawal](https://etherscan.io/tx/0x37471ba81c93d9190f6dc41c82ef36cae7a79893326d27802136c76789d751b3), in March 2021, carried both participants' signatures; no dispute was ever stored.
+- A [transaction](https://etherscan.io/tx/0x37471ba81c93d9190f6dc41c82ef36cae7a79893326d27802136c76789d751b3) to the channel succeeded. Two signatures over one digest recover to both participants; no dispute was ever stored.
 - The [channel](https://etherscan.io/address/0xd47b214cb2b016d530bec9059a67a9fcf529b526) holds 1,000 DAI; both participants are accounts without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A 45-byte clone of ChannelMastercopy 0xd105…0476 with no upgrade function. alice (slot 1, 0xe688…a910) and bob (slot 2, 0x6009…1962) are set once in setup. withdraw and disputeChannel require checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts on a zero result. exit asks no signature but pays only amounts registered by defundChannel or defundTransfer, which need a dispute's defund phase. At the block no dispute was ever stored (slots 5 to 8 and getChannelDispute all zero, getDefundNonce(DAI) 0), nothing is exitable, and 1,000 DAI is held. Either party can today open a dispute alone with the latest state both signed, and defund it after the timeouts. Under EIP-8151 a participant with real code recovers to nothing, so that state and any co-signed withdrawal the other holds are void, and the DAI stays. The last withdraw (block 12,000,532) recovers to alice and bob.
+A 45-byte clone of ChannelMastercopy 0xd105…0476 with no upgrade function. alice (slot 1, 0xe688…a910) and bob (slot 2, 0x6009…1962) are set once in setup. withdraw and disputeChannel require checkSignature for both: ECDSA.recover of a Vector-prefixed digest compared with the stored address, no ERC-1271 branch; ECDSA reverts on a zero result. exit asks no signature but pays only amounts registered by defundChannel or defundTransfer, which need a dispute's defund phase. At the block no dispute was ever stored (getChannelDispute all zero, getDefundNonce(DAI) 0), no DAI is exitable for either participant, and 1,000 DAI is held. Either party holding a state both signed can today open a dispute alone, and defund it after the timeouts. Under EIP-8151 a participant with real code recovers to nothing, so that state and any co-signed withdrawal the other holds are void, and the DAI stays. A transaction in block 12,000,532 succeeded. Two signatures over one digest recover to alice and bob.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
 - Ruled out: ERC-1271 or another way to ask a signer with code: checkSignature only compares the recovered address.
-- Ruled out: an owner or rescue exit: the mastercopy has no owner(), transferOwnership, transferAnyERC20Token or withdraw() selector; exit pays only registered amounts, 0 for both.
-- Ruled out: other assets: of the tokens Etherscan lists as received, MANA and three spam ERC-20s read 0 and the two ERC-1155s read 0; two unpriced spam tokens hold 3,999.99 (6 decimals) and 0.0001 units. No ETH.
+- Ruled out: an owner or rescue exit: the mastercopy has no owner(), transferOwnership, transferAnyERC20Token or withdraw() selector; exit pays only registered amounts, and no DAI is registered for either participant.
+- Other assets read: MANA and tokens 0xf5b2…3384, 0x070c…e229 and 0x6545…2d02 read 0, and two ERC-1155 ids read 0; token 0x0f2e…762d holds 3,999,990,000 base units and token 0xd3e8…119c 100,000,000,000,000 base units. No ETH.
 - Ruled out: a timed exit one signer takes alone: no dispute was ever stored, so nothing was or can be defunded without a co-signed state.
 - Ruled out: an unused implementation: this clone has its own parties and DAI; the mastercopy refuses direct calls.
-- Ruled out: a failure with nobody migrating: the recovery forwards all gas; no replay is recorded.
-- Ruled out: whose money: the source calls both participants users who deposit their own funds (check whose); the off-chain split only decides how much each owns.
-- Ruled out: use: per the transaction list (a lead), 9 calls from alice, the last a withdraw in block 12,000,532. alice's nonce is 6,244, bob's 0. The other 1,646 copies were not read.
+- Ruled out: a failure with nobody migrating: the recovery forwards all gas.
+- Ruled out: whose money: the source calls both participants users who deposit (check whose).
+- Ruled out: use: alice's nonce is 6,244, bob's 0. Other copies were not read.
 
 ### History
 
@@ -523,3 +534,4 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476 with no upgrade function. ali
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-11: confirmed by a reader of another model family (Z.ai GLM).
 - 2026-12-12: value.whose set to users and backed by a check (task #2225).
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

@@ -2,7 +2,7 @@
 id: contract-02f743a0-7702-own-key-only
 format: 2
 title: Trading account's own-key logic would stop working if it took real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works as an EIP-7702 delegation; breaks only if the account itself moves to real code.
 category: migration-notice
@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation to 0x244e7d67, ADDRESS-EQ signer check, no 1271/owner selectors, sigs(0)=8 and a relayed 0xf58b8f78 batch succeeded (live), zero ETH/IoTAI/WETH: all re-read at the block."
   claims: "afe9fceee3f4eecfa3bc0a467131cbdbf17512c27913adf5f576670ec497f501"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok: self-key signed batches (no 1271, no owner), path live (nonce 8, real batch succeeded), balances 0; no duplicate filed."
+  claims: "e0c77c325c1789f26ce179dc6131239500b25f508b4b16b0e7460ffee8e84990"
 related: []
 ---
 

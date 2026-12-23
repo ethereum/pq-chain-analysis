@@ -2,7 +2,7 @@
 id: contract-b81b4377-7702-own-key-only
 format: 2
 title: This account's own signatures stop if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 5
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: bytecode
@@ -174,6 +174,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The account's 7702 delegate answers ERC-1271 only for its own key and compares the recovery with ADDRESS; other entry points revert at the account; it holds 0.000068 ETH, so funds lock"
   claims: "d8846afb81a8f8b25d1282229e294e25b08168fb4d1d8106d82361a74219e665"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: ERC-1271 accepts only the account's own authorization signature, compares recovery with address(this), replay fails only with real code at the signer; no other finding."
+  claims: "a47023c88ab376f5fac9d485deff7660d02b5fae8c5a31b005680d25f5d3de51"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (13 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "2ba13b82ee9ac6b276682d5e26b2a500b9e8b23b221682a6ef8de6ac0010b9b7"
 related: []
 ---
 
@@ -205,3 +217,4 @@ The account's code is the 23-byte EIP-7702 indicator 0xef0100 followed by 0x87dc
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

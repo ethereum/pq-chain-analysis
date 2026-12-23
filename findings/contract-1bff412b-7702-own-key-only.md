@@ -2,7 +2,7 @@
 id: contract-1bff412b-7702-own-key-only
 format: 2
 title: EIP-7702 account checks its own key; plan before real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the holder moves it to real code, which locks what it holds; a delegation keeps working.
 category: migration-notice
@@ -17,6 +17,7 @@ contract:
   copies: 1
 value:
   usd: 52
+  whose: users
   basis: held
 activity: {}
 impact: funds-locked
@@ -33,6 +34,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: sel
   selector: '0x03a385856bd5c75b0eaff7a7748a0d00287dcdf7'
   fn: isValidSignature(bytes32,bytes)
@@ -95,6 +97,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -122,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation, isValidSignature compare of recovered address to ADDRESS, differential own/other calls and the 0.0225 ETH balance are all re-read; PQ-20 supplies the EIP-3607 lock rationale."
   claims: "936a45e540c4cc956c4f25c170d49c9c43276d590de0610f5c304312a0a87d1d"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Account code is a delegation to 0x03a385856bd5c75b0eaff7a7748a0d00287dcdf7. All 8 checks re-ran ok on the node at block 26,438,999."
+  claims: "7173388dd1031c3167c2327dc5c8a4136b4ede423b0ff54eb11215dbe1983bd8"
 related: []
 ---
 
@@ -149,3 +158,4 @@ Checks: deleg (account code is the delegation), sel (isValidSignature present), 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

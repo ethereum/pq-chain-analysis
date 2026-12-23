@@ -1,11 +1,10 @@
 ---
 id: contract-223ca78d-rotate-signer-before-migrating
 format: 2
-title: Token gateway's validator must add a new key before moving to real code
+title: 'Token gateway users cannot withdraw if its one validator''s account takes code'
 status: candidate
 severity: INFORMATIONAL
-justification: Works until its one validator moves to real code; that validator can first sign in a replacement
-  key.
+justification: 'Users submit the validator''s signature; a validator with code cannot vouch there, and only validators add one.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Sign in a new validator key with addValidator before the current validator's account takes real code.
 evidence_level: bytecode
 checks:
@@ -115,6 +115,13 @@ checks:
   says: BNB's transfer, called by the gateway, succeeds and returns no data
   for:
   - what
+- id: pay-caller
+  bytecode: '0x223ca78df868367d214b444d561b9123c018963a'
+  has: 7fa9059cbb000000000000000000000000000000000000000000000000000000008152336004820152
+  says: the token withdrawal calls transfer with the caller (CALLER) as recipient
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -149,12 +156,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One validator (numValidators 1, checkValidator true); withdrawals and addValidator's threshold loop read only the validator map (slot 3), no owner bypass; BNB transfer returns no data"
   claims: "06dfb90db4b0f47d189a21780308bc349ecc8061ba72156eabbab001f182ac14"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
+  claims: "6f889d5f9dd9e3d46657cec74b4a9a3cea3b348742e4c8d651520c409318c7f9"
 related: []
 ---
 
 ## What happens
 
-This gateway holds deposited tokens and pays withdrawals only on a signature that recovers to a stored validator; it has one validator. If that validator moves to real code, withdrawals stop; an EIP-7702 delegation keeps working. Its BNB, unmoved since 2020, already cannot be withdrawn.
+This gateway pays withdrawals to the caller only on a signature that recovers to its one stored validator. If that validator's account takes real code, it recovers nothing in the user's transaction, and adding a validator needs its signature too, so withdrawals stop. EIP-7702 still works.
 
 ## Evidence
 
@@ -164,7 +177,7 @@ This gateway holds deposited tokens and pays withdrawals only on a signature tha
 
 ### Mechanism
 
-Unverified code; read from the bytecode and a decompilation. withdrawETH, withdrawERC20, withdrawERC721 and the ERC721X withdrawal take a 66-byte signature, recover its signer with ecrecover and require that signer to be in the validator map; otherwise they revert with 'Message not signed by a validator'. They then pay msg.sender and bump its nonce. addValidator and removeValidator take arrays of v, r, s, require 'Not enough votes' against a threshold of numValidators, and revert 'Not signed by enough validators' when a signature is not from a validator. numValidators() is 1 and checkValidator(0x8efd...ec75) is true at the block; that address is the one recovered in 44 past withdrawals. Calling addValidator with no signatures reverts, also from the owner, so the owner cannot replace the validator alone. removeValidator requires more than one validator. The BNB balance (72.89 BNB) is the same at blocks 9,565,000 and 26,438,999.
+Unverified code; read from the bytecode and a decompilation. withdrawETH, withdrawERC20, withdrawERC721 and the ERC721X withdrawal take a 66-byte signature, recover its signer with ecrecover and require that signer to be in the validator map; otherwise they revert with 'Message not signed by a validator'. They then pay msg.sender and bump its nonce. addValidator and removeValidator take arrays of v, r, s, require 'Not enough votes' against a threshold of numValidators, and revert 'Not signed by enough validators' when a signature is not from a validator. numValidators() is 1 and checkValidator(0x8efd...ec75) is true at the block; that address is the one recovered in 44 past withdrawals. Calling addValidator with no signatures reverts, also from the owner, so the owner cannot replace the validator alone. removeValidator requires more than one validator. The BNB balance (72.89 BNB) is the same at blocks 9,565,000 and 26,438,999. Amended text: the token withdrawal pays the caller (pay-caller), so the user sends it; the validator's code never runs there to vouch.
 
 ### Checks
 
@@ -180,3 +193,4 @@ Unverified code; read from the bytecode and a decompilation. withdrawETH, withdr
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

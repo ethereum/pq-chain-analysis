@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: 'Kernel owners moving to real code: act by direct calls, or install a new owner or validator first.'
 evidence_level: source
 checks:
@@ -116,6 +117,11 @@ checks:
   says: the account can uninstall the module, deleting its owner
   for:
   - action
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -138,12 +144,18 @@ reviews:
     whose account takes real code loses those (a delegation keeps them), but its direct calls still pass preCheck.
     ''Kernel owners moving to real code: act by direct calls, or install a new owner or validator first.'' INFORMATIONAL
     PQ-19 (confirmed), moved from the old unrated entry. Refuter agreed.'
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "cb4a3c0ac5bf9ebdd4dcbfabc7df5207db6069d53d8a7427911858fe8d1a70d9"
 related: []
 ---
 
 ## What happens
 
-This module approves a Kernel account's user operations and signatures only when ECDSA recovers the owner stored at install. An owner whose account takes real code loses those (a delegation keeps them), but its direct calls still pass preCheck.
+This module approves a Kernel account's user operations and signatures only when ECDSA recovers the owner stored at install. An owner whose account takes real code loses those: the recovery runs before any code of the owner. Its direct calls still pass preCheck.
 
 ## Evidence
 
@@ -166,3 +178,4 @@ onInstall stores the owner for the calling Kernel account. validateUserOp and is
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

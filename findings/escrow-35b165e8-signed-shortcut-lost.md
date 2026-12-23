@@ -1,10 +1,10 @@
 ---
 id: escrow-35b165e8-signed-shortcut-lost
 format: 2
-title: Escrow parties whose accounts take real code lose the early signed refund
+title: Escrow senders lose the early refund if the receiver's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Only the early refund needs signatures; the timed refund and the hashlock claim are direct calls.
+justification: Only the receiver can vouch for its signature; the sender waits for the timed refund, the receiver still claims.
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,7 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Settle open escrows before moving a sender or receiver account to real code, or use the timed refund after.
+unfixed: third-party
+action: Settle open escrows before the receiver's account takes real code; after that, the sender takes the timed refund.
 evidence_level: source
 checks:
 - id: instant
@@ -41,6 +42,14 @@ checks:
   - evidence-1
   - justification
   - what
+- id: parties-commissions
+  source: '0x35b165e803ad0eea31719737be8522294f7f2509'
+  file: contracts/Escrow.sol
+  line: 213
+  has: escrows[hashlock] = EscrowData(
+  says: createWithCommissions is the only other place an escrow's parties are written; create writes them at line 146
+  for:
+  - notes
 - id: release
   source: '0x35b165e803ad0eea31719737be8522294f7f2509'
   file: contracts/Escrow.sol
@@ -105,12 +114,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The source confirms that instantRefund alone recovers both parties' ECDSA signatures (no ERC-1271), while release and the timed refund are direct msg.sender calls; PQ-19 migration notice at INFORMATIONAL with liveness impact fits, and every claim is backed by passing source checks."
   claims: "861c6421e90fb08e86f9a24740bf7a21fcb38684608ff1b62ee2220498356b1a"
+- who: "skylenet:T-01a29f53-7e13-7620-a29b-eccc64596a0a, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: instantRefund (418-426) needs the stored receiver's ECDSA signature and refunds the sender; only create paths write the receiver (146, 213): the sender can't get a vouch, third-party"
+  claims: "d78aa5bb060f8100b033ff064031cfd530083a3c37811b7f7aaf436ea5ed119d"
 related: []
 ---
 
 ## What happens
 
-This escrow holds tokens or ETH between a sender and a receiver, locked by a hash and a deadline. An early refund needs ECDSA signatures from both parties; if either account takes real code, that path stops, while the receiver's claim and the sender's refund after the deadline stay direct calls.
+This escrow holds tokens or ETH between a sender and a receiver, locked by a hash and a deadline. An early refund needs both parties' ECDSA signatures. If the receiver's account takes real code, the sender loses it and cannot make the receiver vouch; the claim and the timed refund stay direct.
 
 ## Evidence
 
@@ -120,7 +135,7 @@ This escrow holds tokens or ETH between a sender and a receiver, locked by a has
 
 ### Mechanism
 
-instantRefund (lines 400-433) builds an EIP-712 digest over hashlock, sender and receiver, recovers senderSignature and receiverSignature with OpenZeppelin ECDSA.recover and requires each to equal the stored party, then refunds the sender. No ERC-1271 path exists. release (261-300) lets the receiver claim with the preimage before the timelock by msg.sender; refund (340-361) lets the sender take the escrow back by msg.sender once the timelock passed. So a party with real code loses only the early mutual refund; the sender still recovers funds after the deadline.
+instantRefund (lines 400-433) builds an EIP-712 digest over hashlock, sender and receiver, recovers senderSignature and receiverSignature with OpenZeppelin ECDSA.recover and requires each to equal the stored party, then refunds the sender. No ERC-1271 path exists. release (261-300) lets the receiver claim with the preimage before the timelock by msg.sender; refund (340-361) lets the sender take the escrow back by msg.sender once the timelock passed. So a party with real code loses only the early mutual refund; the sender still recovers funds after the deadline. Under the amended text a sender with real code can send instantRefund and vouch for its own signature. The receiver's signature counts only when the receiver's own code vouches; the sender, who loses the early refund, can warm the receiver's address, which changes the price alone, but cannot make that code run, and nothing replaces the stored receiver, which only create and createWithCommissions write (lines 146 and 213): third-party.
 
 ### Checks
 
@@ -128,9 +143,11 @@ instantRefund (lines 400-433) builds an EIP-712 digest over hashlock, sender and
 - Ruled out: an ERC-1271 path: instantRefund calls only ECDSA.recover (lines 418-426).
 - Ruled out: a fixed gas amount: OpenZeppelin ECDSA uses the ecrecover builtin with all gas.
 - Ruled out: a rated signature recheck: the sender can already get the funds back after the timelock without the receiver's signature (refund, lines 340-361).
+- Ruled out: coverage by the amended text: it covers the sender's own signature, since the sender can send the call; the receiver gains nothing from the refund and is the only one who can vouch for its signature.
 - Ruled out: upgradeability: the contract has no proxy or admin (scaffold facts).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: read against the amended EIP-8151 and moved back from fixed/: the receiver's vouch is not the sender's to give (#4623).

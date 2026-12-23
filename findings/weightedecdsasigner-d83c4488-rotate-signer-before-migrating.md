@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 34
 impact: liveness
+unfixed: no-vouch
 action: Reinstall this signer with a new guardian list from the account before any of its guardians moves its account
   to real code.
 evidence_level: source
@@ -182,6 +183,11 @@ checks:
   says: the precompile gets all remaining gas
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -210,12 +216,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: WeightedECDSASigner.sol:213,232 recover guardians with ECDSA only, weights per account (220, 254); onInstall/onUninstall (59-95) replace the list; node shows 2 code-free guardians, threshold 2"
   claims: "2a718c80a5113719bda85808558d4122b247de1bdac7f0d5e81466485249b941"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "6d81063b18591cdd017827d3cfeb5743d2603a7b0216f9892aca9da8311de6a3"
 related: []
 ---
 
 ## What happens
 
-This signer lets a smart account act when guardians holding enough weight sign with ECDSA; each account keeps its own guardian list here. A guardian that moves its account to real code stops counting; an EIP-7702 delegation keeps working.
+This signer lets a smart account act when guardians holding enough weight sign with ECDSA; each account keeps its own guardian list here. A guardian that moves its account to real code stops counting: the recovery runs before any code of the guardian.
 
 ## Evidence
 
@@ -243,3 +255,4 @@ checkUserOpSignature (line 106) runs _validateUserOpSignature: every signature b
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

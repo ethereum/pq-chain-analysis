@@ -2,7 +2,7 @@
 id: contract-dfa6edae-signature-rechecked
 format: 2
 title: Channel users lose newer balances if the hub's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Hub-signed states are rechecked on exit; no hub setter exists, so users who did nothing lose.
 category: voided-by-migration
@@ -18,6 +18,7 @@ contract:
   family: 5c6fba46e8a71080eacef5aafd837cf4
 value:
   usd: 18038
+  whose: mixed
   basis: held
 activity: {}
 impact: funds-loss
@@ -33,6 +34,14 @@ checks:
   for:
   - evidence-2
   - what
+  - whose
+- id: reserve
+  call: '0xdfa6edae2ec0cf1d4a60542422724a48195a5071'
+  fn: getHubReserveWei()(uint256)
+  is: '1831084114753395441'
+  says: 1.83 ETH is the hub's own reserve; with the 8.16 ETH in channels it makes up the 10.00 ETH held
+  for:
+  - whose
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -142,6 +151,11 @@ checks:
   says: upgradeTo(address) is not a function of the contract
   for:
   - justification
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -156,12 +170,31 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: hubcmp and lib-sel show the hub-signed state is recovered via ecrecover and compared to stored hub (slot 0); no hub setter (nosetter-1..4); no other card; PQ-15 fits."
   claims: "22ddb2190f332a89562167c0ee1f40fdc4cab7b2fdad123fdbffb6eaa007d401"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode re-read at 26,438,999: hub() = slot 0 = 0x925488c7 with no code; checkHubSig delegatecalls the library's recoverSigner (dca95419) and compares with slot 0; no hub setter. Channels hold 8.16 ETH of users and hub, plus 1.83 ETH hub reserve: whose mixed."
+  claims: "c67a2abb61337c89622c72b311399b276e230714498e3ddabd646dc9fbe34745"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Agree CRITICAL: hub-signed states are rechecked through ecrecover against slot 0; no hub setter or upgrade exists, so users lose newer balances if the hub takes real code."
+  claims: "c67a2abb61337c89622c72b311399b276e230714498e3ddabd646dc9fbe34745"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: states must recover to the stored hub (hubcmp, hubslot) with no hub setter (nosetter-1..4); users lose and the library's recovery forwards all gas (lib-ecrecover)"
+  claims: "4bcf2cac26a9df32d6054dd077f4ad7a42e9724dfee3f236ec07fc8cb2bcf531"
 related: []
 ---
 
 ## What happens
 
-This Connext channel manager requires the hub's signature on a state to equal its stored hub, recovered by a linked library with ecrecover. The hub's account has no real code and has sent nothing since block 20,000,000. It counts 8.16 ETH in channels.
+This Connext channel manager requires a state's signer to be its stored hub. The hub's account has no real code and has sent nothing since block 20,000,000. Neither amended rule helps: only the hub's own code could vouch, which the users cannot force, and warming it changes only the price.
 
 ## Evidence
 
@@ -184,3 +217,4 @@ Unverified code, judged from bytecode. Slot 0 is hub (storage read equals hub())
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

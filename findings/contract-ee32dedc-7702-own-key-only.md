@@ -2,7 +2,7 @@
 id: contract-ee32dedc-7702-own-key-only
 format: 2
 title: Account's signed batches stop if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all checks ok: 7702 delegate to logic, ecrecover compared with ADDRESS, no 1271, junk signature refused, balances idle 90 days"
   claims: "ae410f0d23f9bdf28326ede1859b8573174cea78f67e3337d64cdb1b228323cc"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic runs a signed batch only if ecrecover returns the account's own address. All 14 checks re-ran ok on the node at block 26,438,999."
+  claims: "a90a9f2e69f3e14fc2237f12cfd47e56bca01bc0258d919f7a3f79c286d392b7"
 related: []
 ---
 
@@ -207,3 +213,4 @@ The address is an EOA (nonce 99) whose code is an EIP-7702 indicator to an unver
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

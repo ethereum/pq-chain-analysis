@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Use execute directly, or upgrade to logic with another signer, before the owner's account takes real code.
 evidence_level: source
 checks:
@@ -170,6 +171,11 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -198,12 +204,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SimpleAccount (WINR account, verified): user operations and session permits need the owner's ECDSA signature (no ERC-1271); the owner is written only by the initializer, which has run, but the owne..."
   claims: "c53c7b4bdc01acbb8655cb2ede2218cafcf4774f94ea56ed2e6defbe3a979765"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "68c5e090a398c37081d0ff8744116c20cbfda42de725df6d4335a4d22ff8c6e2"
+- who: "skylenet:T-01a29b68-1c7a-7552-a560-73446af9be3d, Amazon Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the owner before any owner code can vouch; a self-sent authorize runs the owner's code first, so only the signed user-operation shortcut is lost."
+  claims: "524a562693bd445f413ad556d8cb5c15b8660f0405eae8c9794683fcbb9062e2"
 related: []
 ---
 
 ## What happens
 
-This smart account runs user operations and session permits signed with ECDSA by its owner, a plain address that also calls execute or upgrades the account directly. If the owner's account takes real code, its signed paths stop; an EIP-7702 delegation keeps working.
+The owner signs this smart account's user operations with ECDSA and grants session permits by signature. If the owner's account takes real code, its user operations stop: validateUserOp runs before any code of the owner. The owner can still send authorize itself, where its code vouches first.
 
 ## Evidence
 
@@ -229,3 +247,4 @@ The address is an ERC-1967 proxy of the verified SimpleAccount 0x27e29ab8 (named
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

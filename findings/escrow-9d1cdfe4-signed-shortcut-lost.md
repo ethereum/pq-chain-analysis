@@ -1,10 +1,10 @@
 ---
 id: escrow-9d1cdfe4-signed-shortcut-lost
 format: 2
-title: Swap parties whose accounts take real code lose instant refund
+title: Escrow senders lose the early refund if the receiver's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The early exit is lost when a party's account takes real code; the timed refund still pays for standard-bool
+justification: Only the receiver can vouch for its signature, so the sender waits; the timed refund pays standard-bool
   tokens.
 category: migration-notice
 pattern: PQ-19
@@ -25,8 +25,9 @@ value:
 activity:
   txs_90d: 13
 impact: liveness
-action: Use instantRefund to close a swap early before moving the signing account to real code; later refund pays
-  standard-bool tokens only.
+unfixed: third-party
+action: Send instantRefund before the receiver's account takes real code; later, refund pays only tokens that return
+  the standard bool.
 evidence_level: source
 checks:
 - id: instant-refund
@@ -76,6 +77,14 @@ checks:
   says: the code holds no ERC-1271 isValidSignature selector, so a party with code is never asked its account
   for:
   - what
+- id: receiver-set-once
+  source: '0x9d1cdfe4224bf0b3b8e72f3da605e2a351b84fea'
+  file: Escrow.sol
+  line: 213
+  has: escrows[hashlock] = EscrowData(
+  says: createWithCommissions is the other place an escrow's parties are written; create writes them at line 146
+  for:
+  - notes
 - id: escrowed-funds
   source: '0x9d1cdfe4224bf0b3b8e72f3da605e2a351b84fea'
   file: Escrow.sol
@@ -242,12 +251,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 19 checks re-run at the block pass: instantRefund recovers both parties with no ERC-1271 selector anywhere in the code, refund and release take no signature, and the three live USDT escrows' refunds revert, as the card says."
   claims: "90c13fa21089d6afdbae2acc5dd81ca14c24a15d96cbfab1ea5df0c07ab8af3e"
+- who: "skylenet:T-01a29f53-7e13-7620-a29b-eccc64596a0a, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: instantRefund needs the stored receiver's ECDSA signature (line 418) and pays the sender (426); only create paths write the receiver (146, 213), so the sender can't get a vouch: third-party"
+  claims: "2c88ad6caac10f77b22b730e0740498cd8d02eed26700dbaeec9706d543ff713"
 related: []
 ---
 
 ## What happens
 
-The escrow holds swap funds; instantRefund returns them early on both signatures. A party whose account takes real code loses this early exit; EIP-7702 delegation still works. Refund and release need no signature; they pay standard-bool tokens, but USDT reverts, so the USDT here has no payout.
+The escrow holds swap funds; instantRefund returns them early on both parties' signatures. If the receiver's account takes real code, the sender loses this exit and cannot make the receiver vouch. Refund and release need no signature and pay standard-bool tokens; USDT reverts.
 
 ## Evidence
 
@@ -258,7 +273,7 @@ The escrow holds swap funds; instantRefund returns them early on both signatures
 
 ### Mechanism
 
-instantRefund (Escrow.sol, lines 394-427) hashes an EIP-712 InstantRefund message over the escrow's hashlock, sender and receiver, recovers the sender's signature with ECDSA (line 412) and requires it to equal the stored sender (lines 413-415), then recovers the receiver's signature and requires it to equal the stored receiver (lines 417-420). It marks the escrow Refunded and pays the whole amount to the sender (lines 422-426); it has no timelock check, so it is the early exit beside refund's gated one. Under EIP-8151 the precompile returns nothing for an account that holds real code, the library reverts on the empty recovery (ECDSA.sol, lines 149-150 and 172-173), and the call fails whenever either party's account has real code; an EIP-7702 delegation still recovers. The same exit needs no signature otherwise: refund (lines 337-355) pays the sender once the timelock has passed, and release (lines 261-297) pays the receiver on the sha256 preimage before it. The code has no owner, pause or upgrade path.
+instantRefund (Escrow.sol, lines 394-427) hashes an EIP-712 InstantRefund message over the escrow's hashlock, sender and receiver, recovers the sender's signature with ECDSA (line 412) and requires it to equal the stored sender (lines 413-415), then recovers the receiver's signature and requires it to equal the stored receiver (lines 417-420). It marks the escrow Refunded and pays the whole amount to the sender (lines 422-426); it has no timelock check, so it is the early exit beside refund's gated one. Under EIP-8151 the precompile returns nothing for an account that holds real code, the library reverts on the empty recovery (ECDSA.sol, lines 149-150 and 172-173), and the call fails whenever either party's account has real code; an EIP-7702 delegation still recovers. The same exit needs no signature otherwise: refund (lines 337-355) pays the sender once the timelock has passed, and release (lines 261-297) pays the receiver on the sha256 preimage before it. The code has no owner, pause or upgrade path. Under the amended text a sender with real code sends instantRefund and vouches for itself. Only the receiver's own code can vouch for the receiver's signature; the sender, who loses the early refund, can warm that address, which changes the price alone, but not make the code run, and only create and createWithCommissions write the receiver (146, 213): third-party.
 
 ### Checks
 
@@ -275,3 +290,4 @@ instantRefund (Escrow.sol, lines 394-427) hashes an EIP-712 InstantRefund messag
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: read against the amended EIP-8151 and moved back from fixed/: the receiver's vouch is not the sender's to give (#4623).

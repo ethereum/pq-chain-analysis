@@ -2,7 +2,7 @@
 id: hidemeburnerexecutor-32b4fc9f-7702-own-key-only
 format: 2
 title: Account can no longer act if it takes its executor logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping the delegation avoids it.
 category: migration-notice
@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg shows a 7702 delegation to 0x7591...e24d; self and ecrec bytecode checks show recovery compared with ADDRESS, reverting Unauthorized; no 1271 or 4337 selector"
   claims: "382d0c1b623d9f59736822db5ab459fd8fa846bc390d780a3879c095af56b3de"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: execute reverts Unauthorized unless recovery equals ADDRESS, no ERC-1271 or validateUserOp selector, one signed batch run (execNonce 1); no other finding filed."
+  claims: "046ffa87f295066660acb5ac2f2f11cd0f4a1843e75b4c263556eb65274b3e1b"
 related: []
 ---
 

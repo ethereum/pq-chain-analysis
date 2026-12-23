@@ -2,7 +2,7 @@
 id: contract-18f37d95-7702-own-key-only
 format: 2
 title: Wallet account's funds lock if it takes its wallet logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; it can keep the delegation or add a validator
   first.
@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 12
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or register a non-ECDSA validator with setValidatorStatus, before taking real
   code.
 evidence_level: bytecode
@@ -161,6 +161,26 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: vstat
+  logs: '0x18f37d95ba12a8bf00747eadc9f7bf8de0f9dea9'
+  topic: '0xbb6b4490fc9cad217d8a40bdd2173384b86ce8730334d4755538867fea3c0afa'
+  from: 25659237
+  to: 26438999
+  count: 0
+  says: the account logged no ValidatorStatusUpdated from its delegation to the block
+  for:
+  - notes
+  - what
+- id: vadd
+  logs: '0x18f37d95ba12a8bf00747eadc9f7bf8de0f9dea9'
+  topic: '0xe366c1c0452ed8eec96861e9e54141ebff23c9ec89fe27b996b45f5ec3884987'
+  from: 25659237
+  to: 26438999
+  count: 0
+  says: the account logged no ValidatorAdded from its delegation to the block
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -187,12 +207,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode checks show the ECDSA branch compares the recovered signer with ADDRESS and other validators are self-registered; delegation, balances and the relayer's executeWithValidator tx hold"
   claims: "f55fc3be0d2336fb9f21821a42ffdf43e4caf8ddd09cd0fcb5b62fde6e928de5"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: no ValidatorStatusUpdated and no ValidatorAdded log from the account since its delegation (block 25,659,237) (vstat, vadd); the own-key compare and the validator gate hold. All 20 checks re-ran ok on the node at block 26,438,999."
+  claims: "f60bce98e9a0e99e59f9ac370ed419b8fbbe8363452a88cb2d352d426b01494b"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (18 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "28a24b35552928ae6723189cae6b611384b53953fd16725f4973321942614921"
 related: []
 ---
 
 ## What happens
 
-This account runs unverified wallet logic through an EIP-7702 delegation, which keeps working. The logic accepts the account's own ECDSA key, or a validator contract the account adds. As real code its own key stops recovering and it cannot send: without another validator, its funds lock.
+This account runs unverified wallet logic through an EIP-7702 delegation, which keeps working. The logic accepts the account's own ECDSA key, or a validator contract the account adds. As real code its own key stops recovering and it cannot send; it registered no other validator: its funds lock.
 
 ## Evidence
 
@@ -214,12 +246,12 @@ The address is an EOA (nonce 14) whose code is the EIP-7702 indicator to unverif
 - Ruled out: breaks-by-itself: tryRecover forwards all gas (ecrec); the dossier lists no failing replay; the relayed call at block 26,151,901 used the account's ECDSA key as a delegation, which EIP-8151 keeps.
 - Ruled out: unused-implementation: this is a live account (nonce 14, holds ETH and USDC), not the logic; the logic 0x5752...2192 and the 7 other addresses of its family are their own rows.
 - Ruled out: fixed-gas-recovery: the only recovery staticcall uses GAS, not a constant.
-
-### Questions
-
-- Has this account registered any validator? Its ValidatorStatusUpdated (topic 0xbb6b4490fc9cad217d8a40bdd2173384b86ce8730334d4755538867fea3c0afa) and ValidatorAdded (0xe366c1c0452ed8eec96861e9e54141ebff23c9ec89fe27b996b45f5ec3884987) logs from its delegation to block 26,438,999 answer it; a registered non-ECDSA validator would keep its funds reachable after it takes real code.
+- Ruled out: a validator the account registered: no ValidatorStatusUpdated and no ValidatorAdded log from the account since its delegation at block 25,659,237 (vstat, vadd).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: the account's ValidatorStatusUpdated and ValidatorAdded logs from its delegation (block 25,659,237) to the block are none (vstat, vadd): no validator is registered, so its funds lock.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

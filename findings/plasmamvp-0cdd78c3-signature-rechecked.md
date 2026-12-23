@@ -108,6 +108,11 @@ checks:
   says: the contract holds 0.5 ETH
   for:
   - evidence-3
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -130,12 +135,18 @@ reviews:
     at exit; a payer that moves to real code voids its confirm signature and the payee loses the payment; no update
     path. PQ-15, CRITICAL. Dormant: one 0.5 ETH deposit from 2019 never exited and one plasma block; whether that
     block''s transaction spends the deposit is a question on the card (a candidate). Refuter agreed with no objection.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: exit-confirm and challenge-confirm (lines 842-843, 975-976) show the payee's exit and any challenge need the payer's recovery; the payee cannot make the payer vouch"
+  claims: "de8fdea76bfb9d7035b711febb475465167bd739654c281ca661bbb2408aeb1f"
 related: []
 ---
 
 ## What happens
 
-Users deposit ETH and pay on the plasma chain. A payee exits with the payer confirm signature, recovered again at exit. If the payer has real code, that exit fails and nobody can challenge the payer exiting the spent deposit. Dormant: one 0.5 ETH deposit (2019), unexited; one block.
+A payee exits with the payer confirm signature. If the payer has real code, that exit fails and nobody can challenge the payer exiting the spent deposit. Only the payer's own code could vouch, which the payee cannot make it do. Dormant: one deposit (2019), unexited; one block.
 
 ## Evidence
 
@@ -164,3 +175,4 @@ startTransactionExit calls startTransactionExitHelper (lines 829-857): it recove
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

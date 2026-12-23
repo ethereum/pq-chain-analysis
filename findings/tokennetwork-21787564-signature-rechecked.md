@@ -157,6 +157,11 @@ checks:
   says: the deprecation executor can switch off new channels and deposits
   for:
   - action
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -179,12 +184,18 @@ reviews:
     balance proof and the closer''s counter-signature are checked on chain after payments were relied on; a partner
     that moves to real code voids them. PQ-15, CRITICAL whatever it holds (0.05 WETH, channel 1 open). Refuter agreed
     with no objection; no correction.'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: closeChannel and updateNonClosingBalanceProof recover via ecverify (TokenNetwork.sol:104-107,707-716,808-815); only the partner's code could vouch; channel 1 Opened, no upgrade"
+  claims: "98bdb784437aa7f18a94e40896af36c454d49911dc034681e7cd138066cefcd8"
 related: []
 ---
 
 ## What happens
 
-This Raiden token network holds 0.05 WETH in payment channels; channel 1 is still open. At close it checks again the partner's signature on the balance proof a participant took as payment. If that partner's account takes real code first, the proof fails and the payments return to the partner.
+This Raiden token network holds 0.05 WETH. At close it checks again the partner's signature on the balance proof a participant took as payment, so real code at the partner's account returns the payments to it. Only the partner's own code could vouch, which the payee cannot make it do.
 
 ## Evidence
 
@@ -203,14 +214,13 @@ Participants deposit WETH into a channel (setTotalDeposit, line 532) and pay eac
 - Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
 - Ruled out: an ERC-1271 or code-size branch: ecverify only calls ecrecover and requires a non-zero result.
 - Ruled out: path closed: safety_deprecation_switch is false, and closeChannel and updateNonClosingBalanceProof carry isOpen or a state check, not isSafe.
-- Ruled out: an upgrade or admin fix: no EIP-1967 slot, no upgradeTo; the deprecation executor (an EOA, nonce 44) can only set the deprecation switch.
-- Ruled out: channels already closed: channel_counter is 1, and channel 1 is Opened at the block.
-- Ruled out: no calls in the 90 days to the block; open channels and deposits remain.
+- Ruled out: an upgrade or admin fix: no EIP-1967 slot, no upgradeTo; the deprecation executor can only set the deprecation switch.
+- Ruled out: channels already closed: channel 1 is Opened at the block.
 - Ruled out: a fixed-gas issue: Solidity ecrecover forwards all gas; no replay exists, so evidence stays source.
-- Ruled out: other addresses run this code (4 in all, including 0xea92bd48 with its own card); this card covers this address only.
 - Ruled out: setTotalWithdraw recovers both participants' signatures; that separate hazard is not folded in.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

@@ -2,7 +2,7 @@
 id: contract-c5e1cc09-7702-own-key-only
 format: 2
 title: This account's own signatures would stop counting if it took real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works while the account keeps its EIP-7702 delegation; only its own move to real code voids its signatures.
 category: migration-notice
@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 1
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before giving this account real
   code.
 evidence_level: bytecode
@@ -119,6 +119,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegate 0x0a180eef isValidSignature (0x1c53) recovers once (0x23c5, GAS) and returns 0x1626ba7e only if signer == ADDRESS (0x1cdf); account holds a 7702 delegation and ETH."
   claims: "804182b6ae135476100e328e8f1904c536a2461ac857eb3365f22867109b8872"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code answers isValidSignature only when the recovered address equals the account itself. All 8 checks re-ran ok on the node at block 26,438,999."
+  claims: "b656a94527e373ec45183213e534c59f998a0a2b4c31fd572a3b633448c8b633"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "c42e85176e1fe702ee7b2d7cc554a8afceb32de9f23d0358438d14a2f8d15e75"
 related: []
 ---
 
@@ -149,3 +161,5 @@ The account's code is an EIP-7702 delegation to 0x0a180eef (unverified, 12,829 b
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

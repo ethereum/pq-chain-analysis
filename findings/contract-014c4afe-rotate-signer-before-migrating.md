@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Set a recovery key with setRecoverOwner and move ownership with transferOwnershipBySignature before the
   owner key's account takes real code.
 evidence_level: bytecode
@@ -153,6 +154,18 @@ checks:
   says: the entry point logged an operation of this account in that block
   for:
   - evidence-2
+- id: validate-sel
+  bytecode: '0xd55c11b685e0a63894bff7563424af0d5f5f93a2'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -180,12 +193,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode compares the ECDSA signer with slot-0 owner then asks slot-1 co-signer via 1271; node: owner no code, recoverOwner unset, execute/setRecoverOwner reject direct calls even from the owner"
   claims: "b37efd28b7ff3c730c06781b1875fe637c5994f9a20ba09d489fce634b166a28"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "55e95be7be5a74583fceb101f89cc8b11cd98636ef68deaf1b895949d9a99d92"
 related: []
 ---
 
 ## What happens
 
-This smart account runs an operation only when its stored owner key signs it with ECDSA and a co-signer contract approves it. If the owner key's account takes real code, its signatures stop counting and the account can no longer act; an EIP-7702 delegation keeps working. It holds no ETH.
+This smart account runs an operation only when its stored owner key signs it with ECDSA and a co-signer contract approves it. If the owner key's account takes real code, its signatures stop counting and the account can no longer act; no vouch can be set in the bundler's validation. It holds no ETH.
 
 ## Evidence
 
@@ -211,3 +230,4 @@ Unverified code; read from the implementation's bytecode. validateUserOp (onlyEn
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

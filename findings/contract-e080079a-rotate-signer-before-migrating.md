@@ -1,11 +1,10 @@
 ---
 id: contract-e080079a-rotate-signer-before-migrating
 format: 2
-title: Gateway validator must hand over its key before moving to real code
+title: 'Gateway users cannot withdraw if its one validator''s account takes code'
 status: candidate
 severity: INFORMATIONAL
-justification: Works until its one validator moves to real code; withdrawals then stop. A new validator key can
-  be added first.
+justification: 'Users submit the validator''s signature; a validator with code cannot vouch there, and only validators add one.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Add a replacement validator with addValidator, then remove the old key, before its account moves to real
   code.
 evidence_level: bytecode
@@ -203,12 +203,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All four withdrawals require validators[signer] (slot 3), held only by 0x8efd82f0 (no code); addValidator lets it add a successor; no owner withdrawal or ERC-1271 path exists."
   claims: "4dffb641908f61dd1314faa956b1a6ed7215ec716587ab2243c320b79ecee5be"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
+  claims: "b052dbd3b29ea650806465cfb5d93aa4647df5d388ecfb39dfb512537fa0c02e"
 related: []
 ---
 
 ## What happens
 
-This gateway holds deposits and pays every withdrawal, even to its owner, only on an ECDSA signature of a listed validator. It lists one and changes the list only on validators' signatures. If that validator moves to real code, withdrawals stop; an EIP-7702 delegation keeps working.
+This gateway pays every withdrawal, whoever calls, only on an ECDSA signature of a listed validator; it lists one, and changes the list only on validators' signatures. If that validator's account takes real code, it recovers nothing in a user's withdrawal, so withdrawals stop. EIP-7702 still works.
 
 ## Evidence
 
@@ -219,7 +225,7 @@ This gateway holds deposits and pays every withdrawal, even to its owner, only o
 
 ### Mechanism
 
-Unverified code. Selectors show a Loom-style transfer gateway: depositERC20, withdrawETH/ERC20/ERC721(amount, signature), addValidator/removeValidator(validator, v[], r[], s[]), checkValidator, numValidators, nonce. The bytecode holds the strings 'Not enough votes' and 'Not signed by enough validators' of a threshold check that recovers each (v,r,s) with ecrecover and requires the signer to be in the validators mapping (slot 3). Slot 4 holds 0x0403 (threshold 3/4 in Loom's layout), numValidators is 1, nonce is 0 (no validator change ever). The validator 0x8efd82f0 is listed (mapping slot = 1) and is an EOA with no code. The owner 0x620118ad (deployer, EOA) is reported by checkValidator as a validator too. withdrawETH and withdrawERC20 revert 'Message not signed by a validator' on a signature that does not recover to a listed validator, also when the owner calls; withdrawERC721X takes a signature too. Unlike the gateway 0x223ca78d, withdrawERC20 here accepts a token transfer that returns no data, so the BNB it holds can be withdrawn with a validator's signature.
+Unverified code. Selectors show a Loom-style transfer gateway: depositERC20, withdrawETH/ERC20/ERC721(amount, signature), addValidator/removeValidator(validator, v[], r[], s[]), checkValidator, numValidators, nonce. The bytecode holds the strings 'Not enough votes' and 'Not signed by enough validators' of a threshold check that recovers each (v,r,s) with ecrecover and requires the signer to be in the validators mapping (slot 3). Slot 4 holds 0x0403 (threshold 3/4 in Loom's layout), numValidators is 1, nonce is 0 (no validator change ever). The validator 0x8efd82f0 is listed (mapping slot = 1) and is an EOA with no code. The owner 0x620118ad (deployer, EOA) is reported by checkValidator as a validator too. withdrawETH and withdrawERC20 revert 'Message not signed by a validator' on a signature that does not recover to a listed validator, also when the owner calls; withdrawERC721X takes a signature too. Unlike the gateway 0x223ca78d, withdrawERC20 here accepts a token transfer that returns no data, so the BNB it holds can be withdrawn with a validator's signature. Amended text: the withdrawal accepts any sender, the owner included (wd-eth); the validator's code never runs there to vouch.
 
 ### Checks
 
@@ -235,3 +241,4 @@ Unverified code. Selectors show a Loom-style transfer gateway: depositERC20, wit
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

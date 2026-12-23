@@ -2,7 +2,7 @@
 id: contract-03430afa-signer-upgrade-only
 format: 2
 title: Smart account stops working if its owner's account moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner moves its account to real code; a registered upgrade that replaces the owner
   avoids it.
@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: no-vouch
 action: Register an implementation that can replace the owner key, and have the owner upgrade to it before its account
   takes real code.
 evidence_level: bytecode
@@ -180,12 +181,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Brief checks settle every claim: owner-only ECDSA in validateUserOp, EntryPoint-only execute, registry-gated upgrade; bytecode shows owner bits written only at 0x3618, via initialize"
   claims: "c1d7d84b680460d8c8e5fff03dcfe844b7d0f2b4c27bd7b6cdebe4225d5e4639"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "871c4fb31d3c423a7772ac4d8cf1ae0bdb9de7703fa00e861a2b3ea39ce3f923"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. validateUserOp (EntryPoint-only) recovers the owner's ECDSA signature, and the session-key path recovers the owner's authorisation the same way; neither asks the owner through ERC-1271, and execute takes only the EntryPoint, so the key is never recovered where the owner's code could have run first and no vouch can be set: unfixed no-vouch holds. The upgrade's owner-caller branch is gated by the live registry, whose list holds only the current implementation, so after a migration the owner can escape only if the project registers a replacement first, as the action says."
+  claims: "dc641af022ea665aa17c3e9670c9f914346b725ea4ccb3e06d9865271c21eff0"
 related: []
 ---
 
 ## What happens
 
-It runs calls only for the ERC-4337 EntryPoint, after a signature that recovers to its stored owner. No function replaces the owner; upgrades take only code a registry lists, today just the current code. If the owner's account takes real code, operations stop; an EIP-7702 delegation still works.
+This ERC-4337 account runs calls only for the EntryPoint after ECDSA recovers its stored owner; no function replaces the owner. If the owner's account takes real code, operations stop and funds lock; validateUserOp runs before the owner's code can, so no vouch can be set.
 
 ## Evidence
 

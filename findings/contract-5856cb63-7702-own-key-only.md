@@ -2,7 +2,7 @@
 id: contract-5856cb63-7702-own-key-only
 format: 2
 title: Account's own-key signatures stop if it takes this unverified logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.
 category: migration-notice
@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: the delegation, the own-key ERC-1271 accept and other-key refuse, and the executor's owner and guardian as the account, its operator 0xe87d4f8f live, not paused, with no ERC-1271 selector."
   claims: "b02d522cacb2b0e2b9d84aa4a2de8b6da51fe05be0cc7ab23cc021c6852678e3"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account's ERC-1271 check accepts the signature of its own EIP-7702 authorization and refuses the same hash signed by another key. All 16 checks re-ran ok on the node at block 26,590,000."
+  claims: "395196c54b2d58127589424d99b3dcfacfce67610e5588c1078a0723cae91dd8"
 related: []
 ---
 

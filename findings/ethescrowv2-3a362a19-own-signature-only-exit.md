@@ -1,11 +1,11 @@
 ---
 id: ethescrowv2-3a362a19-own-signature-only-exit
 format: 2
-title: ETHEscrowV2 parties whose accounts take real code cannot sign for arbitration
+title: ETH escrow parties with real code cannot sign for arbitration
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a party moves its own account to real code; the other party or the owner's sweep still
-  acts.
+justification: 'Breaks only for a party with real code: the arbitrator sends its signature, so it cannot vouch;
+  other ways out remain.'
 category: migration-notice
 pattern: PQ-16
 study: eip-8151-impact
@@ -26,8 +26,9 @@ value:
 activity:
   txs_90d: 25230
 impact: liveness
-action: Tell buyers and sellers to settle open trades, or sign any dispute, before moving their accounts to real
-  code.
+unfixed: no-vouch
+action: Tell buyers and sellers to finish open trades, or have disputes settled, before moving their accounts to
+  real code.
 evidence_level: source
 checks:
 - id: recover
@@ -49,6 +50,7 @@ checks:
   - 198
   for:
   - action
+  - what
 - id: cancel-direct
   source: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
   file: contracts/ETHEscrowV2.sol
@@ -59,6 +61,7 @@ checks:
   - 210
   for:
   - action
+  - what
 - id: pay-buyer
   source: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
   file: contracts/ETHEscrowV2.sol
@@ -121,6 +124,8 @@ checks:
   line: 297
   for:
   - what
+  - evidence-1
+  - justification
 - id: dispute-sig
   source: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
   file: contracts/ETHEscrowV2.sol
@@ -210,6 +215,65 @@ checks:
   says: the owner sets the sweep's destination
   for:
   - evidence-2
+- id: arbitrator
+  call: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  fn: arbitrator()(address)
+  is: '0x8e466cdd9508103c12731e9243e2926a829033c9'
+  says: the arbitrator is the same account as the owner
+  for:
+  - notes
+- id: signed-sender
+  call: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  data: '0xbf6331e9ae1b7a5fec8d43da95f5a5811e7f23ae00000000000000000000000000000000000000000000000000000000ea877a08dff750c6d9f7fff9d458375f281b945a00000000000000000000000010f9e62b279f764777ddacabf217266a73c0b02800000000000000000000000000000000000000000000000000550e70a5ba94000000000000000000000000000000000000000000000000000000d7962cff60000000000000000000000000000000000000000000000000000000000000000001ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000001c40f32754a1142b3c01002a72a37847605181f31fb9c168e702fd5f19d99cef89246b0e6ea75a27cf3346f3d38576e71473df841041ee159cb4dbb7f549de1260'
+  from: '0x8e466cdd9508103c12731e9243e2926a829033c9'
+  at: 26437891
+  is: 0x
+  says: a recent dispute settled on a party's signature, one block earlier, passes when its real sender sends it
+  for:
+  - notes
+  - evidence-1
+- id: signed-other
+  call: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  data: '0xbf6331e9ae1b7a5fec8d43da95f5a5811e7f23ae00000000000000000000000000000000000000000000000000000000ea877a08dff750c6d9f7fff9d458375f281b945a00000000000000000000000010f9e62b279f764777ddacabf217266a73c0b02800000000000000000000000000000000000000000000000000550e70a5ba94000000000000000000000000000000000000000000000000000000d7962cff60000000000000000000000000000000000000000000000000000000000000000001ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000001c40f32754a1142b3c01002a72a37847605181f31fb9c168e702fd5f19d99cef89246b0e6ea75a27cf3346f3d38576e71473df841041ee159cb4dbb7f549de1260'
+  from: '0x000000000000000000000000000000000000beef'
+  at: 26437891
+  reverts_with: '0x667f86ef'
+  says: the same call reverts when another account sends it
+  for:
+  - justification
+  - evidence-1
+  - notes
+- id: signed-tx
+  tx: '0x34e6fa77b3850be07f6a71491781750c6a792c81c1ef5a51e29e02a91aa1b117'
+  to: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  ok: true
+  says: a recent dispute settled on a party's signature on chain
+  for:
+  - notes
+- id: fee-dispute
+  source: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  file: contracts/ETHEscrowV2.sol
+  line: 318
+  has: feesAvailableForWithdraw += feeAmt;
+  says: a dispute settled for the buyer credits the trade's fee to the operator
+  for:
+  - notes
+- id: fee-owner
+  source: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  file: contracts/ETHEscrowV2.sol
+  line: 329
+  has: external onlyOwner nonReentrant
+  says: the owner, the same account as the arbitrator, withdraws those fees
+  for:
+  - notes
+- id: pause-setter
+  source: '0x3a362a1966ff5aab35298e1565bda2c9fb124e41'
+  file: contracts/ETHEscrowV2.sol
+  line: 404
+  has: function setPauseSettlement(bool p) external onlyOwner
+  says: the owner can pause release and cancel
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -235,34 +299,49 @@ reviews:
     sets (180 days at the block) to an address it sets: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-16. The refuter''s
     objection (the delay and the destination are the owner''s settings) was applied by the reader with checks, and
     the card passed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the arbitrator sends the dispute signature; it passes from it and reverts from another account. Release, cancel and the owner's sweep remain. Checks and header facts re-ran ok."
+  claims: "2b5edf34bc8a945acb8f1c71094e0cc6e78a1600c4394b27f8ab71aa67ad7caf"
 related: []
 ---
 
 ## What happens
 
-The arbitrator settles a disputed trade only with an ECDSA signature of its buyer or seller. A party whose account takes real code cannot sign; it then needs the other party's signature, or the owner's sweep after a delay the owner sets (180 days at the block).
+Only the arbitrator can settle a disputed trade, and only on its buyer's or seller's signature. A party with real code cannot vouch in that call, so it needs the other party's signature. Else the trade ends by a release, a cancel, or the owner's sweep after a delay it sets, 180 days now.
 
 ## Evidence
 
-- [resolveDispute](https://etherscan.io/address/0x3a362a1966ff5aab35298e1565bda2c9fb124e41#code) requires the recovered signer to be the buyer or the seller; recovery is ECDSA only.
-- [claimStuck](https://etherscan.io/address/0x3a362a1966ff5aab35298e1565bda2c9fb124e41#code) lets the live owner send a trade's ETH to an address it sets, after a delay it sets.
+- [resolveDispute](https://etherscan.io/address/0x3a362a1966ff5aab35298e1565bda2c9fb124e41#code) can be sent only by the arbitrator, and reverts unless the recovered signer is the trade's buyer or seller.
+- [claimStuck](https://etherscan.io/address/0x3a362a1966ff5aab35298e1565bda2c9fb124e41#code) lets the owner send a trade's money to its withdrawal address after a delay the owner sets, 180 days at the block.
 
 ## Reviewer notes
 
 ### Mechanism
 
-resolveDispute (lines 285-327) is callable only by the arbitrator; it recovers a signature over the trade hash and deadline with ECDSA (_recoverInner, line 475) and requires the signer to be the buyer or the seller (line 305), then pays the buyer, the seller or withdrawTo as the arbitrator chooses. A party whose account takes real code no longer recovers, so it cannot ask for arbitration itself; either party's signature is enough, so this path locks only when both parties have real code, or when the party with code is the one that wants arbitration and the other refuses. The owner's claimStuck (lines 336-354) then sends the trade's ETH to withdrawTo after stuckDelaySeconds (180 days at the block), with no party signature; release and buyerCancel stay open by direct call and pay with all gas.
+resolveDispute (ETHEscrowV2.sol 285-327) reverts unless the arbitrator sends it (297). It recovers one signature over the trade and a deadline (304) and requires the buyer or the seller (305), then pays as the arbitrator chooses. With real code at a party's account the recovery is empty, and that party cannot ask for arbitration. It does not send the call and cannot make the arbitrator run its code first: no-vouch under the lead's interim rule of 2026-12-21 (#209). Either party's signature is enough, so the path is lost when both have real code, or when the party without code refuses to sign.
+
+The other ways out: the seller releases (188-198) and the buyer cancels (200-210) by a direct call, each in the other party's favour. The owner sweeps a trade to withdrawTo with claimStuck (336-354) after stuckDelaySeconds. The owner sets that delay with no limit (395-396), so it can sweep at once or never. It can also pause release and cancel (404); settlement is not paused at the block.
+
+What the sender earns: a dispute settled for the buyer credits the trade's fee to the operator (318), and the owner withdraws the fees (329). Owner and arbitrator are the same account, 0x8e466cdd, so the sender does earn on that outcome; it earns nothing when the seller wins.
+
+Use: disputes are settled this way today; the one replayed is of block 26,437,892.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for a party with code: _recoverInner uses ECDSA.recover only (line 475).
-- Ruled out: funds locked for good: the owner, a live account without code, can sweep a stuck trade with claimStuck after 180 days.
-- Ruled out: a 2,300-gas exit: all payouts use Address.sendValue, which forwards all gas (lines 319-323, 499, 518).
-- Ruled out: the relayed release and cancel are a separate finding (signed shortcut); the relayer signer keys checked at createEscrow are a separate card, and the dossier's replay 0xae0b8789 is a createEscrow signed by relayer signer 0x8e466cdd, so it is not cited here.
-- Ruled out: new trades with a party that has any code, an EIP-7702 delegation included, already revert today (line 171): only parties who take real code after funding are affected.
+- Ruled out: covered by the vouch (the earlier reading): only the arbitrator sends the dispute signature, never the party who loses it.
+- Ruled out: funds locked: the owner, who is also the arbitrator, can lower the delay and sweep the trade to withdrawTo at any time (336-354, 395-396).
+- Ruled out: an ERC-1271 path: recovery is ECDSA only (line 475).
+- The relayed release and cancel (relay) stay covered, on their own card: relay has no sender check, so the party can send it itself.
+- The relayer signatures checked when a trade is created are a separate card.
+- Ruled out: new trades with a party that has any code already revert today (line 171): only parties who take real code after funding are affected.
+- Ruled out: a 2,300-gas exit: all payouts use Address.sendValue, which forwards all gas.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209). Impact stays liveness (#4311).

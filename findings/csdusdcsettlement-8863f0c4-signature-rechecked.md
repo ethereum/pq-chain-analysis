@@ -101,6 +101,11 @@ checks:
   says: no USDC was locked at the block
   for:
   - what
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -125,12 +130,18 @@ reviews:
     no admin, no proxy, the seller loses. No USDC locked at the block (stated). Fix: a settlement that does not
     re-check the buyer''s signature. Refuter agreed with no objection; no correction. The replays are not cited
     (one bundles the same signer, one fails on gas: the address''s sender-gas-limits row).'
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settleCsdUsdc is open to anyone and re-recovers the buyer (settlerecover, line 483) by plain ecrecover with all gas; the seller loses and only the buyer's code could vouch"
+  claims: "aee4e3df668829dc335286db940231e520b9b3ee450f5fac97943a4c1ea4764c"
 related: []
 ---
 
 ## What happens
 
-A buyer's signature locks USDC; the seller then pays CSD on its chain and settleCsdUsdc pays the seller. Settlement recovers the buyer's signature again. If the buyer's account takes real code, settlement fails and the buyer reclaims the USDC after the lock. No USDC was locked at the block.
+A buyer's signature locks USDC; the seller then pays CSD on its chain and settleCsdUsdc pays the seller. If the buyer's account takes real code, settlement fails. No USDC was locked at the block. Only the buyer's own code could vouch, which the seller cannot make it do.
 
 ## Evidence
 
@@ -154,3 +165,4 @@ _lock (lines 307-349) requires _recover(authHash, authSig) == auth.buyer (line 3
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.

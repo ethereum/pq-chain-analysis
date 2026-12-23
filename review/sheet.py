@@ -27,6 +27,9 @@ with --note saying how each objection was resolved; no second refuter is sent.
 import argparse
 import json
 import sys
+from pathlib import Path
+
+import build
 
 from . import REGISTRY
 from . import rows as R
@@ -54,8 +57,9 @@ def reopen(key: str, who: str, note: str) -> str:
         sys.exit(f"{key} is not a row {who} settled: only the reader who settled a row reopens it; list another's for the owner")
     filed = c.execute("SELECT detail FROM ledger WHERE key = ? AND step = 'file' ORDER BY at DESC, rowid DESC", (key,)).fetchone()
     gone = ""
-    if filed and filed[0] and filed[0].startswith("findings/") and (REGISTRY / filed[0]).exists():
-        (REGISTRY / filed[0]).unlink()
+    card = filed and filed[0] and filed[0].startswith("findings/") and build.card_file(REGISTRY, Path(filed[0]).stem)
+    if card:
+        card.unlink()
         gone = f"; deleted {filed[0]}"
     c.execute("UPDATE rows SET state = 'taken', who = ?, taken_at = ?, settled_at = NULL, outcome = NULL, reason = NULL WHERE key = ?",
               (who, R.now(), key))
@@ -184,9 +188,10 @@ def main():
             # author, or the same fault under the issue that fits it (the note says why); or a card already filed for
             # this address, by another lane or study (--by its card id in findings/: #818)
             issue, address = args.key.split("|")
-            card = REGISTRY / "findings" / f"{args.by}.md" if args.by and "|" not in args.by else None
-            if card:
-                if not (card.exists() and f"\n  address: '{address}'" in card.read_text().replace('"', "'") and args.note):
+            named_card = args.by and "|" not in args.by
+            card = build.card_file(REGISTRY, args.by) if named_card else None
+            if named_card:
+                if not (card and f"\n  address: '{address}'" in card.read_text().replace('"', "'") and args.note):
                     sys.exit(f"--by {args.by}: no card findings/{args.by}.md for {address}, or no --note saying why it covers this row")
             else:
                 by = out_dir(args.by) / "draft.json" if args.by else None

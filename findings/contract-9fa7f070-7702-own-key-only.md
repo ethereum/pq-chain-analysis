@@ -2,7 +2,7 @@
 id: contract-9fa7f070-7702-own-key-only
 format: 2
 title: Account's own key stops counting if it takes this wallet logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping the delegation avoids it.
 category: migration-notice
@@ -220,6 +220,12 @@ reviews:
     execute only from self or EntryPoint; validateUserOp and isValidSignature accept only ADDRESS == recover; no
     stored key. As real code its 7.41 ETH locks. LOW -> INFORMATIONAL PQ-20, funds-locked, users, candidate (unverified).
     Refuter agreed with no objection.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic accepts a user operation or an ERC-1271 signature only if it recovers to the account itself. All 22 checks re-ran ok on the node at block 26,438,999."
+  claims: "599806192e9da3b041623a1fcbbad12263496abe6e75fcb849d82577f04aa3c2"
 related: []
 ---
 
@@ -253,3 +259,4 @@ An EOA (nonce 9058) whose code is the EIP-7702 indicator to unverified logic 0x2
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

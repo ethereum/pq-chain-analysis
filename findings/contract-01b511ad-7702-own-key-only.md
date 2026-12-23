@@ -2,7 +2,7 @@
 id: contract-01b511ad-7702-own-key-only
 format: 2
 title: Delegated account's signed requests and funds lock if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 9
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: bytecode
@@ -137,6 +137,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0x98e4eb20 reverts unless ecrecover is nonzero and == ADDRESS (0x2ec-0x41e, disassembled), with sponsor==CALLER; other entries need CALLER==ADDRESS; the account is a 7702 delegation and holds ETH"
   claims: "1179a3d38607661c28d25ab221a2d293032120d46156676cb03cb120b33cd743"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Recovery compares with ADDRESS, the sponsor gate and self-call gates are in the bytecode, no ERC-1271; a live user account (nonce 11) holding 0.00023 ETH."
+  claims: "b593aef4c07301e9ae8851883d29864e24b86218715a17baffbea02c7ffd16d6"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "c81ad16838be98eb373e1b742e171e72056835dd513ace541067a91e00b18dc8"
 related: []
 ---
 
@@ -168,3 +180,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

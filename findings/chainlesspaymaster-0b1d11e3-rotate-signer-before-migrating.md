@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 2
 impact: liveness
+unfixed: no-vouch
 action: Replace the signer with setSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -94,6 +95,18 @@ checks:
   - evidence-3
   - justification
   - what
+- id: validate-sel
+  bytecode: '0x3902133c2a39295ad7e70170548a576a9919c2c2'
+  has: 'f465c77e'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -101,13 +114,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "0664c4fa1f78ec9b45ecd66e11b3746579d75f553ef1f07774c118dd441865c9"
 related: []
 ---
 
 ## What happens
 
-ChainlessPaymaster checks an ECDSA signature in validatePaymasterUserOp and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. setSigner changes the signer.
+ChainlessPaymaster checks an ECDSA signature in validatePaymasterUserOp and accepts only the signer it keeps in storage; setSigner changes it. If that account takes real code its signatures are refused; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -133,3 +152,4 @@ validatePaymasterUserOp (src/Paymaster.sol, line 85) recovers a signer on line 1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

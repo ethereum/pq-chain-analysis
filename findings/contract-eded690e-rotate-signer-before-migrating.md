@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 4
 impact: liveness
+unfixed: no-vouch
 action: Sign one more operation to replace a secp256k1 hot key before that key's account takes real code.
 evidence_level: bytecode
 checks:
@@ -251,6 +252,18 @@ checks:
   for:
   - evidence-3
   - what
+- id: validate-sel
+  bytecode: '0x70044945917051ce6dccd244c4d4288fe14a9f28'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -278,12 +291,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: kind-1 hot key checked only by ecrecover equality with slot 2 (k1, k1eq, ecr), rotated per operation or by recovery (valrot, recwrite, rot1, rot2); all checks ok on node"
   claims: "e15f7623b62ac2b29e060f8a0b269ccd25cb962884fda43413e9c7170d481686"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers a secp256k1 hot key in the bundler's transaction, before the key's code can run, so no vouch can be set; the current P-256 key is not touched by EIP-8151."
+  claims: "f2740c69e4113d01e0e41944bc009e3227f86ef3221e7ccee7371e2061dd7355"
 related: []
 ---
 
 ## What happens
 
-This KNOAD Wallet account runs operations signed by its hot key: a secp256k1 key checked with ecrecover, or a P-256 key. The current hot key is a P-256 key, which EIP-8151 does not touch. A secp256k1 hot key whose account takes real code stops counting until the recovery authority sets a new one.
+This KNOAD Wallet account runs operations signed by its hot key: a secp256k1 key checked with ecrecover, or a P-256 key. The current hot key is a P-256 key, which EIP-8151 spares. A secp256k1 hot key whose account takes real code stops counting; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -316,3 +335,4 @@ EIP-1967 proxy to the unverified implementation 0x7004…9f28, read from its byt
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
