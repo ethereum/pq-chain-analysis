@@ -129,6 +129,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xda0d7cd0, verified on Sourcify or Blockscout (#1114)"
   claims: "29de657a621db16cd9aec581662537a3f0a933ded7d633bf0f02713cc08053d0"
+- who: "skylenet:T-01a2a539-a197-7707-a85c-246592eaa32d, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the bootstrap key's holder, the account's user, bundles its own user operation: it sends handleOps to the EntryPoint v0.8, which takes it from a caller with code, from its own wallet, whose code vouches for the operation's signature first; that operation can add a passkey (OxideAccount.sol l.48)."
 related: []
 ---
 
@@ -167,3 +172,4 @@ it under EIP-8151, so no user operation validates and nothing can add a passkey:
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified implementation (task #554, family 16 of the post-snapshot proxy rows).
 - 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
+- 2026-12-23: #4943: covered by the amended EIP-8151, moved to fixed/.

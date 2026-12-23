@@ -204,6 +204,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: brief.md checks settle every claim: execute reverts \"Invalid sig\" unless slot-0 owner signs, no 1271/setter, init done, upgrade only via self-call; owner codeless, nonce 5"
   claims: "42c8d0107fcd86d4947ea632f49456743f951761aabf4694b6583d9515caf08e"
+- who: "skylenet:T-01a2a539-a197-7707-a85c-246592eaa32d, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: execute checks no caller (a call from the owner fails only on the signature), so the owner sends execute from its own account, whose code vouches for its signature first; an upgrade to a new owner goes the same way."
 related: []
 ---
 
@@ -236,3 +241,4 @@ The address is a 163-byte EIP-1967 proxy whose implementation slot points at 0x0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4943: covered by the amended EIP-8151, moved to fixed/.

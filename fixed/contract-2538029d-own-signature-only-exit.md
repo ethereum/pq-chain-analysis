@@ -135,6 +135,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0x49e5a38c, verified on Sourcify or Blockscout (#1114)"
   claims: "578c1f00c182ff99358b07888cf392c1c5748eecced5705ee4ea8bc697090575"
+- who: "skylenet:T-01a2a539-a197-7707-a85c-246592eaa32d, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: recoverERC20 and recoverETH check no caller (EscrowBase.sol l.36-70), and the source names the user as who recovers (AcrossBridgeEscrow.sol l.99-100), so the recovery account's holder sends the recovery itself; once that account has code the escrow asks it through ERC-1271 (RecoveryAuthLib.sol l.31-36), so the holder's own wallet code answers, as it would vouch."
 related: []
 ---
 
@@ -182,3 +187,4 @@ recovery account's signature stops working, nothing else in the contract reaches
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #555, family F23 of the post-snapshot proxy rows).
 - 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
+- 2026-12-23: #4943: covered by the amended EIP-8151, moved to fixed/.

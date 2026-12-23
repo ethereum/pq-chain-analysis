@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show a clone with the signer fixed in its arguments, ECDSA-only recovery and no 1271; the logic's selectors are only the signed rescues, the deposit and getters."
   claims: "8d78e8851c13cb456af32345fbf024337227a3e95d9a63b4b58ca972c8822677"
+- who: "skylenet:T-01a2a539-a197-7707-a85c-246592eaa32d, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer-arg and signer-getter fix the key in the clone's code; recover, compare and no-1271 show ECDSA only, and the only unsigned path deposits to the rollup"
+  claims: "c486b40ba2b7f462acef294542381a71a0122cea020ebd3b831b6aff4417580f"
 related: []
 ---
 
@@ -195,13 +201,15 @@ The address is a 237-byte clone with immutable arguments that delegates every ca
 - Ruled out: a fixed gas amount: the recovery staticcall forwards GAS, not a constant.
 - Ruled out: the deposit path being closed: the rollup's version 0xfd39c8f7 equals the stored one at the block, and the reusable flag is set.
 - Ruled out: other copies: the code family has 30 addresses; this card is about this address only.
+- Ruled out: a caller check on the signed withdrawals: the logic has no CALLER or ORIGIN opcode outside its metadata, so they do not look at who sends them.
 
 ### Questions
 
-- Who holds the signer key 0xaf6cbce603028456d73357b358f4c04942d45f03 (the depositing user or the rollup's operator)? It has sent no transaction by the block.
+- Who holds the signer key 0xaf6cbce603028456d73357b358f4c04942d45f03 (the depositing user or the rollup's operator)? It has sent no transaction by the block. The answer decides the amended EIP-8151: if the one owed the funds holds it, it sends the withdrawal from its own wallet, which vouches first (fixed); if the operator holds it, the one owed the funds cannot make that key vouch (unfixed, third-party).
 - Which tokens has this address ever received? Only ETH (0) was read at the block; unpriced or other token balances were not listed.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4943: stays until the key's holder is known.
