@@ -158,6 +158,8 @@ def main():
     if not args.upstream:
         ap.error("set ETH_RPC_URL to an archive node (or pass --upstream)")
     up = urllib.parse.urlsplit(args.upstream)
+    if up.scheme not in ("http", "https"):
+        ap.error("ETH_RPC_URL must start with http:// or https://")
     if up.hostname in ("127.0.0.1", "localhost") and up.port == args.port:
         ap.error(f"ETH_RPC_URL points at this gateway (port {args.port}): give it the archive node's URL")
     (args.dir / "log").mkdir(parents=True, exist_ok=True)
