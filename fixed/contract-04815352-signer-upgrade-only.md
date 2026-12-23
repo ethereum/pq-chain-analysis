@@ -1,10 +1,10 @@
 ---
 id: contract-04815352-signer-upgrade-only
 format: 2
-title: Wallet operations stop if the owner account takes real code
+title: Wallet operations need the owner's vouch once its account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the owner account takes real code; the check runs in a bundler's validation, where it cannot vouch.
+justification: Breaks only if the owner account takes real code and does not vouch; it can send its own bundle and vouch first.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,8 +23,7 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-unfixed: no-vouch
-action: Keep the owner account free of real code, or move the funds out first; an EIP-7702 delegation keeps working.
+action: Have an owner account with real code send its own operations to the entry point and vouch first.
 evidence_level: bytecode
 checks:
 - id: proxycode
@@ -234,6 +233,26 @@ checks:
   says: the entry point's handleOps runs each operation's validation, in which the wallet recovers the owner's signature
   for:
   - notes
+- id: handleops-open
+  source: '0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789'
+  file: contracts/core/EntryPoint.sol
+  line: 92
+  has: function handleOps(UserOperation[] calldata ops, address payable beneficiary) public nonReentrant {
+  says: handleOps is public with only the nonReentrant modifier, so the owner's own account can send a bundle
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: handleops-outside
+  call: '0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789'
+  data: '0x1fad948c0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000beef'
+  is: 0x
+  says: an empty bundle sent from an outside account passes at the block
+  for:
+  - justification
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -279,12 +298,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: uogate, eprevert and batchrevert show the entry-point gate, vosreject and no1271ask the owner recovery, and balance, cutgate and surface the ETH locked: no-vouch and funds-locked hold"
   claims: "470e6b76d6696c9fe036eafcd6230adfe3b2fc3c1459dcb15c972932be918908"
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner's account sends handleOps itself (public, nonReentrant only: handleops-open, handleops-outside) after its code vouches for the operation's signature, so the wallet's validation passes (the owner's self-bundling rule, 2026-12-23)."
 related: []
 ---
 
 ## What happens
 
-Operations run only through the ERC-4337 entry point; the wallet checks each signature against its stored owner in the entry point's validation. If that account takes real code, the signature stops verifying there and its code cannot vouch, so operations stop. An EIP-7702 delegation still works.
+Operations run only through the ERC-4337 entry point; the wallet checks each signature against its stored owner in the entry point's validation. If that account takes real code, it sends the bundle itself and its code vouches first; an operation it does not vouch for stops. An EIP-7702 delegation still works.
 
 ## Evidence
 
@@ -306,7 +330,7 @@ The wallet's fallback looks up the function called in a facet map and delegates 
 - Ruled out: A fixed gas amount for the recovery: the study's replay record holds no transaction of this wallet.
 - Ruled out: A rescue from outside the wallet: the facet-changing function reverts with 'LibDiamond: Caller not self' for a caller that is not the wallet.
 - Ruled out: A wallet nobody uses: it has used 22 operation nonces and holds 0.0001 ETH, and its owner account has no code today, so the notice applies to a live account.
-- Not covered by the amended text: the owner's signature that authorizes operations is recovered in validation (validateUserOp), which refuses any caller but the entry point, so the check runs in a bundler's validation where the owner's code cannot have run first (unfixed: no-vouch, #3471, the lead on #3437). Self-bundling is held for the owner (#3673).
+- Covered by the amended text: the owner's signature is recovered in validation (validateUserOp), which takes only the entry point's call, but the entry point's handleOps is public with only the nonReentrant modifier (line 92), and an empty bundle sent from an outside account passes. The owner's account sends its own operation in a bundle after its code vouches (the owner's self-bundling rule, 2026-12-23; the earlier no-vouch reading, #3471, is dropped).
 
 ### Questions
 
@@ -317,3 +341,4 @@ The wallet's fallback looks up the function called in a facet map and delegates 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: #4411 (from the #4380 second reading): unfixed: no-vouch added with a check of the entry-point gate on validation; the covered reading that relied on self-bundling dropped; impact funds-locked.
+- 2026-12-23: moved to fixed/ under the owner's self-bundling rule (#4933, #4935): the owner's account bundles its own operation and vouches first; unfixed dropped.

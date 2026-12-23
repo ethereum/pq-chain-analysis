@@ -1,11 +1,11 @@
 ---
 id: exchange-2a0c0dbe-signed-shortcut-lost
 format: 2
-title: IDEX v1 users with real code cannot trade, but can still withdraw themselves
+title: IDEX v1 users with real code trade only through a wallet that vouches
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Breaks only for a user with real code: an admin sends the signed calls, so it cannot vouch; its own exit
-  still pays.'
+justification: 'Breaks only if a user with real code does not vouch: the operator earns each fee, so it calls the wallet
+  first.'
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -27,9 +27,8 @@ value:
 activity:
   txs_90d: 410
 impact: liveness
-unfixed: no-vouch
-action: Tell users to exit with withdraw, which needs no signature; trades and admin withdrawals refuse an account with
-  real code.
+action: Call a user's wallet to vouch before sending its signed trade or withdrawal; users can also exit with
+  withdraw.
 evidence_level: source
 checks:
 - id: trade-maker
@@ -198,6 +197,9 @@ checks:
   says: a settled trade credits the maker fee to feeAccount
   for:
   - notes
+  - what
+  - justification
+  - action
 - id: fee-take
   source: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
   file: Exchange.sol
@@ -216,6 +218,9 @@ checks:
   says: an admin withdrawal credits its fee to feeAccount, at most 5% of the amount
   for:
   - notes
+  - what
+  - justification
+  - action
 - id: fee-cap
   source: '0x2a0c0dbecc7e4d658f48e01e3fa353f44050c208'
   file: Exchange.sol
@@ -326,12 +331,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok: only an admin sends trade and adminWithdraw, so no-vouch under the 12-21 interim; withdraw needs no signature and its wait is capped at 1,000,000 blocks, so liveness; fees go to feeA"
   claims: "b8597457d86055fc70edb459a3e697b421fe0c0e32de6db3ed0cf60da93703ef"
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an admin sends trade and adminWithdraw for the operator, which earns their fees (fee-make, fee-with), so it calls the user's wallet first and the wallet vouches (the owner's sender rule, 2026-12-23); the user also sends withdraw itself, with no signature, after a capped wait."
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only an admin sends trade and adminWithdraw (gate) and both credit fees to feeAccount (fee-make, fee-with); withdraw pays without a signature after a capped wait (withdraw, cap)"
+  claims: "2a54d3ccc4650e9c606409b1f933ceb17fe99f01289252f40605d3fd84da45b2"
 related: []
 ---
 
 ## What happens
 
-An admin settles trades and quick withdrawals on users' signatures. A user with real code cannot vouch in the admin's call, so both refuse it. It keeps its money: withdraw pays the caller without a signature after an idle wait, 240 blocks now. An admin can raise it to 1,000,000 blocks, not more.
+An admin settles trades and quick withdrawals on users' signatures, with fees for the operator. For a user with real code it calls the user's wallet first, which vouches. Without that both refuse it; withdraw still pays the caller after an idle wait, 240 blocks now, 1,000,000 at most.
 
 ## Evidence
 
@@ -342,18 +358,18 @@ An admin settles trades and quick withdrawals on users' signatures. A user with 
 
 ### Mechanism
 
-trade (Exchange.sol lines 145-183) and adminWithdraw (122-139) are onlyAdmin (88-91). trade requires ecrecover to give the maker (164) and the taker (166); adminWithdraw requires the user (126). With real code at a user's account the recovery is empty and the call throws. The user does not send either call and cannot make the admin run its code first: no-vouch under the lead's interim rule of 2026-12-21 (#209).
+trade (Exchange.sol lines 145-183) and adminWithdraw (122-139) are onlyAdmin (88-91). trade requires ecrecover to give the maker (164) and the taker (166); adminWithdraw requires the user (126). With real code at a user's account the recovery is empty and the call throws. An admin sends both calls for the operator, which earns their fees (below): a refused call costs it the fee, so it calls the user's wallet first in the same transaction, and the wallet's vouch holds for the check. Covered, under the owner's sender rule of 2026-12-23.
 
 The direct exit: withdraw (110-120) pays msg.sender once inactivityReleasePeriod blocks have passed since lastActiveTransaction. Any admin sets the period, up to 1,000,000 blocks (about 139 days). Admins cannot stretch it further for a user with real code: the only calls of theirs that restart its clock are trade (181-182) and adminWithdraw (137), and both need its signature first. ETH leaves by a 2,300-gas send (115) that the holder sends itself, so it is not a lock (#3455).
 
-What the sender earns: a trade credits maker and taker fees, at most 10% each, to feeAccount (169-179), and an admin withdrawal up to 5% (127-130). feeAccount is fixed at deployment (0x034767f3). The sending admin 0xa7a7899d is another account and the contract pays it nothing.
+What the operator earns: a trade credits maker and taker fees, at most 10% each, to feeAccount (169-179), and an admin withdrawal up to 5% (127-130). feeAccount is fixed at deployment (0x034767f3). The sending admin 0xa7a7899d is another account, which the contract pays nothing; the operator it sends for loses the fee when the check fails.
 
 Use: the last trade and the last admin withdrawal found are of 20 October 2020 (blocks 11,089,708 and 11,089,631; a lead from XATU). The admin is still listed, so both can be sent again.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
-- Ruled out: covered by the vouch (the earlier reading): only an admin sends the signed calls, never the user who loses them.
+- Ruled out: no-vouch (the 2026-12-21 interim): the admin that sends the signed calls does it for the operator, which earns their fees and so loses by a refused call (the owner's sender rule, 2026-12-23).
 - Ruled out: funds locked: withdraw needs no signature, and its wait has a fixed upper limit.
 - Ruled out: an ERC-1271 path for users with code: trade and adminWithdraw compare ecrecover directly (lines 126, 164, 166).
 - Ruled out: a signature another party relied on: both users' signatures are checked in the trade itself, and a refused trade moves nothing.
@@ -364,3 +380,4 @@ Use: the last trade and the last admin withdrawal found are of 20 October 2020 (
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3673: moved to fixed/ under the owner's 2,300-gas ruling (#3455): the holder sends its own exit.
 - 2026-12-22: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209). Impact funds-locked to liveness: the holder sends its own exit (#3455), whose wait is capped (#4311).
+- 2026-12-23: back to fixed/ under the owner's sender rule (#4933, #4935): the operator earns the signed calls' fees, so it calls the user's wallet first; unfixed dropped.

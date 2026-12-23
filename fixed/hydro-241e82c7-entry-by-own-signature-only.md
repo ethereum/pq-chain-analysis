@@ -1,11 +1,10 @@
 ---
 id: hydro-241e82c7-entry-by-own-signature-only
 format: 2
-title: Hydro traders whose accounts take real code can no longer place orders
+title: Hydro traders with real code trade only through a wallet that vouches
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a trader's account takes real code; balances still leave by direct call, but orders
-  no longer match.
+justification: 'Breaks only if a trader with real code does not vouch: the relayer earns the fees, so it calls the wallet first.'
 category: migration-notice
 pattern: PQ-21
 study: eip-8151-impact
@@ -26,9 +25,7 @@ activity:
   txs_90d: 71
   last: 2026-11-10
 impact: liveness
-unfixed: no-vouch
-action: Tell traders that an account moved to real code can no longer have orders matched; an EIP-7702 delegation
-  still works.
+action: Call a trader's wallet to vouch before sending a match with its order; an EIP-7702 delegation still signs as before.
 evidence_level: source
 checks:
 - id: taker-sig
@@ -188,6 +185,9 @@ checks:
   says: a settled match adds up the taker and maker fees and gas fees the orders carry, less the makers' rebates
   for:
   - notes
+  - what
+  - justification
+  - action
 - id: fee-to-relayer
   source: '0x241e82c79452f51fbfc89fac6d912e021db1a3b7'
   file: Hydro.sol
@@ -198,6 +198,9 @@ checks:
   says: a settled match credits that total to the relayer's balance, so a relayer that sends it earns when it succeeds
   for:
   - notes
+  - what
+  - justification
+  - action
 - id: relayer-path
   source: '0x241e82c79452f51fbfc89fac6d912e021db1a3b7'
   file: Hydro.sol
@@ -259,12 +262,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block. Only the relayer or its delegate sends matchOrders (708, 1200), each order needs its trader's plain ECDSA signature, and a settled match credits the fees to the relayer."
   claims: "17813c2624f58340ccf774a90ed2936f5a51d9b9b5d227d397eaa923640230bf"
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the relayer the orders name, or its delegate, sends matchOrders and the relayer takes the fees (fee-total, fee-to-relayer), so it calls the trader's wallet first and the wallet vouches (the owner's sender rule, 2026-12-23); balances also leave by the trader's own batch call, with no signature."
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the orders' relayer or its delegate sends matchOrders (match-gate, match-sender) and the match credits its fees to the relayer (fee-total, fee-to-relayer); batch withdraws need no signature"
+  claims: "18ff739b50b04816b2b6e62c3c7b5a7986ec28ab92eb44d12ac0e0fc9984822d"
 related: []
 ---
 
 ## What happens
 
-Hydro matches orders only if each carries its trader's ECDSA signature, and only the orders' relayer or its delegate may submit the match. A trader whose account takes real code can no longer have orders matched; an EIP-7702 delegation still works. Balances still withdraw by direct call.
+Hydro matches orders only on each trader's ECDSA signature, and only the orders' relayer, which takes the fees, or its delegate may send the match. For a trader with real code it calls the trader's wallet first, which vouches; without that the match refuses it. Balances withdraw by direct call.
 
 ## Evidence
 
@@ -278,12 +292,12 @@ Hydro matches orders only if each carries its trader's ECDSA signature, and only
 
 matchOrders (702-746) requires the caller to be the relayer the orders name or its delegate (708, 1200), then runs getOrderInfo on the taker order (713) and on every maker order (723). getOrderInfo requires Signature.isValidSignature(orderHash, trader, signature) (809-812), which recovers with ecrecover over the eth_sign or EIP-712 hash and compares with the trader (4264-4291). There is no ERC-1271 path, no on-chain order book and no exemption for a trader that is the caller. In batch, withdraw pays msg.sender (1725-1730), transfer moves only msg.sender's balances (1754-1755) and repay acts for msg.sender (1841-1847).
 
-What the sender earns: a settled match credits the taker and maker fees and gas fees, less rebates, to the relayer (1104-1106, 1143-1156). A relayer that sends the match itself earns when it succeeds, if the orders carry fees; the contract pays nothing to a delegate that sends it.
+What the sender earns: a settled match credits the taker and maker fees and gas fees, less rebates, to the relayer (1104-1106, 1143-1156). A relayer that sends the match itself earns when it succeeds, if the orders carry fees; the contract pays nothing to a delegate that sends it. A refused match costs the relayer its fees, so the relayer, or its delegate for it, calls the trader's wallet first in the same transaction, and the wallet's vouch holds for the check. Covered, under the owner's sender rule of 2026-12-23.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: covered by the amended EIP-8151 (the earlier reading): the relayer or its delegate sends the match, not the trader who loses. A trader can name itself relayer, but each counterparty's order must then name it too, so it only fills as a party: no-vouch under the lead's interim rule (2026-12-21, 15:00 UTC, #209).
+- Ruled out: no-vouch (the 2026-12-21 interim, #209): the relayer or its delegate sends the match, and the relayer takes its fees, so it loses by a refused match (the owner's sender rule, 2026-12-23).
 - Ruled out: funds locked: withdraw, transfer and repay need no signature. ETH leaves by a 2,300-gas transfer (4481) that the holder sends itself, so its code runs first or an access list warms it (#3455).
 - Ruled out: a later check: a failed match only leaves the rest of the order unfilled; nobody who relied on the signature loses.
 - Ruled out: a closed path: matchOrders has no pause. A match succeeded in block 26,377,003 (0xc0f23392...c47); its trader, 0x8f13...320d, holds an EIP-7702 delegation, which still recovers.
@@ -297,3 +311,4 @@ What the sender earns: a settled match credits the taker and maker fees and gas 
 - 2026-12-19: moved to fixed/ as covered by the vouch.
 - 2026-12-21: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209)
 - 2026-12-21: impact corrected from funds-locked to liveness: the holder sends its own ETH withdrawal (#3455).
+- 2026-12-23: back to fixed/ under the owner's sender rule (#4933, #4935): the relayer takes the match's fees, so it calls the trader's wallet first; unfixed dropped.

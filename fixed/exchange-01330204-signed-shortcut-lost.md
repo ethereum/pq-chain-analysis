@@ -1,11 +1,11 @@
 ---
 id: exchange-01330204-signed-shortcut-lost
 format: 2
-title: Exchange users with real code cannot trade, but can still withdraw themselves
+title: Exchange users with real code trade only through a wallet that vouches
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Breaks only for a user with real code: an operator sends the signed calls, so it cannot vouch; its own
-  exit still pays.'
+justification: 'Breaks only if a user with real code does not vouch: the operator earns each fee, so it calls the wallet
+  first.'
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -25,9 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: no-vouch
-action: Tell users to exit with withdrawRequest, then withdrawUser, which need no signature; signed calls refuse real
-  code.
+action: Call a user's wallet to vouch before sending its signed trade or withdrawal; users can also exit with
+  withdrawRequest and withdrawUser.
 evidence_level: source
 checks:
 - id: sig-withdraw
@@ -238,6 +237,9 @@ checks:
   says: a settled trade credits its fees to feeAccount
   for:
   - notes
+  - what
+  - justification
+  - action
 - id: fee-with
   source: '0x013302040c3bc03b68fbde41d10b93ccf5f561b2'
   file: Exchange.sol
@@ -246,6 +248,9 @@ checks:
   says: a signed withdrawal credits its fee there too
   for:
   - notes
+  - what
+  - justification
+  - action
 - id: fee-account
   call: '0x013302040c3bc03b68fbde41d10b93ccf5f561b2'
   fn: feeAccount()(address)
@@ -253,6 +258,8 @@ checks:
   says: feeAccount is the operator account that sends the trades, so the sender earns the fees
   for:
   - notes
+  - what
+  - justification
 - id: wait
   source: '0x013302040c3bc03b68fbde41d10b93ccf5f561b2'
   file: Exchange.sol
@@ -320,12 +327,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only a set party sends the signed call; its sender passes and another account reverts. Direct exit, wait cap and fee receiver are each backed by a check. Checks and header facts re-ran ok."
   claims: "a74e3ff4aed9ef42293996c42c35e0fd3884b809591d4dc39ad9dcbeb506b94a"
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the operator account sends trade and withdrawAdmin and is the fee account that earns their fees (fee-trade, fee-with, fee-account), so it calls the user's wallet first and the wallet vouches (the owner's sender rule, 2026-12-23); the user also sends withdrawRequest and withdrawUser itself, with no signature."
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the operator account that sends trade and withdrawAdmin is feeAccount, which earns their fees (fee-trade, fee-with, fee-account); withdrawRequest and withdrawUser need no signature"
+  claims: "a3e04385d5f5cef693f616ebc5ab8434b0c6dbf6d77292525dd6587988e959a9"
 related: []
 ---
 
 ## What happens
 
-An operator settles trades and quick withdrawals on users' signatures. A user with real code cannot vouch in the operator's call, so both refuse it. It keeps its money: withdrawRequest, then withdrawUser, pay the caller without a signature after a wait of 1 day now, under 2 weeks at most.
+An operator settles trades and quick withdrawals on users' signatures, and earns their fees. For a user with real code it calls the user's wallet first, which vouches. Without that both refuse it; withdrawRequest, then withdrawUser, still pay the caller after a wait under 2 weeks.
 
 ## Evidence
 
@@ -336,7 +354,7 @@ An operator settles trades and quick withdrawals on users' signatures. A user wi
 
 ### Mechanism
 
-trade (Exchange.sol 643-692), withdrawAdmin (554-561) and transferTokens (606-616) can be sent only by an account with the matching role (170-175, 305-309, 644). They require ecrecover to give the user or order maker (557, 610, 688-689). With real code at a user's account the recovery is empty and the call reverts. The user does not send these calls and cannot make the operator run its code first: no-vouch under the lead's interim rule of 2026-12-21 (#209).
+trade (Exchange.sol 643-692), withdrawAdmin (554-561) and transferTokens (606-616) can be sent only by an account with the matching role (170-175, 305-309, 644). They require ecrecover to give the user or order maker (557, 610, 688-689). With real code at a user's account the recovery is empty and the call reverts. The operator sends these calls and earns their fees (below): a refused call costs it the fee, so it calls the user's wallet first in the same transaction, and the wallet's vouch holds for the check. Covered, under the owner's sender rule of 2026-12-23.
 
 The direct exit: withdrawRequest (576-582) records a withdrawal for msg.sender and withdrawUser (586-593) pays it once delay has passed: 86,400 s at the block, under two weeks at most (setDelay, 518-520). A request's start time is never rewritten. ETH leaves by a 2,300-gas transfer (817) that the holder sends itself, so it is not a lock (#3455).
 
@@ -347,7 +365,7 @@ Use: the last signed trade found is of 21 August 2019 (block 8,395,265; a lead f
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
-- Ruled out: covered by the vouch (the earlier reading): only an operator sends the signed calls, never the user who loses them.
+- Ruled out: no-vouch (the 2026-12-21 interim): the operator that sends the signed calls earns their fees, so it loses by a refused call (the owner's sender rule, 2026-12-23).
 - Ruled out: funds locked: withdrawUser needs no signature, and its wait has a fixed upper limit.
 - Ruled out: an ERC-1271 path: none in the three signed functions.
 - Ruled out: a fixed gas amount for the recovery: the source calls ecrecover directly, which forwards all gas.
@@ -358,3 +376,4 @@ Use: the last signed trade found is of 21 August 2019 (block 8,395,265; a lead f
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209). Impact funds-locked to liveness: the holder sends its own exit (#3455), whose wait is capped (#4311).
+- 2026-12-23: back to fixed/ under the owner's sender rule (#4933, #4935): the operator earns the signed calls' fees, so it calls the user's wallet first; unfixed dropped.
