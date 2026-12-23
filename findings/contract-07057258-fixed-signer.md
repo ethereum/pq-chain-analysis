@@ -2,7 +2,7 @@
 id: contract-07057258-fixed-signer
 format: 2
 title: Users who paid in cannot claim once the fixed signing key has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A claim needs one fixed key's signature; with real code there it is refused; users can't vouch for it or replace it.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a1ca-9322-725e-96ea-38c8283c4753, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: selfCash mints only on the constant key's signature: the claim and prior USDT payment check out, one altered byte reverts, and only an upgrade changes the key; the claiming user cannot make it vouch."
+  claims: "644e5c48fc0a4e90d3e7efaa0375be50bcca9a360351201a0f2f8789657a7c4b"
 related: []
 unfixed: third-party
 checks:
