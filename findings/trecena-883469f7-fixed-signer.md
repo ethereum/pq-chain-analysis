@@ -4,8 +4,7 @@ format: 2
 title: Trecena stops arming warriors if its fixed signer key takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until the fixed key's account takes real code; then each approval needs that account's vouch
-  in its transaction.
+justification: 'If the fixed key''s account takes real code, warriors lose their approvals; they cannot make it vouch or replace it.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,7 +23,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Have the TemploMayor account vouch in every knife approval once it takes real code; the key cannot be replaced.
+unfixed: third-party
+action: 'Keep the approval key''s account free of real code, or deploy a new contract with an approval key that can be replaced.'
 evidence_level: source
 checks:
 - id: imm
@@ -85,6 +85,7 @@ checks:
   for:
   - action
   - justification
+  - notes
   - what
 - id: arm
   source: '0x883469f772e612d63812e3e2589c672025baad94'
@@ -95,6 +96,7 @@ checks:
   for:
   - action
   - justification
+  - notes
   - what
 - id: gate
   source: '0x883469f772e612d63812e3e2589c672025baad94'
@@ -204,12 +206,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: TemploMayor immutable (Trecena.sol:35,153), checked at 416/445/486; caller is a signed field (404-410), warrior separate (421), so the key sends and vouches itself"
   claims: "37d74941ee8e94e341694f779e1efc8b91301cc6ef1fc88b764b8218a4e6ff3b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the warrior or bettor sends the fixed key's approval and loses the entry; nobody who loses can make the immutable key vouch, and no function replaces it"
+  claims: "bbef64226298a836661ac7cc24aa7d2c466a8f049b5e3434cc2034f9e3018dba"
 related: []
 ---
 
 ## What happens
 
-Trecena lets a warrior bet USDC only after one key fixed in its code signs an approval for that warrior. If that key's account takes real code, an approval counts only in a transaction where that account vouches for it. It holds 5.36 USDC of fees; its last finalized cycle is 8 of 322.
+Trecena lets a warrior bet USDC only after one fixed key signs its approval. If that key's account takes real code, the approvals warriors send fail: they lose the entry, the key does not, and they cannot make it vouch. It holds 5.36 USDC of fees; its last finalized cycle is 8 of 322.
 
 ## Evidence
 
@@ -219,7 +227,7 @@ Trecena lets a warrior bet USDC only after one key fixed in its code signs an ap
 
 ### Mechanism
 
-ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (Trecena.sol lines 396-496) hash an EIP-712 message that names msg.sender as caller, the warrior, the cycle and an expiry, recover it with OpenZeppelin ECDSA (plain ecrecover with all gas) and revert unless the result equals TemploMayor, an immutable set in the constructor (lines 35, 153). Ready sets approvedUntilCycle for the warrior argument (line 421); Disarm and Rearm set or clear isRevoked. SunOffering and MoonOffering require that approval (line 599). ReceiveRewards pays a warrior from msg.sender's own offerings with no signature (line 672). TemploMayor at the block is 0x76e5880b48a963b1a5e10307e03cf1e75e29163f, an account with no code that has sent no transaction (presumed live). Under EIP-8151 a TemploMayor with real code recovers nothing, so approvals submitted by warriors or a relayer fail. Amended text: the signed message names the caller and the warrior separately, so the TemploMayor account can name itself as caller, send the call and vouch in its own transaction; arming continues without a contract change. The contract holds 5,355,238 USDC units, equal to pendingVemanaBalance, a fee pool paid as a bonus to future winning offerings (lines 761, 763).
+ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (Trecena.sol lines 396-496) hash an EIP-712 message that names msg.sender as caller, the warrior, the cycle and an expiry, recover it with OpenZeppelin ECDSA (plain ecrecover with all gas) and revert unless the result equals TemploMayor, an immutable set in the constructor (lines 35, 153). Ready sets approvedUntilCycle for the warrior argument (line 421); Disarm and Rearm set or clear isRevoked. SunOffering and MoonOffering require that approval (line 599). ReceiveRewards pays a warrior from msg.sender's own offerings with no signature (line 672). TemploMayor at the block is 0x76e5880b48a963b1a5e10307e03cf1e75e29163f, an account with no code that has sent no transaction (presumed live). Under EIP-8151 a TemploMayor with real code recovers nothing, so approvals submitted by warriors or a relayer fail. The contract holds 5,355,238 USDC units, equal to pendingVemanaBalance, a fee pool paid as a bonus to future winning offerings (lines 761, 763). Amended text: the warrior submits the approval and loses the entry when it fails; the key does not lose. The key's account could send approvals itself and vouch, but no warrior can make it do so, and no function replaces the key: unfixed third-party (patterns.md PQ-17; #4883).
 
 ### Checks
 
@@ -228,10 +236,10 @@ ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (Trecena.sol line
 - Ruled out: a way to replace the key: TemploMayor is immutable (line 35) and the contract has no owner, admin or proxy.
 - Ruled out: a fixed gas amount: ECDSA.tryRecover calls the ecrecover builtin, which forwards all gas (ECDSA.sol line 148).
 - Ruled out: warriors' own deposits locked: ReceiveRewards needs no signature (line 672) and the USDC held equals the fee pool.
-- Ruled out: unfixed third-party: the caller is a signed field, not a fixed role, and the warrior is a separate argument, so the key holder can submit approvals from its own vouching account.
 - Ruled out: a full token list: only USDC was read; other tokens it may hold were not listed.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4883, #4903).

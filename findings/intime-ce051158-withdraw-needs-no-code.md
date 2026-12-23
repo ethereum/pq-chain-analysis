@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1570
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isHuman gate on safeWithdrawal and helpWithdrawal; the team address is the only holder and both refuse it once it has code (help-team-code)"
   claims: "4a12fd88b7e2ca31a6f70ed4388848a0ce6a9d0b2903d454820f8969d56bf192"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: both participants read again; whose users to mixed, by the operator's part."
+  claims: "4aa06a526c05e5d2d7fa775d15b828eb26f863601b174cfc4bdef6d36e3df49d"
 related: []
 checks:
 - id: gate-size
@@ -258,7 +264,9 @@ isHuman reads extcodesize of the caller (INTIME.sol lines 81-88) and reverts wit
 ### Checks
 
 - At block 26,663,900: keyLocked is false; teamAddress is 0xb15abd315e436616ffc1bdd042fe0114dea9279f; participantsLength is 2. The team address's player record has balance 0.9506565571728306 ETH and withdrawal 0, so 0.9507 ETH is owed. safeWithdrawal called from WETH reverts with "sorry humans only"; from the team address, which has no code and has sent 23 transactions, it succeeds; from the team address with a state override that gives it one byte of code it reverts with "sorry humans only". helpWithdrawal(team) called from WETH reverts with "sorry humans only"; from the team address it succeeds; from the team address with one byte of code it reverts with "sorry humans only".
+- Whose: both participants were read; only the team address is owed anything, 0.9507 of the 1.0021 ETH held (94.9%), and the rest is recorded for nobody, so mixed.
 
 ### History
 
 - 2026-12-19: read on #3690 from the gist of #3658; scaffolded by tools/new_finding.py at block 26663900.
+- 2026-12-23: #4849: both participants read again; `whose` users to mixed, by the operator's part.

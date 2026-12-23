@@ -152,6 +152,14 @@ checks:
   - evidence-3
   - project
   - what
+- id: project-line
+  source: '0x7b220ac85b7ae8af1ceccc44e183a862da2ed517'
+  file: OrderGateway.sol
+  line: 54
+  has: representing 0xcert Protocol convention
+  says: the verified source names the 0xcert Protocol convention
+  for:
+  - project
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: real code recovers nothing unless that account vouches in the same transaction; an EIP-7702 delegation recovers
@@ -299,6 +307,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: perform needs the taker as sender (1884) and ecrecover equal to the maker (1888-1895, 1994-2020); no function offers an order directly; the four proxies still let this gateway execute."
   claims: "8c9ec92a010e48ee924b706764913fd6a147e0bb749517f9d23023c8c65aa065"
+- who: "skylenet:T-01a2a2ea-f18b-7197-a32e-8f9efaa4ae26, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project 0xcert is backed by OrderGateway.sol line 54 naming the 0xcert Protocol convention; all checks pass on the node."
+  claims: "4115d7b94223f98d40b6f165da046b2fea0f5bdb84b11cca319c2f767068b320"
 related: []
 ---
 

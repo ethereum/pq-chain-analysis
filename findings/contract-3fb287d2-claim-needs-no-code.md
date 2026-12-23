@@ -226,6 +226,24 @@ checks:
   says: "the owner's key has sent transactions"
   for:
   - notes
+- id: rewards
+  call: '0x3fb287d2b9a433c4cda02cd1622c48032a1eba90'
+  fn: rewardDistributed()(uint256)
+  is: '7966764000000000000000000'
+  says: 7,966,764.00 HABE of rewards is recorded on top of the tokens sold
+  for:
+  - evidence-3
+  - notes
+- id: buyer-reward
+  call: '0x3fb287d2b9a433c4cda02cd1622c48032a1eba90'
+  fn: pendingReward(address)(uint256)
+  args:
+  - '0x35dd7ef4dcf7ad16aeb076571d7526aba69b43e0'
+  is: '18989177929866750094124722'
+  says: the buyer 0x35dd7ef4 has 18,989,177.93 HABE of rewards accrued beside its recorded claim
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: "skylenet:T-01a2992d-10f9-748f-a181-b290ce5f0c01, DeepSeek"
   date: 2026-12-21
@@ -250,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok without an explorer key: claimToken refuses a caller with code, a codeless buyer passes, the claim is not open and holds no HABE, and the owner can pay by withdrawToken; funds-lo"
   claims: "337ca8e4072f44339f111f8c470a91dd47d4ae04ca193be72af2d6c04a75627c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: the HABE total is tokens sold; buyers and rewards read from state."
+  claims: "9c33979f88e53dca7bd0ae7420ce68e7bba6f1809fe6d8af9b9fa3395996c0bf"
 related: []
 ---
 
@@ -261,7 +285,7 @@ This presale recorded buyers' HABE claims and pays them in claimToken, which ref
 
 - The [bytecode](https://etherscan.io/address/0x3fb287d2b9a433c4cda02cd1622c48032a1eba90#code) reads the caller's code size and carries the revert reason "Only EOA".
 - Called from a contract, [claimToken](https://etherscan.io/address/0x3fb287d2b9a433c4cda02cd1622c48032a1eba90#code) reverts with "Only EOA"; from a codeless buyer it passes the check and stops at "Token claim has not started yet".
-- The [presale](https://etherscan.io/address/0x3fb287d2b9a433c4cda02cd1622c48032a1eba90#code) has recorded 3,493.54 HABE in claims, holds no HABE, and the owner can move tokens with withdrawToken.
+- The [presale](https://etherscan.io/address/0x3fb287d2b9a433c4cda02cd1622c48032a1eba90#code) has recorded 3,493.54 HABE sold, with rewards owed on top, holds no HABE, and the owner can move tokens with withdrawToken.
 
 ## Reviewer notes
 
@@ -275,9 +299,11 @@ The code was read from its decompilation and its runtime bytecode. Etherscan has
 - At block 26,679,000: claimStatus is false, saleStatus is true, tokenSold is 3,493.54 HABE, HABE balance is 0. Buyer 0x35dd7ef4dcf7ad16aeb076571d7526aba69b43e0 (no code, 22 transactions) has mapBuyInfo tokenFromBuy 3,397.91 HABE, tokenFromReward 3,855.50 HABE and tokenClaimed 0.
 - claimToken from WETH reverts "Only EOA"; from the buyer it reverts "Token claim has not started yet".
 - withdrawToken from WETH reverts with the Ownable error; from the owner with USDT it succeeds, and with HABE it reverts "No balance to withdraw" because the contract holds no HABE. withdrawETH from the owner to the buyer succeeds, and startClaim from the owner reverts "Insufficient tokens".
+- Claims: mapBuyInfo and pendingReward read for every address in calls and events: 5 buyers are owed 1 HABE or more (383 others have less), 253,236,844 HABE with accrued rewards; 1 of them already has code or a delegation.
 
 ### History
 
 - 2026-12-21: filed from #4208's ranking of #3514's inactive matches (PQ-26), read at block 26,679,000.
 - 2026-12-21: second reading (#4295): impact liveness to funds-locked (the contract keeps the buyers' recorded claims; PQ-26 stays funds-locked even when the owner can pay out, the lead's ruling of 12-20); name and code updated to the tool's reading (verified on Etherscan since filing).
 - 2026-12-22: code verified to decompiled and the name left empty, because only Etherscan has the source and CI has no key for it. What the card claims is the same.
+- 2026-12-23: #4849: the HABE total is tokens sold; buyers and rewards read from state.
