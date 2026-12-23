@@ -2,7 +2,7 @@
 id: contract-22ec430b-fixed-signer
 format: 2
 title: Users cannot claim a donation once the bank owner's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only the owner's signature releases a donation; with real code there, claims fail and nothing replaces the owner.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0e0-ebf1-7244-aad2-20ae168db33c, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The bank recovers each claim to its owner and only the claim contract can call it; users submit, and no function replaces the owner, so claims stop when the owner has code."
+  claims: "9450a8592b7d812df519af31479e22dad08d5dfda6886eef4db1d79d9f24df7a"
 related: []
 unfixed: third-party
 checks:
@@ -153,11 +159,10 @@ A user calls claim (0xeb127e84) on the claim contract 0xa6e5b228, which can also
 - owner() at block 26,660,000: 0xbdef4d604537acbd081d73cc1b04a763ef7cc661
 - Sourcify and Etherscan for 0x22ec430bbb76c82cab7542e29fda250103f7e521: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
-- A bank with the same code at 0x4b060316fb11bdb730dd64ae8cab2e137cceb274 (owner 0x378d032c, empty since the owner took the ETH out) paid a user [a donation](https://etherscan.io/tx/0xa07d911a0fc720a159d639afc6e3047cfc2c77117b56cbd0bd0ce85c3f44bf0c). No donation from this address was found.
-- The bank holds 0.0001 ETH and pays 1,000,000 wei for each claim.
 - Ruled out: an ERC-1271 path, a setter for the owner, an upgrade.
 
 ### History
 
+- 2026-12-23: second reader: trimmed notes that no check backed.
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read the decompiled code and the calls for #4702 and filed. #4673 had set the row aside because the money is the operator's; the test is who sends and who loses.

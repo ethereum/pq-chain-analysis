@@ -2,7 +2,7 @@
 id: contract-b4601ad7-entry-by-own-signature-only
 format: 2
 title: NFT sellers whose accounts take real code can no longer sell here
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only a seller's own move to real code breaks its orders; the NFTs stay in its account and can be sold elsewhere.
 category: migration-notice
@@ -38,7 +38,19 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0e0-ebf1-7244-aad2-20ae168db33c, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The sale recovers the order to its seller and the buyer sends it; no other function places an order, so a seller with code cannot sell here."
+  claims: "a77b728b2158e8ebad7ab0f26f22239b00e0d68cc2f227c6b25f16286817306e"
+- who: "skylenet:T-01a2a0e0-ebf1-7244-aad2-20ae168db33c, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The sale recovers the order to its seller and the buyer sends it; no other function places an order, so a seller with code cannot sell here."
+  claims: "0f85c85317b07538fbde00492c05a46bc456af3b3c88398962af727081953bc8"
 related: []
 unfixed: no-vouch
 checks:
@@ -51,6 +63,7 @@ checks:
   - what
   - evidence-1
   - notes
+  - action
 - id: good-key
   call: '0xb4601ad7421d33720ef849bba9220399ce4aad15'
   data: '0x06cff8b100000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000001bf250de31de0b89f2ade2b45d71942e84c9bf2eb5580c8b0a04020d20b2254ce1265674459c02ecf8f7ec01f9c8a031ef689835fd700f0053ffff4ea85ff29684000000000000000000000000000000000000000000000000000000000000000100000000000000000000000011111111111111111111111111111111111111220000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf0000000000000000000000000000000000000000000000000000000000001ee7000000000000000000000000e9477de199815ae4530b8efa7aee45450dbfc0cd00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000b1a2bc2ec5000000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000342f697066732f516d54635761756a65364d35366335467557596f4b4a4d56695670774e6e63704a50377772756a33346167726734000000000000000000000000'
@@ -96,6 +109,7 @@ checks:
   says: the code has no function to place an order without a signature
   for:
   - notes
+  - action
 - id: no-1271
   bytecode: '0xb4601ad7421d33720ef849bba9220399ce4aad15'
   has: 1626ba7e
@@ -135,11 +149,10 @@ The one trading function (0x06cff8b1, payable) takes the order, its signature, a
 - owner() at block 26,660,000: 0xb80c2142d161a8bfaddf489c934142abd58a376d
 - Sourcify and Etherscan for 0xb4601ad7421d33720ef849bba9220399ce4aad15: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
-- Two sellers' orders were sent, 204 of them successfully: 0xc49be388 and 0x5c706fb9, last in block 15,363,765.
-- The two test orders name a seller whose key is public and holds nothing.
 - Ruled out: an ERC-1271 path, an order placed without a signature.
 
 ### History
 
+- 2026-12-23: second reader: trimmed notes that no check backed.
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read the decompiled code and ran the calls for #4702 and filed: the signer is the seller, which loses, and the buyer sends.
