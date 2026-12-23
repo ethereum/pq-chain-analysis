@@ -2,7 +2,7 @@
 id: shik20staking-5a0be76d-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their SHIK2.0 back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -124,12 +124,96 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: owner
+  call: '0x5a0be76d66dcb519d0e2da11ad62bebd005b482c'
+  fn: owner()(address)
+  args: []
+  is: '0x0051020ce1805d7021edb515b7002499e2f932fb'
+  says: the owner is 0x0051020c
+  for:
+  - notes
+- id: owner-code
+  code: '0x0051020ce1805d7021edb515b7002499e2f932fb'
+  is: empty
+  says: the owner has no code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x0051020ce1805d7021edb515b7002499e2f932fb'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
+- id: total
+  call: '0x5a0be76d66dcb519d0e2da11ad62bebd005b482c'
+  fn: totalSupply()(uint256)
+  args: []
+  is: 1681569351785446800000
+  says: the pool records 1.68157e12 SHIK2.0 staked in all
+  for:
+  - notes
+  - evidence-2
+  - whose
+- id: fee
+  call: '0x5a0be76d66dcb519d0e2da11ad62bebd005b482c'
+  fn: earlyUnstakeFee()(uint256)
+  args: []
+  is: 2500
+  says: emergencyWithdraw sends 25% of the amount to the admin as a fee
+  for:
+  - notes
+- id: fee-transfer
+  source: '0x5a0be76d66dcb519d0e2da11ad62bebd005b482c'
+  file: Shik20Staking.sol
+  line: 682
+  has: stakingToken.safeTransfer(stakeAdmin, adminFee);
+  says: emergencyWithdraw sends the fee to the admin
+  for:
+  - notes
+- id: lock
+  source: '0x5a0be76d66dcb519d0e2da11ad62bebd005b482c'
+  file: Shik20Staking.sol
+  line: 653
+  has: require(block.timestamp >= periodFinish, "Lock Time is not over");
+  says: withdraw waits for the lock to end
+  for:
+  - notes
+- id: locked
+  call: '0x5a0be76d66dcb519d0e2da11ad62bebd005b482c'
+  fn: locked()(bool)
+  args: []
+  is: true
+  says: the pool's lock is on
+  for:
+  - notes
+- id: period-finish
+  call: '0x5a0be76d66dcb519d0e2da11ad62bebd005b482c'
+  fn: periodFinish()(uint256)
+  args: []
+  is: 1694879563
+  says: the reward period has ended at the block
+  for:
+  - notes
+- id: owner-take
+  source: '0x5a0be76d66dcb519d0e2da11ad62bebd005b482c'
+  file: Shik20Staking.sol
+  line: 741
+  has: require(block.timestamp >= periodFinish + 2 hours, "Lock Time is not over");
+  says: the owner can take tokens out after the reward period
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 25% fee, the lock and period end, the owner's rescue and all stakers' stakes and codes re-run at the block."
+  claims: "823de77d2df2e5d2b9a13b476d8d4a680eb4947cf27adff1d90753833c798ba0"
 related: []
 ---
 
@@ -146,7 +230,7 @@ This SHIK2.0 staking pool keeps the SHIK2.0 that users put in and gives it back 
 
 ### Mechanism
 
-withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. exit calls withdraw, so it is refused too. The owner can take any token out with removeTokens two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
+withdraw and emergencyWithdraw carry a check that reads the caller's code size; withdraw pays the caller, and emergencyWithdraw pays the caller less a 25% fee to the admin. withdraw waits for the reward period to end, which has passed at the block. exit calls withdraw, so it is refused too. The owner can take any token out with removeTokens two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
 
 At the block, 10 accounts have a stake, 1.682 trillion SHIK2.0 in all; none of them has code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
 
@@ -161,3 +245,4 @@ At the block, 10 accounts have a stake, 1.682 trillion SHIK2.0 in all; none of t
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4614: every claim checked against the chain at the block; owner, total, fee, lock, owner rescue and every coded staker added.

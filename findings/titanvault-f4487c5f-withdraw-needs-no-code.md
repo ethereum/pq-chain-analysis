@@ -2,7 +2,7 @@
 id: titanvault-f4487c5f-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -102,12 +102,122 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: owner
+  call: '0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d'
+  fn: owner()(address)
+  args: []
+  is: '0x984d9d5a7180498beff203077887406b6b2004cf'
+  says: the owner is 0x984d9d5a
+  for:
+  - notes
+- id: owner-code
+  code: '0x984d9d5a7180498beff203077887406b6b2004cf'
+  is: empty
+  says: the owner has no code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x984d9d5a7180498beff203077887406b6b2004cf'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
+- id: total
+  call: '0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d'
+  fn: getTotalStakedAmount()(uint256)
+  args: []
+  is: 16564348771068109711
+  says: the vault records 16.5643 LP tokens staked in all
+  for:
+  - notes
+  - evidence-2
+  - whose
+- id: enabled-lock
+  call: '0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d'
+  fn: _enabledLock()(bool)
+  args: []
+  is: true
+  says: the early-unstake lock is on
+  for:
+  - notes
+- id: lock-fee
+  call: '0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d'
+  fn: _earlyUnstakeFee()(uint16)
+  args: []
+  is: 1000
+  says: unstake takes 10% while a staker's lock is active
+  for:
+  - notes
+- id: lock-period
+  call: '0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d'
+  fn: _lockPeriod()(uint256)
+  args: []
+  is: 7776000
+  says: the lock lasts 90 days
+  for:
+  - notes
+- id: lock
+  source: '0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d'
+  file: TITANVault.sol
+  line: 1038
+  has: block.timestamp < _stakers[_msgSender()].lockedTo
+  says: unstake takes a fee while a staker's lock is active
+  for:
+  - notes
+- id: owner-token
+  source: '0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d'
+  file: TITANVault.sol
+  line: 1217
+  has: _titan.transfer(_msgSender(), tokenAmount);
+  says: the owner's emergencyWithdrawToken takes the reward token, not the LP tokens
+  for:
+  - notes
+- id: odd-reservior
+  source: '0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d'
+  file: TITANVault.sol
+  line: 871
+  has: require(msg.sender == _reservior);
+  says: only the reservior can call removeOddTokens
+  for:
+  - notes
+- id: odd-eth
+  source: '0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d'
+  file: TITANVault.sol
+  line: 882
+  has: msg.sender.transfer(address(this).balance);
+  says: removeOddTokens pays ETH to the reservior, not the LP tokens
+  for:
+  - notes
+- id: claim-fn
+  source: '0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d'
+  file: TITANVault.sol
+  line: 1107
+  has: function claimTitanAvailableReward() public returns (bool) {
+  says: the reward claim carries no caller-code check
+  for:
+  - notes
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d'
+  is: 16787248414951219
+  says: the vault holds 0.0167872 ETH
+  for:
+  - notes
+  - whose
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the lock and fee, the owner's token withdrawal, removeOddTokens, the reward claims and both stakers re-run at the block; the reward-claim wording corrected."
+  claims: "5f0299f6d9a2fcb14facfe4e9150bb05fc33a746e4d8ab7b882cc73aba327de8"
 related: []
 ---
 
@@ -124,9 +234,9 @@ TITANVault keeps the LP tokens that users put in and gives them back only to the
 
 ### Mechanism
 
-unstake carries a check that reads the caller's code size, and pays only the caller. The owner can take out the vault's own token with emergencyWithdrawToken, but no function lets anyone else pay out a user's LP tokens.
+unstake carries a check that reads the caller's code size, and pays only the caller. unstake also waits out the lock period, which has ended for every staker at the block, and takes a 10% fee only while a staker's lock is active. The owner can take out the vault's own token with emergencyWithdrawToken, but no function lets anyone else pay out a user's LP tokens. The reward claims carry no caller-code check, but they pay only rewards, not the stake.
 
-At the block, 2 accounts have a stake, 16.5643 LP tokens in all; none of them has code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first. The reward claims carry the same check. The reservior account can take its ETH, but not the LP tokens, with removeOddTokens.
+At the block, 2 accounts have a stake, 16.5643 LP tokens in all; none of them has code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first. The reservior account can take its ETH, but not the LP tokens, with removeOddTokens.
 
 ### Checks
 
@@ -139,3 +249,4 @@ At the block, 2 accounts have a stake, 16.5643 LP tokens in all; none of them ha
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4614: every claim checked against the chain at the block; owner, staked total, lock, owner token withdrawal and removeOddTokens added; the reward-claim wording corrected.

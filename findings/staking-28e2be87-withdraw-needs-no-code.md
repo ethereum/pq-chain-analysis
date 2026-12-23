@@ -2,7 +2,7 @@
 id: staking-28e2be87-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their RAID back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 2 accounts with a stake already have some.'
 category: migration-notice
@@ -167,12 +167,111 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: owner
+  call: '0x28e2be87dbf6a1cb35069fe9ee1f9f1f4e1535b8'
+  fn: owner()(address)
+  args: []
+  is: '0x6517cd97d65fb595920f1929844edd08597a6f26'
+  says: the owner is 0x6517cd97
+  for:
+  - notes
+- id: owner-code
+  code: '0x6517cd97d65fb595920f1929844edd08597a6f26'
+  is: empty
+  says: the owner has no code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x6517cd97d65fb595920f1929844edd08597a6f26'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
+- id: total
+  call: '0x28e2be87dbf6a1cb35069fe9ee1f9f1f4e1535b8'
+  fn: totalSupply()(uint256)
+  args: []
+  is: 7925000000000000000000
+  says: the pool records 7,925 RAID staked in all
+  for:
+  - notes
+  - evidence-2
+  - whose
+- id: fee
+  call: '0x28e2be87dbf6a1cb35069fe9ee1f9f1f4e1535b8'
+  fn: earlyUnstakeFee()(uint256)
+  args: []
+  is: 3000
+  says: emergencyWithdraw sends 30% of the amount to the admin as a fee
+  for:
+  - notes
+- id: fee-transfer
+  source: '0x28e2be87dbf6a1cb35069fe9ee1f9f1f4e1535b8'
+  file: Staking.sol
+  line: 690
+  has: stakingToken.safeTransfer(stakeAdmin, adminFee);
+  says: emergencyWithdraw sends the fee to the admin
+  for:
+  - notes
+- id: lock
+  source: '0x28e2be87dbf6a1cb35069fe9ee1f9f1f4e1535b8'
+  file: Staking.sol
+  line: 661
+  has: require(block.timestamp >= periodFinish, "Lock Time is not over");
+  says: withdraw waits for the lock to end
+  for:
+  - notes
+- id: locked
+  call: '0x28e2be87dbf6a1cb35069fe9ee1f9f1f4e1535b8'
+  fn: locked()(bool)
+  args: []
+  is: true
+  says: the pool's lock is on
+  for:
+  - notes
+- id: period-finish
+  call: '0x28e2be87dbf6a1cb35069fe9ee1f9f1f4e1535b8'
+  fn: periodFinish()(uint256)
+  args: []
+  is: 1707331811
+  says: the reward period has ended at the block
+  for:
+  - notes
+- id: owner-take
+  source: '0x28e2be87dbf6a1cb35069fe9ee1f9f1f4e1535b8'
+  file: Staking.sol
+  line: 749
+  has: require(block.timestamp >= periodFinish + 2 hours, "Lock Time is not over");
+  says: the owner can take tokens out after the reward period
+  for:
+  - notes
+- id: code-2
+  code: '0x878b996ddce8d74f55a487e378d05a3a64fa5d02'
+  is: delegation
+  says: one of the 2 stakers with code has a delegation
+  for:
+  - notes
+- id: stake-2
+  call: '0x28e2be87dbf6a1cb35069fe9ee1f9f1f4e1535b8'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x878b996ddce8d74f55a487e378d05a3a64fa5d02'
+  is: 9000000000000000000
+  says: 0x878b996d has 9 RAID in it
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 30% fee, the lock and period end, the owner's rescue and the coded stakers' stakes and codes re-run at the block."
+  claims: "9766f28437fcf3a013adeb1a780d9b3fd831ba9b787ce30d6f03c1b2466639a2"
 related: []
 ---
 
@@ -189,7 +288,7 @@ This RAID staking pool keeps the RAID that users put in and gives it back only t
 
 ### Mechanism
 
-withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. exit calls withdraw, so it is refused too. The owner can take any token out with removeTokens two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
+withdraw and emergencyWithdraw carry a check that reads the caller's code size; withdraw pays the caller, and emergencyWithdraw pays the caller less a 30% fee to the admin. withdraw waits for the reward period to end, which has passed at the block. exit calls withdraw, so it is refused too. The owner can take any token out with removeTokens two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
 
 At the block, 12 accounts have a stake, 7,925 RAID in all; 2 of them have code, EIP-7702 delegations, with 847 RAID. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
@@ -204,3 +303,4 @@ At the block, 12 accounts have a stake, 7,925 RAID in all; 2 of them have code, 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4614: every claim checked against the chain at the block; owner, total, fee, lock, owner rescue and every coded staker added.

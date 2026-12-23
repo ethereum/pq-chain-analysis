@@ -2,7 +2,7 @@
 id: farmprorata-0b0a544a-withdraw-needs-no-code
 format: 2
 title: 'Farmers whose account has code cannot get their LP tokens back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -120,12 +120,87 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: owner
+  call: '0x0b0a544ae6131801522e3ac1fbac6d311094c94c'
+  fn: owner()(address)
+  args: []
+  is: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  says: the owner is 0x910090ea
+  for:
+  - notes
+- id: owner-code
+  code: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  is: empty
+  says: the owner has no code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
+- id: owner-rescue
+  source: '0x0b0a544ae6131801522e3ac1fbac6d311094c94c'
+  file: browser/staking2.sol
+  line: 1190
+  has: require(_tokenAddr != trustedDepositTokenAddress, "Admin cannot transfer out deposit tokens from this vault!");
+  says: the owner's transferAnyERC20Token refuses the deposit token
+  for:
+  - notes
+  - evidence-1
+- id: owner-rescue-call
+  call: '0x0b0a544ae6131801522e3ac1fbac6d311094c94c'
+  fn: transferAnyERC20Token(address,address,uint256)
+  args:
+  - '0xba7872534a6c9097d805d8bee97e030f4e372e54'
+  - '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  - 1
+  from: '0x910090ea889b64b4e722ea4b8ff6d5e734dfb38f'
+  reverts_with: Admin cannot transfer out deposit tokens from this vault!
+  says: the owner's rescue refuses the deposit token
+  for:
+  - notes
+  - evidence-1
+- id: count
+  call: '0x0b0a544ae6131801522e3ac1fbac6d311094c94c'
+  fn: getNumberOfHolders()(uint256)
+  args: []
+  is: 19
+  says: 19 accounts have a stake
+  for:
+  - notes
+  - evidence-2
+- id: total
+  call: '0x0b0a544ae6131801522e3ac1fbac6d311094c94c'
+  fn: totalTokens()(uint256)
+  args: []
+  is: 153703439822917075742
+  says: the pool records 153.703 UNI-V2 staked in all
+  for:
+  - notes
+  - evidence-2
+  - whose
+- id: cliff
+  call: '0x0b0a544ae6131801522e3ac1fbac6d311094c94c'
+  fn: cliffTime()(uint256)
+  args: []
+  is: 2592000
+  says: withdraw waits 2,592,000 seconds after the last deposit
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the cliff, the staked total, the owner and the owner's rescue refusing the token re-run at the block; no other function pays the stake."
+  claims: "db20b0e6ce6201d59c67f43dbf911b5e11ccc965ef3116387e8b940514e62416"
 related: []
 ---
 
@@ -142,7 +217,7 @@ This DYP farm keeps the DYP/WETH LP tokens that users put in and gives them back
 
 ### Mechanism
 
-withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can't move the deposited tokens out: transferAnyERC20Token refuses them.
+withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. Both wait out a cliff after the last deposit, and the cliff has passed for every staker at the block. The owner can't move the deposited tokens out: transferAnyERC20Token and transferAnyOldERC20Token refuse them.
 
 At the block, 19 accounts have a stake, 153.703 DYP/WETH LP tokens in all; none of them has code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
 
@@ -157,3 +232,4 @@ At the block, 19 accounts have a stake, 153.703 DYP/WETH LP tokens in all; none 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4614: every claim checked against the chain at the block; holder count, staked total, cliff, owner and owner rescue added.

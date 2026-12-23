@@ -2,7 +2,7 @@
 id: staking-c8525268-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their OBTC back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its stake refuses it.'
 category: migration-notice
@@ -124,12 +124,96 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: owner
+  call: '0xc8525268ca10c349f229b93a6a5c39866e1caf1c'
+  fn: owner()(address)
+  args: []
+  is: '0xa9ae43d7a45209f2a6c3feff2061bf5765f3d060'
+  says: the owner is 0xa9ae43d7
+  for:
+  - notes
+- id: owner-code
+  code: '0xa9ae43d7a45209f2a6c3feff2061bf5765f3d060'
+  is: empty
+  says: the owner has no code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0xa9ae43d7a45209f2a6c3feff2061bf5765f3d060'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
+- id: total
+  call: '0xc8525268ca10c349f229b93a6a5c39866e1caf1c'
+  fn: totalSupply()(uint256)
+  args: []
+  is: 332788093563202510000
+  says: the pool records 332.788 OBTC staked in all
+  for:
+  - notes
+  - evidence-2
+  - whose
+- id: fee
+  call: '0xc8525268ca10c349f229b93a6a5c39866e1caf1c'
+  fn: earlyUnstakeFee()(uint256)
+  args: []
+  is: 2000
+  says: emergencyWithdraw sends 20% of the amount to the admin as a fee
+  for:
+  - notes
+- id: fee-transfer
+  source: '0xc8525268ca10c349f229b93a6a5c39866e1caf1c'
+  file: Staking.sol
+  line: 834
+  has: stakingToken.safeTransfer(stakeAdmin, adminFee);
+  says: emergencyWithdraw sends the fee to the admin
+  for:
+  - notes
+- id: lock
+  source: '0xc8525268ca10c349f229b93a6a5c39866e1caf1c'
+  file: Staking.sol
+  line: 807
+  has: require(block.timestamp >= periodFinish, "Lock Time is not over");
+  says: withdraw waits for the lock to end
+  for:
+  - notes
+- id: locked
+  call: '0xc8525268ca10c349f229b93a6a5c39866e1caf1c'
+  fn: locked()(bool)
+  args: []
+  is: true
+  says: the pool's lock is on
+  for:
+  - notes
+- id: period-finish
+  call: '0xc8525268ca10c349f229b93a6a5c39866e1caf1c'
+  fn: periodFinish()(uint256)
+  args: []
+  is: 1710965039
+  says: the reward period has ended at the block
+  for:
+  - notes
+- id: owner-take
+  source: '0xc8525268ca10c349f229b93a6a5c39866e1caf1c'
+  file: Staking.sol
+  line: 894
+  has: block.timestamp >= periodFinish + 2 hours,
+  says: the owner can take tokens out after the reward period
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 20% fee, the lock and period end, the owner's rescue and all 5 stakers' stakes and codes re-run at the block."
+  claims: "3d61952c9cad59acbad15c0cfef284b9b9b6d5e1ebdd94a6287905616ed295be"
 related: []
 ---
 
@@ -146,7 +230,7 @@ This OBTC staking pool keeps the OBTC that users put in and gives it back only t
 
 ### Mechanism
 
-withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. exit calls withdraw, so it is refused too. The owner can take any token out with removeTokens two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
+withdraw and emergencyWithdraw carry a check that reads the caller's code size; withdraw pays the caller, and emergencyWithdraw pays the caller less a 20% fee to the admin. withdraw waits for the reward period to end, which has passed at the block. exit calls withdraw, so it is refused too. The owner can take any token out with removeTokens two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
 
 At the block, 5 accounts have a stake, 332.788 OBTC in all; none of them has code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
 
@@ -161,3 +245,4 @@ At the block, 5 accounts have a stake, 332.788 OBTC in all; none of them has cod
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4614: every claim checked against the chain at the block; owner, total, fee, lock, owner rescue and every coded staker added.

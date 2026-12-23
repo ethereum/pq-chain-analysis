@@ -2,7 +2,7 @@
 id: staker-e42adcb4-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their POOF back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -167,12 +167,97 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: owner
+  call: '0xe42adcb4b9f2e3e6acb70399c420cb6d6795b09d'
+  fn: owner()(address)
+  args: []
+  is: '0x4064abf89bb6a7999483806461bf3ce65f27a5b2'
+  says: the owner is 0x4064abf8
+  for:
+  - notes
+- id: owner-code
+  code: '0x4064abf89bb6a7999483806461bf3ce65f27a5b2'
+  is: empty
+  says: the owner has no code
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0x4064abf89bb6a7999483806461bf3ce65f27a5b2'
+  min: 1
+  says: the owner has sent transactions
+  for:
+  - notes
+- id: total
+  call: '0xe42adcb4b9f2e3e6acb70399c420cb6d6795b09d'
+  fn: totalSupply()(uint256)
+  args: []
+  is: 116547000000000000000000
+  says: the pool records 116,547 POOF staked in all
+  for:
+  - notes
+  - evidence-2
+  - whose
+- id: fee
+  call: '0xe42adcb4b9f2e3e6acb70399c420cb6d6795b09d'
+  fn: earlyUnstakeFee()(uint256)
+  args: []
+  is: 10000
+  says: emergencyWithdraw sends the whole amount to the admin as a fee
+  for:
+  - notes
+- id: fee-transfer
+  source: '0xe42adcb4b9f2e3e6acb70399c420cb6d6795b09d'
+  file: contracts/Staker.sol
+  line: 274
+  has: stakingToken.safeTransfer(stakeAdmin, adminFee);
+  says: emergencyWithdraw sends the fee to the admin
+  for:
+  - notes
+- id: lock
+  source: '0xe42adcb4b9f2e3e6acb70399c420cb6d6795b09d'
+  file: contracts/Staker.sol
+  line: 242
+  has: require(block.timestamp >= lockFinishPerUser[msg.sender], "Lock Time is not over");
+  says: withdraw waits for the lock to end
+  for:
+  - notes
+- id: locked
+  call: '0xe42adcb4b9f2e3e6acb70399c420cb6d6795b09d'
+  fn: locked()(bool)
+  args: []
+  is: true
+  says: the pool's lock is on
+  for:
+  - notes
+- id: their-lock
+  call: '0xe42adcb4b9f2e3e6acb70399c420cb6d6795b09d'
+  fn: lockFinishPerUser(address)(uint256)
+  args:
+  - '0x04635cec919cca10780a8a4bc4feed4457a1c3f4'
+  is: 1683365123
+  says: 0x04635cec's lock has ended at the block
+  for:
+  - notes
+- id: owner-take
+  source: '0xe42adcb4b9f2e3e6acb70399c420cb6d6795b09d'
+  file: contracts/Staker.sol
+  line: 351
+  has: IERC20(tokenAddress).safeTransfer(msg.sender, tokenAmount);
+  says: the owner can take any token out with recoverERC20
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 100% fee, the lock, the owner's rescue and the coded stakers' stakes and codes re-run at the block."
+  claims: "f10a395754ccaef0fed98a67a037d98a1f88f45e58bd05c14e67a2147281379f"
 related: []
 ---
 
@@ -189,7 +274,7 @@ This POOF staking pool keeps the POOF that users put in and gives it back only t
 
 ### Mechanism
 
-withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. exit calls withdraw, so it is refused too. The owner can take any token out with recoverERC20, so it could repay a refused user by hand; nothing obliges it to.
+withdraw and emergencyWithdraw carry a check that reads the caller's code size. withdraw pays the caller; emergencyWithdraw sends the whole amount to the admin as a fee at the block, so withdraw is the only call that returns the stake. exit calls withdraw, so it is refused too. withdraw also waits for the staker's lock to end, and every lock has ended at the block. The owner can take any token out with recoverERC20, so it could repay a refused user by hand; nothing obliges it to.
 
 At the block, 8 accounts have a stake, 116,547 POOF in all; 1 of them has code, an EIP-7702 delegation, with 3,585 POOF. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
@@ -204,3 +289,4 @@ At the block, 8 accounts have a stake, 116,547 POOF in all; 1 of them has code, 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4614: every claim checked against the chain at the block; owner, total, fee, lock, owner rescue and every coded staker added.
