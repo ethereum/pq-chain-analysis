@@ -210,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimants hold the key's signature and lose the claim; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "5f3c8ed3093f6beff10d5554e2e8e0620eda13af49fc8017abd1506acebfcdd7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimants hold the key's signature and lose the claim; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
+  claims: "f4c750d34703924005c40ef8f82168e6f364ef11c8564078e5cca02df61b1af1"
 related: []
 ---
 
@@ -236,7 +242,6 @@ Claim (line 437) requires the contract not to be paused (442), builds data as th
 - Ruled out: A proxy or upgrade path: the EIP-1967 implementation slot is empty and the code makes no delegatecall (the study's scan found none), so only a new deployment can carry a new key.
 - Ruled out: A closed path: Pause is false at the block and the signer is a plain account (no code, nonce 0), so the signed claim path is open.
 - Ruled out: A second payout path: Deposit takes USDT in and forwards it to the ByBit deposit address; Save moves tokens out to the owner only; no function pays a claim without the signature.
-- Ruled out: The rechecked-signature issue: the voucher is checked and paid in the same call and nothing on chain holds a claim already acted on, so this stays a migration notice for the trusted key.
 
 ### History
 
