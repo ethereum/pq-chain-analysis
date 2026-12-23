@@ -2,7 +2,7 @@
 id: contract-177fa14a-stipend-locked-payout
 format: 2
 title: "Doubler pays queued participants only by sends a later entrant triggers"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Later entries pay the queue head by unchecked send; a coded participant is passed over and its payout stays."
 category: migration-notice
@@ -136,7 +136,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a3fd-0734-717c-921a-8160f8a4b3ef, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: enter() takes 1 ETH entries, pays the head 1.8 ETH by an unchecked 2,300-gas send that a coded payee misses, and the owner only collects fees or changes the owner."
+  claims: "4063e0f2df0de50f47dfa5fa4ce0412631e28d4de0ebfe47a6f4588fcb757595"
 related: []
 ---
 
@@ -169,3 +175,4 @@ Dormant: nobody is owed anything until someone enters, which is open to anyone. 
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4338: filed as a candidate under PQ-40: an empty copy of a carded code that still takes entries, which gets a card by the lead's ruling of that day.
+- 2026-12-23: #4874: confirmed: a deposit goes in at the block and a payout to a coded payee fails on the stipend; rating and copies follow the parent card.

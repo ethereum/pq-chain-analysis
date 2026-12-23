@@ -1,8 +1,8 @@
 ---
-id: contract-767a3644-stipend-locked-payout
+id: contract-b4531035-stipend-locked-payout
 format: 2
 title: "LastIsMe pays a round's winner only by a send the next buyer triggers"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "The next ticket buyer pays the winner by unchecked send; a coded winner's jackpot rolls into the next round."
 category: migration-notice
@@ -11,17 +11,17 @@ study:
 as_of: 2026-12-18
 block: 26660000
 contract:
-  address: "0x767a364489607e9d9b5a9ea43a3a9030eec20dc9"
+  address: "0xb4531035835f86286807cc154c2f26c0283e4c07"
   name:
   project:
   label:
   code: bytecode
-  code_url: https://etherscan.io/address/0x767a364489607e9d9b5a9ea43a3a9030eec20dc9#code
+  code_url: https://etherscan.io/address/0xb4531035835f86286807cc154c2f26c0283e4c07#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
-  admin: "0x6f4250b4c1db1b611e43cbd9a04c4138c7c0af39"
+  admin: "0xc7e56a369f1e778501fd748df1ca2f3f86965abb"
 value:
   usd: 0
   whose:
@@ -34,7 +34,7 @@ action: "Keep a winning account free of code that can't take 2,300 gas until its
 evidence_level: bytecode
 checks:
 - id: entry
-  selector: '0x767a364489607e9d9b5a9ea43a3a9030eec20dc9'
+  selector: '0xb4531035835f86286807cc154c2f26c0283e4c07'
   fn: buyTicket(address)
   says: the code has buyTicket(address), the function that sells and pays
   for:
@@ -43,7 +43,7 @@ checks:
   - justification
   - action
 - id: price
-  call: '0x767a364489607e9d9b5a9ea43a3a9030eec20dc9'
+  call: '0xb4531035835f86286807cc154c2f26c0283e4c07'
   fn: price()(uint256)
   is: '10000000000000000'
   says: a ticket costs 0.01 ETH
@@ -51,10 +51,10 @@ checks:
   - what
   - notes
 - id: blocks
-  call: '0x767a364489607e9d9b5a9ea43a3a9030eec20dc9'
+  call: '0xb4531035835f86286807cc154c2f26c0283e4c07'
   fn: blocks()(uint256)
-  is: 10
-  says: a round lasts 10 blocks after the last ticket
+  is: 120
+  says: a round lasts 120 blocks after the last ticket
   for:
   - what
   - notes
@@ -64,8 +64,8 @@ checks:
   from: '0x00000000219ab540356cbb839cbe05303d7705fa'
   override:
     '0x00000000219ab540356cbb839cbe05303d7705fa':
-      code: '0x73491bb449745c12b4f73bdc088ec7089f8605db0d31611fe0526000600060006000662386f26fc1000073767a364489607e9d9b5a9ea43a3a9030eec20dc95af161200052611fe05173491bb449745c12b4f73bdc088ec7089f8605db0d3103612020526040612000f3'
-    '0x767a364489607e9d9b5a9ea43a3a9030eec20dc9':
+      code: '0x73491bb449745c12b4f73bdc088ec7089f8605db0d31611fe0526000600060006000662386f26fc1000073b4531035835f86286807cc154c2f26c0283e4c075af161200052611fe05173491bb449745c12b4f73bdc088ec7089f8605db0d3103612020526040612000f3'
+    '0xb4531035835f86286807cc154c2f26c0283e4c07':
       stateDiff:
         '0x000000000000000000000000000000000000000000000000000000000000000a': '0x000000000000000000000000491bb449745c12b4f73bdc088ec7089f8605db0d'
         '0x000000000000000000000000000000000000000000000000000000000000000b': '0x000000000000000000000000000000000000000000000000000000000196a590'
@@ -84,8 +84,8 @@ checks:
   from: '0x00000000219ab540356cbb839cbe05303d7705fa'
   override:
     '0x00000000219ab540356cbb839cbe05303d7705fa':
-      code: '0x73491bb449745c12b4f73bdc088ec7089f8605db0d31611fe0526000600060006000662386f26fc1000073767a364489607e9d9b5a9ea43a3a9030eec20dc95af161200052611fe05173491bb449745c12b4f73bdc088ec7089f8605db0d3103612020526040612000f3'
-    '0x767a364489607e9d9b5a9ea43a3a9030eec20dc9':
+      code: '0x73491bb449745c12b4f73bdc088ec7089f8605db0d31611fe0526000600060006000662386f26fc1000073b4531035835f86286807cc154c2f26c0283e4c075af161200052611fe05173491bb449745c12b4f73bdc088ec7089f8605db0d3103612020526040612000f3'
+    '0xb4531035835f86286807cc154c2f26c0283e4c07':
       stateDiff:
         '0x000000000000000000000000000000000000000000000000000000000000000a': '0x000000000000000000000000491bb449745c12b4f73bdc088ec7089f8605db0d'
         '0x000000000000000000000000000000000000000000000000000000000000000b': '0x000000000000000000000000000000000000000000000000000000000196a590'
@@ -106,7 +106,7 @@ checks:
   from: '0x00000000219ab540356cbb839cbe05303d7705fa'
   override:
     '0x00000000219ab540356cbb839cbe05303d7705fa':
-      code: '0x6000600060006000662386f26fc1000073767a364489607e9d9b5a9ea43a3a9030eec20dc95af1612000527fe3450e1300000000000000000000000000000000000000000000000000000000600052602061202060046000600073767a364489607e9d9b5a9ea43a3a9030eec20dc95af1506040612000f3'
+      code: '0x6000600060006000662386f26fc1000073b4531035835f86286807cc154c2f26c0283e4c075af1612000527fe3450e1300000000000000000000000000000000000000000000000000000000600052602061202060046000600073b4531035835f86286807cc154c2f26c0283e4c075af1506040612000f3'
   is: '0x000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000219ab540356cbb839cbe05303d7705fa'
   says: a 0.01 ETH ticket is accepted and its buyer becomes the last player
   for:
@@ -114,7 +114,7 @@ checks:
   - evidence-2
   - notes
 - id: count
-  call: '0x767a364489607e9d9b5a9ea43a3a9030eec20dc9'
+  call: '0xb4531035835f86286807cc154c2f26c0283e4c07'
   fn: lastPlayer()(address)
   is: '0x0000000000000000000000000000000000000000'
   says: 'no ticket has been bought: there is no last player'
@@ -125,7 +125,7 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x767a364489607e9d9b5a9ea43a3a9030eec20dc9'
+  - '0xb4531035835f86286807cc154c2f26c0283e4c07'
   is: 0
   says: the contract holds nothing
   for:
@@ -142,7 +142,7 @@ checks:
   data: '0x00000000'
   override:
     '0x00000000219ab540356cbb839cbe05303d7705fa':
-      code: '0x73af396dce15cb9e834ff9187f34f589db22c849a83f73767a364489607e9d9b5a9ea43a3a9030eec20dc93f1460005260206000f3'
+      code: '0x73af396dce15cb9e834ff9187f34f589db22c849a83f73b4531035835f86286807cc154c2f26c0283e4c073f1460005260206000f3'
   is: '0x0000000000000000000000000000000000000000000000000000000000000001'
   says: its code hash equals that of 0xaf396dce, whose card is confirmed
   for:
@@ -152,7 +152,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a3fd-0734-717c-921a-8160f8a4b3ef, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buyTicket sends the jackpot to the stored winner by an unchecked 2,300-gas send once the 120-block round is over and rolls it on if it fails; it still sells 0.01 ETH tickets."
+  claims: "0259ab38b285c3c36c778c4c5fbb7d3f41472941fd54380bfb0466863ed7becd"
 related: []
 ---
 
@@ -162,14 +168,14 @@ LastIsMe is an unused lottery that still sells 0.01 ETH tickets: the last buyer 
 
 ## Evidence
 
-- [buyTicket](https://etherscan.io/address/0x767a364489607e9d9b5a9ea43a3a9030eec20dc9#code) pays the stored winner with an unchecked send in a later buyer's transaction, moving on either way.
-- [The contract](https://etherscan.io/address/0x767a364489607e9d9b5a9ea43a3a9030eec20dc9#code) holds nothing at the block: nobody has bought a ticket yet, and it still sells them.
+- [buyTicket](https://etherscan.io/address/0xb4531035835f86286807cc154c2f26c0283e4c07#code) pays the stored winner with an unchecked send in a later buyer's transaction, moving on either way.
+- [The contract](https://etherscan.io/address/0xb4531035835f86286807cc154c2f26c0283e4c07#code) holds nothing at the block: nobody has bought a ticket yet, and it still sells them.
 
 ## Reviewer notes
 
 ### Mechanism
 
-buyTicket(address), also the fallback: when 10 blocks have passed since the last ticket, the next buyer's call sends the jackpot to lastPlayer by a CALL that forwards only the 2,300-gas stipend and whose result is dropped, then makes the buyer lastPlayer and sets the jackpot to the whole balance, so an unpaid jackpot rolls into the next round. A send to an account whose code needs more than 2,300 gas fails and the sender's transaction still succeeds, so the payout is lost to that account.
+buyTicket(address), also the fallback: when 120 blocks have passed since the last ticket, the next buyer's call sends the jackpot to lastPlayer by a CALL that forwards only the 2,300-gas stipend and whose result is dropped, then makes the buyer lastPlayer and sets the jackpot to the whole balance, so an unpaid jackpot rolls into the next round. A send to an account whose code needs more than 2,300 gas fails and the sender's transaction still succeeds, so the payout is lost to that account.
 
 Dormant: nobody is owed anything until someone buys a ticket, which is open to anyone. The contract runs the code of 0xaf396dce15cb9e834ff9187f34f589db22c849a8, which has a confirmed card of its own.
 
@@ -185,3 +191,4 @@ Dormant: nobody is owed anything until someone buys a ticket, which is open to a
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4338: filed as a candidate under PQ-40: an empty copy of a carded code that still takes tickets, which gets a card by the lead's ruling of that day.
+- 2026-12-23: #4874: confirmed: a deposit goes in at the block and a payout to a coded payee fails on the stipend; rating and copies follow the parent card.

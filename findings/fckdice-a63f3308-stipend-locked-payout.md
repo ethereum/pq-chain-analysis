@@ -2,7 +2,7 @@
 id: fckdice-a63f3308-stipend-locked-payout
 format: 2
 title: FckDice drops an expired bet's refund when the bettor's code refuses it
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Anyone may refund an expired bet, by unchecked send; a coded bettor's refund is only logged and becomes
   the house's.
@@ -216,14 +216,20 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a3fd-0734-717c-921a-8160f8a4b3ef, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refundBet is open to anyone, closes an expired bet and sends the stake by an unchecked 2,300-gas send that a coded bettor misses; stopped is false and a test key in slot 4 gets a bet in."
+  claims: "9146f7fd8f2ddeaf4837075a97f18623c66329dd504f8f85f27ed134a14cf787"
 related:
 - fckdice-27356720-stipend-locked-payout
 ---
 
 ## What happens
 
-FckDice takes bets that the house settles. Once a bet has expired, anyone can call refundBet, which closes it and returns the stake with send. If the bettor's account has code that can't take the 2,300-gas stipend, the bet still closes, the stake is no longer owed, and the house can withdraw it.
+FckDice takes bets that the house settles. Once a bet has expired, refundBet is open to anyone: it closes the bet and sends the stake with send. If the bettor's account has code that can't take the 2,300-gas stipend, the bet still closes, the stake is no longer owed, and the house can withdraw it.
 
 ## Evidence
 
@@ -249,4 +255,5 @@ At the block: balance 0.0292 ETH, of which 0.025 ETH is the jackpot; no bet is o
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: #4574: filed as a dormant copy of fckdice-27356720 on the lead's ruling: it still takes bets.
+- 2026-12-23: #4574: filed as a dormant copy of fckdice-27356720 on the lead's ruling (#209, 16:32): it still takes bets.
+- 2026-12-23: #4874: confirmed: a bet goes in with the house's key and a coded bettor's refund fails on the stipend; rating and copies follow the parent card.

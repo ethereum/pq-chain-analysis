@@ -2,7 +2,7 @@
 id: pyramid-e0a70800-stipend-locked-payout
 format: 2
 title: "Pyramid pays queued participants only by sends a later entrant triggers"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Every third entry pays the queue head by unchecked send; a coded participant is passed over for good, with no exit."
 category: migration-notice
@@ -195,7 +195,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a3fd-0734-717c-921a-8160f8a4b3ef, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every third 1 ETH entry pays the queue head 2.7 ETH by an unchecked 2,300-gas send that a coded payee misses; participants 1 to 3 wait, and it still takes entries."
+  claims: "51e22713d808797bbb4fae65fdbf11a8c4b5a913c4230731f397904bf8baa118"
 related: []
 ---
 
@@ -214,7 +220,7 @@ Pyramid is a queue, empty of ETH but open: each 1 ETH entry lines its sender up,
 
 enter (lines 36-86), also reached by the fallback, keeps 1 ETH of each entry, queues msg.sender for an Ether payout (line 59), and on every third entry (line 74) sends the queue head 2.7 ETH (line 79) without checking the result, then advances payoutIdx (line 84). The owner's collectFees (lines 92-97) pays only collectedFees, 0 at the block. Four participants have entered; participant 0 asked for a Bitcoin payout and is already behind the head, and participants 1 to 3 are one account, 0x0d82cd11 (no code). The third new entry pays the first of them. A send to an account whose code needs more than 2,300 gas fails and the sender's transaction still succeeds, so the payout is lost to that account.
 
-Dormant, but usable: anyone can enter, and each third entry pays one of the three that wait. The contract runs the code of 0x7011f3edc7fa43c81440f9f43a6458174113b162, which has a confirmed card of its own.
+Dormant, but usable: entry is open, and each third entry pays one of the three that wait. The contract runs the code of 0x7011f3edc7fa43c81440f9f43a6458174113b162, which has a confirmed card of its own.
 
 ### Checks
 
@@ -228,3 +234,4 @@ Dormant, but usable: anyone can enter, and each third entry pays one of the thre
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4338: filed as a candidate under PQ-40: an empty copy of a carded code that still takes entries, which gets a card by the lead's ruling of that day.
+- 2026-12-23: #4874: confirmed: a deposit goes in at the block and a payout to a coded payee fails on the stipend; rating and copies follow the parent card.
