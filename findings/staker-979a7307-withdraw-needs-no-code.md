@@ -333,6 +333,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 100% fee, the lock, the owner's rescue and the coded stakers' stakes and codes re-run at the block."
   claims: "12925abf843daa0ec5862a77fcf01721924b33e0b70f9e9aaa247bac6be8379c"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 100% fee, the lock, the owner's rescue and the coded stakers' stakes and codes re-run at the block."
+  claims: "c22efdcfc165bb0470787768a2f4ad1a3f168e32a669b6888bb79ee5a508db1b"
 related: []
 ---
 
@@ -342,7 +348,7 @@ This POOF staking pool keeps the POOF that users put in and gives it back only t
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x979a7307dd7ba386b52f08a9a35a26807affbcc9#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x979a7307dd7ba386b52f08a9a35a26807affbcc9#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0xd7e3c035e7524b8184a1bcffd7de502b2b0104e7) with 111,866 POOF in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes

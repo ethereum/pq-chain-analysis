@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 25% fee, the lock and period end, the owner's rescue and all stakers' stakes and codes re-run at the block."
   claims: "823de77d2df2e5d2b9a13b476d8d4a680eb4947cf27adff1d90753833c798ba0"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 25% fee, the lock and period end, the owner's rescue and all stakers' stakes and codes re-run at the block."
+  claims: "99ba6bb0515b5ab20f21ae7563f99bf04cfd37a49e6c50edad5c4f35e91a00a4"
 related: []
 ---
 
@@ -223,7 +229,7 @@ This SHIK2.0 staking pool keeps the SHIK2.0 that users put in and gives it back 
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x5a0be76d66dcb519d0e2da11ad62bebd005b482c#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x5a0be76d66dcb519d0e2da11ad62bebd005b482c#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [The contract](https://etherscan.io/address/0x5a0be76d66dcb519d0e2da11ad62bebd005b482c#code) holds 2.949 trillion SHIK2.0. 0x5936c007 can take out 999,999,999,999 SHIK2.0 today, but not once its account has code.
 
 ## Reviewer notes

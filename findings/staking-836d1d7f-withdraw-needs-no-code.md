@@ -442,6 +442,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the owner Safe, the lock, the owner's rescue and all 13 coded stakers' stakes and codes re-run at the block."
   claims: "5ae3a644a0394cfa3d30f520839917f8639a7e70772ccc711df77b478934f673"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the owner Safe, the lock, the owner's rescue and all 13 coded stakers' stakes and codes re-run at the block."
+  claims: "1f80b1b4cd7d0e8d6f8ecd3d1080fa39f543d7f01b01df06882f7de00e99d724"
 related: []
 ---
 
@@ -451,7 +457,7 @@ This ETF staking pool keeps the ETF that users put in and gives it back only to 
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x836d1d7f46aa5f047a060675de0bd074eae911a7#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x836d1d7f46aa5f047a060675de0bd074eae911a7#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x56abbf32376d57b1c6ea2ebeb939f4256e536817) with 8,999 ETF in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes

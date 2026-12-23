@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the cliff, the staked total, the owner and the owner's rescue refusing the token re-run at the block; no other function pays the stake."
   claims: "061ffa4ec3b556ba8d2b64b291a257a89d6c186584a288a32e0a158d3ff3cd50"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the cliff, the staked total, the owner and the owner's rescue refusing the token re-run at the block; no other function pays the stake."
+  claims: "e6f7c48d7f22621d344a87261ed2b1b44c68bead82343cc5520c716c34a14c99"
 related: []
 ---
 
@@ -210,7 +216,7 @@ This DYP farm keeps the DYP/USDT LP tokens that users put in and gives them back
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x4a76fc15d3fbf3855127ec5da8aaf02de7ca06b3#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x4a76fc15d3fbf3855127ec5da8aaf02de7ca06b3#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [The contract](https://etherscan.io/address/0x4a76fc15d3fbf3855127ec5da8aaf02de7ca06b3#code) holds 9.80557e-05 DYP/USDT LP tokens. 0x219947b6 can take out 3.84593e-05 DYP/USDT LP tokens today, but not once its account has code.
 
 ## Reviewer notes

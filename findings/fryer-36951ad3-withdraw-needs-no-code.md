@@ -262,6 +262,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, its guards, the USDT total, the implementation admin and both depositors' stakes and codes re-run at the block; no other function pays the deposit."
   claims: "1b372c18312377a50b3c23b741fdc9452b999a4e5cb9ee861b0a515a622b4fb7"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, its guards, the USDT total, the implementation admin and both depositors' stakes and codes re-run at the block; no other function pays the deposit."
+  claims: "b8ba64591ccdcca22208c0687a0add38165e5bec3195c58b880cc48ca938b2b5"
 related: []
 ---
 
@@ -271,7 +277,7 @@ This USDT vault keeps the USDT that users put in and gives it back only to the u
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0x36951ad303068f7965e4df62a730e3338acf0504#code) refuses any caller that has code. No other function returns a deposit to its owner.
+- [withdraw](https://etherscan.io/address/0x36951ad303068f7965e4df62a730e3338acf0504#code) refuses a caller that has code. No other function returns a deposit to its owner.
 - [The contract](https://etherscan.io/address/0x36951ad303068f7965e4df62a730e3338acf0504#code) holds 77.6357 USDT. 0x02a2109e can take out 55.125 USDT today, but not once its account has code.
 
 ## Reviewer notes

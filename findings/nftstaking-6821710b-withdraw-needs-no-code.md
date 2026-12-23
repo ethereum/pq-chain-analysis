@@ -651,6 +651,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, pause, expiration and lock, the deposit lists and the zero reward re-run at the block; the withdraw-reverts claim corrected."
   claims: "7da8ea70b0ee0b10a234c51de9d60a31e3c6ac5c739649a437bd5d9e8ed84cce"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, pause, expiration and lock, the deposit lists and the zero reward re-run at the block; the withdraw-reverts claim corrected."
+  claims: "293dbb842d577bb7308bb55a284363cafd921079a75609a74b0510845acf1e99"
 related: []
 ---
 
@@ -660,7 +666,7 @@ NftStaking holds 339 WorldofDypians NFTs for 5 accounts and gives an NFT back on
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x6821710b0d6e9e10acfd8433ad023f874ed782f1#code) refuse any caller that has code. No other function returns an NFT to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x6821710b0d6e9e10acfd8433ad023f874ed782f1#code) refuse a caller that has code. No other function returns an NFT to its owner.
 - [An account](https://etherscan.io/address/0xe42c37f8f382fe2f2e042b518c5e72d3247100e8) with a staked NFT already has code, a delegation. Its emergencyWithdraw call is refused today.
 
 ## Reviewer notes

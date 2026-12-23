@@ -290,6 +290,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, its guards, the USDT total and balance, the implementation admin and the coded depositor re-run at the block; no other function pays the deposit."
   claims: "4a43346aaf122ce013603b6a7b667ac16111edd3652ab88216907ba2e0b4c765"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, its guards, the USDT total and balance, the implementation admin and the coded depositor re-run at the block; no other function pays the deposit."
+  claims: "f6e766fba969d3f155f054cc6632566e03b42539b6e053863d2500b5961371f2"
 related: []
 ---
 
@@ -299,7 +305,7 @@ This USDT vault keeps the USDT that users put in and gives it back only to the u
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0xd1ffa2cbae34ff85cefecdab0b33e7b1dc19024b#code) refuses any caller that has code. No other function returns a deposit to its owner.
+- [withdraw](https://etherscan.io/address/0xd1ffa2cbae34ff85cefecdab0b33e7b1dc19024b#code) refuses a caller that has code. No other function returns a deposit to its owner.
 - [An account](https://etherscan.io/address/0x61615d4da63854b9d4d4e651c92988651ae0a9ae) with 4 USDT in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes

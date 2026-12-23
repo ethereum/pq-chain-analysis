@@ -361,6 +361,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, its guards, emergency exit, the DAI total, the governance Safe and the coded depositors re-run at the block; no other function pays the deposit."
   claims: "fdc308e224623f07a7d31f67630eb93cb54d33e9d385418b53d7fb8cf6be63c9"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw, its guards, emergency exit, the DAI total, the governance Safe and the coded depositors re-run at the block; no other function pays the deposit."
+  claims: "8a9645b13a7c12f6addd8cf546e20dccb842b8b6e0243b7e3dfbed179fb13371"
 related: []
 ---
 
@@ -370,7 +376,7 @@ This DAI vault keeps the DAI that users put in and gives it back only to the use
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0x9ddceb30515ed297c1b72ff8f848f254104b7a12#code) refuses any caller that has code. No other function returns a deposit to its owner.
+- [withdraw](https://etherscan.io/address/0x9ddceb30515ed297c1b72ff8f848f254104b7a12#code) refuses a caller that has code. No other function returns a deposit to its owner.
 - [An account](https://etherscan.io/address/0x5853ed4f26a3fcea565b3fbc698bb19cdf6deb85) with 10 DAI in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes

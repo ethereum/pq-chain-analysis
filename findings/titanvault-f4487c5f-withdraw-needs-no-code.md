@@ -218,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the lock and fee, the owner's token withdrawal, removeOddTokens, the reward claims and both stakers re-run at the block; the reward-claim wording corrected."
   claims: "5f0299f6d9a2fcb14facfe4e9150bb05fc33a746e4d8ab7b882cc73aba327de8"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the lock and fee, the owner's token withdrawal, removeOddTokens, the reward claims and both stakers re-run at the block; the reward-claim wording corrected."
+  claims: "f898fb9e991b826ce8a1b422373cbe12161c63c47a2b36778557d9c5ad0841fc"
 related: []
 ---
 
@@ -227,7 +233,7 @@ TITANVault keeps the LP tokens that users put in and gives them back only to the
 
 ## Evidence
 
-- [unstake](https://etherscan.io/address/0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d#code) refuses any caller that has code. No other function returns a stake to its owner.
+- [unstake](https://etherscan.io/address/0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d#code) refuses a caller that has code. No other function returns a stake to its owner.
 - [The contract](https://etherscan.io/address/0xf4487c5ff9e911ebb32f429b00264a4b27f39f9d#code) lets 0x8a65c2ca take out 14.2714 LP tokens today, but not once that account has code.
 
 ## Reviewer notes

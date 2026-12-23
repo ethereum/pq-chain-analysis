@@ -244,6 +244,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the cliff, the staked total, the owner, the owner's rescue and the coded staker re-run at the block; no other function pays the stake."
   claims: "11e7e09c5882176e2dcf7aebcd04415d223854db269dc9b4e8b8384b4c7c4c1b"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the cliff, the staked total, the owner, the owner's rescue and the coded staker re-run at the block; no other function pays the stake."
+  claims: "773f6ea0bda172ca63930d4ab5b1e6bbb975eedb4ec591a0321ff0d1ed8f1962"
 related: []
 ---
 
@@ -253,7 +259,7 @@ This DYP farm keeps the DYP/USDT LP tokens that users put in and gives them back
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x86690bbe7a9683a8bad4812c2e816fd17bc9715c#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x86690bbe7a9683a8bad4812c2e816fd17bc9715c#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x1b50afed405c9930eae5fb3803418b03f9615b1c) with 1.45163e-08 DYP/USDT LP tokens in it already has code, a delegation. Its emergencyWithdraw call is refused today.
 
 ## Reviewer notes

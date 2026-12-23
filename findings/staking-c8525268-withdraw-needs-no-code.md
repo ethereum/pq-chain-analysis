@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 20% fee, the lock and period end, the owner's rescue and all 5 stakers' stakes and codes re-run at the block."
   claims: "3d61952c9cad59acbad15c0cfef284b9b9b6d5e1ebdd94a6287905616ed295be"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 20% fee, the lock and period end, the owner's rescue and all 5 stakers' stakes and codes re-run at the block."
+  claims: "4466b1168c73f53612dd325be59ef44d35941cb7aa8fd0369fdc8d825d7aca8e"
 related: []
 ---
 
@@ -223,7 +229,7 @@ This OBTC staking pool keeps the OBTC that users put in and gives it back only t
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xc8525268ca10c349f229b93a6a5c39866e1caf1c#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xc8525268ca10c349f229b93a6a5c39866e1caf1c#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [The contract](https://etherscan.io/address/0xc8525268ca10c349f229b93a6a5c39866e1caf1c#code) holds 1,908.69 OBTC. 0xbbe24e13 can take out 100 OBTC today, but not once its account has code.
 
 ## Reviewer notes

@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the cliff, the staked total, the owner and the owner's rescue refusing the token re-run at the block; no other function pays the stake."
   claims: "db20b0e6ce6201d59c67f43dbf911b5e11ccc965ef3116387e8b940514e62416"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the cliff, the staked total, the owner and the owner's rescue refusing the token re-run at the block; no other function pays the stake."
+  claims: "81e99fc693c0650bae7748483bbba91749bcfcf448826c3056faa9e3b7da00be"
 related: []
 ---
 
@@ -210,7 +216,7 @@ This DYP farm keeps the DYP/WETH LP tokens that users put in and gives them back
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x0b0a544ae6131801522e3ac1fbac6d311094c94c#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x0b0a544ae6131801522e3ac1fbac6d311094c94c#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [The contract](https://etherscan.io/address/0x0b0a544ae6131801522e3ac1fbac6d311094c94c#code) holds 153.703 DYP/WETH LP tokens. 0xbdf8b6fa can take out 43.4439 DYP/WETH LP tokens today, but not once its account has code.
 
 ## Reviewer notes

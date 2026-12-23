@@ -406,6 +406,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the lock and fee, the 1.74 ETH, the owner's token withdrawal, the reward claims and every one of the 11 coded stakers re-run at the block."
   claims: "eb42e1d01bc529046f22bdc2665bc68fd2f694c0f0a29490bf62e1501f505edc"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the lock and fee, the 1.74 ETH, the owner's token withdrawal, the reward claims and every one of the 11 coded stakers re-run at the block."
+  claims: "0ad4729e62681b890fe9c6ab050ed54e4bf6e488db18e9185d46a3f6b5adee4b"
 related: []
 ---
 
@@ -415,7 +421,7 @@ YZYVault keeps the YZY/WETH LP tokens that users put in and gives them back only
 
 ## Evidence
 
-- [unstake](https://etherscan.io/address/0x0a5a0a14419f9db1da68cf2f550720e5df49d4fe#code) refuses any caller that has code. No other function returns a stake to its owner.
+- [unstake](https://etherscan.io/address/0x0a5a0a14419f9db1da68cf2f550720e5df49d4fe#code) refuses a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0xac5373587b5187346e25c1b0b47d60a7c2d22e21) with 1.13536 YZY/WETH LP tokens in it already has code, a delegation. Its unstake call is refused today.
 
 ## Reviewer notes

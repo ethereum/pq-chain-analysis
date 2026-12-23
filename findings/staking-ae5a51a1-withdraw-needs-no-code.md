@@ -279,6 +279,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the fee, the lock, the owner's rescue and every coded staker's stake and code re-run at the block; no other function pays the stake."
   claims: "7ee3f2c42537673bf8ef576bb28d00aa856fec71bc187eb1a69b8397332bbd45"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the fee, the lock, the owner's rescue and every coded staker's stake and code re-run at the block; no other function pays the stake."
+  claims: "cbc72b6cafd809027c41a65e6473231e86087b3375a78bce7c5d721508f75cef"
 related: []
 ---
 
@@ -288,7 +294,7 @@ This BONES staking pool keeps the BONES that users put in and gives it back only
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xae5a51a160d896cd24f96f270ea5569cb3211038#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xae5a51a160d896cd24f96f270ea5569cb3211038#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x253d51ed1f82fa31c949680e4bfd29ccad3c5cfd) with 1 BONES in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes

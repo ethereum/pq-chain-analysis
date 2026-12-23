@@ -272,6 +272,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 30% fee, the lock and period end, the owner's rescue and the coded stakers' stakes and codes re-run at the block."
   claims: "9766f28437fcf3a013adeb1a780d9b3fd831ba9b787ce30d6f03c1b2466639a2"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the 30% fee, the lock and period end, the owner's rescue and the coded stakers' stakes and codes re-run at the block."
+  claims: "7ffd2629e7fc0f079af7cee8b8a2c6e1d4ad7e85b49441a31650623822c0b218"
 related: []
 ---
 
@@ -281,7 +287,7 @@ This RAID staking pool keeps the RAID that users put in and gives it back only t
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x28e2be87dbf6a1cb35069fe9ee1f9f1f4e1535b8#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x28e2be87dbf6a1cb35069fe9ee1f9f1f4e1535b8#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x80040a54188e9744412d3f4a13ca98790116d996) with 838 RAID in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes

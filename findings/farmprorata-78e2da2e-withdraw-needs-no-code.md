@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the cliff, the staked total, the owner and the owner's rescue refusing the token re-run at the block; no other function pays the stake."
   claims: "cc9a2ab9afbfa8be3855d7bbc6009eb5b1a9233a22b812e5356a5c58e98d0e3c"
+- who: "skylenet:T-01a29ffa-0ffe-7673-b78b-27f91ffc8a5c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gates on withdraw and emergencyWithdraw, the cliff, the staked total, the owner and the owner's rescue refusing the token re-run at the block; no other function pays the stake."
+  claims: "659de28bf21fa74e8e5a890ff1d5a4a7bc02a9b04361309bfea1e180bc9f1883"
 related: []
 ---
 
@@ -210,7 +216,7 @@ This DYP farm keeps the WBTC/DYP LP tokens that users put in and gives them back
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x78e2da2eda6df49bae46e3b51528baf5c106e654#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0x78e2da2eda6df49bae46e3b51528baf5c106e654#code) refuse a caller that has code. No other function returns a stake to its owner.
 - [The contract](https://etherscan.io/address/0x78e2da2eda6df49bae46e3b51528baf5c106e654#code) holds 7.92108e-05 WBTC/DYP LP tokens. 0x20391ade can take out 4.61206e-05 WBTC/DYP LP tokens today, but not once its account has code.
 
 ## Reviewer notes
