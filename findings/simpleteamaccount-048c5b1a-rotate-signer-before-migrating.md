@@ -4,8 +4,8 @@ format: 2
 title: Team account refuses its ECDSA keys once their accounts take real code
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks unless a key holder moves its account to real code, and the account can replace the
-  key first.
+justification: Keys are recovered in ERC-4337 validation, where their accounts cannot vouch; only the account
+  can replace them.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -28,6 +28,7 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
+unfixed: no-vouch
 action: Replace each stored ECDSA key, and the verifier, through the account itself before that key's account takes
   real code.
 evidence_level: source
@@ -118,6 +119,31 @@ checks:
   has: msg.sender == address(entryPoint())
   says: the account's execution requires the caller to be its entry point
   for:
+  - what
+- id: validation
+  source: '0x83e759df2550d0cb1714f095d208ad7225fda56a'
+  file: contracts/core/BaseAccount.sol
+  lines:
+  - 35
+  - 43
+  has: validationData = _validateSignature(userOp, userOpHash);
+  says: the entry point's call to validateUserOp runs the signature check, where the signer's own account code
+    cannot run first
+  for:
+  - evidence-1
+  - evidence-3
+  - justification
+  - what
+- id: validation-entry
+  source: '0x83e759df2550d0cb1714f095d208ad7225fda56a'
+  file: contracts/core/BaseAccount.sol
+  lines:
+  - 49
+  - 53
+  has: msg.sender == address(entryPoint()),
+  says: only the entry point can call the account's validation, which a bundler reaches through the entry point
+  for:
+  - justification
   - what
 - id: verifier-set
   call: '0x048c5b1ad277c2755eece03692e23fd7db813922'
@@ -254,39 +280,47 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 23 checks re-run at the block pass: recovery against the stored key and verifier in verified source, onlySelf setters behind the entry-point guard, verifier an unused EOA, and the 183-byte proxy with an empty admin slot and no upgrade selector."
   claims: "d1a2d2706ee604505e5143cf84a262c5845c3d26d11e6ec349c3023a6c8379df"
+- who: "skylenet:T-01a29996-0694-73da-bc6d-635ac760fed2, Amazon Ergo"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp runs the signature recovery in the entry point's call, where the signer's account cannot run first to vouch; the onlySelf setters need a signed operation, and every check re-ran at the block."
+  claims: "1b1f87c33b771da6b4d238797ccee507747df559fbbc66491c3d2944b0c19dbd"
 related: []
 ---
 
 ## What happens
 
-This account executes only what a key from its stored signer set approves. A stored ECDSA key, and the verifier co-signing member operations, are refused once their accounts take real code. Keys are replaced only through the account, so a sole working key that migrates first locks the account.
+This account executes only what a stored key approves, checked in the entry point's validation of a bundler's transaction. Once a stored ECDSA key's account takes real code, it cannot vouch there, and only the account can replace it, so a sole working key that migrates first locks the account.
 
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0x83e759df2550d0cb1714f095d208ad7225fda56a#code) recovers each ECDSA signature against the stored key or verifier; a 7702 delegation still recovers.
 - The [account](https://etherscan.io/address/0x048c5b1ad277c2755eece03692e23fd7db813922) is initialized with a stored verifier, holds no ETH, and its operation counter stands at zero.
+- [validateUserOp](https://etherscan.io/address/0x83e759df2550d0cb1714f095d208ad7225fda56a#code) runs the signature check in the entry point's call, where the signer's own account code cannot run first to vouch.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Operations reach this account only through its entry point, which the validation entry requires as caller. Validation takes the signer id from the first 32 bytes of the operation's signature data and loads that entry from the stored signers mapping; an unknown id reverts 'account: unauthorized'. If the entry's second word is zero, the stored key is an ECDSA address: an owner is approved when the recovered signer of the signed operation hash equals the stored address; a member must additionally carry the stored verifier's ECDSA co-signature over hash(operation hash, signer id). If the second word is nonzero, the stored key is a WebAuthn passkey: an owner is verified with P-256 alone, and a member again needs the verifier's ECDSA co-signature. The recovery library calls the precompile with all remaining gas and reverts when it returns nothing, which under EIP-8151 happens once the recovered account holds real code; an EIP-7702 delegation still recovers. setWebAuthnSigner, setECDSASigner, deleteSigner and setVerifier require a call from the account itself, reachable only through execute and executeBatch from the entry point. State at block 26,438,999: initialized (flag 2), verifier 0xe3A89ace417BEee36A1B57564bA4E08943124864 (an EOA that has sent no transaction), entry point 0x0000000071727De22E5E9d8BAf0edAc6f37da032, no ETH, operation counter 0; the proxy is 183 bytes with an empty admin slot and no upgrade selector, so the code cannot be changed.
+Operations reach this account only through its entry point, which validateUserOp requires as caller: a bundler sends the transaction, and the entry point calls validation, so a stored signer's account code cannot run first to vouch. Validation reads the signer id from the first 32 bytes of the operation's signature data and loads that entry; an unknown id reverts 'account: unauthorized'. A zero second word marks an ECDSA key: an owner is approved when the recovered signer of the operation hash equals the stored address, and a member also needs the stored verifier's ECDSA co-signature. A nonzero second word marks a WebAuthn passkey, verified with P-256; a member again needs the verifier's co-signature. The recovery library calls the precompile with all remaining gas and reverts when it returns nothing, as under EIP-8151 once the recovered account holds real code; an EIP-7702 delegation still recovers. The signer and verifier setters require the account itself as caller, reachable only through execute and executeBatch from the entry point. State at block 26,438,999: initialized (flag 2), verifier 0xe3A89ace417BEee36A1B57564bA4E08943124864 (an EOA, no transaction), no ETH, operation counter 0; the 183-byte proxy has an empty admin slot and no upgrade selector, so the code cannot be changed.
 
 ### Checks
 
+- Amended EIP-8151: the keys are recovered in validateUserOp, which only the entry point calls in a bundler's transaction (validation, validation-entry), so the signer's account cannot vouch: unfixed: no-vouch. The onlySelf setters need a signed operation, so they cannot replace a migrated key.
 - Header facts: this address alone, at block 26,438,999; 23 addresses run this code.
 - Ruled out: No ERC-1271 path: the validation asks only the signature precompile and the stored entries (lines 231-298), so a signer whose account already holds real code has no fallback here.
-- Ruled out: Whether the stored signers are ECDSA keys or WebAuthn passkeys, and whether any of their accounts already holds real code, is only in the initialization events - asked as a question; the verifier holds no code.
-- Ruled out: No fixed-gas or signed-gas-limit fault: each recovery is given all remaining gas, and the account has executed no operations.
-- Ruled out: The account is dormant: it holds no ETH and its operation counter is zero, so nothing is locked today; the keys are live and the setters work, so the path is open.
+- Ruled out: which stored signers are ECDSA keys or passkeys, and whether any already has code, shows only in the initialization events; asked as a question, and the verifier holds no code.
+- Ruled out: fixed gas and a current lock: each recovery gets all remaining gas, and the account holds no ETH with operation counter zero, so nothing is locked today; the keys are live and the setters work.
 - Ruled out: Other addresses run this code and are their own rows; every check here reads this address's state at block 26,438,999.
 
 ### Questions
 
-- Which signer keys this account stores - ECDSA addresses or WebAuthn passkeys, and whose accounts they are - shows only in the initialization and signer-set events; read them to name the holders the rotation notice is for.
-- Whether any stored signer's account already holds real code, which would make the refusal current rather than pending (the verifier's account holds none at the block).
+- Which stored signers are ECDSA keys or WebAuthn passkeys, and whose accounts they are, shows only in the initialization and signer-set events.
+- Whether any stored signer's account already holds real code, which would make the refusal current (the verifier's holds none at the block).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: sorted: ERC-4337 validation cannot run the signer's account first; kept with unfixed: no-vouch.

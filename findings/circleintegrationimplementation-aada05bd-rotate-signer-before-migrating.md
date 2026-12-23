@@ -120,6 +120,14 @@ checks:
   says: Wormhole's own SDK lists this address as the Ethereum Circle integration
   for:
   - project
+- id: project-source
+  source: '0x37f26277b1927c6bedbd94e5c21c337a706af31c'
+  file: src/circle_integration/CircleIntegration.sol
+  line: 7
+  has: import {IWormhole} from "wormhole/interfaces/IWormhole.sol";
+  says: the implementation's verified source is built on Wormhole's own package
+  for:
+  - project
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol
@@ -198,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: caller (CircleIntegration.sol 174) makes the mint recipient submit; ecdsa, quorum 13/19 and current-only settle that guardians alone sign and rotate"
   claims: "eec353778f04c831e4d62d7fb08e5d900f0f67eaabfd539051a5b2fffcb8a33c"
+- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim still holds at block 26,660,000: the redemption, verification, upgrade and quorum checks all re-run ok, and the project claim (wormhole) is now backed by a re-run source check naming Wormhole's own package in the verified implementation, not only the prior ref. No other finding at this address covers the same issue (PQ-5 is a different pattern)."
+  claims: "590c6998a3c361343c7fa8100ae49c3da570b33b24aa4a85533682b97ddb19e1"
 related:
 - circleintegrationimplementation-aada05bd-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -235,3 +249,4 @@ redeemTokensWithPayload (CircleIntegration.sol 158-190) requires the caller to b
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: justification corrected in review: the mint recipient submits the redemption, not a relayer; the guardians still cannot vouch there.
+- 2026-12-22: team name backed by a re-run check (#4199).

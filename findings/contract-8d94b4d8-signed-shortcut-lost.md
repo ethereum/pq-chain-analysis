@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Call the account directly from the owner once it has real code, or upgrade first to code that asks the owner
   by ERC-1271.
 evidence_level: bytecode
@@ -210,6 +211,11 @@ checks:
   says: the second operation's handleOps transaction went to the entry point and succeeded
   for:
   - evidence-3
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -243,12 +249,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node checks settle it: validateUserOp rejects a non-owner signature (stranger, cmp), no isValidSignature (noerc), and the owner's direct execute and upgradeTo succeed (execowner, upgowner)."
   claims: "85beb48b0c7fbe79dfaef38d560bb0f8779cbea2bc7184ed1e34f64c0fe73a0c"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "b6f2684e93ec2473e3e34db9ac1b4103637edef8dfda730d5b9b79897dbf6845"
 related: []
 ---
 
 ## What happens
 
-This account runs operations from its entry point only with an ECDSA signature of its owner key. If the owner's account takes real code, those signatures stop counting; an EIP-7702 delegation keeps working. The owner can still call the account directly to move its ETH or upgrade it.
+This account runs operations from its entry point only with an ECDSA signature of its owner key. If the owner's account takes real code, those signatures stop counting; the owner can still call the account directly to move its ETH or upgrade it, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -275,3 +287,4 @@ The address is an EIP-1967 proxy to unverified ERC-4337 account code (0x323e…3
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

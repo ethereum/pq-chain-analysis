@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Call execute directly, or upgrade to logic with another owner, before the owner's account takes real code.
 evidence_level: bytecode
 checks:
@@ -154,6 +155,18 @@ checks:
   - action
   - justification
   - what
+- id: validate-sel
+  bytecode: '0x134ede251322ac66ceaf97dddc0031b2f59f5b88'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -181,12 +194,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ERC-4337 v0.6 SimpleAccount copy (unverified, bytecode): ECDSA only, no ERC-1271, no owner setter, initialize locked; the live owner (0xddd6..., 5,835 txs) can call execute and upgradeTo directly, ..."
   claims: "6a892c5fd9ff399b71cfb9f59cc6a896f36fc2d284eb2a78b16787a5accd21d8"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "2ecd9d6d9e5ae4a2b553e6525e684a5b8f97cd430e02248963829b57789463c5"
 related: []
 ---
 
 ## What happens
 
-This account runs user operations from the ERC-4337 entry point only when they are signed by its stored owner with ECDSA; it has no ERC-1271 route. If the owner's account takes real code, its signed operations stop; the owner can still call execute directly, and an EIP-7702 delegation keeps working.
+This account runs entry-point user operations only when they are signed by its stored owner with ECDSA; it has no ERC-1271 route. If the owner's account takes real code, its signed operations stop; the owner can still call execute directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -213,3 +232,4 @@ The address is a 232-byte ERC-1967 proxy of an unverified implementation (0x134e
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.
