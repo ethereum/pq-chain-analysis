@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
+unfixed: no-vouch
 action: Add a replacement with addSigner and remove the old key with removeSigner before a signer's account takes
   real code.
 evidence_level: bytecode
@@ -173,6 +174,18 @@ checks:
   for:
   - evidence-2
   - what
+- id: validate-sel
+  bytecode: '0x43d25e828e12492202769d014d3d66e934416abf'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -196,12 +209,18 @@ reviews:
     to real code stops counting; an EIP-7702 delegation keeps working. Its EntryPoint deposit is empty, so it sponsors
     nothing until refilled. Add a replacement with addSigner and remove the old key with removeSigner before a signer''s
     account takes INFORMATIONAL PQ-17 (candidate), kept from the old entry. Refuter agree.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer key in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "333e2fad6d6426e6b4698eda946868d3eecf5ee49b05d62948e9ce73e912c1c4"
 related: []
 ---
 
 ## What happens
 
-This paymaster sponsors users' gas when one of its stored signer keys signs the operation with ECDSA. A signer that moves its account to real code stops counting; an EIP-7702 delegation keeps working. Its EntryPoint deposit is empty, so it sponsors nothing until refilled.
+This paymaster sponsors users' gas when one of its stored signer keys signs the operation with ECDSA. A signer that moves its account to real code stops counting; no vouch can be set in the bundler's validation. Its EntryPoint deposit is empty, so it sponsors nothing until refilled.
 
 ## Evidence
 
@@ -230,3 +249,4 @@ The code is unverified; read from the implementation's bytecode. validatePaymast
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

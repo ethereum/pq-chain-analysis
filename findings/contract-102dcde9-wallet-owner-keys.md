@@ -417,6 +417,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The EIP-7702 delegation, stored EOA owner (nonce 2) and own-key ecrecover to ADDRESS are read at the block; the owner runs calls from the account and no ERC-1271 path exists."
   claims: "6bc22a840eec8f76cafb24252dd439e8126740b43bee934b1b386794eb4cfcf2"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's facts, bytecode and node calls hold on the re-run checks after the unbacked header clauses were dropped."
+  claims: "95a9a98b04a8115acdfea46f994a6324d7ebd0396b69a748c70b1ddce30f1575"
 related: []
 ---
 
@@ -444,7 +450,6 @@ This account runs wallet logic by an EIP-7702 delegation. Its stored owner and t
 - Ruled out: a fixed gas amount on ecrecover: the call forwards all remaining gas (recover).
 - Ruled out: another authority: executor is zero at the block (exec-slot) and only the owner sets it (set-dest-other, transfer-other); sweepDestination is zero (sweep-dest) and sweep reverts until the owner sets a destination (sweep-dest-required).
 - Ruled out: an upgrade path in the logic: no upgradeTo selector (no-upgrade) and no DELEGATECALL; the account's own key can replace the delegation, which is the holder's migration.
-- Ruled out: the other copy of this code: the dossier's row counts two addresses running this code; this card is this address alone.
 - Ruled out: a fault usable today: none found; the only authorities are the stored owner and the account's own key.
 
 ### History

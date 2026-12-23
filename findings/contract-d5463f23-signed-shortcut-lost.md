@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 evidence_level: bytecode
 checks:
 - id: entry-const
@@ -193,6 +194,18 @@ checks:
     flow for a real-code owner
   for:
   - what
+- id: validate-sel
+  bytecode: '0xd5463f233c18ba404a79fe9da202d086b5599fe7'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -229,12 +242,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sig-compare held live: with a signature the precompile rejects, the wallet's single shared ecrecover site reverts 0xf645eedf (ECDSAInvalidSignature), so the signed flow stops; the owner's execute call still succeeds at the block."
   claims: "b9644e40904e5284fbfe62ffae2359723f7546544ad8d2e00e8c0419b9bc9c15"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the signature-free direct execute path is the card's own point."
+  claims: "eccd7afb5efe0a16f91c3d3f9bdd9a05c8c9a8da8cd45102e037cd3dbaf9b344"
 related: []
 ---
 
 ## What happens
 
-This entry-point wallet accepts an operation only if its signature recovers to its stored owner. Once that owner account takes real code the signed flow stops, but the owner keeps a signature-free direct execute path. Both guardians can rekey; the wallet holds about 0.001 ETH.
+This entry-point wallet accepts an operation only if its signature recovers to its stored owner. Once that owner account takes real code the signed flow stops, but the owner keeps a signature-free direct execute path, and no vouch can be set in the bundler's validation. Both guardians can rekey.
 
 ## Evidence
 
@@ -265,3 +284,4 @@ validateUserOp recovers the operation signature with the single ecrecover call (
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -69,11 +69,21 @@ checks:
   - '0x0000000000000000000000000000000000000000000000000000000000000001'
   override:
     '0x00000000000000000000000000000000000a11ce':
-      code: '0x7f1626ba7e00000000000000000000000000000000000000000000000000000000600060206000f3'
+      code: '0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3'
   reverts: true
   says: permit reverts for an owner whose code answers the ERC-1271 magic value
   for:
   - what
+- id: stub-answers
+  call: '0x00000000000000000000000000000000000a11ce'
+  data: '0x1626ba7e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x00000000000000000000000000000000000a11ce':
+      code: '0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3'
+  is: '0x1626ba7e00000000000000000000000000000000000000000000000000000000'
+  says: the stub in no1271 answers ERC-1271's magic value when it is called
+  for:
+  - notes
 - id: supply
   call: '0x016831ace15582d81b50927d2755a4487acf8082'
   fn: totalSupply()(uint256)
@@ -106,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit requires ecrecover == owner (LiquidityGaugeV6.vy:573), approve needs no signature (:527, approve-call true), no1271 reverts, totalSupply 0 states the dormant path."
   claims: "0841a97d4625eda1d470e0c1e0c03b387173278271d793cf19470d089978bbc2"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit needs ecrecover to return the owner and still reverts with a stub that does answer ERC-1271; approve needs no signature; every check holds at the block"
+  claims: "41c75f4c701b2850ea49e6d96d4e46d30be050384f008cd416f15f11864a56c4"
 related: []
 ---
 
@@ -132,3 +148,4 @@ permit-ec: the signature digest is recovered with ecrecover and compared with th
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4898: the ERC-1271 stub in no1271 never gave the magic value; it is replaced by one that does (stub-answers), and permit still reverts.

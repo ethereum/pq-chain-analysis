@@ -241,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run: the 23-byte delegation, the unverified logic's ecrecover-to-ADDRESS compare and mismatch revert, the account's stored nonce 1 and zero balances hold."
   claims: "02ee462eb6c1401210f0ce2db31474ab77f9d33bf184d254746518f0eea53f17"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's facts, bytecode and node calls hold on the re-run checks after the unbacked header clauses were dropped."
+  claims: "38b766606b54cd42c1b56a7b41551ae875ef91c354b5ea71166910c913866d12"
 related: []
 ---
 
@@ -269,7 +275,6 @@ This address is an EOA (nonce 42) whose code is a 23-byte EIP-7702 delegation to
 - Ruled out: a break under EIP-8151 alone: the recovery forwards all remaining gas (check ecrec), and the account is an EIP-7702 delegation, which EIP-8151 still recovers (check deleg).
 - Ruled out: a missing accepting path: with this code at test address 0x7e5f4552…95bdf a call signed by that address's own key succeeds (check accepts); another signer reverts here (check mismatch).
 - Ruled out: value: the account holds 0 ether, 0 USDC and 0 USDT (checks eth, usdc, usdt); unpriced tokens and NFTs were not ruled out without logs.
-- Ruled out: other copies: this card reads this address's own state only; the header's copies count is the row data.
 
 ### History
 

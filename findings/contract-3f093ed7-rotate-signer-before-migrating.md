@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
+unfixed: no-vouch
 action: Replace a signer with addSigner and removeSigner before that signer's account moves to real code.
 evidence_level: bytecode
 checks:
@@ -103,6 +104,18 @@ checks:
   says: the paymaster has about 0.02 ETH deposited at the EntryPoint to pay sponsored gas
   for:
   - evidence-2
+- id: validate-sel
+  bytecode: '0x3f093ed7e851ddac90b7f77e6580f7343e209d3c'
+  has: 'f465c77e'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -127,12 +140,18 @@ reviews:
     Replace a signer with addSigner and removeSigner before that signer''s account moves to real code. INFORMATIONAL
     PQ-17 (candidate), kept from the old entry. Refuter agree. Reader (overnight rule): whose set to null (no check
     shows whose money it is).'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers a stored signer key in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "474265096bfe90a5f25c5261c1b6759aae9034943512560bb2795089270df1f7"
 related: []
 ---
 
 ## What happens
 
-This paymaster sponsors gas for user operations that a stored signer key approves with an ECDSA signature. A signer whose account takes real code stops counting; an EIP-7702 delegation keeps working. Admin or manager role holders can replace signers.
+This paymaster sponsors gas for user operations that a stored signer key approves with an ECDSA signature; admin or manager role holders can replace signers. If a signer's account takes real code it stops counting; the check runs in the bundler's transaction, so no vouch can be set.
 
 ## Evidence
 
@@ -160,3 +179,4 @@ The code is unverified; this is read from the bytecode (OpenZeppelin-style ECDSA
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

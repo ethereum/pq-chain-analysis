@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 1
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the CTOC out, before giving this account real code; this logic accepts
   no other key.
 evidence_level: source
@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The EIP-7702 account delegates to verified CTOCDelegate, whose executeTransfer moves its tokens only on a raw ecrecover of the account itself, with no ERC-1271 and no unsigned transfer, so taking the logic as real code would lock its 207.98 CTOC. PQ-20 INFORMATIONAL."
   claims: "b9f9bd0d959c01b747076adf523d36f9d99443a2fa467945142226ff6880fb0f"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok). The only change is impact, to liveness: value.usd is 0, and the account's token (207.9751 CTOC, by its balanceOf check) has no market the card shows, which the lead's ruling on #3895 rates liveness. The no-pool search is provenance in History and no claim rests on it. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "583b176118831aea4df71b266aca22bb0860840d69e7adb3878b67067fb8b9c5"
 related: []
 ---
 
@@ -191,3 +197,4 @@ The account's code is an EIP-7702 delegation to CTOCDelegate (verified, solidity
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0, and the CTOC it holds has no Uniswap V2 or V3 pool against WETH at the block, so no market shows it is worth something; the lead's ruling on #3895 (#3895).

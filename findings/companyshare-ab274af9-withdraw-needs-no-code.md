@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 6577
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isHuman gate on withdraw (CompanyShare.sol 82-94), the only ETH send; four team balances read"
   claims: "005e5f69a6e438def98104d50f25f11c347f11cee54e5105be7e6d7618868056"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: the four team accounts read again; whose users to operator, because they are the operator's own."
+  claims: "d207df599509f7c85ac4b56df2a5d2249447184cacd7bdbde0d4ddec5f6c99dc"
 related: []
 checks:
 - id: gate-size
@@ -256,7 +262,9 @@ isHuman reads extcodesize of the caller (CompanyShare.sol lines 12-19) and rever
 ### Checks
 
 - At block 26,663,900: team_(1) is 0xc1cac10cbe165706ce5c4fe5fad076394e8f6394 with 1.746907415068463041 ETH; team_(2) has 2.402987227144591319 ETH, team_(3) 0.048533735276099432 ETH and team_(4) 0.00018252182617555 ETH. withdraw called from WETH reverts with "sorry humans only"; from team member 1, which has no code and has sent 15 transactions, it succeeds; from team member 1 with a state override that gives the account one byte of code it reverts with "sorry humans only". All four team addresses have no code today.
+- Whose: the four accounts are the team the constructor names, and nobody else is owed anything: their 4.1986 ETH and whatever else the contract was sent as the team's share is the operator's.
 
 ### History
 
 - 2026-12-19: read on #3690 from the gist of #3658; scaffolded by tools/new_finding.py at block 26663900.
+- 2026-12-23: #4849: the four team accounts read again; `whose` users to operator, because they are the operator's own.
