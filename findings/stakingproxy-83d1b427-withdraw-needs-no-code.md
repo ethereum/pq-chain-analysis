@@ -374,6 +374,13 @@ checks:
   says: 'one of the 12 coded stakers has its 5IRE stake in pool 1'
   for:
   - notes
+- id: head-code
+  code: '0xb6f077f7360a31d8920793811eb81150ec5d2330'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -386,6 +393,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: notContract gates withdraw (ContractNotAllowed); a staker with code is refused, one without passes; 12 coded stakers read (filed as 11 in places); owner functions pay no stake; proxy owner is live"
   claims: "9430bbb29040ac9db6ec51e691392cb188397c8315273f2ae9e5b75405329f13"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "5bab05e2bfd0fef6c13b250f82f0f5349fff50d0de4038a3b6fc9a0b0b731c25"
 related: []
 ---
 
@@ -404,7 +417,7 @@ This pool keeps the 5IRE that users stake and gives it back only to the staker i
 
 This is a proxy; it runs the code at 0x7b60e885. withdraw(uint256) pays the caller's stake in one pool and carries notContract, which reads the caller's code size and reverts with ContractNotAllowed (0x8cb87168); it also refuses a caller that did not send the transaction itself. The owner's functions add and change pools and pause; none pays out a stake. The proxy keeps its own owner instead of an EIP-1967 admin: upgradeTo and upgradeToAndCall are its owner's alone, 0x66f6ff61, an account without code that has sent transactions and also owns the pool. Only its upgrade would let an account with code out in place; nothing obliges it to.
 
-At the block, 143 accounts have 8,986,208 5IRE staked in 6 pools; 12 of them have code, all of it EIP-7702 delegations, with 3,320,367.41 5IRE. The contract holds 8,986,308 5IRE. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay.
+At the block, 143 accounts have 8,986,208 5IRE staked in 6 pools; 12 of them have code, all of it EIP-7702 delegations, with 3,320,367.41 5IRE. The contract holds 8,986,308 5IRE. A delegated account can clear its delegation with its key and then leave; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 12 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -417,3 +430,4 @@ At the block, 143 accounts have 8,986,208 5IRE staked in 6 pools; 12 of them hav
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
