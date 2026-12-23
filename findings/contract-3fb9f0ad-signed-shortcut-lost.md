@@ -2,7 +2,7 @@
 id: contract-3fb9f0ad-signed-shortcut-lost
 format: 2
 title: 'Users with real code could not have their USDC swapped without gas here'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only a user''s own move to real code breaks its signed swap; it can still swap the USDC itself.'
 category: migration-notice
@@ -83,6 +83,16 @@ checks:
   min: 71
   says: 'the relayer is an account that sends transactions'
   for: [notes]
+- id: test-key-code
+  code: '0x1510410a52e7b9d8fabc32c0dacf4422806934dc'
+  is: empty
+  says: 'the test account has no code at the block'
+  for: [what, evidence-1, notes]
+- id: test-key-nonce
+  nonce: '0x1510410a52e7b9d8fabc32c0dacf4422806934dc'
+  is: 0
+  says: 'the test account has sent no transaction'
+  for: [notes]
 - id: no-1271
   bytecode: '0x3fb9f0ad173998fff2926e437744302458e5f759'
   has: 1626ba7e
@@ -98,14 +108,20 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a367-4ce7-70b8-b63a-8c3a18ad84d3, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The relayer's swap passes with a test key's signature and 5 USDC set; an altered digit reverts, the user's call reverts, and the relayer has no code, so the signer cannot vouch."
+  claims: "517b5d583ef0167690037722c378b710eec5ce0149bf804d671f0a72cf4af935"
 related:
 - contract-69886d67-signed-shortcut-lost
 ---
 
 ## What happens
 
-This helper can swap a user's USDC for ETH on the user's signature, so the user needs no ETH for gas. Only one relayer can submit it. If the user's account takes real code, the signature is refused, and the user cannot send the call to vouch in it. Nobody has used this copy yet.
+This helper can swap a user's USDC for ETH on the user's signature, so the user needs no ETH for gas. Only one relayer can submit it. If the user's account takes real code, the signature is refused, and the user cannot send the call to vouch in it. It can still swap its USDC itself.
 
 ## Evidence
 
@@ -118,7 +134,7 @@ This helper can swap a user's USDC for ETH on the user's signature, so the user 
 
 The runtime code is byte for byte that of contract-69886d67, which is in use and has a confirmed card. 0xcc72ef2d wants the constant relayer 0x4e9d55f1 as caller (0x3c20627b), recovers an EIP-712 swap intent with ecrecover and compares it with the user (0x8baa579f). It takes the USDC by a permit, swaps it in a Uniswap v3 pool and pays the recipient in ETH.
 
-State: usable at the block, with nothing to set up. The relayer deployed this copy in block 26,045,425, and nothing has called it since.
+State: usable at the block, with nothing to set up.
 
 ### Checks
 
@@ -128,11 +144,12 @@ State: usable at the block, with nothing to set up. The relayer deployed this co
 - owner() and admin() at block 26,660,000: no answer
 - Sourcify and Etherscan for 0x3fb9f0ad173998fff2926e437744302458e5f759: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
-- The swap was run as a read-only call with a test account's own signatures; only its USDC balance was set in the call.
+- The swap was run as a read-only call with the signature of test account 0x1510410a (no code, no transactions); only its USDC balance was set in the call.
 - Ruled out: a setter for the relayer, a pause, an upgrade: the code has none.
-- Calls were looked for in Xatu's traces, from its creation on: none.
+- The relayer deployed this copy in block 26,045,425; Xatu's traces show no call to it from its creation on.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4853: #4793 had set this copy aside because nothing called it. The lead's ruling on #4844: that nothing has called an address is no reason to leave it out.
+- 2026-12-23: confirmed for #4857: the signed swap passes at this address with a test key and its USDC balance set; only the constant relayer can send it, and it has no code.
