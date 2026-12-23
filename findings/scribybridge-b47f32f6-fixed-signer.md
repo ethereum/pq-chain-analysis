@@ -2,7 +2,7 @@
 id: scribybridge-b47f32f6-fixed-signer
 format: 2
 title: Bridge users get no refund once the fixed co-signer's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A refund needs one fixed key's signature; with real code there it is refused; users can't vouch for it or replace it.
 category: migration-notice
@@ -39,7 +39,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a1ca-9322-725e-96ea-38c8283c4753, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Refund pays the requester only with the immutable co-signer's signature; the test-key run passes, the real signature fails against it, and the losing requester cannot make the key vouch or replace it."
+  claims: "94174834ea769e57320b3180e9268f6b938abbfaab2fac4ac6c559f38ec5f38f"
 related: []
 unfixed: third-party
 checks:
@@ -61,7 +67,7 @@ checks:
   file: contracts/ScribyBridge.sol
   has: _requireCosigner(_refundDigest(id, token, requester, amount), cosignerSig);
   line: 508
-  says: refund requires the co-signer's signature and has no caller check
+  says: refund requires the co-signer's signature and does not restrict who sends it
   for:
   - what
   - evidence-1
@@ -99,6 +105,12 @@ checks:
   says: the co-signer's address
   for:
   - evidence-2
+  - notes
+- id: cosigner-code
+  code: '0xe1c7290517a3eb301d703eb1e6a01d829ee20134'
+  is: empty
+  says: the co-signer's account has no code at the block
+  for:
   - notes
 - id: refund-ok
   call: '0xb47f32f62cd89b2c948f6addcc840575d2cea364'
