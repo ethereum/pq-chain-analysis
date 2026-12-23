@@ -2,7 +2,7 @@
 id: contract-164fe081-fixed-peers
 format: 2
 title: Bridge withdrawals lock for good if its one fixed peer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until a peer's account takes real code; no function replaces a peer, and users can't make a peer vouch.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 30
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -164,7 +164,7 @@ checks:
   tx: "0x3f2e8e077606ed838b1292464d6893dde48f191dccc0b9073ef5511104ae3ec3"
   to: "0xffef454230bd8ae8d13060d02729047fc68db62a"
   ok: true
-  says: a withdrawal signed by the peers, sent by a user's relay or a user, paid out in 2018
+  says: a withdrawal signed by the peers paid out in 2018
   for:
   - what
   - notes
@@ -206,19 +206,53 @@ checks:
   says: the owner disabled adding peers in 2018
   for:
   - evidence-2
+- id: direct
+  tx: "0xaa76547dafc67373fc967bdbad9560d3c2489debe7aa763b1344f5f74b4e7820"
+  to: "0x164fe081694ccf1963060f3d1ae34ced15629416"
+  ok: true
+  says: 0x0c9fbc1d sent 0.01 ETH straight to the contract, not through a relay
+  for:
+  - whose
+  - notes
+- id: owner-funded
+  tx: "0x1369903a3da523f34c656f6646be8a849c7c3c843de4bc18211f3545789f4d99"
+  to: "0x180b900f9e08fef6fb8d93e0b77359c9e3071d41"
+  ok: true
+  says: 0x0c9fbc1d funded the owner's account before the owner deployed this contract
+  for:
+  - whose
+  - notes
+- id: owner-nonce
+  nonce: "0x180b900f9e08fef6fb8d93e0b77359c9e3071d41"
+  is: 48
+  says: the owner's nonce is 48
+  for:
+  - notes
+- id: owner-code
+  code: "0x180b900f9e08fef6fb8d93e0b77359c9e3071d41"
+  is: empty
+  says: the owner is a plain account
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: "skylenet:T-01a2a021-da13-7727-97af-f6a0ab72548e"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The code's only write to the peers mapping sets an entry to 1 behind addPeer, which now reverts; the one marked peer has no code and nonce 0, and withdraw has no caller check."
+  claims: "679c4f04a2c5d87da081a61331f32b41392db31ae0db8c227a7b05bcb5f326a7"
 related: []
 ---
 
 ## What happens
 
-This bridge pays out ETH and tokens only when its one peer signs the withdrawal, and users submit that signature. Adding peers is switched off and nothing removes one, so if the peer's account takes real code, every withdrawal fails and what the contract holds stays locked.
+This bridge pays out ETH and tokens only when its one peer signs the withdrawal, and anyone can submit that signature. Adding peers is switched off and nothing removes one, so if the peer's account takes real code, every withdrawal fails and what the contract holds stays locked.
 
 ## Evidence
 
@@ -230,7 +264,7 @@ This bridge pays out ETH and tokens only when its one peer signs the withdrawal,
 
 ### Mechanism
 
-withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag, an unspent txHash and a relay check on from with the registry in slot 5. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 1. It then marks txHash spent and pays to: ETH with a value call, tokens with transfer. Peers are marked only by the internal add behind addPeer, which revert once the owner calls disableAdding; the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH: the owner (0x180b900f, a plain account with nonce 48) can only add tokens. Users deposit to their own relay contract, an operator account sweeps relays into this contract, and a user's relay (or a user) sends withdraw with the peers' signatures. When a peer does not vouch, the user loses the payout and the peer loses nothing: third-party.
+withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag, an unspent txHash and a relay check on from with the registry in slot 5. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 1. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer. Peers are marked only by the internal add behind addPeer, which revert once the owner calls disableAdding; the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH: the owner (0x180b900f, a plain account with nonce 48) can only add tokens. Users deposit to their own relay contract, an operator account sweeps relays into this contract, and withdraw has no caller check: anyone who holds the peers' signatures can send it. Every past one was sent by 0x3ef4e120, through a relay. When a peer does not vouch, the user loses the payout and the peer loses nothing: third-party.
 
 ### Checks
 
@@ -244,9 +278,10 @@ withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) r
 - Disassembly at the block: the peers mapping (slot 1) is written at one SSTORE in the internal add; withdraw writes only slot 3 (spent hashes) and slot 4 (a per-call seen flag it sets and then clears).
 - The withdraw path is live: a withdrawal signed by test keys passes when the peers mapping marks them, and reverts as deployed.
 - Ruled out: an ERC-1271 path; the code has no 1626ba7e and makes no call to a signer.
-- Whose: users. The ETH came from relays that hold users' deposits; the account 0x0c9fbc1d sent ETH to three of this bridge's masters and may be the team's own, which does not change what a deposit here is.
+- Whose: mixed. 0.01 of the 0.02 ETH left was sent straight to the contract by 0x0c9fbc1d, which funded the owner's account and deployed other contracts with this withdraw function, so it is the operator's; the rest came through relays, as deposits that are taken back by a withdrawal (users, by the lead's reading in #4661).
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: judged for task #4673 from the disassembly, the state at the block and calls with overrides.
+- 2026-12-23: #4701: every storage write and call in the code read again. addPeer reverts for the owner and nothing unmarks a peer. whose is mixed, not users: part of the ETH came straight from the team's account. Confirmed.
