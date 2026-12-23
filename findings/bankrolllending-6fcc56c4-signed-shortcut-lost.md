@@ -452,7 +452,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. The older Edgeless bankroll contract, for test servers by its own source: the lender signs a withdrawal, only a casino wallet sends it, and withdraw do"
   claims: "6a7875111617e4811112f0e51990fcf9808d8ed4c9618b43017be44ac01ca1e3"
-related: []
+related: [bankrolllending-6fcc56c4-rotate-signer-before-migrating]
 ---
 
 ## What happens

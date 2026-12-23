@@ -410,7 +410,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Adors, an NFT market: a seller signs a sale order, only the buyer it names can send it, and createFixedListing lists the same NFT directly: PQ-19, INFO"
   claims: "52c2bac447cb42806dc3ffeaa19b94bb9b876925bcfb2dbf7bd9a5f1e099c3b4"
-related: []
+related: [erc721marketplace-a9515eba-entry-by-own-signature-only]
 ---
 
 ## What happens
