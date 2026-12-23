@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Owner 0x0f832545 should call execute directly, or upgrade the account, before moving its own account to
   real code.
 evidence_level: bytecode
@@ -142,6 +143,18 @@ checks:
   says: the account holds no ETH at the block
   for:
   - what
+- id: validate-sel
+  bytecode: '0xacc9d9d99ff62812b80056dbb04a54ae1a052ad4'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -168,12 +181,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode validateUserOp compares ECDSA with the owner, no 1271; owner's direct execute and upgradeTo succeed, others revert"
   claims: "eaf8b5008f1d44dd30b7d0e1663a045782e56c333c6969a12e2aafa63fb5986e"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "a2316333370e0b61d6fb25f58e2882b0f29eb6e04b639568749b8500e8bd5f15"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account runs a user operation when owner 0x0f832545 signs it with ECDSA, or when the owner calls execute itself. If the owner's account takes real code, signed operations stop and direct calls still work; an EIP-7702 delegation keeps both. It holds no ETH; one user operation has run.
+This ERC-4337 account runs a user operation when owner 0x0f832545 signs it with ECDSA, or when the owner calls execute itself. If the owner's account takes real code, signed operations stop and direct calls still work; no vouch can be set in the bundler's validation. It holds no ETH.
 
 ## Evidence
 
@@ -198,3 +217,4 @@ The EIP-1967 proxy runs a SimpleAccount-style implementation (0xacc9d9d9). valid
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

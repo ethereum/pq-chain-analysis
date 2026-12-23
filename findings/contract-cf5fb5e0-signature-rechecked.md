@@ -101,6 +101,38 @@ checks:
   - what
   - justification
   - action
+- id: eth-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xcf5fb5e0d2f61a60e3bc02c23ccdeed87dcf2158'
+  at: 26670000
+  is: '500000000000000'
+  says: the contract's ETH at block 26,670,000
+  for:
+  - notes
+- id: stake-channel
+  call: '0xcf5fb5e0d2f61a60e3bc02c23ccdeed87dcf2158'
+  data: '0x7a7ebd7b6cce6716daec1dd6d71caf8234b10e36a851350f6ef950833064a8ee5bff409c'
+  at: 26670000
+  is: '0x0000000000000000000000004fee624efea3e7a5de9557f29c73eff6645572740000000000000000000000000c87144e486bb855e95bdd5b5ce5ebb1dc87ffde0000000000000000000000000000000000000000000000000001c6bf52634000000000000000000000000000000000000000000000000000000000000000c4e00000000000000000000000000000000000000000000000000000000000000000'
+  says: channels(id) gives sender, receiver, 0.0005 ETH and no settling
+  for:
+  - notes
+- id: stake-sender-code
+  code: '0x4fee624efea3e7a5de9557f29c73eff664557274'
+  at: 26670000
+  is: empty
+  says: the sender has no code
+  for:
+  - notes
+- id: stake-receiver-code
+  code: '0x0c87144e486bb855e95bdd5b5ce5ebb1dc87ffde'
+  at: 26670000
+  is: empty
+  says: the receiver has no code
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
@@ -114,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim 0x7964ea87 and canClaim 0xec8be5b9 recover the sender's signature (decompile lines 88, 289) after the sender's startSettling 0xe62eea47; no owner or upgrade; CRITICAL fits."
   claims: "461ce3af943f692b5e8c65ec35ab91d3e093592284f814c50f2810244b5189b4"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim/canClaim recover the channel sender (ecrecover, can-claim); Stake bullet decodes from stake-channel: 0x4fee624e to 0x0c87144e, 0.0005 ETH = eth-now, not settling; no codes."
+  claims: "b5f80ccacfb9c92de681c2dc70aec3514d890ea06470dcf27457520d7c47a3b3"
 related: []
 ---
 
@@ -138,6 +176,8 @@ claim (0x7964ea87) is callable by the receiver and requires canClaim (0xec8be5b9
 - Scan: not a row of review/ and no card or triage entry names it (tools/find.py).
 - Ruled out: an ERC-1271 path: the code dispatches neither ERC-1271 selector.
 - Ruled out: a fix by an owner or upgrade: neither exists.
+
+- Stake (block 26,670,000): the contract holds 0.0005 ETH (eth-now), all in one channel by sender 0x4fee624e to receiver 0x0c87144e, not settling (stake-channel); neither has code (stake-sender-code, stake-receiver-code).
 
 ### History
 

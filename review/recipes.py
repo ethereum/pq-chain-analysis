@@ -609,7 +609,7 @@ def locked(key: str, d: dict, folder) -> tuple[dict | None, str]:
             + (f": {' and '.join(gone)} at this address" if gone else "") + ". Nothing is held here. "
             + (f"Its code runs at {copy} with that account's own state, which is a row of its own. " if copy else "")
             + "Not used on its own, so not affected here.")
-    draft = {"verdict": "not-affected", "issue": r["issue"], "disproof": {"text": text, "checks": [c["id"] for c in checks]},
+    draft = {"verdict": "not-affected", "issue": r["issue"], "disproof": {"text": text, "checks": [c["id"] for c in checks], "rests_on": "not-in-use"},
              "questions": [], "checks": checks, "copy_in_use": copy, "copies_in_use": [p for p, _ in confirmed]}
     return draft, "fits"
 

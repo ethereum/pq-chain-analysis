@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Call the account directly, or hand ownership to a new key with transferOwnership, before the owner's account
   takes real code.
 evidence_level: bytecode
@@ -90,6 +91,18 @@ checks:
   says: the owner can hand the account to a new owner
   for:
   - action
+- id: validate-sel
+  bytecode: '0xde0adab5be2d01a85120734e38c13a4618007465'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -122,12 +135,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run at the block show an entry-point ECDSA path and a direct execute (and transferOwnership) for the owner, so PQ-19 migration-notice at INFORMATIONAL fits; the ERC-1271 question is open, so the card stays a candidate."
   claims: "c578eb99d77597047d39b50a48368c1ccec049ce70a305ad97ca78355883264e"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "8ac7d6f0b71c61def043157b5c0e78165fe3e93a8ab95e329baa42f5e5c455f9"
 related: []
 ---
 
 ## What happens
 
-This smart account runs operations sent through the ERC-4337 entry point when they carry its owner's ECDSA signature. If the owner's account takes real code, those signed operations stop passing; an EIP-7702 delegation keeps working. The owner can still call the account directly.
+This smart account runs operations sent through the ERC-4337 entry point when they carry its owner's ECDSA signature. If the owner's account takes real code, those signed operations stop; the owner can still call the account directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -153,3 +172,4 @@ The proxy runs an unverified implementation shaped like a SimpleAccount. validat
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

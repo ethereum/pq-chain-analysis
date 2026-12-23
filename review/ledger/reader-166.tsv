@@ -1218,3 +1218,9 @@ at	key	who	step	outcome	detail
 2026-12-21T05:21:33Z	7702-own-key-only|0x43da329f5b8157cebda4f84d0d856ad835fa35ea	reader-166	file	trusted	findings/contract-43da329f-signed-shortcut-lost.md
 2026-12-21T05:21:33Z	7702-own-key-only|0x9d4cc958d1641a6ff25c72ebbe29899cd94f43cc	reader-166	file	trusted	findings/contract-9d4cc958-signed-shortcut-lost.md
 2026-12-21T05:21:33Z	7702-own-key-only|0xe729e3b8bb7826d306e0d7d8ac0933a580f99e93	reader-166	file	trusted	findings/contract-e729e3b8-signed-shortcut-lost.md
+2026-12-21T05:43:09Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	take		
+2026-12-21T05:56:45Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	author	not-affected	not-affected
+2026-12-21T06:21:58Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	refuter	agree	
+2026-12-21T06:37:46Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	refuter	agree	
+2026-12-21T06:38:54Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	reader	removed	Not affected: this address is the EIP-7702 account-logic contract itself (8,029 bytes of real code, nonce 1, 0 ETH), not an account: no proxy, no upgrade path and no owner; its only signature check (ERC-1271 isValidSignature) accepts only a signature recovering to address(this), which no key gives for a deployed contract; the other state-changing entry points are self-only or operator-gated, and no account, proxy or copy is known to run the code. EIP-8151 changes nothing at this address; accounts that delegate to it or take it as real code are separate addresses. Two refuters agreed with no objections.
+2026-12-21T06:39:05Z	7702-own-key-only|0x8fe2ddbf462d8a20ea0c21ea0063912e4c02ea42	reader-166	file	removed	findings/8fe2ddbf-7702-own-key-only.md

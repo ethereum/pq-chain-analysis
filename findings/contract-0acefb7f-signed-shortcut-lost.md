@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Before the owner's account takes real code, act by calling execute directly, or set a new owner key with
   setOwner.
 evidence_level: bytecode
@@ -157,6 +158,11 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -185,12 +191,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp's ecrecover gate on the slot-0 owner, the owner's direct execute/setOwner (exec-direct-owner ok, other reverts) and no 1271 all pass on the node; PQ-19 fits"
   claims: "d4b1cb0f214d63f0bc2dc21d5c304130f82a0e20ab1082bf1a36b8a7c951ce87"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "c0e24885cfe56a5b876ff182deda5281d87617143190be7bd1bc825d1ed22d1a"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account runs a user operation only when ECDSA recovers its stored owner from the signature. If the owner's account takes real code, its user operations fail; an EIP-7702 delegation keeps working. The owner can still call execute or setOwner directly.
+This ERC-4337 account runs a user operation only when ECDSA recovers its stored owner from the signature. If the owner's account takes real code, its user operations fail; the owner can still call execute or setOwner directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -217,3 +229,4 @@ Unverified 3,886-byte ERC-4337 account for EntryPoint v0.6 (0x5ff137d4…2789, a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -83,6 +83,9 @@ For EIP-8151 (PQ-14 to PQ-23, and PQ-35), in this order:
    A `msg.sender == tx.origin` gate is not a loss by itself and is not filed on its own: under EIP-8141 an account with
    code sends its own frame transaction and is `tx.origin`, so the gate locks out only an account that acts through a
    relay (an ERC-4337 bundler), and the act stays open by a direct call (PQ-19 when a signed path beside it is lost).
+   A 2,300-gas transfer that is the holder's only exit is PQ-26 when the holder's own exit is gated by the caller's
+   code size, and PQ-16, PQ-19 or PQ-21 (with their 2,300-gas clause) when a signature is checked on the path. PQ-40
+   is only for a payout with neither.
 4. Then, for a pattern with a `Fixed by` line: whether the amended text covers this contract. Who loses, and is it
    the one who sends the transaction (and can warm the signer) or the one whose account vouches? If not, the card
    says `unfixed` (`AGENTS.md`, "Severity") and stays a finding.
@@ -821,3 +824,143 @@ curve arithmetic.
 
 **Detection:** a 256-byte modulus constant (the RSA-2048 challenge number starts `c7970ceedcc3b075`) in runtime
 code, next to calls to the modexp precompile; then the contracts that call the verifier or name it in storage.
+
+## PQ-39: Secrets published on chain encrypted to RSA keys
+
+**Category:** classical-exposure
+
+**In words:** Publishes on chain a secret encrypted to RSA keys weaker than Ethereum's own; whoever factors the key recovers the secret and acts as its holder.
+
+**Trigger:** rsa-key
+
+A contract stores or emits a ciphertext encrypted to a recipient's RSA public key, and the plaintext is a secret that
+authorises signing or moving value: a validator's key share, a withdrawal secret, an operator's key. RSA keys up to
+2048 bits give at most 112 bits of security, which the December 2026 advisories single out: large classical
+computing may factor them, and a quantum computer does. One recipient, or a threshold of them, decrypts the
+ciphertext and recovers the secret, and whoever holds the secret then acts as its holder. SSV Network is the filed
+case: its network contract emits each operator's RSA-2048 public key in `OperatorAdded` and, for every validator,
+the encrypted shares in `ValidatorAdded`. A threshold of operators' keys (3 of 4, 5 of 7, 7 of 10, 9 of 13) decrypts
+the shares and reconstructs the validator's BLS key, which signs exits, slashable messages and, for a validator with
+0x00 withdrawal credentials, a change of the withdrawal address that takes its stake. The ciphertext and the public
+keys are on chain for good: an upgrade or a key rotation does not retract them, so only rotating the secret itself
+(exiting and re-depositing the validator under a fresh key) or moving the funds removes the exposure.
+
+What tells it apart: PQ-10 trusts RSA signatures an outside issuer makes, verified with `modexp`; here the contract
+verifies no signature and the RSA key only encrypts data published on chain, so the break is decryption, not forgery.
+PQ-6 trusts a BLS aggregate signature the contract checks; here no BLS signature is checked by the contract and the
+recovered BLS key signs for the beacon chain. PQ-7 rests on a trusted setup whose trapdoor lets proofs of false
+statements verify; here the recovered secret is real and the signature it makes is honest, so a new verifier does
+not help. PQ-35 checks a secret revealed on chain through `ecrecover`; here no secret is revealed and no `ecrecover`
+is involved, the ciphertext must be decrypted. PQ-25 breaks on the fork's new validator format; nothing here waits
+for a fork, the ciphertext is exposed today to anyone who factors the keys.
+
+**Detection:** a contract that emits or stores, beside recipients' public keys (for example an `OperatorAdded` event
+carrying a base64 PEM RSA public key), a ciphertext of a fixed public-key-encryption size per recipient (256 bytes
+for RSA-2048); confirmed from the protocol's share-encryption code and event layout that the plaintext is a secret
+and that a threshold of recipients reconstructs a signing key.
+
+## PQ-40: ETH paid only by a 2,300-gas transfer that someone else sends
+
+**Category:** migration-notice
+
+**In words:** Pays a user's ETH only by a 2,300-gas transfer someone else sends; once the user's account has code whose receive does not fit the stipend, the payout fails.
+
+A contract keeps a user's ETH (a prize, a dividend, a refund, a balance) and pays it out only with `transfer` or `send`,
+a `CALL` that forwards the 2,300-gas stipend. No signature is checked on the path and no code-size check on the caller:
+the transfer itself fails once the recipient's account has code whose receive does not fit the stipend. Two cases
+lock the ETH (the owner's ruling of 2026-12-19, #3455):
+
+- Someone other than the holder sends the transaction that pushes the transfer and does not lose by its failure: a
+  keeper, an operator, a round's end paying players, or a caller paying a stored user. The holder's account is cold
+  in that transaction; a proxy wallet reads its implementation slot and delegates to a cold implementation, which
+  costs more than 2,300 gas. The sender has no reason to warm the holder, so the transfer fails and the ETH stays in
+  the contract, or is swept to the operator by the same call.
+- The recipient's code cannot take the stipend even when warm: it writes storage, forwards value, or reverts on
+  receive. The transfer fails even if the holder's own code ran first.
+
+A holder's own withdrawal with `transfer` is not this pattern: the holder's own transaction runs its code first (a
+smart account's execute, an EIP-8141 frame's verification frame, or an access list warms the account and its
+implementation), and a wallet that only forwards to its implementation then takes the stipend. What remains is a push
+someone else sends, or receive code that cannot take the stipend warm.
+
+A push that already fails with nobody migrating is not this pattern: an oracle or keeper that no longer sends it, or a
+recipient whose code already refuses it (rule 1 of "Choosing between patterns").
+
+The holder loses the ETH once its account takes real code (EIP-8298 code in place, or a smart account with code),
+unless it withdraws first or moves to code whose receive fits the stipend. An EIP-7702 delegation is code too:
+resolving it costs the caller nothing, so a cheap receive fits even cold; a delegate whose receive writes storage or
+forwards value fails warm. A harness that executed 55 wallet and delegate receive paths at block 26,660,000 found 49
+take the stipend once warm, 7 fail cold but pass warm (Safe 1.3.0/1.4.1, Coinbase Smart Wallet, AmbireAccount proxy,
+EIP7702Proxy ×2, SemiModularAccountBytecode), and 5 fail even warm: Kernel V2 proxies, EIP7702AccountLogicV2 and
+CTOCDelegate 0xf67b710f revert on any value, and the delegates behind 0x9da26fc2 (0x8a67b502) and 0xb57dda84
+(0x3ae1f70c) need about 6.9-7.2k gas warm ([#3740](https://github.com/ethereum/pq-chain-analysis/issues/3740#issuecomment-7871811465)).
+
+What tells it apart: PQ-26 gates on the caller's code size (`extcodesize(msg.sender) == 0`) and refuses a coded
+account outright; here no code-size check is involved, a coded account passes the caller check, and the 2,300-gas
+transfer to it fails. PQ-16, PQ-19 and PQ-21 rest on the user's ECDSA signature; here no signature is checked on the
+path. PQ-20 is the account's own logic; here the paying logic is another contract's. PQ-14 fixes the gas of a call to
+`ecrecover`; here the stipend is the gas of the ETH transfer itself. A 2,300-gas payout to a recipient the signers
+name in what they sign is not this: they can name an account that takes the stipend.
+
+**Detection:** a `CALL` with the 2,300 stipend (`PUSH2 0x08fc`, `transfer`/`send`) to the caller or a stored user as
+the only way a balance leaves, in code that holds ETH, where the function can be called by someone other than the
+recipient (a keeper, an operator, a round's end) or the recipient's receive code cannot take the stipend even warm;
+confirmed by a call from a third party (or a call with code at the recipient) that fails where the recipient without
+code succeeds.
+
+## PQ-41: An operator's fee transfer that every user withdrawal must pass
+
+**Category:** migration-notice
+
+**In words:** Sends the operator's fee by a 2,300-gas transfer inside each user's withdrawal; once the operator's account has code that refuses it, users cannot withdraw.
+
+A user sells, burns or withdraws in its own transaction, and the same call sends a fee to the operator's wallet with
+`transfer` (or with a `send` whose failure reverts), which forwards the 2,300-gas stipend. If the operator moves that
+wallet to real code whose receive does not fit the stipend, the transfer fails, and with it every user's withdrawal.
+The users did nothing, and their own accounts can be plain. The operator's account is cold in a user's transaction, so
+a proxy wallet that reads its implementation from storage is enough (PQ-40 gives the measured receive costs). A user
+who warms that wallet with an access list gets through when its receive then fits; code that refuses the transfer even
+warm shuts everyone out.
+
+The operator acts first: it names another wallet where the contract has a setter, or keeps the wallet plain, or moves
+it only to code whose receive fits the stipend cold. Where no setter exists, only the operator's own account can undo
+the block. The card names the wallet, the setter and who can call it, or says there is none.
+
+What tells it apart: under PQ-40 the payee loses its own ETH when its own account takes code; here the payee of a
+small fee takes code and other people's ETH is stuck. Under PQ-14 the call fails for everyone the day the change
+activates; here it fails only once the operator migrates. No signature is checked on the path, unlike PQ-16, PQ-17,
+PQ-19 and PQ-21. Not this pattern: a fee sent with an unchecked `send` or `call` (the withdrawal goes through without
+it), a fee the operator collects in a call of its own, a wallet that is already a contract, and a withdrawal with
+another path that pays no fee.
+
+**Detection:** a `transfer`, or a `send` inside `require`, to a stored or fixed operator address, on the only path by
+which users take ETH out. Confirmed by a real user withdrawal replayed on the state before it: it succeeds, and it
+reverts with code at the operator's address that needs more than 2,300 gas.
+
+## PQ-42: A payment to the previous holder that the next holder's call must make
+
+**Category:** migration-notice
+
+**In words:** Pays the old holder by a 2,300-gas transfer inside the next holder's call; once the old holder's account has code that refuses it, nobody can take over.
+
+A contract records who holds a position (the registrant of an NFT, the owner of a card, a captain's seat). When
+someone takes the position over, the same call pays the previous holder with `transfer`, which forwards the 2,300-gas
+stipend and reverts when it fails. If the previous holder's account has taken real code whose receive does not fit the
+stipend, the takeover reverts, and so does everyone else's: the position stays with that holder. The call usually
+brings its own payment, which returns to the caller, so no ETH is lost; what is lost is the next holder's use of the
+contract. An access list that warms the previous holder's account gets through when its receive then fits; code that
+refuses the transfer even warm blocks the position until that account changes.
+
+The holder acts first, by giving the position up before it migrates, where the contract allows it, or by moving only
+to code whose receive fits the stipend cold. The contract's team can fix it only by crediting the previous holder and
+letting it withdraw, which needs an upgrade or a new deployment.
+
+What tells it apart: under PQ-40 the payee's own ETH stays in the contract; here nothing the contract holds is locked,
+and the one shut out is a third party. When the call that fails is a payout of ETH the contract owes the previous
+holder and no other call pays it, that is PQ-40. No signature is checked on the path, unlike PQ-16, PQ-19 and PQ-21.
+Not this pattern: a payment sent with an unchecked `send` or credited to a balance, and a position whose round is over
+for good.
+
+**Detection:** a `transfer` to a stored holder, followed in the same function by an assignment of that slot to
+`msg.sender`. Confirmed by a real takeover replayed on the state before it: it succeeds, and it reverts with code at
+the previous holder's address that needs more than 2,300 gas.

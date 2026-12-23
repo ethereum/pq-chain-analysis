@@ -100,6 +100,56 @@ checks:
   - what
   - justification
   - action
+- id: eth-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x2f5bfce93049252b91c72e25ed76f5aadd58dd83'
+  at: 26670000
+  is: '0'
+  says: the contract's ETH at block 26,670,000
+  for:
+  - notes
+- id: stake-parties
+  call: '0x2f5bfce93049252b91c72e25ed76f5aadd58dd83'
+  data: '0x6d2381b3'
+  at: 26670000
+  is: '0x00000000000000000000000034cbea9c1046391f2c2c6188a7017a7c765256690000000000000000000000000000000000000000000000000000000000000004000000000000000000000000479195b74c3fbdc774d895c4bb31127c2c739ce20000000000000000000000000000000000000000000000000000000000000000'
+  says: addressAndBalance() gives the channel's two participants and their deposits
+  for:
+  - notes
+- id: stake-open
+  call: '0x2f5bfce93049252b91c72e25ed76f5aadd58dd83'
+  data: '0x597e1fb5'
+  at: 26670000
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: closed() is 0, so the channel is not closed
+  for:
+  - notes
+- id: stake-held
+  call: '0x744ac40feaf0f52cc835aaaa402dc9c724eadb47'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x2f5bfce93049252b91c72e25ed76f5aadd58dd83'
+  at: 26670000
+  is: '4'
+  says: what the channel holds of its token
+  for:
+  - notes
+- id: stake-p1-code
+  code: '0x34cbea9c1046391f2c2c6188a7017a7c76525669'
+  at: 26670000
+  is: empty
+  says: the first participant has no code
+  for:
+  - notes
+- id: stake-p2-code
+  code: '0x479195b74c3fbdc774d895c4bb31127c2c739ce2'
+  at: 26670000
+  is: empty
+  says: the second participant has no code
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
@@ -113,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: close (NettingChannelLibrary.sol:134) is answered only by updateTransfer (:184), which needs the closer's ecrecover signature (:217, :250); fixed library, no owner; CRITICAL fits."
   claims: "588512418e529a21681f69d028f8a8926ef2dceb086aa27e59b250e0c919a608"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stake bullet now backed: stake-parties decodes to 0x34cbea9c 4 / 0x479195b7 0, stake-open 0, stake-held 4 of 0x744ac40f; updateTransfer needs the closer's ecrecover (lib :217, :250)."
+  claims: "defde4504f74f39184a66f4d172df84ac13795e67904cafe81b8fd874584a98b"
 related: []
 ---
 
@@ -136,6 +192,8 @@ close (library line 134) lets a participant set the counterparty's transferred a
 - Header facts: this address alone, at block 26,660,000; the shell runs the verified library at 0x7ce1cef50c3c72952e851af7e6787d7d19a740e9.
 - Scan: not a row of review/ and no card or triage entry names it (tools/find.py).
 - Ruled out: a fix by an owner or upgrade: the shell has neither, and the library address is fixed in its code.
+
+- Stake (block 26,670,000): this contract is one open channel (not closed: stake-open) between 0x34cbea9c (deposit 4) and 0x479195b7 (deposit 0) (stake-parties); it holds 4 units of token 0x744ac40f (stake-held), and neither participant has code (stake-p1-code, stake-p2-code).
 
 ### History
 

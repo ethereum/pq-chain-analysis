@@ -87,6 +87,14 @@ checks:
   says: Wormhole's own SDK lists this address as the Ethereum NFT bridge
   for:
   - project
+- id: project-source
+  source: '0x3e41904b3766f4cceb145cc53d75feb61722a96c'
+  file: /contracts/nft/NFTBridge.sol
+  line: 158
+  has: '"Wormhole Bridged Solana-NFT"'
+  says: the implementation's verified source names the NFTs it mints Wormhole bridged NFTs
+  for:
+  - project
 - id: ecdsa
   source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
   file: /contracts/Messages.sol
@@ -165,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify (NFTBridge.sol 106), pay (147) and upgrade only by governance VAA (NFTBridgeGovernance.sol 41-44, 78) settle it"
   claims: "c8a4cf756b6a4aca7a7d755fd3e0ea05ef0c3e47d27c1a3379e5fb65696b6acb"
+- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the bridge checks re-run ok, and the project claim (wormhole) is now backed by a re-run source check naming Wormhole bridged NFTs in the verified implementation, not only the prior ref. No other finding here covers this issue (PQ-5 differs)."
+  claims: "78f89e6bf702412a6a058b1385f8cbd2149b927417232df439f145aeb1ef463e"
 related:
 - nftbridgeimplementation-6ffd7ede-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -200,3 +214,4 @@ completeTransfer runs _completeTransfer (NFTBridge.sol 105-106): the Wormhole co
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-22: team name backed by a re-run check (#4199).

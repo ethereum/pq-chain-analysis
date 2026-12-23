@@ -117,6 +117,16 @@ checks:
   says: openChannel refuses a channel id already in use ("Occupied channelId")
   for:
   - notes
+- id: eth-now
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x9d72c74f1588841c2606a4be0ecbe57ec897ffaf'
+  at: 26670000
+  is: '0'
+  says: the contract's ETH at block 26,670,000
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28fa9-eef0-76d6-bec8-39032671af8b, Amazon Ergo"
   date: 2026-12-19
@@ -130,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Decompile backs it: intendSettle 0x130d33fe (l.318) takes a higher seqNum only before the window ends (l.351, l.398) and matches each recovered signature to a stored peer (l.407)."
   claims: "f2426e761e11378ab824755e1e089650210e0ea9d7cc57ad9888b2d65e3ea2fa"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: eth-now reads 0 ETH, the 64-bit id is the decompiled openChannel's uint64(keccak256), and the channel sentence is a stated limit; intendSettle answers need both peers' ecrecover"
+  claims: "f73beb3bf20749fdd756ded7d6a76b5b88436dec19ce405a26427f0c9bfb0e4d"
 related: []
 ---
 
@@ -154,6 +170,8 @@ The signed simplex state carries the channel id, which openChannel derives in th
 - Header facts: this address alone, at block 26,660,000.
 - Scan: not a row of review/ and no card or triage entry names it (tools/find.py).
 - Ruled out: a fix by the owner: it can only set deposit limits and transfer ownership; there is no upgrade function.
+
+- Stake (block 26,670,000): the contract holds 0 ETH (eth-now). Its channels are keyed by a 64-bit id; the checks do not enumerate them, so channels in tokens are not read here.
 
 ### History
 
