@@ -196,13 +196,16 @@ def sections(body: str) -> dict[str, str]:
     return {k: v.strip() for k, v in out.items()}
 
 
-def essence(text: str, category: object = OMIT) -> str:
+def essence(text: str, category: object = OMIT, copies: bool = True) -> str:
     """What a card claims: all of it but its id, `related`, `reviews`, `sources`, History and its category (the
-    pattern's). CATEGORY puts a category back in, as checks recorded before it was left out hashed it."""
+    pattern's). CATEGORY puts a category back in, as checks recorded before it was left out hashed it. COPIES False leaves
+    out `contract.family` and `contract.copies` (tools/gate.py: a published list says them)."""
     head, body = split(text)
     sec = sections(body)
     sec.pop("History", None)
     kept = {k: v for k, v in head.items() if k not in BOOKKEEPING and k != "category"}
+    if not copies:
+        kept["contract"] = {k: v for k, v in (kept.get("contract") or {}).items() if k not in ("family", "copies")}
     if category is not OMIT:
         kept["category"] = category
     return json.dumps([kept, sec], sort_keys=True, default=str)
