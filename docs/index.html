@@ -86,6 +86,9 @@ h1 { font: 500 clamp(34px, 4.8vw, 56px)/1.06 var(--serif); letter-spacing: -.02e
 .sev { display: inline-block; font: 600 11.5px/1 var(--sans); letter-spacing: .06em; padding: 5px 8px; border-radius: 5px; color: #fff; white-space: nowrap; }
 .sev.CRITICAL { background: #7a1f16; } .sev.HIGH { background: var(--sole); } .sev.MEDIUM { background: var(--rot); }
 .sev.LOW { background: var(--ver); } .sev.INFORMATIONAL, .sev.NONE { background: var(--alt); } .sev.UNRATED { background: var(--muted); }
+.sev.FIXED { background: var(--muted); }
+.fcard.fixed { opacity: .6; }
+.fcard.fixed:hover, .fcard.fixed[open] { opacity: .85; }
 .r-cards { display: grid; gap: var(--s3); }
 .fcard { border: 1px solid var(--rule2); border-radius: 10px; padding: var(--s3) var(--s4); }
 .fcard[open] { border-color: var(--ink2); }
@@ -484,9 +487,13 @@ const md = s => esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href
 const BASIS = { held: 'Holds', 'market-cap': 'Token supply', escrow: 'Can release' };
 const WHOSE = { users: "users' money", operator: "the operator's money", mixed: "users' and the operator's money" };
 const CODE_T = { verified: 'Verified source', decompiled: 'Bytecode, decompiled', bytecode: 'Bytecode' };
+const FIXED_COND = {
+  vouch: "Works again for an account that moved to code once its wallet vouches for the signature in the same transaction. Where the contract lets someone replace the key, rotating it works too.",
+  'warm-signer': "Works as today once the transaction warms the signer (an access list).",
+};
 function cardHtml(c, a, open, copy) {
   const ev = (c.evidence || '').split('\n').map(l => l.replace(/^\s*-\s*/, '').trim()).filter(Boolean);
-  const fam = c.family_value;
+  const fam = c.family_value, fixedBy = c.fixed_by;
   const facts = [
     ['Contract', `${esc(c.name || 'Unnamed contract')}${c.address === a ? '' : copy ? `<span class="sub">reviewed at ${addrLink(c.address)}, which runs the same code</span>` : `<span class="sub">on the proxy ${addrLink(c.address)}, which runs this code</span>`}`],
     c.value_usd != null && ['Value', `${c.value_usd ? `${BASIS[c.value_basis] || 'Holds'} ${fmtUSD(c.value_usd)}${c.value_whose ? `, ${WHOSE[c.value_whose]}` : ''}` : 'Holds no ETH or priced tokens'}${c.copies > 1 ? ' (this address)' : ''}<span class="sub">as of ${esc(c.as_of)}</span>` +
@@ -497,8 +504,9 @@ function cardHtml(c, a, open, copy) {
     ['Found by', esc(c.study_title || c.study || '—')],
     ['Finding', `<span class="mono">${esc(c.id)}</span>`],
   ].filter(Boolean);
-  return `<details class="fcard"${open ? ' open' : ''}><summary><span class="sev ${c.severity}">${c.severity}</span><span class="ft">${esc(c.title || 'not established')}` +
+  return `<details class="fcard${fixedBy ? ' fixed' : ''}"${open ? ' open' : ''}><summary><span class="sev ${fixedBy ? 'FIXED' : c.severity}">${fixedBy ? 'Fixed in EIP-8151' : c.severity}</span><span class="ft">${esc(c.title || 'not established')}` +
     `<small>${esc(c.category_name || '')}${c.level === 'candidate' ? ' · not yet confirmed' : ''}</small></span></summary><div class="fb">` +
+    (fixedBy ? `<p>${esc(FIXED_COND[fixedBy] || '')}</p>` : '') +
     (c.justification ? `<p>${md(c.justification)}</p>` : '') +
     (c.what_happens ? `<h4>What happens</h4><p>${md(c.what_happens)}</p>` : '') +
     (ev.length ? `<h4>Evidence</h4><ul>${ev.map(x => `<li>${md(x)}</li>`).join('')}</ul>` : '') +
@@ -517,17 +525,22 @@ async function sameCode(a, live) {
 }
 async function showFindings(a, token, live) {
   const ids = FIND?.finding_of?.[a] || [];
+  const findIds = ids.filter(id => FIND?.findings?.[id]), fixedIds = ids.filter(id => FIND?.fixed?.[id]);
   const same = ids.length ? [] : await sameCode(a, live);
-  if (!ids.length && !same.length) return;
-  const shards = await Promise.all([...new Set([...ids, ...same].map(id => FIND.findings[id].address))].map(cardShard));
+  if (!findIds.length && !fixedIds.length && !same.length) return;
+  const addrOf = id => (FIND.findings[id] || FIND.fixed[id]).address;
+  const shards = await Promise.all([...new Set([...findIds, ...fixedIds, ...same].map(addrOf))].map(cardShard));
   const el = $('#rFindings');
   if (token !== LK.token || !el) return;
   const pick = list => list.map(id => shards.find(s => s[id])?.[id]).filter(Boolean)
     .sort((x, y) => SEV_RANK.indexOf(x.severity) - SEV_RANK.indexOf(y.severity));
-  const cards = pick(ids), copies = pick(same);
+  const cards = pick(findIds), copies = pick(same), fixed = pick(fixedIds);
   el.innerHTML = (cards.length ? `<div class="r-sec"><h3>${cards.length === 1 ? 'A finding' : `${cards.length} findings`} for this contract</h3>` +
     `<div class="r-cards">${cards.map((c, i) => cardHtml(c, a, i === 0)).join('')}</div>` +
     `<p class="note">Each finding says what is wrong with this contract, how bad it is and why, and what its team can do. Every fact on it was read from the chain at the date it gives.</p></div>` : '') +
+    (fixed.length ? `<div class="r-sec"><h3>${fixed.length === 1 ? '1 card' : `${fixed.length} cards`} fixed in EIP-8151</h3>` +
+    `<div class="r-cards">${fixed.map(c => cardHtml(c, a, false)).join('')}</div>` +
+    `<p class="note">The amended EIP-8151 covers this issue: the condition above says what has to hold for the fix to apply. These cards no longer count as findings.</p></div>` : '') +
     (copies.length ? `<div class="r-sec"><h3>${copies.length === 1 ? 'A finding' : `${copies.length} findings`} for the code it runs</h3>` +
     `<div class="r-cards">${copies.map((c, i) => cardHtml(c, a, !cards.length && i === 0, true)).join('')}</div>` +
     `<p class="note">This address runs the same code as the contract each finding describes, so the code's issue is here too. This address itself was not reviewed: whether and how the issue reaches it depends on its own keys, settings and holdings.</p></div>` : '');
@@ -732,7 +745,7 @@ function renderResult(a, meta, fams, rec, cur, live, tgtRec, label) {
   const role = fam?.[0];
   const name = cur?.protocol || rec?.n || label || (fam && (role === 'a' || role === 'w') ? fam[5] : null) ||
     (live?.kind === 'eoa' && !rec ? 'Externally owned account' : live?.kind === 'eip7702' || role === 'd' ? 'Account with EIP-7702 code' : 'Unnamed contract');
-  const nf = FIND?.finding_of?.[a]?.length || 0;
+  const nf = (FIND?.finding_of?.[a] || []).filter(id => FIND.findings[id]).length;
   const [col, title, sub] = !cur && !rec && nf ? ['--sole', `${nf === 1 ? 'A finding' : `${nf} findings`} for this contract`, 'Read below what is wrong, how bad it is, and what its team can do.'] : verdict(meta, rec, fam, cur, live);
   const first = cats.length ? Math.min(...cats.map(k => u[k][2])) : null, last = cats.length ? Math.max(...cats.map(k => u[k][3])) : null;
 
@@ -1019,7 +1032,7 @@ dataP.then(D => {
   $('#nAll').textContent = all.length;
   for (const [id, labels] of [['#fRel', Object.fromEntries(Object.entries(REL).map(([k, v]) => [k, v[0]]))], ['#fUpg', UPG]])
     Object.entries(labels).forEach(([k, v]) => $(id).insertAdjacentHTML('beforeend', `<option value="${k}">${v}</option>`));
-  for (const r of all) { r.severity = (D.finding_of[r.address] || []).map(id => D.findings[id].severity).sort((x, y) => SEV_RANK.indexOf(x) - SEV_RANK.indexOf(y))[0] || 'UNRATED'; r.sev_rank = SEV_RANK.indexOf(r.severity); }
+  for (const r of all) { r.severity = (D.finding_of[r.address] || []).filter(id => D.findings[id]).map(id => D.findings[id].severity).sort((x, y) => SEV_RANK.indexOf(x) - SEV_RANK.indexOf(y))[0] || 'UNRATED'; r.sev_rank = SEV_RANK.indexOf(r.severity); }
   let sortKey = 'sev_rank', dir = 1, showAll = false;
   const COLS = [['protocol', 'Contract'], ['sev_rank', 'Severity'], ['reliance', 'Reliance', 'hide-sm'], ['upgradeability', 'Code', 'hide-sm'], ['txs_y1', 'Transactions', 'n hide-sm'], ['usd_tx_y1', 'Value / year', 'n'], ['usd_held_now', 'Held', 'n hide-sm']];
   function render() {

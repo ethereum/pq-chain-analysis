@@ -30,6 +30,7 @@ jobs:
       - run: uv run tools/golden.py --check --fetch
       - run: uv run tools/copies.py --selftest
       - run: uv run tools/copies.py --check-lists
+      - run: uv run tools/fixed.py --selftest
       - run: uv run tools/site_data.py --selftest
       - run: uv run python -m review.rows check
       - run: uv run --with pyyaml --with eth-abi --with pycryptodome python -m review.guards --selftest
@@ -40,11 +41,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -Eeuo pipefail
-          git fetch --depth=1 origin "$BASE_SHA"
-          added=$(uv run tools/build.py --new-patterns "$BASE_SHA")
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --no-tags --unshallow origin main:refs/remotes/origin/main
+          fi
+          base=$(git merge-base HEAD origin/main)
+          added=$(uv run tools/build.py --new-patterns "$base")
           if [ -z "$added" ]; then exit 0; fi
           labels=$(gh pr view "$PR" --repo "$REPO" --json labels --jq '.labels[].name')
           # shellcheck disable=SC2086

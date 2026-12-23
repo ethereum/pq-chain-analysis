@@ -2,7 +2,7 @@
 id: contract-99f5a2e5-7702-own-key-only
 format: 2
 title: Account's ETH locks if it takes its delegate logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show the logic compares the recovery with the account's own address and has no 1271; withdrawals need the account as caller; the account's signed call replays fine under EIP-8151 with the delegation. Candidate on bytecode; PQ-20 INFORMATIONAL, funds-locked fits. Trace refused by the gateway; replay record covers it."
   claims: "4a96ee4d5a0250c7656b72d6f3f81e939fd0f28a26d374adccd62af965250d00"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic runs its signed call only when the recovery equals the account's own address, and has no ERC-1271 reply. All 16 checks re-ran ok on the node at block 26,438,999."
+  claims: "d76a16aa53f34955b8705ed3c6b1fe85cd9d3dfdd4746d5e1828ff3322f9902d"
 related: []
 ---
 
@@ -208,3 +214,4 @@ This account sends its own transactions and runs its logic through an EIP-7702 d
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

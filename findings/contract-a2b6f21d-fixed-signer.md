@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 7
 impact: funds-locked
+unfixed: no-vouch
 action: Withdraw the EntryPoint deposit and any assets with a signed operation before the signer key's account takes
   real code.
 evidence_level: executed
@@ -92,6 +93,13 @@ checks:
   says: with an EIP-7702 delegation at the signer it still goes through
   for:
   - what
+- id: validate-sel
+  bytecode: '0xa2b6f21d10118aac0c74f8e4df4195b6d26b4e0b'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -113,12 +121,18 @@ reviews:
   note: 're-rated: Unverified ERC-4337 account with a signer fixed as a constant; funds move only through the EntryPoint;
     locks only once that signer takes real code (a delegation still recovers, per the replay). Re-rated HIGH to
     INFORMATIONAL, PQ-17. Refuter agreed with no objection.'
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "39bc98ea84717f33473aa9fee0b0923a050272729b1ddf63db1160e83e6298c4"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account accepts an operation only if it is signed by one key fixed in its code. Its fund-moving functions answer only EntryPoint, never a direct call. If the signer's account takes real code, its deposit and holdings lock; an EIP-7702 delegation keeps working.
+This ERC-4337 account accepts an operation only if a key fixed in its code signs it; fund-moving functions answer only the EntryPoint. If the signer takes real code, its deposit and holdings lock; validateUserOp runs where the signer's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

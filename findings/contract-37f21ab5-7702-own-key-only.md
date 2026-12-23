@@ -2,7 +2,7 @@
 id: contract-37f21ab5-7702-own-key-only
 format: 2
 title: Delegated accounts lock funds by taking this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks while the accounts stay delegated; it breaks only if a holder replaces the delegation
   with real code.
@@ -159,6 +159,12 @@ reviews:
   note: 'kept: Sent back once (the lock happens only if an account takes this logic as its real code, not any real
     code); the new card says so. A fresh refuter re-read both codes byte by byte and agrees; sheet read by Claude.
     Bitget Wallet 7702 v0.0.1: $621,881 across 10,579 delegated accounts; INFORMATIONAL notice.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The deployed code recovers each signature and compares the result with the account's own address. All 15 checks re-ran ok on the node at block 26,438,999."
+  claims: "f68e0ff0fbb7a5dedc426abbab60c2eb1ffb64ffe7881535e277d4c1f14f516c"
 related: []
 ---
 
@@ -190,3 +196,4 @@ The address is an EIP-7702 delegation to 0x4428...3433 (unverified, 5,249 bytes,
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

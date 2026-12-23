@@ -1,0 +1,169 @@
+---
+id: vexhats-4b9e064e-fixed-signer
+format: 2
+title: Signed mint stops if its signer key moves to real code
+status: confirmed
+severity: INFORMATIONAL
+justification: The mint signature must recover to an address set at its declaration; a key that takes real code
+  no longer recovers.
+category: migration-notice
+pattern: PQ-17
+study: eip-8151-impact
+as_of: 2026-11-18
+block: 26438999
+contract:
+  address: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
+  name: VEXHATS
+  code: verified
+  code_url: https://etherscan.io/address/0x4b9e064ede895436f629c663038bb7fa5dc3f2f4#code
+  copies: 1
+  upgradeable: 'no'
+  admin: '0x1ae104a55e26a564522663ed26e55e6f69d14556'
+value:
+  usd: 0
+  basis: held
+activity:
+  txs_90d: 0
+impact: liveness
+evidence_level: source
+checks:
+- id: name
+  source: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
+  file: contracts/vex.sol
+  line: 10
+  has: contract VEXHATS is Ownable, ERC721A {
+  says: the contract is named VEXHATS
+  for:
+  - name
+- id: decl
+  source: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
+  file: contracts/vex.sol
+  line: 14
+  has: address public sender = 0xA65aae78EdEF916d4102BA7b5672068C0D35fbff;
+  says: the sender address is set at its declaration
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: recover
+  source: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
+  file: contracts/vex.sol
+  lines:
+  - 91
+  - 93
+  has: .recover(signature);
+  says: verifySignature compares sender with the address recovered from the signature
+  for:
+  - evidence-1
+  - justification
+  - what
+- id: mintfn
+  source: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
+  file: contracts/vex.sol
+  line: 40
+  has: require(verifySignature(signature)
+  says: mint requires verifySignature to pass
+  for:
+  - what
+- id: signer
+  call: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
+  fn: sender()(address)
+  is: '0xA65aae78EdEF916d4102BA7b5672068C0D35fbff'
+  says: the stored sender at the block
+  for:
+  - what
+- id: scode
+  code: '0xa65aae78edef916d4102ba7b5672068c0d35fbff'
+  is: empty
+  says: the sender has no code at the block
+  for:
+  - what
+- id: snonce
+  nonce: '0xa65aae78edef916d4102ba7b5672068c0d35fbff'
+  is: 430
+  says: the sender has sent 430 transactions
+  for:
+  - what
+- id: supply
+  call: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
+  fn: totalSupply()(uint256)
+  is: '63'
+  says: total supply reads 63
+  for:
+  - what
+- id: max
+  call: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
+  fn: maxSupply()(uint256)
+  is: '63'
+  says: max supply reads 63
+  for:
+  - what
+- id: setmax
+  source: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
+  file: contracts/vex.sol
+  line: 78
+  has: function setMaxSupply( uint256 _maxSupply) external onlyOwner {
+  says: setMaxSupply carries the onlyOwner modifier
+  for:
+  - what
+- id: mintdef
+  source: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
+  file: contracts/vex.sol
+  line: 38
+  has: function mint(uint256 quantity, uint256 id, bytes calldata signature) external payable {
+  says: the header of the mint function
+  for:
+  - what
+sources:
+- study: eip-8151-impact
+  who: Claude (families read, judged from bytecode or placed by measured rules)
+  date: 2026-11-19
+  by: ai-assisted
+  verdict: reported
+  rating: LOW
+  pattern: PQ-17
+reviews:
+- who: r-0x4b9e064e, the row's refuter
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-127, the reader who settled the row
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: PQ-17 INFORMATIONAL: The mint signature must recover to an address set at its declaration; a
+    key that takes real code no longer recovers.; the refuter was agree, with no objections.'
+- who: "reader-127"
+  date: 2026-12-15
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: vex.sol:14 fixes sender, :91-93 recover compares it, :40 mint requires it; sender has no code, nonce 430; supply 63 = max 63 (guard :41), setMaxSupply onlyOwner (:78)."
+  claims: "1d08836a75d20e41afd8b87330e346b89f508bbb622226b393a6a044ef2dafe9"
+related: []
+---
+
+## What happens
+
+The mint function requires a signature that recovers to the stored sender address, which is set where it is declared. That address has no code and has sent 430 transactions. At the block, total supply reads 63 and max supply reads 63. setMaxSupply is onlyOwner.
+
+## Evidence
+
+- [verifySignature](https://etherscan.io/address/0x4b9e064ede895436f629c663038bb7fa5dc3f2f4#code) compares the stored sender with the address recovered from the signature.
+
+## Reviewer notes
+
+### Mechanism
+
+decl: sender is assigned at its declaration. recover: verifySignature compares it with the recovered address. mintfn: mint calls verifySignature. signer, scode, snonce: the stored value, its code and nonce at the block. supply, max: the two counters read 63; setmax: the header line of setMaxSupply.
+
+### Checks
+
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: recover: lines 91-93 hold the whole of verifySignature, whose compare is the recovered address.
+
+### History
+
+- 2026-11-19: reported by study eip-8151-impact.
+- 2026-12-15: reviewed again and rewritten from checks that were re-run.

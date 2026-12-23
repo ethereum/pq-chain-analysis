@@ -2,7 +2,7 @@
 id: contract-4c2bddd6-7702-own-key-only
 format: 2
 title: DueWallet account's own key stops counting if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping the delegation avoids it.
 category: migration-notice
@@ -268,6 +268,12 @@ reviews:
     question by scanning SessionKeyAdded(address,uint64) since Pectra: none at this account; cited as a logs check,
     question removed. Refuter agreed with no objection (notes: a long-lived session key set first is another option;
     the family''s tight relayer batch is the separate gas card).'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic accepts a recovered signer only if it is the account or an active, unexpired session key. All 27 checks re-ran ok on the node at block 26,438,999."
+  claims: "2bb6ab0b584d90b800f7277a34691e2226c7e47ba9ef490e6260dd9ddb883415"
 related: []
 ---
 
@@ -303,3 +309,4 @@ An EOA (nonce 1) delegated by EIP-7702 to unverified logic 0xd00e...0103; eip712
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

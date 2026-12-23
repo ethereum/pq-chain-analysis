@@ -3,7 +3,8 @@
     ... -m review.rows status                          counts by old rating and state, and who holds what
     ... -m review.rows lanes                           each lane (lanes.tsv) and the state of its rows; the rows no lane has
     ... -m review.rows cut [--n 100] [--to reader-N]   the lead: a new lane of the N open rows that come first, and its
-                                                       lane issue's title and body (SWARM.md)
+                                                       lane issue's title and body (SWARM.md); it stops at the rows of
+                                                       issues the amended EIP-8151 covers (--covered: an owner's word)
     ... -m review.rows cut --keys FILE [--to reader-N] the lead: a new lane of the open rows FILE names (one key a line:
                                                        a recipe's cards that a check accepted), each with its group
     ... -m review.rows take --who NAME [--n 5] [--wave N]   claim the next rows of your lane, the first by the same
@@ -33,7 +34,8 @@ nothing else, so two readers' pull requests never touch the same file.
 No row can be claimed by two readers, in one clone or in several: lanes.tsv gives each queue position (`ord`) to at
 most one lane, a reader claims only todo rows of its own lane and rows it added in review, and a row another reader
 holds stays theirs in every clone. The open rows no lane has are the pool: `cut` deals them, the first by `priority`
-(the study's rating, then what the address holds, then how much it is called), with the rows that belong together.
+(rows of issues the amended EIP-8151 does not cover, then the study's rating, then what the address holds, then how
+much it is called), with the rows that belong together.
 """
 
 import argparse
@@ -80,10 +82,29 @@ def num(v) -> float:
         return 0.0
 
 
+_COVERED: set[str] | None = None
+
+
+def covered() -> set[str]:
+    """The patterns the amended EIP-8151 covers: those patterns.md gives a `**Fixed by:**` line (AGENTS.md, "Severity").
+    Read as text, once: this module uses the standard library only."""
+    global _COVERED
+    if _COVERED is None:
+        text = (REGISTRY / "patterns.md").read_text(encoding="utf-8")
+        _COVERED = {m.group(1) for m in re.finditer(r"^## (PQ-\d+): .*?(?=^## |\Z)", text, re.M | re.S) if "\n**Fixed by:**" in m.group(0)}
+    return _COVERED
+
+
+def is_covered(r: dict) -> bool:
+    """Whether the amended EIP-8151 covers the row's issue: such a row comes after every other, and `cut` stops at it."""
+    return (r.get("pattern") or ISSUES.get(r.get("issue"))) in covered()
+
+
 def priority(r: dict) -> tuple:
-    """Which open row comes first: the study's rating, then what the address holds, then how much it is called, then
-    its position. Value and use order the work; they never rate it (AGENTS.md)."""
-    return (RANK.get(r.get("old_sev"), 4), -num(r.get("value_usd")), -num(r.get("txs")), r["ord"])
+    """Which open row comes first: a row of an issue the amended EIP-8151 does not cover (the owner, 2026-12-17), then
+    the study's rating, then what the address holds, then how much it is called, then its position. Value and use
+    order the work; they never rate it (AGENTS.md)."""
+    return (is_covered(r), RANK.get(r.get("old_sev"), 4), -num(r.get("value_usd")), -num(r.get("txs")), r["ord"])
 
 
 def groups(rs: list[dict]) -> list[list[dict]]:
@@ -214,8 +235,13 @@ REWORDED = {("2026-12-02T22:25:05Z", "wallets-fixed-signers|0xa062a9056e358c0352
             "Sent back to the author (2026-12-02)."}
 
 
-def clean(note: str | None) -> str | None:
+NEUTRAL = "Not settled here; released unsettled."
+
+
+def clean(note: str | None, neutral: bool = False) -> str | None:
     """A note as the committed queue may carry it (PRIVATE)."""
+    if neutral:
+        return NEUTRAL
     if not note:
         return note
     out = note
@@ -251,16 +277,41 @@ def save(who: str) -> str:
     if unread:
         sys.exit(f"{steps_file.relative_to(REGISTRY)} holds {len(unread)} steps this clone never read (first: {unread[0][1]}, "
                  f"{unread[0][3]} at {unread[0][0]}): run review.rows sync --who {who} before saving")
-    put(q, QUEUE_HEAD, ["\t".join(flat(x) for x in r[:7] + (clean(r[7]),)) for r in c.execute(
+    # A later reader verdict replaces the neutral settlement. Its time and rowid also bound the scrub, so a
+    # reopened round keeps its own notes even before its next reader verdict (including steps in the same second).
+    neutral = {k: (at, rid) for k, at, rid in c.execute("""
+        WITH latest AS (SELECT key, at, rowid AS rid, outcome, detail,
+            row_number() OVER (PARTITION BY key ORDER BY at DESC, rowid DESC) AS n FROM ledger WHERE step = 'reader')
+        SELECT key, at, rid FROM latest WHERE n = 1 AND
+        (trim(detail) = ? OR (outcome = 'question' AND lower(trim(detail, '. ')) = 'a check cannot settle it'))""", (NEUTRAL,))}
+    put(q, QUEUE_HEAD, ["\t".join(flat(x) for x in r[:7] +
+        (clean(r[7], r[0] in neutral and r[3] == 'settled' and r[5] == 'question'),)) for r in c.execute(
         "SELECT key, wave, ord, state, who, outcome, settled_at, reason FROM rows WHERE state != 'todo' ORDER BY ord, key") if own(r[4])], lane)
     taken, holder = [], {}
     for r in c.execute("SELECT at, key, who, step, outcome, detail, rowid FROM ledger ORDER BY key, at, rowid"):
         if r[3] not in SUB:
             holder[r[1]] = r[2]
         if own(holder.get(r[1], r[2]) if r[3] in SUB else r[2]):
-            taken.append(r)
-    put(steps_file, LEDGER_HEAD, ["\t".join(flat(x) for x in r[:5] + (REWORDED.get(r[:4], clean(r[5])),))
+            scrub = r[1] in neutral and (r[0], r[6]) <= neutral[r[1]]
+            taken.append(r[:4] + ("question" if scrub and r[3] in SUB else r[4],
+                                 clean(REWORDED.get(r[:4], r[5]), scrub), r[6]))
+    put(steps_file, LEDGER_HEAD, ["\t".join(flat(x) for x in r[:6])
                                   for r in sorted(taken, key=lambda r: (r[0], r[1], r[6]))], lane)
+    added = ADDS / f"{who}.jsonl" if lane else ADDED
+    if added.exists():
+        lines = []
+        for line in added.read_text().splitlines():
+            if not line.strip():
+                lines.append(line)
+                continue
+            r = json.loads(line)
+            note = clean(r.get("old_note"), r["key"] in neutral)
+            if note != r.get("old_note"):
+                r["old_note"] = note
+                line = json.dumps(r)
+            lines.append(line)
+        added.write_text("".join(line + "\n" for line in lines))
+        _ROWS.clear()
     mine = {key_dir(k) for k, w in c.execute("SELECT key, who FROM rows WHERE who IS NOT NULL") if own(w)}
     for d in list(HELD.iterdir()) if HELD.exists() else []:
         if d.name in mine:
@@ -519,7 +570,9 @@ def cmd_cut(args):
     """A new lane: the open rows no lane has that come first (`priority`), each with the rows that belong with it
     (`groups`), N rows or a few more. The lead's step before opening a lane issue (SWARM.md): adds the lane to lanes.tsv
     and writes the issue's title and body to work/lanes/<name>.md. A row's state is this clone's: merge main and run
-    `review.rows sync` first."""
+    `review.rows sync` first. It stops at the first group whose rows are all of issues the amended EIP-8151 covers, so
+    a lane may come out shorter than N, and none is cut from covered rows alone (LEAD.md, "The focus"), unless
+    --covered says an owner asked for it."""
     c = db()
     used = set(lanes()) | {w for (w,) in c.execute("SELECT who FROM ledger UNION SELECT who FROM rows WHERE who IS NOT NULL")}
     numbered = [int(w.split("-")[1]) for w in used if re.fullmatch(r"reader-\d+", w)]
@@ -533,12 +586,14 @@ def cmd_cut(args):
         missing = sorted(want - {r["key"] for r in picked})
         if missing:
             sys.exit(f"{len(missing):,} of the keys are not open rows outside the lanes, e.g. {missing[0]}")
-    for g in sorted(groups(pool(c)), key=lambda g: min(map(priority, g))) if not args.keys else []:
-        if len(picked) >= args.n:
+    left = sorted(groups(pool(c)), key=lambda g: min(map(priority, g))) if not args.keys else []
+    for g in left:
+        if len(picked) >= args.n or (min(map(priority, g))[0] and not args.covered):
             break
         picked += g
     if not picked:
-        sys.exit("no open row is outside the lanes")
+        sys.exit(f"the {sum(map(len, left)):,} open rows outside the lanes are all of issues the amended EIP-8151 covers: no lane of them "
+                 "is cut (LEAD.md, \"The focus\"); with an owner's word, --covered" if left else "no open row is outside the lanes")
     runs: list[list[int]] = []
     for o in sorted(r["ord"] for r in picked):
         if runs and o == runs[-1][1] + 1:
@@ -597,9 +652,10 @@ M
 ### Context and links
 
 Work as `{name}` (your `--who` and gateway name); read SWARM.md, `review/README.md` and LESSONS.md before starting. \
-`$R review.rows take --who {name}` gives the rows in order: the study's rating, then what the address holds, then how \
-much it is called. File in batches of up to 100 cards, one open pull request at a time; `uv run tools/gate.py --local` \
-says before you push what the gate would refuse.
+`$R review.rows take --who {name}` gives the rows in order: rows of issues the amended EIP-8151 does not cover first \
+(SWARM.md, "Focus"), then the study's rating, then what the address holds, then how much it is called. File in batches \
+of up to 100 cards, one open pull request at a time; `uv run tools/gate.py --local` says before you push what the gate \
+would refuse.
 """)
     print(f"{name}: {len(picked):,} rows ({mix}) in {len(runs):,} ranges; lanes.tsv extended; issue title (first line) and "
           f"body in {out.relative_to(REGISTRY)}")
@@ -644,6 +700,10 @@ def cmd_sync(args):
     c.execute("BEGIN IMMEDIATE")
     c.executemany("INSERT INTO rows (key, src, issue, address, wave, ord, rank) VALUES (?, ?, ?, ?, ?, ?, ?)",
                   [(r["key"], r["src"], r["issue"], r["address"], r["wave"], r["ord"], RANK.get(r.get("old_sev"), 4)) for r in missing])
+    # Main may have corrected a step without changing its identity. Keep that correction, including empty cells;
+    # local-only steps and their order stay intact.
+    c.executemany("UPDATE ledger SET outcome = ?, detail = ? WHERE at = ? AND key = ? AND who = ? AND step = ?",
+                  [(o or None, d or None, at, k, who, step) for at, k, who, step, o, d in ref_ledger])
     c.executemany("INSERT INTO ledger VALUES (?, ?, ?, ?, ?, ?)", [(k, at, who, step, o or None, d or None) for at, k, who, step, o, d in new])
     for k in later:
         if k in ref_state:
@@ -721,6 +781,7 @@ def main():
     cu.add_argument("--n", type=int, default=100)
     cu.add_argument("--to")
     cu.add_argument("--keys", help="a file of row keys, one a line: a lane of those open rows instead of the first --n")
+    cu.add_argument("--covered", action="store_true", help="also deal rows of issues the amended EIP-8151 covers: only on an owner's word")
     sub.add_parser("check")
     cp = sub.add_parser("copies")
     cp.add_argument("--who", required=True)

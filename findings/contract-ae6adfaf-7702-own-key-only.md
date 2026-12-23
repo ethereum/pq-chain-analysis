@@ -2,7 +2,7 @@
 id: contract-ae6adfaf-7702-own-key-only
 format: 2
 title: Account's signed batches stop if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: bytecode
@@ -160,6 +160,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks and header facts hold: the account delegates to the logic, the logic compares the recovered signer with the account itself, no ERC-1271 function; nonce, balance and counter are read at both blocks. Candidate on bytecode; INFORMATIONAL PQ-20 fits."
   claims: "f2f17955f907e88795a1217b994aa6db99c33b12b7361434c09652d01f32e9f5"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic runs a signed batch only if ecrecover returns the account's own address. All 13 checks re-ran ok on the node at block 26,438,999."
+  claims: "fbd8c8b031e68202cbf8924db058204afb026990e963d9058d4391c62083aafa"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (11 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "c3b54d4a2bf106a96359f5ce38bbffe65515c09192831f07df8624bfb073ffa9"
 related: []
 ---
 
@@ -192,3 +204,5 @@ The address is an EOA (nonce 19) whose code is an EIP-7702 indicator to the unve
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

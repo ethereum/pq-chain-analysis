@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Keep both signing accounts free of real code; neither key can be replaced, so a new deployment is the only
   way to change them.
 evidence_level: source
@@ -171,7 +172,7 @@ checks:
   - notes
 - id: gas-forward
   bytecode: '0x8c30f3061c736538ba71fd8955ce1a811ed0d668'
-  has: 5af1
+  has: 5afa
   says: the precompile is called with all gas (GAS then STATICCALL)
   for:
   - notes
@@ -245,6 +246,32 @@ checks:
   says: the token this bridge mints is named Switch
   for:
   - notes
+- id: setter
+  source: '0x8c30f3061c736538ba71fd8955ce1a811ed0d668'
+  file: bridge_minter.sol
+  lines:
+  - 23
+  - 24
+  has: approver = _approver; notary = _notary;
+  says: approver and notary are written only in the constructor
+  for:
+  - notes
+- id: open-submit
+  source: '0x8c30f3061c736538ba71fd8955ce1a811ed0d668'
+  file: bridge_minter.sol
+  lines:
+  - 43
+  - 44
+  has: external checkNonce(nonce){
+  says: bridge has no caller check
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -279,12 +306,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The mint requires a signature from the stored approver and notary, both written only in the constructor with no setter, owner or upgrade in the runtime, and both key accounts are code-free."
   claims: "390859abd73acbb744c4e164f626dd0076999002f69629af945a8b4f3577f69a"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge has no caller check (bridge_minter.sol 43-44); approver and notary are written only in the constructor (23-24), with no owner, setter or upgrade (no-owner, no-upgrade)"
+  claims: "8dc006190fda39f62cce6c70785c308ff75b7ea5b8e30d800dc171d81eaf43b6"
 related: []
 ---
 
 ## What happens
 
-The bridge mints its token to the address named in the call when the stored approver and notary both sign. Neither key can be replaced: no setter, no owner, no upgrade. If either key's account takes real code, its signature stops recovering and the mint stops; an EIP-7702 delegation still works.
+The bridge mints its token to the named address when the stored approver and notary both sign; anyone sends the call. A key account with real code cannot vouch there, as its code does not run in that call. No setter, owner or upgrade replaces the keys, so users' mints stop. EIP-7702 still works.
 
 ## Evidence
 
@@ -296,7 +329,7 @@ The bridge mints its token to the address named in the call when the stored appr
 
 ### Mechanism
 
-bridge (bridge_minter.sol line 43) checks the nonce, sets the re-entrancy flag and builds hashToVerify from the nonce, the address and the amount. It requires checkEncoding twice (51-52), once with the stored approver and once with the stored notary. checkEncoding (61-68) rebuilds the EIP-712 digest from domainSeparator and tests signer == recoverSigner (67). recoverSigner splits the 65-byte signature (70-84); tryRecover (97-113) rejects a high s and a v outside 27 and 28, calls ecrecover (108) and returns address(0) when the answer is zero. Only after both pass are nonces[nonce] = true and IMinter(tokenAddress).mint(sender, bridgedAmount) (55) reached. Both keys are written only in the constructor (23-24): notary in slot 0, approver in slot 1. No function writes them again; there is no owner (owner() reverts), no upgrade path, no delegatecall and no selfdestruct, so a new deployment is the only way to change a key. Under EIP-8151 ecrecover returns empty output for an account with real code, so tryRecover returns address(0), checkEncoding returns false and the require at 51 or 52 reverts: the mint stops for everyone; a 7702 delegation still recovers. The token is Switch at 0xb10cc888cb2cce7036f4c7ecad8a57da16161338. The bridge is open at the block: bridging is false, both keys are accounts without code (nonce 0, so presumed live), and a bridge call went through at block 26,373,318.
+bridge (bridge_minter.sol line 43) checks the nonce, sets the re-entrancy flag and builds hashToVerify from the nonce, the address and the amount. It requires checkEncoding twice (51-52), once with the stored approver and once with the stored notary. checkEncoding (61-68) rebuilds the EIP-712 digest from domainSeparator and tests signer == recoverSigner (67). recoverSigner splits the 65-byte signature (70-84); tryRecover (97-113) rejects a high s and a v outside 27 and 28, calls ecrecover (108) and returns address(0) when the answer is zero. Only after both pass are nonces[nonce] = true and IMinter(tokenAddress).mint(sender, bridgedAmount) (55) reached. Both keys are written only in the constructor (23-24): notary in slot 0, approver in slot 1. Nothing else writes them (see Checks), so a new deployment is the only way to change a key. Under EIP-8151 ecrecover returns empty output for an account with real code, so tryRecover returns address(0), checkEncoding returns false and the require at 51 or 52 reverts: the mint stops for everyone; a 7702 delegation still recovers. The token is Switch (0xb10cc888). The bridge is open at the block (see Checks). Amended text: bridge takes any caller (open-submit); the key's code never runs there to vouch, and only the constructor (setter) writes the keys.
 
 ### Checks
 
@@ -305,13 +338,14 @@ bridge (bridge_minter.sol line 43) checks the nonce, sets the re-entrancy flag a
 - Ruled out: A setter, owner or upgrade that could replace a key: both keys are written only in the constructor; owner() and admin() revert; no upgradeTo selector, no delegatecall, no selfdestruct.
 - Ruled out: The keys already holding code: both are empty at the block and both have nonce 0.
 - Ruled out: A path closed for good: bridging is false and nothing pauses the bridge; a real bridge call went through 65,681 blocks before the pin.
-- Ruled out: A fixed or capped gas amount to the precompile: the code forwards all gas (GAS immediately before STATICCALL), so no gas finding sits here.
+- Ruled out: A fixed or capped gas amount to the precompile: the code forwards all gas (GAS immediately before STATICCALL); senders' gas limits are a separate card.
 - Ruled out: A signature another party holds and the contract rechecks later: both signatures are checked in the call that mints, so this is a notice, not a rated finding.
 - Ruled out: The receiver's or the caller's own signature: the recovered addresses are compared with the two stored keys and the receiver never signs; one function, so no direct path.
-- Ruled out: An owner behind the declared TransferOwnership event: its topic is absent from the code, so no function emits it.
-- Ruled out: The sender's gas limit on the bridge call of block 26,373,318 is a separate row of this study, not cited here.
+- Ruled out: an owner behind the declared TransferOwnership event: its topic is absent, so nothing emits it.
+- Ruled out: the sender's gas limit on the call of block 26,373,318: a separate row, not cited here.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

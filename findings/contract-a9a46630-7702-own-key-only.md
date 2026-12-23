@@ -2,7 +2,7 @@
 id: contract-a9a46630-7702-own-key-only
 format: 2
 title: Delegated account's signed paths stop if the account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only a holder moving the account to real code breaks it; the current EIP-7702 delegation keeps working.
 category: migration-notice
@@ -18,10 +18,11 @@ contract:
   family: bb602f2e398c19dae79ea9812f0c7fb0
 value:
   usd: 16
+  whose: users
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 action: Keep the EIP-7702 delegation, or move the funds out and use logic with another key, before the account takes
   real code.
 evidence_level: bytecode
@@ -35,6 +36,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 - id: ecr
   bytecode: '0xeb96daa7a587ea46ead1a2c2ed596cddd279ce54'
   has: 5f600187876040516020016109f6
@@ -90,6 +92,18 @@ reviews:
     If the holder''s account takes real code, those paths stop working; the delegation keeps working. Keep the EIP-7702
     delegation, or move the funds out and use logic with another key, before the account takes INFORMATIONAL PQ-20
     (candidate), kept from the old entry. Refuter agree.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code recovers a signer and compares it with its own address; its bytecode is unverified. All 5 checks re-ran ok on the node at block 26,438,999."
+  claims: "164cadf674caa0341ea8db4a9c4d785e6f68d4a1a9317f516b755a4fe26eb933"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (5 ok); the only change is impact: value.usd is $16 (a header fact from the dossier, not re-read), so the lead's #3785 ruling makes it funds-locked."
+  claims: "6c4fa37adb807a9ddd72440c3ee6e833baade88dd1547782945f0797acdfcd39"
 related: []
 ---
 
@@ -118,3 +132,5 @@ The account holds only an EIP-7702 delegation to 0xeb96...ce54 (unverified, 8,70
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to funds-locked (was liveness): holds $16 by value.usd; the lead's ruling on #3785 (#3895).

@@ -2,7 +2,7 @@
 id: contract-335b9052-7702-own-key-only
 format: 2
 title: Wallet-core account's funds lock if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes real code; its EIP-7702 delegation keeps working, and the holder
   can act first.
@@ -235,6 +235,16 @@ checks:
   says: an account with real code cannot send transactions
   for:
   - what
+- id: vstat
+  logs: '0x956d505b322798f4901ee11a649393d17b3c38ba'
+  topic: '0xbb6b4490fc9cad217d8a40bdd2173384b86ce8730334d4755538867fea3c0afa'
+  from: 24039363
+  to: 26438999
+  count: 0
+  says: the storage contract logged no validator status from its creation to the block, so the account enabled no validator
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -265,12 +275,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the EIP-7702 delegation to WalletCore, its own-key ECDSA check, and the validator setters. PQ-20 INFORMATIONAL fits; it stays a candidate."
   claims: "0f56bcf1979a4668c1dbb40ae5cc25faf4878f08ab578ab1110dc84008bbc58e"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: the storage contract logged no ValidatorStatusUpdated from its creation (block 24,039,363) to the block (vstat), so the account enabled no validator; the own-key compare and the validator gate hold. All 26 checks re-ran ok on the node at block 26,438,999."
+  claims: "0bd7c24409865602886438ef7ce5a4468689bef3d6d2dbf725ab256019038c77"
 related: []
 ---
 
 ## What happens
 
-This account runs wallet-core logic through an EIP-7702 delegation, which keeps working. Its signed batches count only if the signature recovers to the account or passes a validator it enabled. As real code its key stops counting and it cannot send: funds lock unless it enabled another validator.
+This account runs wallet-core logic through an EIP-7702 delegation, which keeps working. Its signed batches count only if the signature recovers to the account or passes a validator it enabled. As real code its key stops counting and it cannot send; it enabled no other validator: funds lock.
 
 ## Evidence
 
@@ -294,12 +310,11 @@ The address is an EOA (nonce 15) whose code is the EIP-7702 indicator to the ver
 - Ruled out: direct-path: executeFromSelf needs the account as caller; with real code EIP-3607 stops it sending.
 - Ruled out: a stored owner key: the recovery is compared only with address(this); the account keeps only validator flags.
 - Ruled out: use: the storage nonce is 0 (msnonce): no batch ran through executeWithValidator.
-
-### Questions
-
-- Has the account enabled any validator? The storage contract 0x956d505b322798f4901ee11a649393d17b3c38ba exists from block 24,039,363 (no code at 24,039,362); its ValidatorStatusUpdated logs (topic 0xbb6b4490fc9cad217d8a40bdd2173384b86ce8730334d4755538867fea3c0afa) from 24,039,363 to 26,438,999 decide it. The gateway serves only 2,000-block log ranges, so the author could not read them.
+- Ruled out: a validator the account enabled: its storage contract 0x956d…38ba logged no ValidatorStatusUpdated from its creation (block 24,039,363) to the block (vstat).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: the storage contract's ValidatorStatusUpdated logs from its creation (block 24,039,363) to the block are none (vstat): the account enabled no validator, so its funds lock.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -2,7 +2,7 @@
 id: contract-33070f49-7702-own-key-only
 format: 2
 title: Delegating account's transfers stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -126,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show the delegate compares the ecrecover result with ADDRESS before a token transfer; the account delegates to it, and no other signature path is stated."
   claims: "9e152c64e6b2b3c0f68ad0c82d6e75352ed9cde5a21c5f6a5ffc8da882623442"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: signed transfer recovers to ADDRESS only, four selectors enumerated, nonce 2, ETH USDT and USDC 0; no duplicate."
+  claims: "e9390e3ffd60a898c315d0655a7bd7525b136da8dc4fa9217fea5ec6f446c4dd"
 related: []
 ---
 

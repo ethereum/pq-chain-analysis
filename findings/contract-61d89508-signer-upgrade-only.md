@@ -2,7 +2,7 @@
 id: contract-61d89508-signer-upgrade-only
 format: 2
 title: Smart account locks if its one owner key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner key's account takes real code; the owner can first upgrade to a new key.
 category: migration-notice
@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 2
 impact: funds-locked
+unfixed: no-vouch
 action: Upgrade the account, by an operation the owner key signs, to logic with a new owner before that key's account
   takes real code.
 evidence_level: bytecode
@@ -141,6 +142,13 @@ checks:
   says: the EntryPoint logged a user operation of this account in that block
   for:
   - evidence-2
+- id: validate-sel
+  bytecode: '0x94f55258670a0a9b2722f7d9ddf3d0eca2d8bbcc'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -170,12 +178,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: validateUserOp compares ecrecover with the slot-1 owner, whose only write is initialize (0x1472, already run); upgradeTo is self-only via EntryPoint execute"
   claims: "1736c44d842748737ee62d0d7dbac55f8e96036157217d7a6dd81f2540082f63"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "6556eee07e1835045360bcff9f2498f3a17b177791d7e2897dffe74fc8db332a"
+- who: "parithosh:01a25f3a-cd7a, GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block, including the account's single bundled operation (EntryPoint nonce 1) whose recovery returns the stored owner. validateUserOp (EntryPoint-only) recovers the owner's ECDSA signature and compares it with the owner bits in slot 1; no ERC-1271 branch, execute takes only the EntryPoint, upgradeTo only the account itself, and the owner has no setter, so the key is never recovered where the owner's code could have run first and no vouch can be set: unfixed no-vouch holds."
+  claims: "1b76983ca8902da6010cb72624600f6d3213a5d381a607b092608509a110b2e2"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 smart account accepts an operation only if its ECDSA signature recovers to the owner key set at setup. No function replaces that key; an upgrade the same key signs can. If the owner's account takes real code, its operations fail and the ETH held stays; an EIP-7702 delegation works.
+This ERC-4337 smart account accepts an operation only if ECDSA recovers the owner key set at setup; no function replaces that key. If the owner's account takes real code, operations fail and the ETH stays; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 
@@ -197,11 +217,8 @@ The address is an EIP-1967 proxy to unverified code 0x94f5…bbcc. validateUserO
 - Ruled out: a key setter: initialize is the only writer of the owner and is already used; the other self-only functions (0x963bfbd4, 0xc5b1ed12) set the pull allowances in slot 6, not the owner.
 - Ruled out: 12 other addresses run this code (row note); this card is this address only.
 
-### Questions
-
-- Has this account granted any pull allowance (mapping at slot 6, read by pullSplitPay 0xaef814a7)? An address holding one could still pull ETH without the owner, which would soften funds-locked; the code emits no event that lists them.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: the pull-allowance question answered: allowances are written only by the two self-only functions, and the account's single EntryPoint operation (nonce 1, tx 0x126e9d6e) only sent 0.00027 ETH out and called upgradeTo on itself, so no allowance was ever granted and none can hold.

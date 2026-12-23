@@ -16,7 +16,8 @@ A pull request is merged when all of these hold; otherwise a comment says what d
 - it is open, not a draft, and not labeled `no-merge`;
 - its author is listed in .github/swarm-workers on main;
 - it changes only cards (findings/), the queue (triage/, review/state/, review/ledger/, review/added/, review/held/)
-  and decompiled code (code/*.sol): plain files, at most 400, with at most 100 cards;
+  and decompiled code (code/*.sol): plain files, at most 400, with at most 100 cards; of a card in fixed/ it changes
+  only what the card does not claim (its related cards, reviews, sources, History), and it moves none in or out;
 - the lane files it changes are those of a lane its author holds: an open task labeled `swarm:claimed`, opened by an
   owner and assigned to the author, whose title names the lane;
 - it removes no card and no triage entry without a card for the same contract;
@@ -56,13 +57,14 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import new_finding as nf  # noqa: E402
 import verify  # noqa: E402
-from verify_card import checked, claims, flaky, split, stamped  # noqa: E402
+from verify_card import FAMILIES, checked, claims, flaky, recorded as claim_hashes, split, stamped  # noqa: E402
 
 WORK = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "pq-gate"
 REPLAYS = verify.load_replays(verify.REPLAYS_DEFAULT) if verify.REPLAYS_DEFAULT.exists() else {}  # the study's published replay record
 # what a pull request may change and still merge without an owner: cards, the queue, decompiled code
 ALLOWED = re.compile(r"^(findings/[^/]+\.md|triage/[^/]+\.md|code/[^/]+\.sol|review/(state|ledger)/[^/]+\.tsv|review/added/[^/]+\.jsonl"
                      r"|review/held/.+)$")
+FIXED = re.compile(r"^fixed/[^/]+\.md$")  # a card the amended EIP-8151 covers: only what it does not claim changes without an owner
 LANE_FILE = re.compile(r"^review/(?:state|ledger|added)/([^/]+)\.(?:tsv|jsonl)$")  # a lane's own queue file -> the lane
 MAX_FILES, MAX_CARDS = 400, 100  # one pull request: 100 cards (SWARM.md) with their code and queue files
 MAX_LOG_WINDOWS = 2000  # eth_getLogs requests the gate makes for one pull request's `logs` checks
@@ -80,7 +82,8 @@ KINDS = [  # a refusal's line -> its kind, the first that matches (kind): what t
     ("block-ahead", r"has not reached"), ("not-checked", r"not checked after"), ("fact-or-check", r"^`(findings|triage)/"),
     ("conflict", r"conflicts with main"), ("moved", r"pull request moved"), ("main-moved", r"main moved|no merge of it"),
     ("build", r"tools/build\.py on main"), ("queue-files", r"the queue's files"), ("merge-refused", r"GitHub refused the merge"),
-    ("own-discovery", r"someone other than"), ("team-unchecked", r"names a team"),
+    ("own-discovery", r"someone other than"), ("other-family", r"another model family"),
+    ("team-unchecked", r"names a team"),
     ("missing-whose", r"empty `value\.whose`"), ("unrecorded-replay", r"`replay` check"),
 ]
 TEAM_CHECKS = ("source", "ref", "call")  # a check that can show a team's name: its verified line, its own pages, the chain
@@ -152,11 +155,23 @@ def git(*args: str) -> str:
     return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True, text=True, errors="replace").stdout
 
 
-def fetch(ref: str) -> str:
+def fetch(ref: str, head: str = "") -> str:
     """Fetch REF from origin and give its commit (also FETCH_HEAD): at depth 1 in CI's shallow checkout, whole in a full
-    clone, whose history a shallow fetch would cut off at that commit."""
+    clone, whose history a shallow fetch would cut off at that commit. When REF is `pull/N/head` and GitHub has no such
+    ref (#4817 had `refs/pull/N/merge` only), the merge ref's second parent, if it is HEAD, the head GitHub's API names
+    (FETCH_HEAD is then the merge commit); "" when neither gives HEAD."""
     shallow = git("rev-parse", "--is-shallow-repository").strip() == "true"
-    git("fetch", "--quiet", "--no-tags", *(["--depth", "1"] if shallow else []), "origin", ref)
+    try:
+        git("fetch", "--quiet", "--no-tags", *(["--depth", "1"] if shallow else []), "origin", ref)
+    except subprocess.CalledProcessError:
+        if not (head and (pr := re.fullmatch(r"pull/(\d+)/head", ref))):
+            raise
+        try:  # depth 2 in a shallow checkout: the merge commit and its parents
+            git("fetch", "--quiet", "--no-tags", *(["--depth", "2"] if shallow else []), "origin", f"pull/{pr[1]}/merge")
+            second = git("rev-parse", "--verify", "--quiet", "FETCH_HEAD^2").strip()
+        except subprocess.CalledProcessError:
+            return ""
+        return second if second == head else ""
     return git("rev-parse", "FETCH_HEAD").strip()
 
 
@@ -183,6 +198,78 @@ def team_checked(text: str) -> bool:
 def level(text: str) -> str:
     """A card's `status`: candidate, confirmed, reproduced, duplicate."""
     return str(split(text)[0].get("status") or "")
+
+
+def severity(text: str) -> str:
+    """A card's `severity`, uppercase."""
+    return str(split(text)[0].get("severity") or "").upper()
+
+
+def families_named(text: object) -> set[str]:
+    """Every model family TEXT names (canonical names from verify_card.FAMILIES)."""
+    s = str(text or "")
+    return {name for name, rx in FAMILIES if re.search(rx, s, re.I)}
+
+
+ROLE_WORDS = {"the", "a", "an", "reader", "refuter", "review", "finding", "author", "task", "discover"}
+
+
+def typed_family(who: object) -> str:
+    """The family a `who` line types after its last ", ": a table family, or the typed name when it is a short name
+    and not a role phrase; "" when it records none."""
+    s = str(who or "")
+    if ", " not in s:
+        return ""
+    said = s.rpartition(", ")[2].strip()
+    if not said:
+        return ""
+    if fam := next((name for name, rx in FAMILIES if re.match(rx, said, re.I)), ""):
+        return fam
+    if re.fullmatch(r"[A-Za-z][A-Za-z0-9.+_-]*", said) and said.lower() not in ROLE_WORDS:
+        return said.lower()
+    if re.fullmatch(r"[A-Z][A-Za-z0-9.+_-]*(?: [A-Za-z][A-Za-z0-9.+_-]*){1,2}", said):
+        return said.lower()
+    return ""
+
+
+def source_families(text: str) -> set[str]:
+    """Every family the `sources` of TEXT name, from the whole line and any family typed after its last comma."""
+    out = set()
+    for e in split(text)[0].get("sources") or []:
+        if not isinstance(e, dict):
+            continue
+        who = str(e.get("who") or "")
+        # an agent ID before the first comma can contain a family word; the source's own words come after it
+        m = re.match(r"^\S+:", who)
+        if m:
+            who = who[m.end():]
+        out |= families_named(who)
+        if f := typed_family(e.get("who")):
+            out.add(f)
+    return out
+
+
+def review_families(text: str) -> set[str]:
+    """The families of the `reviews` of TEXT that checked its current claims: the model verify_card.py ran when its
+    note names one, else the family typed after the last comma of its `who`."""
+    out = set()
+    valid = claim_hashes(text)
+    for e in split(text)[0].get("reviews") or []:
+        if not isinstance(e, dict) or str(e.get("claims") or "") not in valid:
+            continue
+        note = str(e.get("note") or "")
+        m = re.match(r"^tools/verify_card\.py, (.*?): ", note)
+        if m and m.group(1).strip() != "another model, from --prepare":
+            model = m.group(1).strip()
+            if model == "tools/verify.py":
+                continue
+            fams = families_named(model)
+            if fams:
+                out |= fams
+                continue
+        if f := typed_family(e.get("who")):
+            out.add(f)
+    return out
 
 
 def first_author(repo: str, path: str, ref: str = "HEAD", root: Path = ROOT, pr_author=None) -> str:
@@ -265,7 +352,11 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
     if (count is not None and count != len(files)) or len(files) > MAX_FILES:
         why.append(f"it changes {max(count or 0, len(files)):,} files, more than the gate reads ({MAX_FILES}): split it")
     paths = sorted({p for f in files for p in (f["filename"], f.get("previous_filename")) if p})
-    outside = [p for p in paths if not ALLOWED.match(p)]
+    # a card of fixed/ may change what it does not claim (review.file links a new card to it); it enters or leaves
+    # fixed/, or changes its claims there, only by an owner's merge
+    booked = {f["filename"] for f in files if f["status"] == "modified" and FIXED.match(f["filename"])
+              and f["filename"] in new and f["filename"] in old and same_claims(old[f["filename"]], new[f["filename"]])}
+    outside = [p for p in paths if not ALLOWED.match(p) and p not in booked]
     if outside:
         why.append("it changes files only an owner merges: " + ", ".join(f"`{p}`" for p in outside[:10]) + (" and more" if len(outside) > 10 else ""))
     cards = {p: t for p, t in new.items() if p.startswith("findings/")}
@@ -278,15 +369,19 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
                        "only in the pull requests of whoever holds its task (open, labeled `swarm:claimed`, assigned to them)")
         elif not held and any(p.startswith("review/held/") for p in paths):
             why.append(f"it changes `review/held/`, and @{author} holds no lane (an open task labeled `swarm:claimed`, assigned to them)")
-    # the path each changed file had on main (changed in place, or renamed inside its folder), and its text there
+    # the path each changed file had on main (changed in place, renamed inside its folder, or moved from findings/ or
+    # triage/ into fixed/), and its text there
     was = {p: p for p in new if p in old}
     was.update({f["filename"]: f["previous_filename"] for f in files
                 if f["status"] == "renamed" and f["filename"] in new and f.get("previous_filename") in old
-                and f["previous_filename"].split("/")[0] == f["filename"].split("/")[0]})
+                and (f["previous_filename"].split("/")[0] == f["filename"].split("/")[0]
+                     or (FIXED.match(f["filename"]) and f["previous_filename"].startswith(("findings/", "triage/"))))})
     before = {p: old[q] for p, q in was.items()}
     moved = {p for p, t in before.items() if address(t) != address(new[p])}  # the file is now about another contract
-    kept, anywhere = {address(t) for t in cards.values()}, {address(t) for t in new.values()}
-    gone = {f.get("previous_filename") or f["filename"] for f in files if f["status"] in ("removed", "renamed")} | moved
+    kept, anywhere = {address(t) for t in cards.values()}, {address(t) for p, t in new.items() if not FIXED.match(p)}
+    # a move into fixed/ keeps the card (an owner's merge, refused above), so it removes nothing
+    into_fixed = {was[p] for p in before if FIXED.match(p) and was[p] != p and p not in moved}
+    gone = ({f.get("previous_filename") or f["filename"] for f in files if f["status"] in ("removed", "renamed")} - into_fixed) | moved
     orphans = sorted(p for p in gone if (p.startswith("findings/") and address(old.get(p, "")) not in kept)
                      or (p.startswith("triage/") and address(old.get(p, "")) not in anywhere))
     if orphans:
@@ -340,6 +435,22 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
             why.append("a discovery is `confirmed` only by a pull request of someone other than the participant who filed it: move your "
                        "own as `status: candidate` (the site shows it as not yet confirmed) and leave the confirmation to another "
                        "participant's check (SWARM.md, \"Acceptance rules\"): " + ", ".join(f"`{p}`" for p in own[:10]))
+    # a card set to confirmed or reproduced at HIGH or CRITICAL needs a review from another model family than every
+    # family its sources name; a card with no recorded family counts as unknown
+    unread = []
+    for p, t in sorted(cards.items()):
+        if level(t) not in ("confirmed", "reproduced") or severity(t) not in ("HIGH", "CRITICAL"):
+            continue
+        if p not in entering and level(before[p]) == level(t) and severity(before[p]) in ("HIGH", "CRITICAL"):
+            continue
+        src, rev = source_families(t), review_families(t)
+        if not src or not rev - src:
+            unread.append(f"`{p}` (sources: {', '.join(sorted(src)) or 'unknown'}; reviews: {', '.join(sorted(rev)) or 'unknown'})")
+    if unread:
+        why.append("a card set to `confirmed` or `reproduced` at HIGH or CRITICAL needs a `reviews` entry from another model "
+                   "family than every family its `sources` name (SWARM.md, \"Acceptance rules\"); a card with no recorded family "
+                   "counts as unknown: record the finder's family in a `sources` entry's `who`, and the reader's family in a "
+                   "`reviews` entry's `who` as `verify_card.py --stamp \"agent ID, model family\"` writes it: " + ", ".join(unread[:10]))
     return why
 
 
@@ -350,12 +461,12 @@ def texts(files: list[dict], new_ref: str, old_ref: str) -> tuple[dict[str, str]
     for f in files:
         path, prev = f["filename"], f.get("previous_filename")
         for p in (prev, path) if f["status"] != "added" else ():
-            if p and p.startswith(("findings/", "triage/")):
+            if p and p.startswith(("findings/", "triage/", "fixed/")):
                 try:
                     old[p] = git("show", f"{old_ref}:{p}")
                 except subprocess.CalledProcessError:
                     pass
-        if f["status"] != "removed" and path.startswith(("findings/", "triage/")) and path.endswith(".md"):
+        if f["status"] != "removed" and path.startswith(("findings/", "triage/", "fixed/")) and path.endswith(".md"):
             new[path] = git("show", f"{new_ref}:{path}")
     return new, old
 
@@ -464,26 +575,34 @@ def conflict_why(files: list[str]) -> str:
             "keep both sides' changes where they do not contradict, run `review.rows sync`, and push")
 
 
+def export(tree: str, to: Path) -> None:
+    """What tools/build.py and the queue's check read of TREE, written under TO (emptied first): its cards (those of
+    fixed/ too, once the tree has any), queue, studies, code, patterns and templates, with this checkout's tools/ and
+    review/*.py: the rules are main's, whatever the tree holds."""
+    shutil.rmtree(to, ignore_errors=True)
+    to.mkdir(parents=True)
+    has_fixed = git("ls-tree", "--name-only", tree, "fixed").strip()
+    tar = subprocess.run(["git", "-C", str(ROOT), "archive", tree, "findings", "triage", "studies", "code", "patterns.md", "templates", "review",
+                          *(["fixed"] if has_fixed else [])], check=True, capture_output=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(to)], input=tar, check=True)
+    shutil.copytree(ROOT / "tools", to / "tools")
+    for p in (ROOT / "review").glob("*.py"):
+        shutil.copy(p, to / "review" / p.name)
+
+
 def merged(repo: str, n: int, head: str) -> tuple[str | None, list[str], str]:
     """(why not, problems, main): what main's tools/build.py and the queue's check find in a local merge of the pull
     request's head into main as it is now (commit MAIN, fetched fresh so a concurrent merge is never judged stale),
     built with merge_tree(). `why not` when the pull request moved since its checks, or the merge conflicts."""
     pr = json.loads(gh("api", f"repos/{repo}/pulls/{n}"))
     main = fetch("main")
-    if pr["head"]["sha"] != head or pr["state"] != "open" or fetch(f"pull/{n}/head") != head:
+    if pr["head"]["sha"] != head or pr["state"] != "open" or fetch(f"pull/{n}/head", head) != head:
         return "the pull request moved while the gate ran: the gate runs again on its new commit", [], main
     conflicts, tree = merge_tree(ROOT, main, head)
     if conflicts:
         return conflict_why(conflicts), [], main
     tree_dir = WORK / "tree"
-    shutil.rmtree(tree_dir, ignore_errors=True)
-    tree_dir.mkdir(parents=True)
-    tar = subprocess.run(["git", "-C", str(ROOT), "archive", tree, "findings", "triage", "studies", "code", "patterns.md", "templates", "review"],
-                         check=True, capture_output=True).stdout
-    subprocess.run(["tar", "-x", "-C", str(tree_dir)], input=tar, check=True)
-    shutil.copytree(ROOT / "tools", tree_dir / "tools")  # the rules are this checkout's (main's), whatever the merge holds
-    for p in (ROOT / "review").glob("*.py"):
-        shutil.copy(p, tree_dir / "review" / p.name)
+    export(tree, tree_dir)
     b = subprocess.run([sys.executable, str(tree_dir / "tools" / "build.py")], cwd=tree_dir, capture_output=True, text=True, timeout=1200)
     q = subprocess.run([sys.executable, "-m", "review.rows", "check"], cwd=tree_dir, capture_output=True, text=True, timeout=600)
     problems = [f"tools/build.py on main with this merged in: {x[:300]}" for x in
@@ -605,15 +724,24 @@ def run(n: int, dry: bool) -> int:
     if not dry:
         status(repo, head, "pending", "checking")  # a run that dies leaves this, not an older answer
     files = gh_list(f"repos/{repo}/pulls/{n}/files", "{status, filename, previous_filename}", "per_page=100")
-    if fetch(f"pull/{n}/head") != head:
+    if not (got := fetch(f"pull/{n}/head", head)):
+        why = (f"the gate cannot fetch this pull request's head `{head[:12]}`: GitHub gives it neither as `pull/{n}/head` "
+               f"nor as the second parent of `pull/{n}/merge`; comment `/verify` to try again, or an owner merges it")
+        if dry:
+            print(f"- {why}")
+            return 0
+        comment(repo, n, f"**Gate:** not merged: {why}.", force=bool(said))
+        status(repo, head, "failure", "the gate cannot fetch the head commit")
+        return 0
+    if got != head:
         return 0  # a push since this run started: the gate runs again on the new commit
-    new, old = texts(files, "FETCH_HEAD", "HEAD")
+    new, old = texts(files, head, "HEAD")  # by hash: after the merge ref, FETCH_HEAD is not the head
     why = blockers(author, pr["draft"], {x["name"] for x in pr.get("labels") or []}, files, new, old,
                    workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8")), queue(), lanes_held(repo, author), pr["changed_files"],
                    lambda p: first_author(repo, p))
-    if len(files) <= MAX_FILES and (odd := odd_modes("FETCH_HEAD", files)):
+    if len(files) <= MAX_FILES and (odd := odd_modes(head, files)):
         why.append("it holds files that are not plain files (a symlink, an executable): " + ", ".join(f"`{p}`" for p in odd[:10]))
-    if conflicts := merge_tree(ROOT, fetch("main"), head)[0]:  # after texts(), which read FETCH_HEAD: GitHub runs no check
+    if conflicts := merge_tree(ROOT, fetch("main"), head)[0]:  # GitHub runs no check
         why.insert(0, conflict_why(conflicts))                  # on a conflicting pull request, so say so rather than wait
     if not why:
         late = wait_checks(repo, head)  # gate.yml starts when the check workflow ends: both jobs have a result by then
@@ -711,8 +839,8 @@ def local(login: str | None, ref: str | None) -> int:
         why += node_checks(new, tries=1)
     elif new:
         skipped.append(f"the facts and checks of {len(new)} cards or triage entries on a node (no ETH_RPC_URL): the gate reads them all again")
-    if dirty := git("status", "--porcelain", "--", "findings", "triage", "code", "review").strip().splitlines():
-        skipped.append(f"{len(dirty)} uncommitted changes under findings/, triage/, code/ or review/: the rules read your commits (and "
+    if dirty := git("status", "--porcelain", "--", "findings", "fixed", "triage", "code", "review").strip().splitlines():
+        skipped.append(f"{len(dirty)} uncommitted changes under findings/, fixed/, triage/, code/ or review/: the rules read your commits (and "
                        "tools/build.py your files as they are)")
     skipped += ["the `check` and `site` jobs, and main as it is when your turn to merge comes: GitHub's side"]
     print(f"{len(files)} files changed since {ref}, {len(new)} cards or triage entries" + (f", as @{login}" if login else ""))
@@ -728,19 +856,43 @@ def selftest() -> int:
     assert example != named_example, "selftest is out of date: the example card's project line"
     row = "0x8d12a197cb00d4747a1fe03395095ce2a5cc6819"  # the example card's contract, a row of the queue here
     ok_ = {"reason": "every claim holds"}
-    card = stamped(example, "someone", ok_, "test")
-    files_only = stamped(example, "someone", ok_, "test", node=False)
-    other = stamped(example.replace(row, "0x" + "1" * 40), "someone", ok_, "test")  # a study's card for a contract that is no row
+    card = stamped(example, "someone, DeepSeek", ok_, "test")
+    files_only = stamped(example, "someone, DeepSeek", ok_, "test", node=False)
+    other = stamped(example.replace(row, "0x" + "1" * 40), "someone, DeepSeek", ok_, "test")  # a study's card for a contract that is no row
     found = example.replace(row, "0x" + "1" * 40).replace("\nstudy: top-callers-classification\n", "\nstudy:\n")  # a discovery, unchecked
-    alone = stamped(found, "someone", ok_, "test")
-    waiting = stamped(found.replace("status: confirmed", "status: candidate"), "someone", ok_, "test")  # checked by its own finder
+    alone = stamped(found, "someone, DeepSeek", ok_, "test")
+    waiting = stamped(found.replace("status: confirmed", "status: candidate"), "someone, DeepSeek", ok_, "test")  # checked by its own finder
     rerated = card.replace("severity: HIGH", "severity: MEDIUM")
     booked = card.replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")
     assert rerated != card and booked != card, "selftest is out of date: the example card's severity and related lines"
     missing_whose = example.replace("  whose: users\n", "  whose:\n")
     assert missing_whose != example, "selftest is out of date: the example card's whose line"
-    unowned = stamped(missing_whose, "someone", ok_, "test")
-    unowned_changed = stamped(missing_whose.replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test")
+    unowned = stamped(missing_whose, "someone, DeepSeek", ok_, "test")
+    unowned_changed = stamped(missing_whose.replace("severity: HIGH", "severity: MEDIUM"), "someone, DeepSeek", ok_, "test")
+    same_family = stamped(example, "someone, Claude", ok_, "test")
+    other_family = stamped(example, "someone, DeepSeek", ok_, "test")
+    unknown_review = stamped(example, "someone", ok_, "test")
+    no_family_src = example.replace("  who: hand classification (Claude Opus agents reading verified source and bytecode)\n",
+                                    "  who: hand classification\n")
+    assert no_family_src != example, "selftest is out of date: the example card's source who line"
+    no_family = stamped(no_family_src, "someone", ok_, "test")
+    no_family_claude = stamped(no_family_src, "someone, Claude", ok_, "test")
+    two_family_src = example.replace("  who: hand classification (Claude Opus agents reading verified source and bytecode)\n",
+                                     "  who: Claude and GPT agents reading verified source\n")
+    assert two_family_src != example, "selftest is out of date: the example card's source who line"
+    two_family_gpt = stamped(two_family_src, "someone, GPT", ok_, "another model, from --prepare")
+    two_family_deepseek = stamped(two_family_src, "someone, DeepSeek", ok_, "another model, from --prepare")
+    claude_id_deepseek = stamped(example, "claude-lab:T-1, DeepSeek", ok_, "another model, from --prepare")
+    tool_claude_deepseek = stamped(example, "someone, DeepSeek", ok_, "claude-sonnet-5-5")
+    tool_codex_claude = stamped(example, "someone, Claude", ok_, "codex")
+    medium_claude = stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone, Claude", ok_, "test")
+    old_other = stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone, DeepSeek", ok_, "another model, from --prepare")
+    older_other_up = stamped(old_other.replace("severity: MEDIUM", "severity: HIGH").replace("status: confirmed", "status: candidate"),
+                             "someone, Claude", ok_, "another model, from --prepare")
+    now_other_old = stamped(old_other.replace("severity: MEDIUM", "severity: HIGH"), "someone, Claude", ok_, "another model, from --prepare")
+    booked_other = stamped(example.replace("related: []", "related: [some-other-card]"), "someone, Claude", ok_, "test")
+    critical_repro = example.replace("status: confirmed", "status: reproduced").replace("severity: HIGH", "severity: CRITICAL")
+    assert critical_repro != example, "selftest is out of date: the example card's status or severity lines"
     ok = {"someone"}
     f = lambda status, path, prev=None: {"status": status, "filename": path, "previous_filename": prev}
     lane = [f("modified", "review/state/reader-10.tsv"), f("modified", "review/ledger/reader-10.tsv")]
@@ -775,8 +927,16 @@ def selftest() -> int:
         ("a card that enters with a check made without a node", [f("added", "findings/a.md"), *lane], {"findings/a.md": files_only}, {}, "records no check"),
         ("a card whose claims changed after its check", [f("modified", "findings/a.md")], {"findings/a.md": rerated}, {"findings/a.md": card}, "records no check"),
         ("a card whose claims changed, checked again without a node", [f("modified", "findings/a.md")],
-         {"findings/a.md": stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test", node=False)}, {"findings/a.md": example}, None),
+         {"findings/a.md": stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone, DeepSeek", ok_, "test", node=False)}, {"findings/a.md": example}, None),
         ("a card whose bookkeeping changed", [f("modified", "findings/a.md")], {"findings/a.md": booked}, {"findings/a.md": example}, None),
+        ("a fixed card whose bookkeeping changed", [f("modified", "fixed/a.md")], {"fixed/a.md": booked}, {"fixed/a.md": example}, None),
+        ("a fixed card whose claims changed", [f("modified", "fixed/a.md")], {"fixed/a.md": rerated}, {"fixed/a.md": card}, "only an owner merges"),
+        ("a card moved into fixed/", [f("renamed", "fixed/a.md", "findings/a.md")], {"fixed/a.md": card}, {"findings/a.md": card}, "only an owner merges"),
+        ("a card moved out of fixed/", [f("renamed", "findings/a.md", "fixed/a.md")], {"findings/a.md": card}, {"fixed/a.md": card}, "only an owner merges"),
+        ("a card added to fixed/", [f("added", "fixed/a.md")], {"fixed/a.md": card}, {}, "only an owner merges"),
+        ("a card removed from fixed/", [f("removed", "fixed/a.md")], {}, {"fixed/a.md": card}, "only an owner merges"),
+        ("a triage entry removed beside its contract's fixed card", [f("removed", "triage/x.md"), f("modified", "fixed/a.md")],
+         {"fixed/a.md": alone.replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")}, {"triage/x.md": alone, "fixed/a.md": alone}, "it removes"),
         ("decompiled code and a held row's work", [f("added", "code/abc.sol"), f("added", "review/held/0xab-x/out/draft.json"), *lane], {}, {}, None),
         ("a held row's work without a lane", [f("added", "review/held/0xab-x/out/draft.json")], {}, {}, "holds no lane"),
         ("more cards than one pull request takes", [f("added", f"findings/c{i}.md") for i in range(MAX_CARDS + 1)],
@@ -786,7 +946,7 @@ def selftest() -> int:
     for status in ("confirmed", "reproduced"):
         for empty in ("  whose:\n", "", '  whose: ""\n', '  whose: "  "\n'):
             text = stamped(missing_whose.replace("status: confirmed", f"status: {status}").replace("  whose:\n", empty),
-                           "someone", ok_, "test")
+                           "someone, DeepSeek", ok_, "test")
             cases.append((f"an entering {status} card with empty whose ({empty!r})", [f("added", "findings/a.md")],
                           {"findings/a.md": text}, {}, "empty `value.whose`"))
     cases += [
@@ -797,16 +957,64 @@ def selftest() -> int:
         ("a triage card entering with empty whose", [f("renamed", "findings/a.md", "triage/a.md")],
          {"findings/a.md": unowned}, {"triage/a.md": missing_whose}, "empty `value.whose`"),
         ("a candidate entering with empty whose", [f("added", "findings/a.md")],
-         {"findings/a.md": stamped(missing_whose.replace("status: confirmed", "status: candidate"), "someone", ok_, "test")}, {}, None),
+         {"findings/a.md": stamped(missing_whose.replace("status: confirmed", "status: candidate"), "someone, DeepSeek", ok_, "test")}, {}, None),
         ("a triage entry with empty whose", [f("added", "triage/a.md")], {"triage/a.md": missing_whose}, {}, None),
         ("a confirmed card that holds nothing, entering with empty whose", [f("added", "findings/a.md")],
-         {"findings/a.md": stamped(missing_whose.replace("  usd: 36707185\n", "  usd: 0\n"), "someone", ok_, "test")}, {}, None),
+         {"findings/a.md": stamped(missing_whose.replace("  usd: 36707185\n", "  usd: 0\n"), "someone, DeepSeek", ok_, "test")}, {}, None),
         ("bookkeeping with empty whose", [f("modified", "findings/a.md")],
          {"findings/a.md": unowned.replace("related: []", "related: [some-other-card]")}, {"findings/a.md": unowned}, None),
         ("renaming with empty whose", [f("renamed", "findings/b.md", "findings/a.md")],
          {"findings/b.md": unowned}, {"findings/a.md": unowned}, None),
         ("an untouched card with empty whose", [f("added", "code/a.sol")], {}, {"findings/a.md": unowned}, None),
+        ("a HIGH card confirmed with only its sources' family in reviews", [f("added", "findings/a.md")],
+         {"findings/a.md": same_family}, {}, "another model family"),
+        ("a HIGH card confirmed with a review from another family", [f("added", "findings/a.md")],
+         {"findings/a.md": other_family}, {}, None),
+        ("a CRITICAL card reproduced with only its sources' family in reviews", [f("added", "findings/a.md")],
+         {"findings/a.md": stamped(critical_repro, "someone, Claude", ok_, "test")}, {}, "another model family"),
+        ("a CRITICAL card reproduced with a review from another family", [f("added", "findings/a.md")],
+         {"findings/a.md": stamped(critical_repro, "someone, DeepSeek", ok_, "test")}, {}, None),
+        ("a HIGH card confirmed with no recorded family", [f("added", "findings/a.md")],
+         {"findings/a.md": no_family}, {}, "counts as unknown"),
+        ("a HIGH card confirmed whose reviews record no family", [f("added", "findings/a.md")],
+         {"findings/a.md": unknown_review}, {}, "verify_card.py --stamp"),
+        ("a candidate confirmed with only its sources' family in reviews", [f("modified", "findings/a.md")],
+         {"findings/a.md": same_family},
+         {"findings/a.md": stamped(example.replace("status: confirmed", "status: candidate"), "someone, Claude", ok_, "test")},
+         "another model family"),
+        ("a confirmed HIGH card whose status stays confirmed and reviews record no family", [f("modified", "findings/a.md")],
+         {"findings/a.md": stamped(example.replace("related: []", "related: [some-other-card]"), "someone", ok_, "test")},
+         {"findings/a.md": unknown_review}, None),
+        ("a MEDIUM card confirmed with only its sources' family in reviews", [f("added", "findings/a.md")],
+         {"findings/a.md": stamped(example.replace("severity: HIGH", "severity: MEDIUM"), "someone, Claude", ok_, "test")}, {}, None),
+        ("a candidate HIGH card with only its sources' family in reviews", [f("added", "findings/a.md")],
+         {"findings/a.md": stamped(example.replace("status: confirmed", "status: candidate"), "someone, Claude", ok_, "test")}, {}, None),
+        ("a confirmed MEDIUM card re-rated HIGH with only its sources' family in reviews", [f("modified", "findings/a.md")],
+         {"findings/a.md": same_family}, {"findings/a.md": medium_claude}, "another model family"),
+        ("a HIGH card confirmed with no family in sources and a known review family", [f("added", "findings/a.md")],
+         {"findings/a.md": no_family_claude}, {}, "another model family"),
+        ("a HIGH card confirmed with an agent ID that names another family", [f("added", "findings/a.md")],
+         {"findings/a.md": claude_id_deepseek}, {}, None),
+        ("a HIGH card confirmed from sources naming two families, reviewed in one", [f("added", "findings/a.md")],
+         {"findings/a.md": two_family_gpt}, {}, "another model family"),
+        ("a HIGH card confirmed from sources naming two families, reviewed in another", [f("added", "findings/a.md")],
+         {"findings/a.md": two_family_deepseek}, {}, None),
+        ("a HIGH card confirmed by the tool's own Claude reader stamped DeepSeek", [f("added", "findings/a.md")],
+         {"findings/a.md": tool_claude_deepseek}, {}, "another model family"),
+        ("a HIGH card confirmed by the tool's own codex reader stamped Claude", [f("added", "findings/a.md")],
+         {"findings/a.md": tool_codex_claude}, {}, None),
+        ("a candidate confirmed after an older other-family review of different claims", [f("modified", "findings/a.md")],
+         {"findings/a.md": now_other_old}, {"findings/a.md": older_other_up}, "another model family"),
+        ("a confirmed HIGH card moved out of fixed/ with only its sources' family in reviews", [f("renamed", "findings/a.md", "fixed/a.md")],
+         {"findings/a.md": same_family}, {"fixed/a.md": same_family}, "another model family"),
+        ("a confirmed HIGH card whose bookkeeping changed with only its sources' family in reviews", [f("modified", "findings/a.md")],
+         {"findings/a.md": booked_other}, {"findings/a.md": same_family}, None),
+        ("a confirmed HIGH card re-rated MEDIUM with only its sources' family in reviews", [f("modified", "findings/a.md")],
+         {"findings/a.md": medium_claude}, {"findings/a.md": same_family}, None),
     ]
+    for fam in ("Kimi", "MiniMax", "Meta", "Mistral", "Nemotron"):
+        cases.append((f"a HIGH card confirmed with a review from {fam}", [f("added", "findings/a.md")],
+                      {"findings/a.md": stamped(example, f"someone, {fam}", ok_, "another model, from --prepare")}, {}, None))
     for name, files, new, old, expect in cases:
         why = blockers("someone" if "not in the list" not in name else "stranger", False, set(), files, new, old, ok, {row},
                        {"reader-10"} if "without a lane" not in name else set(), finder=lambda p: "its-finder")
@@ -815,11 +1023,11 @@ def selftest() -> int:
         wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
     tx = "0x" + "ab" * 32
     run = f'checks:\n- id: replayed\n  replay: "{tx}"\n  run: eip8151\n  ok: false\n  says: the trade fails with code at the signer\n  for: [notes]\n'
-    replayed = stamped(example.replace("checks:\n", run, 1), "someone", ok_, "test")
+    replayed = stamped(example.replace("checks:\n", run, 1), "someone, DeepSeek", ok_, "test")
     assert replayed != card, "selftest is out of date: the example card's checks line"
-    replayed_changed = stamped(example.replace("checks:\n", run, 1).replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test")
+    replayed_changed = stamped(example.replace("checks:\n", run, 1).replace("severity: HIGH", "severity: MEDIUM"), "someone, DeepSeek", ok_, "test")
     replayed_booked = replayed.replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")
-    replayed_candidate = stamped(example.replace("checks:\n", run, 1).replace("status: confirmed", "status: candidate"), "someone", ok_, "test")
+    replayed_candidate = stamped(example.replace("checks:\n", run, 1).replace("status: confirmed", "status: candidate"), "someone, DeepSeek", ok_, "test")
     for name, files, new, old, record, expect in [
         ("a confirmed card entering with a replay no record holds", [f("added", "findings/a.md"), *lane], {"findings/a.md": replayed}, {}, {}, "`replay` check"),
         ("... whose transaction the record holds, another run", [f("added", "findings/a.md"), *lane], {"findings/a.md": replayed}, {}, {tx: {"today": True}}, "`replay` check"),
@@ -842,7 +1050,7 @@ def selftest() -> int:
         ("someone else confirms it later", [f("modified", "findings/x.md")], {"findings/x.md": alone}, {"findings/x.md": waiting}, "its-finder", None),
         ("a discovery nobody is known to have filed", move, {"findings/x.md": alone}, {"triage/x.md": found}, "", "someone other than"),
         ("a lane's card confirmed by whoever filed it as a candidate", [f("modified", "findings/a.md")],
-         {"findings/a.md": card}, {"findings/a.md": stamped(example.replace("status: confirmed", "status: candidate"), "someone", ok_, "test")}, "someone", None),
+         {"findings/a.md": card}, {"findings/a.md": stamped(example.replace("status: confirmed", "status: candidate"), "someone, DeepSeek", ok_, "test")}, "someone", None),
     ]:
         why = blockers("someone", False, set(), files, new, old, ok, {row}, set(), finder=lambda p: finder)
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
@@ -900,7 +1108,7 @@ def selftest() -> int:
                              '  bytecode: "0x8d12a197cb00d4747a1fe03395095ce2a5cc6819"\n  has: "6060"\n')
     not_for = src.replace("for: [project]", "for: [notes]")
     team_entry = example.replace(row, "0x" + "1" * 40)  # a discovery's triage entry
-    lane_card = lambda name, check="": stamped(teamed(example, name, check), "someone", ok_, "test")
+    lane_card = lambda name, check="": stamped(teamed(example, name, check), "someone, DeepSeek", ok_, "test")
     for name, files, new, old, expect in [
         ("a lane's card that names a team with no check of it", [f("added", "findings/a.md"), *lane], {"findings/a.md": lane_card("etherdelta")}, {}, "names a team"),
         ("a lane's card that names a team with a source check of it", [f("added", "findings/a.md"), *lane],
@@ -916,18 +1124,34 @@ def selftest() -> int:
         ("a card whose team changes with no check of the new one", [f("modified", "findings/a.md")],
          {"findings/a.md": lane_card("other-team")}, {"findings/a.md": lane_card("etherdelta")}, "names a team"),
         ("a card whose team stays as it was", [f("modified", "findings/a.md")],
-         {"findings/a.md": stamped(teamed(example, "etherdelta").replace("severity: HIGH", "severity: MEDIUM"), "someone", ok_, "test")},
+         {"findings/a.md": stamped(teamed(example, "etherdelta").replace("severity: HIGH", "severity: MEDIUM"), "someone, DeepSeek", ok_, "test")},
          {"findings/a.md": lane_card("etherdelta")}, None),
         ("a card whose team is emptied", [f("modified", "findings/a.md")], {"findings/a.md": card}, {"findings/a.md": lane_card("etherdelta")}, None),
         ("a discovery moved from the queue with the team its entry had", move,
-         {"findings/x.md": stamped(teamed(found, "etherdelta"), "someone", ok_, "test")}, {"triage/x.md": teamed(found, "etherdelta")}, None),
+         {"findings/x.md": stamped(teamed(found, "etherdelta"), "someone, DeepSeek", ok_, "test")}, {"triage/x.md": teamed(found, "etherdelta")}, None),
         ("a discovery moved from the queue with a team its entry did not have", move,
-         {"findings/x.md": stamped(teamed(found, "etherdelta"), "someone", ok_, "test")}, {"triage/x.md": found}, "names a team"),
+         {"findings/x.md": stamped(teamed(found, "etherdelta"), "someone, DeepSeek", ok_, "test")}, {"triage/x.md": found}, "names a team"),
     ]:
         why = blockers("someone", False, set(), files, new, old, ok, {row}, {"reader-10"}, finder=lambda p: "its-finder")
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
             wrong.append(f"{name}: {why}")
         wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
+    # a move into fixed/ (a sorting batch's): an owner's merge, but no removal, and no team it did not name before
+    tofixed = lambda src: [f("renamed", "fixed/a.md", src)]
+    for name, files, new, old, expect in [
+        ("a card moved into fixed/ is no removal", tofixed("findings/a.md"), {"fixed/a.md": booked}, {"findings/a.md": card}, None),
+        ("a triage entry moved into fixed/ is no removal", tofixed("triage/a.md"), {"fixed/a.md": alone}, {"triage/a.md": alone}, None),
+        ("a card moved into fixed/ with the team it had", tofixed("findings/a.md"),
+         {"fixed/a.md": lane_card("etherdelta").replace("\nrelated: []\n", "\nrelated: [some-other-card]\n")},
+         {"findings/a.md": lane_card("etherdelta")}, None),
+        ("a card moved into fixed/ with a team it did not have", tofixed("findings/a.md"),
+         {"fixed/a.md": lane_card("etherdelta")}, {"findings/a.md": card}, "names a team"),
+        ("a card moved into fixed/ for another contract", tofixed("findings/a.md"), {"fixed/a.md": other}, {"findings/a.md": card}, "it removes"),
+    ]:
+        why = blockers("someone", False, set(), files, new, old, ok, {row}, {"reader-10"}, finder=lambda p: "its-finder")
+        rest = [w for w in why if "only an owner merges" not in w]
+        if len(why) == len(rest) or (expect is None and rest) or (expect is not None and not any(expect in w for w in rest)):
+            wrong.append(f"{name}: {why}")
     if not blockers("someone", True, set(), [], {}, {}, ok, set()) or not blockers("someone", False, {"no-merge"}, [], {}, {}, ok, set()):
         wrong.append("a draft or a no-merge pull request is not stopped")
     if not blockers("someone", False, set(), [f("added", "code/a.sol")], {}, {}, ok, set(), count=2):
@@ -1020,7 +1244,7 @@ def selftest() -> int:
         subprocess.run, globals()["RETRY_PAUSE"] = real_run, real_pause
     calls, fresh_main = {}, "d" * 40
     real_fetch, real_gh2, real_merge_tree = fetch, gh, merge_tree
-    globals()["fetch"] = lambda ref: {"main": fresh_main, "pull/7/head": "c" * 40}[ref]
+    globals()["fetch"] = lambda ref, head="": {"main": fresh_main, "pull/7/head": "c" * 40}[ref]
     globals()["gh"] = lambda *a, **k: json.dumps({"head": {"sha": "c" * 40}, "state": "open"})
     def fake_merge_tree(repo_root, base, head):
         calls["merge_tree"] = (base, head)
@@ -1109,6 +1333,73 @@ def selftest() -> int:
             globals().update(real)
     for k, v in env_before.items():
         os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+    # GitHub can have refs/pull/N/merge and no refs/pull/N/head (#4817): fetch() takes the merge ref's second parent
+    # when it is the head GitHub's API names, in CI's shallow checkout and in a full clone, which stays full
+    real_root, tmp = ROOT, Path(tempfile.mkdtemp())
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+    sh = lambda *a, cwd=tmp / "w": subprocess.run(["git", *a], cwd=cwd, env=env, check=True, capture_output=True, text=True).stdout.strip()
+    try:
+        sh("init", "-q", "--bare", "-b", "main", str(tmp / "o"), cwd=tmp)
+        sh("init", "-q", "-b", "main", str(tmp / "w"), cwd=tmp)
+        for name in ("a", "b"):
+            (tmp / "w" / name).write_text(name)
+            sh("add", name)
+            sh("commit", "-q", "-m", name)
+        base = sh("rev-parse", "HEAD~1")
+        pr_head = sh("rev-parse", "HEAD")
+        sh("checkout", "-q", "-b", "side", base)
+        (tmp / "w" / "c").write_text("c")
+        sh("add", "c")
+        sh("commit", "-q", "-m", "c")
+        sh("merge", "-q", "--no-edit", pr_head)  # the merge ref: main's side first, the pull request's head second
+        sh("push", "-q", str(tmp / "o"), f"{base}:refs/heads/main", "HEAD:refs/pull/7/merge", f"{pr_head}:refs/pull/8/head")
+        for clone in ("full", "shallow"):
+            sh("clone", "-q", *(["--depth", "1"] if clone == "shallow" else []), f"file://{tmp / 'o'}", clone, cwd=tmp)
+            globals()["ROOT"] = tmp / clone
+            for ref, named, want, case in [
+                ("pull/7/head", pr_head, pr_head, "no head ref, the merge ref's second parent is the named head"),
+                ("pull/7/head", base, "", "no head ref, the merge ref's second parent is not the named head"),
+                ("pull/9/head", pr_head, "", "no head ref and no merge ref"),
+                ("pull/8/head", pr_head, pr_head, "a head ref"),
+            ]:
+                try:
+                    got = fetch(ref, named)
+                    if got != want or (want and git("show", f"{want}:b") != "b"):
+                        wrong.append(f"fetch() in a {clone} clone, {case}: {got!r}, not {want!r} with its files")
+                except subprocess.CalledProcessError as e:
+                    wrong.append(f"fetch() in a {clone} clone, {case}: raised {e.stderr.strip()[-200:]}")
+            if clone == "full" and git("rev-parse", "--is-shallow-repository").strip() != "false":
+                wrong.append("fetch() made a full clone shallow")
+        try:
+            fetch("pull/9/merge", pr_head)
+            wrong.append("fetch() of a missing ref that is no pull request's head did not raise")
+        except subprocess.CalledProcessError:
+            pass
+    finally:
+        globals()["ROOT"] = real_root
+        shutil.rmtree(tmp, ignore_errors=True)
+    # ... and when it cannot, run() says so in one line on the pull request and fails its status, without a traceback
+    real = {k: globals()[k] for k in ("gh", "gh_list", "fetch", "comment", "status")}
+    env_before = {k: os.environ.get(k) for k in ("GITHUB_REPOSITORY", "COMMENT", "COMMENT_BY")}
+    for k in env_before:
+        os.environ.pop(k, None)
+    os.environ["GITHUB_REPOSITORY"] = "o/r"
+    said, states = [], []
+    globals().update(gh=lambda *a, **k: json.dumps({"head": {"sha": "c" * 40}, "state": "open", "user": {"login": "alice"},
+                                                    "draft": False, "labels": []}),
+                     gh_list=lambda *a, **k: [], fetch=lambda ref, head="": "",
+                     comment=lambda repo, n, text, force=False: said.append(text),
+                     status=lambda repo, head, state, text: states.append(state))
+    try:
+        if globals()["run"](7, False) != 0 or len(said) != 1 or len(said[0].splitlines()) != 1 or "cannot fetch" not in said[0] \
+                or states != ["pending", "failure"]:
+            wrong.append(f"run() on a head it cannot fetch: comments {said}, statuses {states}")
+    except Exception as e:
+        wrong.append(f"run() on a head it cannot fetch: {type(e).__name__}: {e}")
+    finally:
+        globals().update(real)
+        for k, v in env_before.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
     print("\n".join(wrong) if wrong else "selftest passed")
     return 1 if wrong else 0
 

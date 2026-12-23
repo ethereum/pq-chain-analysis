@@ -2,7 +2,7 @@
 id: contract-52672ce3-7702-own-key-only
 format: 2
 title: Account's own-key signatures stop counting if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account moves to real code; as an EIP-7702 delegation its signatures still count.
 category: migration-notice
@@ -17,6 +17,7 @@ contract:
   copies: 1
 value:
   usd: 1185
+  whose: users
   basis: held
 activity: {}
 impact: funds-locked
@@ -32,12 +33,14 @@ checks:
   for:
   - justification
   - what
+  - whose
 - id: nonce
   nonce: '0x52672ce307970086cdcc2bf0ae6e155788b6d2b2'
   is: 2959
   says: the account's nonce is 2,959
   for:
   - evidence-2
+  - whose
 - id: bal
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -126,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation, own-address ecrecover check (own) and msg.sender==address(this) batch gate (gate2) settled by the brief; no duplicate card."
   claims: "389af76bf421675df6465e161d9f64a5f47acf3fcd56405ac3f7d8029dc79648"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's code recovers a signature with ecrecover and answers ERC-1271 yes only if it recovers the account itself. All 10 checks re-ran ok on the node at block 26,438,999."
+  claims: "dad974c0e2d4605e7a0ada96635a6d1edf22a2b142b8215de600ab52c204884b"
 related: []
 ---
 
@@ -157,3 +166,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x3d7958a141aeb13d
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

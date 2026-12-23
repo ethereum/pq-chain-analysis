@@ -23,10 +23,12 @@ contract:
   admin: '0xa0cce1b4511a227587519a47de83c71af56f2c86'
 value:
   usd: 145
+  whose: users
   basis: held
 activity:
   txs_90d: 5
 impact: funds-locked
+unfixed: no-vouch
 action: Set a new owner or add a passkey with updateSigners or addKey before moving the owner key's account to real
   code.
 evidence_level: source
@@ -118,6 +120,14 @@ checks:
   says: the account holds about 0.04 ETH
   for:
   - what
+  - whose
+- id: validate-sel
+  bytecode: '0x48dbe696a4d990079e039489ba2053b36e8ffec4'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -146,12 +156,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by passing checks: 65-byte signatures must ECDSA-recover owner(), an EOA, with no passkey set, and updateSigners/addKey let the owner rotate first; INFORMATIONAL PQ-17 migration notice with funds-locked impact follows the rules."
   claims: "61b9ce0b2eed61d4d37f2a402d17f07d3a8e6e3ff0c7ef6b052f4e5d683bb615"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery runs with the EntryPoint as caller and the signer is not the sender; the signer's code cannot run first, so unfixed no-vouch holds."
+  claims: "8b84f2737f73c16a4739aedba5a86c452ac2bc84eac6a315984e7db9abe2aae2"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovery with EntryPoint as caller and the owner separate; unfixed no-vouch holds; whose users backed by eth check."
+  claims: "a7a23e43858b577edb6d74ab7bbc5817f85c84c978c14bc90405cf23ae710889"
 related: []
 ---
 
 ## What happens
 
-This smart account accepts a 65-byte signature only if ECDSA recovers its owner, and has no passkey set. Its execute functions answer only the entry point. If the owner key's account takes real code, the 0.04 ETH it holds is stuck; an EIP-7702 delegation keeps working.
+This smart account accepts a 65-byte signature only if ECDSA recovers its owner; no passkey is set, and execute answers only the EntryPoint. If the owner's account takes real code, the 0.04 ETH stays stuck; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 

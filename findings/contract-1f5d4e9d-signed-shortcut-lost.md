@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Before the owner's account takes real code, plan to call execute directly, or hand the account to a new
   key with transferOwnership.
 evidence_level: bytecode
@@ -129,6 +130,18 @@ checks:
   says: the EIP-1967 implementation slot is empty
   for:
   - notes
+- id: validate-sel
+  bytecode: '0x1f5d4e9daff79b077db41dc28656176e423404a7'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -159,12 +172,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass on the node; the bytecode shows signed validateUserOp recovered against slot-0 owner with a direct owner/entry-point execute beside it, so PQ-19 INFORMATIONAL follows rule 3; field limits respected."
   claims: "c406b658233913c910111215082602e06ca1cba1ff84e67e5d11c25a7d7ee8d9"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "264d8f98ec1a3850588927ecd4e2699717ed30251bcd97da056acc055607acea"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 account runs a call when its entry point brings an operation signed by the stored owner, or when the owner calls it directly. If the owner's account takes real code, its signed operations fail; its direct calls still work, and an EIP-7702 delegation keeps both.
+This ERC-4337 account runs a call when its entry point brings an operation signed by the stored owner, or when the owner calls it directly. If the owner's account takes real code, its signed operations fail and its direct calls still work; no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -191,3 +210,4 @@ Unverified code, read from the bytecode. validateUserOp (0x19822f7c) is callable
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

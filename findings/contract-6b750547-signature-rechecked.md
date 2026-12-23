@@ -4,8 +4,7 @@ format: 2
 title: Swap providers can lose a claim if the user moves to real code mid-swap
 status: candidate
 severity: LOW
-justification: A user who takes real code mid-swap voids the provider's claim; the live owner can fix it with an
-  upgrade.
+justification: A user who takes real code mid-swap voids the release a provider claims with; the live owner can upgrade.
 category: voided-by-migration
 pattern: PQ-15
 study: eip-8151-impact
@@ -21,6 +20,7 @@ contract:
   admin: '0x00c8b032c76bc8e669ce43b2ba03705fd52a8ede'
 value:
   usd: 17
+  whose: mixed
   basis: held
 activity:
   txs_90d: 0
@@ -148,6 +148,7 @@ checks:
   says: 12.007 USDT of collected fees are recorded
   for:
   - notes
+  - whose
 - id: usdt
   call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
   fn: balanceOf(address)(uint256)
@@ -157,6 +158,7 @@ checks:
   says: the address holds 12.007 USDT, equal to the collected fees
   for:
   - notes
+  - whose
 - id: usdc
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
@@ -165,6 +167,32 @@ checks:
   is: 5000000
   says: the address holds 5 USDC
   for:
+  - notes
+  - whose
+- id: posted-swap
+  call: '0x6b75054748bd46fc33999d2062696209fc159456'
+  fn: getPostedSwap(uint256)(address,address,bool)
+  args:
+  - '0x4c4b40c8f00000000033cd65dc00002dc6c00063062b57026601003c02'
+  is:
+  - '0xe976cc107d1bbde1ba146d08b58a6947225f49e8'
+  - '0x13b0a18505a7c03aae841c527ecbe72836275e54'
+  - false
+  says: a posted swap of 5 USDC is stored for initiator 0xe976cc107d1bbde1ba146d08b58a6947225f49e8 (expired in August 2022)
+  for:
+  - whose
+  - what
+  - notes
+- id: cancel-swap
+  call: '0x6b75054748bd46fc33999d2062696209fc159456'
+  fn: cancelSwap(uint256)()
+  args:
+  - '0x4c4b40c8f00000000033cd65dc00002dc6c00063062b57026601003c02'
+  from: '0x0000000000000000000000000000000000001234'
+  is: '0x'
+  says: cancelSwap succeeds at the block and returns the posted 5 USDC to its initiator
+  for:
+  - whose
   - notes
 - id: bc-chain
   bytecode: '0xcb91d10796bb55eac5c048c4de6f660a94acc7a9'
@@ -184,6 +212,11 @@ checks:
   fn: release(uint256,bytes32,bytes32,uint8,address,address)
   says: the implementation also has release, which pays a recipient on a swap's target chain against the user's
     signed release
+  for:
+  - what
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
   for:
   - what
 sources:
@@ -214,12 +247,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Early Meson-style swap proxy (unverified, bytecode): no stored signer; each swap's initiator signature is recovered with ECDSA and checked again by executeSwap after a provider has paid on the targ..."
   claims: "0874567b0173bc3e6c3bd3c64a7bdb861520073269a43683f72a2a4a668b03a4"
+- who: "skylenet:T-01a2880a-6cd6-7002-ae2d-5d9f6d66c435, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSwap recovers the release signature and requires the stored initiator (no ERC-1271, all gas); a user with real code voids the claim, and the live owner can upgrade."
+  claims: "69710c3cd30e8c21d81b1caa331fa20573c7df22ae52ec55c04863f1417fbcd5"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSwap needs the stored user's release signature; only that user's code could vouch, which the provider cannot make it do. The payment on the other chain is a question, not a claim."
+  claims: "79fe0aceddd494bdf8e8a08d6718e38baef5e1a14447929b1bc55b47ff8964ab"
 related: []
 ---
 
 ## What happens
 
-Users post stablecoin swaps here; a provider pays them on the target chain, then claims the posted funds here with the user's signed release. If the user's account takes real code before that claim, the claim fails, and after expiry the swap can be cancelled back to the user.
+Users post stablecoin swaps here; a provider claims the posted funds with the user's signed release. If the user takes real code first, the claim fails, and after expiry the swap returns to the user. Neither amended rule helps: only the user's code can vouch; warming it only cuts the price.
 
 ## Evidence
 
@@ -230,7 +275,7 @@ Users post stablecoin swaps here; a provider pays them on the target chain, then
 
 ### Mechanism
 
-Unverified implementation 0xcb91…c7a9 behind an EIP-1967 proxy; read from its bytecode and a decompiler's reading. postSwap(encodedSwap, r, s, v, postingValue) recovers a request signature and requires it to equal the initiator packed in postingValue (bits above 40), then stores postingValue in the posted-swap map (slot 0x6a) and pulls the tokens. executeSwap(encodedSwap, r, s, v, recipient, depositToPool) reads the posted value, recovers the release signature (EIP-191 or typed, with a TRON variant) and requires it to equal the stored initiator ('Invalid signature'), then credits the swap's amount to the bonded provider. cancelSwap(encodedSwap) works only after the swap's expiry ('Swap is still locked') and returns the posted amount. The provider has paid the recipient on the target chain against the same release signature before it calls executeSwap. Under EIP-8151 the recovery returns no address once the initiator's account has real code, so executeSwap reverts and the posted funds go back on cancel. upgradeTo and upgradeToAndCall require the caller to equal the address in slot 0x6c (shifted one byte), 0x00c8…8ede, an account with nonce 9 and no code. Supported tokens at the block: USDT and USDC; mesonFeeCollected(1) equals the 12.007 USDT held.
+Unverified implementation 0xcb91…c7a9 behind an EIP-1967 proxy; read from its bytecode and a decompiler's reading. postSwap(encodedSwap, r, s, v, postingValue) recovers a request signature and requires it to equal the initiator packed in postingValue (bits above 40), then stores postingValue in the posted-swap map (slot 0x6a) and pulls the tokens. executeSwap(encodedSwap, r, s, v, recipient, depositToPool) reads the posted value, recovers the release signature (EIP-191 or typed, with a TRON variant) and requires it to equal the stored initiator ('Invalid signature'), then credits the swap's amount to the bonded provider. cancelSwap(encodedSwap) works only after the swap's expiry ('Swap is still locked') and returns the posted amount. By the design, the provider has paid the recipient on the target chain against the same release before it calls executeSwap; no read on this chain shows it. Under EIP-8151 the recovery returns no address once the initiator's account has real code, so executeSwap reverts and the posted funds go back on cancel. upgradeTo and upgradeToAndCall require the caller to equal the address in slot 0x6c (shifted one byte), 0x00c8…8ede, an account with nonce 9 and no code. Supported tokens at the block: USDT and USDC.
 
 ### Checks
 
@@ -239,14 +284,16 @@ Unverified implementation 0xcb91…c7a9 behind an EIP-1967 proxy; read from its 
 - Ruled out: an ERC-1271 path for initiators with code: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the implementation's code.
 - Ruled out: a fixed gas amount: the recovery calls forward all gas (GAS before STATICCALL) and no PUSH2 3000 appears in the code.
 - Ruled out: a loss on the target-chain side here: if a user takes real code after a provider locks, release fails and the provider gets its funds back with unlock after the lock period.
-- Ruled out: postSwap by the user's own request signature is a separate notice (a user with real code cannot post a swap here), not part of this card.
+- Whose: the 5 USDC held is a posted swap of 5 USDC (expired August 2022) stored for initiator 0xe976cc107d1bbde1ba146d08b58a6947225f49e8; the 12.007 USDT is collected fees: mixed.
+- Project left empty: no verified source line or chain read names the team.
 
 ### Questions
 
-- Whose are the 5 USDC this address holds at the block (a pending posted swap, a provider's deposit, or a stray transfer)? Only the contract's logs can tell.
-- Is this a retired contract of the Meson team? No verified source line or chain read names the team, so project is left empty.
+- Has the provider always paid the user on the target chain when it claims here? If so, the provider bears the loss. The code here only shows the claim; the payment is on another chain.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed (#3520).
+- 2026-12-22: #4646: says why the amended EIP-8151 does not help. The payment on the other chain left the shown text, as the lead asked (#3537), and is a question now: back to candidate. Rating unchanged.

@@ -28,6 +28,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Plan to call execute directly from the owner account before moving it to real code; its signed operations
   stop counting.
 evidence_level: source
@@ -119,6 +120,11 @@ checks:
   says: the owner key has sent 64 transactions
   for:
   - evidence-2
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -148,12 +154,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, GLM-5.3-Flash: checks confirm _validateSignature recovers only owner or controller (SimpleAccount.sol:122-126) and execute allows a direct owner call (line 116); PQ-19 fits, no duplicate filed"
   claims: "95413a94de5aa452c6c4fa65ec13b1a5156f5009e199af1a6ba5f2d44be7bb62"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "207ff3dfba929dbf6fabd27607eaddbf0ddecfb3654e19405522119d6d71c429"
 related: []
 ---
 
 ## What happens
 
-This account runs operations sent through the ERC-4337 EntryPoint when its owner, or a controller named by a config contract, signs them with ECDSA. If the owner's account takes real code, its signatures stop counting; it can still call execute directly. An EIP-7702 delegation keeps working.
+This account runs operations sent through the ERC-4337 EntryPoint when its owner, or a controller named by a config contract, signs them with ECDSA; the owner can still call execute directly. If the owner's account takes real code, they stop: the recovery runs before any code of the owner.
 
 ## Evidence
 
@@ -179,3 +191,4 @@ The proxy delegates to SimpleAccount (EIP-1967 slot holds 0xf5d0...91fb). valida
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 22
 impact: liveness
+unfixed: no-vouch
 action: Set a new signer key with setVerifyingSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -133,6 +134,11 @@ checks:
   says: the paymaster emitted SponsoredOperation, so a signature matched the stored signer
   for:
   - evidence-3
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -158,12 +164,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers and matches verifyingSigner, owner setVerifyingSigner; live: sponsored op tx 2026-11-16; USDT mode unaffected"
   claims: "2a8696f3b2b99cf7086f9c4fdc9e56b30795b7b555332222a14a8f64e4949af8"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "f2c2ed87d4167ac50b63a71c62b39eeee2325d976f59169c5db5a8b40bc6e3a2"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster pays users' gas from its own deposit when a stored signer key signs the operation with ECDSA. If that key's account takes real code, sponsored operations fail; users who pay in USDT are not affected, and an EIP-7702 delegation keeps working.
+This paymaster pays users' gas from its own deposit when a stored signer key signs the operation with ECDSA. If that key's account takes real code, sponsoring stops: the recovery runs before any code of the signer. Users who pay in USDT are not affected.
 
 ## Evidence
 
@@ -189,3 +201,4 @@ validatePaymasterUserOp (lines 236-308), called only by EntryPoint v0.6, takes t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

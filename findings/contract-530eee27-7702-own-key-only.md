@@ -2,7 +2,7 @@
 id: contract-530eee27-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its delegated batch logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -177,6 +177,12 @@ reviews:
     neither sign nor send: INFORMATIONAL PQ-20, funds-locked, candidate (bytecode). Refuter objected only to ''anyone
     may submit'' (the signature names the caller); the reader reworded what-2 and resubmitted ACCEPTED. Consistent
     with batchcallandsponsor-05c40a5b.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account logic runs a signed batch only when the signature recovers to the account's own address. All 15 checks re-ran ok on the node at block 26,438,999."
+  claims: "c15ffe324cc201fda473641c556be20e3a54644d6574e6eccaf23636b44e5122"
 related: []
 ---
 
@@ -210,3 +216,4 @@ EOA (nonce 1) delegated by EIP-7702 to unverified logic 0xff26b51fb5a6420453f362
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -2,7 +2,7 @@
 id: contract-66b27e12-7702-own-key-only
 format: 2
 title: Delegated trading account's signed setup fails once it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account moves to real code; a separate owner key still moves its funds.
 category: migration-notice
@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The checks show own-key-only setup on an EIP-7702 delegate (PQ-20, INFORMATIONAL), and a separate live owner EOA that can sweep ETH and tokens, so impact liveness and whose operator hold."
   claims: "ee508d8864074889e3a379b9de2ab1bab3f53b62b12a5e95cac4bf11a12414e8"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Delegate bytecode recovers the signer with all gas and reverts unless it is the account itself. All 9 checks re-ran ok on the node at block 26,438,999."
+  claims: "3aca08060aa5139ddc18fb6790107e0097485f3039172c13ec9fc901ccf6c3c4"
 related: []
 ---
 
@@ -154,3 +160,4 @@ The account's code is an EIP-7702 delegation to 0x65d3...ac79 (unverified). A se
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

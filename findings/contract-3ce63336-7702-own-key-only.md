@@ -2,7 +2,7 @@
 id: contract-3ce63336-7702-own-key-only
 format: 2
 title: Account's ETH locks if it takes its own-key-only logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account moves to real code; as an EIP-7702 delegation its own signature still
   counts.
@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the ETH out with a signed sweep or a self-call, before moving this
   account to real code.
 evidence_level: bytecode
@@ -137,6 +137,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegation, own-address ECDSA gate on the sweep, self-call-only batch, no isValidSignature and 0.000178 ETH all confirmed by checks; bytecode has only 3 selectors, no delegatecall"
   claims: "e3eac6ab040fbdf43ad8988d1cb5623169ad90009ec6fb1e19fecbb0e94f73cc"
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's code sends the account's whole ETH balance only when ECDSA returns the account's own address. All 10 checks re-ran ok on the node at block 26,438,999."
+  claims: "2e893c668ab8515130ff4099a3b38b0c937a8e833d0adfddc135b06fb6ff86da"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "54ce38e62e19f5a1f751318c47f500665d6b0e25b44c2c1d247cf4cc7abd31ad"
 related: []
 ---
 
@@ -169,3 +181,5 @@ The account holds an EIP-7702 delegation to 0xcdb939085a639aaca33ea0a897f28071df
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

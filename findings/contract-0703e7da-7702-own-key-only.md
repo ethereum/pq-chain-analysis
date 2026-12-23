@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 2
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the USDC out, before giving this account real code.
 evidence_level: source
 checks:
@@ -104,6 +104,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The account is an EIP-7702 delegation to own-key-only logic (SignerEIP7702 lines 22-23), the validator list is empty, and it holds 0.4 USDC; this fits PQ-20 and INFORMATIONAL, since it breaks only if the holder gives the account real code."
   claims: "7b28e759a587d27c54a906018f265ca638e8de3747096a34efb0c3e9ec630cb4"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (5 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "2420e43ea2d5bb1435035d6ea5d96eae3c005491df03870bc0ebbfcba5fc09b8"
 related: []
 ---
 
@@ -133,3 +139,4 @@ SmartAccount.isValidSignature (lines 153-171) and BaseAccount._validateUserOp (l
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

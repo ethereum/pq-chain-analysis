@@ -2,7 +2,7 @@
 id: contract-d7647aa9-signature-rechecked
 format: 2
 title: A participant's migration voids the channel state its counterparty holds
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: a counterparty that holds a co-signed state loses its deposit when its peer takes
   real code.'
@@ -211,6 +211,55 @@ checks:
   for:
   - justification
   - what
+- id: holder-gate
+  call: '0xd776d5c9d6156fc6e3e8dc455a68ba44616cfe54'
+  data: '0xfca0f7780000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000aa0000000000000000000000000000000000000000000000000000000000000080000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000010000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: channel not settled
+  says: the asset holder refuses a withdrawal from a channel that is not settled
+  for:
+  - what
+  - justification
+  - notes
+- id: holder-pass
+  call: '0xd776d5c9d6156fc6e3e8dc455a68ba44616cfe54'
+  data: '0xfca0f77800000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000120593e447370b66802aaac5f2d94d4d7596c3f4e913eafaa1036f4544b66aedcf40000000000000000000000000000000000000000000000000000000000000080000000000000000000000000111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000010000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: 'ECDSA: invalid signature'
+  says: the same withdrawal from the settled channel gets past that check and stops at its made-up signature
+  for:
+  - what
+  - notes
+- id: holder-caller
+  call: '0xd776d5c9d6156fc6e3e8dc455a68ba44616cfe54'
+  data: '0x295482ce00000000000000000000000000000000000000000000000000000000000000aa000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts_with: can only be called by the adjudicator
+  says: the asset holder takes a channel's outcome, which settles it, from the adjudicator alone
+  for:
+  - what
+  - justification
+  - notes
+- id: holder-adjudicator
+  call: '0xd776d5c9d6156fc6e3e8dc455a68ba44616cfe54'
+  fn: adjudicator()(address)
+  is: '0xd7647aa9cde1bd316990892b919d2b653a3ea314'
+  says: that adjudicator is this contract
+  for:
+  - what
+  - justification
+  - notes
+- id: holder-gate-code
+  bytecode: '0xd776d5c9d6156fc6e3e8dc455a68ba44616cfe54'
+  has: 823560009081526001602052604090205460ff16610540
+  says: the withdrawal reads the channel's settled flag before anything else it does
+  for:
+  - notes
+- id: eip-amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -245,12 +294,31 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-runs: the 13,536-byte code with seven entries, register accepting one participant's signature and refusing another key's, conclude refusing an unregistered channel, concludeFinal requiring one signature per participant, the real conclusion at block 26,256,663 with the asset holder settled only after it, both ERC-1271 selectors absent, the all-gas ecrecover, zero implementation and admin slots, no owner(), the asset holder naming this adjudicator and refusing setOutcome from others, zero ETH here, and both participants without code. PQ-15 and CRITICAL follow: a counterparty that holds the co-signed state loses its deposit, and there is no update path."
   claims: "a88e3d2864c6ee08ff131fe62a7d6bf8d835baff5f014f6be04c7b42c3079a40"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  rating: CRITICAL
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode re-read at 26,438,999: register/concludeFinal need each participant's ECDSA signature (GAS STATICCALL to 1), no ERC-1271, no CALLER or ORIGIN read, no upgrade path; a counterparty holding a co-signed state relies on it later: PQ-15. Called 55 times in 90 days."
+  claims: "5f7a0790af3f0e4c3adcd02e7ec61eeda487c31395922ba1b5da4cd17f5f40c4"
+- who: "skylenet:T-01a27c65-fe75-7002-b991-21a8a5b6612c, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Agree CRITICAL: register and concludeFinal recheck each participant's ECDSA signature; a peer's real code voids a co-signed state, locking the counterparty's deposit with no update path."
+  claims: "5f7a0790af3f0e4c3adcd02e7ec61eeda487c31395922ba1b5da4cd17f5f40c4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The asset holder refuses an unsettled channel and takes outcomes from this adjudicator alone, so a voided co-signed state strands the counterparty's deposit; only the signer's own code could vouch."
+  claims: "98c89208c5a1eaa6cd2825334e4c4360afa8ab6ad03e758e080ab17ca3cc21bd"
 related: []
 ---
 
 ## What happens
 
-It registers a co-signed state as a dispute and settles the channel on it. A counterparty relies on the co-signed state to exit; once a participant takes real code, the signature no longer recovers, and the deposits stay locked in the asset holder. An EIP-7702 delegation still works.
+It settles a channel on a co-signed state; the asset holder pays only settled channels. Once a participant takes real code, that state is refused and the counterparty's deposit stays locked. Neither amended rule helps: only that participant's code can vouch; warming only cuts the price.
 
 ## Evidence
 
@@ -262,22 +330,21 @@ It registers a co-signed state as a dispute and settles the channel on it. A cou
 
 ### Mechanism
 
-The address runs unverified code whose dispatcher has seven entries: register 0xe9aa7e02, progress 0x4c8a2c90, conclude 0xe7c01d05, concludeFinal 0x75a87223, channelID 0xdb77bb27, hashState 0x7a114d3d and the disputes getter 0x11be1997. register and concludeFinal require one signature per participant, each an ECDSA recovery over the eth-signed hash of the encoded state that gives that participant's address. progress checks one signature against participants[actorIdx]. The recovery is an ECDSA helper that carries OpenZeppelin's error strings: a staticcall to address 1 given all remaining gas (GAS STATICCALL at 0x21c8), whose result is compared with the participant's address. conclude is open to anyone but needs a registered dispute whose timeout has passed; the stored dispute holds the state hash, version, phase and timeout, never a signature. No opcode reads the caller, so the caller's identity neither helps nor is required. The deposits sit in the asset holder named in a channel's state, so a state that cannot be registered strands them: the counterparty relies on this contract to register it, and a co-signed state cannot be revoked without migrating. for the channel concluded at block 26,256,663 that holder had not marked it settled before the conclusion and has since.
+The address runs unverified code whose dispatcher has seven entries: register 0xe9aa7e02, progress 0x4c8a2c90, conclude 0xe7c01d05, concludeFinal 0x75a87223, channelID 0xdb77bb27, hashState 0x7a114d3d and the disputes getter 0x11be1997. register and concludeFinal require one signature per participant, each an ECDSA recovery over the eth-signed hash of the encoded state that gives that participant's address. progress checks one signature against participants[actorIdx]. The recovery is OpenZeppelin's ECDSA, given all remaining gas. conclude is open to anyone but needs a registered dispute whose timeout has passed; the stored dispute holds the state hash, version, phase and timeout, never a signature. No opcode reads the caller, so the caller's identity neither helps nor is required. The deposits sit in the asset holder named in a channel's state, so a state that cannot be registered strands them: the counterparty relies on this contract to register it, and a co-signed state cannot be revoked without migrating. The holder of the channel concluded at block 26,256,663 (0xd776d5c9, 4,000 bytes, unverified) had not marked it settled before the conclusion and has since. Its code has six entries, one CALL (offset 0x858, in the withdrawal, after the settled check) and no DELEGATECALL, CREATE or SELFDESTRUCT; only setOutcome sets the flag, from this contract alone. So no deposit leaves it before a conclusion here.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Ruled out: PQ-16 instead: the state is a signature another party holds and relies on, checked later by this contract, so the loss falls on the counterparty (PQ-15).
-- Ruled out: Ruled out: the signer taking the state back without migrating: a co-signed state cannot be revoked, conclude needs a registered dispute past its timeout, and no path lets one participant withdraw alone.
+- Ruled out: PQ-16 instead: the state is a signature another party holds and relies on, checked later by this contract, so the loss falls on the counterparty (PQ-15).
+- Ruled out: the signer taking the state back without migrating: a co-signed state cannot be revoked, conclude needs a registered dispute past its timeout, and no path lets one participant withdraw alone.
 - Ruled out: an ERC-1271 path for a participant with real code: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the runtime code, and every check compares the recovered address with a participant's address.
-- Ruled out: a fixed gas amount on the recovery: the call to address 1 is given all remaining gas (GAS STATICCALL), so the higher recovery price cannot make it fail; this is not a gas finding.
+- Ruled out: a fixed gas amount on the recovery: the call to address 1 is given all remaining gas.
 - Ruled out: an upgrade or admin path: the dispatcher has seven entries, none an upgrade, owner or setter, and the tool reads no proxy and no upgradeability.
 - Ruled out: a dead contract: it was called 55 times in the 90 days to the block, and concludeFinal concluded a two-participant channel at block 26,256,663.
-- Ruled out: the participants already having code: both participants of that channel are accounts without code at the block.
-- Ruled out: a sender-gas-limits issue: the study's record holds no replay of a transaction of this contract.
 - Ruled out: a conclusion that needs no signature: conclude refuses a channel that was never registered.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: #4646: says why the amended EIP-8151 does not help; the asset holder's code and calls were read and show that it pays only a settled channel. Rating unchanged.

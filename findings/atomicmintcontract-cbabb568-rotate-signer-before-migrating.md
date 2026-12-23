@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Replace any executor key with updateExecutors at least 1.5 days before moving that executor's account to
   real code.
 evidence_level: source
@@ -189,16 +190,42 @@ checks:
   call: '0x160025ea66a26eca9ea4042b22f618381fcb86cb'
   fn: totalSupply()(uint256)
   is: 0
-  says: the uBTC token it created has no supply
+  says: the token 0x160025ea has no supply
   for:
   - notes
 - id: ubtc-minter
   call: '0x160025ea66a26eca9ea4042b22f618381fcb86cb'
   fn: minter()(address)
   is: '0xcbabb5687a96bd5b5dd99243c47fc1b65ac5675a'
-  says: the uBTC token's minter is this proxy
+  says: the token 0x160025ea's minter is this proxy
   for:
   - notes
+- id: setter
+  source: '0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  file: contracts/Permissions.sol
+  lines:
+  - 180
+  - 196
+  has: _checkMultiSignatures(digest, r, yParityAndS, executors, exeIndex);
+  says: updateExecutors installs a new executor set only when the current executors' signatures pass
+  for:
+  - notes
+- id: open-submit
+  source: '0x18bc68fc6037bf46c197f4ea44e0c0fb5177e773'
+  file: contracts/mint/AtomicMintContract.sol
+  lines:
+  - 68
+  - 68
+  has: function executeMint(bytes32 reqId, bytes32[] memory r, bytes32[] memory yParityAndS, address[] memory executors, uint256 exeIndex) external {
+  says: executeMint has no caller check
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -227,12 +254,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Executor ECDSA checks (Permissions.sol 265, 290, 300), updateExecutors rotation with a 1.5-5 day delay (187-188), the 2-of-3 codeless set and no registered token all hold at the block."
   claims: "7226f2f768551e945a8a86d3df4970648d017c629ef5796d1ad46b0001ca1d6f"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint has no caller check (line 68); only executor-signed updateExecutors or the admin's upgrade replaces the set; the card states the path is dormant until a token is registered"
+  claims: "d819ddcec2342f100223d09ac9e62d1954c8055013ce011b5528087fd464edb7"
 related: []
 ---
 
 ## What happens
 
-This bridge mints and burns tokens when two of its three executors sign a request with ECDSA. An executor whose account takes real code stops counting; an EIP-7702 delegation keeps working. No token is registered, so nothing can be minted or burned until the admin adds one.
+This bridge mints when two of its three executors sign; anyone sends executeMint, once the admin registers a token. An executor account with real code cannot vouch there, as its code does not run in that call. Only executor signatures or an admin upgrade replace the set, so users' mints stop.
 
 ## Evidence
 
@@ -243,7 +276,7 @@ This bridge mints and burns tokens when two of its three executors sign a reques
 
 ### Mechanism
 
-The proxy runs AtomicMintContract (its EIP-1967 slot names 0x18bc68fc). executeMint and executeBurn (AtomicMintContract.sol lines 68-90, 132-146) call _checkMultiSignatures (Permissions.sol 245-261): __checkExecutorsForIndex requires at least the threshold of distinct listed executors of the active index (lines 263-292), and __checkSignature requires signer == ecrecover(digest, v, r, s) for each (line 300). The active set at the block is index 0: three executors, threshold 2, all without code. updateExecutors (lines 180-212) installs a new set signed by the current threshold, effective 36 hours to 5 days later. _authorizeUpgrade is onlyAdmin (line 27); the admin is an account without code that has sent 237 transactions. Execution reads the token from the request's index and reverts when none is registered (ReqHelpers.sol line 168); getSupportedTokens is empty at the block, and addToken is onlyAdmin.
+The proxy runs AtomicMintContract (its EIP-1967 slot names 0x18bc68fc). executeMint and executeBurn (AtomicMintContract.sol lines 68-90, 132-146) call _checkMultiSignatures (Permissions.sol 245-261): __checkExecutorsForIndex requires at least the threshold of distinct listed executors of the active index (lines 263-292), and __checkSignature requires signer == ecrecover(digest, v, r, s) for each (line 300). The active set at the block is index 0: three executors, threshold 2, all without code. updateExecutors (lines 180-212) installs a new set signed by the current threshold, effective 36 hours to 5 days later. _authorizeUpgrade is onlyAdmin (line 27); the admin has sent 237 transactions. Execution reads the token from the request's index and reverts when none is registered (ReqHelpers.sol line 168); getSupportedTokens is empty at the block, and addToken is onlyAdmin. Amended text: executeMint takes any caller (open-submit); the executor's code never runs there to vouch, and only executor-signed updateExecutors (setter) or an admin upgrade replaces the set.
 
 ### Checks
 
@@ -252,9 +285,10 @@ The proxy runs AtomicMintContract (its EIP-1967 slot names 0x18bc68fc). executeM
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover with no gas argument (line 300).
 - Ruled out: unused implementation: this address is the initialized proxy (admin and executors set); the implementation 0x18bc68fc is its code.
 - Ruled out: the proxy's own verified bundle carries a ReqHelpers with chain 0x0d and channel 'pumpBTC Bridge'; the code that runs is the implementation's (chain 0x00, 'uBTC Bridge').
-- Ruled out: the uBTC token this proxy created (0x160025ea66a26eca9ea4042b22f618381fcb86cb) names it as minter but has zero supply and is not registered; the proxy holds no ETH.
+- Ruled out: the token 0x160025ea66a26eca9ea4042b22f618381fcb86cb names this proxy as minter but has zero supply and is not registered; the proxy holds no ETH.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).

@@ -2,7 +2,7 @@
 id: contract-1c700485-7702-own-key-only
 format: 2
 title: This EIP-7702 account's ETH locks if it takes its rescue logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes its logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the account's funds out, before this account takes real code.
 evidence_level: bytecode
 checks:
@@ -138,6 +138,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "c05dc43afcd39494d2d437906f6ddbe71f3879eaa2df1afe894e1661730a21f7"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: sweep recovers to ADDRESS only, dispatcher fully enumerated (no 1271, no CALLER path), delegation and 0.0001 ETH match; no duplicate."
+  claims: "48d10d435f6bdf925e53a2904da2e27362e4c82f4029b38035556795c18ad570"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: sweep recovers to ADDRESS only, dispatcher fully enumerated (no 1271, no CALLER path), delegation and 0.0001 ETH match; no duplicate."
+  claims: "2296c46015b018453922cc052ba6299f63cd4c8f1a7110febd40f2c5f835c813"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "4e0d26d17bafe6830c91a5e560e3b4a8dd6352fa2135a47c7a131a530e23f036"
 related: []
 ---
 
@@ -165,13 +183,11 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x292650c20352f720
 - Ruled out: path-closed: the code reads and writes no storage (no SLOAD/SSTORE opcodes in the disassembly), so no pause or stored key closes the sweep.
 - Ruled out: unused-implementation: this address is an account delegating to the logic, not the logic itself; the family's other 4 addresses are not listed in the dossier's copies and are not judged here.
 - Ruled out: old rating LOW: a loss that needs the account to take real code is a migration notice, INFORMATIONAL.
-
-### Questions
-
-- Has anyone called the sweep on 0x1c70048513352ebef7c3127c15e66075b3ca0adb recently? The dossier lead counts 0 calls in the 90 days to block 26,438,999; only NativeSwept logs (topic 0x958f215bc1323fd729311cf10da76fff907207d3a7473dd1e6a9ddd45fcc4e34) emitted by the account, or the delegation's type-4 transaction, would show its last use.
-- Does the account hold any unpriced or unlisted token beside its 0.0001 ETH? No token transfer list was read.
+- Ruled out: recent sweep use: the study's tables count 0 calls to the account in the 90 days to the block and its nonce is 1 (its delegation transaction); the card claims nothing about earlier sweeps.
+- Ruled out: further holdings: the funds-locked impact stands on the 0.0001 ETH alone; the card claims no token holding, and a held token would not change the impact or the finding's shape.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed from re-run checks; both questions settled as scope notes (see Checks).

@@ -2,7 +2,7 @@
 id: contract-7084ea98-7702-own-key-only
 format: 2
 title: Account's ETH locks if it takes its unverified wallet logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; it can keep the delegation or add an owner
   key first.
@@ -264,6 +264,12 @@ reviews:
     is never granted. Re-rated LOW -> INFORMATIONAL PQ-20, impact funds-locked; candidate (bytecode evidence). Action:
     keep the delegation or add an owner key by calling itself first (addOwner works only from the account). Refuter
     agreed with no objection; reader read the sheet.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account logic accepts a recovered signer only when its hash is the account's own address or an owner key the account added. All 25 checks re-ran ok on the node at block 26,438,999."
+  claims: "1147809992ac7cd076a5b4b9cb5fbda2a7c96ecc905404019c6c467a22502e9f"
 related: []
 ---
 

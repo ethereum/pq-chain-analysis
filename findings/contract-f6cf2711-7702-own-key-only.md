@@ -2,7 +2,7 @@
 id: contract-f6cf2711-7702-own-key-only
 format: 2
 title: Wallet account's funds lock if it takes this logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes real code; its EIP-7702 delegation keeps working, and the holder
   can act first.
@@ -245,6 +245,12 @@ reviews:
     and said in What happens that it enabled no other validator. Action: keep the delegation, or enable a validator
     that does not use the key, before taking real code (setValidatorStatus from the account succeeds at the block).
     Refuter agreed with no objection.'
+- who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code requires the recovered signer to be the account; other validators need its flag. All 26 checks re-ran ok on the node at block 26,438,999."
+  claims: "1b525e8fd42ee6694052ff288edd5c5f90ce2408a7c5c6713d4cb8742455c1c8"
 related: []
 ---
 
@@ -278,3 +284,4 @@ The address is an EOA (nonce 6) whose code is the EIP-7702 indicator to unverifi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: confirmed by a reader of another model family (DeepSeek).

@@ -2,7 +2,7 @@
 id: contract-4b078cfb-7702-own-key-only
 format: 2
 title: Account's own signed calls stop if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; keeping its EIP-7702 delegation avoids
   it.
@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 1
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move the ETH out or switch to logic with another key, before this account
   takes real code.
 evidence_level: bytecode
@@ -143,6 +143,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deleg, own (recovered == ADDRESS), sel1271 absent and valzero settle the own-key-only 7702 logic; bal and store back the holdings and the one signed call"
   claims: "3cc8a2070ed522f308361f6add4a986986e4ef87146bba82cf91db2331557aac"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: signed call recovers to ADDRESS only (bad sig), zero-value CALL, no 1271, three selectors, nonce and ETH balance match; no duplicate."
+  claims: "eb4204f0a081c0bac8978ff161aa276343c72ceba053a0144859f97109174736"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
+  claims: "6c73633561519c479d878b3d46ffa6db25ff2d29168a7f6fbd1d6c88ff560bcb"
 related: []
 ---
 
@@ -174,3 +186,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x40a4382dcd16c926
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

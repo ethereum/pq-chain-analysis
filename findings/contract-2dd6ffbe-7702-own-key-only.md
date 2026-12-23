@@ -2,7 +2,7 @@
 id: contract-2dd6ffbe-7702-own-key-only
 format: 2
 title: Smart account locks if it moves to real code with logic that trusts only its key
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation
   instead.
@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 21
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: bytecode
@@ -181,6 +181,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp accepts only an ecrecover result equal to ADDRESS (own, prefix, rec); all three execute paths are guarded to the EntryPoint or self, withdrawDepositTo to self; no 1271; delegation confirmed"
   claims: "ae023179a0b63b90625bd091646a3ab87392f5432c06d991f5c048cf5e2cde19"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: validateUserOp recovers to ADDRESS only, calls EntryPoint-or-self, deposit exit self-only, 24 uops ran, ETH and deposit 0; no duplicate."
+  claims: "e56e925e51440ac5ec6e3c2df327317d326cd93b8c08b1d5963fdd371068e844"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (14 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "41094c918b5dacf07143b7da99c1a8c9ec61e401032d1b20c3b12b2197732596"
 related: []
 ---
 
@@ -212,3 +224,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to 0xabc770
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Upgrade the wallet to ask its owner through ERC-1271 before the owner's account takes real code, or call
   it directly.
 evidence_level: source
@@ -191,6 +192,11 @@ checks:
   says: the wallet holds 1 base unit of USDC
   for:
   - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -218,12 +224,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignature (SimpleAccount.sol:108) needs ECDSA to recover the code-less owner, and execute/executeBatch (101) and _authorizeUpgrade (49, 145-148) accept the owner's direct call"
   claims: "4a231416fd8982bde0b9ea86ad03d3a53aff457763437cd063903fc174230c0d"
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
+  claims: "412595b2149887fff7ce6381a824f3c2916dd62692230b11b19739340d4ccd8a"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 wallet runs a signed operation only when ECDSA recovers its stored owner, and also runs a direct call from the owner. If the owner's account takes real code, its signed operations fail; direct calls and upgrades from it still work, and an EIP-7702 delegation keeps signing.
+This wallet runs a signed operation only when ECDSA recovers its stored owner, and also takes the owner's direct calls. If the owner's account takes real code, they fail: the recovery runs before any code of the owner. Direct calls and upgrades from the owner still work.
 
 ## Evidence
 
@@ -250,3 +262,4 @@ The proxy delegates to PayPangeaAccount, which is the ERC-4337 SimpleAccount sam
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

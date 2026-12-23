@@ -1,10 +1,10 @@
 ---
 id: stakingmanager-a1c4d914-fixed-signer
 format: 2
-title: StakingManager holding 20,100 USDT locks once its fixed signer takes real code
+title: StakingManager users cannot withdraw if its fixed signer key takes code
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks unless the signer migrates; the signer is fixed, so payouts must finish first.
+justification: 'Users submit signOwner_''s signature; it cannot vouch in their transactions, and the signer is fixed.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Before 0xb76ccb35c7bf6526966c65ec248930d8efed0db2 takes real code, sign withdrawals for every balance owed.
 evidence_level: source
 checks:
@@ -101,6 +102,15 @@ checks:
   for:
   - evidence-2
   - what
+- id: open-wd
+  source: '0xa1c4d914ce176df69fa94bb6be8422e2582cfd0b'
+  file: 'StakingManager.sol'
+  line: 118
+  has: 'bytes calldata _signature) external {'
+  says: withdraw is external with no sender check
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -122,12 +132,18 @@ reviews:
   note: 're-rated: StakingManager: withdraw trusts only the immutable signOwner_ (set in the constructor, no setter,
     no rescue), so its 20,100 USDT lock once that key takes real code. Re-rated HIGH to INFORMATIONAL, PQ-17. Candidate:
     whose deposits these are and the last use need logs (questions on the card). Refuter agreed with no objection.'
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
+  claims: "6b15784153cf301b4af8075aeb0f1977e03dc7505f2a4799519eb3c8b2cb1810"
 related: []
 ---
 
 ## What happens
 
-Withdrawals pay out this contract's tokens only with an ECDSA signature from signOwner_, a key set at deployment. If that key's account takes real code (an EIP-7702 delegation still works), withdrawals stop and the 20,100 USDT held lock.
+Withdrawals pay the caller this contract's tokens only with an ECDSA signature from signOwner_, a key set at deployment. If that key's account takes real code, it recovers nothing in the user's transaction (EIP-7702 still works), so withdrawals stop and the 20,100 USDT held lock.
 
 ## Evidence
 
@@ -138,7 +154,7 @@ Withdrawals pay out this contract's tokens only with an ECDSA signature from sig
 
 ### Mechanism
 
-The constructor (lines 102-105) stores custodian_ and signOwner_; no function writes them again. deposit (lines 107-111) sends the caller's tokens to custodian_, not to this contract. withdraw (lines 113-136) builds a message from the caller, token, block, bit and amount, calls _verify (lines 152-157), which recovers one signature with ecrecover in _recover (line 178) and requires it to equal signOwner_ (line 156); it then marks the bit used and transfers the amount to the caller (line 133). That transfer is the contract's only way to send tokens out.
+The constructor (lines 102-105) stores custodian_ and signOwner_; no function writes them again. deposit (lines 107-111) sends the caller's tokens to custodian_, not to this contract. withdraw (lines 113-136) builds a message from the caller, token, block, bit and amount, calls _verify (lines 152-157), which recovers one signature with ecrecover in _recover (line 178) and requires it to equal signOwner_ (line 156); it then marks the bit used and transfers the amount to the caller (line 133). That transfer is the contract's only way to send tokens out. Amended text: withdraw takes any caller and pays msg.sender (open-wd, pay); the signer's code never runs there to vouch.
 
 ### Checks
 
@@ -157,3 +173,4 @@ The constructor (lines 102-105) stores custodian_ and signOwner_; no function wr
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

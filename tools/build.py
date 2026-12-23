@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["pyyaml>=6"]
 # ///
-"""Check studies/, triage/, findings/ and patterns.md: the rules of AGENTS.md and studies/README.md.
+"""Check studies/, triage/, findings/, fixed/ and patterns.md: the rules of AGENTS.md and studies/README.md.
 
   uv run tools/build.py             check
   uv run tools/build.py --selftest  also prove that the rules reject what they should
@@ -49,6 +49,17 @@ PATTERN_HEADING = re.compile(r"^## (PQ-\d+): (.+)$", re.M)
 CATEGORY_ITEM = re.compile(r'^- \*\*([a-z][a-z-]*)\*\* \("([^"]+)"\):', re.M)
 CATEGORY_LINE = re.compile(r"^\*\*Category:\*\* *([a-z-]+)", re.M)
 WORDS_LINE = re.compile(r"^\*\*In words:\*\* *(\S.*)$", re.M)
+FIXED_LINE = re.compile(r"^\*\*Fixed by:\*\* *(\S.*)$", re.M)
+FIXED_BY = ("warm-signer", "vouch")  # how the amended EIP-8151 covers a pattern (AGENTS.md, "Severity"): its cards go to fixed/
+UNFIXED = ("third-party", "no-signature", "no-vouch")  # why it does not cover one contract of such a pattern
+COPY_MARK = "Written by script from the reviewed card of the same code"  # tools/copies.py MARK: a copy card follows its parent
+CARD_DIRS = ("findings", "fixed")  # where a filed card lives: a finding, or a card the amended EIP-8151 covers (tools/fixed.py)
+
+
+def card_file(root: Path, cid: str) -> Path | None:
+    """The file of the filed card with this id, in findings/ or in fixed/, or None: a card the sweep moved is still
+    that contract's card."""
+    return next((p for d in CARD_DIRS if (p := root / d / f"{cid}.md").exists()), None)
 
 # Format 2 (AGENTS.md): one contract per finding, a card for readers, reviewer notes for re-checks.
 STATUS2 = ("candidate", "confirmed", "reproduced", "duplicate")
@@ -61,7 +72,7 @@ EVIDENCE2 = ("source", "bytecode", "onchain", "trace", "executed")
 BODY2 = ("What happens", "Evidence", "Reviewer notes")
 NOTES2 = ("Mechanism", "Checks", "History", "Questions")
 KEYS2 = {"id", "format", "title", "status", "severity", "justification", "category", "pattern", "study", "as_of", "block",
-         "contract", "value", "activity", "impact", "action", "evidence_level", "primitive", "duplicate_of", "repro",
+         "contract", "value", "activity", "impact", "unfixed", "action", "evidence_level", "primitive", "duplicate_of", "repro",
          "checks", "sources", "reviews", "related"}
 CONTRACT2 = {"address", "name", "project", "label", "code", "code_url", "proxy_of", "copies", "family", "upgradeable", "admin"}
 CODE_HOSTS = ("etherscan.io", "sourcify.dev", "repo.sourcify.dev", "eth.blockscout.com")
@@ -197,9 +208,10 @@ def override_problem(ov) -> str | None:
 
 
 def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, dict]:
-    """Pattern id -> {title, category, words}. Categories are checked against the `## Categories` list;
+    """Pattern id -> {title, category, words, fixed_by}. Categories are checked against the `## Categories` list;
     `categories()` gives the names a card shows. Ids are unique and increase in the order of the file; a gap is
-    fine, because a number reserved with `/pattern` may merge before a lower one that is still open."""
+    fine, because a number reserved with `/pattern` may merge before a lower one that is still open. `fixed_by` is the
+    pattern's `**Fixed by:**` line, when the amended EIP-8151 covers it, else None."""
     text = path.read_text(encoding="utf-8")
     parts = PATTERN_HEADING.split(text)
     cats = dict(CATEGORY_ITEM.findall(parts[0]))
@@ -212,12 +224,15 @@ def load_patterns(p: Problems, path: Path = ROOT / "patterns.md") -> dict[str, d
         elif int(pid[3:]) <= last:
             p.add("patterns.md", f"{pid} comes after PQ-{last}: ids increase in the order of the file")
         last = max(last, int(pid[3:]))
-        c, words = CATEGORY_LINE.search(body), WORDS_LINE.search(body)
+        c, words, by = CATEGORY_LINE.search(body), WORDS_LINE.search(body), FIXED_LINE.search(body)
+        if by and by.group(1).strip() not in FIXED_BY:
+            p.add("patterns.md", f"{pid}: `**Fixed by:**` is one of {list(FIXED_BY)}")
         if not c or c.group(1) not in cats:
             p.add("patterns.md", f"{pid} needs a `**Category:**` line naming one of {list(cats)}")
         if not words or len(words.group(1)) > 160:
             p.add("patterns.md", f"{pid} needs an `**In words:**` line of up to 160 characters, for readers")
-        patterns[pid] = {"title": title, "category": c.group(1) if c else None, "words": words.group(1) if words else ""}
+        patterns[pid] = {"title": title, "category": c.group(1) if c else None, "words": words.group(1) if words else "",
+                         "fixed_by": by.group(1).strip() if by and by.group(1).strip() in FIXED_BY else None}
     return patterns
 
 
@@ -540,7 +555,19 @@ def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], 
     enum(p, w + " value", v, "whose", WHOSE, required=False)
     enum(p, w + " value", v, "basis", VALUE_BASIS, required=v.get("usd") is not None)
     date(p, w + " activity", a, "last")
-    enum(p, w, f, "impact", IMPACT2, required=final)
+    impact = enum(p, w, f, "impact", IMPACT2, required=final)
+    covered = patterns.get(pid, {}).get("fixed_by")
+    if enum(p, w, f, "unfixed", UNFIXED, required=False) and not covered:
+        p.add(w, f"unfixed is only for a pattern patterns.md marks `Fixed by`: {pid} is not covered by the amended EIP-8151")
+    if pool == "fixed":  # AGENTS.md, "A finding": what the amended EIP-8151 covers
+        if not covered:
+            p.add(w, f"fixed/ holds only cards of a pattern patterns.md marks `Fixed by`: {pid} is not one")
+        if f.get("unfixed"):
+            p.add(w, "a card that says `unfixed` stays in findings/")
+        notes = [str(r.get("note") or "") for r in f.get("reviews") or [] if isinstance(r, dict)]
+        if impact != "liveness" and COPY_MARK not in body and not any(n.startswith("fixed:") for n in notes):
+            p.add(w, f"a card with funds at stake (impact {impact}) enters fixed/ only after a reader: a `reviews` entry whose "
+                     "note starts `fixed:` and says who sends the transaction and whose wallet vouches, or who warms the signer")
     action = text2(p, w, f, "action", 10, 140, False)
     if action and not action[0].isupper():
         p.add(w, "action starts with a verb, capitalised")
@@ -616,6 +643,7 @@ def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], 
     check_recipe_guards(p, w, body, f.get("checks"))
 
     f["title"] = title or str(f.get("title") or "")
+    f["_copy"] = COPY_MARK in body
     f["patterns"] = [pid] if pid in patterns else []
     f["severity"] = sev if sev in SEVERITY2 else "UNRATED"
     f["contracts"] = [{"address": c["address"]}] if isinstance(c.get("address"), str) else []
@@ -629,14 +657,18 @@ def section_texts(body: str) -> tuple[str, list[tuple[str, str]]]:
 
 
 def cross_check(findings: list[dict], p: Problems) -> None:
-    """`findings` holds both pools: an issue is filed once, in triage/ or in findings/."""
+    """`findings` holds every pool: an issue is filed once, in triage/, in findings/ or in fixed/."""
     by_id: dict[str, dict] = {}
     for f in findings:
         if f["id"] in by_id:
-            p.add(f["id"], "is in findings/ and in triage/: move the file, do not copy it")
+            p.add(f["id"], "is in two of findings/, fixed/ and triage/: move the file, do not copy it")
         by_id.setdefault(f["id"], f)
     owner: dict[tuple[str, str], str] = {}
     for f in findings:
+        if f["_pool"] == "fixed" and f.get("_copy") and f.get("impact") != "liveness":
+            parents = [by_id[r] for r in f.get("related") or [] if r in by_id]
+            if len(parents) != 1 or parents[0]["_pool"] != "fixed":
+                p.add(f"fixed/{f['id']}", "a copy card with funds at stake is in fixed/ only once the card it was written from is there")
         for r in f.get("related") or []:
             if r not in by_id:
                 p.add(f["id"], f"related {r} does not exist")
@@ -651,16 +683,21 @@ def cross_check(findings: list[dict], p: Problems) -> None:
                                "they are different issues name each other in `related`")
 
 
-def load_tree(root: Path, patterns: dict[str, dict], p: Problems, more_studies: dict[str, dict] | None = None
-              ) -> tuple[dict[str, dict], list[dict], list[dict]]:
+def load_tree(root: Path, patterns: dict[str, dict], p: Problems, more_studies: dict[str, dict] | None = None,
+              fixed: list[dict] | None = None) -> tuple[dict[str, dict], list[dict], list[dict]]:
     """Studies, findings and triage entries under `root` (the repo, or templates/examples, whose findings may also
-    name the repo's studies, given as `more_studies`)."""
+    name the repo's studies, given as `more_studies`). The cards of fixed/ are checked with them and added to `fixed`
+    when a list is given: they are no findings, so they are not returned as such."""
     studies = {**(more_studies or {}),
                **{s["id"]: s for path in sorted(root.glob("studies/*/README.md")) if (s := load_study(path, p)) is not None}}
     findings = [f for path in sorted(root.glob("findings/*.md")) if (f := load_finding(path, patterns, studies, p)) is not None]
     triage = [f for path in sorted(root.glob("triage/*.md"))
               if (f := load_finding(path, patterns, studies, p, pool="triage")) is not None]
-    cross_check(findings + triage, p)
+    moved = [f for path in sorted(root.glob("fixed/*.md"))
+             if (f := load_finding(path, patterns, studies, p, pool="fixed")) is not None]
+    cross_check(findings + moved + triage, p)
+    if fixed is not None:
+        fixed += moved
     return studies, findings, triage
 
 
@@ -712,6 +749,16 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
     recipe_old = recipe_card("example-recipe-old", "0x" + "7" * 40)
     recipe_new = recipe_card("example-recipe-new", "0x" + "8" * 40, new_date="2026-12-10")
     recipe_guard = recipe_card("example-recipe-guard", "0x" + "9" * 40, new_date="2026-12-10", with_guard=True)
+    # fixed/: cards of a pattern the amended EIP-8151 covers (PQ-17 here), as the sweep or a reader moved them
+    br_id, br_addr = "bridge-5427fefa-rotate-signer-before-migrating", "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820"
+    bridge = (EXAMPLES / f"findings/{br_id}.md").read_text(encoding="utf-8")
+    moved = bridge.replace(f"id: {br_id}", "id: example-fixed").replace(br_addr, "0x" + "5" * 40)
+    locked = moved.replace("\nimpact: liveness\n", "\nimpact: funds-locked\n")
+    assert "\nimpact: funds-locked\n" in locked and "\nrelated: []\n" in locked, "selftest is out of date: the PQ-17 example's impact or related line"
+    read = locked.replace("\nrelated: []\n", "\n- who: a reader\n  date: 2026-12-17\n  by: ai-assisted\n  verdict: confirmed\n"
+                          "  note: 'fixed: a signer sends the transaction and each migrated signer''s wallet vouches first'\nrelated: []\n")
+    copy_of = lambda parent: (locked.replace("id: example-fixed", "id: example-copy").replace("0x" + "5" * 40, "0x" + "4" * 40)
+                              .replace("\nrelated: []\n", f"\nrelated: [{parent}]\n") + f"- 2026-12-08: {COPY_MARK} (example-fixed).\n")
     says = "  says: what the contract holds"
     says_line = text[:text.index(says)].count("\n") + 1  # in the file, counting from 1
     repro = lambda old="", new="": {"extra": {"findings/example-reproduced.md": rep.replace(old, new)}}
@@ -741,6 +788,28 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
          "who missing"),
         ("a triage entry that repeats a finding", {"extra": {"triage/etherdelta-twin.md": twin}}, "that is a duplicate"),
         ("the same id in findings/ and triage/", {"extra": {f"triage/{ed_id}.md": text}}, "move the file, do not copy it"),
+        ("a card of a covered pattern, moved to fixed/", {"extra": {"fixed/example-fixed.md": moved}}, None),
+        ("the same id in findings/ and fixed/", {"extra": {f"fixed/{br_id}.md": bridge}}, "move the file, do not copy it"),
+        ("the same contract and pattern in findings/ and fixed/",
+         {"extra": {"fixed/example-fixed.md": moved.replace("0x" + "5" * 40, br_addr)}}, "that is a duplicate"),
+        ("a card of a pattern the amended text does not cover, in fixed/",
+         {"extra": {"fixed/etherdelta-twin.md": twin.replace(ed_addr, other)}}, "fixed/ holds only cards of a pattern"),
+        ("a card that says unfixed, in fixed/",
+         {"extra": {"fixed/example-fixed.md": moved.replace("\nimpact: liveness\n", "\nimpact: liveness\nunfixed: third-party\n")}},
+         "stays in findings/"),
+        ("a card of a covered pattern that says why it is not fixed",
+         {"change": (f"findings/{br_id}.md", "\nimpact: liveness\n", "\nimpact: liveness\nunfixed: no-vouch\n")}, None),
+        ("unfixed with a reason the format does not have",
+         {"change": (f"findings/{br_id}.md", "\nimpact: liveness\n", "\nimpact: liveness\nunfixed: maybe\n")}, "unfixed='maybe' not in"),
+        ("unfixed on a pattern that is not covered", {"change": (ed, "\nimpact: funds-loss\n", "\nimpact: funds-loss\nunfixed: third-party\n")},
+         "unfixed is only for a pattern"),
+        ("funds at stake in fixed/ with no reader's note", {"extra": {"fixed/example-fixed.md": locked}}, "enters fixed/ only after a reader"),
+        ("funds at stake in fixed/ with a reader's `fixed:` note", {"extra": {"fixed/example-fixed.md": read}}, None),
+        ("a copy card with funds at stake whose parent is in fixed/",
+         {"extra": {"fixed/example-fixed.md": read, "fixed/example-copy.md": copy_of("example-fixed")}}, None),
+        ("a copy card with funds at stake whose parent is still a finding",
+         {"extra": {"findings/example-fixed.md": locked, "fixed/example-copy.md": copy_of("example-fixed")}},
+         "only once the card it was written from is there"),
         ("a title over 80 characters", {"change": (ed, "title: EtherDelta trusts ECDSA-signed orders to move depositors' funds", "title: " + "x" * 90)},
          "title must be text of 20 to 80"),
         ("an Evidence bullet without a link", {"change": (ed, f"[verified source](https://etherscan.io/address/{ed_addr}#code)", "verified source")},
@@ -840,6 +909,10 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
             extended.write_text(text + more, encoding="utf-8")
             load_patterns(bad := Problems(), extended)
             skipped += [] if any(why in x for x in bad) else [f"a pattern id that {why} was taken"]
+        extended.write_text(text + added.format(nxt) + "\n**Fixed by:** vouch\n" + added.format("PQ-1000") + "\n**Fixed by:** magic\n", encoding="utf-8")
+        marked = load_patterns(bad := Problems(), extended)
+        if marked[nxt]["fixed_by"] != "vouch" or marked["PQ-1000"]["fixed_by"] or marked["PQ-2"]["fixed_by"] or not any("`**Fixed by:**` is one of" in x for x in bad):
+            skipped.append("a `Fixed by` line: `vouch` was not read, a pattern without the line was marked, or an unknown value was taken")
     got, found = run(extra={"findings/etherdelta-twin.md": twin.replace("pattern: PQ-2", f"pattern: {nxt}")}, pats=patterns2)
     if p or skipped or got or found["etherdelta-twin"]["patterns"] != [nxt]:
         wrong.append(f"a new pattern: {list(p) + list(skipped) + list(got)}")
@@ -930,7 +1003,8 @@ def main() -> int:
         return 0
     p = Problems()
     patterns = load_patterns(p)
-    studies, findings, triage = load_tree(ROOT, patterns, p)
+    fixed: list[dict] = []
+    studies, findings, triage = load_tree(ROOT, patterns, p, fixed=fixed)
     examples = Problems()  # filled examples: real contracts, so they may name the repo's studies
     load_tree(EXAMPLES, patterns, examples, more_studies=studies)
     p += [f"templates/examples: {x}" for x in examples]
@@ -940,7 +1014,10 @@ def main() -> int:
         print("\n".join(p))
         print(f"{len(p)} problem(s)")
         return 1
-    print(f"OK: {len(findings)} findings, {len(triage)} in triage, {len(studies)} studies" + (", selftest passed" if args.selftest else ""))
+    waiting = sum(1 for f in findings if patterns.get(f.get("pattern"), {}).get("fixed_by") and not f.get("unfixed"))
+    print(f"OK: {len(findings)} findings, {len(fixed)} fixed, {len(triage)} in triage, {len(studies)} studies"
+          + (f"; {waiting} findings of covered patterns wait for the sweep or a reader (uv run tools/fixed.py)" if waiting else "")
+          + (", selftest passed" if args.selftest else ""))
     return 0
 
 

@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 5
 impact: liveness
+unfixed: no-vouch
 action: Replace the signer with changeSigner before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -98,6 +99,11 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -105,13 +111,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a28ad9-f050-7679-8599-57d56b924c76, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovery runs in validateUserOp or validatePaymasterUserOp before any code of the signer, so no vouch can be set there"
+  claims: "7bf3288942afffd88ac67dfe46b7d2948a2dcc40bfba3102231028d6b655a6b6"
 related: []
 ---
 
 ## What happens
 
-Paymaster checks an ECDSA signature in validatePaymasterUserOp and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. changeSigner changes the signer.
+This paymaster accepts only the signer it keeps in storage. If that account takes real code, sponsoring stops until changeSigner sets another: the recovery runs before any code of the signer. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -137,3 +149,4 @@ validatePaymasterUserOp (contracts/Paymaster.sol, line 85) recovers a signer on 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

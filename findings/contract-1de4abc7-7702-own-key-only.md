@@ -2,7 +2,7 @@
 id: contract-1de4abc7-7702-own-key-only
 format: 2
 title: Account's funds lock if it takes its delegate logic as real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -21,7 +21,7 @@ value:
   basis: held
 activity:
   txs_90d: 1
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: bytecode
@@ -147,6 +147,18 @@ reviews:
     is the relayer''s type-4 tx whose authorization set the delegation, so nonce 1 is the authorization, not a sent
     transaction; the check''s ''says'' should be corrected. Reader (overnight rule): whose set to null (no check
     shows whose money it is).'
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: signed call recovers to ADDRESS only, two call functions CALLER==ADDRESS, no 1271, one storage write (counter), relayer use logged, balances 0; no duplicate."
+  claims: "ec184bf1abbba70d6f2fcdd8a19d79b2cac271d163a59f6355159bb2a39c0958"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (11 ok, 1 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "fb23936adc8897d5256b715168fff8806cbf97dc334480096ac47fb9e808a7a3"
 related: []
 ---
 
@@ -178,3 +190,4 @@ The account's code is an EIP-7702 delegation to 0xcb29...c425d (unverified, 3,35
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

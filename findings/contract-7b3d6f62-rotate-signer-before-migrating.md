@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 128
 impact: liveness
+unfixed: no-vouch
 action: Replace the voucher signer with setVoucherSigner before moving that signer's account to real code.
 evidence_level: bytecode
 checks:
@@ -143,6 +144,11 @@ checks:
   says: the paymaster's own gas deposit at the EntryPoint, which pays for sponsored operations
   for:
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -169,12 +175,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the real voucher operation validates and a one-byte change reverts InvalidVoucherSignature; owner-only setVoucherSigner succeeds from the live owner; no ERC-1271"
   claims: "09b2cd36359bfa3b98a5cfab58e0cfc96c595b797989bcf6b1e92f947a123e61"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "94148f1fc9a33ff29462489b18bfcc35e76f0ab8f7e5cda7debcedba63bf7bf4"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster pays gas for operations that carry a voucher signed with ECDSA by its stored voucher signer. If that signer's account takes real code, vouchers stop validating; an EIP-7702 delegation keeps working. The owner can replace the signer.
+This ERC-4337 paymaster pays gas for operations that carry a voucher signed with ECDSA by its stored voucher signer. If that signer's account takes real code, vouchers stop validating; the check runs in the bundler's transaction, so no vouch can be set. The owner can replace the signer.
 
 ## Evidence
 
@@ -201,3 +213,4 @@ validatePaymasterUserOp (selector 0x52b7512c) accepts calls from EntryPoint v0.7
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

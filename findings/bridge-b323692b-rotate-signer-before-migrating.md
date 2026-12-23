@@ -1,11 +1,10 @@
 ---
 id: bridge-b323692b-rotate-signer-before-migrating
 format: 2
-title: 'Bridge to TON: oracles must rotate before their accounts take real code'
+title: 'Bridge to TON: users'' unlocks stop if four oracles'' accounts take code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if oracles move their accounts to real code; six of the nine can vote in a new oracle
-  set first.
+justification: Users submit six oracle signatures; oracles with code cannot vouch there, and the oracle vote needs them too.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 81
 impact: funds-locked
+unfixed: third-party
 action: Vote a new oracle set with voteForNewOracleSet, signed by six oracles, before any oracle's account moves
   to real code.
 evidence_level: source
@@ -315,6 +315,15 @@ checks:
   says: oracle 0x954a…3177 has nonce 0
   for:
   - evidence-2
+- id: open-unlock
+  source: '0xb323692b6d4db96af1f52e4499a2bd0ded9af3c5'
+  file: 'contracts/Bridge.sol'
+  lines: [101, 102]
+  has: 'external nonReentrant'
+  says: unlock has no sender check, only a reentrancy guard
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -339,12 +348,18 @@ reviews:
     and oracle changes stop for good and the 465,923 USDT users locked stays locked; only the six-of-nine vote replaces
     oracles. Locking is off, unlocks still run (block 26,139,119). The filed TON bridge card 0x17d6e670 (pre-review,
     LOW) is the out-of-line one. Refuter agreed with no objection.'
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
+  claims: "c316563822132bec816253304c8792e3a9adcc56d62872db3d0e58bded26e7e7"
 related: []
 ---
 
 ## What happens
 
-This bridge to TON releases locked tokens only when six of its nine oracles sign with ECDSA; it has no owner and is not upgradeable. If four oracles take real code before a new set is voted, unlocks and oracle changes stop for good; an EIP-7702 delegation keeps working.
+This bridge to TON releases locked tokens when six of nine oracles sign with ECDSA; anyone submits the unlock. Oracles whose accounts take real code recover nothing in that transaction, and the oracle-set vote needs the same signatures, so four such oracles end unlocks. EIP-7702 still works.
 
 ## Evidence
 
@@ -356,7 +371,7 @@ This bridge to TON releases locked tokens only when six of its nine oracles sign
 
 ### Mechanism
 
-unlock (Bridge.sol 101-110) hashes the swap data with the bridge address and chain id, then _generalVote (51-70) requires at least (2n+2)/3 signatures (six for the nine oracles at the block), each from a stored oracle, in ascending address order, and calls checkSignature (SignatureChecker.sol 7-39) for each: ecrecover of the eth_signed hash must equal the named signer, else the whole call reverts with Wrong signature. There is no ERC-1271 or code-size branch. The vote's digest is then marked finished and the tokens go to the receiver. voteForNewOracleSet (112-121), voteForSwitchLock and voteForDisableToken use the same vote; _updateOracleSet (150-166) clears the old set and stores the new one. The contract has no owner, admin or upgrade path (no Ownable, empty EIP-1967 slot), so the oracle vote is the only way to change it, and unlock is the only function that moves tokens out. A relayer can choose any six valid oracles, so up to three oracles with real code do not stop it; the six left can vote them out. With four or more, only five can sign, below six: unlocks, set changes and the lock switch stop for good and the locked tokens stay. Locking is off at the block (allowLock false); unlocks continue.
+unlock (Bridge.sol 101-110) hashes the swap data with the bridge address and chain id, then _generalVote (51-70) requires at least (2n+2)/3 signatures (six for the nine oracles at the block), each from a stored oracle, in ascending address order, and calls checkSignature (SignatureChecker.sol 7-39) for each: ecrecover of the eth_signed hash must equal the named signer, else the whole call reverts with Wrong signature. There is no ERC-1271 or code-size branch. The vote's digest is then marked finished and the tokens go to the receiver. voteForNewOracleSet (112-121), voteForSwitchLock and voteForDisableToken use the same vote; _updateOracleSet (150-166) clears the old set and stores the new one. The contract has no owner, admin or upgrade path (no Ownable, empty EIP-1967 slot), so the oracle vote is the only way to change it, and unlock is the only function that moves tokens out. A relayer can choose any six valid oracles, so up to three oracles with real code do not stop it; the six left can vote them out. With four or more, only five can sign, below six: unlocks, set changes and the lock switch stop for good and the locked tokens stay. Locking is off at the block (allowLock false); unlocks continue. Under the amended EIP-8151 the vouch does not help users: unlock takes any caller (open-unlock), and an oracle's account runs no code in that transaction.
 
 ### Checks
 
@@ -372,3 +387,4 @@ unlock (Bridge.sol 101-110) hashes the swap data with the bridge address and cha
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.

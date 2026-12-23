@@ -2,7 +2,7 @@
 id: contract-09c32b8f-7702-own-key-only
 format: 2
 title: Account's own signatures stop counting if it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if this account takes this logic as real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 9
-impact: funds-locked
+impact: liveness
 action: Keep the EIP-7702 delegation, or move to account logic with another key, before this account takes real
   code.
 evidence_level: bytecode
@@ -129,6 +129,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode compares the recovered signer with ADDRESS (ownrelay, own1271); all three CALLs target the registry; the cited tx calls 0x802b2246 and the registry logs an event."
   claims: "fcc1a292faea838acf962a7f01989eeecb979af9ace6c1c940f2b547a2199083"
+- who: "skylenet:T-01a27183-48c9-71ae-930e-d03f26315325, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled code confirms: only registry-posting, 1271 and nonce-cancel functions, all self-key guarded; no transfer path; USDC balance matches; no duplicate."
+  claims: "2d36e799a43c04c57c1bfae6ed80c87eeeb798753276e2db2c130e3368e03567"
+- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
+  claims: "d15855bf10f11ef92d9bd7d135f81bcd91da3785d10eeef73e3ef6f3d3c290b2"
 related: []
 ---
 
@@ -160,3 +172,4 @@ The account's code is an EIP-7702 delegation to 0x9577f05d (unverified, 5,857 by
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).

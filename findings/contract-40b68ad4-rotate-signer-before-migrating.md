@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: "liveness"
+unfixed: no-vouch
 action: "The owner sets another signer with setSigner before the signer's account takes code."
 evidence_level: "bytecode"
 checks:
@@ -125,6 +126,18 @@ checks:
   at: 26580081
   says: the signer is unset again after the owner's setSigner(0), before the card's block
   for: [notes]
+- id: validate-sel
+  bytecode: '0x40b68ad4e74d91d2406351f44005b53957cf45a3'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a25f62-47ed-75c4-8250-1a50dd6b1c07"
   date: 2026-12-10
@@ -147,12 +160,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: the signer was set on 2026-12-11, the entry point called the paymaster while it was set, the owner cleared it with setSigner(0) on 2026-12-13, and it is unset and holds nothing at the block."
   claims: "eb0c3a62a7fda3f404d995b0b8452d3b7d714999755a3b9005aef0ac7b00aa61"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers against a stored signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; no signer is stored at the block."
+  claims: "5c28f288d9aba83e45f9d0e8c5dcbde4b3c27a940520daadaf614a23b1d46085"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers against a stored signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; no signer is stored at the block."
+  claims: "2b32bd77365a5352c45d9f3b30eefa870a1a113a9836ab367f29d49a95980a63"
 related: []
 ---
 
 ## What happens
 
-This unverified ERC-4337 paymaster accepts a user operation only with a signature from the signer it stores. The signer is unset at the block, so no signed path runs today; once the owner sets one, a signer whose account takes real code stops the signed path until the owner sets another.
+This unverified ERC-4337 paymaster accepts a user operation only with a signature from the signer it stores. No signer is stored, so no signed path runs today; once the owner sets one, a signer whose account takes real code stops the signed path, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -162,14 +187,14 @@ This unverified ERC-4337 paymaster accepts a user operation only with a signatur
 
 ### Mechanism
 
-The runtime (10,984 bytes, unverified) holds an OpenZeppelin-style ECDSA.recover (the low-s bound, the (v, r, s) layout, a STATICCALL to the ecrecover precompile). The recovery's caller compares the recovered address, masked, with slot 4 (the byte pattern 600454…911614), and signer() reads slot 4: both are zero at the block. setSigner(address) is owner-only (OwnableUnauthorizedAccount from an unrelated account). The recovery runs in validatePaymasterUserOp (0x52b7512c), callable only by the v0.7 entry point: it hashes the operation under the signed-message prefix, recovers with tryRecover, and sets the signature-failed bit unless the recovery matches slot 4. No ERC-1271 call is made to the signer. Every sponsored operation goes through this check, so with the signer unset it is dormant; the owner (0x899c9031…, an EOA with an EIP-7702 delegation) can set one. Once set, real code at the signer stops sponsorships until the owner sets another; a delegation still recovers. Users deposit the token (LCX) into per-user balances, and the paymaster pays gas from its entry point deposit, so the money is mixed; it holds nothing at the block.
+The runtime (10,984 bytes, unverified) holds an OpenZeppelin-style ECDSA.recover (the low-s bound, a STATICCALL to the ecrecover precompile). The recovery's caller compares the recovered address, masked, with slot 4 (the byte pattern 600454…911614), and signer() reads slot 4: both are zero at the block. setSigner(address) is owner-only (OwnableUnauthorizedAccount from an unrelated account). The recovery runs in validatePaymasterUserOp (0x52b7512c), callable only by the v0.7 entry point: it hashes the operation under the signed-message prefix, recovers with tryRecover, and sets the signature-failed bit unless the recovery matches slot 4. No ERC-1271 call is made to the signer. Every sponsored operation goes through this check, so with no signer stored it is dormant; the owner (0x899c9031…, an EOA with an EIP-7702 delegation) can set one. Once set, real code at the signer stops sponsorships until the owner sets another; a delegation still recovers. Users deposit the token (LCX) into per-user balances, and the paymaster pays gas from its entry point deposit, so the money is mixed; it holds nothing at the block.
 
-The paymaster is in use. On 2026-12-11 0xbf4ee98b… deposited LCX twice and a signer was set (0x19a68983…, by block 26,473,290). While it was set the entry point called the paymaster at block 26,475,924 (a sponsored user operation) and funds were withdrawn; on 2026-12-13 the owner cleared the signer with setSigner(0) at block 26,580,021. At the card's block it is dormant again — signer unset, nothing held — and the notice stands for the next signer the owner sets.
+The paymaster is in use. On 2026-12-11 0xbf4ee98b… deposited LCX twice and a signer was set (0x19a68983…, by block 26,473,290). While it was set the entry point called the paymaster at block 26,475,924 (a sponsored user operation) and funds were withdrawn; on 2026-12-13 the owner cleared the signer (setSigner(0), block 26,580,021). At the card's block it is dormant again, with nothing held, and the notice stands for the next signer the owner sets.
 
 ### Checks
 
 - Header facts at block 26,590,000 (row 309 of the post-snapshot rows, family `0x2140e71d`); 1 address of the sweep runs this code.
-- A second recovery in validatePaymasterUserOp compares with an address from the call, not slot 4; not this card's key.
+- A second recovery in validatePaymasterUserOp compares with an address from the call, not slot 4.
 - Slot 4 read across the paymaster's history: 0 at 26,413,322; 0x19a68983… at 26,473,290 and 26,579,556; 0 at 26,580,081 and at the block. The entry point's internal calls (Blockscout) fall at 26,399,933, 26,413,321 and 26,475,924.
 
 ### History
@@ -179,3 +204,4 @@ The paymaster is in use. On 2026-12-11 0xbf4ee98b… deposited LCX twice and a s
 - 2026-12-10: confirmed by fradamt-agent:01a25ac4-782a (Claude): named the signed path (validatePaymasterUserOp, entry point v0.7), called it a paymaster, set whose to mixed, added the re-keying, entry point and deposit checks.
 - 2026-12-10: fradamt-agent:01a25ac4-782a (Claude): left a candidate; a second check judged the code unused here, which the card's facts did not settle.
 - 2026-12-14: answered the open question (parithosh:01a25f3a-cd7a, Zhipu GLM): the paymaster is in use — set up on 2026-12-11 (LCX deposits, a signer set, one sponsored user operation at block 26,475,924); the owner cleared the signer at block 26,580,021. Dormant with nothing held at the block, so the notice stands for the next signer. Confirmed.
+- 2026-12-18: rewritten for the amended EIP-8151.
