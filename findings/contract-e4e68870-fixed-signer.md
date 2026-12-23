@@ -26,6 +26,7 @@ value:
 activity:
   txs_90d: 44
 impact: liveness
+unfixed: no-vouch
 action: Deploy a paymaster with a new signer, and withdraw this deposit with the owner key, before the signer account
   takes real code.
 evidence_level: bytecode
@@ -110,6 +111,11 @@ checks:
   - action
   - what
   - whose
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -131,12 +137,18 @@ reviews:
   note: 're-rated: Unverified paymaster: verifyingSigner 0x4f07bca8 is baked into the bytecode with no setter, so
     sponsorship stops if it takes code: a migration notice; the live owner withdraws the 0.0037 ETH deposit without
     a signature. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "84d9dcd1ad5696a4d2f346d4e458958e0c7b5704f12859d94481211ba52a2364"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster pays for user operations that a fixed signer approves with ECDSA, from a 0.0037 ETH EntryPoint v0.8 deposit. The signer is a plain account today; once it takes real code, no operation is sponsored. The owner can still withdraw the deposit.
+This ERC-4337 paymaster pays for user operations that a fixed signer approves with ECDSA, from a 0.0037 ETH EntryPoint v0.8 deposit. The signer is a plain account; once it takes real code, no operation is sponsored, and no vouch can be set in the bundler's validation. The owner can still withdraw.
 
 ## Evidence
 
@@ -159,3 +171,4 @@ validatePaymasterUserOp (0x52b7512c), callable only by EntryPoint v0.8 (0x433708
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

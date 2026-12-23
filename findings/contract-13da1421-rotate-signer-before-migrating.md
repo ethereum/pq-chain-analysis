@@ -259,6 +259,23 @@ checks:
   says: the same bundle sent from the stored admin key's own account also reached the wallet's ECDSA validation
   for:
   - what
+- id: team-extension
+  call: '0x13da14214ea65a180e2a93b1006ba71c5ce88dab'
+  fn: getImplementationForFunction(bytes4)(address)
+  args:
+  - '0x5892e236'
+  is: '0x89cd807e11b4edc4acd25a18217c2708ea52355c'
+  says: the wallet runs its permission function from the extension contract 0x89cd807e
+  for:
+  - project
+- id: team-source
+  source: '0x89cd807e11b4edc4acd25a18217c2708ea52355c'
+  file: contracts/extension/upgradeable/AccountPermissions.sol
+  line: 4
+  has: '@author thirdweb'
+  says: that extension's verified source names thirdweb as its author
+  for:
+  - project
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -296,6 +313,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The entry-point gate, the admin-key recovery and the executed handleOps bundles from a chosen sender and the admin's own account settle the corrected covered card."
   claims: "af7c8530418740bc64c2b65f792aa04f229cbac3f7b0cb8eec015de4de60fd31"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team name now rests on the verified source of the extension the wallet runs, which names thirdweb as its author; every check passes again and no other claim changed."
+  claims: "44605d5cad9182b97e67e0fb792e0e93f14806312c1c744733cc49bf32323a19"
 related: []
 ---
 
@@ -333,3 +356,4 @@ Every call runs the 45-byte clone's implementation 0x7b71562a87bac2c4d8a1deed84a
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4840: the team name backed by a verified source line.

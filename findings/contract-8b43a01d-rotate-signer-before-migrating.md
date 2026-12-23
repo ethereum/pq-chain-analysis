@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Grant the operator role to a new key and revoke the old one before moving an operator's account to real
   code.
 evidence_level: bytecode
@@ -181,6 +182,18 @@ checks:
   says: the paymaster has no deposit at its EntryPoint
   for:
   - what
+- id: validate-sel
+  bytecode: '0x8b43a01d58490f94f4fe897d1bead7ee1430da9c'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -208,12 +221,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing bytecode, storage or call check: validation recovers the signer with ECDSA and requires the operator role, there is no ERC-1271 selector, two plain accounts hold the role, and the live admin can grant and revoke it. A PQ-17 notice at INFORMATIONAL, candidate on bytecode evidence."
   claims: "1daacd5357fd7de474efa5f68c0d377ed327b752a925b5ef083e1c08299cbe58"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "86934ca2e9e991f85f08b254576008de0234eedde60dd6806ca1d300f5f5ba16"
 related: []
 ---
 
 ## What happens
 
-This TeaFi paymaster sponsors user operations whose terms a key holding its operator role signs with ECDSA. An operator whose account takes real code stops counting until the admin grants a new key; an EIP-7702 delegation keeps working. Its gas deposit at the EntryPoint is empty.
+This TeaFi paymaster sponsors user operations whose terms a key holding its operator role signs with ECDSA. An operator whose account takes real code stops counting until the admin grants a new key; no vouch can be set in the bundler's validation. Its gas deposit at the EntryPoint is empty.
 
 ## Evidence
 
@@ -243,3 +262,4 @@ validatePaymasterUserOp (0x52b7512c) decodes the paymaster data (token, rate, va
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

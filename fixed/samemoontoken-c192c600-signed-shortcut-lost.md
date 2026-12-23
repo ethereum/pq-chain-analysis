@@ -116,7 +116,7 @@ checks:
   call: '0xc192c600a1ff6ddc0d3040ae803a21d938719af3'
   fn: permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()
   args:
-  - '0x0000000000000000000000000000000000000003'
+  - '0x000000000000000000000000000000000000c1a0'
   - '0x000000000004444c5dc75cB358380D2e3dE08A90'
   - '1000'
   - '2000000000'
@@ -126,7 +126,7 @@ checks:
   from: '0x000000000000000000000000000000000000dEaD'
   reverts: true
   override:
-    '0x0000000000000000000000000000000000000003':
+    '0x000000000000000000000000000000000000c1a0':
       code: '0x7f1626ba7e0000000000000000000000000000000000000000000000000000000060005260206000f3'
   says: the same signature with another owner reverts, even with code there that answers ERC-1271
   for:
@@ -250,6 +250,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: permit sets an allowance only on an ECDSA recovery while the direct approve still writes the caller's own allowance. PQ-19 and INFORMATIONAL fit; the clone is the address in use."
   claims: "0dc489baedbe49126e5fbc8edbc028bc6d66e22403f01f668293060aeae3094c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit sets an allowance only when ECDSA recovers the named holder; an owner with ERC-1271-answering code is still refused; approve needs no signature; every check holds"
+  claims: "24d1c7fb0f962e9de458f16776505fdfca42f0bb216320a8beda7a47ebbd308e"
 related: []
 ---
 
@@ -283,3 +289,4 @@ permit (ERC20PermitUpgradeable.sol, lines 47-70) checks the deadline, hashes the
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4877: the check permit-no-1271 puts its ERC-1271 stub at an ordinary address without code, no longer at the precompile 0x03, where the stub need not run.

@@ -25,6 +25,7 @@ activity:
   txs_90d: 6
   last: 2026-11-15
 impact: liveness
+unfixed: no-vouch
 action: Tell account owners to register a new key with enable from their smart account before moving the key's account
   to real code.
 evidence_level: executed
@@ -224,6 +225,18 @@ checks:
   says: the EIP-1967 implementation slot of the validator is empty
   for:
   - notes
+- id: validate-sel
+  bytecode: '0x01d96c0e273878ca176ff4699ad92e6f6a41b29d'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -243,12 +256,18 @@ reviews:
   rating: INFORMATIONAL
   note: 'kept: Wording pass (''real code'', title shortened to fit); a fresh refuter agrees on every part and re-ran
     all four replay runs; Claude read the changed sentences. Kept as before.'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateSignature recovers the key stored for the account in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "08be7115d802b3412e1cd2992f082c2d99c3785402a2b63b022d8d2497235066"
 related: []
 ---
 
 ## What happens
 
-Smart accounts register one owner key each here. It accepts a signature when ECDSA recovers that key, and a direct call from the key's address. If the key's account moves to real code, its signatures fail; its direct calls still pass.
+Smart accounts register one owner key each here. It accepts a signature when ECDSA recovers that key, and a direct call from the key's address. If the key's account moves to real code, its signatures fail and its direct calls still pass; the bundler's validation runs first, so no vouch can be set.
 
 ## Evidence
 
@@ -284,3 +303,4 @@ Unverified code; selectors from the disassembly: enable(bytes), disable(bytes), 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

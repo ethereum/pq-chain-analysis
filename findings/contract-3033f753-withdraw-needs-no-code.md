@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1903
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EXTCODESIZE gate at 0x1018 on withdraw, the only send to a caller; two bettors withdraw without code and it reverts with Safe code or a 7702 designator"
   claims: "73581ac869eb8480805039397f90313bd930ef52c62d0f9b86f38dfafa1c6656"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: both owed accounts found from state; whose users to mixed, because one is the deployer."
+  claims: "5cefe897f141136c33b54c56b586520c5f146acd385034f12c740bcd5405547f"
 related: []
 checks:
 - id: name
@@ -185,6 +191,13 @@ checks:
   says: "the Safe code used in the override is deployed contract code"
   for:
   - evidence-2
+- id: deployer
+  tx: '0x0a63c0f9b924b55270314bf51f9ea2d8f9513e0e305b765b535bd37a7c3e1b2c'
+  ok: true
+  says: 0x16db2468 deployed the contract in this transaction
+  for:
+  - whose
+  - notes
 ---
 
 ## What happens
@@ -205,9 +218,11 @@ The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the func
 ### Checks
 
 - At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from 0x1070bac0e2c0373ffaa339e65c115360435f12f0 (no code, 39 transactions) and 0x16db246816e882279c8cda7b3b6aaaaa0dcc2625 (no code, 2574 transactions) it succeeds; with a state override that gives 0x1070bac0e2c0373ffaa339e65c115360435f12f0 one byte of code it reverts with the same reason. getBalance returns 1.217396629356705985 ETH, equal to the contract balance.
+- Whose: withdraw was run from every address in the contract's calls and events (40): two succeed and are paid the whole balance between them, 1.0424 ETH to 0x1070bac0 and 0.1750 ETH to 0x16db2468, which deployed the contract. So 14.4% is the operator's: mixed.
 
 ### History
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder; named the gate's disassembly offset.
 - 2026-12-20: #3960 read at block 26,670,000 (all transaction senders, log addresses and internal-call addresses): 2 bettors owed 1.21739663 ETH; 0 refused today (0.00000000 ETH); 0 delegated, 0 contracts.
+- 2026-12-23: #4849: both owed accounts found from state; `whose` users to mixed, because one is the deployer.

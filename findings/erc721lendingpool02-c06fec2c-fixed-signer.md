@@ -4,8 +4,7 @@ format: 2
 title: FLUF lending pool stops lending if its valuation key moves to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until the valuation key's account takes real code; the key cannot be replaced, so lending then
-  stops.
+justification: 'If the fixed valuation key''s account takes real code, borrowing stops; borrower and lender cannot make it vouch.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -26,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Open a new pool with another valuation key before this key's account takes real code; this pool cannot replace
   it.
 evidence_level: source
@@ -195,6 +195,16 @@ checks:
   says: the pool is not paused
   for:
   - what
+- id: "who-sends"
+  source: "0x897cfdbab0746967237a0a906b2c0f7dbe866661"
+  file: "ERC721LendingPool02.sol"
+  lines: [1549, 1554]
+  has: ") external nonReentrant whenNotPaused returns (bool) {"
+  says: "borrow is external: the borrower sends it with the valuation signature"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -225,12 +235,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. ERC721LendingPool02 (clone, not upgradeable): new loans need a valuation signature from a key only initialize sets; the loaned WETH is the owner's own"
   claims: "d247581f59ca4d5bf203236b92b289c3be127903a21f83370944f7cfdfd9fb18"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the borrower sends borrow; _valuationSigner is written only in initialize; nothing shows the pool owner holds that key; dormant at 0 WETH"
+  claims: "06f21afd5a20c45e94c1baebf2c5e679c1b4f28cdbe2bd4580df1d4774298b0b"
 related: []
 ---
 
 ## What happens
 
-This pool lends its owner's WETH against a FLUF NFT only when a fixed valuation key has signed the NFT's price. No function replaces the key, so lending stops once its account takes real code. The owner holds no WETH now, so no loan passes.
+This pool lends its owner's WETH against a FLUF NFT only when a fixed valuation key has signed the NFT's price. If the key's account takes real code, borrowers lose the loan and the owner the lending; neither can make the key vouch or replace it. The owner holds no WETH now, so no loan passes.
 
 ## Evidence
 
@@ -241,7 +257,7 @@ This pool lends its owner's WETH against a FLUF NFT only when a fixed valuation 
 
 ### Mechanism
 
-borrow (lines 1549-1667) calls VerifySignaturePool02.verify with the stored _valuationSigner (line 1566); verify (line 1340) compares recoverSigner's result, a plain ecrecover (line 1350), with that address, and reverts 'fake valuation provided' otherwise. _valuationSigner is written only in initialize (line 1460), an initializer already run here (slot 0 is 1). The address is an EIP-1167 clone whose target is fixed in its code, and the implementation has no upgradeTo. On success borrow pulls WETH from _fundSource, which is the owner, to the borrower (lines 1620-1624). repay, flashLoan and the owner/control-plane withdraw functions check no signature, so open loans can still be repaid and the NFTs released.
+borrow (lines 1549-1667) calls VerifySignaturePool02.verify with the stored _valuationSigner (line 1566); verify (line 1340) compares recoverSigner's result, a plain ecrecover (line 1350), with that address, and reverts 'fake valuation provided' otherwise. _valuationSigner is written only in initialize (line 1460), an initializer already run here (slot 0 is 1). The address is an EIP-1167 clone whose target is fixed in its code, and the implementation has no upgradeTo. On success borrow pulls WETH from _fundSource, which is the owner, to the borrower (lines 1620-1624). repay, flashLoan and the owner/control-plane withdraw functions check no signature, so open loans can still be repaid and the NFTs released. Amended text: the borrower sends borrow with the key's signature. The pool's owner lends its own WETH, but the key is another account and nothing shows that one party holds both, so neither the borrower nor the owner is shown able to make it vouch: unfixed third-party.
 
 ### Checks
 
@@ -249,10 +265,10 @@ borrow (lines 1549-1667) calls VerifySignaturePool02.verify with the stored _val
 - Ruled out: an ERC-1271 or code-size path for the valuation key: verify has none (lines 1329-1341).
 - Ruled out: a setter for the key: _valuationSigner is assigned only at line 1460 in initialize, and the implementation has no upgradeTo selector.
 - Ruled out: the key being unset or a contract: _valuationSigner is 0x6c42f568a9d8a42f0672c6b01021c8aec8981c5f, an account with no code and nonce 0.
-- Ruled out: an unfixed case: the money a passing signature releases is the owner's own WETH (fund source = owner), and borrowers lose nothing when borrow refuses, since repay needs no signature; so the amended EIP-8151 vouch covers it.
 - Ruled out: dormancy closing the path for good: the pool is not paused, and the owner, an account with nonce 39, can fund it again; its WETH balance is 0 and its allowance to the pool is 1e26.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4883, #4903).

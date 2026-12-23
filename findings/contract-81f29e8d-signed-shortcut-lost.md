@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 5
 impact: liveness
+unfixed: no-vouch
 action: Call execute directly, or move the funds to a new account, before the owner's account takes real code.
 evidence_level: bytecode
 checks:
@@ -96,6 +97,18 @@ checks:
   says: the EntryPoint logged a deposit from this account in that block
   for:
   - evidence-2
+- id: validate-sel
+  bytecode: '0x81f29e8d5a6f4f86755746c74393a1467b821d45'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -124,12 +137,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show validateUserOp needs recovered signer == owner with no ERC-1271 branch, execute accepts the owner directly; cited tx has this account's UserOperationEvent."
   claims: "d2f666590ae6f441d1f0d34f292084fa4eb20df9c72263f82604003d1e1d94d2"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "e0ae9ddabe553d1946a12af850f19874e5c6c197a5fc252fd9cefbbe18b2d2e2"
 related: []
 ---
 
 ## What happens
 
-This minimal ERC-4337 account passes a user operation only if ECDSA recovers its one stored owner. An owner whose account takes real code stops passing; an EIP-7702 delegation keeps working. The owner can still call execute or executeBatch directly.
+This minimal ERC-4337 account passes a user operation only if ECDSA recovers its one stored owner. An owner whose account takes real code stops passing; the owner can still call execute or executeBatch directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -154,3 +173,4 @@ The code has six selectors: validateUserOp, execute, executeBatch, initialize, o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

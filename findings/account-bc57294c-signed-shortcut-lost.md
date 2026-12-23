@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: no-vouch
 action: Call execute or executeBatch directly, or add a new admin first, before the current admin's account takes real code.
 evidence_level: source
 checks:
@@ -145,6 +146,18 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: validate-sel
+  bytecode: '0xd3d756c9a98ac8e4b642af1cc07ac51d33b80031'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -159,12 +172,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateSignature recovers an admin by plain ECDSA (AccountCore 214-215); execute/executeBatch accept a direct admin call (Account.sol 45-48, 111-128)."
   claims: "2febc6037af840f08d9934f6111737a89dfd1e9ff83ea2ca3f9662623c199df1"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the admin by plain ECDSA in the bundler's transaction; the admin's code cannot run first, so no vouch can be set; unfixed no-vouch holds."
+  claims: "36ea444c88fad20c3731e47f0408bb25b57d8e7f87c3f5aa408b48d4625c4ea0"
 related: []
 ---
 
 ## What happens
 
-This thirdweb smart account runs user operations and ERC-1271 checks by plain ECDSA against its admin. If the admin migrates to real code, signed and gasless transactions fail, but the admin can still call execute or executeBatch directly, with no signature.
+This thirdweb smart account runs user operations and ERC-1271 checks by plain ECDSA against its admin. If the admin migrates to real code, signed and gasless transactions fail; the admin can still call execute or executeBatch directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -190,3 +209,4 @@ The address is a 45-byte EIP-1167 clone of Account 0xd3d756c9a98ac8e4b642af1cc07
 ### History
 
 - 2026-12-09: filed as the parent of a post-snapshot family, from the verified source and reads at block 26,590,000.
+- 2026-12-18: rewritten for the amended EIP-8151.

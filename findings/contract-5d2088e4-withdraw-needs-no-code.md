@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 202
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; admin-pays and admin-only show the team-only clearBalance, whose CALL at 0x1128 sends ADDRESS BALANCE to the named address."
   claims: "cd03bca119cd411ccafdc72f0297f04bc1722b543233775c91090c6928d52cc6"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read; whose users to mixed, by the operator's own accounts."
+  claims: "05c0ae951de31af6de36adddb2ca0d4e46e11684c96df07bc36172f7b696325b"
 related: []
 checks:
 - id: "gate-reason"
@@ -189,6 +195,47 @@ checks:
   says: "the team key is an account without code"
   for:
   - "action"
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b6091606051116100bb577f6306643400000000000000000000000000000000000000000000000000000000610100526060516101045260006102005260006102205260006102405260006102605260806102006024610100735d2088e4b9e0e0e925a7349a64066821a6d310eb5afa156100b557610200516102205101610240510161026051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x000000000000000000000000000000000000000000000000000000000000003600000000000000000000000000000000000000000000000062a33304587df1cc'
+  says: 'a loop over all 145 player ids: 54 have vaults, 7.1076 ETH in all'
+  for:
+  - whose
+  - notes
+- id: operator-1
+  call: '0x5d2088e4b9e0e0e925a7349a64066821a6d310eb'
+  data: '0x630664340000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004edf6e6398d235800000000000000000000000000000000000000000000000012f31a8a6e875b37'
+  says: player 1 is 0x87d9390e, whose vaults add up to 1.7207 ETH
+  for:
+  - whose
+  - notes
+- id: operator-1-code
+  bytecode: '0x5d2088e4b9e0e0e925a7349a64066821a6d310eb'
+  has: 87d9390eca10eddf906a6398552a6121d01fe01d
+  says: the game's running code names 0x87d9390e
+  for:
+  - whose
+  - notes
+- id: operator-11
+  call: '0x5d2088e4b9e0e0e925a7349a64066821a6d310eb'
+  data: '0x63066434000000000000000000000000000000000000000000000000000000000000000b'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001718fdced99cb400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: player 11 is 0x5e62ad58, whose vaults add up to 0.0065 ETH
+  for:
+  - whose
+  - notes
+- id: operator-11-code
+  bytecode: '0x5d2088e4b9e0e0e925a7349a64066821a6d310eb'
+  has: 5e62ad58d850bf7f920e30384b7e96fdadb14de2
+  says: the game's running code names 0x5e62ad58
+  for:
+  - whose
+  - notes
 ---
 
 
@@ -211,9 +258,11 @@ The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the func
 ### Checks
 
 At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from player 3 (no code, 55 transactions) it succeeds; with a state override that gives player 3 one byte of code it reverts with the same reason. getPlayerVaults(3) gives 0.0000385 ETH. The contract holds 0.1291 ETH.
+- Whose: the operator's own accounts, named in the game's code: player 1 (0x87d9390e, 1.7207 ETH), player 11 (0x5e62ad58, 0.0065 ETH). Together 1.7272 ETH, 24.3% of the 7.1076 ETH that all vaults claim (more than the 0.1291 held), so mixed. All 145 player ids were read.
 
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-20: checked by parithosh:01a25a43-beea (#3947): clearBalance found to let the team key pay out; justification, action, What and Mechanism corrected; admin, code-size, player-id and balance checks added; scan count dropped.
 - 2026-12-20: #3960 read at block 26,670,000 (player ids 1-1500): 54 players owed 7.10758073 ETH; 0 refused today (0.00000000 ETH); 0 delegated, 0 contracts.
+- 2026-12-23: #4849: every player read; `whose` users to mixed, by the operator's own accounts.

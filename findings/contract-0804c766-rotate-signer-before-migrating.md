@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 44
 impact: liveness
+unfixed: no-vouch
 action: Replace the signer with setSigner before moving the signer key's account to real code.
 evidence_level: executed
 checks:
@@ -177,6 +178,18 @@ checks:
   says: under EIP-8151 alone it succeeds
   for:
   - evidence-2
+- id: validate-sel
+  bytecode: '0x0804c76639a56c10bdaf79c328cf139005352b6e'
+  has: '52b7512c'
+  says: the runtime code has the validatePaymasterUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -202,12 +215,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified ERC-4337 paymaster: sponsors only operations its stored ECDSA signer approves, all gas forwarded; live; owner can setSigner. Bytecode, call and replay checks back each part. PQ-17 INFORMATIONAL."
   claims: "6bcc201ae9f6112ef26916dad99dfc4fb37ab229bf0551761c0091b1a8c02c6a"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validatePaymasterUserOp recovers the stored signer in the bundler's transaction, before the signer's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "e269b22caabb8ac61595b42589800ac58e5a464f142ffbcacb86b8386a5ddb14"
 related: []
 ---
 
 ## What happens
 
-This paymaster pays gas from its EntryPoint deposit for user operations its stored signer approves with ECDSA. The path is live: not paused, used on 2026-11-06. If the signer key moves to real code, approvals fail; an EIP-7702 delegation still works. Only the owner, the same key, can replace it.
+This paymaster pays gas from its EntryPoint deposit for user operations its stored signer approves with ECDSA. The path is live: used on 2026-11-06. If the signer key moves to real code, approvals fail; no vouch can be set in the bundler's validation. Only the owner, the same key, replaces it.
 
 ## Evidence
 
@@ -233,3 +252,4 @@ Unverified ERC-4337 verifying paymaster for EntryPoint 0x4337084d (v0.8). valida
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

@@ -4,8 +4,8 @@ format: 2
 title: Kresus vault guardian actions fail if the guardian's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Guardian actions stop only if the guardian key's account takes real code; the key can send the call
-  itself and vouch.
+justification: Owners and trustees submit the fixed guardian key's signature and cannot make it vouch once its account
+  takes real code.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,8 +23,9 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Make the guardian's account vouch for its signatures, or deploy a module with a replaceable guardian key,
-  before it takes real code.
+unfixed: third-party
+action: Keep the guardian key's account free of real code, or deploy a module with a replaceable guardian key,
+  before it migrates.
 evidence_level: source
 checks:
 - id: immutable
@@ -120,9 +121,32 @@ checks:
   - 45
   - 52
   has: function execute(
-  says: execute is external with no access modifier, so the signer's account can call it itself
+  says: execute is external with no access modifier, so the vault's owner or trustee sends the call that carries the
+    guardian key's signature
   for:
   - action
+  - justification
+  - what
+- id: disabled
+  source: '0x67d19dcba2fb36fc664568d047d5af5a4a146a56'
+  file: contracts/modules/KresusModule.sol
+  lines:
+  - 94
+  - 101
+  has: methodId == SecurityManager.enable.selector,
+  says: a disabled vault takes only bequeathal, multiCall and enable, and enable needs the guardian key (lines 137-143)
+  for:
+  - justification
+  - what
+- id: bequeath
+  source: '0x67d19dcba2fb36fc664568d047d5af5a4a146a56'
+  file: contracts/modules/SecurityManager.sol
+  lines:
+  - 165
+  - 166
+  has: resetVault(_vault, trustee, _newKbg);
+  says: executeBequeathal makes the vault's trustee its new owner
+  for:
   - justification
   - what
 - id: selfcall
@@ -261,12 +285,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute is permissionless, so the fixed guardian can send the check itself and vouch; kresusGuardian is immutable and recovery reverts on zero; no proxy or upgrade; no other card covers it."
   claims: "23b21926d39011ce35f1c88f79dbdd54350ab947bdc02e0c7c380f31e4a5a177"
+- who: "skylenet:T-01a2a44f-7f75-7040-a862-5c44fb9e7998, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: third-party holds: enable and executeBequeathal need the immutable kresusGuardian (KresusModule.sol 94-101, 137-143, 212); the owner or trustee loses and cannot make that key vouch"
+  claims: "56ab4ad3e1138bf800fe96a378f5d5fc544668447c4f573a64f437c710770b84"
 related: []
 ---
 
 ## What happens
 
-Kresus vaults act through this module after an ECDSA check on the owner, a guardian or Kresus's guardian. Its guardian key is fixed in code and must sign to lock, disable, enable or bequeath a vault. The check reverts if the key's account takes real code; an EIP-7702 delegation keeps working.
+Kresus vaults act through this module. Its guardian key is fixed in code and must sign to lock, disable, enable or bequeath a vault. If its account takes real code, the check reverts: owners cannot re-enable a vault, trustees cannot inherit one, and neither can make the key vouch.
 
 ## Evidence
 
@@ -286,10 +316,11 @@ KresusModule is a module for Kresus vaults. execute (KresusRelayer.sol 45-111) i
 - Ruled out: No ERC-1271 path for the signer: validateSignatures only recovers with ecrecover and compares addresses (KresusModule.sol 193-212); the module's isValidSignature answers for the vault owner, not the guardian (TransactionManager.sol 110-122).
 - Ruled out: No function replaces the guardian key: kresusGuardian is immutable and the constructor is its only write (KresusModule.sol 17, 32); the EIP-1967 implementation slot is empty and the runtime code has no upgradeTo selector.
 - Ruled out: Not an unused implementation: the module is not a proxy; a vault 0x2d3bd435dec293cac7d455a88179660cffbc8820 still authorises it at the block and its execute ran a successful vault action at block 19,574,221 (transaction 0x44a7a8e69d0766f56b81d2960d77e5cc2333c1a3d4ae01a254846dba4e461c17).
-- Ruled out: Covered, not third-party: execute is external with no access modifier (KresusRelayer.sol 45-52), and a call from a plain address reaches the signature check and reverts only on the empty signature; the guardian key's account can send the checking transaction itself and vouch, so the amended text covers the card and no unfixed is set.
+- Ruled out: Covered by the vouch: the one who loses is the vault's owner or trustee, not Kresus. A disabled vault takes only bequeathal, multiCall and enable (KresusModule.sol 94-101), enable and executeBequeathal need the guardian key (137-143), and executeBequeathal makes the trustee the owner (SecurityManager.sol 165-166). The owner or trustee sends execute (KresusRelayer.sol 45-52) and cannot make the fixed key's account vouch; Kresus loses nothing: unfixed third-party. Unlock needs only the vault's KBG when one signature is given (205-210), so a locked vault is not held by this key.
 - Ruled out: The guardian key is an empty account at the block (no code, nonce 0), so it has not moved to real code; the card is a migration notice.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: `unfixed: third-party` added (still INFORMATIONAL, migration notice): the vault's owner or trustee loses enable and bequeathal and cannot make the fixed key vouch, while Kresus loses nothing (second reading #4883).

@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Before the owner's account takes real code, switch to direct calls or upgrade this account to code that
   asks the owner by ERC-1271.
 evidence_level: bytecode
@@ -121,6 +122,18 @@ checks:
   says: the account holds about 0.00005 ETH
   for:
   - whose
+- id: validate-sel
+  bytecode: '0x135f7482593f842594546f18a2402edbf4c5d101'
+  has: '3a871cdd'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -148,12 +161,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show validateUserOp and isValidSignature compare the ECDSA-recovered address with owner slot 0, and execute/upgradeToAndCall also accept a direct owner call; owner() is 0x829f...a746"
   claims: "747c07e6ea98bc28671034da28efd32d0fd5149a6d31ddc06f7cfd519448d241"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "43cca693cf64e22812a7146cd497f6951cca31f6e4c00d808121f17a87051c77"
 related: []
 ---
 
 ## What happens
 
-This smart account runs entry-point operations and signs messages for apps only with an ECDSA signature of its owner. If the owner's account takes real code, those signatures stop counting; the owner can still call it directly, and an EIP-7702 delegation keeps working.
+This smart account runs entry-point operations and signs messages for apps only with an ECDSA signature of its owner. If the owner's account takes real code, those signatures stop counting; the owner can still call it directly, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -179,3 +198,4 @@ The address is an EIP-1967 proxy to unverified code (8,503 bytes) shaped like an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

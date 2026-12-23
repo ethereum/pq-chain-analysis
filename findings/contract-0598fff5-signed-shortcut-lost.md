@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: no-vouch
 action: Use direct calls, or upgrade the account to code that asks an owner with code through ERC-1271, before the
   owner moves to real code.
 evidence_level: bytecode
@@ -146,6 +147,18 @@ checks:
   for:
   - action
   - evidence-2
+- id: validate-sel
+  bytecode: '0x8e0ff846f64b678db8ca74e5eafd4b11f1e2b2b4'
+  has: '19822f7c'
+  says: the runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -176,12 +189,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at the block: ECDSA-only validateUserOp compares with the slot-0 owner (a 7702-delegated EOA), no 1271; the owner can call execute and upgrade directly"
   claims: "7ad17a68f08db9f48247c31d93b655053251e65d7f9e9b9f7e9973cbf8ecffd0"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner in the bundler's transaction, before the owner's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "92db29e3abb2926a42a93258993d0710796394cec32ea28e2f6fd1c35f3449fc"
 related: []
 ---
 
 ## What happens
 
-This smart account runs signed operations from its EntryPoint when the signature recovers to its stored owner. If the owner's account takes real code, those operations stop; an EIP-7702 delegation, which the owner holds now, keeps working. The owner can still call execute directly.
+This smart account runs signed operations from its EntryPoint when the signature recovers to its stored owner. If the owner's account takes real code, those operations stop; the owner can still call execute directly, and validateUserOp runs before the owner's code can, so no vouch can be set.
 
 ## Evidence
 
@@ -207,3 +226,4 @@ Unverified implementation behind an EIP-1967 proxy, read from its bytecode. vali
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

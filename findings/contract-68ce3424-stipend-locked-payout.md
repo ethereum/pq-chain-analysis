@@ -1,10 +1,10 @@
 ---
 id: contract-68ce3424-stipend-locked-payout
 format: 2
-title: 'Pool pays all its contributors by sends that any one of them triggers'
+title: 'Pool pays its contributors by sends that any one of them triggers'
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Any contributor''s call pays everyone by unchecked send; a coded one gets nothing and its share is split again.'
+justification: 'Any contributor''s call pays the contributors by unchecked send; a coded one gets nothing and its share is split again.'
 category: migration-notice
 pattern: PQ-40
 study:
@@ -95,23 +95,35 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block and the header facts match the node: withdrawEarnings() pays contributors by unchecked send; a contributor's call pays another 0.0446 ETH, and with code that needs more than 2,300 gas the call still succeeds and nothing reaches it; the payee has no code at the block; the contract holds 0.705 ETH. The only change is the header copies 1 -> 9 with family 0xe85e611d and the matching Reviewer-notes line and History entry."
   claims: "2116702ab583834c4d13d6a514c71f0c2cdf16179f260008cfe8bd79946ecd45"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The wording is corrected; every check re-ran and passed, and no fact, rating or check changed."
+  claims: "dd3ddb9c868c7eb254a6004cbdfb1839205eda5fe084030ce9b6adce86438929"
+- who: "skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block and the header facts match the node: withdrawEarnings() pays contributors by unchecked send; a contributor's call pays another 0.0446 ETH, and with code that needs more than 2,300 gas the call still succeeds and nothing reaches it; the payee has no code at the block; the contract holds 0.705 ETH. Main's corrected wording (#4895) is taken and the header copies 9 with family 0xe85e611d and the matching Reviewer-notes and History lines are kept."
+  claims: "c72aaf9028cb24deb67595beef59bc7656bc1e31ebbb59166ce93203680ae942"
 related: []
 ---
 
 ## What happens
 
-This pool shares its ETH among all contributors in one call that any of them can make, each with send. If one contributor's account has code that can't take the 2,300-gas stipend, the call goes on without it, and its share stays in the pool to be split among all of them again.
+This pool shares its ETH among its contributors in one call that any of them can make, each with send. If one contributor's account has code that can't take the 2,300-gas stipend, the call goes on without it, and its share stays in the pool to be split among them again.
 
 ## Evidence
 
-- [withdrawEarnings](https://etherscan.io/address/0x68ce34241670071eb18daa687bccd2f285f7b726#code) pays every stored contributor with an unchecked send in one call that any contributor can make.
+- [withdrawEarnings](https://etherscan.io/address/0x68ce34241670071eb18daa687bccd2f285f7b726#code) pays the stored contributors with an unchecked send in one call that any contributor can make.
 - [The contract](https://etherscan.io/address/0x68ce34241670071eb18daa687bccd2f285f7b726#code) holds 0.705 ETH, which such a call would pay out now.
 
 ## Reviewer notes
 
 ### Mechanism
 
-0xca8cfce9(shares) stores msg.sender as a contributor. withdrawEarnings() (0xb73c6ce9), for the owner and the contributors, goes through the list and sends each a part of the balance with a CALL that carries the 2,300-gas stipend. The decompiled code does not check the result, and in the simulated call the others were still paid when one refused. So a refusal does not stop the others here, unlike the other contracts of the same ruling; the coded contributor alone loses, and no record of its share is left.
+0xca8cfce9(shares) stores msg.sender as a contributor. withdrawEarnings() (0xb73c6ce9), for the owner and the contributors, goes through the list and sends its contributors parts of the balance with a CALL that carries the 2,300-gas stipend. The decompiled code does not check the result, and in the simulated call it went on when one refused. So a refusal does not stop the call here, unlike the other contracts of the same ruling; the coded contributor alone loses, and no record of its share is left.
 
 The contributor can make the call itself as long as its account's code takes a 2,300-gas transfer once warm, but any other contributor can make it first.
 
@@ -132,3 +144,4 @@ At the block: balance 0.705 ETH, 12 contributors by the transaction list. The si
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
 - 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
 - 2026-12-22: copies 1 -> 9, the in-use accounts, with their list (#4478, skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b).
+- 2026-12-23: wording corrected.

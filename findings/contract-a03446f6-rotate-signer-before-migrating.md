@@ -22,6 +22,7 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
+unfixed: no-vouch
 evidence_level: bytecode
 checks:
 - id: ecrecover
@@ -115,6 +116,11 @@ checks:
   says: the transaction went through EntryPoint 0.7 and succeeded
   for:
   - evidence-2
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -141,12 +147,18 @@ reviews:
     notes, none a failing part: action: should not be empty; say the manager (a live EOA) adds a new signer key
     and removes the old one before the signer moves to real code. Reader (overnight rule): whose set to null (no
     check shows whose money it is).'
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the stored owner key in the bundler's transaction, before the key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "58971c35a41815d06a87f2f100e138b44e68219122e6c4a36ff93db7c29ee6d1"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster sponsors a user operation when a listed signer signs it with ECDSA. A listed signer whose account takes real code stops counting; an EIP-7702 delegation keeps working. Adding or removing a signer needs the manager role.
+This ERC-4337 paymaster sponsors a user operation when a listed signer signs it with ECDSA. A listed signer whose account takes real code stops counting; the check runs in the bundler's transaction, so no vouch can be set. Adding or removing a signer needs the manager role.
 
 ## Evidence
 
@@ -178,3 +190,4 @@ validatePaymasterUserOp (callable only by EntryPoint 0.7, which the call from an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

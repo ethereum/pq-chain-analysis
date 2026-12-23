@@ -101,6 +101,17 @@ checks:
   says: executeAuction also requires the buyer's signature, even when the buyer sends it
   for:
   - evidence-1
+- id: auction-caller
+  source: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
+  file: contracts/mojito/marketplace/Marketplace.sol
+  lines:
+  - 627
+  - 630
+  has: order.buyer == msg.sender || adminAddress == msg.sender,
+  says: executeAuction may be sent by the buyer itself or by the admin
+  for:
+  - what
+  - notes
 - id: nft-move
   source: '0x8eac95b4e4978266d239d9aac72be98fda58463c'
   file: contracts/mojito/marketplace/Marketplace.sol
@@ -187,12 +198,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok: buy is sent by the buyer and checks the seller's signature, sell is sent by the token owner and checks the buyer's, _verifySignature is a plain ECDSA recover with no ERC-1271 selector in the code, and NFT and payment move straight between the parties. The signer of a listing or offer never sends the transaction that checks it, so unfixed: no-vouch holds (the lead's ruling of 2026-12-21 on #4194); the auction buyer's self-sent case is ruled out in the notes."
   claims: "44864762d74e9e36eedc177c36017240039faa2562c2dbe4375330bd62549381"
+- who: "skylenet:T-01a29d9b-b00b-7193-b201-4bfcaa1db707, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buy and sell are sent by the counterparty, so the signer cannot vouch; executeAuction may be sent by the buyer itself (auction-caller), whose wallet vouches for its own signature while the seller's still fails; no ERC-1271 path."
+  claims: "bb4c62256d8f89084d719fcd9d11619153511cdfda7e477d20a8364350cc1556"
 related: []
 ---
 
 ## What happens
 
-This NFT marketplace fills a listing, offer or auction only on ECDSA signatures of the seller, buyer or both, never ERC-1271. An account with real code can no longer list or make offers: the other party sends buy and sell, so its wallet cannot vouch first.
+This marketplace fills listings, offers and auctions on ECDSA signatures, not ERC-1271. Real code stops listing and offers: the counterparty sends buy and sell. A buyer can send executeAuction itself and vouch, but not through the admin; the seller's signature fails once the seller has real code.
 
 ## Evidence
 
@@ -203,7 +220,7 @@ This NFT marketplace fills a listing, offer or auction only on ECDSA signatures 
 
 ### Mechanism
 
-buy (lines 295-435) requires msg.sender to be order.buyer (311) and _verifySignature(order, sellerSignature, order.tokenOwner) (352-355). sell (442-600) requires msg.sender to be order.tokenOwner (474-477) and _verifySignature(order, buyerSignature, order.buyer) (516-519). executeAuction (608-770) is sent by the buyer or the admin (627-630) and checks both the seller's and the buyer's signature (679-688). _verifySignature (922-940) hashes the order fields with the chain id, applies the eth_sign prefix and compares OpenZeppelin ECDSA.recover with the expected party; recover calls ecrecover with all gas and reverts on a zero result. Payment is pulled from the buyer or sent with the call inside the same transaction (_handlePayment, 822-852), and _tokenTransaction (774-814) moves the NFT from the seller to the buyer directly, so the contract escrows neither. A seller whose account takes real code can no longer have a listing taken through buy or close an auction; it can still sell by accepting a signed offer through sell. A buyer with real code can no longer make offers or win an auction; it can still take a listing through buy. Under the amended text the signer's wallet can vouch for its own signature in the transaction that fills the order.
+buy (lines 295-435) requires msg.sender to be order.buyer (311) and _verifySignature(order, sellerSignature, order.tokenOwner) (352-355). sell (442-600) requires msg.sender to be order.tokenOwner (474-477) and _verifySignature(order, buyerSignature, order.buyer) (516-519). executeAuction (608-770) is sent by the buyer or the admin (627-630) and checks both the seller's and the buyer's signature (679-688). _verifySignature (922-940) hashes the order fields with the chain id, applies the eth_sign prefix and compares OpenZeppelin ECDSA.recover with the expected party; recover calls ecrecover with all gas and reverts on a zero result. Payment is pulled from the buyer or sent with the call inside the same transaction (_handlePayment, 822-852), and _tokenTransaction (774-814) moves the NFT from the seller to the buyer directly, so the contract escrows neither. A seller whose account takes real code can no longer have a listing taken through buy or close an auction; it can still sell by accepting a signed offer through sell. A buyer with real code can no longer make offers or have the admin close its auction; it can still take a listing through buy, or send executeAuction itself, when its wallet vouches for its own signature. Under the amended text the signer's wallet can vouch for its own signature when it sends the transaction that fills the order.
 
 ### Checks
 
@@ -212,9 +229,10 @@ buy (lines 295-435) requires msg.sender to be order.buyer (311) and _verifySigna
 - Ruled out: a rated issue: each signature is checked in the same call that pays and moves the NFT; nobody acts on it earlier on chain, and recover forwards all gas to the precompile.
 - Ruled out: an admin path that lists or fills for a user: the owner and admin (both 0xeda3b6b5009d1656d17d185903af314c3fcb746b, an account without code, nonce 52) can call executeAuction with WETH, which still checks both signatures; the other admin functions only change settings and withdraw ETH.
 - Ruled out: a proxy or unused implementation: the address is a plain contract set up by its constructor (owner immutable, settings stored).
-- Ruled out: an auction buyer: executeAuction may be sent by the buyer itself (auction-buyer), whose wallet can then vouch for its own signature; the seller's signature in it is still another party's.
+- Ruled out: an auction buyer: executeAuction may be sent by the buyer itself (auction-caller), whose wallet can then vouch for its own signature; the seller's signature in it is still another party's (auction-buyer).
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: corrected the buyer's auction path: it can send executeAuction itself and vouch, but cannot have the admin close it; the seller's signature still fails once the seller has real code (#4543).
