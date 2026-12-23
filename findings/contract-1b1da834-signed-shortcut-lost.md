@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: no-vouch
 action: Before the NFT's owner moves its account to real code, have it sign in the ERC-1271 format (v = 0) or call
   execute directly.
 evidence_level: source
@@ -144,6 +145,18 @@ checks:
   says: the account holds no ETH at the block
   for:
   - notes
+- id: validate-sel
+  bytecode: '0xf9cacfb6638b5548c362d2867d0cfade16819a59'
+  has: '3a871cdd'
+  says: the implementation's runtime code has the validateUserOp selector
+  for:
+  - what
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -177,12 +190,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the NFT-owner ECDSA path, the v=0 ERC-1271 alternative, the direct execute path and the unlocked state are all checked at the block"
   claims: "af3d94f9a4beb09e039f470550c2f0476744dd1e77f84072332567d0a667357d"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers the NFT owner by ECDSA in the bundler's transaction, before the owner's code can run, so no vouch can be set; the direct execute path is the card's own PQ-19 point."
+  claims: "6e74a8cf1da598d491cde1feb9bd4dd4ffe66f9926b95ee63a813520fe78da12"
 related: []
 ---
 
 ## What happens
 
-This account belongs to whoever owns NFT 4 of ScrollerNft; it accepts that owner's ECDSA signatures, or ERC-1271 ones marked v = 0. If the owner's account takes real code, its ECDSA signatures stop counting; direct calls still work, as does its EIP-7702 delegation.
+This account belongs to whoever owns NFT 4 of ScrollerNft; it accepts that owner's ECDSA signatures, or ERC-1271 ones marked v = 0. If the owner's account takes real code, its ECDSA signatures stop counting; direct calls still work, and no vouch can be set in the bundler's validation.
 
 ## Evidence
 
@@ -208,3 +227,4 @@ The address is an ERC-6551 account: 173 bytes that delegate every call to the Sc
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

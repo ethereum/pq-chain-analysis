@@ -4,8 +4,7 @@ format: 2
 title: Trecena player approvals stop if its approval key's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the approval key moves to real code; its holder may still send its own approvals and
-  vouch.
+justification: 'If the fixed key''s account takes real code, warriors lose their approvals; they cannot make it vouch or replace it.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,7 +23,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Deploy a new contract with a new approval signer before moving the TemploMayor account to real code.
+unfixed: third-party
+action: 'Keep the approval key''s account free of real code, or deploy a new contract with an approval key that can be replaced.'
 evidence_level: source
 checks:
 - id: recover
@@ -101,6 +101,7 @@ checks:
   says: any relayer submits the key's approvals
   for:
   - justification
+  - notes
   - what
 - id: relay2
   source: '0x3ec389a8def9119b443bfdd75106d023aa4eab58'
@@ -217,12 +218,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok: Ready, Disarm and RearmObsidianKnife accept only signatures that ECDSA recovers to the immutable TemploMayor, offerings need an approval in force, and approvals may be relayed by anyone. Since nothing stops the key holder from sending its own approvals, its wallet can vouch in that transaction, so the card carries no unfixed (the lead's ruling of 2026-12-21 on #4194: covered when the signer can send the checking transaction itself)."
   claims: "affee32b1a3ed3624011da0fa7654ddba43884020fe82f948712efb97ab46ee5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the warrior or bettor sends the fixed key's approval and loses the entry; nobody who loses can make the immutable key vouch, and no function replaces it"
+  claims: "b314e888a36cdb7a9a63ff6020fff24d4bd419ed1b966282c0934171b2d8cad3"
 related: []
 ---
 
 ## What happens
 
-Trecena lets a player offer USDC only while an approval signed by one ECDSA key, fixed at deployment, is in force; anyone may relay it. If that key's account takes real code, its approvals stop unless the key holder sends them itself and vouches, which nothing forbids.
+Trecena lets a player offer USDC only while an approval by one key, fixed at deployment, is in force; anyone may relay it. If that key's account takes real code, approvals fail: players lose the entry, the key does not, and neither they nor a relayer can make it vouch. Payouts need no approval.
 
 ## Evidence
 
@@ -234,7 +241,7 @@ Trecena lets a player offer USDC only while an approval signed by one ECDSA key,
 
 ### Mechanism
 
-ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (lines 2277-2375) build an EIP-712 digest that binds only the warrior, cycle and expiry, recover the signer with ECDSA (lines 2296, 2324, 2364) and revert unless it equals TemploMayor. TemploMayor is an immutable (line 1882) assigned only in the constructor (line 2044); the contract is not a proxy and has no setter. Ready and Rearm set approvedUntilCycle to the cycle plus 12 (lines 2301, 2369); Disarm revokes a warrior for 13 cycles. _executeOffering, used by SunOffering, MoonOffering and OfferingWithAuthorization, reverts with WarriorNotApprovedForTrecenaCycle unless the approval covers the cycle (line 2609). The comments (lines 1831, 2272-2274) say any relayer submits these KMS-signed approvals, so the party that sends the transaction is not the key's holder and cannot make the key's account vouch. Under EIP-8151 a TemploMayor account with real code recovers nothing, so no new warrior can be approved, no approval renewed and no warrior revoked until a new contract is deployed. Claims (ReceiveRewards, lines 2675-2713) check no approval, so offerings already made stay claimable. At the block TemploMayor is 0x76e5880b48a963b1a5e10307e03cf1e75e29163f with no code and nonce 0 (it signs off chain); the current cycle is 118.
+ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (lines 2277-2375) build an EIP-712 digest that binds only the warrior, cycle and expiry, recover the signer with ECDSA (lines 2296, 2324, 2364) and revert unless it equals TemploMayor. TemploMayor is an immutable (line 1882) assigned only in the constructor (line 2044); the contract is not a proxy and has no setter. Ready and Rearm set approvedUntilCycle to the cycle plus 12 (lines 2301, 2369); Disarm revokes a warrior for 13 cycles. _executeOffering, used by SunOffering, MoonOffering and OfferingWithAuthorization, reverts with WarriorNotApprovedForTrecenaCycle unless the approval covers the cycle (line 2609). The comments (lines 1831, 2272-2274) say any relayer submits these KMS-signed approvals. Under EIP-8151 a TemploMayor account with real code recovers nothing, so no new warrior can be approved, no approval renewed and no warrior revoked until a new contract is deployed. Claims (ReceiveRewards, lines 2675-2713) check no approval, so offerings already made stay claimable. At the block TemploMayor is 0x76e5880b48a963b1a5e10307e03cf1e75e29163f with no code and nonce 0 (it signs off chain); the current cycle is 118. Amended text: warriors lose their entry and the key does not; neither they nor a relayer can make it vouch, and no function replaces it: unfixed third-party (patterns.md PQ-17; #4883).
 
 ### Checks
 
@@ -246,9 +253,9 @@ ReadyObsidianKnife, DisarmObsidianKnife and RearmObsidianKnife (lines 2277-2375)
 - Ruled out: a dormant contract: getCurrentCycleId reads 118 and totalHistoricalVolume 20,444,600 (20.44 USDC); deployment block Nahui_Ollin is 25,582,747.
 - Ruled out: funds locked: claims need no approval (ReceiveRewards checks only the warrior's offerings), so the effect is on new and renewed play, not on what was offered.
 - Ruled out: the warriors' own signed paths (OfferingWithAuthorization, ReceiveRewardsFor) are signed shortcuts beside direct calls (SunOffering, MoonOffering, ReceiveRewards), a separate notice not folded into this card.
-- Ruled out: other tokens held: only the USDC balance was read; no claim about other holdings is made.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4883, #4903).

@@ -4,8 +4,7 @@ format: 2
 title: Paymaster stops sponsoring once its fixed signer key takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the signer moves its own account to real code; the signer is fixed in the code with
-  no setter.
+justification: 'If the fixed signer''s account takes real code, users lose the sponsorship; they cannot make it vouch or replace it.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,6 +22,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Deploy a paymaster with a new signer before the signer account takes real code; the owner can still call
   withdrawTo.
 evidence_level: bytecode
@@ -112,7 +112,16 @@ checks:
   has: function handleOps(UserOperation[] calldata ops, address payable beneficiary) public nonReentrant {
   says: EntryPoint v0.6 handleOps takes calls from anyone, so the signer's own code can submit after vouching
   for:
+  - justification
+  - notes
   - what
+- id: "refill"
+  selector: "0xe3dc822d77f8ca7ac74c30b0dffea9fcdcaaa321"
+  fn: "deposit()"
+  says: "the code has the deposit function that refills its EntryPoint balance"
+  for:
+  - what
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -143,12 +152,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Constant signer 0x4337\u2026b0c1 (compare, signer), ECDSA with no 1271, empty v0.6 deposit and owner-only withdrawTo are checked; the signer is the owner and the money is its own, so it vouches (covered)"
   claims: "658894dae85ccaca2403b5cc3a1341b3a383fbef2aad56d47058e90c6d25eeb5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signer is a constant in the code; users lose the sponsorship inside ERC-4337 validation and cannot make it vouch; dormant until refilled"
+  claims: "72effa63809372adab76f8b88673ff2f71b5b24c0e8c4fda8938a9f6f8c8b614"
 related: []
 ---
 
 ## What happens
 
-This ERC-4337 paymaster pays gas for user operations that a signer fixed in its code approves with ECDSA. If that account takes real code, sponsorships stop unless its own code vouches and submits; only the operator's own deposit is at stake. Its EntryPoint deposit is empty at the block.
+This ERC-4337 paymaster pays gas for user operations that a signer fixed in its code approves with ECDSA. If that account takes real code, sponsorships stop: users lose them, the signer does not, and they cannot make it vouch. Its EntryPoint deposit is empty at the block; anyone can refill it.
 
 ## Evidence
 
@@ -159,7 +174,7 @@ This ERC-4337 paymaster pays gas for user operations that a signer fixed in its 
 
 ### Mechanism
 
-Unverified code, read from its disassembly. validatePaymasterUserOp (0xf465c77e, EntryPoint v0.6 0x5ff137d4 per entryPoint()) hashes the operation (getHash 0x94e1fc19), recovers the paymaster signature with the ECDSA precompile (STATICCALL with all gas at 0xd19) and at 0xa30 compares the result with verifyingSigner, a PUSH32 constant 0x433704c4... in the runtime code; a mismatch returns validation data with the failure flag set, a match returns success. No function writes the signer: it is an immutable. Owner functions (Ownable, slot 0, also 0x433704c4...): withdrawTo (0x205c2878), addStake, unlockStake, withdrawStake, transferOwnership, renounceOwnership; transferOwnership changes the owner, not the signer. Owner functions check the caller, so they keep working if that account takes real code. The deposit at EntryPoint v0.6 and the ETH balance are 0 at the block; deposit() (0xd0e30db0) can refill it.
+Unverified code, read from its disassembly. validatePaymasterUserOp (0xf465c77e, EntryPoint v0.6 0x5ff137d4 per entryPoint()) hashes the operation (getHash 0x94e1fc19), recovers the paymaster signature with the ECDSA precompile (STATICCALL with all gas at 0xd19) and at 0xa30 compares the result with verifyingSigner, a PUSH32 constant 0x433704c4... in the runtime code; a mismatch returns validation data with the failure flag set, a match returns success. No function writes the signer: it is an immutable. Owner functions (Ownable, slot 0, also 0x433704c4...): withdrawTo (0x205c2878), addStake, unlockStake, withdrawStake, transferOwnership, renounceOwnership; transferOwnership changes the owner, not the signer. Owner functions check the caller, so they keep working if that account takes real code. The deposit at EntryPoint v0.6 and the ETH balance are 0 at the block; deposit() (0xd0e30db0) can refill it. Amended text: users submit the signer's approval through the EntryPoint, whose validation runs before any code of the signer; they lose the sponsorship and the signer does not: unfixed third-party, as on verifyingpaymaster-ba60b040.
 
 ### Checks
 
@@ -174,3 +189,4 @@ Unverified code, read from its disassembly. validatePaymasterUserOp (0xf465c77e,
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4883, #4903).

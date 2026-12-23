@@ -1,10 +1,11 @@
 ---
 id: xswapper-2ebe0075-rotate-signer-before-migrating
 format: 2
-title: Swap refunds need validator keys rotated before they move to real code
+title: Users' swap refunds lock once every validator's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until a validator moves to real code; the validators can replace that key first.
+justification: Users submit validator signatures they cannot make vouch; only validators' own signatures replace a
+  validator.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
+unfixed: third-party
 action: Replace any validator key with the supervisor's setValidator before moving that validator's account to real
   code.
 evidence_level: source
@@ -181,6 +183,77 @@ checks:
   says: one validator signature suffices at the block
   for:
   - notes
+  - what
+- id: vnum-decl
+  source: '0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04'
+  file: Supervisor.sol
+  line: 24
+  has: uint256 private validatorsNum;
+  says: the supervisor's third storage variable (slot 2, after chainId and the validators mapping) counts validators
+  for:
+  - what
+- id: vnum
+  storage: '0xe445fc44a267dfb02ea116ad43f6788e91df44c8'
+  slot: '0x2'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000005'
+  says: the supervisor has five validators at the block
+  for:
+  - what
+- id: refund-open
+  source: '0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04'
+  file: XSwapper.sol
+  line: 336
+  has: function refund(uint256 _swapId, address gasFeeReceiver, bytes[] memory signatures) external whenNotPaused {
+  says: refund has no caller check beyond the pause
+  for:
+  - justification
+  - what
+- id: claim-open
+  source: '0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04'
+  file: XSwapper.sol
+  line: 316
+  has: function claim(uint256 _swapId, bytes[] memory signatures) external whenNotPaused {
+  says: claim has no caller check beyond the pause
+  for:
+  - what
+- id: rotate-sigs
+  source: '0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04'
+  file: Supervisor.sol
+  line: 94
+  has: checkSignatures(sigIdHash, signatures);
+  says: setValidator needs the current validators' signatures, with no caller check
+  for:
+  - justification
+  - what
+- id: manager
+  call: '0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xf206625bad3d9112d5609b8d356e6fbd514cd1f69980d4ce2b3e6e68e1789ace'
+  - '0x51c289a2c7ae30bc39d60f0d210cc17fa15c8950'
+  is: 'true'
+  says: 0x51c289a2, the deployer's named manager, holds ROLE_MANAGER at the block
+  for:
+  - notes
+- id: manager-live
+  nonce: '0x51c289a2c7ae30bc39d60f0d210cc17fa15c8950'
+  min: 869
+  says: the manager key has sent 869 transactions
+  for:
+  - notes
+- id: manager-code
+  code: '0x51c289a2c7ae30bc39d60f0d210cc17fa15c8950'
+  is: delegation
+  target: '0x63c0c19a282a1b52b07dd5a65b58948a07dae32b'
+  says: the manager is a key with an EIP-7702 delegation, so it can still send
+  for:
+  - notes
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - justification
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -207,12 +280,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: refund/claim call supervisor.checkSignatures (XSwapper.sol 316-351), which ECDSA-recovers stored validators (Supervisor.sol 50-59); setValidator (86-105) rotates; node reads match"
   claims: "d6b80447f040c98d1c0a8eab06a7e4d4aa6ec1d5a3e8ed240419ebb6b70cf2aa"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refund and claim need a stored validator's ECDSA signature (Supervisor.sol 50-59), and threshold 1 with slot 2 = 5 validators shows a lock only once all five migrate; users cannot make them vouch"
+  claims: "c80c22186bf31011a8c446d6ebc3eda62d63c835d0489c28642dd8ac36cc7567"
 related: []
 ---
 
 ## What happens
 
-This swapper holds two open swaps and releases them, by refund or claim, only on a validator signature its supervisor checks with ECDSA. A validator whose account moves to real code stops counting; an EIP-7702 delegation keeps working. It is paused at this block.
+This paused swapper holds two users' open swaps. A refund or claim, which anyone may send, needs a validator signature its supervisor checks with ECDSA. One of five validators' signatures suffices. If every validator's account takes real code, only their own code can vouch, not the user who sends.
 
 ## Evidence
 
@@ -223,7 +302,7 @@ This swapper holds two open swaps and releases them, by refund or claim, only on
 
 ### Mechanism
 
-refund (XSwapper.sol 336-351) and claim (316-334), like batchClaim and lockCloseSwap, hash the request and call supervisor.checkSignatures, which reverts unless the first threshold signatures recover, by ECDSA, to stored validators in ascending order (Supervisor.sol 50-59). refund then pays the deposit back to request.sender (347); claim moves it to the YPool vault. The supervisor at 0xe445fc44a267dfb02ea116ad43f6788e91df44c8 has threshold 1 and carries the selectors of checkSignatures, setValidator and setThreshold. setValidator (86-105) adds or removes a validator when the current threshold of validators signs. The swapper holds 99.735209 USDC, exactly the two open requests 3 and 4 of two users. It is paused; unpause needs ROLE_MANAGER (388).
+refund (XSwapper.sol 336-351) and claim (316-334), like batchClaim and lockCloseSwap, hash the request and call supervisor.checkSignatures, which reverts unless the first threshold signatures recover, by ECDSA, to stored validators in ascending order (Supervisor.sol 50-59). refund then pays the deposit back to request.sender (347); claim moves it to the YPool vault. The supervisor at 0xe445fc44a267dfb02ea116ad43f6788e91df44c8 has threshold 1 and carries the selectors of checkSignatures, setValidator and setThreshold. setValidator (86-105) adds or removes a validator when the current threshold of validators signs. The swapper holds 99.735209 USDC, exactly the two open requests 3 and 4 of two users. It is paused; unpause needs ROLE_MANAGER (388), held at the block by 0x51c289a2 (the constructor's owner, manager, staff and worker), a key with an EIP-7702 delegation and nonce 869. refund and claim have no caller check (336, 316). Under the amended EIP-8151 a user who sends a refund loses if the check fails; warming the validator (3,000 gas, not 5,900) does not make it pass, and only the validator's own code can vouch.
 
 ### Checks
 
@@ -233,11 +312,8 @@ refund (XSwapper.sol 336-351) and claim (316-334), like batchClaim and lockClose
 - Ruled out: a release without signatures: closeSwap (worker role) pays out of the vault for swaps from other chains and does not touch the held deposits; no owner rescue function exists in XSwapper.sol.
 - Ruled out: the supervisor contract has its own row; the other copy of this code (0x73ce60416035b8d7019f6399778c14ccf5c9c7a1) is its own address.
 
-### Questions
-
-- Who holds ROLE_MANAGER on this swapper at block 26,438,999 (its RoleGranted and RoleRevoked logs), and can that key still unpause it? If nobody can, the open swaps stay locked whatever the validators do.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party. The manager question answered: 0x51c289a2 holds ROLE_MANAGER at the block and is a live key.

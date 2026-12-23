@@ -80,7 +80,7 @@ What the review has learned about these rows:
 ## Setup (once)
 
 ```
-python3 review/gateway.py --upstream https://YOUR-ARCHIVE-NODE &       # every read goes through it (port 8546)
+ETH_RPC_URL=https://YOUR-ARCHIVE-NODE python3 review/gateway.py &      # every read goes through it (port 8546)
 export R="uv run --quiet --with pyyaml --with eth-abi --with pycryptodome python -m"
 ETH_RPC_URL=http://127.0.0.1:8546/reader-1 uv run tools/new_finding.py --selftest     # known answers: must pass
 $R review.rows status                                                  # first run builds review/work/state.db

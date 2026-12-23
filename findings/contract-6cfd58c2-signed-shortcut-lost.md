@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 4
 impact: liveness
+unfixed: no-vouch
 action: Tell the account signing these operations to send the fill directly, or keep its key as an EIP-7702 delegation,
   before giving it real code.
 evidence_level: bytecode
@@ -137,6 +138,11 @@ checks:
   for:
   - evidence-1
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -172,12 +178,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at the block. This contract's own 0x9b2c81d3 recovers the user operation's signer with ecrecover: with its code emptied the account's validateUserOp reverts, a false answer returns SIG_VALIDATION_FAILED, and a true answer for that selector alone makes the operation valid, while emptying the signer contract 0xcf9b91c2 changes nothing. The cited user operation calls this contract's 0xf6f399a4, and the study's replay fails with real code at the signing account 0x5d43fd96 and passes with an EIP-7702 delegation. The same fill sent directly needs no signature and is recorded as used, so nothing is locked. A signing key whose account takes real code loses the relayed path: PQ-19 migration notice, INFORMATIONAL, a candidate because the code is unverified."
   claims: "1de6014f6b8d264cd3d32583c9982cff80db290acaf268efc3f31b1faaec51ff"
+- who: "skylenet:T-01a28ada-993c-72ff-9dc0-04a46ed61e3f, Z.ai GLM"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the account's validateUserOp asks this contract's session check in the bundler's transaction, before the session key's code can run, so no vouch can be set; unfixed no-vouch holds."
+  claims: "c92112cafc133be16025fd661f60fd85246056fffb17b9a9bff7f81423224085"
 related: []
 ---
 
 ## What happens
 
-A smart account acts here by a relayed user operation whose signature this contract's own code checks with ECDSA. If the signing account takes real code, the recovery returns nothing and the operation fails. The call needs no signature: the same data sent directly to this contract still works.
+A smart account's relayed operation is checked here with ECDSA. If the signing account takes real code, the recovery returns nothing and the operation fails; the account's validateUserOp asks this code in the bundler's transaction, so no vouch can be set. The same data sent directly still works.
 
 ## Evidence
 
@@ -203,3 +215,4 @@ A smart account acts here by a relayed user operation whose signature this contr
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-18: rewritten for the amended EIP-8151.

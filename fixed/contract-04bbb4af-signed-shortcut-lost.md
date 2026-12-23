@@ -465,6 +465,12 @@ checks:
   - action
   - justification
   - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800
+    gas, plus 3,100 cold or 200 warm
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -479,6 +485,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The 93-byte proxy, its four owner keys (three ECDSA, one P-256), the ECDSA key check, the direct execute path and its 0 ETH and 4 raw USDT balance hold on the re-run checks."
   claims: "81a3e015565fe8f6e5c324e05d63e8baed5e633ba8b0d349208805a1ab712e73"
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: an ECDSA owner sends execute itself from its own address with no signature (execguard, execowner), so it keeps every act; for the signed paths its own wallet vouches in the transaction that uses the signature."
+- who: "reader-166, DeepSeek"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The proxy, its owner keys, the ECDSA key check, the direct execute path (execguard, execowner), the amended text and its balance hold on the re-run checks."
+  claims: "b9db8c089ce5841fd0e1e4b8de2487b9b3c5cc3f4dc2a24f27bdc8d586a13274"
 related: []
 ---
 
@@ -510,7 +527,7 @@ Proxy 0x04bb… is 93 bytes: it reads the EIP-1967 slot and delegatecalls 0x36d3
 - Ruled out: P-256: validator 2 uses the P-256 branch with precompile 0x100, not ecrecover; the ECDSA recovery forwards all gas.
 - Ruled out: upgrade: upgradeToAndCall needs the wallet itself; admin slot empty; proxiableUUID returns the slot on the implementation and reverts on the proxy.
 - Ruled out: hook: owner key 0xfa2c… has hook 0x4d87… in its settings; the other three have none.
-- Ruled out: value: 0 ETH and 4 raw USDT (0.000004 USDT); unpriced tokens not scanned; the other 114,469 copies are their own rows.
+- Ruled out: value: 0 ETH and 4 raw USDT (0.000004 USDT); unpriced tokens not scanned.
 - Ruled out: breaks-by-itself: no replay in the dossier; the ECDSA recovery forwards all gas.
 
 ### History
