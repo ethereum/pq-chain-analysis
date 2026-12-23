@@ -1,7 +1,7 @@
 ---
 id: contract-817656d7-stipend-locked-payout
 format: 2
-title: "Pool pays all its contributors by sends that any one of them triggers"
+title: "Pool pays its contributors by sends that any one of them triggers"
 status: candidate
 severity: INFORMATIONAL
 justification: "The owner's or a contributor's call pays by unchecked send; a coded contributor gets nothing and no record is kept."
@@ -141,14 +141,14 @@ This full pool splits any ETH it receives among its contributors in one call tha
 
 ## Evidence
 
-- [withdrawEarnings](https://etherscan.io/address/0x817656d7f4dc7908abe654646e5e5df3e5b8bc93#code) pays every stored contributor with an unchecked send in one call that any contributor can make.
+- [withdrawEarnings](https://etherscan.io/address/0x817656d7f4dc7908abe654646e5e5df3e5b8bc93#code) pays the stored contributors with an unchecked send in one call that any contributor can make.
 - [The contract](https://etherscan.io/address/0x817656d7f4dc7908abe654646e5e5df3e5b8bc93#code) is full and holds nothing at the block; ETH sent to it is still paid out to its contributor.
 
 ## Reviewer notes
 
 ### Mechanism
 
-0xca8cfce9(shares) stores msg.sender as a contributor. withdrawEarnings() (0xb73c6ce9), for the owner and the contributors, goes through the list and sends each a part of the balance with a CALL that carries the 2,300-gas stipend, whose result is dropped. The others are still paid when one refuses; the coded contributor alone loses, and no record of its share is left.
+0xca8cfce9(shares) stores msg.sender as a contributor. withdrawEarnings() (0xb73c6ce9), for the owner and the contributors, goes through the list and sends its contributors parts of the balance with a CALL that carries the 2,300-gas stipend, whose result is dropped. A refusal does not stop the call; the coded contributor alone loses, and no record of its share is left.
 
 Dormant: the pool holds nothing. What opens the next payout is ETH arriving, from any account. All 6 entries are 0xb353a2d1's (no code). The contract runs the code of 0x68ce34241670071eb18daa687bccd2f285f7b726, which has a confirmed card of its own.
 
@@ -163,3 +163,4 @@ Dormant: the pool holds nothing. What opens the next payout is ETH arriving, fro
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4478: filed as a candidate under PQ-40: an empty copy of a carded code that can still be used, which gets a card by the lead's rulings of that day.
+- 2026-12-23: wording corrected.
