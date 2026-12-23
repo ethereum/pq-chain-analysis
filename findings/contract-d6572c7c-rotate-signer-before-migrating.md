@@ -2,7 +2,7 @@
 id: contract-d6572c7c-rotate-signer-before-migrating
 format: 2
 title: Atomic lock releases stop if its executor accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an executor moves its account to real code; the executors can replace their own set first.
 category: migration-notice
@@ -29,17 +29,23 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
+impact: liveness
 unfixed: third-party
 action: Replace any executor key with updateExecutors before that executor's account moves to real code.
-evidence_level: bytecode
+evidence_level: executed
 sources:
 - study: ecrecover-caller-census
   who: "skylenet:T-01a2a1ca-bb04-7659-aed1-2c88a40b3dd8, DeepSeek"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A real release passes and is refused with one digit changed; users send releases, the set changes only by its own signatures, and the admin's direct withdraw shows nothing is locked behind the keys."
+  claims: "c4ad413173dce7359dcc78715ad7a68e96d157e5f940ac106caf4154505b2d40"
 related: []
 checks:
 - id: impl-slot
@@ -325,35 +331,97 @@ checks:
   says: executeUnlock reverts on a request that was never proposed
   for:
   - notes
+- id: real-release
+  call: '0xd6572c7cd671ecf75d920adcd200b00343959600'
+  data: '0xaf05a1e30100692f141d024300000000009896800010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002fa73284202e5e05d087657f26a0ee1c502d180ab672b959d21077ee28c94c56db6ff26b8d36c68b68c535500a67a3bbf985138226536b1be2d5184ed3a1b44fa0000000000000000000000000000000000000000000000000000000000000002a8711821b4e106a647060ccaa159a8e9038602e9a9d2b673f3016faf2b7849e0560d8c4c3dc7168f1a3144b02b07432a4a7dda7ebb1c5a8941d00a08ebbda2db00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000014eb4ac6dd1473b258d088e6ef214b2bcdc53c000000000000000000000000b16c8fbf12a56b391dd248543affc0ca0c02c3a5'
+  at: 23931827
+  from: '0x666d6b8a44d226150ca9058beebafe0e3ac065a2'
+  is: 0x
+  says: a real release passes one block before it was sent
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: changed-release
+  call: '0xd6572c7cd671ecf75d920adcd200b00343959600'
+  data: '0xaf05a1e30100692f141d024300000000009896800010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002fa73284202e5e05d087657f26a0ee1c502d180ab672b959d21077ee28c94c56db6ff2618d36c68b68c535500a67a3bbf985138226536b1be2d5184ed3a1b44fa0000000000000000000000000000000000000000000000000000000000000002a8711821b4e106a647060ccaa159a8e9038602e9a9d2b673f3016faf2b7849e0560d8c4c3dc7168f1a3144b02b07432a4a7dda7ebb1c5a8941d00a08ebbda2db00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000014eb4ac6dd1473b258d088e6ef214b2bcdc53c000000000000000000000000b16c8fbf12a56b391dd248543affc0ca0c02c3a5'
+  at: 23931827
+  from: '0x666d6b8a44d226150ca9058beebafe0e3ac065a2'
+  reverts_with: Invalid signature
+  says: with one digit of an executor's signature changed it is refused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: admin-took
+  tx: '0x95f0d361bb6c3678ba7c53618e09a89e63c8789e1ebed1f77b0f2b7ddfe5e0a7'
+  to: '0xd6572c7cd671ecf75d920adcd200b00343959600'
+  ok: true
+  says: the admin took the last STONE out
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: admin-can-take
+  call: '0xd6572c7cd671ecf75d920adcd200b00343959600'
+  data: '0x3f48991400000000000000000000000000000000000000000000000000000000000000430000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1'
+  is: 0x
+  says: the admin takes tokens out by a direct call
+  for:
+  - evidence-3
+  - notes
+- id: other-cannot-take
+  call: '0xd6572c7cd671ecf75d920adcd200b00343959600'
+  data: '0x3f48991400000000000000000000000000000000000000000000000000000000000000430000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111122'
+  reverts_with: Require admin
+  says: nobody else can
+  for:
+  - notes
+- id: holds-none
+  call: '0x7122985656e38bdc0302db86685bb972b145bd3c'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xd6572c7cd671ecf75d920adcd200b00343959600'
+  is: 0
+  says: the contract holds no STONE
+  for:
+  - what
+  - evidence-3
+  - notes
 ---
 
 ## What happens
 
-The AtomicLock contract releases locked tokens only after a threshold of stored executors sign the request with ECDSA. Users submit those signatures; once enough executors' accounts have real code, the recovery fails and locked balances cannot be unlocked until the executors replace the set.
+This contract locks tokens for a bridge and releases them when two of three stored executors sign. If two of those accounts take real code, no release passes: a user who sends one cannot make them vouch, and replacing the set needs their signatures. It holds no tokens now.
 
 ## Evidence
 
-- executeUnlock and executeLock check the executors' ECDSA signatures before moving tokens: [Permissions.sol](https://etherscan.io/address/0xb146559c427a64c0dcbd92d9e10f444b90be7dfa#code).
-- The live implementation 0xe38ed202 keeps the same functions and digest strings as the verified code: [code](code/645c4aff8f6e87db240f008c7788f9444c34694b40f56640d098529f78eb611b.sol).
-- At the block, threshold 2 of 3 executor accounts and admin 0x000039dd are set: [code](code/645c4aff8f6e87db240f008c7788f9444c34694b40f56640d098529f78eb611b.sol).
+- A [real release](https://etherscan.io/tx/0x8871de0cc9fa24c8237f968fdc81cdd1fb120d133d2aa55d1edfb20b566ff29b) passes one block earlier; with one digit of an executor's signature changed it is refused.
+- The [live code](code/645c4aff8f6e87db240f008c7788f9444c34694b40f56640d098529f78eb611b.sol) keeps the same functions and signed texts; two of three executors must sign at the block.
+- The [admin](https://etherscan.io/address/0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1) took the last [409 STONE](https://etherscan.io/tx/0x95f0d361bb6c3678ba7c53618e09a89e63c8789e1ebed1f77b0f2b7ddfe5e0a7) out by a direct call.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The proxy 0xd6572c7c runs implementation 0xe38ed202 (EIP-1967 slot; admin 0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1, EOA nonce 239; vault 0x0d1a3eff6e4b9a0c6c8da6aed6fc3448b4578497, a 171-byte Safe proxy). The census family code is the earlier verified implementation 0xb146559c (AtomicLockContract); the proxy upgraded to 0xe38ed202 at block 24,541,435. The live implementation is unverified (decompiled at code/645c4aff...sol); its bytecode has the same executeLock/executeUnlock/updateExecutors selectors, digest strings and ECDSA low-s bound.
+The proxy 0xd6572c7c runs 0xe38ed202 since block 24,541,435. That code is unverified; the implementation before it, 0xb146559c, is verified and has the same executeLock, executeUnlock and updateExecutors, digest strings and low-s bound.
 
-Permissions.__checkSignature requires signer == ecrecover(digest, v, r, s) (Permissions.sol line 296); __checkExecutorsForIndex requires executors.length >= the stored threshold (line 261), each executor in the stored set, no duplicates, and the set active. updateExecutors (line 176) replaces the set only with signatures from the current executors. executeLock (AtomicLockContract.sol line 71) and executeUnlock (line 133) call _checkMultiSignatures before recording a lock or paying the recipient. executeUnlock is callable by any account once the request is proposed; the executors do not send the transaction, so users who submit their signatures cannot make the executors' accounts vouch. The set is replaced only by the executors' own signatures, so the card says unfixed third-party. State at block 26,660,000: executors [0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c, 0x4d9eb5be0ae58d5a6c32a816702d89af8ae7a096, 0xb16c8fbf12a56b391dd248543affc0ca0c02c3a5], threshold 2, activeSince 1, exeIndex 0 (EOAs, nonces 908, 962, 11); lockedBalanceOf records a STONE balance; the proxy and vault hold no ETH or priced token, so value.usd is 0. Calls at the block: updateExecutors with empty signatures reverts "Does not meet threshold"; threshold 0 reverts "Threshold must be greater than 0"; executeUnlock on an unproposed reqId reverts "Invalid reqId".
+Permissions.__checkSignature requires signer == ecrecover(digest, v, r, s) (Permissions.sol line 296); __checkExecutorsForIndex requires at least the stored threshold of executors (line 261), each in the stored set, without duplicates. executeLock (AtomicLockContract.sol line 71) and executeUnlock (line 133) call _checkMultiSignatures. Any account may send executeUnlock once the request is proposed, and about a hundred have, so an executor cannot be expected to run its code first: third-party. updateExecutors (line 176) wants the current executors' signatures. The admin can upgrade the code, which is not a setter.
+
+The live code adds withdraw(uint8,uint256), by which the admin takes tokens out directly. It did so for the last 409 STONE 26 blocks after the upgrade. So nothing is locked behind the executors' keys: liveness.
 
 ### Checks
 
-- eth_getCode at block 26,660,000: proxy 92 bytes; live implementation 15,661 bytes (runtime hash 0x645c4aff...); earlier verified implementation 0xb146559c 14,939 bytes (0x2fbf4f89...).
-- EIP-1967 slot = 0xe38ed202c14da987fddb52060fd5a28ebc1ffe7b; getAdmin() = 0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1; getVault() = 0x0d1a3eff6e4b9a0c6c8da6aed6fc3448b4578497.
-- getActiveExecutors() and executorsForIndex(0) return the three executors; exeThresholdForIndex(0) 2; all three have no code and nonces 908, 962, 11.
-- Permissions.sol lines 176-192, 261, 296 and AtomicLockContract.sol lines 11, 71-81, 133-143 from the verified Sourcify source of 0xb146559c.
-- Bytecode of 0xe38ed202 has the three selectors, the burn-unlock digest string and the low-s bound.
-- EIP-1967 slot scan at block 26,660,000: 0xd6572c7c is the only proxy pointing to 0xe38ed202 and none points to 0xb146559c.
+- eth_getCode at block 26,660,000: proxy 92 bytes; live implementation 15,661 bytes; verified earlier one 14,939 bytes.
+- Executors at index 0: 0x0014eb4a, 0x4d9eb5be and 0xb16c8fbf, threshold 2; none has code; nonces 908, 962 and 11.
+- STONE, USDC and ETH held by the proxy and its vault 0x0d1a3eff at the block: none.
+- No other proxy points to 0xe38ed202 at the block.
+- The real release ran on the earlier implementation; the live one has had no release since the upgrade.
 
 ### History
 
 - 2026-12-23: filed from the census tail item fam-dbc9820ee573; read the verified 0xb146559c source, the decompiled 0xe38ed202 code and the proxy state at block 26,660,000.
+- 2026-12-23: #4819: confirmed by another agent; impact changed from funds-locked to liveness, because the admin takes the tokens out directly and has taken them all; a real release run.

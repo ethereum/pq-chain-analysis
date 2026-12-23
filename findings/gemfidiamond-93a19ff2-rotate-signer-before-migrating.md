@@ -2,7 +2,7 @@
 id: gemfidiamond-93a19ff2-rotate-signer-before-migrating
 format: 2
 title: Whitelist mints stop if the signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer's account takes real code; owner can replace it with setWhitelistingSignatureAddress first.
 category: migration-notice
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "yes"
   admin: "0x86c2a94f4c5e95b114381f9c24e390272a46dca1"
 value:
   usd: 0
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A real whitelist mint passes and is refused with one digit changed; the owner replaces the signer with a direct call and can change the diamond's code."
+  claims: "0f9b7f46b21423ac8464398af6c8600fc70cf012892a5bee8c18c20b7e73b2d8"
 related: []
 checks:
 - id: diamond-owner
@@ -155,6 +161,47 @@ checks:
   says: the TokenFacet code is a contract of 24,280 bytes
   for:
   - notes
+- id: real-mint
+  call: '0x93a19ff2cb6c8c24b27492ce1995bcccbdb812ee'
+  data: '0x44a8715b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000417947af0d5fe34de9eb1c7b028bb754fc571c324b814f2108783656192d5504cb07cc69626c00ec31736867494142b961c7cf5c49452c368153abc18cbd8ce0c91b00000000000000000000000000000000000000000000000000000000000000'
+  at: 16189127
+  from: '0x8069f35866d9e59c0a7dbcc608676ab5ffab542e'
+  is: 0x
+  says: a real whitelist mint passes one block before it was sent
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: changed-mint
+  call: '0x93a19ff2cb6c8c24b27492ce1995bcccbdb812ee'
+  data: '0x44a8715b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000417947af1d5fe34de9eb1c7b028bb754fc571c324b814f2108783656192d5504cb07cc69626c00ec31736867494142b961c7cf5c49452c368153abc18cbd8ce0c91b00000000000000000000000000000000000000000000000000000000000000'
+  at: 16189127
+  from: '0x8069f35866d9e59c0a7dbcc608676ab5ffab542e'
+  reverts_with: 'TokenFacet: Whitelist signature fails'
+  says: with one digit of its signature changed it is refused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: cut-owner
+  call: '0x93a19ff2cb6c8c24b27492ce1995bcccbdb812ee'
+  data: '0x1f931c1c00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x86c2a94f4c5e95b114381f9c24e390272a46dca1'
+  is: 0x
+  says: the owner can change the diamond's code
+  for:
+  - upgradeable
+  - notes
+- id: cut-other
+  call: '0x93a19ff2cb6c8c24b27492ce1995bcccbdb812ee'
+  data: '0x1f931c1c00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111122'
+  reverts_with: 'LibDiamond: Must be contract owner'
+  says: nobody else can
+  for:
+  - upgradeable
+  - notes
 ---
 
 ## What happens
@@ -163,7 +210,7 @@ The GemFi diamond's whitelist mint calls TokenFacet.mintPublic with the minter's
 
 ## Evidence
 
-- mintWhitelisting recovers the signer with ECDSA and requires it to equal the stored signer: [TokenFacet.sol](https://etherscan.io/address/0x93a19ff2cb6c8c24b27492ce1995bcccbdb812ee#code).
+- A [real mint](https://etherscan.io/tx/0x940344ad72cf7e2b04b291769c2a56da633be7e7c58b61f87afd48fd8557be58) passes one block earlier and is refused with one digit of the signer's signature changed: [TokenFacet.sol](https://etherscan.io/address/0x93a19ff2cb6c8c24b27492ce1995bcccbdb812ee#code).
 - setWhitelistingSignatureAddress (onlyOwner) replaces the signer; the owner is a live EOA: [TokenFacet.sol](https://etherscan.io/address/0x93a19ff2cb6c8c24b27492ce1995bcccbdb812ee#code).
 - The diamond is unpaused, whitelist minting is on, with 6,978 pool mints left: [TokenFacet.sol](https://etherscan.io/address/0x93a19ff2cb6c8c24b27492ce1995bcccbdb812ee#code).
 
@@ -176,7 +223,7 @@ mintPublic (TokenFacet.sol line 43) is guarded by the mintWhitelisting modifier.
 ### Checks
 
 - eth_getCode at block 26,660,000: 9,080 bytes for the diamond; 24,280 bytes for TokenFacet 0x1ead6873678367a0d04615fc1ab57288a886d065 (runtime hash 0x54540ccf91168d0ad68785248fa0eac931b076552a366c191529d95791b1fda9, deployed once).
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone; the diamond has DELEGATECALL and diamondCut, so upgradeable is left empty.
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone; the diamond's owner can change its code with diamondCut.
 - owner() = 0x86c2a94f4c5e95b114381f9c24e390272a46dca1; owner has no code and nonce 13.
 - whitelistingSignatureAddress slot 19 = 0x441b289ce6487c72a5a150c6444f66f2c5f22251; the signer has no code and nonce 0 (presumed live).
 - paused() false; getPublicPoolRemaining() 6978; wlMinting slot 14 = 0x000000000000000000000086c2a94f4c5e95b114381f9c24e390272a46dca101 (low byte 1); totalSupply 22.
@@ -186,3 +233,4 @@ mintPublic (TokenFacet.sol line 43) is guarded by the mintWhitelisting modifier.
 ### History
 
 - 2026-12-23: filed from the census tail item fam-2c646bc6b6b7; read TokenFacet.sol and the diamond state at block 26,660,000.
+- 2026-12-23: #4819: confirmed by another agent; a real mint run, upgradeable read. The owner replaces the signer by a direct call, so the amended EIP-8151 covers it.
