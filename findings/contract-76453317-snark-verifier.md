@@ -2,7 +2,7 @@
 id: contract-76453317-snark-verifier
 format: 2
 title: Escrow pays its last instalment against a proof a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'If it is funded again, a false proof releases the rest of the payment: the deployer''s own money. Spent today.'
 category: classical-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0c3-05c8-7633-8027-2d6a215b3151, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The collect path verifies a Groth16 proof over BN254 before paying; the reopen check shows the deployer's funding restores the payee's approval path to the fixed-signer check."
+  claims: "aad0e037b14bcc59625b53735b451d951eaec104ed0f9ef8f8646aaa5f6ce676"
 related: []
 checks:
 - id: owner
@@ -120,6 +126,23 @@ checks:
   for:
   - what
   - notes
+- id: reopen
+  call: '0x76453317eae089e0d1a30ac45927e59fe12a3d09'
+  data: '0xac9b84dc00000000000000000000000000000000000000000000000000000000000ca360000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000415993d6bc91a03aeb6588db9e364d1d501ab2cef1d0d7da472f54290366eb74873bfa9aeb8e1e676f80c298fa4586e0cf4fc1fadc0e6a9876a81ffaefc842a2961c00000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: '0x2e1018c0'
+  from: '0x1111111111111111111111111111111111111111'
+  override:
+    '0x76453317eae089e0d1a30ac45927e59fe12a3d09':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x0000000000000000000000000000000000000000000000000000000002faf080'
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x00000000000000000000000000000000000000000000000000000000a3e9ab80'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000000000000000000000000000000000000002faf080'
+        '0x0000000000000000000000000000000000000000000000000000000000000006': '0x0000000000000000000000000000000000000000000000000001000000000001'
+  says: with the deployer's funding in place, the payee's call passes NotFunded() and reaches the signature check
+  for:
+  - what
+  - justification
+  - notes
 ---
 
 ## What happens
@@ -146,7 +169,7 @@ The design of 0x0c79f913e05fa33bd090e342fac8032ef90722fc, with its own keys, con
 - owner() and admin() at block 26,680,000: no answer
 - Sourcify and Etherscan for 0x76453317eae089e0d1a30ac45927e59fe12a3d09: not verified
 - value at block 26,680,000: 0.00 ETH + 0 priced tokens = $0
-- On a local fork at block 26,680,000: funded again by its deployer, the payee's first call reaches the signature check again, and with it the way to the proof.
+- On a local fork at block 26,680,000 and with a state-override call: funded again by its deployer, the payee's first call reaches the signature check again, and with it the way to the proof.
 
 ### History
 

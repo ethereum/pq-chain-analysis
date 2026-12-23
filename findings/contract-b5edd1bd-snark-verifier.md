@@ -2,7 +2,7 @@
 id: contract-b5edd1bd-snark-verifier
 format: 2
 title: Escrow pays its last instalment against a proof a quantum computer could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'If it is funded again, a false proof releases the rest of the payment: the deployer''s own money. Spent today.'
 category: classical-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a0c3-05c8-7633-8027-2d6a215b3151, Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The collect path verifies a Groth16 proof over BN254; the takeback and reopen checks show the deployer clears the cancellation and funding restores the approval path to the fixed-signer check."
+  claims: "9411258ac76b08d4835651478d926c0554b6bd87d11d7d3c1a845cdb7aa78a3d"
 related: []
 checks:
 - id: owner
@@ -119,6 +125,48 @@ checks:
   for:
   - what
   - notes
+- id: takeback
+  call: '0xb5edd1bd92cb83f38fcff4702a9164d99fdce211'
+  data: '0x1d2fb9b6'
+  is: 0x
+  from: '0x0f5a5994774544504d2dba88870a20d8cd37d21d'
+  says: the deployer takes back its cancellation by a direct call
+  for:
+  - what
+  - notes
+- id: cancel-state
+  call: '0xb5edd1bd92cb83f38fcff4702a9164d99fdce211'
+  data: '0xd85c182700000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c00000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: '0x24793289'
+  from: '0x1111111111111111111111111111111111111111'
+  override:
+    '0xb5edd1bd92cb83f38fcff4702a9164d99fdce211':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x0000000000000000000000000000000000000000000000000000000002faf080'
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x00000000000000000000000000000000000000000000000000000000000f4240'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000000000000000000000000000000000000002faf080'
+        '0x0000000000000000000000000000000000000000000000000000000000000006': '0x0000000000000000000000000000000000000000000000000001010000000000'
+  says: funded but with the cancellation still standing, the payee's call stops at the cancellation
+  for:
+  - what
+  - notes
+- id: reopen
+  call: '0xb5edd1bd92cb83f38fcff4702a9164d99fdce211'
+  data: '0xd85c182700000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041e7c93726a865578504442b1a6827f676e0ed74bdff2be3960d1e253bbcfc44626aa772b878bc912bdbb33a0014ec507c4b3896ea85aa914b74dee9b7ac3e56da1c00000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: '0x2e1018c0'
+  from: '0x1111111111111111111111111111111111111111'
+  override:
+    '0xb5edd1bd92cb83f38fcff4702a9164d99fdce211':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x0000000000000000000000000000000000000000000000000000000002faf080'
+        '0x0000000000000000000000000000000000000000000000000000000000000001': '0x00000000000000000000000000000000000000000000000000000000000f4240'
+        '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000000000000000000000000000000000000002faf080'
+        '0x0000000000000000000000000000000000000000000000000000000000000006': '0x0000000000000000000000000000000000000000000000000001000000000000'
+  says: once the deployer has taken back its cancellation and funded it, the payee's call passes NotFunded() and reaches the signature check
+  for:
+  - what
+  - justification
+  - notes
 ---
 
 ## What happens
@@ -145,7 +193,7 @@ The design of 0x0c79f913e05fa33bd090e342fac8032ef90722fc, with its own keys, con
 - owner() and admin() at block 26,680,000: no answer
 - Sourcify and Etherscan for 0xb5edd1bd92cb83f38fcff4702a9164d99fdce211: not verified
 - value at block 26,680,000: 0.00 ETH + 0 priced tokens = $0
-- On a local fork at block 26,680,000: funded again by its deployer, with the cancellation taken back, the payee's first call reaches the signature check again, and with it the way to the proof.
+- On a local fork at block 26,680,000 and with a state-override call: funded again by its deployer, with the cancellation taken back, the payee's first call reaches the signature check again, and with it the way to the proof.
 
 ### History
 
