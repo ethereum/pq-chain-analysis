@@ -1,8 +1,8 @@
 ---
-id: contract-03740e22-withdraw-needs-no-code
+id: contract-2b18f2c3-withdraw-needs-no-code
 format: 2
 title: "Lock owners who move their account to code cannot withdraw their locks"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Dormant: no lock exists yet. Once one does, a lock owner whose account moves to code cannot withdraw it.'
 category: migration-notice
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-18
 block: 26660000
 contract:
-  address: "0x03740e2242cd2e0e65b13bdc920f715fba1c3468"
+  address: "0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e"
   name:
   project:
   label:
   code: bytecode
-  code_url: https://etherscan.io/address/0x03740e2242cd2e0e65b13bdc920f715fba1c3468#code
+  code_url: https://etherscan.io/address/0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e#code
   proxy_of:
   copies: 1
   family:
@@ -34,15 +34,29 @@ action: 'Do not open locks here; if you do, tell lock owners to withdraw before 
 evidence_level: onchain
 checks:
 - id: gate
-  bytecode: '0x03740e2242cd2e0e65b13bdc920f715fba1c3468'
+  bytecode: '0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e'
   has: 333b15
   says: the code reads the code size of the caller
   for:
   - what
   - evidence-1
   - action
+- id: gate-reason
+  bytecode: '0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e'
+  has: '4e6f20636f6e74726163742063616c6c7320616c6c6f776564'
+  says: the runtime code carries the revert reason No contract calls allowed
+  for:
+  - what
+  - evidence-1
+- id: withdraw-selector
+  selector: '0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e'
+  fn: withdraw(uint256,uint256,address,bytes)
+  says: the code has the withdraw function 0xea6dfa4b
+  for:
+  - what
+  - evidence-1
 - id: withdraw-plain
-  call: '0x03740e2242cd2e0e65b13bdc920f715fba1c3468'
+  call: '0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e'
   data: '0xea6dfa4b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000111111111111111111111111111111111111112200000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
   from: '0x1111111111111111111111111111111111111122'
   reverts_with: 'It is not valid rapid Cline! '
@@ -53,7 +67,7 @@ checks:
   - justification
   - notes
 - id: withdraw-coded
-  call: '0x03740e2242cd2e0e65b13bdc920f715fba1c3468'
+  call: '0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e'
   data: '0xea6dfa4b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000111111111111111111111111111111111111112200000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000'
   from: '0x1111111111111111111111111111111111111122'
   override:
@@ -68,7 +82,7 @@ checks:
   - action
   - notes
 - id: owner-enables
-  call: '0x03740e2242cd2e0e65b13bdc920f715fba1c3468'
+  call: '0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e'
   data: '0xed5f615600000000000000000000000011111111111111111111111111111111111111220000000000000000000000000000000000000000000000000000000000000001'
   from: '0x6deb265a76e16676ea71e3805245bb29fad9f002'
   is: 0x
@@ -79,29 +93,29 @@ checks:
   - justification
   - notes
 - id: lock-refused
-  call: '0x03740e2242cd2e0e65b13bdc920f715fba1c3468'
+  call: '0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e'
   data: '0xf1c6f1f6000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000111111111111111111111111111111111111112200000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000000006b299d8700000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111111122'
   from: '0x1111111111111111111111111111111111111122'
   override:
     '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48':
       stateDiff:
         '0x59dbedd839d5f5e14f06790932ce1bff1b858dde63238b1d1fa2834db68e81cd': '0x000000000000000000000000000000000000000000000000000000e8d4a51000'
-        '0x7f94739b858e72df9bc5957d5a807ef1cc4d04ad1cb6436487914e0a7725ae26': '0x000000000000000000000000000000000000000000000000000000e8d4a51000'
+        '0x6fca8db7d9d86154fa8164f940b67735e767ebdd494b5e7e1544270bf3bc6fe6': '0x000000000000000000000000000000000000000000000000000000e8d4a51000'
   reverts_with: only Oracle
   says: 'today no lock can be made by an account the owner has not enabled'
   for:
   - evidence-2
   - notes
 - id: lock-enabled
-  call: '0x03740e2242cd2e0e65b13bdc920f715fba1c3468'
+  call: '0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e'
   data: '0xf1c6f1f6000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000111111111111111111111111111111111111112200000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000000006b299d8700000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111111122'
   from: '0x1111111111111111111111111111111111111122'
   override:
     '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48':
       stateDiff:
         '0x59dbedd839d5f5e14f06790932ce1bff1b858dde63238b1d1fa2834db68e81cd': '0x000000000000000000000000000000000000000000000000000000e8d4a51000'
-        '0x7f94739b858e72df9bc5957d5a807ef1cc4d04ad1cb6436487914e0a7725ae26': '0x000000000000000000000000000000000000000000000000000000e8d4a51000'
-    '0x03740e2242cd2e0e65b13bdc920f715fba1c3468':
+        '0x6fca8db7d9d86154fa8164f940b67735e767ebdd494b5e7e1544270bf3bc6fe6': '0x000000000000000000000000000000000000000000000000000000e8d4a51000'
+    '0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e':
       stateDiff:
         '0xe2bfd2f8f0ba75e3f397ecc0555993eef0816ff50168980c6aa7935c12e67702': '0x0000000000000000000000000000000000000000000000000000000000000001'
   is: 0x
@@ -111,8 +125,16 @@ checks:
   - evidence-2
   - justification
   - notes
+- id: no-lock-transfer
+  selector: '0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e'
+  fn: transferLockOwnership(uint256,address)
+  absent: true
+  says: the code has no function to hand a lock to another account
+  for:
+  - what
+  - notes
 - id: no-locks
-  storage: '0x03740e2242cd2e0e65b13bdc920f715fba1c3468'
+  storage: '0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e'
   slot: '0x3'
   is: '0x0000000000000000000000000000000000000000000000000000000000000000'
   says: the lock counter is zero, so no lock was ever made here
@@ -121,7 +143,7 @@ checks:
   - evidence-2
   - notes
 - id: owner
-  call: '0x03740e2242cd2e0e65b13bdc920f715fba1c3468'
+  call: '0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e'
   fn: owner()(address)
   is: '0x6deb265a76e16676ea71e3805245bb29fad9f002'
   says: the owner is 0x6deb265a
@@ -139,7 +161,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a34b-9375-727a-83da-89f3f105e675, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The withdraw code-size gate is proven with and without code at the caller, no function moves a lock, and the live owner can enable a lock creator with one call, so the dormant PQ-26 card holds."
+  claims: "10af68505096f1c71d47467c90012dca5e5362b37e3a036df8a6eecb522fc9c5"
 related:
 - contract-8b00f1ad-withdraw-needs-no-code
 ---
@@ -150,8 +178,8 @@ This contract is made to keep ETH and tokens in time locks and pays them out onl
 
 ## Evidence
 
-- The [bytecode](https://etherscan.io/address/0x03740e2242cd2e0e65b13bdc920f715fba1c3468#code) reads the caller's code size in withdraw and reverts with "No contract calls allowed"; the same call without code passes that check.
-- The [owner](https://etherscan.io/address/0x6deb265a76e16676ea71e3805245bb29fad9f002) can enable an account by one call, and an enabled account can then lock tokens for a user. None is enabled today.
+- The [bytecode](https://etherscan.io/address/0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e#code) reads the caller's code size in withdraw and reverts with "No contract calls allowed"; the same call without code passes that check.
+- The [owner](https://etherscan.io/address/0x6deb265a76e16676ea71e3805245bb29fad9f002) can enable an account by one call, and an enabled account can then lock tokens for a user. No lock exists today.
 
 ## Reviewer notes
 
@@ -159,7 +187,7 @@ This contract is made to keep ETH and tokens in time locks and pays them out onl
 
 The runtime code is byte for byte that of contract-8b00f1ad, which is in use and has a confirmed card. withdraw 0xea6dfa4b refuses a caller with code, then requires the lock owner's own signature and pays the lock. No function hands a lock to another account, and the code cannot change. Locks are made by accounts listed in the mapping at slot 8 ("only Oracle"); the owner lists one with 0xed5f6156(address,bool).
 
-State: dormant. After its creation the contract got one call, 0x4dc809ce, from its owner. The lock counter (slot 3) is zero and nobody is listed.
+State: dormant. The lock counter (slot 3) is zero, so no lock exists. The owner can list an account with one call, and a listed account can lock tokens for a user, so the path can open.
 
 ### Checks
 
@@ -167,10 +195,10 @@ State: dormant. After its creation the contract got one call, 0x4dc809ce, from i
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,660,000: 0x6deb265a76e16676ea71e3805245bb29fad9f002
-- Sourcify and Etherscan for 0x03740e2242cd2e0e65b13bdc920f715fba1c3468: not verified
+- Sourcify and Etherscan for 0x2b18f2c3a12d4fdea5cd6a58c603df7373add91e: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - Lock run as a read-only call with 1 USDC, its approval and the listing set in the call: it passes with the listing and reverts "only Oracle" without.
-- Every write to its storage was read from Xatu's storage records: only the constructor's and that one call's; none lists an account.
+- The withdraw selector and the "No contract calls allowed" revert reason are in the runtime code; no selector hands a lock to another account.
 
 ### History
 
