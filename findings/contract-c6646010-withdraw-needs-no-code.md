@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 4999
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: EXTCODESIZE gate at 0x13d7 on withdraw; player 24 (0.185 ETH) withdraws without code and reverts with Safe code or a 7702 designator; contract holds 3.198 ETH"
   claims: "dbd82f9eaaa1b203406d231ef69bde48437b0ce264da7bbe6c1215ba40424f20"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read; whose users to mixed, by the operator's own accounts."
+  claims: "de486decb112f18011d578281dc0475ab587826f970d98f29abb51ff2ca12acb"
 related: []
 checks:
 - id: name
@@ -191,6 +197,34 @@ checks:
   says: "the Safe code used in the override is deployed contract code"
   for:
   - evidence-2
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b6026606051116100bb577f630664340000000000000000000000000000000000000000000000000000000061010052606051610104526000610200526000610220526000610240526000610260526080610200602461010073c664601059699bcaf2a045943af8ad4dfd53d3845afa156100b557610200516102205101610240510161026051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x000000000000000000000000000000000000000000000000000000000000000f0000000000000000000000000000000000000000000000002a6981a0d0b05b11'
+  says: 'a loop over all 38 player ids: 15 have vaults, 3.0561 ETH in all'
+  for:
+  - whose
+  - notes
+- id: operator-1
+  call: '0xc664601059699bcaf2a045943af8ad4dfd53d384'
+  data: '0x630664340000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000da3c11f9e090861000000000000000000000000000000000000000000000000148795d311c034ee'
+  says: player 1 is 0xfcaec29e, whose vaults add up to 2.4622 ETH
+  for:
+  - whose
+  - notes
+- id: operator-1-book
+  call: '0x10be19a636ff08088652b94cfb5b3258e8f66caa'
+  data: '0x10f01eba000000000000000000000000fcaec29e70d57d769e35f62c3b1563470d1766b0'
+  at: 6281998
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 0xfcaec29e is player 1 from the block that created the player book
+  for:
+  - whose
+  - notes
 ---
 
 ## What happens
@@ -211,9 +245,11 @@ The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the func
 ### Checks
 
 - At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from player 24 (0xa6fa3aa000af552d1e68c88e015a35efa872fd3e), which has no code and has sent 13 transactions, it succeeds; with a state override that gives the account one byte of code it reverts with the same reason. getPlayerVaults(24) gives 0.185 ETH; the contract holds 3.198 ETH.
+- Whose: the operator's own accounts, registered as the player book was created: player 1 (0xfcaec29e, 2.4622 ETH). Together 2.4622 ETH, 77.0% of the 3.1975 ETH held, so mixed. All 38 player ids were read.
 
 ### History
 
 - 2026-12-19: read from the scan of caller-code gates on #3692; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-19: confirmed by a second reader (#3772); added the exit with a Safe proxy's code and with an EIP-7702 designator at the holder; backed the contract's balance with a check and dropped the unchecked count of players with a vault balance; named the gate's disassembly offset.
 - 2026-12-20: #3960 read at block 26,670,000 (player ids 1-1500): 15 players owed 3.05611635 ETH; 0 refused today (0.00000000 ETH); 0 delegated, 0 contracts.
+- 2026-12-23: #4849: every player read; `whose` users to mixed, by the operator's own accounts.

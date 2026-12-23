@@ -200,6 +200,24 @@ checks:
   says: "the owner's key has sent transactions"
   for:
   - notes
+- id: rewards
+  call: '0x545d1473467c28882243927cd271acd872a8d317'
+  fn: rewardDistributed()(uint256)
+  is: '359849874999999998976723360'
+  says: 359,849,875.00 HABE of rewards is recorded on top of the tokens sold
+  for:
+  - evidence-3
+  - notes
+- id: buyer-reward
+  call: '0x545d1473467c28882243927cd271acd872a8d317'
+  fn: pendingReward(address)(uint256)
+  args:
+  - '0x8cc22505687941aec66019c4f0d5d304482dd74b'
+  is: '0'
+  says: the buyer 0x8cc22505 has 0.00 HABE of rewards accrued beside its recorded claim
+  for:
+  - evidence-3
+  - notes
 sources:
 - who: "skylenet:T-01a2992d-10f9-748f-a181-b290ce5f0c01, DeepSeek"
   date: 2026-12-21
@@ -212,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs at block 26,679,000 and the header facts match the tool. claimToken requires msg.sender.code.length == 0 and is the only function that pays a buyer's recorded HABE; withdrawToken lets the owner pay one after funding, which under the lead's 12-20 ruling keeps impact funds-locked. The claim is dormant (not open, no HABE held), not closed. Corrected in this reading: impact liveness to funds-locked."
   claims: "19fe5acb3875459c44e5cab4603b267a6fab66e646e9bded034fd748111a6b27"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: the HABE total is tokens sold; buyers and rewards read from state."
+  claims: "ff442b243c8910f06e3e215240468ac8fdcabc81fe41b145c051e99346561031"
 related: []
 ---
 
@@ -223,7 +247,7 @@ This presale recorded buyers' HABE claims and pays them in claimToken, which ref
 
 - The verified [source](https://etherscan.io/address/0x545d1473467c28882243927cd271acd872a8d317#code) puts the caller code-size check on claimToken and pays the caller's recorded HABE with safeTransfer.
 - Called from a contract, [claimToken](https://etherscan.io/address/0x545d1473467c28882243927cd271acd872a8d317#code) reverts with "Only externally owned accounts (EOA) are allowed"; from a codeless buyer it passes the check and stops at "Token claim has not started yet".
-- The [presale](https://etherscan.io/address/0x545d1473467c28882243927cd271acd872a8d317#code) has recorded 18,357,764.98 HABE in claims, holds no HABE, and the owner can move any token with withdrawToken.
+- The [presale](https://etherscan.io/address/0x545d1473467c28882243927cd271acd872a8d317#code) has recorded 18,357,764.98 HABE sold, with rewards owed on top, holds no HABE, and the owner can move any token with withdrawToken.
 
 ## Reviewer notes
 
@@ -237,8 +261,10 @@ The verified source is updatedPresale.sol. claimToken (line 345) requires msg.se
 - At block 26,679,000: claimStatus is false, tokenSold is 18,357,764.98 HABE, HABE balance is 0. Buyer 0x8cc22505687941aec66019c4f0d5d304482dd74b (no code, 371 transactions) has mapBuyInfo tokenFromBuy 514,402.97 HABE, tokenFromReward 7,033,031.32 HABE and tokenClaimed 0.
 - claimToken from WETH reverts "Only externally owned accounts (EOA) are allowed"; from the buyer it reverts "Token claim has not started yet".
 - withdrawToken from WETH reverts with the Ownable error; from the owner it reverts "No balance to withdraw" because the contract holds no HABE.
+- Claims: mapBuyInfo and pendingReward read for every address in calls and events: 478 buyers are owed 1 HABE or more, 400,189,841 HABE with accrued rewards; 65 of them already have code or a delegation.
 
 ### History
 
 - 2026-12-21: filed from #4208's ranking of #3514's inactive matches (PQ-26), read at block 26,679,000.
 - 2026-12-21: second reading (#4295): impact liveness to funds-locked (the contract keeps the buyers' recorded claims; PQ-26 stays funds-locked even when the owner can pay out, the lead's ruling of 12-20).
+- 2026-12-23: #4849: the HABE total is tokens sold; buyers and rewards read from state.
