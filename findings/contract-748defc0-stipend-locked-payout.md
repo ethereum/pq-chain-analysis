@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x748defc02aa6221ae4db129bbe7e6a97537a6f45#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x79f36fd37af7553fe7583d02b66d3ad5cac4f38401beca1fda83fac0b37746ef'
   upgradeable: "no"
   admin:
 value:
@@ -88,6 +88,15 @@ checks:
   has: '5b600060018190556003819055'
   says: 'the draw then clears the ticket count and the sum'
   for: [what, evidence-1, notes]
+- id: other-copies
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73748defc02aa6221ae4db129bbe7e6a97537a6f453f73d76e0e16f1c7d8202fdec13125cd0921973aa5643f146000510160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: '1 other address has this contract''s code hash'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -124,7 +133,7 @@ At the block: no ticket; the balance is the reserve and no player's.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code (`other-copies`).
 - Source: none on Sourcify. The offsets are of the runtime code, read from its disassembly at the block.
 - Not executed: the contract's 1.0001 ETH can't cover the 5 ETH prize in a read-only call, and a check can't set a balance.
 - Ruled out: another exit for a player: none; the contract has no owner.
@@ -134,3 +143,4 @@ At the block: no ticket; the balance is the reserve and no player's.
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed; rebased on the runtime code (entry, draw, the 5 ETH stipend-only send at 0x2f5, the clear), replacing Etherscan line numbers.
+- 2026-12-23: #4478: `copies` is 2: 0xd76e0e16 runs the same code, and the family has a list.

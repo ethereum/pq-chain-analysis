@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xe31fecd188c3d0ae6785b0d697937261722bd1b0#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x2d589f053e8ab1e0078b3a4cc140c1f0067175e1c42e30a577da999d149f613b'
   upgradeable: "no"
   admin: "0xbe0c760d0dc86e0da7c040c89faf10d1c4328bfb"
 value:
@@ -102,6 +102,15 @@ checks:
   is: 2300000000000000000
   says: 'the contract holds 2.3 ETH'
   for: [evidence-2, whose, notes]
+- id: other-copies
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73e31fecd188c3d0ae6785b0d697937261722bd1b03f731e95852c885f08854c2437845e1e6d5e50d03cbc3f146000510160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: '1 other address has this contract''s code hash'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -136,7 +145,7 @@ At the block: 5 participants, payoutIdx 1. Participant 1 (0xf9214ca8) already ha
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code (`other-copies`).
 - Source: Sourcify's copy of the verified source.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: the participant's own path: there is no withdraw or refund; it can only enter again with new money.
@@ -147,3 +156,4 @@ At the block: 5 participants, payoutIdx 1. Participant 1 (0xf9214ca8) already ha
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-23: #4478: `copies` is 2: 0x1e95852c runs the same code, and the family has a list.

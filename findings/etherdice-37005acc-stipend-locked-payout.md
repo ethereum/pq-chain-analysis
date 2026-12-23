@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x37005accab2a7807d8572902a172c2a325021910#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 4
+  family: '0x938b9484b28c94e5c872ad44c824a7624df134baa4ef728599af757683ca6f38'
   upgradeable: "no"
   admin: "0xc3e44527b935d02d805d8d21dd07ea9d2cd5fc22"
 value:
@@ -115,6 +115,15 @@ checks:
   is: 0
   says: 'the investors'' bankroll is 0'
   for: [evidence-2, notes]
+- id: other-copies
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x7337005accab2a7807d8572902a172c2a3250219103f80733beaee5024d69bc95b123db476e647e37ac241083f146000510160005280734761c69d23dd79c2445d29f1aee15675cd8872ca3f146000510160005273cd8d76f230114ae20534fe9d8df7591a36f0196d3f146000510160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000003'
+  says: '3 other addresses have this contract''s code hash'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -151,7 +160,7 @@ At the block: bankroll 0, investorBankroll 0, outstandingPayouts 0, balance 1.96
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. 3 other addresses run this code (`other-copies`).
 - Source: Sourcify's copy of the verified source.
 - Read from the source, not executed: no bet is waiting at the block.
 - Ruled out: the winner's own claim of a prize: none.
@@ -161,3 +170,4 @@ At the block: bankroll 0, investorBankroll 0, outstandingPayouts 0, balance 1.96
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed as dormant; investorBankroll (0) checked beside bankroll; Mechanism line numbers corrected (171, 270, 302, 403, 414).
+- 2026-12-23: #4478: `copies` is 4: 0x3beaee50, 0x4761c69d, 0xcd8d76f2 run the same code, and the family has a list.
