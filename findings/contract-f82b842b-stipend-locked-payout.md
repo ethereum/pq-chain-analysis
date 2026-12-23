@@ -2,7 +2,7 @@
 id: contract-f82b842b-stipend-locked-payout
 format: 2
 title: "Dice game pays bettors only by a send its settler makes"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A coded bettor's win fails and stays with the house; the owner needn't pay it by hand."
 category: migration-notice
@@ -138,7 +138,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show the game empty yet accepting a 0.01 ETH bet once funded, and the settler's settleBet pays a win of 0.0198 ETH by send while a coded bettor gets nothing; the code hash matches the confirmed card's."
+  claims: "e1ce476fe4695cf4ce45dcfff8a361a5c8b3625f17e63bc3587088900da7753c"
 related: []
 ---
 
