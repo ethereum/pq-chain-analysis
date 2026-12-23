@@ -367,6 +367,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: futuresTrade is onlyAdmin and recovers both maker and taker signatures with ecrecover (401, 408), no ERC-1271, the admin sends and never calls the signers before the check, so unfixed: no-vouch; positions close by direct calls and the contract holds 0 ETH."
   claims: "dc0faf650da0011885fbe8acc5da6a3b3c3df9cbcea0515867d13dc98379ee58"
+- who: "skylenet:T-01a29f53-7e13-7620-a29b-eccc64596a0a, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: futuresTrade (onlyAdmin) recovers each trader against the named party (401, 408) and also closes open positions (590, 717); direct exits wait for settlement (1451) or the release period (1325): PQ-16"
+  claims: "cbb9f4d7f07e86a85837ec4e4ad92ab606ddcbbab4245deb5b089ad31d718bf4"
 related: []
 ---
 

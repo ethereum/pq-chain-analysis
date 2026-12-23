@@ -216,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The sender gate, the behavioural signature probes and the vault's refusal with its empty balance settle the corrected card, closure stated."
   claims: "51b613e8cefc5ea795a615105bdb1ee15645920df2c408df2ff2cb0593657851"
+- who: "skylenet:T-01a29f53-7e13-7620-a29b-eccc64596a0a, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The admin-sent claim recovers against the named user (sig probe); the vault holds no RISE (vault-empty) and refuses the bridge (vault-guard), so no claim pays: liveness, not funds-locked"
+  claims: "b9a8ee768616c4b85a2f975e8d73eeb3b408249a29b87b49ef0619d2912ffb62"
 related: []
 ---
 
