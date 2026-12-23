@@ -2,7 +2,7 @@
 id: contract-7ed3ba35-fixed-signer
 format: 2
 title: Payers cannot pay an order here once the fixed quote key has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each payment needs a quote by one fixed key; with real code there, a payer cannot vouch for it or replace it.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The quote key's real payment passes one block before it was sent and fails with one digit changed; the signer is constant, the contract is not paused, and no function replaces it."
+  claims: "7a13d234c5a0de66b7101fa237ad6bb150fb79fab78e42c163cc4fd1b933325e"
 related: []
 unfixed: third-party
 checks:
@@ -112,11 +118,34 @@ checks:
   for:
   - what
   - justification
+- id: real
+  call: '0x7ed3ba35dd2163074a0ee253de6c8d2af53fe22b'
+  data: '0x84e9523917640f3fc2775414185b0b9b26a25c7c7d67e47af1833afb7588aca4340cb786000000000000000000000000778d52a71cb958c44c07f6b15cd06dc54170c294000000000000000000000000e7c3d8c9a439fede00d2600032d5db0be71c3c290000000000000000000000006389e6b14ea0684efacc262eb50f88ca1f988eaf0000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000000000006b1b67d5000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000041f978f590e5b5946c0759b21382514620b79e209f3916cb7a0db1914a5cab2b59367116241258d2f94074924a853646893b03a70ef5e2eeaece6e88287024c9891b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000417ef9db7ae15b5b46589d9a804c3007ad20ef484d41ec339cdced7e4b62b19a8a07865d96ea1fb7fd0ebba6a8056115e4b2a3ad9a801bd947563677c8ccb32c661c00000000000000000000000000000000000000000000000000000000000000'
+  at: 26603854
+  from: '0x0dff672262c6360bcefbe17a7f889cee279763de'
+  is: 0x
+  says: the quote key's real payment passes in the block before it was sent
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: changed
+  call: '0x7ed3ba35dd2163074a0ee253de6c8d2af53fe22b'
+  data: '0x84e9523917640f3fc2775414185b0b9b26a25c7c7d67e47af1833afb7588aca4340cb786000000000000000000000000778d52a71cb958c44c07f6b15cd06dc54170c294000000000000000000000000e7c3d8c9a439fede00d2600032d5db0be71c3c290000000000000000000000006389e6b14ea0684efacc262eb50f88ca1f988eaf0000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000000000006b1b67d5000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000041f978f590e5b5946c0059b21382514620b79e209f3916cb7a0db1914a5cab2b59367116241258d2f94074924a853646893b03a70ef5e2eeaece6e88287024c9891b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000417ef9db7ae15b5b46589d9a804c3007ad20ef484d41ec339cdced7e4b62b19a8a07865d96ea1fb7fd0ebba6a8056115e4b2a3ad9a801bd947563677c8ccb32c661c00000000000000000000000000000000000000000000000000000000000000'
+  at: 26603854
+  from: '0x0dff672262c6360bcefbe17a7f889cee279763de'
+  reverts_with: '0xf645eedf'
+  says: the same payment with one digit of the quote signature changed is refused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
 ---
 
 ## What happens
 
-This contract takes a payer's tokens for an order and sends them to a treasury, only with a quote signed by one key fixed in the code. If that key's account takes real code, every order is refused. A payer that sends its own order cannot make the key vouch, and nothing replaces it.
+This contract takes a payer's tokens for an order and sends them to a treasury, only with a quote signed by one key fixed in the code. If that key's account takes real code, every order is refused. A payer that sends its own order cannot make the key vouch, and nothing replaces it. The path is open.
 
 ## Evidence
 
@@ -141,6 +170,7 @@ Two functions pay an order. In 0x37c58153 the caller must be the payer named in 
 - With a test key put in the constant's place, the direct payment gets past the signature and stops at the token's allowance.
 - The two orders so far went through the second function and were sent by the quote key itself, which can vouch for itself there; the direct path is the payer's own.
 - The contract holds nothing: tokens pass through.
+- The quote key's real payment passes one block before it was sent (check real); with one digit of the quote signature changed it is refused with ECDSAInvalidSignature (check changed).
 - Ruled out: an ERC-1271 path, a setter for the signer, an upgrade.
 
 ### History

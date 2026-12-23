@@ -2,7 +2,7 @@
 id: contract-82b6c9fd-signature-rechecked
 format: 2
 title: Bridge routers go unpaid if a user's account takes real code mid-transfer
-status: candidate
+status: confirmed
 severity: LOW
 justification: A router that already paid the user is refused its claim; the owner can upgrade the bridge to fix it.
 category: voided-by-migration
@@ -24,7 +24,7 @@ contract:
   admin: '0x55f28f10f0c734e5fb5e15cdb5628ea2391b90eb'
 value:
   usd: 112
-  whose: null
+  whose: operator
   basis: held
 activity:
   txs_90d: null
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The router's real claim passes one block before it was sent and fails with one digit changed; the owner can upgrade and take the ETH, the bridge is not paused, and the deposit returns to the user."
+  claims: "e3452f78ae3c526e006e563c8192a4a270b9079907b6a43e461f1fbd496626d7"
 related: []
 checks:
 - id: claimed
@@ -115,11 +121,38 @@ checks:
   for:
   - what
   - justification
+- id: take
+  call: '0x82b6c9fddafc4562ddc50470b39ad8b24cb55bc0'
+  data: '0xd826f88f'
+  from: '0x55f28f10f0c734e5fb5e15cdb5628ea2391b90eb'
+  is: 0x
+  says: the owner takes the ETH and tokens out by a direct call
+  for:
+  - whose
+  - action
+  - notes
+- id: take-other
+  call: '0x82b6c9fddafc4562ddc50470b39ad8b24cb55bc0'
+  data: '0xd826f88f'
+  from: '0x1111111111111111111111111111111111111122'
+  reverts_with: '#OO:029'
+  says: nobody else can
+  for:
+  - whose
+  - notes
+- id: open
+  call: '0x82b6c9fddafc4562ddc50470b39ad8b24cb55bc0'
+  fn: paused()(bool)
+  is: 'false'
+  says: the bridge is not paused at the block
+  for:
+  - what
+  - notes
 ---
 
 ## What happens
 
-On this bridge a router pays the user on the other chain, and gets the user's signature in return. It then claims the user's deposit here with that signature. If the user's account takes real code in between, the claim is refused, and the deposit returns to the user once the transfer expires.
+On this bridge a router pays the user on the other chain, and gets the user's signature in return. It then claims the user's deposit here with that signature. If the user's account takes real code in between, the claim is refused, and the deposit returns to the user after expiry. The path is open.
 
 ## Evidence
 
@@ -142,14 +175,11 @@ The address is a UUPS proxy to 0x900bb964f229edaeb6f0144d7b7a74ff13c29ed4, a for
 - Sourcify and Routescan for 0x900bb964f229edaeb6f0144d7b7a74ff13c29ed4: not verified
 - value at block 26,660,000: 0.07 ETH + 0 priced tokens = $112
 - Verified sibling: transactionmanager-31efc4ae, MEDIUM because nobody can change it. Here the owner can upgrade, so LOW.
-- The owner took the liquidity out and emptied the contract in blocks 15,119,188 to 15,119,248; prepare still takes transfers through the approved router. 0.0744 ETH and small router balances remain.
+- The owner can take the ETH and tokens out by a direct call (check take); the router is still approved and the bridge is not paused (checks router, open).
 - Ruled out: an ERC-1271 path.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-
-### Questions
-
-- Is the implementation 0x900bb964f229edaeb6f0144d7b7a74ff13c29ed4 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed as the PQ-15 of Connext's own contracts.
+- 2026-12-23: answered the open question: the implementation has upgradeTo and the owner can call it (check upgrade); the owner can take the ETH and tokens out by reset (check take); the bridge is not paused (check open).

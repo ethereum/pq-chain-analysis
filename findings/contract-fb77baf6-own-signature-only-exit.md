@@ -2,7 +2,7 @@
 id: contract-fb77baf6-own-signature-only-exit
 format: 2
 title: ETH here cannot be paid out once the named user's account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only the user's signature releases the ETH and only one relayer can send it, so the user cannot vouch.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The relayer's real call with the user's signature passes the check one block before it was sent and fails with one digit changed; only the relayer can send and no other way pays the ETH out."
+  claims: "95c33c4be3cc9adf368a5825bd3a25f67ebfcdb71605ac00f6cdc8fd35e62eee"
 related: []
 unfixed: no-vouch
 checks:
@@ -74,6 +80,7 @@ checks:
   - evidence-2
   - justification
   - notes
+  - action
 - id: constant
   bytecode: '0xfb77baf6387594715de8e8b61ce881d72f1ee7cb'
   has: b64a53def402e93b7faa484f0a65d0a40a8be2b4
@@ -95,11 +102,34 @@ checks:
   for:
   - what
   - justification
+- id: real
+  call: '0xfb77baf6387594715de8e8b61ce881d72f1ee7cb'
+  data: '0x4b8a04b6000000000000000000000000b64a53def402e93b7faa484f0a65d0a40a8be2b40000000000000000000000000000000000000000000000000001c6bf52634000000000000000000000000000000000000000000000000000000000006b0e3a130000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000004141f3fa7e280ba982373eb28be867cb67e7781e637f3cfd21ed6540095e1aca1e6b4ff5f7a310ef0700e71dd618c7f62072a21a0c330da34a6c63432c28f291241b00000000000000000000000000000000000000000000000000000000000000'
+  at: 26532426
+  from: '0xb64a53def402e93b7faa484f0a65d0a40a8be2b4'
+  reverts_with: pull failed
+  says: the relayer's real call with the user's signature passes the check in the block before it was sent and stops because the contract is empty
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: changed
+  call: '0xfb77baf6387594715de8e8b61ce881d72f1ee7cb'
+  data: '0x4b8a04b6000000000000000000000000b64a53def402e93b7faa484f0a65d0a40a8be2b40000000000000000000000000000000000000000000000000001c6bf52634000000000000000000000000000000000000000000000000000000000006b0e3a130000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000004141f3fa7e280ba982373eb280e867cb67e7781e637f3cfd21ed6540095e1aca1e6b4ff5f7a310ef0700e71dd618c7f62072a21a0c330da34a6c63432c28f291241b00000000000000000000000000000000000000000000000000000000000000'
+  at: 26532426
+  from: '0xb64a53def402e93b7faa484f0a65d0a40a8be2b4'
+  reverts_with: bad sig
+  says: the same call with one digit of the user's signature changed is refused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
 ---
 
 ## What happens
 
-This small contract pays ETH it holds to a user, and what is left to a fixed address, on the user's signature. Only one relayer can submit it. If the user's account takes real code, the signature is refused, the user cannot send the call to vouch in it, and there is no other way to pay the ETH out.
+This contract pays ETH it holds to a user, and what is left to a fixed address, on the user's signature, which one relayer can submit. If the user's account takes real code, the signature is refused, the user cannot vouch in the relayer's call, and no other way pays the ETH out. The path is open.
 
 ## Evidence
 
@@ -123,6 +153,7 @@ This small contract pays ETH it holds to a user, and what is left to a fixed add
 - With 0.001 ETH in the contract, the same call pays; this was run and is not a check because a check cannot set a balance.
 - The one call so far, in block 26,532,427, failed because the contract was empty. It holds nothing.
 - Deployed by the relayer of contract-16b628a4.
+- The relayer's real call with the user's signature passes the check one block before it was sent and stops because the contract is empty (check real); with one digit of the user's signature changed it is refused with bad sig (check changed).
 - Ruled out: an ERC-1271 path, a setter, an upgrade.
 
 ### History

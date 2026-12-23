@@ -2,7 +2,7 @@
 id: contract-974b10a9-entry-by-own-signature-only
 format: 2
 title: Sellers whose account takes real code can no longer list on this NFT market
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A listing is only a signature by the seller; with real code its listings fail and it cannot vouch in the buyer's call.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The real listing's signature passes one block before the sale and fails with one digit changed; the market is online, no direct listing exists, and the owner can take the ETH."
+  claims: "ae038eee40630a4ecfd05dc404183a735c9a56c1f48344497205596145f65759"
 related: []
 unfixed: no-vouch
 checks:
@@ -62,6 +68,7 @@ checks:
   - evidence-2
   - justification
   - notes
+  - evidence-3
 - id: online
   storage: '0x974b10a997de02e2c14c439f95eeaa58090a0ca1'
   slot: '0x5'
@@ -92,6 +99,48 @@ checks:
   for:
   - what
   - justification
+- id: real
+  call: '0x974b10a997de02e2c14c439f95eeaa58090a0ca1'
+  data: '0x87acbd470000000000000000000000002e407a65dc925cb9884cff588e0ef1814e221466000000000000000000000000000000000000000000000000006d6c6fd31500000000000000000000000000000000000000000000000000000000000066b13c9d2e407a65dc925cb9884cff588e0ef1814e2214667739690213825072593634800000000000000000000000008c5acf6dbd24c66e6fd44d4a4c3d7a2d955aaad200000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041d1fb2579b9504b143477d7f7134b3b4fea9bb1accd4af8c427939a65072626ca59afb88daf42bc32c1fc2767039a99c3ea629b4d861531a0486e64a8eeef874d1b00000000000000000000000000000000000000000000000000000000000000'
+  at: 17859550
+  from: '0x83404d164057cc82f125eac5631eab9a657dabf3'
+  reverts_with: Transaction value Insufficient
+  says: the real listing's signature passes the signature check in the block before the sale and stops at the payment check
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: changed
+  call: '0x974b10a997de02e2c14c439f95eeaa58090a0ca1'
+  data: '0x87acbd470000000000000000000000002e407a65dc925cb9884cff588e0ef1814e221466000000000000000000000000000000000000000000000000006d6c6fd31500000000000000000000000000000000000000000000000000000000000066b13c9d2e407a65dc925cb9884cff588e0ef1814e2214667739690213825072593634800000000000000000000000008c5acf6dbd24c66e6fd44d4a4c3d7a2d955aaad200000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041d1fb2579b9504b143477d7f7104b3b4fea9bb1accd4af8c427939a65072626ca59afb88daf42bc32c1fc2767039a99c3ea629b4d861531a0486e64a8eeef874d1b00000000000000000000000000000000000000000000000000000000000000'
+  at: 17859550
+  from: '0x83404d164057cc82f125eac5631eab9a657dabf3'
+  reverts_with: Invalid Signature
+  says: the same listing with one digit of the seller's signature changed is refused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: take
+  call: '0x974b10a997de02e2c14c439f95eeaa58090a0ca1'
+  data: '0x4e70a6040000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x02a522d98ec2d2c3bbe91acc29ee7fd32ab880ab'
+  is: 0x
+  says: the owner takes the ETH out by a direct call
+  for:
+  - whose
+  - action
+  - notes
+- id: take-other
+  call: '0x974b10a997de02e2c14c439f95eeaa58090a0ca1'
+  data: '0x4e70a6040000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111122'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: nobody else can
+  for:
+  - whose
+  - notes
 ---
 
 ## What happens
@@ -120,7 +169,8 @@ On this NFT market a seller signs a listing and the buyer sends it. If the selle
 - value at block 26,660,000: 0.01 ETH + 0 priced tokens = $10
 - The sale, run one block before it was mined, passes from the buyer and from another sender that pays the price.
 - The ecrecover caller census counts 5,160 recoveries by this contract, the last in block 18,611,676.
-- The ETH held is fees that the owner takes.
+- The ETH held is the owner's: the owner can take it out by a direct call (check take); the owner alone can (check take-other).
+- The real listing's signature passes the signature check one block before the sale and stops at the payment check (check real); with one digit changed it is refused with Invalid Signature (check changed).
 - Ruled out: an ERC-1271 path.
 
 ### History

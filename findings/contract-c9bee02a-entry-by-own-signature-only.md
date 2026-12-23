@@ -2,7 +2,7 @@
 id: contract-c9bee02a-entry-by-own-signature-only
 format: 2
 title: Traders whose accounts take real code can no longer place orders here
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: An order is only a signature by its maker; with real code its orders fail and it cannot vouch in the taker's call.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: null
 value:
   usd: 5
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d: null
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The real trade passes one block before it was sent and fails with one digit changed; the exchange is open, the ETH held is the admin's deposit, and the admin can withdraw it directly."
+  claims: "b3a5d7d3096951a29cd0954ba6c48d1ba2bafeb5846950b9c7540ba7818f50cf"
 related: []
 unfixed: no-vouch
 checks:
@@ -95,11 +101,37 @@ checks:
   for:
   - what
   - justification
+- id: deposited
+  call: '0xc9bee02a50a01e62ae1a17441638ac7bc7887137'
+  data: '0x1cb674430000000000000000000000002646c529941d261c7783de61bed5c8dda777fd55'
+  is: '0x000000000000000000000000000000000000000000000000000ccd27ec0cac40'
+  says: the only ETH held is the admin's deposit
+  for:
+  - whose
+  - notes
+- id: take
+  call: '0xc9bee02a50a01e62ae1a17441638ac7bc7887137'
+  data: '0x2e1a7d4d0000000000000000000000000000000000000000000000000000000000000001'
+  from: '0x2646c529941d261c7783de61bed5c8dda777fd55'
+  is: 0x
+  says: the admin can withdraw its deposit by a direct call
+  for:
+  - whose
+  - action
+  - notes
+- id: open
+  call: '0xc9bee02a50a01e62ae1a17441638ac7bc7887137'
+  fn: NewContract()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: the exchange has no replacement contract
+  for:
+  - what
+  - notes
 ---
 
 ## What happens
 
-On this token exchange a maker signs an order and a taker sends it. If the maker's account takes real code, its orders are refused, and it cannot vouch in the taker's transaction. There is no way to place an order by a direct call. ETH it deposited can still be withdrawn directly.
+On this token exchange a maker signs an order and a taker sends it. If the maker's account takes real code, its orders are refused, and it cannot vouch in the taker's transaction. No direct call places an order. The admin's ETH deposit can still be withdrawn directly. The exchange is open.
 
 ## Evidence
 
@@ -120,7 +152,7 @@ On this token exchange a maker signs an order and a taker sends it. If the maker
 - owner() and admin() at block 26,660,000: no answer
 - Sourcify and Routescan for 0xc9bee02a50a01e62ae1a17441638ac7bc7887137: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $5
-- Every call seen so far was sent by one account, 0x2646c529941d261c7783de61bed5c8dda777fd55, the exchange's own admin; the last was in block 5,653,208. The exchange is open to anyone.
+- Every call seen so far was sent by one account, 0x2646c529941d261c7783de61bed5c8dda777fd55, the exchange's own admin; the last was in block 5,653,208. The exchange is open (check open), and the ETH held is the admin's deposit (check deposited), which it can withdraw (check take).
 - Its sibling is contract-e4d24df0.
 - Ruled out: an ERC-1271 path.
 

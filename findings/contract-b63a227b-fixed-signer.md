@@ -2,7 +2,7 @@
 id: contract-b63a227b-fixed-signer
 format: 2
 title: Users cannot redeem here once the fixed authority key has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each redemption needs a signature by one fixed key; with real code there, users cannot vouch for it or replace it.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The authority's real signature passes one block before it was sent and fails with one digit changed; the authority is constant and no function replaces it."
+  claims: "191e7f94ea06de2dcef6bff48891c0a817258c9a700e6717ed3b25d9e64c0204"
 related: []
 unfixed: third-party
 checks:
@@ -85,11 +91,34 @@ checks:
   for:
   - what
   - justification
+- id: real
+  call: '0xb63a227ba7d1cb9df9d68b4e217da3b4bd0a0b9a'
+  data: '0xfc19bcf90000000000000000000000003e5e7f4a98b72d41a17767b3de2eede6f8c10ddb00000000000000000000000000000000000004ee2d6d415b85acef8100000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000001f4d312d50524f44554354494f4e2d5245462d313738373739303236393539300000000000000000000000000000000000000000000000000000000000000000419070d13db6601770c95fbca91ee9f326b11f898eee04c75b0d31b092b3d7b24a70e404b33a55a96aac6d202418ad2261f7cb29fc2b0ab33d2ae2c0cded8702de1b00000000000000000000000000000000000000000000000000000000000000'
+  at: 25842954
+  from: '0x3e5e7f4a98b72d41a17767b3de2eede6f8c10ddb'
+  reverts_with: 'ERC20: transfer amount exceeds balance'
+  says: the authority's real signature passes the check in the block before it was sent and stops at the user's USDC balance
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: changed
+  call: '0xb63a227ba7d1cb9df9d68b4e217da3b4bd0a0b9a'
+  data: '0xfc19bcf90000000000000000000000003e5e7f4a98b72d41a17767b3de2eede6f8c10ddb00000000000000000000000000000000000004ee2d6d415b85acef8100000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000001f4d312d50524f44554354494f4e2d5245462d313738373739303236393539300000000000000000000000000000000000000000000000000000000000000000419070d13db6601770c95fbca910e9f326b11f898eee04c75b0d31b092b3d7b24a70e404b33a55a96aac6d202418ad2261f7cb29fc2b0ab33d2ae2c0cded8702de1b00000000000000000000000000000000000000000000000000000000000000'
+  at: 25842954
+  from: '0x3e5e7f4a98b72d41a17767b3de2eede6f8c10ddb'
+  reverts_with: Invalid cryptographic authority signature
+  says: the same call with one digit of the authority's signature changed is refused
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
 ---
 
 ## What happens
 
-This contract moves a user's USDC and swaps it to ETH, only with a signature by one authority key fixed in the code. If that key's account takes real code, every call is refused. A user who sends the signed call cannot make the key vouch, and no function replaces it.
+This contract moves a user's USDC and swaps it to ETH, only with a signature by one authority key fixed in the code. If that key's account takes real code, every call is refused. A user who sends the signed call cannot make the key vouch, and no function replaces it. The path is open.
 
 ## Evidence
 
@@ -110,8 +139,8 @@ This contract moves a user's USDC and swaps it to ETH, only with a signature by 
 - owner() and admin() at block 26,660,000: no answer
 - Sourcify and Routescan for 0xb63a227ba7d1cb9df9d68b4e217da3b4bd0a0b9a: not verified
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
-- With a test key put in the constant's place, the call gets past the signature and stops at the USDC allowance.
-- The calls so far came from the authority key itself, which can vouch for itself, and all failed; none has completed. The path is open to any caller.
+- The real call from the authority key gets past the signature in the block before it was sent and stops at the USDC transfer (check real); with one digit of its signature changed, it is refused with Invalid cryptographic authority signature (check changed).
+- The calls so far came from the authority key itself, which can vouch for itself, and all failed; none has completed. The path is open.
 - Ruled out: an ERC-1271 path, a setter, an upgrade.
 
 ### History
