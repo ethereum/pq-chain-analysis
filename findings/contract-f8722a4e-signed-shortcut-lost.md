@@ -2,7 +2,7 @@
 id: contract-f8722a4e-signed-shortcut-lost
 format: 2
 title: Operator cannot collect a user's signed payment once its account has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The user keeps its tokens and can pay by a direct transfer; only the operator's signed collection stops.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a210-3acf-7082-a3ac-ff1637665208, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The relayer's claim passes one block before it was sent and fails with one digit changed; the user's call is refused, no ERC-1271 path exists, and a direct USDT transfer passes with code at the user."
+  claims: "0f037ecf04b88b3d2bc8f9aabc9df8682a9afa50509449fb47f3668e8b12aa25"
 related: []
 checks:
 - id: moved
@@ -101,6 +107,20 @@ checks:
   for:
   - what
   - notes
+- id: direct
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  data: '0xa9059cbb000000000000000000000000ce827925453236600f71a74273fac9610320a06300000000000000000000000000000000000000000000000000000000002b7c93'
+  at: 26655444
+  from: '0xd4b92e218016327c1c0bc13ae5cdc0734788b1b0'
+  override:
+    '0xd4b92e218016327c1c0bc13ae5cdc0734788b1b0':
+      code: '0x60006000f3'
+  is: '0x'
+  says: the user can pay the receiver directly with its USDT when its account has code
+  for:
+  - what
+  - justification
+  - action
 - id: no-1271
   bytecode: '0xf8722a4e1f541a113404b3856ac00d7ab53a8ecb'
   has: 1626ba7e
@@ -144,8 +164,12 @@ This contract moves the tokens a user approved to a set receiver, on the user's 
 - Eleven attempts were sent for one user; ten reverted and the last passed.
 - The direct way to the same end is the user's own token transfer.
 - Ruled out: an ERC-1271 path; a lock, since the contract keeps no tokens of the user.
+- Its whole history (Xatu canonical_execution_transaction, to block 26,692,031) has all eleven claim attempts, and the owner's setter calls, sent from 0xbe454c39bfc39f426760ef40e8ccf39ede2b5f3a.
+- The user's direct USDT transfer to the receiver passes with code set at the user (check direct).
+- The signed path is live at the block: the relayer is set, the pause is off, and the owner can change both.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4768, a second reading of the rows #4674 set aside: every signed function, its caller gate, and calls at the block. Filed on the lead's ruling of 2026-12-23 on #4768: a refused signature leaves the signer its tokens and a direct way to pay, so the card gives no unfixed reason.
+- 2026-12-23: confirmed for #4791: the whole history has only the operator sending the signed call; the user's direct transfer passes with code at the user (check direct); no unfixed reason.
