@@ -2,7 +2,7 @@
 id: walletfactory-fdd15f09-signed-shortcut-lost
 format: 2
 title: Argent wallet refunds fail for owners whose accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a wallet owner moves to real code first; the wallet can still be created without the
   refund.
@@ -197,7 +197,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a40a-ea78-720e-aaf3-635a2e15046e, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The last creation replays with its refund signature, reverts on empty recovery, and passes with a zero refund; the live manager can still create a wallet, and the fixed refundAddress is the third party that loses."
+  claims: "4a708b5b65ad6acac0f4a4281672b6d07ade84394e168eaf15f5d8722ba4efdb"
 related:
 - walletfactory-1d09a6d1-signed-shortcut-lost
 ---
