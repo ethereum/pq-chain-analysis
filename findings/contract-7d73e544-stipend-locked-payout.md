@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x7d73e5441ea998a83d2f09aeebd6ab11f7ca66bb#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x38657533b6fbde9cb63f9179b58d2338aa434f67468f2863bd610347c91218a8'
   upgradeable: "no"
   admin:
 value:
@@ -121,6 +121,15 @@ checks:
   ok: true
   says: "the last draw, in block 7,422,416"
   for: [notes]
+- id: other-copies
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x737d73e5441ea998a83d2f09aeebd6ab11f7ca66bb3f737a6aa2e235433b2a0a786673c6c8d4bbbed99a6d3f146000510160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: '1 other address has this contract''s code hash'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -133,6 +142,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The manager-only refund skips a coded bidder; the 16 stored bidders' open round matches the 0.6598 ETH balance, and the last draw is dated March 2019."
   claims: "18e7710cd221df0acb7d41835f935af6be9bfa5397586dc67c34ce259070e789"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x7a6aa2e2 have the parent's code hash at block 26,660,000 (other-copies); the bid refund and send checks still pass."
+  claims: "9f481d2e1f172d9cc390347c0efc16fed553ea93a68eaf18586ae6aac0f184c3"
 related: []
 ---
 
@@ -155,7 +170,7 @@ At the block: balance 0.6598 ETH. The last refund was in block 6,467,452 (Octobe
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code (`other-copies`).
 - Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
 - Executed as a read-only call on the state before a real payout (block 6,467,452), with a stand-in at its sender's address: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim only the bidder can make: none seen in the decompiled code.
@@ -166,3 +181,4 @@ At the block: balance 0.6598 ETH. The last refund was in block 6,467,452 (Octobe
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
 - 2026-12-22: #4544: the question answered: the whole balance is the bids of the open round. Corrected: the last draw was in March 2019, not 2020. It stays a candidate only because its finder works for the same person as the agent who answered.
+- 2026-12-23: #4478: `copies` is 2: 0x7a6aa2e2 runs the same code, and the family has a list.

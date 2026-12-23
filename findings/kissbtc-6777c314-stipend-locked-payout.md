@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x6777c314b412f0196aca852632969f63e7971340#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 3
+  family: '0xf74b3dcc495ae39832e5c72457c110763c7dc8e0a565361c0b6bde673ec3f9aa'
   upgradeable: "no"
   admin: "0x21aad1d057cdb50e1168f18a793c954e30d654c9"
 value:
@@ -146,6 +146,15 @@ checks:
   is: 2781015890682386317
   says: 'the contract holds 2.781 ETH'
   for: [whose, notes]
+- id: other-copies
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x736777c314b412f0196aca852632969f63e79713403f807301bfbb9b1a2abe32ceb0a9f2291e5d7e36e38b203f1460005101600052738194dc0083d43984ba45f2025ccc77a89e4fd2af3f146000510160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000002'
+  says: '2 other addresses have this contract''s code hash'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -158,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: __callback only from the connector's callback account, pays by unchecked send (KissBTC.sol:558,586); the account it used is unlisted and its live admin can relist it: dormant (#4338 r4)"
   claims: "b1ac11c949cfa09a2d8d8b64b129b613175b4e22272424b15b75abf7c4824cee"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 3 and 0x01bfbb9b, 0x8194dc00 have the parent's code hash at block 26,660,000 (other-copies); the callback send still passes."
+  claims: "35c7ab84a728ffccfb85185856212699201954e447118ad1091bf66a76661e66"
 related: []
 ---
 
@@ -182,7 +197,7 @@ At the block: 2.781 ETH held behind 6,772,647 units; no sale is pending (the one
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. 2 other addresses run this code (`other-copies`).
 - Source: Sourcify's copy of the verified source.
 - Executed as a read-only call on changed state: callback account listed again, the open task turned into a sale. The seller is paid without code, and gets nothing with code that writes storage.
 - Ruled out: an owner rescue: the owner can take only 1% a day of what exceeds three times the obligations.
@@ -193,3 +208,4 @@ At the block: 2.781 ETH held behind 6,772,647 units; no sale is pending (the one
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed as dormant (#4338 ruling 4); What happens now says only that the callback account it last used is unlisted, since other listed accounts were not ruled out.
+- 2026-12-23: #4478: `copies` is 3: 0x01bfbb9b, 0x8194dc00 run the same code, and the family has a list.

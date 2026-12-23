@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xb6f1bc192a99e7e1130dd675288ad94160bf549e#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0xf65f58d0d460e66fbd8d7fa114e57310e19aef8e8e36f061a388ed7db808594f'
   upgradeable: "no"
   admin: "0xcb937c7823f98f1d6bbc6da845bde5b91b4fc597"
 value:
@@ -79,6 +79,15 @@ checks:
   is: 1100100000000000000
   says: 'the contract holds 1.1001 ETH'
   for: [evidence-2, whose, notes]
+- id: other-copies
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73b6f1bc192a99e7e1130dd675288ad94160bf549e3f7371ca2024400e091b21f31ac9d9bb24b1ff67799c3f146000510160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: '1 other address has this contract''s code hash'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -91,6 +100,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: only slot 12/13 callers reach the winners' unchecked send at 0x1967 (guards at 0x3ee, 0xc51); no bet now and the card says new bets need the owner"
   claims: "2fedf5ee3f65fb48d3faa33ea46350a32e9f62c396f3506c22a74c8878c4ea0b"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x71ca2024 have the parent's code hash at block 26,660,000 (other-copies); senders, bankroll and the stipend send still pass."
+  claims: "63984374fca6ad3e6a3f500c9db50fdfd6cc03e5c619ab462b8ded6c2a4896ef"
 related: []
 ---
 
@@ -113,7 +128,7 @@ At the block no round has bets and there is no investor, so nothing is owed. An 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code (`other-copies`).
 - Source: none verified. The offsets are of the runtime code, read from its disassembly.
 - Read from the disassembly, not executed: no bet is waiting at the block.
 - Guards read in the disassembly: both functions that reach the winners' payout (selectors 0x10ec5d2c and 0xe5e123f1) first compare the caller with the addresses in slots 12 and 13 and do nothing for anyone else; emergencyFuneral (0x0fa9ced4) reaches only the investor payout, not the winners'.
@@ -126,3 +141,4 @@ At the block no round has bets and there is no investor, so nothing is owed. An 
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4410: the lead's ruling on #4338 (02:09 UTC) answers the open question: the dice game owes nothing now and new bets need the owner and the two accounts first; as a payout a live key can reopen, it stays a dormant notice.
 - 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-23: #4478: `copies` is 2: 0x71ca2024 runs the same code, and the family has a list.
