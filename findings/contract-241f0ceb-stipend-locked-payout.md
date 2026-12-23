@@ -2,7 +2,7 @@
 id: contract-241f0ceb-stipend-locked-payout
 format: 2
 title: "Spot game pays commissions only by a transfer its owner sends"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the owner pays commissions, by transfer; a coded participant can't be paid, and nothing obliges the owner to."
 category: migration-notice
@@ -131,7 +131,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show the game empty yet accepting 0.1 ETH for a spot, and the owner's call pays a participant 0.004 ETH by transfer while a coded one gets nothing; the code hash matches the confirmed card's."
+  claims: "1a8349278586bdb0d11ef43dd77fe3515a2e0842331cbb010b67de395a6c052c"
 related: []
 ---
 
