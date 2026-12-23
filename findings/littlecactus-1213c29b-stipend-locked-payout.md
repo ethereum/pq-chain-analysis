@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x1213c29b5e1a6f33e0d044f850a57b665e3cde21#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x51d997789936d7db076b99e029a67910f48ad8e2f4a6ac7a184270196628dec0'
   upgradeable: "no"
   admin: "0xebb8cd1cee016ad4b5b54d9f686523223e4ed273"
 value:
@@ -84,6 +84,15 @@ checks:
   is: 3438404698788456908
   says: 'the contract holds 3.4384 ETH'
   for: [evidence-2, whose, notes]
+- id: other-copy
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x731213c29b5e1a6f33e0d044f850a57b665e3cde213f73c8c7b130cafbee09f117a2a24da55ce94b6eb0be3f1460005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 'the code hash of 0xc8c7b130 equals this contract''s'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
@@ -116,7 +125,7 @@ enter() (also the fallback) stores msg.sender as the next entrant (line 46), add
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code: 0xc8c7b130 (`other-copy`).
 - Source: Sourcify's copy of the verified source.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: the owner can only take collectedFees and change the owner.
@@ -125,3 +134,4 @@ enter() (also the fallback) stores msg.sender as the next entrant (line 46), add
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-23: #4338: `copies` is 2: 0xc8c7b130 runs the same code, and the family has a list.

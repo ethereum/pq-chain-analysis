@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x109c4f2ccc82c4d77bde15f306707320294aea3f#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x8969709e23fa84a06b4cda7f1fff70b40211b90c1f83100b139fb25c20fb0cd9'
   upgradeable: "no"
   admin:
 value:
@@ -89,6 +89,15 @@ checks:
   is: 9000050000110000105
   says: 'the contract holds 9.0001 ETH'
   for: [evidence-2, whose, notes]
+- id: other-copy
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73109c4f2ccc82c4d77bde15f306707320294aea3f3f73d6977ef977aba2f9a0c7c82cb7bb3707cd48aea63f1460005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 'the code hash of 0xd6977ef9 equals this contract''s'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
@@ -121,7 +130,7 @@ The fallback (lines 20-51) stores each depositor of at least 1 ETH as the next t
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code: 0xd6977ef9 (`other-copy`).
 - Source: Sourcify's copy of the verified source.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: the contract has no owner, withdraw or selfdestruct.
@@ -130,3 +139,4 @@ The fallback (lines 20-51) stores each depositor of at least 1 ETH as the next t
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-23: #4338: `copies` is 2: 0xd6977ef9 runs the same code, and the family has a list.

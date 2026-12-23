@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x7011f3edc7fa43c81440f9f43a6458174113b162#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x9430536e6a0193924a02f834e56205e0f8abb4b3bd9b1ac4e001e1c2d265a0cf'
   upgradeable: "no"
   admin: "0x8fcb39dc03803d0e2b439f36bf51bed10c0a0251"
 value:
@@ -171,6 +171,15 @@ checks:
   is: '0x0000000000000000000000000000000000000000000000000000000000000000'
   says: 'one more entry pays nobody: entry 910 pays, not 909'
   for: [notes]
+- id: other-copy
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x737011f3edc7fa43c81440f9f43a6458174113b1623f73e0a7080052a3768a75454abe3a2d1ea1f62703303f1460005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 'the code hash of 0xe0a70800 equals this contract''s'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-21
@@ -203,7 +212,7 @@ enter (lines 36-86), also reached by the fallback, keeps 1 ETH of each entry, qu
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code: 0xe0a70800 (`other-copy`).
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: collectFees, setBitcoinBridge and setOwner are the only owner functions.
 - The head, 0x076fa665, is a 49-byte forwarder whose fixed code refuses 2,300 gas (`head-2300`), so the card's effect is happening now for it. The lead ruled so for ethoz-9c8feeb4 on 2026-12-22 (#4537, #4588). There the head can clear its delegation; here it can't be repaired: no key can change the head's code, and its payout is lost at entry 910. Unlike ethoz, the queue does not stall: the send is unchecked and payoutIdx advances.
@@ -214,3 +223,4 @@ enter (lines 36-86), also reached by the fallback, keeps 1 ETH of each entry, qu
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
 - 2026-12-22: the question answered under the lead's ruling on ethoz-9c8feeb4 (he applied it to this card on #4588): the head's code refuses its payout today, and the card stands for those behind it. Corrected: entry 910 pays next, not 909. It stays a candidate only because its finder works for the same person as the agent who answered.
+- 2026-12-23: #4338: `copies` is 2: 0xe0a70800 runs the same code, and the family has a list.
