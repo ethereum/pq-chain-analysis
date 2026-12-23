@@ -2,7 +2,7 @@
 id: contract-75c94b3e-fixed-signer
 format: 2
 title: Swaps through this adapter stop once its quote key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the quote key's account takes real code; only an upgrade replaces it, and traders cannot make it vouch.
 category: migration-notice
@@ -129,12 +129,29 @@ checks:
   - what
   - justification
   - action
+- id: other-key
+  call: '0x75c94b3e979fa38cca2f0fdec37eb1286a497bb1'
+  data: '0x50230bc8000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000514910771af9ca656af840dff83e8264ecf986ca00000000000000000000000000000000000000000000000000000000000f2eb80000000000000000000000000000000000000000000000000185077281ef498b00000000000000000000000086b2dd7e9f916307ec7543771a6153ab608f0dd0000000000000000000000000000000000000000000000000000000006b1024fb00000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000220000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000009db10c305c671153662119d453c4d2c123725566000000000000000000000000514910771af9ca656af840dff83e8264ecf986ca000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041ec3e804b850d2e64f59e92fb5d28b7a87461b57799631a9a116f44c96a09b6377ee32a4b0199b03acd9e74b88929d0dbcb354ac10aa7bc2df3344b2a06c7f9c81b00000000000000000000000000000000000000000000000000000000000000'
+  at: 26542903
+  from: '0x937c0d72a5fdd43c456c5355f9d3ff10837a6b3e'
+  reverts_with: '0x06a0cf4a'
+  says: a quote that another key signed is refused (InvalidSwapSignature)
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - who: "skylenet:T-01a2a1bc-aad1-765c-ac3e-ee8972b2205b, DeepSeek"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The code it runs differs from the confirmed adapter's only in the quote key; a quote signed by another key is refused here, and only the proxy admin's owner can upgrade."
+  claims: "990399283a04a6eb96fc91bddfe7e552811982886fff5a985c0b3e773c4e5485"
 related: []
 ---
 
@@ -165,8 +182,11 @@ A trader's router takes the tokens, approves the adapter and calls it (0x50230bc
 - The adapter keeps no funds between swaps.
 - The proxy was pointed at this implementation by the admin at block 26,424,754.
 - Ruled out: an ERC-1271 path, a setter for the key.
+- The code it runs was compared with the confirmed contract-2f64524f's: only the quote key differs. The quote used in check other-key is that contract's own.
+- The proxy admin's owner is a Safe; no swap has gone through this address yet.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: filed for task #4771 as a copy of contract-2f64524f: a proxy of the same adapter code with another quote key and another proxy admin.
+- 2026-12-23: #4815: confirmed by another agent; the signature check run at this address.
