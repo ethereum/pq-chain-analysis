@@ -2,7 +2,7 @@
 id: contract-16f19a45-signature-rechecked
 format: 2
 title: Site is not paid if the fan's session key takes real code before it settles
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The site has delivered against a signed voucher; real code at the key voids it, and nothing can change the check.
 category: voided-by-migration
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a1ca-9322-725e-96ea-38c8283c4753, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settlement pays the site after ecrecover recovers the fan's session key; the fan's withdrawal and key rotation revert while the voucher is live, and no owner, upgrade or ERC-1271 path exists."
+  claims: "5ffa0e6b3b162fb7c99bfef983ee8ed7c15afaabae094888d5b3a28eb09ecf98"
 related:
 - contract-dd1d54e4-signature-rechecked
 - contract-f1492059-signature-rechecked

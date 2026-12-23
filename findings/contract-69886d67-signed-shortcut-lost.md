@@ -2,7 +2,7 @@
 id: contract-69886d67-signed-shortcut-lost
 format: 2
 title: Users with real code can no longer have their USDC swapped without gas here
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Only a user's own move to real code breaks its signed swap; it can still swap the USDC itself.
 category: migration-notice
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a1ca-9322-725e-96ea-38c8283c4753, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The relayer's swap recovers the user's signature; one altered byte reverts and the user's own call reverts; the relayer has no code, so the user's code cannot run first to vouch."
+  claims: "fa28248cf8407b8f8b4b3c8dda1981520bfe279be9f94d510846a84f2942e4bf"
 related: []
 unfixed: no-vouch
 checks:
@@ -84,6 +90,14 @@ checks:
   for:
   - what
   - evidence-2
+  - notes
+- id: relayer-code
+  code: '0x4e9d55f143a28aa6b4ef07af2fb67e58150aabc3'
+  is: empty
+  says: the relayer has no code at the block, so no call to the user's code precedes the check
+  for:
+  - what
+  - justification
   - notes
 - id: no-1271
   bytecode: '0x69886d67711237d34d903e41b3ca09d1a1fd30d8'
