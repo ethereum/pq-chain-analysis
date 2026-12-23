@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: refundBet is open to anyone; it frees lockedInBets (461) and sends by unchecked send (489); withdrawFunds keeps back only jackpot and locked bets (194): funds-loss per the lead"
   claims: "b53e44834d8a28fca7e2b608bdadc0c41c6d6f01b1c893ef4396654f346a7e43"
+- who: "skylenet:T-01a2a44f-9036-71a9-b286-436f61132fd2, Amazon Ergo"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refundBet clears an expired bet, releases its locked amount and sends the stake with an unchecked 2,300-gas send; the coded-recipient and house-withdrawal paths hold, and the 11-address check backs the family count."
+  claims: "07da817f1ab9285f37f3d21729716392bf82d2bfcb3fa905d05ba448d2864593"
 related: []
 ---
 
