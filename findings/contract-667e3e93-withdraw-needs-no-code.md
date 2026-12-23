@@ -4,7 +4,7 @@ format: 2
 title: 'Players whose account has code cannot withdraw their ETH from this game'
 status: confirmed
 severity: INFORMATIONAL
-justification: 'withdraw, the only payout to a player, refuses an account with code; 1 player with ETH owed already has some.'
+justification: 'withdraw, the only payout to a player, refuses an account with code; 2 players with ETH owed already have some.'
 category: migration-notice
 pattern: PQ-26
 study:
@@ -123,6 +123,54 @@ checks:
   for:
   - what
   - notes
+- id: credited
+  tx: '0x07a096c88c0ea4d01f41476aa473f5a1b76a4973e1b688a376c661f1bcf62d65'
+  to: '0x667e3e933ed540613538e5931b6897a07c118d01'
+  ok: true
+  says: an operator's batch call (0xdbf2a42f) credited players by address, 0x59b5d390 among them
+  for:
+  - notes
+- id: credited-owed
+  call: '0x667e3e933ed540613538e5931b6897a07c118d01'
+  data: '0xee0b5d8b00000000000000000000000059b5d39074d0973e2b5fb9f890cd8ba2cc98ec00'
+  is: '0x0000000000000000000000000000000000000000000000a215c12e5789ab36350000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001425d1f837d1031f5'
+  says: 0x59b5d390, which never sent the contract a transaction, is owed 23.228757102646276597 ETH
+  for:
+  - notes
+- id: their-code-2
+  code: '0xdcef2f177efb6f3b7fc434b8b3fc63b960b8b64d'
+  is: delegation
+  says: the account 0xdcef2f17 has an EIP-7702 delegation
+  for:
+  - what
+  - justification
+  - notes
+- id: coded-owed-2
+  call: '0x667e3e933ed540613538e5931b6897a07c118d01'
+  data: '0xee0b5d8b000000000000000000000000dcef2f177efb6f3b7fc434b8b3fc63b960b8b64d'
+  is: '0x0000000000000000000000000000000000000000000000008ae618a0ffef40130000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005f4cea2d37c8de'
+  says: 0xdcef2f17, which has code and was credited by the operator, is owed 0.026824691452201182 ETH
+  for:
+  - what
+  - justification
+  - notes
+- id: coded-refused-2
+  call: '0x667e3e933ed540613538e5931b6897a07c118d01'
+  data: '0x3ccfd60b'
+  from: '0xdcef2f177efb6f3b7fc434b8b3fc63b960b8b64d'
+  reverts_with: sorry humans only
+  says: withdraw from the coded account 0xdcef2f17 reverts with sorry humans only
+  for:
+  - what
+  - justification
+  - notes
+- id: head-code-2
+  code: '0xdcef2f177efb6f3b7fc434b8b3fc63b960b8b64d'
+  is: delegation
+  at: 26691755
+  says: at the head the credited account with code still has an EIP-7702 delegation
+  for:
+  - notes
 - id: held
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -166,12 +214,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
   claims: "8bef7e53307427f7a2c215a86438cfe3fb613e83523a6a34f746b9b924d55011"
+- who: "skylenet:T-01a2a10b-8d43-760d-810c-bfceb75812c9, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: coded and coded-refused show withdraw refuses a coded caller; credited and credited-owed back the batch-credited players; their-code-2, coded-owed-2 and head-code-2 the second coded player"
+  claims: "0f468322ff94693a4d9203e14795314de61d63766b15a1421c9bc56250bbcba9"
 related: []
 ---
 
 ## What happens
 
-This FoMo3D-style game keeps what players have won or earned and pays it only in withdraw, which refuses an account that has code. A player whose account moves to code can no longer get its ETH out. 1 player with ETH owed already has code; a second account with code is owed none.
+This FoMo3D-style game keeps what players have won or earned and pays it only in withdraw, which refuses an account that has code. A player whose account moves to code can no longer get its ETH out. 2 players with ETH owed already have code; a third account with code is owed none.
 
 ## Evidence
 
@@ -184,7 +238,7 @@ This FoMo3D-style game keeps what players have won or earned and pays it only in
 
 withdraw reads the caller's code size and pays the caller's earned ETH, the third word (index 2) of the player record getPlayerInfoByAddress returns. The code's other functions buy keys, register names, run the game or read state; withdraw is the only one that transfers ETH to the caller.
 
-At the block, 3,454 of the 4,161 accounts that sent the contract a successful transaction are owed ETH, 158.540249858510382254 ETH in all; 1 of them has code, an EIP-7702 delegation (0x06ef4eed036d21e97c6694755ed267e891d1446a, owed 0.03941641580488496 ETH), and a second account with code (0x43d475d7d57047f7ae9e55734df854540d467728) is owed none. The contract holds 0.0003 ETH, less than it owes, so only 91 players owed no more than that could be paid from what it holds. A delegated account can clear its delegation with its key and then call again; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), 0x06ef4eed, the one owed ETH, still has an EIP-7702 delegation (0xef0100), clearable with its key; 0x43d475d7, owed none, also still has a delegation; none has other code.
+At the block, 7,971 accounts are owed ETH, 519.692073626221503662 ETH in all: 3,454 of the 4,161 accounts that sent the contract a successful transaction (158.540249858510382254 ETH), and 4,517 accounts that the operator's batch calls (0xdbf2a42f) credited and that never sent it a transaction (361.151823767711121408 ETH). 2 of them have code, both EIP-7702 delegations: 0x06ef4eed036d21e97c6694755ed267e891d1446a, owed 0.03941641580488496 ETH, and 0xdcef2f177efb6f3b7fc434b8b3fc63b960b8b64d, credited by the operator and owed 0.026824691452201182 ETH; and a second account with code (0x43d475d7d57047f7ae9e55734df854540d467728) is owed none. The contract holds 0.0003 ETH, less than it owes, so only 91 players, all senders, owed no more than that could be paid from what it holds. A delegated account can clear its delegation with its key and then call again; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), 0x06ef4eed and 0xdcef2f17, the two owed ETH, still have an EIP-7702 delegation (0xef0100), clearable with their keys; 0x43d475d7, owed none, also still has a delegation; none has other code.
 
 ### Checks
 
@@ -192,7 +246,7 @@ At the block, 3,454 of the 4,161 accounts that sent the contract a successful tr
 - Source: none verified. Read from the runtime code; function names come from public signature lists.
 - Executed as read-only calls at the block: 0x4c8c7755, which has no code, can take its ETH out, and is refused once it has one byte of code; 0x06ef4eed, which has code, is refused by withdraw.
 - Read from the runtime code: withdraw is the only function that transfers ETH to the caller; the other ETH transfers do not go to the caller.
-- Every account that sent the contract a successful transaction was listed, and the ETH the game's own view says it is owed and its code read at the block.
+- Every account that sent the contract a successful transaction, every address in the input of a transaction to it and every address its storage holds were listed, and the ETH the game's own view says each is owed and its code read at the block.
 
 ### History
 
@@ -200,3 +254,4 @@ At the block, 3,454 of the 4,161 accounts that sent the contract a successful tr
 - 2026-12-23: #4654: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
 - 2026-12-23: #4717: player totals and payable count corrected from the contract's state at block 26660000.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): both accounts with code are EIP-7702 delegations.
+- 2026-12-23: #4734: recounted from the game's own view over every address its batch credits and storage name: 7,971 accounts owed 519.692 ETH, not 3,454 owed 158.540; 2 owed with code, not 1.
