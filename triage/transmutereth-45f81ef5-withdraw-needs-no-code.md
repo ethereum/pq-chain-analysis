@@ -116,6 +116,57 @@ checks:
   - whose
   - notes
   - evidence-2
+- id: total
+  call: '0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b'
+  fn: 'totalSupplyAltokens()(uint256)'
+  is: 1484956078260228809
+  says: 'the pool records 1.48496 alETH staked in all'
+  for:
+  - notes
+  - whose
+- id: their-code
+  code: '0x6c10bfcd97611c671a23752e8e48bf5af26049c3'
+  is: empty
+  says: 'the staker named in Evidence has no code at the block'
+  for:
+  - notes
+  - evidence-2
+- id: claim
+  source: '0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b'
+  file: 'contracts/TransmuterEth.sol'
+  line: 326
+  has: 'function claim(bool asEth) public nonReentrant() noContractAllowed() {'
+  says: 'claim carries the same check'
+  for:
+  - notes
+- id: force-source
+  source: '0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b'
+  file: 'contracts/TransmuterEth.sol'
+  line: 422
+  has: 'function forceTransmute(address toTransmute)'
+  says: 'forceTransmute pays an overfilled account its deposit in ETH'
+  for:
+  - notes
+- id: force
+  call: '0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b'
+  data: '0xbff170b90000000000000000000000006c10bfcd97611c671a23752e8e48bf5af26049c3'
+  from: '0x5a0145065e7bc66d36a4722ad159c1305c8e42cd'
+  is: '0x'
+  says: 'a no-code caller can forceTransmute the staker named in Evidence'
+  for:
+  - notes
+- id: force-code
+  call: '0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b'
+  data: '0xbff170b90000000000000000000000006c10bfcd97611c671a23752e8e48bf5af26049c3'
+  from: '0x5a0145065e7bc66d36a4722ad159c1305c8e42cd'
+  override:
+    '0x6c10bfcd97611c671a23752e8e48bf5af26049c3':
+      code: '0x00'
+  is: '0x'
+  says: 'the same call succeeds when the staker''s account has one byte of code'
+  for:
+  - notes
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -131,14 +182,14 @@ This Transmuter keeps the alETH that users put in and gives it back only to the 
 
 ## Evidence
 
-- [unstake and exit](https://etherscan.io/address/0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [unstake and exit](https://etherscan.io/address/0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b#code) refuse a caller that has code. forceTransmute can pay an overfilled staker its deposit in ETH.
 - [The contract](https://etherscan.io/address/0x45f81ef5f2ae78f49851f7a62e4061ff54ff674b#code) holds 1.48496 alETH. 0x6c10bfcd can take out 1 alETH today, but not once its account has code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-unstake and exit carry a check that reads the caller's code size, and pay only the caller. claim, which pays out what a stake has been exchanged into, carries the check too. No admin function pays one account's stake for it.
+unstake and exit carry a check that reads the caller's code size, and pay only the caller. claim, which pays out what a stake has been exchanged into, carries the check too. No admin function pays one account's stake for it. forceTransmute(toTransmute) has the same check on its caller and pays the stake to toTransmute: it succeeds for all nine stakers at the block, paying the deposited amount in WETH/ETH to the staker and the excess yield to the caller.
 
 At the block, 9 accounts have a stake, 1.48496 alETH in all; none of them has code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
 
@@ -148,6 +199,10 @@ At the block, 9 accounts have a stake, 1.48496 alETH in all; none of them has co
 - Source: Sourcify's copy of the verified source.
 - Executed as read-only calls at the block: 0x6c10bfcd, which has no code, can call unstake, and is refused once it has one byte of code.
 - Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
+
+### Questions
+
+- Is this entry affected? forceTransmute pays each of the nine stakers its deposited alETH as WETH and ETH when its pending yield exceeds the stake, and succeeds even when the staker's account has code; all nine are overfilled at the block. If that reaches the same balance, the entry is not affected.
 
 ### History
 

@@ -1,7 +1,7 @@
 ---
 id: evacurrency-4643f2a2-signed-shortcut-lost
 format: 2
-title: EvaUSD holders whose accounts take real code lose the signed calls
+title: EvaUSD holders who are not moderators lose signed calls if they migrate
 status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if a holder moves its account to real code; the holder can still transfer by a direct
@@ -303,6 +303,24 @@ checks:
   says: the owner can replace the moderator list and the commission list
   for:
   - notes
+- id: owner-mod
+  call: '0xcfcf8f75cc1fdc673ced1c8434dcbf3af038cb0d'
+  fn: onList(address)(bool)
+  args:
+  - '0x48d7d2fbcc8d0d4e994e5c57e4afaa6d74961add'
+  is: true
+  says: the owner is itself on the moderator list
+  for:
+  - what
+- id: owner-bal
+  call: '0x4643f2a2e868d4110b8122b50b505fc4975ce68c'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x48d7d2fbcc8d0d4e994e5c57e4afaa6d74961add'
+  is: 5616
+  says: the owner holds 56.16 EvaUSD (two decimals)
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -314,29 +332,29 @@ reviews:
   date: 2026-12-22
   by: ai-assisted
   verdict: confirmed
-  note: agree, no objection
-- who: reader-204, the reader who settled the row
+  note: agree, no objection (the card was edited after this answer)
+- who: reader-204, the reader who settled the row (also its author)
   date: 2026-12-22
   by: ai-assisted
   verdict: confirmed
   rating: INFORMATIONAL
-  note: 'kept: EvaCurrency (EUSD): the holder signs a transfer or withdrawal and only a listed moderator can send
-    the call that recovers the signature; a holder whose account takes real code loses it. PQ-19, INFORMATIONAL,
-    liveness, unfixed: no-vouch (15:00 interim); the census said third-party. The holder''s direct transfer still
-    works. The signed withdrawal has no exact direct twin (burn names no payment system), which the card says. The
-    refuter agreed; no correction by the reader.'
+  note: 'kept: EvaUSD''s last deployment: holders sign, only a listed moderator sends, and the direct transfer works:
+    PQ-19, INFORMATIONAL, liveness, no-vouch for holders off the list. The owner holds tokens and is itself a moderator,
+    so it could send its own signed call. Corrected after filing: the card named all holders and said that moderators
+    send the calls; it is about holders who are not moderators, and moderators can send them (the last signed transfer
+    found is of 2018).'
 - who: "reader-204"
   date: 2026-12-22
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. EvaCurrency (EUSD): the holder signs a transfer or withdrawal and only a listed moderator can send the call that recovers the signature; a holder whose"
-  claims: "c0de6d4ee2adac7d27978d98ffe2a31b562d9caa18742a4fc7f3c99bd12b7eee"
+  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. EvaUSD's last deployment: holders sign, only a listed moderator sends, and the direct transfer works: PQ-19, INFORMATIONAL, liveness, no-vouch for hold"
+  claims: "f0969e3fec6a96f3348a211b51d2ee3b54fe01eeab325ab77fa5f393e121187a"
 related: []
 ---
 
 ## What happens
 
-Moderators send EvaUSD transfers and withdrawals that holders sign; this path is open. A holder whose account takes real code no longer recovers and cannot vouch in the moderator's call, so the call is refused. Its own direct transfer still works, without a signature.
+Listed moderators can send transfers and withdrawals that EvaUSD holders sign; this path is open. A holder off that list whose account takes real code no longer recovers and cannot vouch in the call, so it is refused. Its own direct transfer still works, without a signature.
 
 ## Evidence
 
@@ -354,7 +372,7 @@ transferOnBehalf (lines 505-525) and withdrawOnBehalf (528-547) hash the call's 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size branch: neither signed function has one, and the ERC-1271 selector is absent from the code.
-- Ruled out: the signer sending the call itself: the signer of the last signed transfer found is not on the moderator list, and its own signed call reverts. The owner could list a holder; that would cover that holder alone.
+- Ruled out: the signer sending the call itself: the signer of the last signed transfer found is not on the moderator list, and its own signed call reverts. The owner holds 56.16 EvaUSD and is itself a moderator, so it could send its own signed call and vouch in it; the card is about holders off the list.
 - Ruled out: a third party losing: the signature is checked in the call that uses it, and a refused call moves nothing.
 - Ruled out: own signature as the only way out: transfer needs no signature, and a holder's call to it succeeds at the block.
 - Ruled out: a fixed gas amount: the source calls ecrecover directly, which forwards the remaining gas.
