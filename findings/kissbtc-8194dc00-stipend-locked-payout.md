@@ -2,7 +2,7 @@
 id: kissbtc-8194dc00-stipend-locked-payout
 format: 2
 title: "KissBTC pays token sellers only by a send its oracle makes"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Tokens are burned first, then the oracle pays by unchecked send; a coded seller gets nothing. Dormant until re-listed."
 category: migration-notice
@@ -174,7 +174,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a441-e0b1-73cb-98cd-e58d8befd9de, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks show it empty but accepting a 0.1 ETH purchase, the callback account unlisted yet relistable by its admin, and the callback paying 0.9434 ETH by send while a coded seller gets nothing; the code hash matches the confirmed card's."
+  claims: "0182f71728fb5c4387b1e03ef233f63f7baf0dafd9f38c89ac699fd894537550"
 related: []
 ---
 
