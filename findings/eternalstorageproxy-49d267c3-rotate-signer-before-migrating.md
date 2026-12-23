@@ -394,6 +394,28 @@ checks:
   says: the owner adds a validator with a direct call
   for:
   - what
+- id: team-token
+  call: '0x49d267c36d25cdcd8e35c2fa3d6828552aac19c8'
+  fn: erc677token()(address)
+  is: '0x1e053d89e08c24aa2ce5c5b4206744dc2d7bd8f5'
+  says: the bridge mints the token 0x1e053d89
+  for:
+  - project
+- id: team-token-name
+  call: '0x1e053d89e08c24aa2ce5c5b4206744dc2d7bd8f5'
+  fn: name()(string)
+  is: ETH-Peg Thunder Token
+  says: that token is the ETH-Peg Thunder Token
+  for:
+  - project
+- id: team-source
+  source: '0x0100b37ede644548cc932718e6c44ecbfbe8206e'
+  file: ERC20TT.sol
+  line: 873
+  has: ownership off the ThunderCore bridge in the same tx as the upgrade
+  says: the token's verified source calls the bridge that owned it the ThunderCore bridge
+  for:
+  - project
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -430,6 +452,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds on the node: executeSignatures needs two of three validator signatures from the separate validators contract whose owner replaces keys by plain calls (executed from the owner and refused otherwise), all validator accounts are codeless, and the stored token froze months before the pin so executeSignatures reverts and no message has run since \u2014 the dormancy is stated first and the covered reading with no unfixed stands"
   claims: "e7ad6d187bd85e516870e2217c9721d25d60a885c21429f6d201804f0403ab93"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team name now rests on the minted token's name and on its verified source, which calls this the ThunderCore bridge; every check passes again and no other claim changed."
+  claims: "cba3fe4220a94880d9f37cf66118765e55a11c078e1c72272713bed795c1b5fb"
 related: []
 ---
 

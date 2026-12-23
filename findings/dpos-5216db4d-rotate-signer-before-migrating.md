@@ -378,6 +378,14 @@ checks:
   says: Celer's own SGN network configuration names this address its DPoS contract
   for:
   - project
+- id: team-source
+  source: '0x5216db4d4cb22d1ba38866867c38d8e862974e82'
+  file: DPoS.sol
+  line: 1343
+  has: This contract holds the basic logic of DPoS in Celer's coherent sidechain system
+  says: the contract's own source calls it part of Celer's sidechain system
+  for:
+  - project
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -412,6 +420,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds on the node: the verified source recovers each signature with plain ecrecover and counts only bonded candidates, the three bonded pools and the quorum read as stated (the largest alone passes), the SGN's redemption path requires this check with no signer caller gate, and the stakes moving to a fresh candidate address is the live replacement, so the unfixed third-party reason stands"
   claims: "c750d15033bd5826a796faf47ae99ffa9b6a020ff2604b2e5cb3d8fbb991d49c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The team name now rests on the contract's own verified source, which calls it part of Celer's sidechain system; every check passes again and no other claim changed."
+  claims: "a8ca81e0878b0355b0b21818b7ff920b6eaa7836e11bdc7a3f407c5b984b28a8"
 related: []
 ---
 
@@ -450,3 +464,4 @@ _checkValidatorSigs recovers every signature with the plain ecrecover precompile
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4840: the team name backed by a verified source line.
