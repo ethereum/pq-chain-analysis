@@ -2,7 +2,7 @@
 id: constantreturnstaking-7fc21746-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their DYP back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -44,6 +44,7 @@ checks:
   - evidence-1
   - justification
   - action
+  - notes
 - id: size
   source: '0x7fc2174670d672ad7f666af0704c2d961ef32c73'
   file: ConstantReturnStaking.sol
@@ -163,12 +164,41 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: holders
+  call: '0x7fc2174670d672ad7f666af0704c2d961ef32c73'
+  fn: 'getNumberOfHolders()(uint256)'
+  is: 14
+  says: '14 accounts have a stake'
+  for:
+  - notes
+- id: owner-only
+  source: '0x7fc2174670d672ad7f666af0704c2d961ef32c73'
+  file: ConstantReturnStaking.sol
+  line: 783
+  has: 'onlyOwner'
+  says: 'only the owner can call transferAnyERC20Token'
+  for:
+  - notes
+- id: owner-lock
+  source: '0x7fc2174670d672ad7f666af0704c2d961ef32c73'
+  file: ConstantReturnStaking.sol
+  line: 784
+  has: 'require (tokenAddress != TRUSTED_TOKEN_ADDRESS || now > contractStartTime.add(ADMIN_CAN_CLAIM_AFTER), "Cannot Transfer Out main tokens!");'
+  says: 'transferAnyERC20Token only works after its waiting time'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a058-257d-7426-8d64-497c13c8880c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
+  claims: "46c741e2238c35b1b0bdc5fc3b5e02df6bc06c1fb9125303f998fffce2b95415"
 related: []
 ---
 
@@ -178,14 +208,14 @@ This DYP staking pool keeps the DYP that users put in and gives it back only to 
 
 ## Evidence
 
-- [unstake and emergencyUnstake](https://etherscan.io/address/0x7fc2174670d672ad7f666af0704c2d961ef32c73#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [unstake and emergencyUnstake](https://etherscan.io/address/0x7fc2174670d672ad7f666af0704c2d961ef32c73#code) refuse every account with code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x766c2127e4f9c12455d6710e7fde46f4e02b7e57) with 500 DYP in it already has code, a delegation. Its unstake call is refused today.
 
 ## Reviewer notes
 
 ### Mechanism
 
-unstake and emergencyUnstake carry a check that reads the caller's code size, and pay only the caller. The owner can move tokens out with transferAnyERC20Token once a waiting time is over, so it could repay a refused user by hand; nothing obliges it to.
+unstake and emergencyUnstake carry a check that reads the caller's code size, and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. The owner can move tokens out with transferAnyERC20Token once a waiting time is over, so it could repay a refused user by hand; nothing obliges it to.
 
 At the block, 14 accounts have a stake, 34,401.18 DYP in all; 1 of them has code, an EIP-7702 delegation, with 500 DYP. The contract holds 0.409603 DYP, less than the recorded total, so not every stake can be paid in full, code or not. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
@@ -200,3 +230,4 @@ At the block, 14 accounts have a stake, 34,401.18 DYP in all; 1 of them has code
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 14 stakers, 1 with code.

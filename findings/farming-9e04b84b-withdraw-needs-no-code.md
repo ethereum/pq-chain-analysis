@@ -2,7 +2,7 @@
 id: farming-9e04b84b-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their YFB2 back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; one account with a stake already has some.'
 category: migration-notice
@@ -156,12 +156,44 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: unfarm
+  source: '0x9e04b84bfdcd26d740f2dd6ddbedd6971c2cf0d0'
+  file: Farming.sol
+  lines:
+  - 476
+  - 481
+  has: 'withdraw(balanceOf(msg.sender));'
+  says: 'unfarm routes through withdraw, so it is refused too'
+  for:
+  - notes
+- id: distributor-only
+  source: '0x9e04b84bfdcd26d740f2dd6ddbedd6971c2cf0d0'
+  file: Farming.sol
+  lines:
+  - 561
+  - 563
+  has: 'onlyRewardsDistributor'
+  says: 'only the rewards distributor can call withdrawFarmTokens'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a058-257d-7426-8d64-497c13c8880c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
+  claims: "291a8a7a21b3fe47666e1880aef36eb656b92f930d53d7341e99d02364a65475"
+- who: "skylenet:T-01a2a058-257d-7426-8d64-497c13c8880c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
+  claims: "dbe87456924e928cbae9ad78e7555c5c43a3707c57e681798c3d42511192ef03"
 related: []
 ---
 
@@ -171,7 +203,7 @@ This YFB2 farm keeps the YFB2 that users put in and gives it back only to the us
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0x9e04b84bfdcd26d740f2dd6ddbedd6971c2cf0d0#code) refuses any caller that has code. No other function returns a stake to its owner.
+- [withdraw](https://etherscan.io/address/0x9e04b84bfdcd26d740f2dd6ddbedd6971c2cf0d0#code) refuses every account with code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x81c1c2c0618c17373488afa0ad1afd6d5f437c09) with 0.5 YFB2 in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes
@@ -193,3 +225,4 @@ At the block, 10 accounts have a stake, 59.1821 YFB2 in all; 1 of them has code,
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 10 stakers, 1 with code.

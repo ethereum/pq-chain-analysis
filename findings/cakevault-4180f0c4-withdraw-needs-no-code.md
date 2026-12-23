@@ -2,7 +2,7 @@
 id: cakevault-4180f0c4-withdraw-needs-no-code
 format: 2
 title: 'Depositors whose account has code cannot get their EHX back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a user moves its account to code; then the only call that returns its deposit refuses it.'
 category: migration-notice
@@ -109,12 +109,60 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: origin
+  source: '0x4180f0c4f27198b47f774ce53209246666de16a2'
+  file: autocompound.sol
+  line: 977
+  has: 'require(msg.sender == tx.origin, "proxy contract not allowed");'
+  says: 'the check also requires the caller to be the transaction''s origin'
+  for:
+  - notes
+- id: held
+  call: '0x4180f0c4f27198b47f774ce53209246666de16a2'
+  fn: 'available()(uint256)'
+  is: 529199999999999381850
+  says: 'the vault holds 529.2 EHX itself'
+  for:
+  - whose
+  - notes
+- id: total
+  call: '0x4180f0c4f27198b47f774ce53209246666de16a2'
+  fn: 'balanceOf()(uint256)'
+  is: 1843767964816836638928491
+  says: 'with its farm stake the vault has 1,843,767.96 EHX in all'
+  for:
+  - whose
+  - notes
+- id: admin-only
+  source: '0x4180f0c4f27198b47f774ce53209246666de16a2'
+  file: autocompound.sol
+  line: 1117
+  has: 'onlyAdmin'
+  says: 'only the admin can call inCaseTokensGetStuck'
+  for:
+  - notes
+- id: owner-rescue
+  source: '0x4180f0c4f27198b47f774ce53209246666de16a2'
+  file: autocompound.sol
+  lines:
+  - 1217
+  - 1221
+  has: 'external onlyOwner {'
+  says: 'the owner can also take any token out with rescueToken'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a058-257d-7426-8d64-497c13c8880c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
+  claims: "fef51bc9600b7e322dff91782630582c48eee31b0623d6507a2ba037cfd1698b"
 related: []
 ---
 
@@ -124,14 +172,14 @@ This vault keeps users' EHX and gives it back only to the user itself, in a call
 
 ## Evidence
 
-- [withdraw and withdrawAll](https://etherscan.io/address/0x4180f0c4f27198b47f774ce53209246666de16a2#code) refuse any caller that has code. No other function returns a deposit to its owner.
+- [withdraw and withdrawAll](https://etherscan.io/address/0x4180f0c4f27198b47f774ce53209246666de16a2#code) refuse every account with code. No other function returns a deposit to its owner.
 - [The contract](https://etherscan.io/address/0x4180f0c4f27198b47f774ce53209246666de16a2#code) lets 0x6953ba87 take out 0.001 EHX vault shares today, but not once that account has code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw and withdrawAll carry a check that reads the caller's code size, and pay only the caller. The vault holds 529.2 EHX itself and stakes the rest in a farm. The admin can take any token out with inCaseTokensGetStuck, so it could repay a refused user by hand; nothing obliges it to.
+withdraw and withdrawAll carry a check that reads the caller's code size, and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. The vault holds 529.2 EHX itself and stakes the rest in a farm. The admin can take any token out with inCaseTokensGetStuck, and the owner with rescueToken, so either could repay a refused user by hand; nothing obliges them to.
 
 At the block, 15 accounts have a deposit, 1,720,954.99 EHX vault shares in all; none of them has code. Code adopted in place under EIP-8298 stays, and so does the check's answer; an EIP-7702 delegation can be cleared first.
 
@@ -146,3 +194,4 @@ At the block, 15 accounts have a deposit, 1,720,954.99 EHX vault shares in all; 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 15 depositors, 0 with code.

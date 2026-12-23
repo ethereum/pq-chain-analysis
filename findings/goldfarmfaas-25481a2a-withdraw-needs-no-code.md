@@ -2,7 +2,7 @@
 id: goldfarmfaas-25481a2a-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their FEG back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 8 accounts with a stake already have some.'
 category: migration-notice
@@ -146,12 +146,140 @@ checks:
   for:
   - whose
   - notes
+- id: exit
+  source: '0x25481a2a4c2f8a08c57056727a4b8c474e339aa1'
+  file: GoldFarmFaaS.sol
+  lines:
+  - 827
+  - 828
+  has: 'withdraw(balanceOf(msg.sender));'
+  says: 'exit routes through withdraw, so it is refused too'
+  for:
+  - notes
+- id: owner
+  call: '0x25481a2a4c2f8a08c57056727a4b8c474e339aa1'
+  fn: 'owner()(address)'
+  is: '0x0000000000000000000000000000000000000000'
+  says: 'the farm''s owner is the zero address'
+  for:
+  - notes
+- id: code-2
+  code: '0x2431c72f45219bd080c18ea38a5979b4c52ed614'
+  is: delegation
+  says: 'one of the 8 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-2
+  call: '0x25481a2a4c2f8a08c57056727a4b8c474e339aa1'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0x2431c72f45219bd080c18ea38a5979b4c52ed614'
+  is: 830000000
+  says: 'that coded staker has 0.83 FEG in it'
+  for:
+  - notes
+- id: code-3
+  code: '0x59ebb1da6fc3de22ffb45e8d25eac7d5f4b0c668'
+  is: delegation
+  says: 'one of the 8 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-3
+  call: '0x25481a2a4c2f8a08c57056727a4b8c474e339aa1'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0x59ebb1da6fc3de22ffb45e8d25eac7d5f4b0c668'
+  is: 539989772
+  says: 'that coded staker has 0.539989772 FEG in it'
+  for:
+  - notes
+- id: code-4
+  code: '0x829b130e8e818c180f4492047f9eef8f4a18234d'
+  is: delegation
+  says: 'one of the 8 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-4
+  call: '0x25481a2a4c2f8a08c57056727a4b8c474e339aa1'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0x829b130e8e818c180f4492047f9eef8f4a18234d'
+  is: 380000667
+  says: 'that coded staker has 0.380000667 FEG in it'
+  for:
+  - notes
+- id: code-5
+  code: '0xdac269fc700c2c9ec831949afd1863c593c6832a'
+  is: delegation
+  says: 'one of the 8 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-5
+  call: '0x25481a2a4c2f8a08c57056727a4b8c474e339aa1'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0xdac269fc700c2c9ec831949afd1863c593c6832a'
+  is: 79946057
+  says: 'that coded staker has 0.079946057 FEG in it'
+  for:
+  - notes
+- id: code-6
+  code: '0xd2ddb0e1c223a873c77ee80497e9d82c1002e483'
+  is: delegation
+  says: 'one of the 8 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-6
+  call: '0x25481a2a4c2f8a08c57056727a4b8c474e339aa1'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0xd2ddb0e1c223a873c77ee80497e9d82c1002e483'
+  is: 4304733
+  says: 'that coded staker has 0.004304733 FEG in it'
+  for:
+  - notes
+- id: code-7
+  code: '0xd1089fb6a58f2348d8eea31d1aafa5a05e7312eb'
+  is: delegation
+  says: 'one of the 8 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-7
+  call: '0x25481a2a4c2f8a08c57056727a4b8c474e339aa1'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0xd1089fb6a58f2348d8eea31d1aafa5a05e7312eb'
+  is: 1898988
+  says: 'that coded staker has 0.001898988 FEG in it'
+  for:
+  - notes
+- id: code-8
+  code: '0x0dea640e2cc913721ca83bc56c8602ee71547151'
+  is: delegation
+  says: 'one of the 8 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-8
+  call: '0x25481a2a4c2f8a08c57056727a4b8c474e339aa1'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0x0dea640e2cc913721ca83bc56c8602ee71547151'
+  is: 96012
+  says: 'that coded staker has 0.000096012 FEG in it'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a058-257d-7426-8d64-497c13c8880c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok: the gate refuses an account with code, exits pay only the caller, stakers and coded stakers match the block, no other return path; no duplicate card."
+  claims: "7f0b91a43e4e003eb4ab84f29e57644be6684e894343f670c57eb28202a3f40c"
 related: []
 ---
 
@@ -161,7 +289,7 @@ This FEG farm keeps the FEG that users put in and gives it back only to the user
 
 ## Evidence
 
-- [withdraw](https://etherscan.io/address/0x25481a2a4c2f8a08c57056727a4b8c474e339aa1#code) refuses any caller that has code. No other function returns a stake to its owner.
+- [withdraw](https://etherscan.io/address/0x25481a2a4c2f8a08c57056727a4b8c474e339aa1#code) refuses every account with code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0xe3ccc348542aa666cffa65004ea111a7fc88fc09) with 970,000,000 FEG in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes
@@ -183,3 +311,4 @@ At the block, 55 accounts have a stake, 1.129 trillion FEG in all; 8 of them hav
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 55 stakers, 8 with code.

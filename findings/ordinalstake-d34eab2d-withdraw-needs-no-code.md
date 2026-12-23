@@ -2,7 +2,7 @@
 id: ordinalstake-d34eab2d-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their oDoge back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 4 accounts with a stake already have some.'
 category: migration-notice
@@ -167,12 +167,113 @@ checks:
   says: the function the notes name for the owner or admin
   for:
   - notes
+- id: origin
+  source: '0xd34eab2d6e4ab21d529d86dcbb196015aadfb4bf'
+  file: ordinalStake.sol
+  line: 517
+  has: 'require(msg.sender == tx.origin, "proxy contract not allowed");'
+  says: 'the check also requires the caller to be the transaction''s origin'
+  for:
+  - notes
+- id: exit
+  source: '0xd34eab2d6e4ab21d529d86dcbb196015aadfb4bf'
+  file: ordinalStake.sol
+  lines:
+  - 686
+  - 687
+  has: 'withdraw(_balances[msg.sender]);'
+  says: 'exit routes through withdraw, so it is refused too'
+  for:
+  - notes
+- id: owner-only
+  source: '0xd34eab2d6e4ab21d529d86dcbb196015aadfb4bf'
+  file: ordinalStake.sol
+  lines:
+  - 735
+  - 737
+  has: 'onlyOwner'
+  says: 'only the owner can call recoverERC20'
+  for:
+  - notes
+- id: owner-lock
+  source: '0xd34eab2d6e4ab21d529d86dcbb196015aadfb4bf'
+  file: ordinalStake.sol
+  line: 739
+  has: 'require(block.timestamp >= periodFinish + 2 hours, "Lock Time is not over");'
+  says: 'recoverERC20 only works two hours after the reward period ends'
+  for:
+  - notes
+- id: locked
+  call: '0xd34eab2d6e4ab21d529d86dcbb196015aadfb4bf'
+  fn: 'locked()(bool)'
+  is: true
+  says: 'the reward lock is on'
+  for:
+  - notes
+- id: period
+  call: '0xd34eab2d6e4ab21d529d86dcbb196015aadfb4bf'
+  fn: 'periodFinish()(uint256)'
+  is: 1690094439
+  says: 'the reward period ended before the block, so the lock no longer blocks withdraw'
+  for:
+  - notes
+- id: code-2
+  code: '0x3c26d82cdc6576c0af1e2b40ca86cff352e85153'
+  is: delegation
+  says: 'one of the 4 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-2
+  call: '0xd34eab2d6e4ab21d529d86dcbb196015aadfb4bf'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0x3c26d82cdc6576c0af1e2b40ca86cff352e85153'
+  is: 1000200000000000000
+  says: 'that coded staker has 1.0002 oDoge in it'
+  for:
+  - notes
+- id: code-3
+  code: '0xbef244b96f861a3b15b498d03631423ed80991a7'
+  is: delegation
+  says: 'one of the 4 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-3
+  call: '0xd34eab2d6e4ab21d529d86dcbb196015aadfb4bf'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0xbef244b96f861a3b15b498d03631423ed80991a7'
+  is: 1000060000000000000
+  says: 'that coded staker has 1.00006 oDoge in it'
+  for:
+  - notes
+- id: code-4
+  code: '0x3aef8c8c3bcfb75708a69aa9219917030e302cce'
+  is: delegation
+  says: 'one of the 4 stakers with code has a delegation'
+  for:
+  - notes
+- id: stake-4
+  call: '0xd34eab2d6e4ab21d529d86dcbb196015aadfb4bf'
+  fn: 'balanceOf(address)(uint256)'
+  args:
+  - '0x3aef8c8c3bcfb75708a69aa9219917030e302cce'
+  is: 1000000000000000000
+  says: 'that coded staker has 1 oDoge in it'
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a058-257d-7426-8d64-497c13c8880c, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: notContract gates withdraw and emergencyWithdraw; a no-code caller withdraws and a coded one is refused; all 4 coded stakers read; recoverERC20 is onlyOwner after the period; the lock ended in 2023."
+  claims: "eb1fde563f50d670a8df7927c6c70fefe2e3429e30cdf5522b3c9e213da1a543"
 related: []
 ---
 
@@ -182,14 +283,14 @@ This oDoge staking pool keeps the oDoge that users put in and gives it back only
 
 ## Evidence
 
-- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xd34eab2d6e4ab21d529d86dcbb196015aadfb4bf#code) refuse any caller that has code. No other function returns a stake to its owner.
+- [withdraw and emergencyWithdraw](https://etherscan.io/address/0xd34eab2d6e4ab21d529d86dcbb196015aadfb4bf#code) refuse every account with code. No other function returns a stake to its owner.
 - [An account](https://etherscan.io/address/0x6b5cf1eefbf4e919690cc06f6daa25cd0c925130) with 46,443,119,028 oDoge in it already has code, a delegation. Its withdraw call is refused today.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. exit calls withdraw, so it is refused too. The owner can take any token out with recoverERC20 two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
+withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The check also requires the caller to be the transaction's origin, which a migrated account that sends its own transactions passes. Withdraw waits for the reward period to end while the contract is locked, and that period ended before the block. exit calls withdraw, so it is refused too. The owner can take any token out with recoverERC20 two hours after the reward period ends, so it could repay a refused user by hand; nothing obliges it to.
 
 At the block, 36 accounts have a stake, 8.221 trillion oDoge in all; 4 of them have code, EIP-7702 delegations, with 46,443,119,031 oDoge. The contract holds 0.868454 oDoge, less than the recorded total, so not every stake can be paid in full, code or not. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
 
@@ -204,3 +305,4 @@ At the block, 36 accounts have a stake, 8.221 trillion oDoge in all; 4 of them h
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 36 stakers, 4 with code.
