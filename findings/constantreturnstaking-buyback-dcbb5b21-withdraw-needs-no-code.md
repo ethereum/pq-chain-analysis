@@ -148,6 +148,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0x07ebeb4187493edbf794ea1816d14765cdc318e8'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -160,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the delegated staker's refusal and the iDYP balance re-run at the block; no other function returns a stake."
   claims: "ad3cade54d4c0700b08f00b524fb7cb93d149387889fe2ed2a1409918b8a21b9"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "111d425fb09f6c7e1ddaada425a7315c11d8bc0225664b6df978263b921e5c8b"
 related: []
 ---
 
@@ -178,7 +191,7 @@ This iDYP staking pool keeps the iDYP that users put in and gives it back only t
 
 unstake carries a check that reads the caller's code size, and pays only the caller. The owner can move tokens out with claimAnyToken once a waiting time is over, so it could repay a refused user by hand; nothing obliges it to. unstake swaps the stake into another token before it pays it out.
 
-At the block, 3 accounts have a stake, 25,485.33 iDYP in all; 1 of them has code, all of it EIP-7702 delegations, with 25,424.18 iDYP. The contract holds 0.09914 iDYP, less than the recorded total, so whoever withdraws first is paid first. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. The executed calls take out 0.01 iDYP, because the pool holds too little for a full withdrawal.
+At the block, 3 accounts have a stake, 25,485.33 iDYP in all; 1 of them has code, all of it EIP-7702 delegations, with 25,424.18 iDYP. The contract holds 0.09914 iDYP, less than the recorded total, so whoever withdraws first is paid first. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. The executed calls take out 0.01 iDYP, because the pool holds too little for a full withdrawal. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -191,3 +204,4 @@ At the block, 3 accounts have a stake, 25,485.33 iDYP in all; 1 of them has code
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

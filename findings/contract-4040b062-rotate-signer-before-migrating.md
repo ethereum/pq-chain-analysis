@@ -1,7 +1,7 @@
 ---
 id: contract-4040b062-rotate-signer-before-migrating
 format: 2
-title: thirdweb Account admin key to rotate before its account takes real code
+title: Smart wallet's admin key to rotate before its account takes real code
 status: candidate
 severity: INFORMATIONAL
 justification: Breaks if the admin's account takes real code; the admin can add another admin first.
@@ -12,7 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x4040b06214fd33df4f3024261d558a0b2402ac4d'
-  project: thirdweb
+  project:
   code: bytecode
   code_url: https://etherscan.io/address/0x4040b06214fd33df4f3024261d558a0b2402ac4d#code
   proxy_of: '0x185dd8cf226f535b9b766d9999a1c9c10888e56c'
@@ -418,11 +418,6 @@ checks:
   says: an account with real code can vouch for one signature from its own code in the same transaction
   for:
   - what
-- id: refdocs
-  ref: https://raw.githubusercontent.com/thirdweb-dev/contracts/0da770f27209774061e118401e8b9796ead97ced/contracts/prebuilts/account/non-upgradeable/AccountFactory.sol
-  says: thirdweb's own repository publishes the AccountFactory and Account contracts this wallet runs
-  for:
-  - project
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -450,12 +445,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: the thirdweb Account clone validates user operations and admin changes by ECDSA recovery of its stored admin key; the admin can add another admin with a signed setPermissionsForSigner request and call execute directly, so the amended text covers it (no unfixed); the issue is rotate-signer-before-migrating rather than wallets-fixed-signers; candidate at bytecode evidence; no other card covers this contract."
   claims: "821c226945523dce4cd79d690ee44f1ef0faca471c9ec5a8c6e07fe2347afcc8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card no longer names a team: thirdweb published the code, but nothing on chain or in verified source shows that it acts for this wallet. Every other check passes again; the admin can add another admin and sends its own calls."
+  claims: "4425a0f6e09c76539d55d83cdecf6f9eadb6d00d6f362b9d9bc5f5edaedb3b97"
 related: []
 ---
 
 ## What happens
 
-This thirdweb Account wallet checks user operations and admin changes by ECDSA recovery of its admin key. If that admin's account takes real code, its signatures stop counting unless it vouches; an EIP-7702 delegation keeps working. The admin can add another admin first and call execute directly.
+This ERC-4337 smart wallet checks user operations and admin changes by ECDSA recovery of its admin key. If that admin's account takes real code, its signatures stop counting unless it vouches; an EIP-7702 delegation keeps working. The admin can add another admin first and call execute directly.
 
 ## Evidence
 
@@ -467,7 +468,7 @@ This thirdweb Account wallet checks user operations and admin changes by ECDSA r
 
 ### Mechanism
 
-Calls run the 45-byte clone's implementation 0x185dd8cf226f535b9b766d9999a1c9c10888e56c, an unverified thirdweb Account smart wallet read from bytecode. The implementation's factory() returns 0x3fbe35a874284e41c955331a363c1ea085301a8d, whose accountImplementation() is this implementation. validateUserOp reverts from a sender other than the entryPoint (the canonical EntryPoint v0.6); from it, the wallet recovers the userOp signer with ECDSA and accepts the recovered address when isValidSigner accepts it: true for the stored admin 0x7ecf05a46f9ca45c0c3354fc32e158b0c068d0dc and false for an unrelated address. isValidSignature recovers the hash directly with ECDSA and accepts an admin signature; a malformed signature reverts. setPermissionsForSigner recovers the request signer with ECDSA and requires it to be an admin; a request signed by a test key set as admin adds a new admin to getAllAdmins. No session signers are registered; the admin is a plain account; the wallet holds about 0.54 ETH and has validated no userOp (nonce 0). The admin can call execute directly; initialize reverts as already initialized.
+Calls run the 45-byte clone's implementation 0x185dd8cf226f535b9b766d9999a1c9c10888e56c, an unverified smart wallet read from bytecode. The implementation's factory() returns 0x3fbe35a874284e41c955331a363c1ea085301a8d, whose accountImplementation() is this implementation. validateUserOp reverts from a sender other than the entryPoint (the canonical EntryPoint v0.6); from it, the wallet recovers the userOp signer with ECDSA and accepts the recovered address when isValidSigner accepts it: true for the stored admin 0x7ecf05a46f9ca45c0c3354fc32e158b0c068d0dc and false for an unrelated address. isValidSignature recovers the hash directly with ECDSA and accepts an admin signature; a malformed signature reverts. setPermissionsForSigner recovers the request signer with ECDSA and requires it to be an admin; a request signed by a test key set as admin adds a new admin to getAllAdmins. No session signers are registered; the admin is a plain account; the wallet holds about 0.54 ETH and has validated no userOp (nonce 0). The admin can call execute directly; initialize reverts as already initialized.
 
 ### Checks
 
@@ -485,3 +486,4 @@ Calls run the 45-byte clone's implementation 0x185dd8cf226f535b9b766d9999a1c9c10
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4840: team name emptied; thirdweb published this code, but nothing shows it acts for this wallet, whose admin does.

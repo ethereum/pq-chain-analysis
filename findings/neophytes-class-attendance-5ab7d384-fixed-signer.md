@@ -25,8 +25,8 @@ value:
 activity: {}
 impact: liveness
 unfixed: third-party
-action: Deploy a replacement contract with a new signer before the signer's account takes real code; holders can
-  release staked Neophytes now.
+action: Deploy a replacement with a new signer before the signer's account takes real code; holders release rented
+  rooms, then Neophytes.
 evidence_level: source
 checks:
 - id: signer-decl
@@ -155,6 +155,90 @@ checks:
   says: the signer account has sent no transaction at this block
   for:
   - evidence-3
+- id: rooms-first
+  source: '0x5ab7d384a3fb40a5d2b6231d973456894890c125'
+  file: Neophytes_Class_Attendance.sol
+  line: 1770
+  has: require(numberTokensLocked(msg.sender)-tokenIds.length>=Rooms_renting_contract.numberTokensLocked(msg.sender),"Please
+    release Rooms first");
+  says: ReleaseNeo requires the caller to keep at least as many Neophytes staked as rooms it rents in the rooms contract
+  for:
+  - action
+  - evidence-2
+  - what
+  - notes
+- id: rooms-contract
+  call: '0x5ab7d384a3fb40a5d2b6231d973456894890c125'
+  fn: Rooms_renting_contract()(address)
+  is: '0xd9f788321e5080a7f53960576c98b264d6f847b7'
+  says: the rooms contract ReleaseNeo reads is 0xd9f7...47b7
+  for:
+  - evidence-2
+  - notes
+- id: rooms-release-sig
+  source: '0xd9f788321e5080a7f53960576c98b264d6f847b7'
+  file: Rooms_Renting.sol
+  line: 1755
+  has: function Releaserooms(uint256[] memory tokenIds) external nonReentrant{
+  says: Releaserooms in the rooms contract takes only room ids and checks no voucher signature
+  for:
+  - action
+  - evidence-2
+  - notes
+- id: holder-staked
+  call: '0x5ab7d384a3fb40a5d2b6231d973456894890c125'
+  fn: numberTokensLocked(address)(uint256)
+  args:
+  - '0xcdb9e5efa25b80a9c2aa800d538d91eeacbf1842'
+  is: '1'
+  says: holder 0xcdb9...1842 has one Neophyte staked at the block
+  for:
+  - notes
+- id: holder-rooms
+  call: '0xd9f788321e5080a7f53960576c98b264d6f847b7'
+  fn: numberTokensLocked(address)(uint256)
+  args:
+  - '0xcdb9e5efa25b80a9c2aa800d538d91eeacbf1842'
+  is: '1'
+  says: the same holder rents one room in the rooms contract at the block
+  for:
+  - notes
+- id: release-blocked
+  call: '0x5ab7d384a3fb40a5d2b6231d973456894890c125'
+  data: '0x8d03c3b60000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000b2'
+  from: '0xcdb9e5efa25b80a9c2aa800d538d91eeacbf1842'
+  reverts_with: Please release Rooms first
+  says: ReleaseNeo([178]) from a holder with one Neophyte staked and one room rented reverts until the room is released
+  for:
+  - action
+  - evidence-2
+  - what
+  - notes
+- id: rooms-release
+  call: '0xd9f788321e5080a7f53960576c98b264d6f847b7'
+  data: '0xed73be150000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000b2'
+  from: '0xcdb9e5efa25b80a9c2aa800d538d91eeacbf1842'
+  is: 0x
+  says: that holder's Releaserooms([178]) succeeds at the block with no signature
+  for:
+  - action
+  - evidence-2
+  - notes
+- id: release-after-rooms
+  call: '0x5ab7d384a3fb40a5d2b6231d973456894890c125'
+  data: '0x8d03c3b60000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000b2'
+  from: '0xcdb9e5efa25b80a9c2aa800d538d91eeacbf1842'
+  override:
+    '0xd9f788321e5080a7f53960576c98b264d6f847b7':
+      stateDiff:
+        '0x5e541e614aad3c811dc363d61355ab3a66cc1f83b0a8a2b84296cf249c17ff6c': '0x0000000000000000000000000000000000000000000000000000000000000000'
+  is: 0x
+  says: with that holder's rented-room count in the rooms contract set to zero, the same ReleaseNeo succeeds
+  for:
+  - action
+  - evidence-2
+  - what
+  - notes
 - id: pause-setter
   source: '0x5ab7d384a3fb40a5d2b6231d973456894890c125'
   file: Neophytes_Class_Attendance.sol
@@ -203,38 +287,46 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Holders submit the voucher and lose the stake path; the signer does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
   claims: "983696d395547989e4ace9529b4f7b5ddcefc546695572968d92d6c839e9c3f1"
+- who: "skylenet:T-01a2a478-eca3-7557-93d3-9a619bfc3540, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SendtoClass needs a voucher recovering to the fixed Verify (lines 1377, 1745, 1805); ReleaseNeo needs rooms released first (line 1770), Releaserooms takes none; calls at the block show it"
+  claims: "9bbcd0044bcef85ec0e14cbfd52434d71e32efddd0b5f9befb50e5c63ad58a0d"
 related: []
 ---
 
 ## What happens
 
-Neophyte owners stake NFTs only with a voucher recovering to a signer fixed in code. Holders lose the stake path and the signer does not lose; holders send the call, so the signer cannot vouch first, and a signer with real code is refused. 149 Neophytes are staked; ReleaseNeo returns them.
+Neophyte owners stake NFTs only with a voucher recovering to a signer fixed in code. A signer with real code is refused: holders lose the stake path, the signer does not, and holders send the call, so it cannot vouch first. 149 Neophytes are staked; holders get them back after releasing rooms.
 
 ## Evidence
 
 - [SendtoClass](https://etherscan.io/address/0x5ab7d384a3fb40a5d2b6231d973456894890c125#code) accepts a voucher only when its ECDSA recovery equals the stored signer, and requires the caller to own the Neophytes.
-- [ReleaseNeo](https://etherscan.io/address/0x5ab7d384a3fb40a5d2b6231d973456894890c125#code) returns staked Neophytes by a direct call with no voucher; the contract is not paused and holds 149 staked Neophytes.
+- [ReleaseNeo](https://etherscan.io/address/0x5ab7d384a3fb40a5d2b6231d973456894890c125#code) returns staked Neophytes with no voucher, once the holder rents no more rooms than it keeps staked; rooms are released with no voucher.
 - [The signer](https://etherscan.io/address/0x1479d797b8431d0d47f2e7a18d589dd67a4b7dc4) is written in the contract's source with no setter, and has no code or transactions at this block.
 
 ## Reviewer notes
 
 ### Mechanism
 
-SendtoClass (lines 1739-1766) requires !paused, the caller approved for all its Neophytes and owning tokenIds, then requires check(id, signature) == Verify (line 1745) and voucherIds[id] == 0. check (lines 1799-1801) calls _verify (lines 1803-1806), which recovers the signer with ECDSA.recover over the EIP-712 digest of id (_hash, lines 1808-1813). Verify is the private variable declared at line 1377 as 0x1479d797B8431d0D47F2e7A18d589dD67a4b7dc4 (storage slot 12 at the block); no function writes it, and the contract has no proxy or upgrade path. On a match the voucher id is consumed and each Neophyte is transferred from msg.sender into the contract and recorded to msg.sender in tokenIdOwners (lines 1760-1762). Under EIP-8151, ecrecover returns nothing when the recovered account has real code, so ECDSA.recover reverts and SendtoClass fails for a signer with real code; an EIP-7702 delegation still recovers. Holders lose the stake path and the signer does not lose. Because the holder must send SendtoClass (lines 1741-1743), the signer's account is not the caller and its code cannot run first to vouch for the holder's voucher. ReleaseNeo (lines 1768-1787) transfers a holder's staked Neophytes back to msg.sender with no signature. The path is live at the block: not paused, 149 Neophytes staked.
+SendtoClass (lines 1739-1766) requires !paused, the caller approved for all its Neophytes and owning tokenIds, then check(id, signature) == Verify (line 1745) and voucherIds[id] == 0. check (lines 1799-1801) calls _verify (lines 1803-1806), which recovers with ECDSA.recover over the EIP-712 digest of id. Verify is the private variable declared at line 1377 as 0x1479d797B8431d0D47F2e7A18d589dD67a4b7dc4 (slot 12); no function writes it, and there is no proxy or upgrade path. On a match each Neophyte moves from msg.sender into the contract and is recorded to msg.sender (lines 1760-1762). Under EIP-8151 ecrecover returns nothing for an account with real code, so ECDSA.recover reverts and SendtoClass fails; an EIP-7702 delegation still recovers. Holders lose the stake path, the signer does not; the holder sends SendtoClass, so the signer's code cannot run first to vouch. ReleaseNeo (lines 1768-1787) returns staked Neophytes with no signature, but line 1770 requires the caller's staked count minus those released to stay at or above its rooms rented in Rooms_renting_contract (0xd9f78832...47b7). Releaserooms there (line 1755) takes no signature, so a holder releases its rooms, then its Neophytes.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path: the only signature check is ECDSA.recover (line 1805); the source has no ERC-1271 call.
-- Ruled out: a setter or upgrade for Verify: the verified source names Verify only at its declaration (line 1377) and in the comparison (line 1745); the header facts show no proxy and upgradeable no.
-- Ruled out: verifySignature (lines 1815-1821) is a public pure helper comparing ecrecover with a caller-supplied expectedAddress; SendtoClass does not call it.
-- Ruled out: a holder path around the voucher: nft_entry is called only in SendtoClass; ReleaseNeo only withdraws staked Neophytes, and owner functions (togglePause, withdraw_runes, exit_safe, the setters) do not stake.
-- Ruled out: a sender other than the holder: lines 1741-1743 require msg.sender to own the Neophytes and approve this contract, and line 1762 moves msg.sender's Neophytes in, so the signer cannot send the checking call for a holder's tokens.
-- Ruled out: dormancy: not paused at the block (slot 2 low byte 0) and 149 Neophytes staked (nft.balanceOf and Total_Neo_In_Class both 149).
-- Ruled out: a signer with code today: the signer account has no code and nonce 0 at the block, so the key is presumed live.
+- Ruled out: an ERC-1271 path: the only signature check is ECDSA.recover (line 1805).
+- Ruled out: a setter or upgrade for Verify: it appears only at its declaration (line 1377) and in the comparison (line 1745); no proxy, upgradeable no.
+- Ruled out: verifySignature (lines 1815-1821) is a pure helper SendtoClass does not call.
+- Ruled out: a holder path around the voucher: nft_entry is called only in SendtoClass; owner functions do not stake.
+- Ruled out: a sender other than the holder: lines 1741-1743 and 1762 bind the caller's own Neophytes.
+- Ruled out: dormancy: not paused (slot 2 low byte 0) and 149 Neophytes staked (nft.balanceOf and Total_Neo_In_Class).
+- Ruled out: staked Neophytes locked: ReleaseNeo([178]) from 0xcdb9...1842 (one staked, one room) reverts "Please release Rooms first"; its Releaserooms([178]) succeeds; with its room count overridden to zero, ReleaseNeo succeeds.
+- Ruled out: a signer with code today: no code and nonce 0, so the key is presumed live.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: unfixed no-vouch -> third-party (PQ-17 rulings #3442, #3437; #4368).
+- 2026-12-23: action, What happens, Evidence 2 and notes say rooms are released first: ReleaseNeo line 1770 (second reading, #4897).

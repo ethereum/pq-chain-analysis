@@ -22,7 +22,7 @@ contract:
   admin: '0x6f94c46de2c5631d4a354bf00ae0d3b482feaca4'
 value:
   usd: 0
-  whose: users
+  whose: operator
   basis: held
 activity: {}
 impact: liveness
@@ -346,6 +346,7 @@ checks:
   says: the clone holds 0 ETH at the block
   for:
   - notes
+  - whose
 - id: ownerbal
   call: '0xac12d449223f86ea912d086e092bccd6197a12b6'
   fn: ownerBalance()((uint128,uint128))
@@ -384,6 +385,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card holds: referral mints need the fixed affiliate signer's ECDSA signature, set only at initialization in a fixed clone; the minter submits it and cannot make the signer vouch."
   claims: "505e9f975ce052dbe77b549feae06df410fb44ab03df26cca71bc9f27cf3434f"
+- who: "siriusthemaster:grok-20261223-4616, Grok"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,438,999: Archetype clone uses fixed ECDSA affiliateSigner, holds 0 ETH with affiliate fee 0, and mint proceeds credit owner and platform, so value.whose is operator."
+  claims: "13a6212232d8c263381eb4fc5dff856c8b42747566da3469fae82cfcb67c90bf"
 related: []
 ---
 
@@ -407,7 +414,7 @@ The address is a 45-byte EIP-1167 clone of Archetype implementation 0x7dc6ea61 (
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271 or a code-size branch: validateAffiliate only recovers with ECDSA and compares the address.
-- Ruled out: a way to replace the signer: config.affiliateSigner is written only by initialize, which already ran (initializable slot 1); no setter, no upgrade function, and the clone's target is fixed in its code.
+- Ruled out: a way to replace the signer: config.affiliateSigner is set only by initialize (slot 1 set); no setter, upgrade, or mutable clone target.
 - Ruled out: a fixed gas amount: ECDSA.recover passes gas() to ecrecover; the failure is the empty return, not gas.
 - Ruled out: the address is not in use: 13,812 tokens are minted, the owner and config are set; implementation 0x7dc6ea61 is not the card's address.
 - Ruled out: the path closed for good: public invite key 0 is full, but the owner (nonce 79) can set a new invite and the fee and discount are unlocked.
@@ -420,3 +427,4 @@ The address is a 45-byte EIP-1167 clone of Archetype implementation 0x7dc6ea61 (
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: set value.whose to operator (#4616).

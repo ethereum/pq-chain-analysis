@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 849
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gate shown by caller-with-code and caller-code-override; the code's other ETH sends go to the PlayerBook and the slot-0x0d fee address; no admin payout selector exists."
   claims: "443cd492c04315d6d495a4298e10f6c2e99d8fc8ab98ac5487a64e0e767e923e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read; whose users to mixed, by the operator's own accounts."
+  claims: "b39ef44ae59762072ba7f3159fa512dcbeacd268c244daf42ab23fdc9571ce5b"
 related:
 - contract-342fb83e-withdraw-needs-no-code
 checks:
@@ -159,6 +165,32 @@ checks:
   says: "the contract holds 0.5429 ETH"
   for:
   - "notes"
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b60bd606051116100b0577f630664340000000000000000000000000000000000000000000000000000000061010052606051610104526000610200526000610220526000610240526060610200602461010073b05d588c4852a9cb467cf9eded1f10130d48fad65afa156100aa5761020051610220510161024051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000078872dd5c4e9983'
+  says: 'a loop over all 189 player ids: 2 have vaults, 0.5428 ETH in all'
+  for:
+  - whose
+  - notes
+- id: operator-1
+  call: '0xb05d588c4852a9cb467cf9eded1f10130d48fad6'
+  data: '0x630664340000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a6b6b1962d95660000000000000000000000000000000000000000000000000000000000000000'
+  says: player 1 is 0xa78cd12e, whose vaults add up to 0.0469 ETH
+  for:
+  - whose
+  - notes
+- id: operator-1-code
+  bytecode: '0xb05d588c4852a9cb467cf9eded1f10130d48fad6'
+  has: a78cd12e5f2daf88023f0bfe119eac8b3f3dbc93
+  says: the game's running code names 0xa78cd12e
+  for:
+  - whose
+  - notes
 ---
 
 
@@ -180,9 +212,11 @@ The unverified runtime code pushes the selector 0x3ccfd60b of withdraw; the func
 ### Checks
 
 At block 26,664,000: withdraw called from WETH reverts with "sorry humans only"; from player 1 (no code, 337 transactions) it succeeds; with a state override that gives player 1 one byte of code it reverts with the same reason. getPlayerVaults(1) gives 0.0469 ETH. The contract holds 0.5429 ETH.
+- Whose: the operator's own accounts, named in the game's code: player 1 (0xa78cd12e, 0.0469 ETH). Together 0.0469 ETH, 8.6% of the 0.5429 ETH held, so mixed. All 189 player ids were read.
 
 ### History
 
 - 2026-12-20: read from the scan of caller-code gates on #3692 for #3914; scaffolded by tools/new_finding.py at block 26664000.
 - 2026-12-20: checked by parithosh:01a25a43-beea (#3947): code-size, player-id and balance checks added; wrong scan count dropped; related to the 342fb83e card.
 - 2026-12-20: #3960 read at block 26,670,000 (player ids 1-1500): 2 players owed 0.54281005 ETH; 0 refused today (0.00000000 ETH); 0 delegated, 0 contracts.
+- 2026-12-23: #4849: every player read; `whose` users to mixed, by the operator's own accounts.

@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 11564
-  whose: mixed
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -396,6 +396,25 @@ checks:
   says: "a loop over all ids: each address has its own id, and the game has the same address for it"
   for:
   - notes
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b6102f8606051116100b1577f63066434000000000000000000000000000000000000000000000000000000006101005260605161010452600061020052600061022052600061024052606061020060246101007358232003b3d18021acfc9213d27d6f8b72f4f0295afa156100ab5761020051610220510161024051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000090000000000000000000000000000000000000000000000000649ad35a109cb284'
+  says: 'a loop over all 760 players: 144 are owed 7.2493 ETH together'
+  for:
+  - whose
+  - notes
+- id: open-pot
+  call: '0x58232003b3d18021acfc9213d27d6f8b72f4f029'
+  data: '0x747dff42'
+  is: '0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000482e1b992789d6c5e3000000000000000000000000000000000000000000000000000000006b2681df000000000000000000000000000000000000000000000000000000006ae2cf3f00000000000000000000000000000000000000000000000000470de4df8201f30000000000000000000000000000000000000000000000000000000000001db2000000000000000000000000467320b0572fe86664a1b8f28f20c07f9f62c564000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016345785d8a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000619f1edfef2a08778'
+  says: the sixth value, the open pot, is 0.020000 ETH
+  for:
+  - whose
+  - notes
 sources:
 - who: "CPerezz:01a28342, Claude"
   date: 2026-12-19
@@ -414,6 +433,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The verified source shows withdraw as the only function that pays a player ETH, it goes to the caller's own id, and isHuman refuses any caller with code. The plain player call succeeds and the coded one reverts at the block. The book's writes, the other sends and the setters are each backed by a check."
   claims: "bda32ddd1e7afaf7a9ae0ba71c0bdc7a84ca63855f556d4e85e18b2c4e224120"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read; whose mixed to users."
+  claims: "90eb45fad18bf6163f4e7640362e19739f52f5cd20c5079ac5767cc65ce2ee36"
 related: []
 ---
 
@@ -431,16 +456,18 @@ This FoMo3D-style game keeps players' winnings, dividends and referral rewards a
 
 ### Mechanism
 
-withdraw (Rich3D.sol line 554) carries isHuman, which reads the code size of the caller and reverts with "Humans only" unless it is zero (lines 444-445). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 567 and 588). A player's address comes from the PlayerBook at 0x5d99e9AB040efa45DE99a44C8410Cf8f61Cc3101, a constant of the code (line 449). The game writes it itself only for a caller new to the game (lines 943 and 948); otherwise only the PlayerBook may set it (line 921), and it does so only with an id and the address that id was created for. The PlayerBook is unverified; its bytecode gives an address without an id the next number and stores the address under that new number, and no other write there touches a player's address. The other sends of ETH, in buyCore, endRound and distributeExternal (lines 761, 1000, 1005, 1075, 1096, 1102 and 1108), pay communityAddr_, FoundationAddr_, affAddr_, agentAddr_ and otherRich3D_ only. communityAddr_, FoundationAddr_, affAddr_ and agentAddr_ are set in the constructor at lines 517-520. otherRich3D_ was set through the admin's one-shot setter (lines 479-483) and holds 0x0cea1a3df6035f06dff9a83fcf1cc77711771654 at the block, so the setter is closed. When a round ends, a share of the pot goes to the operator (lines 986, 988, 1000 and 1005), so part of what the game holds is the operator's. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (Rich3D.sol line 554) carries isHuman, which reads the code size of the caller and reverts with "Humans only" unless it is zero (lines 444-445). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 567 and 588). A player's address comes from the PlayerBook at 0x5d99e9AB040efa45DE99a44C8410Cf8f61Cc3101, a constant of the code (line 449). The game writes it itself only for a caller new to the game (lines 943 and 948); otherwise only the PlayerBook may set it (line 921), and it does so only with an id and the address that id was created for. The PlayerBook is unverified; its bytecode gives an address without an id the next number and stores the address under that new number, and no other write there touches a player's address. The other sends of ETH, in buyCore, endRound and distributeExternal (lines 761, 1000, 1005, 1075, 1096, 1102 and 1108), pay communityAddr_, FoundationAddr_, affAddr_, agentAddr_ and otherRich3D_ only. communityAddr_, FoundationAddr_, affAddr_ and agentAddr_ are set in the constructor at lines 517-520. otherRich3D_ was set through the admin's one-shot setter (lines 479-483) and holds 0x0cea1a3df6035f06dff9a83fcf1cc77711771654 at the block, so the setter is closed. When a round ends, a share of the pot goes to the operator (lines 986, 988, 1000 and 1005); the open pot is under 0.02 ETH, so the money is the players'. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
 - At block 26,663,900: withdraw called from WETH reverts with "Humans only"; from player 676 (0xae844101bf3b0f6af0e86093d0bd80e03105035b), which has no code and has sent 9 transactions, it succeeds. Its vaults: 0.86897 ETH. Player 667 (0xbf6554783aed99b39a27e60fc456a983dbeaac8b) already holds an EIP-7702 delegation and is refused today with 0.007876 ETH in its vaults; 2 delegated players with a balance in all.
 - PlayerBook: its bytecode was walked with symbolic values and every storage write listed. The same walk of NTech3D's verified PlayerBook gives its source's writes. One write stores a player's address, in the function that creates ids.
 - Every id was read at the block: each address has its own id, and the game stores the same address.
+- Whose: the operator's part is 12% of the open pot (0.02000 ETH) plus nothing in its own accounts (0.0000 ETH): 0.03% of the 7.3819 ETH held, so users. Of 760 players, 144 are owed 7.2493 ETH.
 
 ### History
 
 - 2026-12-19: found as a selector cousin of carded PQ-26 games and read on #3658; scaffolded by tools/new_finding.py at block 26663900.
 - 2026-12-19: #3682: left a candidate; its PlayerBook has no verified source, so whether it writes an address only to the id it creates for it is not established here.
 - 2026-12-22: #3778: confirmed; the PlayerBook question is answered from its bytecode.
+- 2026-12-23: #4849: every player read; `whose` mixed to users.
