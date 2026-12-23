@@ -1,10 +1,10 @@
 ---
 id: contract-8e0bd1fc-fixed-signer
 format: 2
-title: Players cannot join this game once its invite keys take real code
+title: Players cannot join this game once its signing keys take real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until an invite key's account takes real code; the keys are fixed and players cannot make them vouch.
+justification: Works until a signing key's account takes real code; the keys are fixed and players cannot make them vouch.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 unfixed: third-party
-action: Deploy a game whose signing keys a function can replace, before any invite key's account takes real code.
+action: Deploy a game whose signing keys a function can replace, before any signing key's account takes real code.
 evidence_level: bytecode
 checks:
 - id: play-fn
@@ -95,6 +95,41 @@ checks:
   says: and it is marked used in the slot-10 mapping
   for:
   - notes
+- id: set-key
+  call: "0x8e0bd1fcfd05729e5ef527d1a65b17b0091560c5"
+  data: '0xf0fea651000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000dcb4d00000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000041d81bd0805a12b4eb6b134a0843b819e387239f3cd8be1347696e2ac22dcdc2645749bb09b3cd18ffe1602c5080f8bf4782f469c32526e14458bae9f8e706bebd1c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111122'
+  at: 26638213
+  override:
+    '0x8e0bd1fcfd05729e5ef527d1a65b17b0091560c5':
+      stateDiff:
+        '0x9547d66e81e0673b948514bb528e78d6f60c4ebc65be9aa8eaf76f0fde119cba': '0x0000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x'
+  says: a join signed by a test key passes when that key is marked in the slot-9 set
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: unset-key
+  call: "0x8e0bd1fcfd05729e5ef527d1a65b17b0091560c5"
+  data: '0xf0fea651000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000dcb4d00000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000041d81bd0805a12b4eb6b134a0843b819e387239f3cd8be1347696e2ac22dcdc2645749bb09b3cd18ffe1602c5080f8bf4782f469c32526e14458bae9f8e706bebd1c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111122'
+  at: 26638213
+  reverts_with: '0x7ab9fa8d'
+  says: the same join is refused when the key is not in the set
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: ended
+  call: "0x8e0bd1fcfd05729e5ef527d1a65b17b0091560c5"
+  data: '0xf0fea651000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000dcb4d00000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000041d81bd0805a12b4eb6b134a0843b819e387239f3cd8be1347696e2ac22dcdc2645749bb09b3cd18ffe1602c5080f8bf4782f469c32526e14458bae9f8e706bebd1c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111122'
+  reverts_with: '0xd5ef09ba'
+  says: at the block a join is refused because the game has ended
+  for:
+  - evidence-3
+  - notes
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: real code recovers nothing unless its own code vouched; EIP-7702 delegations recover
@@ -120,13 +155,15 @@ This USDC game lets a player in only with a message signed by one of a set of ke
 
 - [The signed function](https://etherscan.io/address/0x8e0bd1fcfd05729e5ef527d1a65b17b0091560c5#code) requires the recovered signer to be in the key set at slot 9; no function writes that mapping and there is no proxy.
 - A [signed call](https://etherscan.io/tx/0x608e715d9f7b941f02d550e34c18e74c91536a5f7ac2b7a6a2a7f63dde950c3a) was sent by a player and recovered to another key.
-- The [game](https://etherscan.io/address/0x8e0bd1fcfd05729e5ef527d1a65b17b0091560c5) holds 0.000000 USDC at the block.
+- The [game](https://etherscan.io/address/0x8e0bd1fcfd05729e5ef527d1a65b17b0091560c5) holds no USDC at the block: its admin ended it. The admin can fund and reopen it.
 
 ## Reviewer notes
 
 ### Mechanism
 
 The signed function recovers the signer, requires its bit in the slot-9 mapping and an unused bit in the slot-10 mapping, sets the slot-10 bit and registers the caller for a 30-minute session. The runtime writes slots 0 to 6 and other mappings, never slot 9, so only the constructor set the keys. A constant admin is compared with the caller in the owner functions. Players send the call; they lose entry when a key does not vouch, and cannot make it vouch: third-party.
+
+The game is closed at the block: after two joins the admin ended it and took the rest of the pot, and a join is refused before any signature check. The admin can fund it again (0xcab22861), which opens it with the same key set, three of the five keys unused. So it is dormant, not retired.
 
 ### Checks
 
@@ -142,11 +179,11 @@ The signed function recovers the signer, requires its bit in the slot-9 mapping 
 
 ### Questions
 
-- Whether players hold the invite keys themselves, which would make each its holder's own credential, and how many unused keys remain: the constructor arguments were not read.
-- Whether the game is still in use: it holds no USDC at the block, and the sample key is spent.
+- Who holds the five keys. They were set by the constructor and each works once; the first two joins used the fourth and the fifth. If the operator hands each one to a player as an invite, the player is the signer and can make it vouch, and the third-party reading fails. The chain does not show it.
 - Copies of this code are in the census; they go to tools/copies.py once this entry is confirmed.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the bytecode and the state at the block; filed on the lead's ruling there that the game's server keys gate players third-party, whose money it is aside.
+- 2026-12-23: read for task #4723. Joins were run with a test key in and out of the key set; the state at the block is added. Kept a candidate: who holds the keys is open.

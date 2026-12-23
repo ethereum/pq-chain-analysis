@@ -24,7 +24,7 @@ contract:
   admin: "0xb62f784b34c3a2dc2c5807e51228e68da4423080"
 value:
   usd: 2
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -108,6 +108,32 @@ checks:
   is: empty
   says: 'that account has no code at the block'
   for: [notes]
+- id: deposit-1
+  tx: '0xbc86eb1e9b24dd5c7e25b1a6d08c5892ebd6bbd293b5107645ea359943768ba1'
+  to: '0xb73a996487265b33c9a4104c38b04e5015a55c72'
+  ok: true
+  says: '0x74a07611, a payee of the records, put ETH in'
+  for: [whose, notes]
+- id: deposit-2
+  tx: '0xd4db976fc28052cf54ed3b3c54bbdd093f6a2767c51daf74714eb38bf6fda359'
+  to: '0xb73a996487265b33c9a4104c38b04e5015a55c72'
+  ok: true
+  says: '0x77adb5f9, a payee of the records, put ETH in'
+  for: [whose, notes]
+- id: names-another
+  call: '0xb73a996487265b33c9a4104c38b04e5015a55c72'
+  data: '0xbf5eeb8b00000000000000000000000000000000000000000000000000005af3107a4000000000000000000000000000111111111111111111111111111111111111112200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x62394a62c72dd67adcbd96b2bd3dad17a3cdff98'
+  is: '0x'
+  says: 'the contract''s proposer can record a new payment of 0.0001 ETH to any account it names'
+  for: [notes]
+- id: takes-back
+  call: '0xb73a996487265b33c9a4104c38b04e5015a55c72'
+  data: '0x24600fc3'
+  from: '0x62394a62c72dd67adcbd96b2bd3dad17a3cdff98'
+  is: '0x'
+  says: 'the admin can take the whole balance by a direct call'
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2a021-f3ac-71c7-9abe-86b0b68c8b1a, DeepSeek"
   date: 2026-12-23
@@ -132,7 +158,7 @@ This contract holds ETH recorded for beneficiaries and pays each one only when i
 
 Runtime (8,301 bytes, unverified). Function 0xb6c6c700(uint256, address) requires its sender to be the stored operator (0xb62f784b…, slot 0); it reads the record at that index, marks it claimed, pays the stored payee `transfer(amount)` and a stored fee receiver, then moves a token. Solidity's `transfer` reverts the whole call when the payee refuses the 2,300-gas stipend, so one coded beneficiary stops its own payout and the operator's call fails. The view 0x8f76ed0b(uint256) returns the record: payee, amount, flags, another address and a timestamp; eleven records are stored (slot 6). Records 5 to 7 and 9 to 10 name 0x77adb5f9 for 0.0001 ETH each; the others name 0x1b54ade4…, 0x74a07611… and 0xa582b28b…. No function lets a payee claim; 0x24600fc3 withdrawFunds lets the operator take the whole balance, and role setters (0xead2531e, 0x4cf8792f, 0x54cae22e, 0x74040acf, 0x01456728) move the roles.
 
-At the block: balance 0.001504 ETH; the operator called the payout twice in the window (records 9 and 10, blocks 26,527,009 and 26,527,026). The contract was deployed in block 26,477,036.
+At the block: balance 0.001504 ETH; the operator called the payout twice in the window (records 9 and 10, blocks 26,527,009 and 26,527,026). The contract was deployed in block 24,419,254.
 
 ### Checks
 
@@ -144,9 +170,10 @@ At the block: balance 0.001504 ETH; the operator called the payout twice in the 
 
 ### Questions
 
-- Whose ETH the records hold is not established: the record payees are four accounts with no code, and whether they are users or the operator's own wallets is not shown.
+- Whether this is the pattern at all. The payee of a record is an account the contract's proposer names; an approver approves the record and the operator sends it. If a payee's account refuses the transfer, the proposer can record the payment again to another account, and the admin can take the balance back; both calls pass at the block. PQ-40 excludes a payout to a recipient the signers name, for that reason. A reader for #4723 thinks the same applies here and the entry is not affected; the lead decides.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4675: filed as a candidate under PQ-40 from the scan of contracts that made 2,300-gas pushes; the operator's payout reverts once the payee refuses the stipend.
+- 2026-12-23: read for task #4723. Whose ETH it is, is answered: payees such as 0x74a07611 and 0x77adb5f9 put ETH in by plain transfers and were paid out later. Not confirmed: the payee is named by the contract's proposer, who can name another account. The lead is asked.

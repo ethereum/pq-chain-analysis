@@ -1,10 +1,10 @@
 ---
 id: contract-b8d0dea6-fixed-signer
 format: 2
-title: Players cannot join this game once its invite keys take real code
+title: Players cannot join this game once its signing keys take real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until an invite key's account takes real code; the keys are fixed and players cannot make them vouch.
+justification: Works until a signing key's account takes real code; the keys are fixed and players cannot make them vouch.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin:
 value:
   usd: 710
@@ -31,7 +31,7 @@ activity:
   last:
 impact: liveness
 unfixed: third-party
-action: Deploy a game whose signing keys a function can replace, before any invite key's account takes real code.
+action: Deploy a game whose signing keys a function can replace, before any signing key's account takes real code.
 evidence_level: bytecode
 checks:
 - id: play-fn
@@ -81,6 +81,40 @@ checks:
   for:
   - what
   - evidence-2
+- id: set-key
+  call: "0xb8d0dea6079ab0646be6293fcb820740bc19424b"
+  data: '0xe27b0e8700000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000501c9b000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000013000000000000000000000000000000000000000000000000000000000000004128654475adb765d603e5f8e8a8c75444ac813bcfcdf00cde8315a854921459c9269e72782e8edefc136f0c4acda299e617603139d1a1f3185d84561da3fae7401c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111122'
+  at: 26680000
+  override:
+    '0xb8d0dea6079ab0646be6293fcb820740bc19424b':
+      stateDiff:
+        '0x9547d66e81e0673b948514bb528e78d6f60c4ebc65be9aa8eaf76f0fde119cba': '0x0000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x'
+  says: a join signed by a test key passes when that key is marked in the slot-9 set
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: unset-key
+  call: "0xb8d0dea6079ab0646be6293fcb820740bc19424b"
+  data: '0xe27b0e8700000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000501c9b000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000013000000000000000000000000000000000000000000000000000000000000004128654475adb765d603e5f8e8a8c75444ac813bcfcdf00cde8315a854921459c9269e72782e8edefc136f0c4acda299e617603139d1a1f3185d84561da3fae7401c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111122'
+  at: 26680000
+  reverts_with: '0x7ab9fa8d'
+  says: the same join is refused when the key is not in the set
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: no-upgrade
+  selector: "0xb8d0dea6079ab0646be6293fcb820740bc19424b"
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: no upgrade function in the runtime code
+  for:
+  - upgradeable
+  - notes
 - id: amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: real code recovers nothing unless its own code vouched; EIP-7702 delegations recover
@@ -114,11 +148,13 @@ This USDC game lets a player in only with a message signed by one of a set of ke
 
 The signed function recovers the signer, requires its bit in the slot-9 mapping and an unused bit in the slot-10 mapping, sets the slot-10 bit and registers the caller for a 30-minute session. The runtime writes slots 0 to 6 and other mappings, never slot 9, so only the constructor set the keys. A constant admin is compared with the caller in the owner functions. Players send the call; they lose entry when a key does not vouch, and cannot make it vouch: third-party.
 
+The game is open at the block: nineteen of the twenty keys are unused, and a join by a new player passes when its signature is by a key in the set. A join pays the player the amount named in the signed message (5.250203 USDC in the one so far).
+
 ### Checks
 
 - eth_getCode at block 26,680,000: 20,813 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- not a proxy: no DELEGATECALL in the code itself (the byte the tool saw is in a data table after the code); no upgrade selector
 - owner() and admin() at block 26,680,000: no answer
 - Sourcify and Routescan for 0xb8d0dea6079ab0646be6293fcb820740bc19424b: not verified
 - value at block 26,680,000: 0.00 ETH + 1 priced token = $710
@@ -128,10 +164,11 @@ The signed function recovers the signer, requires its bit in the slot-9 mapping 
 
 ### Questions
 
-- Whether players hold the invite keys themselves, which would make each its holder's own credential, and how many unused keys remain: the constructor arguments were not read.
+- Who holds the twenty keys. They were set by the constructor and each works once; the one join used the sixteenth. If the operator hands each one to a player as an invite, the player is the signer and can make it vouch, and the third-party reading fails. The chain does not show it.
 - Copies of this code are in the census; they go to tools/copies.py once this entry is confirmed.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the bytecode and the state at the block; filed on the lead's ruling there that the game's server keys gate players third-party, whose money it is aside.
+- 2026-12-23: read for task #4723. Joins were run with a test key in and out of the key set; the state at the block is added. Kept a candidate: who holds the keys is open.
