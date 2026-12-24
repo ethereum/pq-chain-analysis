@@ -487,6 +487,12 @@ reviews:
     OwnableValidator.addOwner (account = msg.sender) or Nexus.installModule on itself (onlyEntryPointOrSelf passes
     for msg.sender == address(this)), so another owner or validator is added before the account takes real code,
     with no signature recovered.'
+- who: "skylenet:T-01a2a69f-0114-703f-b48f-f43505647ac2, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: From the account, OwnableValidator.addOwner adds a test key (selfadd-owner) and installModule installs a test validator (selfinstall); ERC-1271 accepts a listed owner, and the delegation still recovers."
+  claims: "d2920fd56f32fb77e19d78a74ab5f1479690f465f93242cc75a8b623f10c7b5e"
 related: []
 ---
 ## What happens
@@ -508,7 +514,7 @@ EOA (nonce 1) delegated to Nexus 0x000000000032ddc... (Nexus 1.2.0). validateUse
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 13 addresses run this code.
-- Ruled out: own-address-only logic: Nexus's own-address recoveries (initializeAccount 316/332, PREP mode) need a delegation or an uninitialized account; the gate is OwnableValidator's owner list, which addOwner extends (v-add, v-add-sender, selfadd-owner) and a module replaces (n-install, selfinstall); filed as PQ-17.
+- Ruled out: own-address-only logic: Nexus's own-address recoveries (initializeAccount 316/332, PREP mode) need a delegation or an account not yet initialized; the gate is OwnableValidator's owner list, which addOwner extends (v-add, v-add-sender, selfadd-owner) and a module replaces (n-install, selfinstall); filed as PQ-17.
 - Ruled out: ERC-1271 route: a v=0 signature asks the account itself, running the same validator and owner list.
 - Ruled out: use: no call in 90 days; last activity 2026-08-06 (block 25,697,863).
 - Ruled out: the fixed caller moving funds without a signature: it calls Permit2's permitWitnessTransferFrom with a Mandate witness (caller-permit2, caller-permit, caller-witness); the account's ERC-1271 routes to OwnableValidator and its key (v-1271, v-config, cs-ecdsa, realcode-ok/other); as real code that fails.

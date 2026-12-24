@@ -341,6 +341,12 @@ reviews:
   note: 'fixed: the holder sends a transaction from the account address to itself while it is still a delegation,
     calling addOwnerAddress (or addOwnerPublicKey); onlyOwner passes for msg.sender == address(this), so another
     owner is added before the account takes real code, with no signature recovered.'
+- who: "skylenet:T-01a2a69f-0114-703f-b48f-f43505647ac2, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With the proxy code at the account, addOwnerAddress from the account adds a test key as owner (selfadd) and ERC-1271 accepts a stored owner's key (realcode-ok); the delegation still recovers."
+  claims: "a47de7c103eb6c616e2384674a6d01d25af86fd05861a9b0d05c9589983fa0d2"
 related: []
 ---
 ## What happens

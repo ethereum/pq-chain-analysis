@@ -256,6 +256,12 @@ reviews:
   note: 'fixed: the holder sends a transaction from the account address to itself while it is still a delegation,
     calling updateFallbackSignerData; wrapNativeFunction lets the account itself call it (ModularAccountBase 658-660),
     so another signer is stored before the account takes real code, with no signature recovered.'
+- who: "skylenet:T-01a2a69f-0114-703f-b48f-f43505647ac2, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With the delegate code at the account, updateFallbackSignerData from the account stores a test key (selfsigner); ERC-1271 accepts a stored signer's key (realcode-ok), and the delegation still recovers."
+  claims: "15df20eae3dfb9edd9a38badeb8826a422e7e849e85263d9432b7edce5ba4608"
 related: []
 ---
 ## What happens

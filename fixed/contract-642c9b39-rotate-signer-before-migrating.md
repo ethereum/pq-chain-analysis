@@ -288,6 +288,12 @@ reviews:
   note: 'fixed: the holder sends a transaction from the account address to itself while it is still a delegation,
     calling addValidator; onlySelf passes for msg.sender == address(this) (WalletCore.sol 57, 147-151), so another
     validator is registered before the account takes real code, with no signature recovered.'
+- who: "skylenet:T-01a2a69f-0114-703f-b48f-f43505647ac2, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With WalletCore's code at the account, addValidator from the account registers a test validator (selfval); ERC-1271 accepts the account's own key (realcode-own), and the delegation still recovers."
+  claims: "b5fc0bef726078495eaa4780f721ab0a130f5d06b39be698e1ae79a0f675e6d0"
 related: []
 ---
 ## What happens
