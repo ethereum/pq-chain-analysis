@@ -285,7 +285,7 @@ reviews:
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "fixed: the sender loses or earns the sale, so it calls the wallet first. sends and loses or earns by the call, so it can call the signer's wallet first and the signer's wallet vouches."
+  note: "fixed: the buyer sends a purchase and the seller can send an auction's sale, and each loses the sale when the other's signature fails, so it can call the signer's wallet first and that wallet vouches."
 - who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
   date: 2026-12-24
   by: ai-assisted

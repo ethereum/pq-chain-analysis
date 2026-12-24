@@ -221,7 +221,7 @@ reviews:
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "fixed: the sender loses the rental or earns the rent, so it calls the wallet. sends and loses or earns by the call, so it can call the signer's wallet first and the signer's wallet vouches."
+  note: "fixed: the borrower who sends the call loses the rental when the lender's signature fails, and a lender who sends it loses the rent, so either can call the signer's wallet first and that wallet vouches."
 - who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
   date: 2026-12-24
   by: ai-assisted
