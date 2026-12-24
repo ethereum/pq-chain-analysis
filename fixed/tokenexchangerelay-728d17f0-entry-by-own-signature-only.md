@@ -4,8 +4,7 @@ format: 2
 title: Users whose accounts take real code can no longer swap through this relay
 status: confirmed
 severity: INFORMATIONAL
-justification: A swap needs the user's ECDSA signature, and a forwarder sends it, so a user with real code cannot
-  vouch.
+justification: "Breaks only if the signer moves to real code; the forwarder earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -23,7 +22,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell users their signed swaps fail here once their account takes real code; an EIP-7702 delegation keeps
   working.
 evidence_level: source
@@ -72,7 +70,30 @@ checks:
   has: info.tokenSell.safeTransferFrom(info.from, address(this), totalTokens);
   says: after the check the relay pulls the user's tokens, swaps them and pays the bought token to the user
   for:
+  - justification
   - what
+- id: fee-to-sender
+  source: '0x728d17f0b9aedb39ce5628739845390c7883d5c8'
+  file: contracts/TokenExchangeRelay.sol
+  lines:
+  - 203
+  - 208
+  has: 'uint256 fee = address(this).balance; if (fee > 0) { (success, ) = payable(msg.sender).call{value: fee}(""); require(success, "TER13"); }'
+  says: exchange sends the leftover ETH to msg.sender, the forwarder that sent the call
+  for:
+  - what
+  - justification
+- id: fee-tokens
+  source: '0x728d17f0b9aedb39ce5628739845390c7883d5c8'
+  file: contracts/TokenExchangeRelay.sol
+  lines:
+  - 234
+  - 242
+  has: 'uint256 balance = address(this).balance; if (balance > 0) { (success, ) = payable(msg.sender).call{value: balance}(""); require(success, "TER18"); } info.tokenSell.safeTransfer(msg.sender, info.tokenSell.balanceOf(address(this)));'
+  says: exchange also sends the leftover token balance to the forwarder that sent the call
+  for:
+  - what
+  - justification
 - id: grant
   source: '0x728d17f0b9aedb39ce5628739845390c7883d5c8'
   file: contracts/TokenExchangeRelay.sol
@@ -203,12 +224,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: exchange needs FORWARDER_ROLE of its sender (155) and ecrecover equal to info.from (110-143, 171); two forwarders without code hold the role at the block, and no other function swaps."
   claims: "cf73cb5de17e5e2d39468ca7083df714359ec666aa71718032ac64bed006055b"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the forwarder sends the call and earns the leftover ETH and tokens (checks fee-to-sender, fee-tokens), so it can call the user's wallet first and the wallet vouches for the signature."
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the forwarder earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "f038c824f3659ab0b8461fd16f011888823bf73428de5cdf9cb5b831319fd435"
 related: []
 ---
 
 ## What happens
 
-This relay swaps a user's approved tokens when ecrecover returns that user for the signed swap. Once the user's account takes real code, the swap reverts; an EIP-7702 delegation keeps working. The sender must hold the forwarder role, so a user without it cannot send the swap and vouch in it.
+This relay swaps a user's approved tokens when ecrecover returns that user for the signed swap. The forwarder sends the call and earns the leftover ETH and tokens, so it can call the user's wallet first, whose code vouches; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -219,7 +251,7 @@ This relay swaps a user's approved tokens when ecrecover returns that user for t
 
 ### Mechanism
 
-exchange (lines 154-257) checks the deadline, requires hasRole(FORWARDER_ROLE, msg.sender) (155), an allowance from info.from (164) and _verifySignature(info.from, hash, info.sig) (171). _verifySignature (110-143) recovers with ecrecover, with no gas amount set, and compares the result with info.from. The nonce then rises, the user's tokens are pulled (175), swapped through the 0x proxy, and the bought token goes to info.from (220-232). The signature is used in the call that checks it. The path has no pause; the deadline is chosen per swap. At the block the deployer 0x120903a6 and 0xb7855c71 both hold the forwarder role and have no code, and the deployer holds the admin role, so it can add forwarders with setupForwarders (145-149). The 0x proxy still has an implementation for transformERC20. The last recovery in the census is the swap of 10 USDT at block 17,491,021 (June 2023); whether the relay was used later was not established. Under the amended EIP-8151 the user's own code would have to run before the check in the forwarder's transaction.
+exchange (lines 154-257) checks the deadline, requires hasRole(FORWARDER_ROLE, msg.sender) (155), an allowance from info.from (164) and _verifySignature(info.from, hash, info.sig) (171). _verifySignature (110-143) recovers with ecrecover, with no gas amount set, and compares the result with info.from. The nonce then rises, the user's tokens are pulled (175), swapped through the 0x proxy, and the bought token goes to info.from (220-232). The signature is used in the call that checks it. The path has no pause; the deadline is chosen per swap. At the block the deployer 0x120903a6 and 0xb7855c71 both hold the forwarder role and have no code, and the deployer holds the admin role, so it can add forwarders with setupForwarders (145-149). The 0x proxy still has an implementation for transformERC20. The last recovery in the census is the swap of 10 USDT at block 17,491,021 (June 2023); whether the relay was used later was not established. The forwarder sends the call and earns the leftover ETH and tokens (checks fee-to-sender, fee-tokens); under the owner's sender ruling it can call the user's wallet first, whose code vouches: covered by the amended EIP-8151.
 
 ### Checks
 
@@ -227,6 +259,7 @@ exchange (lines 154-257) checks the deadline, requires hasRole(FORWARDER_ROLE, m
 - Ruled out: an ERC-1271 path: _verifySignature has only ecrecover (lines 110-143) and neither isValidSignature selector is in the runtime code.
 - Ruled out: a direct call that places the swap here: exchange is the only function that swaps, and it needs the signature even when the sender is the user.
 - Ruled out: a user who can vouch: a user the admin makes a forwarder could send the swap itself and vouch in it; no user has that by default.
+- Covered by the amended text: the forwarder sends the call and earns the leftover ETH and tokens (checks fee-to-sender, fee-tokens), so it can call the user's wallet first, whose code vouches.
 - Ruled out: a closed path: two forwarders and an admin are live at the block, and the 0x proxy still answers for transformERC20.
 - Ruled out: locked funds: tokens stay in the user's wallet until a swap pulls them, and the same call pays the bought token out (lines 175, 220-232).
 - Ruled out: a rated issue: ecrecover gets no fixed gas amount, and no signature is checked again later.
@@ -235,3 +268,4 @@ exchange (lines 154-257) checks the deadline, requires hasRole(FORWARDER_ROLE, m
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged by the sender ruling: the forwarder earns the fee, so it calls the user's wallet first; covered, moves to fixed/.

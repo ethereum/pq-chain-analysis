@@ -4,7 +4,7 @@ format: 2
 title: Signed dYdX orders fail for makers whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a maker moves its account to real code; it can still approve orders by a direct call.
+justification: "Breaks only if the signer moves to real code; the taker loses the deal, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell makers to approve open orders with approveOrder before their accounts take real code, and new orders
   the same way after.
 evidence_level: source
@@ -165,6 +164,7 @@ checks:
   says: a Solo trade is sent by the taker account's owner or an operator for it
   line: 5157
   for:
+  - justification
   - what
 - id: solo-operator
   source: '0x1e0447b19bb6ecfdae1e4ae1694b0c3659614e4e'
@@ -280,7 +280,19 @@ checks:
     block
   is: 0x
   for:
+  - justification
   - what
+- id: fill-check
+  source: '0xcd81398895bea7ad9eff273aeffc41a9d83b4dad'
+  file: CanonicalOrders.sol
+  lines:
+  - 1555
+  - 1557
+  has: verifySignature(orderInfo, data); verifyOrderInfo(
+  says: the fill checks the maker's signature before the trade, so the fill reverts if it fails
+  for:
+  - what
+  - justification
 - id: bad-sig
   call: '0x1e0447b19bb6ecfdae1e4ae1694b0c3659614e4e'
   from: '0xf809e07870dca762b9536d61a4fbef1a17178092'
@@ -402,12 +414,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. dYdX v1's canonical orders: the maker signs, only the taker's side sends the fill through SoloMargin, and approveOrder does the same without a signatur"
   claims: "c48064087fa04a9652e313776d36b0302c561747f3d5c21b8c66b75373e0db95"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the taker's side sends the fill and loses the trade if the maker's signature fails (checks solo-taker, full-fill, fill-check), so it can call the maker's wallet first and the wallet vouches for the signature."
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the taker loses the deal, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "a349ecf86870315e538dca726ef5da9aefbbdc8ea756cf7d5d9c155bd62d2382"
 related: []
 ---
 
 ## What happens
 
-Traders can sign orders that dYdX's Solo margin contract fills for one set taker. This path is open, but the taker has sent nothing since November 2021. If a maker's account takes real code, its signed orders fail. It cannot vouch: the taker's side sends the fill. Direct approval still works.
+Traders can sign orders that dYdX's Solo margin contract fills for one set taker. The taker's side sends the fill and loses the trade if the maker's signature fails, so it can call the maker's wallet first. The path is open; the taker has sent nothing since 2021. Direct approval still works.
 
 ## Evidence
 
@@ -419,21 +442,23 @@ Traders can sign orders that dYdX's Solo margin contract fills for one set taker
 
 ### Mechanism
 
-Solo's operate runs _trade, which requires the sender to be the taker account's owner or operator (SoloMargin.sol 5157) and, for the maker's account, only that this contract is an operator (5158; it is a global operator at the block). Solo then calls getTradeCost here (CanonicalOrders.sol 1533-1584, onlySolo). That requires g_isOperational, then verifySignature (1748-1776): an order with status Null needs a 66-byte typed signature whose plain ecrecover result equals makerAccountOwner; an order with status Approved skips it. verifyOrderInfo (1781-1886) then requires the taker account's owner to be g_taker, which the owner can replace with setTakerAddress. Under EIP-8151 a maker with real code no longer recovers, so an unapproved order reverts with "Order invalid signature". The maker can instead call approveOrder (1508-1514), or approve through Solo's call action (callFunction, 1593-1617), and cancel with cancelOrder, all without a signature here. The fill is sent for the taker, so the maker's wallet has not run first and cannot vouch unless the taker's side chooses to call it: no-vouch.
+Solo's operate runs _trade, which requires the sender to be the taker account's owner or operator (SoloMargin.sol 5157) and, for the maker's account, only that this contract is an operator (5158; it is a global operator at the block). Solo then calls getTradeCost here (CanonicalOrders.sol 1533-1584, onlySolo). It requires g_isOperational, then verifySignature (1748-1776): an order with status Null needs a 66-byte typed signature whose ecrecover equals makerAccountOwner; an Approved order skips it. verifyOrderInfo (1781-1886) requires the taker account's owner to be g_taker, which the owner can replace with setTakerAddress. Under EIP-8151 a maker with real code no longer recovers, so an unapproved order reverts with "Order invalid signature". The maker can instead call approveOrder (1508-1514) or approve through Solo's call action (1593-1617), and cancel with cancelOrder, without a signature here. The taker's side sends the fill and loses the trade if the maker's signature fails (checks solo-taker, full-fill, fill-check); under the owner's sender ruling it can call the maker's wallet first, whose code vouches: covered by the amended EIP-8151.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: a path that is closed: g_isOperational is true, Solo still lists this contract as a global operator, and a whole Solo operation sent from the taker address fills orders signed by a throwaway key at the block. The ETH and DAI markets are marked closing, but Solo then refuses only operations that raise total borrowing.
-- Ruled out: a taker that is gone for good: the taker's account sent its last transaction in block 13,533,013 (2021-11-01); it still has no code and can send, and the owner can name another taker with setTakerAddress.
-- Ruled out: an ERC-1271 or code-size branch: the recovery is a plain ecrecover (lines 1244-1249) and its result is compared directly.
-- Ruled out: the maker sending the fill itself: Solo refuses a sender that is not an operator for the taker's account, and this contract refuses a taker account that is not g_taker's. The cited fill went through a global operator of Solo, sent by the taker itself.
-- Ruled out: a signature relied on earlier and checked later: the taker trades in the same call that checks the signature, and the maker can cancel an order before that with cancelOrder.
+- Ruled out: a closed path: g_isOperational is true, Solo lists this contract as a global operator, and a whole Solo operation sent from the taker address fills orders signed by a throwaway key at the block; the closing markets refuse only operations that raise borrowing.
+- Ruled out: a taker gone for good: the taker's account sent its last transaction in block 13,533,013 (2021-11-01); it still has no code and can send, and the owner can replace it with setTakerAddress.
+- Ruled out: an ERC-1271 or code-size branch: the recovery is plain ecrecover (lines 1244-1249), compared directly.
+- Ruled out: the maker sending the fill itself: Solo refuses a sender that is not an operator for the taker's account, and this contract refuses a taker account that is not g_taker's; the cited fill was sent by the taker itself.
+- Ruled out: a signature relied on earlier: the taker trades in the same call that checks the signature, and the maker can cancel with cancelOrder.
 - Ruled out: funds locked: only the order's fill depends on the signature; traders' balances are kept in Solo.
-- Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which sets no gas amount.
-- Ruled out: a stored signing key: g_taker is compared with the taker account's owner, never with a recovered address.
+- Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which sets none.
+- Ruled out: a stored signing key: g_taker is compared with the taker account's owner, not a recovered address.
+- Covered by the amended text: the taker's side sends the fill and loses the trade if the maker's signature fails (checks solo-taker, full-fill, fill-check), so it can call the maker's wallet first.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged by the sender ruling: the taker loses the deal, so it calls the maker's wallet first; fixed/.

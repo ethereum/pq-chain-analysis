@@ -4,8 +4,7 @@ format: 2
 title: Plasma's relayed swaps are refused for users whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Only a user with real code loses relayed swaps; only a relayer can send them, so no vouch. Direct
-  swaps stay open.
+justification: "Breaks only if the signer moves to real code; the relayer earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -25,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell users, before their accounts take real code, to swap by calling the router's multiRoute themselves,
   with ETH for gas.
 evidence_level: source
@@ -105,6 +103,16 @@ checks:
   - 132
   for:
   - what
+  - justification
+- id: fee-line
+  source: '0x382d923d11652205b40ae3c1e2ec4c30c9dcb6ab'
+  file: contracts/GasStation.sol
+  line: 132
+  has: uint256 spentTokens = exchange.swapTokensToETH(token, totalFeeInEth, maxFeeInTokens, msg.sender, txSender);
+  says: the relay fee in ETH is paid to msg.sender, the relayer that sent the call
+  for:
+  - what
+  - justification
 - id: permit-opt
   source: '0x382d923d11652205b40ae3c1e2ec4c30c9dcb6ab'
   file: contracts/GasStation.sol
@@ -435,12 +443,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. The third Plasma gas station, which a live router trusts: the user signs a swap, only an approved relayer can send it, and the router's own multiRoute"
   claims: "325e1a8089ac040ae14e85155128c68df8e9c1d32b8a0a4feba90ec6c26a2830"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the relayer sends the call and earns the relay fee paid to it in ETH (check fee-line), so it can call the user's wallet first and the wallet vouches for the signature."
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the relayer earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "f410273ced585606870cd9cee9a8dbf97ce4c54b6a4a9e18fa8e17676034e089"
 related: []
 ---
 
 ## What happens
 
-Approved relayers can send users' signed swaps to Plasma's router, for a fee in tokens. This path is open. A user with real code is refused: only a relayer can send the call, so the user cannot vouch in it itself. The user can still swap at the router directly, with ETH for gas.
+Approved relayers can send users' signed swaps to Plasma's router, for a fee in tokens that the exchange pays them in ETH. A user whose account takes real code can have the relayer call its wallet first, whose code vouches; the user can still swap at the router directly, with ETH for gas.
 
 ## Evidence
 
@@ -452,27 +471,29 @@ Approved relayers can send users' signed swaps to Plasma's router, for a fee in 
 
 ### Mechanism
 
-sendTransaction (GasStation.sol 105-137) is onlyFeePayer (FeePayerGuard.sol 11-15): an approved relayer that is also tx.origin. _verify (160-167) runs first, recovers the EIP-712 request with ecrecover (LondonTxSupport.sol 27-47) and requires the user named in it. The signed call is then made with the user's address appended (153-158), which the router reads as the user. The user's fee tokens go to the exchange, which pays the relayer in ETH (125-132).
+sendTransaction (GasStation.sol 105-137) is onlyFeePayer (FeePayerGuard.sol 11-15): an approved relayer that is also tx.origin. _verify (160-167) runs first, recovers the EIP-712 request with ecrecover (LondonTxSupport.sol 27-47) and requires the user named in it. The signed call is made with the user's address appended (153-158), which the router reads as the user. The user's fee tokens go to the exchange, which pays the relayer in ETH (125-132).
 
-The user signs and loses the relayed path; the relayer sends the call, and nothing here runs the user's code before the check: no-vouch. This is about users who are not relayers.
+The user signs and loses the relayed path; the relayer sends the call and earns the relay fee in ETH (check fee-line), so under the owner's sender ruling it can call the user's wallet first, whose code vouches: covered by the amended EIP-8151. This is about users who are not relayers.
 
 Direct call: multiRoute on the router takes its caller as the user when that caller is not the gas station (GasStationRecipient.sol 34-45). The user then needs ETH for gas and a token approval to the router.
 
-State: the exchange, the fee token list, the approver and a relayer are set, and the router names this address. With a test user's USDC and approvals set by override, the signed swap completes. That simulation charges the relayer no gas; the one relayer shown holds about 0.00002 ETH, too little for a swap until it is topped up. A signed request with PPAY as fee token has completed here at some time: its gas record, written only at the end of sendTransaction, is not zero. When is not established. The owner can change the relayers, the exchange, the token list and the approver, not the signature check.
+State: the exchange, the fee token list, the approver and a relayer are set, and the router names this address. With a test user's USDC and approvals set by override, the signed swap completes; the simulation charges the relayer no gas, and the one relayer shown holds about 0.00002 ETH, too little for a swap until topped up. A signed request with PPAY as fee token has completed here at some time: its gas record is not zero; when is not established. The owner can change the relayers, the exchange, the token list and the approver, not the signature check.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for users with real code: _verify compares ecrecover directly (GasStation.sol 164-166).
 - Ruled out: the user sending its own request: it reverts unless the user is an approved relayer (simulated).
-- Ruled out: a second required signature: the token permit is optional (146-151); the simulated request passes with empty approval data and an earlier approval. A permit is checked by the token, not here.
+- Ruled out: a second required signature: the token permit is optional (146-151); the simulated request passes with empty approval data and an earlier approval.
+- Covered by the amended text: the relayer sends the call and earns the relay fee in ETH (check fee-line), so it can call the user's wallet first, whose code vouches.
 - Ruled out: a closed path or a retired copy: the router trusts this address at the block and the simulated request completes.
 - Ruled out: another signed function here: only sendTransaction calls _verify.
-- Ruled out: funds locked: this contract keeps no record of user deposits; a refused request leaves the tokens in the user's account.
-- Ruled out: a fixed gas amount: the recovery is a plain Solidity ecrecover call, which forwards all gas.
-- Ruled out: a signature another party relied on: it is checked in the same transaction that makes the swap, and a refused request moves nothing.
+- Ruled out: funds locked: this contract keeps no user deposits; a refused request leaves the tokens in the user's account.
+- Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards all gas.
+- Ruled out: a signature relied on earlier: it is checked in the transaction that makes the swap, and a refused request moves nothing.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged by the sender ruling: the relayer earns the fee, so it calls the user's wallet first; covered, moves to fixed/.
