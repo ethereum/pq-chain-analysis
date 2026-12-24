@@ -26,7 +26,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: third-party
 action: "Keep the signer's account free of real code; else first upgrade to a new key, or call releaseSignature, which opens the mint to anyone."
 evidence_level: source
 checks:
@@ -240,6 +239,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releaseSignature (RugStubs.sol:446-451): only a default admin (the owner is one) sets signatureReleased, never unset; mint then skips the key check (604-615); no key is replaced"
   claims: "023ac0e7c5baf43fbd93b76d791c592e5393fcf046a72ff92190b3085be8d039"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the mint (RugStubs.sol 604-615) is the only call that checks the signer: setStubsURI (167) and setTokenURI (186) take no signature. The owner holds the default-admin role and can call releaseSignature (446-451) at any time; the buyer's same mint then passes without the signature. Same test as fairxyzpolygonzkevm-2bd938cf (#4979, #5111)."
 related: []
 ---
 
@@ -271,3 +275,4 @@ mint (RugStubs.sol 577-656) has no caller check: the buyer sends it. While signa
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: the action names releaseSignature, an owner setting: it switches the signature check off and does not replace the key, so the card stays unfixed: third-party (lead, #4641).
+- 2026-12-24: to fixed/ (#5111): the mint is the only signed path, and the owner can switch its check off by a direct call; the lead's test of that day.
