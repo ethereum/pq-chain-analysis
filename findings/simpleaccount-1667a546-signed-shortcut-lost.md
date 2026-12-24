@@ -194,6 +194,20 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: handleops-refused
+  call: '0x433709009b8330fda32311df1c2afa402ed8d009'
+  data: '0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xca11bde05977b3631167028862be2a173976ca11'
+  reverts_with: '0xab143c06'
+  says: "EntryPoint v0.9 refuses a bundle sent by a caller with code (Multicall3)"
+  for: [what]
+- id: handleops-plain
+  call: '0x433709009b8330fda32311df1c2afa402ed8d009'
+  data: '0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  is: '0x'
+  says: "the same bundle from an account without code runs"
+  for: [what]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -228,12 +242,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the recovery in validateUserOp compares ECDSA with the stored owner; the signer is not the sender and its code cannot run first, so unfixed no-vouch holds, and the direct path keeps working"
   claims: "c118f3257ba9d1216159dddbd1ae573bbcc4bd889030b99ee1da47f11e8a18d9"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: still no-vouch: the signer's own wallet can't send the operation and vouch first, as the card's checks and text now say"
+  claims: "1c902116e48c5dbd52c1c1828f243686deda00d5e88941b3f02ad0fa6f05302f"
 related: []
 ---
 
 ## What happens
 
-This SimpleAccount runs user operations signed with ECDSA by its owner; the owner can also call execute directly. If the owner's account takes real code, they stop: the recovery runs before any code of the owner. An EIP-7702 delegation keeps working.
+This SimpleAccount runs user operations its owner signs with ECDSA, or the owner's own calls. If the owner's account takes real code, signed operations fail: EntryPoint v0.9 refuses a sender with code, so the owner's wallet can't send them and vouch first. Direct calls still work.
 
 ## Evidence
 
@@ -262,3 +282,4 @@ The address is an ERC-1967 proxy of SimpleAccount 0xf8d5d4ca16dbb5ad3029bf218903
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-24: #5002: still `no-vouch`: the entry point refuses a sender with code.
