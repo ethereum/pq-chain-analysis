@@ -1,0 +1,234 @@
+---
+id: beaconproxy-7d55c86e-signer-upgrade-only
+format: 2
+title: Token rewards claims stop if the one rewards key moves to real code
+status: candidate
+severity: INFORMATIONAL
+justification: Claims break only if the rewards key's account takes real code; only a beacon upgrade replaces that key.
+category: migration-notice
+pattern: PQ-17
+study:
+as_of: 2026-12-23
+block: 26690000
+contract:
+  address: "0x7d55c86e487f2b89d6b1604e5260de771f7b81ed"
+  name: "BeaconProxy"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x7d55c86e487f2b89d6b1604e5260de771f7b81ed#code
+  proxy_of: "0xbf34b99aa2e64594edc8ba6a44449c41a8514ca9"
+  copies: 1
+  family:
+  upgradeable:
+  admin: "0x9c9800ea23ea152b57dc9f2d2e0d85b2fc027c44"
+value:
+  usd: 20
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+unfixed: third-party
+action: Upgrade the beacon to code with a replaceable rewards signer before the rewards key's account takes real code.
+evidence_level: bytecode
+checks:
+- id: signer-cmp
+  bytecode: '0xca21fdc7d2cce82bc2534e861bb26bd57463ce40'
+  has: 3373d23430aa3546c245c03ec1d3a2ab5d80cd98607e6112fd8287878787612ee9565b73ffffffffffffffffffffffffffffffffffffffff1614
+  says: claimRewards puts the caller and the constant 0xd23430aa on the stack, recovers the voucher's signer and compares
+    the two for equality
+  for:
+  - action
+  - evidence-1
+  - justification
+  - what
+- id: claim-revert
+  call: '0x7d55c86e487f2b89d6b1604e5260de771f7b81ed'
+  fn: claimRewards(uint256,uint8,bytes32,bytes32)()
+  args:
+  - 1
+  - 27
+  - '0x47fd89a9fc2d6119131d7ad57adc16d3890931e989ca9ef3d4dec3128d55726f'
+  - '0x2cac51c6a1880798d7590e90c18a1544080dd42b24baf43b61a9ac18448c2ee1'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: Invalid signer
+  says: a valid signature by another key is refused with 'Invalid signer'
+  for:
+  - evidence-1
+  - what
+- id: pay-caller
+  bytecode: '0xca21fdc7d2cce82bc2534e861bb26bd57463ce40'
+  has: 61154873ffffffffffffffffffffffffffffffffffffffff831682612fc456
+  says: after the claim is recorded, claimRewards sends the amount to the caller through the sendValue routine
+  for:
+  - what
+- id: send-all
+  bytecode: '0xca21fdc7d2cce82bc2534e861bb26bd57463ce40'
+  has: 5f8273ffffffffffffffffffffffffffffffffffffffff16826040515f6040518083038185875af1
+  says: the sendValue routine forwards all remaining gas with the ETH
+  for:
+  - notes
+- id: sell-pays-caller
+  bytecode: '0xca21fdc7d2cce82bc2534e861bb26bd57463ce40'
+  has: 611f733383612fc456
+  says: sell sends the sale proceeds to the caller through the same sendValue routine
+  for:
+  - notes
+- id: sell-open
+  call: '0x7d55c86e487f2b89d6b1604e5260de771f7b81ed'
+  fn: sell(uint256)()
+  args:
+  - 1
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: Sell amount exceeds owned amount
+  says: sell gets past the 'Public sale ended' check, so the sale is open
+  for:
+  - evidence-2
+- id: sale-balance
+  call: '0x7d55c86e487f2b89d6b1604e5260de771f7b81ed'
+  fn: saleBalance()(uint256)
+  is: 12998636281656234
+  says: the sale holds 0.012999 ETH
+  for:
+  - notes
+- id: eth-balance
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x7d55c86e487f2b89d6b1604e5260de771f7b81ed'
+  is: 13128622644472795
+  says: 'the token holds 0.013129 ETH: the sale balance plus the unclaimed rewards'
+  for:
+  - notes
+- id: rewards-total
+  storage: '0x7d55c86e487f2b89d6b1604e5260de771f7b81ed'
+  slot: '0x16'
+  is: '0x00000000000000000000000000000000000000000000000000007638cefb3831'
+  says: total rewards 129,986,362,816,561 wei
+  for:
+  - evidence-2
+- id: rewards-claimed
+  storage: '0x7d55c86e487f2b89d6b1604e5260de771f7b81ed'
+  slot: '0x17'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: no rewards claimed yet, so 129,986,362,816,561 wei remain
+  for:
+  - evidence-2
+- id: signer-eoa
+  code: '0xd23430aa3546c245c03ec1d3a2ab5d80cd98607e'
+  is: empty
+  says: the rewards key's account has no code at the block
+  for:
+  - justification
+  - what
+- id: signer-nonce
+  nonce: '0xd23430aa3546c245c03ec1d3a2ab5d80cd98607e'
+  is: 0
+  says: the rewards key has never sent a transaction
+  for:
+  - notes
+- id: clone-target
+  bytecode: '0x7d55c86e487f2b89d6b1604e5260de771f7b81ed'
+  has: 73bf34b99aa2e64594edc8ba6a44449c41a8514ca95af4
+  says: the address delegates every call to 0xbf34b99a
+  for:
+  - evidence-2
+  - proxy_of
+- id: beacon-imm
+  bytecode: '0xbf34b99aa2e64594edc8ba6a44449c41a8514ca9'
+  has: 7f00000000000000000000000066a70cb01de32048833a14eb65079564699f342c
+  says: 0xbf34b99a asks the beacon 0x66a70cb0 for its implementation and delegates to it
+  for:
+  - action
+  - evidence-2
+  - proxy_of
+- id: beacon-impl
+  call: '0x66a70cb01de32048833a14eb65079564699f342c'
+  fn: implementation()(address)
+  is: '0xca21fdc7d2cce82bc2534e861bb26bd57463ce40'
+  says: the beacon points at the code read here
+  for:
+  - action
+  - evidence-2
+  - proxy_of
+- id: beacon-owner
+  call: '0x66a70cb01de32048833a14eb65079564699f342c'
+  fn: owner()(address)
+  is: '0xcf967a708ffa3e0b4d285f29e1ba8852f7ed8382'
+  says: the beacon's owner
+  for:
+  - notes
+- id: beacon-upgrade-owner
+  call: '0x66a70cb01de32048833a14eb65079564699f342c'
+  data: '0x3659cfe6000000000000000000000000ca21fdc7d2cce82bc2534e861bb26bd57463ce40'
+  from: '0xcf967a708ffa3e0b4d285f29e1ba8852f7ed8382'
+  is: '0x'
+  says: upgradeTo succeeds when the beacon's owner calls it
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: beacon-upgrade-other
+  call: '0x66a70cb01de32048833a14eb65079564699f342c'
+  data: '0x3659cfe6000000000000000000000000ca21fdc7d2cce82bc2534e861bb26bd57463ce40'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0x118cdaa7'
+  says: upgradeTo reverts with OwnableUnauthorizedAccount for anyone else
+  for:
+  - justification
+- id: beacon-owner-nonce
+  nonce: '0xcf967a708ffa3e0b4d285f29e1ba8852f7ed8382'
+  min: 44
+  says: the beacon's owner is a live account that has sent transactions
+  for:
+  - action
+  is: 44
+- id: token-name
+  call: '0x7d55c86e487f2b89d6b1604e5260de771f7b81ed'
+  fn: name()(string)
+  is: DOGE
+  says: the token calls itself EMN
+  for:
+  - notes
+sources:
+- who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- emn-c2bc2bb5-signer-upgrade-only
+---
+
+## What happens
+
+This token pays a holder's ETH rewards when the holder submits a voucher signed by one rewards key written into its code. If that key's account takes real code, every claim fails until the beacon's owner installs new code; claimants cannot make the key vouch. An EIP-7702 delegation keeps working.
+
+## Evidence
+
+- The [contract's code](https://etherscan.io/address/0xca21fdc7d2cce82bc2534e861bb26bd57463ce40#code) compares the voucher's signer with one fixed address and reverts with "Invalid signer" otherwise.
+- This [token](https://etherscan.io/address/0x7d55c86e487f2b89d6b1604e5260de771f7b81ed) runs that code through a beacon whose owner can switch it; its sale is open and 0.00013 ETH of rewards is unclaimed.
+
+## Reviewer notes
+
+### Mechanism
+
+Same code as the card emn-c2bc2bb5-signer-upgrade-only; its reading of the code applies unchanged to this copy, which has its own state. Values at the block that differ from that card's: sale-balance 12998636281656234; eth-balance 13128622644472795; rewards-total 0x00000000000000000000000000000000000000000000000000007638cefb3831; rewards-claimed 0x0000000000000000000000000000000000000000000000000000000000000000; beacon-owner-nonce 44; token-name DOGE.
+
+### Checks
+
+- eth_getCode at block 26,690,000: 45 bytes
+- EIP-1167 clone of 0xbf34b99aa2e64594edc8ba6a44449c41a8514ca9 (fixed in the code)
+- the clone's target: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- owner() at block 26,690,000: 0x9c9800ea23ea152b57dc9f2d2e0d85b2fc027c44
+- Routescan for 0x7d55c86e487f2b89d6b1604e5260de771f7b81ed: verified, name BeaconProxy
+- Routescan for 0xbf34b99aa2e64594edc8ba6a44449c41a8514ca9: verified, name BeaconProxy
+- value at block 26,690,000: 0.01 ETH + 0 priced tokens = $20
+
+### History
+
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: a copy of the code of emn-c2bc2bb5-signer-upgrade-only, found by the search for copies of the PQ-17 cards' code (#5023).
