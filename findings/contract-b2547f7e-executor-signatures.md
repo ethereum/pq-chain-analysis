@@ -16,7 +16,7 @@ contract:
   project:
   label:
   code: verified
-  code_url: https://routescan.io/address/0x972e6f1b1a51a2b4b606a67eda298d479775e18b/contract/1/code
+  code_url: https://etherscan.io/address/0x972e6f1b1a51a2b4b606a67eda298d479775e18b#code
   proxy_of: "0x972e6f1b1a51a2b4b606a67eda298d479775e18b"
   copies: 1
   family:
@@ -191,6 +191,24 @@ checks:
   says: "the token is pumpBTC's governance token"
   for:
   - what
+- id: "no-direct"
+  source: "0x972e6f1b1a51a2b4b606a67eda298d479775e18b"
+  file: "contracts/Tunnel/TunnelContract.sol"
+  line: 37
+  has: "revert(\"Method upgradeToAndCall disabled. Use upgradeTunnel.\");"
+  says: "the public upgrade function is disabled"
+  for:
+  - upgradeable
+  - notes
+- id: "via-hub"
+  source: "0x972e6f1b1a51a2b4b606a67eda298d479775e18b"
+  file: "contracts/Tunnel/TunnelContract.sol"
+  lines: [30, 31]
+  has: "address newImplementation = ITunnelHub(HUB_ADDRESS).upgradeTunnel(getTunnelName(), IS_LOCK_MODE, version); UUPSUpgradeable.upgradeToAndCall(newImplementation, \"\");"
+  says: "upgradeTunnel installs the implementation the hub returns for that version"
+  for:
+  - upgradeable
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -203,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecdsa, members and mint lines with altered1 and altered2 show two of three executors gate the mint; set, threshold and minter read; upgrade and adm show the admin key"
   claims: "af157cea0f9089a4f0c325ade0d6b956a31bb6d98b30cd37f51941fc622fe33e"
+- who: "skylenet:T-01a2a9ad-bfb9-7300-b785-1e6b6dd40c1b, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecdsa, members and mint lines with altered1 and altered2 show two of three executors gate the mint; no-direct and via-hub settle the admin's only upgrade path"
+  claims: "1b97c9c2bbe53a46c000fdfc09e29d742591d7865922f72854edd930bcbac891"
 related: []
 ---
 
@@ -229,6 +253,7 @@ The proxy runs TunnelContract in mint mode. executeMint and executeBurn call _ch
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,700,000: no answer
 - Sourcify for 0xb2547f7e834be668bb64aed044b54074557a2ebe: verified, name DelayedERC1967Proxy
 - Routescan for 0x972e6f1b1a51a2b4b606a67eda298d479775e18b: verified, name TunnelContract (Sourcify none; Etherscan only a Similar Match)
+- Upgrade path: the most derived _authorizeUpgrade (TunnelContract.sol 34) is empty and the public upgradeToAndCall reverts (37), so the only upgrade is upgradeTunnel (29-31), the admin's, to the version the hub returns.
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a burn refund as a loss: cancelBurn returns a pending burn to its sender after 72 hours.
 
@@ -236,7 +261,3 @@ The proxy runs TunnelContract in mint mode. executeMint and executeBurn call _ch
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: checked by a second reader: executors, threshold and admin read; name and code taken from the verified source.
-
-### Questions
-
-- Is the implementation 0x972e6f1b1a51a2b4b606a67eda298d479775e18b upgradeable? The tool did not follow its upgrade path (cannot tell which _authorizeUpgrade is the most derived); upgradeable says yes until a person reads it.
