@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x56c76becf5a6838d097d0d5e88d2e20fffc47761#code
   proxy_of:
-  copies: 8
+  copies: 13
   family: "0x8c638826bd18c2ca0262dde0e392c0e75d34da466799d3ccb2555306e008a03e"
   upgradeable: "no"
   admin: "0x7ac328ebda09d27098e2c40d18bb9c39cb95bc34"
@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: send result dropped, buyer made lastPlayer, whole balance stored as jackpot (bytecode run, slot 13 = jackpot); push runs back it; the next round's winner takes it: funds-loss"
   claims: "c61fada3e360ea52e0a8daab6b13d6eab0c8913d812f684932fda569d378abe8"
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies set to 13 to match its copies list; checks pass at block 26,660,000."
+  claims: "c6d42f3dff0292a33013e88c9d02fdc11cc630ea5f930152c5166c815d5dd5c0"
 related: []
 ---
 
