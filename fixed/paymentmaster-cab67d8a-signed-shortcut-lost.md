@@ -4,8 +4,7 @@ format: 2
 title: Payers' relayed token transfers stop if their account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Only the signed relayed path stops; the payer can send tokens directly and cannot make its account
-  vouch.
+justification: Breaks only if the payer moves to real code; the receiver sends and is paid the tokens, so it calls the wallet first.
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -24,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Before a payer's account takes real code, send tokens directly with token.transfer or the unsigned batch
   transfer 0x317e248a.
 evidence_level: bytecode
@@ -192,8 +190,9 @@ checks:
   - 0x
   from: '0x1111111111111111111111111111111111111111'
   reverts_with: Only receiver can execute
-  says: a caller other than the request's receiver reverts
+  says: a caller other than the request's receiver reverts, so the receiver sends the call
   for:
+  - justification
   - what
 - id: empty
   call: '0xcab67d8ad332781ca2918591d927b1dfedffa6f2'
@@ -300,7 +299,7 @@ checks:
   override:
     '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2':
       code: '0x60003560e01c6318160ddd14601957366000600037366000fd5b600160005260206000f3'
-  says: after recovering the payer, the same call pulls the tokens with transferFrom(payer, receiver, amount)
+  says: after recovering the payer, the same call pulls the tokens with transferFrom(payer, receiver, amount), paying the receiver who sends
   for:
   - action
   - justification
@@ -355,12 +354,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeMetaTransfer (0x9716343a) recovers the EIP-712 payer with ecrecover and pulls tokens; direct transfer remains, and the receiver sends so the payer's code cannot run first to vouch."
   claims: "3a31013bcad1e22a3fee9556a10e03fc625f17aad3b947e165a8040a899a3495"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the receiver sends executeMetaTransfer and is paid the tokens, so it can call the payer's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the receiver sends executeMetaTransfer and is paid the tokens, so it can call the payer's wallet first; checks ok on node"
+  claims: "51795356e052a9c8e63c831a7efcd0830b35e1ca90bc7dac15165ab82d2501d9"
 related: []
 ---
 
 ## What happens
 
-Payers sign EIP-712 requests; receivers redeem them with executeMetaTransfer or a batch call. The contract recovers the payer with ecrecover in the call that pulls the tokens. If the payer's account takes real code, recovery returns nothing and the relayed path stops; direct transfer still works.
+Payers sign EIP-712 requests; receivers redeem them with executeMetaTransfer or a batch call. The receiver sends and is paid the tokens, so it can call the payer's wallet first. If the payer's account takes real code, recovery returns nothing and the relayed path stops; direct transfer still works.
 
 ## Evidence
 
@@ -372,21 +382,22 @@ Payers sign EIP-712 requests; receivers redeem them with executeMetaTransfer or 
 
 ### Mechanism
 
-executeMetaTransfer (selector 0x9716343a) takes a request (token, from, to, amount, nonce, deadline) and a signature; the batch function 0xe66ec5dc takes up to 20 of them. Both require msg.sender == to ("Only receiver can execute"). The checks are: isValidToken(token) (code, not blacklisted, totalSupply() > 0), block.timestamp <= deadline, nonces[from] == nonce, from and to nonzero and different, amount > 0. The digest is EIP-712 over the six fields with the contract's domain separator and ForwardRequest typehash. Recovery uses an ECDSA helper: it rejects s above the secp256k1 half-order, staticcalls address 0x01 (ecrecover), and requires the recovered address to equal from ("Invalid signature: wrong signer"); a failed recovery reverts with ECDSAInvalidSignature. It increments nonces[from] and calls token.transferFrom(from, to, amount). The code has no ERC-1271 selector and no upgrade or setter changes the check. Under EIP-8151 an account with real code makes ecrecover return nothing, so the call reverts and the relayed path stops for that payer; an EIP-7702 delegation still recovers. The payer keeps its tokens and can move them or revoke the allowance without migrating, and it can pay directly with token.transfer or the contract's unsigned batch transfer (0x317e248a), which calls transferFrom(msg.sender, recipient, amount). The receiver sends the transaction and the payer's account code cannot have run first in it, so the payer cannot make its account vouch.
+executeMetaTransfer (selector 0x9716343a) takes a request (token, from, to, amount, nonce, deadline) and a signature; the batch function 0xe66ec5dc takes up to 20 of them. Both require msg.sender == to ("Only receiver can execute"). The checks are: isValidToken(token) (code, not blacklisted, totalSupply() > 0), block.timestamp <= deadline, nonces[from] == nonce, from and to nonzero and different, amount > 0. The digest is EIP-712 over the six fields with the contract's domain separator and ForwardRequest typehash. Recovery uses an ECDSA helper: it rejects s above the secp256k1 half-order, staticcalls 0x01 (ecrecover), requires the recovered address to equal from ("Invalid signature: wrong signer"), and reverts with ECDSAInvalidSignature on failure. It increments nonces[from] and calls token.transferFrom(from, to, amount). The code has no ERC-1271 selector and no upgrade or setter changes the check. Under EIP-8151 an account with real code makes ecrecover return nothing, so the call reverts and the relayed path stops for that payer; an EIP-7702 delegation still recovers. The payer keeps its tokens and can move them or revoke the allowance without migrating; it can also pay directly with token.transfer or the contract's unsigned batch transfer 0x317e248a. The receiver sends the transaction and is paid the tokens (checks recv, transferfrom); under the owner's sender ruling it can call the payer's wallet first, whose code vouches: covered by the amended EIP-8151.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: no 0x1626ba7e or shifted selector, and the only signature check is ecrecover.
-- Ruled out: a fix by the owner: no upgrade selector; owner() is 0x320f07779c38da72ab29407bb8dc5275680d3536 (no code, nonce 306) can only withdraw funds, blacklist tokens and transfer ownership; none changes the signature check.
+- Ruled out: a fix by the owner: no upgrade selector; owner() is 0x320f0777...3536 (no code, nonce 306) can only withdraw funds, blacklist tokens and transfer ownership; none changes the check.
 - Ruled out: the payer's direct path: its tokens stay in its account, it can move them or revoke the allowance without migrating, and it can pay with token.transfer or the unsigned batch transfer 0x317e248a.
-- Ruled out: PQ-15 does not apply: the signature is checked in the same call that pulls the tokens (a relayed call), and the payer can take the request back without migrating; this is PQ-19.
-- Ruled out: a fixed-gas finding: the contract forwards all gas to ecrecover (GAS STATICCALL), so no fixed gas amount fails; no replay is cited.
+- Ruled out: PQ-15: the signature is checked in the same call that pulls the tokens (a relayed call), and the payer can take the request back without migrating; this is PQ-19.
+- Ruled out: a fixed-gas finding: the contract forwards all gas to ecrecover.
 - Ruled out: the batch function: selector 0xe66ec5dc has the same receiver gate and verification path (batch-gate).
-- Ruled out: other copies or a proxy: copies is 1, no DELEGATECALL and no EIP-1967 slots; this is the contract itself.
-- Ruled out: the amended vouch: the receiver sends the transaction and the payer's code cannot have run first in it, so the payer cannot vouch (unfixed: no-vouch).
+- Ruled out: other copies or a proxy: copies is 1, no DELEGATECALL and no EIP-1967 slots.
+- Covered by the amended text: the receiver sends executeMetaTransfer and is paid the tokens (checks recv, transferfrom), so it can call the payer's wallet first.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the receiver sends and is paid the tokens; covered, moves to fixed/.

@@ -4,8 +4,7 @@ format: 2
 title: Offers and bids signed by accounts with real code are refused
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Matters once a signer''s account has real code: the other party sends the trade, so the signer cannot
-  vouch.'
+justification: Breaks only if a signer moves to real code; the buyer or seller sends and loses the trade, so it calls the wallet first.
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -24,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Before making this contract the operator again, warn users that offers and bids signed by accounts with
   real code fail.
 evidence_level: source
@@ -70,6 +68,7 @@ checks:
   says: buyAsset checks the seller's signature before the trade
   for:
   - evidence-1
+  - justification
   - what
 - id: buy-caller
   source: '0x8322c710130b382bb8ea9224c95185aacc49bde3'
@@ -91,6 +90,7 @@ checks:
   says: executeBid checks the buyer's signature before the trade
   for:
   - evidence-2
+  - justification
   - what
 - id: bid-caller
   source: '0x8322c710130b382bb8ea9224c95185aacc49bde3'
@@ -109,6 +109,7 @@ checks:
   has: transferProxy.erc721safeTransferFrom(order.nftAddress, order.seller, order.buyer, order.tokenId);
   says: the NFT moves from the seller's own wallet, through the transfer proxy
   for:
+  - justification
   - notes
 - id: pay
   source: '0x8322c710130b382bb8ea9224c95185aacc49bde3'
@@ -117,6 +118,7 @@ checks:
   has: transferProxy.erc20safeTransferFrom(order.erc20Address, order.buyer, order.seller, fee.assetFee);
   says: every trade ends with a payment from the buyer's own wallet, through the transfer proxy
   for:
+  - justification
   - what
 - id: proxy
   call: '0x8322c710130b382bb8ea9224c95185aacc49bde3'
@@ -240,12 +242,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyAsset and executeBid compare ecrecover with the seller or buyer (110, 123) while the other party sends (174, 191); the proxy refuses this contract at the block and its owner can restore it."
   claims: "32397e570938ca0350b64c7bb8120be9e6b83235582ddca448f212ed1e198b8d"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the buyer sends buyAsset and the seller executeBid, each losing the trade if the signature fails, so it can call the signer's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the buyer sends buyAsset and the seller executeBid, each losing the trade if the signature fails, so it calls the signer's wallet first; checks ok on node"
+  claims: "73285bf54089c6abfe1156b06042bc99ea47106afc8b988f52e2c9f4a1037751"
 related: []
 ---
 
 ## What happens
 
-Sellers sign offers and buyers sign bids; the other party sends the trade. If the signer's account has real code, its signature is refused and it cannot vouch in that transaction. Trading here is off: the transfer proxy serves another contract until its owner switches it back.
+Sellers sign offers and buyers sign bids; the other party sends the trade. The buyer sends buyAsset and the seller executeBid, each losing the trade if the signature fails, so it can call the signer's wallet first. Trading is off: the proxy serves another contract until its owner restores this one.
 
 ## Evidence
 
@@ -257,13 +270,14 @@ Sellers sign offers and buyers sign bids; the other party sends the trade. If th
 
 ### Mechanism
 
-buyAsset (Trade.sol 170-178) checks the seller's signature (173, 110) and sets the buyer to the caller (174). executeBid (180-195) checks the buyer's signature (182-190, 123) and sets the seller to the caller (191). Both recover through getSigner, a plain ecrecover (98). The signer loses its offer or bid, and the counterparty sends the call without calling the signer's account first. tradeAsset (147-168) then moves the NFT and the payment between the two wallets through the transfer proxy fixed at deployment (66). At the block that proxy's operator is 0xB01Cab69, so each trade reverts at the proxy. The proxy's owner, an account without code that has sent transactions, can call changeOperator to restore this contract, so the path is dormant and not closed for good.
+buyAsset (Trade.sol 170-178) checks the seller's signature (173, 110) and sets the buyer to the caller (174). executeBid (180-195) checks the buyer's signature (182-190, 123) and sets the seller to the caller (191). Both recover through getSigner, a plain ecrecover (98). The signer loses its offer or bid; the buyer sends buyAsset and the seller executeBid, each losing the trade if the signature fails (checks buy-caller, bid-caller, pay), so under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151. tradeAsset (147-168) then moves the NFT and the payment between the two wallets through the transfer proxy fixed at deployment (66). At the block that proxy's operator is 0xB01Cab69, so each trade reverts at the proxy. The proxy's owner, an account without code that has sent transactions, can call changeOperator to restore this contract, so the path is dormant and not closed for good.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: getSigner has none (line 98).
 - Ruled out: a direct call that places an offer or a bid: none in Trade.sol. An account with real code can still take the other side directly: sell into a signed bid with executeBid, or buy a signed offer with buyAsset.
+- Covered by the amended text: the buyer sends buyAsset and the seller executeBid, each losing the trade if the signature fails (checks buy-caller, bid-caller, pay).
 - Ruled out: a path closed for good: the proxy's owner can restore this contract with one call (check restore).
 - Ruled out: a retired copy of code in use elsewhere: the dossier lists no copies; the operator at the block, 0xB01Cab69, is a proxy that runs a different market contract.
 - Ruled out: locked funds: the NFT and the payment stay in the parties' wallets until the trade (lines 149, 167).
@@ -272,3 +286,4 @@ buyAsset (Trade.sol 170-178) checks the seller's signature (173, 110) and sets t
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the buyer or seller sends and loses the trade; covered by the amended text, moves to fixed/.

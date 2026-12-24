@@ -4,7 +4,7 @@ format: 2
 title: Signed dYdX stop-limit orders fail for makers whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a maker moves its account to real code; it can still approve orders by a direct call.
+justification: Breaks only if the maker moves to real code; the taker sends the fill and loses the trade, so it calls the wallet first.
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell makers to approve open orders with approveOrder before their accounts take real code, and new orders
   the same way after.
 evidence_level: source
@@ -116,6 +115,7 @@ checks:
   says: a Solo trade is sent by the taker account's owner or an operator for it
   line: 5157
   for:
+  - justification
   - what
 - id: solo-operator
   source: '0x1e0447b19bb6ecfdae1e4ae1694b0c3659614e4e'
@@ -292,6 +292,7 @@ checks:
   is: 0x
   says: a whole Solo operation sent by a taker's owner fills an order on its maker's signature at the block
   for:
+  - justification
   - what
 - id: approved-fill
   call: '0x1e0447b19bb6ecfdae1e4ae1694b0c3659614e4e'
@@ -338,12 +339,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. dYdX v1's stop-limit orders: the maker signs, the taker's side sends the fill through SoloMargin, and approveOrder does the same without a signature: P"
   claims: "b6c16674ac501a98a5f8634fd698342168e1b514fd3b2e8df0d068a8e0e5c238"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the taker's owner or operator sends the fill through Solo and loses the trade if the signature fails, so it can call the maker's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the taker's account owner or operator sends the fill through Solo and loses the trade, so it calls the maker's wallet first; checks ok on node"
+  claims: "7ee9f14ee538956ecc68272583422a80a9d835581d2aa76ba0e2639088de40a2"
 related: []
 ---
 
 ## What happens
 
-dYdX traders can sign stop-limit orders that takers can fill through its Solo margin contract; this path is open. Once a maker's account takes real code, its signed orders cannot be filled. The taker's side sends the fill, so the maker cannot vouch in it. Approving orders directly still works.
+dYdX traders can sign stop-limit orders that takers fill through Solo margin; this path is open. The taker sends the fill and loses the trade if the signature check fails, so it can call the maker's wallet first. Approving orders directly still works.
 
 ## Evidence
 
@@ -355,7 +367,7 @@ dYdX traders can sign stop-limit orders that takers can fill through its Solo ma
 
 ### Mechanism
 
-Solo's operate runs _trade, which requires the sender to be the taker account's owner or operator (SoloMargin.sol 5157) and, for the maker's account, only that this contract is an operator (5158; it is a global operator at the block). Solo then calls getTradeCost here (StopLimitOrders.sol 1505-1554, onlySolo). That requires g_isOperational, then getOrderAndValidateSignature (1882-1925): an order with status Null needs a 66-byte typed signature whose plain ecrecover result equals makerAccountOwner; an order with status Approved skips the signature. Under EIP-8151 a maker with real code no longer recovers, so an unapproved order reverts with "Order invalid signature". The maker can instead call approveOrder (1480-1486), or approve through Solo's call action (callFunction, 1563-1585), and cancel with cancelOrder, all without a signature. The fill is sent for the taker, so the maker's wallet has not run first and cannot vouch unless the taker chooses to call it: no-vouch.
+Solo's operate runs _trade, which requires the sender to be the taker account's owner or operator (SoloMargin.sol 5157) and, for the maker's account, only that this contract is an operator (5158; it is a global operator at the block). Solo then calls getTradeCost here (StopLimitOrders.sol 1505-1554, onlySolo). That requires g_isOperational, then getOrderAndValidateSignature (1882-1925): an order with status Null needs a 66-byte typed signature whose plain ecrecover result equals makerAccountOwner; an order with status Approved skips the signature. Under EIP-8151 a maker with real code no longer recovers, so an unapproved order reverts with "Order invalid signature". The maker can instead call approveOrder (1480-1486), or approve through Solo's call action (callFunction, 1563-1585), and cancel with cancelOrder, all without a signature. The taker's account owner or operator sends the fill through Solo (checks solo-taker, solo-operator) and loses the trade if the maker's signature fails (check full-fill); under the owner's sender ruling it can call the maker's wallet first, whose code vouches: covered by the amended EIP-8151.
 
 ### Checks
 
@@ -363,6 +375,7 @@ Solo's operate runs _trade, which requires the sender to be the taker account's 
 - Ruled out: a path that is closed: g_isOperational is true, Solo still lists this contract as a global operator, and a test order signed by a throwaway key passes getTradeCost when called as Solo at the block. The ETH and DAI markets are marked closing, but Solo then refuses only operations that raise total borrowing. A whole signed fill sent through Solo by a test taker succeeds at the block.
 - Ruled out: an ERC-1271 or code-size branch: the recovery is a plain ecrecover (lines 1244-1249) and its result is compared directly.
 - Ruled out: the maker sending the fill itself: getTradeCost refuses any caller but Solo, and Solo wants the taker account's owner or operator. A maker could send a fill only against another Solo account it owns or operates, which is not a sale to an independent taker.
+- Covered by the amended text: the taker's owner or operator sends the fill through Solo and loses the trade if the signature fails (checks solo-taker, full-fill), so it can call the maker's wallet first.
 - Ruled out: a signature relied on earlier and checked later: the taker trades in the same call that checks the signature, and the maker can cancel an order before that with cancelOrder.
 - Ruled out: funds locked: only the order's fill depends on the signature; this contract holds no ETH or priced tokens, and traders' balances are kept in Solo.
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which sets no gas amount.
@@ -371,3 +384,4 @@ Solo's operate runs _trade, which requires the sender to be the taker account's 
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the taker sends the fill and loses the trade; covered by the amended text, moves to fixed/.

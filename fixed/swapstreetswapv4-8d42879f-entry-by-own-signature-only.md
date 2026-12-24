@@ -4,7 +4,7 @@ format: 2
 title: Makers whose accounts take real code can no longer place orders here
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a maker moves its own account to real code; its assets stay in its own account.
+justification: Breaks only if the maker moves to real code; the taker sends the fill and loses the trade, so it calls the wallet first.
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell makers that once their account has real code, orders they signed stop filling and they cannot place
   new ones.
 evidence_level: source
@@ -38,6 +37,7 @@ checks:
   for:
   - action
   - evidence-1
+  - justification
   - what
 - id: recover
   source: '0x8d42879fbf6b00182d88bc8daaaef3d2bfa6c6e4'
@@ -66,6 +66,7 @@ checks:
   says: the maker cannot send the fill of its own order
   for:
   - evidence-1
+  - justification
   - what
 - id: pull
   source: '0x8d42879fbf6b00182d88bc8daaaef3d2bfa6c6e4'
@@ -78,6 +79,17 @@ checks:
   - justification
   - what
   - whose
+- id: taker-gets
+  source: '0x8d42879fbf6b00182d88bc8daaaef3d2bfa6c6e4'
+  file: SwapStreetSwapV4.sol
+  lines:
+  - 4433
+  - 4434
+  has: _transferAssets(order.makerAssets, order.maker, msg.sender);
+  says: fillOrder moves the maker's assets to the taker who sends and the taker's to the maker
+  for:
+  - justification
+  - what
 - id: cancel
   source: '0x8d42879fbf6b00182d88bc8daaaef3d2bfa6c6e4'
   file: SwapStreetSwapV4.sol
@@ -170,12 +182,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok: fillOrder recovers the maker's ECDSA signature (line 4594) and refuses a fill the maker sends (line 4425), the code holds no ERC-1271 selector, assets move straight from the maker to the taker, and at the block the exchange is not paused and has filled 3 orders. Only a taker sends the checking call, so the maker's wallet code never runs first, and unfixed: no-vouch holds (the lead's ruling of 2026-12-21 on #4194)."
   claims: "7cac809eccdb9b1583ca42d334cbdb1f1dd40308f55be2f0c6957b23fce39ece"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the taker sends fillOrder and loses the trade if the maker's signature fails, so it can call the maker's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the taker sends fillOrder and loses the trade if the signature fails, so it can call the maker's wallet first; checks ok on node"
+  claims: "4e6717c5bf3eba8e4a3ec11fcb057b040a2514a03ffdb58c2f83a7524dc91110"
 related: []
 ---
 
 ## What happens
 
-This exchange swaps tokens and NFTs when a taker sends an order its maker signed with ECDSA; it is not paused and has filled 3 orders. A maker whose account takes real code can no longer trade: the taker sends every fill, so the maker's wallet cannot vouch first.
+This exchange swaps tokens and NFTs when a taker sends an order its maker signed with ECDSA; it is not paused and has filled 3 orders. The taker sends every fill and loses the trade if the signature fails, so it can call the maker's wallet first. A maker can still cancel orders by a direct call.
 
 ## Evidence
 
@@ -186,7 +209,7 @@ This exchange swaps tokens and NFTs when a taker sends an order its maker signed
 
 ### Mechanism
 
-fillOrder (lines 4424-4441) refuses a call from the order's maker (line 4425), hashes the order with EIP-712 and calls _validateOrder (line 4428). _validateOrder (lines 4582-4610) checks expiry, the order's status, the maker's cancelled salts, the asset and royalty counts and the assets, then requires ECDSA.recover(hash, sig) == order.maker (line 4594); the library calls ecrecover (line 840) and has no ERC-1271 branch. fillOrder then marks the order filled and moves the maker's assets from the maker's own account to the taker, and the taker's assets to the maker, by transferFrom/safeTransferFrom (lines 4433-4434), plus WETH royalties. No function places or approves an order by a direct call, so a maker's only way in is its ECDSA signature. Under EIP-8151 a maker with real code recovers nothing and its orders revert with InvalidSignature. cancelOrder (line 4444) and cancelSalt/cancelSalts (lines 4452-4467) work by msg.sender, so a maker can still cancel; the taker side needs no signature. The owner (an EOA with an EIP-7702 delegation, nonce 1,729) can pause and invalidate orders but cannot place one. Not paused at the block; totalOrdersFilled is 3.
+fillOrder (lines 4424-4441) refuses a call from the order's maker (line 4425), hashes the order with EIP-712 and calls _validateOrder (line 4428). _validateOrder (lines 4582-4610) checks expiry, the order's status, the maker's cancelled salts, the asset and royalty counts and the assets, then requires ECDSA.recover(hash, sig) == order.maker (line 4594); the library calls ecrecover (line 840) and has no ERC-1271 branch. fillOrder then marks the order filled and moves the maker's assets from the maker's own account to the taker, and the taker's assets to the maker, by transferFrom/safeTransferFrom (lines 4433-4434), plus WETH royalties. No function places or approves an order by a direct call, so a maker's only way in is its ECDSA signature. Under EIP-8151 a maker with real code recovers nothing and its orders revert with InvalidSignature. The taker sends fillOrder and loses the trade if the signature fails (lines 4433-4434 move the maker's assets to the taker and the taker's to the maker (check taker-gets)); under the owner's sender ruling it can call the maker's wallet first, whose code vouches: covered by the amended EIP-8151. cancelOrder (line 4444) and cancelSalt/cancelSalts (lines 4452-4467) work by msg.sender, so a maker can still cancel; the taker side needs no signature. The owner (an EOA with an EIP-7702 delegation, nonce 1,729) can pause and invalidate orders but cannot place one. Not paused at the block; totalOrdersFilled is 3.
 
 ### Checks
 
@@ -195,9 +218,10 @@ fillOrder (lines 4424-4441) refuses a call from the order's maker (line 4425), h
 - Ruled out: a direct way to place an order: the external functions are fillOrder, cancelOrder, cancelSalt(s), views and owner functions; none records an order without the maker's signature.
 - Ruled out: a proxy or unused implementation: no delegatecall, the address runs its own code, is not paused and has filled 3 orders.
 - Ruled out: a rated finding: the recovery forwards all gas (Solidity ecrecover), and no replay or trace is listed for this address; nothing fails with nobody migrating.
-- Ruled out: unfixed: third-party, as the row's earlier note proposed: only the maker loses, and only the chance to trade (impact liveness); the maker's assets stay in its account and it can cancel directly, so the card follows the other signed-order notices without unfixed.
+- Covered by the amended text: the taker sends fillOrder and loses the trade if the maker's signature fails (checks selfill, taker-gets), so it can call the maker's wallet first.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the taker sends the fill and loses the trade; covered by the amended text, moves to fixed/.

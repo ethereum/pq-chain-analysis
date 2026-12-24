@@ -4,8 +4,7 @@ format: 2
 title: Escrow depositors whose accounts take real code can no longer pay an agent
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Breaks only for a depositor with real code: the agent sends the claim, so it cannot vouch; the refund
-  stays open.'
+justification: 'Breaks only if the depositor moves to real code; the agent sends the claim and is paid, so it calls the wallet first.'
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -25,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell depositors to let open deposits be claimed or refunded before moving their accounts to real code.
 evidence_level: source
 checks:
@@ -84,6 +82,7 @@ checks:
   says: the claim pays the agent that sent it
   for:
   - evidence-1
+  - justification
   - what
 - id: passes-sender
   source: '0x9c0711739a9869a5fb89063211fb8a9d80f24d68'
@@ -93,6 +92,15 @@ checks:
   says: the claimer that is paid is the sender of the call
   for:
   - evidence-1
+  - justification
+  - what
+- id: claim-fee
+  storage: '0xfbbc47e86768fd896cc71b2b5717d0eae27f2152'
+  slot: '0x797aa6e5e353a4c329529950a0c7896fea4c401147fe5d4cd29357d7278aaae1'
+  is: '0'
+  says: the claim fee rate is 0 at the block, so the claimer is paid the whole deposit
+  for:
+  - justification
   - what
 - id: refund-sender
   source: '0x9c0711739a9869a5fb89063211fb8a9d80f24d68'
@@ -313,12 +321,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. An escrow diamond: a depositor signs, the agent named in the signature claims the deposit, and the depositor loses that payment path once its account h"
   claims: "ab97b5cc52961804fdf4d8e773ed7b3269036605612c6437743ecdaeec896602"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the agent sends claimWithSignature and is paid the deposit less the fee, so it can call the depositor's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: claimWithSignature recovers the depositor and pays the sender-agent, who can call the depositor's wallet first; refund stays direct; checks ok on node"
+  claims: "2e4b29f9b579b88a5f6a03163c810cc5f4ab83a71ec72e1822955f967e28ff7c"
 related: []
 ---
 
 ## What happens
 
-This escrow pays a deposit to an agent when the agent submits the depositor's ECDSA signature. If the depositor's account takes real code, that claim fails, and the depositor cannot vouch in the agent's call. The depositor gets the deposit back by a direct call once it expires. The path is open.
+This escrow pays a deposit to an agent when the agent submits the depositor's ECDSA signature. The agent sends the claim and is paid the deposit less the fee, so it can call the depositor's wallet first. The depositor gets the deposit back by a direct call once it expires. The path is open.
 
 ## Evidence
 
@@ -330,7 +349,7 @@ This escrow pays a deposit to an agent when the agent submits the depositor's EC
 
 ### Mechanism
 
-The address is an ERC-2535 diamond that delegates each function to a facet. claimWithSignature (EscrowFacet, lines 212-255) loads the deposit, builds an EIP-712 digest that names msg.sender as the agent, recovers the signer with ECDSA.recover and requires it to equal the deposit's sender (lines 241-242). _finalizeClaim then records the claim against the agent's stake and pays the agent (lines 281-335). Under EIP-8151 the recovery returns nothing for a depositor with real code, and ECDSA.recover reverts. An EIP-7702 delegation keeps recovering. No other function pays an agent from a deposit. refund (lines 258-277) returns an expired deposit to its depositor by a direct call; a deposit lasts at most one day. Path state at the block: open. The contract is not paused, prices are read from a live oracle, and the lowest agent tier may claim up to 10 USDT; an agent needs free stake worth 103% of the deposit, which any account can add. No ETH or USDT deposit is open at the block, so the path is idle. The owner can change the facets.
+The address is an ERC-2535 diamond that delegates each function to a facet. claimWithSignature (EscrowFacet, lines 212-255) loads the deposit, builds an EIP-712 digest that names msg.sender as the agent, recovers the signer with ECDSA.recover and requires it to equal the deposit's sender (lines 241-242). _finalizeClaim then records the claim against the agent's stake and pays the agent (lines 281-335). Under EIP-8151 the recovery returns nothing for a depositor with real code, and ECDSA.recover reverts. An EIP-7702 delegation keeps recovering. No other function pays an agent from a deposit. The claimer sends the call and is paid the deposit (the claim fee is 0 at the block; checks pays-agent, passes-sender, claim-fee); under the owner's sender ruling it can call the depositor's wallet first, whose code vouches: covered by the amended EIP-8151. refund (lines 258-277) returns an expired deposit to its depositor by a direct call; a deposit lasts at most one day. Path state at the block: open. The contract is not paused, prices are read from a live oracle, and the lowest agent tier may claim up to 10 USDT; an agent needs free stake worth 103% of the deposit, which any account can add. No ETH or USDT deposit is open at the block, so the path is idle. The owner can change the facets.
 
 ### Checks
 
@@ -338,6 +357,7 @@ The address is an ERC-2535 diamond that delegates each function to a facet. clai
 - Ruled out: an ERC-1271 path for depositors with code: claimWithSignature has none (lines 212-255) and the facet holds no isValidSignature selector.
 - Ruled out: a direct call for the same act: no routed function lets a depositor release a deposit to an agent; refund only returns it to the depositor.
 - Ruled out: the depositor sending the claim itself: the digest names the sender as the agent and the sender is paid, so a depositor can only claim its own deposit back to itself.
+- Covered by the amended text: the claimer sends claimWithSignature and is paid the deposit (checks pays-agent, passes-sender, claim-fee), so it can call the depositor's wallet first.
 - Ruled out: a signature relied on earlier and checked later: the contract checks the signature once, in the call that pays the agent. The agent's stake is locked and the depositor's dispute window starts in that same call, so the code expects the agent to be paid first. The contract records no delivery before the claim.
 - Ruled out: a closed path: the pause is off, limits are set, and an agent claimed another account's deposit through the facet in use at the block.
 
@@ -345,3 +365,4 @@ The address is an ERC-2535 diamond that delegates each function to a facet. clai
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the agent sends and is paid the deposit, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.
