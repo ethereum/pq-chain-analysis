@@ -2,7 +2,7 @@
 id: contract-c56a2a88-7702-own-key-only
 format: 2
 title: 'Token-sweep logic answers only to the account''s own key'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.'
 category: migration-notice
@@ -89,7 +89,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a856-5ff6-7172-85ad-97a71a883740, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: own-run passes, other-run reverts Unauthorized safe; both entries require signer == ADDRESS; 19 accounts on the delegate at the block, this one holds most"
+  claims: "9cb19d588df6bd7f13367144b15ebf5a5c5a3f39923930998063449ff8e67f6f"
 related: []
 ---
 
@@ -121,3 +127,4 @@ As a delegation the account keeps recovering under EIP-8151. If it took this log
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: #5095: filed as a candidate from the delegates that are new since block 26,650,000.
+- 2026-12-24: #5147: second reader re-read the delegate's bytecode, the accounts on the delegate at the block (Xatu code diffs, each confirmed on chain) and their holdings; confirmed.

@@ -2,7 +2,7 @@
 id: contract-8e159851-7702-own-key-only
 format: 2
 title: 'Batch logic with open sweeps signs only with the account''s own key'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.'
 category: migration-notice
@@ -76,6 +76,11 @@ checks:
   is: empty
   says: 'the stand-in account of these runs has no code at the block; its key is a throwaway'
   for: [notes]
+- id: sweep-to
+  code: '0xb6f3c73bcf593913a674a08a30c265698327d593'
+  is: empty
+  says: 'the fixed address the sweeps pay has no code at the block, so a plain ETH transfer reaches it'
+  for: [notes]
 - id: eip
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
@@ -89,7 +94,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a856-5ff6-7172-85ad-97a71a883740, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signed batch accepts only signer == ADDRESS (runs); sweeps need no signature and pay the fixed code-less address 0xb6f3c73b, so impact is liveness"
+  claims: "12100c8aaf0e77cf59b58a2436b8e8e49722984fdb33649214d00d0bbbe8c88c"
 related: []
 ---
 
@@ -113,11 +124,12 @@ As a delegation the account keeps recovering under EIP-8151. If it took this log
 ### Checks
 
 - Read from the bytecode (disassembly and decompilation) and executed: a stand-in account with this delegation accepts its own key's signature and refuses another's.
-- Ruled out: funds-locked: anyone can still send the account's ETH and tokens to 0xb6f3c73b.
+- Ruled out: funds-locked: sweep() and the token functions need no signature and still send the account's ETH and tokens to 0xb6f3c73b, an account without code at the block.
 - Etherscan has no source for the delegate at 2026-12-24.
-- Copies: 1 account delegates to 0xe4522505f6c04da1669aa2dd10d7ac63f3c83219 at block 26,700,000 (XATU code diffs, each read on the node); this card is on the one that holds the most. No account did at block 26,650,000.
+- Copies: 1 account delegates to 0xe4522505f6c04da1669aa2dd10d7ac63f3c83219 at block 26,700,000 (XATU code diffs, each read on the node); this card is on the one that holds the most. No account did at block 26,650,000: two accounts used it earlier, at blocks 26,061,230 and 26,330,914, and left it within ten blocks.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: #5095: filed as a candidate from the delegates that are new since block 26,650,000.
+- 2026-12-24: #5147: second reader re-read the delegate's bytecode, the accounts on the delegate at the block (Xatu code diffs, each confirmed on chain) and their holdings; confirmed.
