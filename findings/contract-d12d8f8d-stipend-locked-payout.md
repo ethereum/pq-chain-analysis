@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xd12d8f8dfa54f1578b2177f99b2e282367b66b13"
-  name:
+  name: doubleyour5
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xd12d8f8dfa54f1578b2177f99b2e282367b66b13#code
   proxy_of:
   copies: 1

@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xba69e7c96e9541863f009e713caf26d4ad2241a0"
-  name:
+  name: smartrevshare
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xba69e7c96e9541863f009e713caf26d4ad2241a0#code
   proxy_of:
   copies: 1

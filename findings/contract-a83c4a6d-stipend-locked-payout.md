@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xa83c4a6d0418074655bdbe74fed8435c46c19f66"
-  name:
+  name: fairandeasy
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xa83c4a6d0418074655bdbe74fed8435c46c19f66#code
   proxy_of:
   copies: 1

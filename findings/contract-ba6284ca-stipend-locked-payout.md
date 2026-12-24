@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xba6284ca128d72b25f1353fadd06aa145d9095af"
-  name:
+  name: ethstick
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xba6284ca128d72b25f1353fadd06aa145d9095af#code
   proxy_of:
   copies: 1

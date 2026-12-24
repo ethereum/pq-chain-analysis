@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xcb3ae1fcb86d208d688da935a463aecff8eaeb41"
-  name:
+  name: lastisme
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xcb3ae1fcb86d208d688da935a463aecff8eaeb41#code
   proxy_of:
   copies: 8

@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x9f1d916a456b96146e9f0dbbd0e107a1f389a061"
-  name:
+  name: nanopyramid
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x9f1d916a456b96146e9f0dbbd0e107a1f389a061#code
   proxy_of:
   copies: 2

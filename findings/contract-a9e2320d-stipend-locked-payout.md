@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xa9e2320d9e6c17eb45a921cb2698b42256f5e142"
-  name:
+  name: ethdig
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xa9e2320d9e6c17eb45a921cb2698b42256f5e142#code
   proxy_of:
   copies: 1

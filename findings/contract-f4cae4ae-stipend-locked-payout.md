@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xf4cae4aec9b4d7682f8cee4d9a273ba063e71366"
-  name:
+  name: ethertopdog
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xf4cae4aec9b4d7682f8cee4d9a273ba063e71366#code
   proxy_of:
   copies: 1

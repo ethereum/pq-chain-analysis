@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xb1d58bad78f33892719cdeba218f8641a71a3f05"
-  name:
+  name: resetponzi
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xb1d58bad78f33892719cdeba218f8641a71a3f05#code
   proxy_of:
   copies: 1

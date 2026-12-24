@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0xcff9cb72d19c10df754ae7be6d280e379cdb2354"
-  name:
+  name: quick
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xcff9cb72d19c10df754ae7be6d280e379cdb2354#code
   proxy_of:
   copies: 1
