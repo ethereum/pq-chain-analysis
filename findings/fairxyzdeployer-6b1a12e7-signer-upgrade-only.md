@@ -2,7 +2,7 @@
 id: fairxyzdeployer-6b1a12e7-signer-upgrade-only
 format: 2
 title: Fair.xyz drop's fixed signer key stops working if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer key's account takes real code; only an upgrade replaces it, and senders cannot
   vouch.
@@ -339,12 +339,34 @@ checks:
   says: the initializer that set maxTokens cannot run again
   for:
   - notes
+- id: uri-admin
+  call: '0x6b1a12e7e3b72163ba70d6aa2779b22a96b0d3ab'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xfd63b67fde00b77f1f54f050135a475665b815acd10a8e7fd785ba074846734a'
+  - '0x552c69c3ab1bb8781f7e421e28f8cf8fa97b2f4b'
+  is: true
+  says: "0x552c...2f4b holds the second-admin role, so it can call changeURI"
+  for: [what, notes]
+- id: uri-wrong-signer
+  call: '0x6b1a12e7e3b72163ba70d6aa2779b22a96b0d3ab'
+  data: '0xd7818e28000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000004109b422f96cafcb8cb4a62338230047eb3f0d9244f47799af8919c1b99edcae762c519c352018f48b4c7672f041409241295bfb6f99d6bfe98ee1f80469939ad11c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000178000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x552c69c3ab1bb8781f7e421e28f8cf8fa97b2f4b'
+  reverts_with: '0x65879c4a'
+  says: "changeURI from that admin refuses another key's signature (UnrecognizableHash)"
+  for: [what, evidence-1, justification]
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constant signer; only the beacon upgrade replaces it. changeURI open: 0x552c...2f4b holds the role. URI unlocked. Sold out. Senders cannot make the key vouch."
+  claims: "6bc5944333206e131e9b399d2605a5817e350022f6ed014ee841160265be44c3"
 related:
 - fairxyzdeployer-fa969c60-signer-upgrade-only
 ---
@@ -369,7 +391,6 @@ BeaconProxy (822 bytes): the EIP-1967 beacon slot names 0xc02895b87f218e287a9758
 
 - eth_getCode at block 26,690,000: 822 bytes
 - EIP-1967 beacon slot at block 26,690,000: beacon 0xc02895b87f218e287a97581f4f308e06790350ec, implementation() 0x6b88eafa5d536df26fc0114d54eb63d1e4ab64b3
-- owner() of the beacon at block 26,690,000: 0xc5a2f45ff2d4ca27e167600b5225c7e6e187d8c0
 - Sourcify for 0x6b1a12e7e3b72163ba70d6aa2779b22a96b0d3ab: verified, name BeaconProxy
 - Sourcify for 0x6b88eafa5d536df26fc0114d54eb63d1e4ab64b3: verified, name FairXYZDeployer
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
@@ -378,8 +399,10 @@ BeaconProxy (822 bytes): the EIP-1967 beacon slot names 0xc02895b87f218e287a9758
 - Ruled out: a fixed gas amount: the ECDSA library calls ecrecover with all gas (line 139).
 - Ruled out: another implementation: the beacon slot names the Fair.xyz beacon and its implementation() is the code read here.
 - Ruled out: a live mint path: minted equals maxTokens, a new stage cannot go above maxTokens or below the minted count, and mint reverts PhaseLimitEnd before the signature check.
+- The path is open: 0x552c...2f4b holds the second-admin role and the default-admin role (from the RoleGranted logs). Run outside this file: with a test key put in the implementation's code, changeURI from that account passes; with the real code it reverts.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of fairxyzdeployer-fa969c60-signer-upgrade-only, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: confirmed by a second reader (#5124), who read the code and ran changeURI with a test key; the lead agreed that a beacon upgrade is no direct replacement.
