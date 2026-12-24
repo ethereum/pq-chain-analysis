@@ -517,7 +517,7 @@ Whose money: the wallet took 39,537 ETH from the multisig 0x3d9256ad, which it e
 
 - eth_getCode at block 26,690,000: 15,967 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- not a proxy: no DELEGATECALL opcode and no upgrade selector
 - owner() and admin() at block 26,690,000: no answer
 - Sourcify and Routescan for 0x0892eca88e3967fe1148b982df1376a8c6367815: not verified
 - value at block 26,690,000: 45,023.47 ETH + 2 priced tokens = $78,275,145
