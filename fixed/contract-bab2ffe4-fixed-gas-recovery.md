@@ -15,7 +15,8 @@ contract:
   address: '0xbab2ffe40c73e2983030e5e23fb32cc0f3091659'
   code: bytecode
   code_url: https://etherscan.io/address/0xbab2ffe40c73e2983030e5e23fb32cc0f3091659#code
-  copies: 1
+  copies: 2
+  family: fe3c33795d17df3bd44e20ca5a7de21a
   upgradeable: 'no'
 value:
   usd: 0
@@ -213,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: fixed-gas and fails-false confirm the constant 3,000-gas ecrecover call returning false; token/companion and admin checks settle use and the update path"
   claims: "2df959a0fcf2d7c8a37bcbe37d518d6549307de7e4519f1c017a6badaabea9ed"
+- who: "skylenet:T-01a28ea4-43d4-7439-9b45-e278ee67d594, Z.ai GLM"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The 3,000-gas recovery and its false return (bytecode checks), the two trusting contracts' authority slots and the flag-gated setFsTKAuthority path are what the card says; its 20 checks re-ran ok at the block."
+  claims: "ac7d7a9c69233e9c88d81e245e15ae48e81af5c3f11d492b3581ecde74dd33cc"
 related: []
 ---
 

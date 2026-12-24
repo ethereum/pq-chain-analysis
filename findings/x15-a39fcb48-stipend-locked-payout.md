@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xa39fcb48adf288f143459d57a1a0756718c919ae#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: "0xc48adedac66615ad4d2ed0ddb62790437ed4a6a47e581bd28be7f4ef05c15403"
   upgradeable: "no"
   admin: "0xc48baaa44c868d555461c31ae9d2c10418203fbf"
 value:
@@ -127,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter (x15.sol 55) sends the head by unchecked send in a later entrant's call; push runs pay a plain head and nothing once coded"
   claims: "890871771efbebf8c18554d54774a5645e79b19642cf7bd98f0281ba94725277"
+- who: "skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block and the header facts match the node: the verified x15 source stores msg.sender (line 38) and pays the queue head by unchecked send (line 55); a third party's entry pays 0x301b088c 16.4333 ETH, and with code that needs more than 2,300 gas the call still succeeds and nothing reaches it; participant 8 is next and has no code; the contract holds 2.032 ETH. The only change is the header copies 1 -> 2 with family 0xc48adeda and the matching Reviewer-notes line and History entry."
+  claims: "42ff2391a20499af41c939e5d07a9e3855885e061f8521e60c3cf38900c027b8"
 related: []
 ---
 
@@ -149,14 +155,17 @@ At the block: 22 participants, payoutIdx 8, participant 8 (0x301b088c, no code) 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000; 2 addresses run this code.
 - Source: Sourcify's copy of the verified source.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and pays nothing once it has code that writes storage (over 2,300 gas).
 - Ruled out: the participant's own path: there is no withdraw or refund; it can only enter again with new money.
 - Ruled out: an owner rescue: the owner can only take collected fees and change the owner.
+
+- Copies (#4478): 2 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 1, was the card's own address.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-22: copies 1 -> 2, the in-use accounts, with their list (#4478, skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b).
