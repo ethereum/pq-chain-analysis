@@ -326,6 +326,31 @@ adf52f5a089fe1fc3938c52c1bfafaeb	0xc32a2cf6a927d395f4a3ebd04b6ea84337521d1d	chec
 adf52f5a089fe1fc3938c52c1bfafaeb	0xfdbcaf6cc7a4b7be8f862668b4c2bd6b979b5ce0	check caller-verifier gives FAIL: 0x000000000000000000000000c6a978f018b8b98ca85857981248 here, and the card's what rest on it
 b7b87df5355d43eee49107111bc0f29b	0xe0a63766b4c41a4cc74d803fbf82413c1312625a	upgradeable None, the card 'no'
 c045c1e1c369418b5e521882db9c1273	0x9e475f8b49be49daf0571a53dda0fc9bfdbcf505	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
+c24b5a05c34850eed31fc7c31f4a893f	0x018ed722f2777ff8a72ade48e0c2ff15a055a011	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0x1dde45ec78e804981030088af6f7f2f3f775eed5	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0x1f98baa64b5a021c67e9880eeafbf5ab457ac923	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0x278decfbf2992e5e492186d97f26b9ffca29436f	its card verifyingpaymaster-278decfb-paymaster-signer is about another issue (PQ-4); no copy card of this one yet
+c24b5a05c34850eed31fc7c31f4a893f	0x5422aad835d97f1e919fc2ae16bd612f272df537	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0x55b64c562fe3e8554bf785ca3043feebafa7afaa	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0x636b70620fe08363078a7bcaef041f2abde5322d	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0x7024f1e83fd7bc85dc9337ea055886fd1acf6e5c	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0x7f386a235b22a5626b8df373fbf3b39b2768c8b2	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0x885762cd197a4a3024805b541c4662f18dd332e1	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0x983a79c9ab25bf1f5de4275db21a13453c637b30	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0x9c6c46c2bb568d3fa18b54eaf5b90ca4ddacba78	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0x9d0021a869f1ed3a661ffe8c9b41ec6244261d98	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0xa7aaf5cda9433974fa67043fc50cafc43e3f5d89	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0xafa09f16f79f4d0e999806b805ea6ff3996bd31a	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0xb92584ff37cfc0c4e010208676d09aeccc7085b9	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0xc02e52766214a01cc882f4126a52532da831f5de	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0xd411bea96a19a027d31e7c58ef56a079b9681c81	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0xdfa618b757a0ef85817ead9ba71a7ddf6230e0bf	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0xe7a1d58e18561036e082b6faef2a35a14805f6e1	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0xeaf361ec2afadfd7c621b4a0574016c4e1c4d970	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0xf51bd92b39cb50edccd8acd0856c3bb56163b16f	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0xf7a4f3af2b630fbce850f997e7dc69f8bbe57eca	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0xfdc999e541edb1c749898942bc82ac22e17761dd	no copy card yet: tools/copies.py has not asked this copy the card's checks
+c24b5a05c34850eed31fc7c31f4a893f	0xff313783839be6717ca9bc2e8cbda05f2aaf1386	no copy card yet: tools/copies.py has not asked this copy the card's checks
 cb29fcb8dd7349d673c30c44f906496d	0xc25bd2d532cc424af60e631acc292b3142ccf197	check hourlypot gives FAIL: 0 here, and the card's what rest on it
 d286792239233b625b9abf638fb3861f	0x13a9a366d808d874e8c853fafc5851e8559e030e	code hash 0x99363902686647eba43754fa9a4e791c96893c2b48a2f3712e566b6ea2a0222e, the decompiled code is 0x4db901cbc664ba79a4585671f19e6702233ea7c4f44cdbfa406e5126e17b9c1a
 dff94c2a6246d4f784fb55b68c6f26f7	0x809fbbd44d3109822d2fe0aa93687c290b08b484	check s5tx gives FAIL: block 7,265,428, to 0x2a7f996cb706031cc2784d9d14c1ab05 here, and the card's what rest on it
