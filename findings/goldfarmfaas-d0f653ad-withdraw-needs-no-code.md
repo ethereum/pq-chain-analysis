@@ -2,7 +2,7 @@
 id: goldfarmfaas-d0f653ad-withdraw-needs-no-code
 format: 2
 title: A staker whose account has code cannot withdraw its staked tokens
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A staker whose account has code cannot withdraw its stake; an EIP-7702 delegation can be cleared.
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: '0x27318b9165b0713a2342cc109ddabdee86b32840'
 value:
   usd: 940
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw, getReward and getReward1 carry noContract, which reverts for a caller with code; the staker's account already holds an EIP-7702 delegation, and withdraw reverts from it and passes once its code is cleared. ClaimLPReward pays nothing to this staker, and the owner's rescues pay the owner, not the staker. The 0.6 ETH reached the farm's address before the farm existed, and the farm is the owner's first contract (nonce 0 before the block, 1 after), so whose: operator is the reading the checks support; no staker can take that ETH."
+  claims: "64dee3abe1e31727d52c943cc92c7a61c813daccbb22331be4e9152f5f3a0cc6"
 related: []
 checks:
 - id: iscontract
@@ -301,6 +307,22 @@ checks:
   says: the calling address of the previous check has code
   for:
   - evidence-1
+- id: deployer-before
+  nonce: '0x27318b9165b0713a2342cc109ddabdee86b32840'
+  at: 12678579
+  is: 0
+  says: the owner had sent no transaction before the farm's block, so the farm is the first contract it created
+  for:
+  - whose
+  - notes
+- id: deployer-after
+  nonce: '0x27318b9165b0713a2342cc109ddabdee86b32840'
+  at: 12678580
+  is: 1
+  says: the owner sent its first transaction in the block the farm was deployed
+  for:
+  - whose
+  - notes
 ---
 
 ## What happens
@@ -320,13 +342,10 @@ noContract calls Address.isContract(account) (dire.sol lines 705-708), which rea
 
 ### Checks
 
-- At block 26,663,900: the staker 0xbeeec84b8d10051b86089eb9138c2a619bc87c08 has 23 bytes of code, an EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b. Its balanceOf is 5,282,187,308,935 LP-token units (DIREWOLF, 2 decimals), and the farm's lpToken balanceOf is 5,195,090,929,871, so withdraw of that amount is backed. withdraw(5,195,090,929,871) called from the staker reverts with "Contracts are not allowed to interact with the farm"; with a state override that clears the staker's code it succeeds. The farm holds no rewardToken (FEG) or rewardToken1 ($GOLD), so getReward and getReward1 pay nothing; lpTokenReward(staker) is 0. The farm holds 0.6 ETH, and receive() reverts (line 749), so no function sends ETH out. The ETH came in one plain transfer from 0x3e5f2c0e08fbf49e225c729df38249bbe01c06fe in block 12,119,484 (balance 0 one block before, 0.6 ETH from then on), before the farm was deployed at this address in block 12,678,580; the address had no code at block 12,678,579. It is neither the staker's stake nor the farm's proceeds.
+- At block 26,663,900: the staker 0xbeeec84b8d10051b86089eb9138c2a619bc87c08 has 23 bytes of code, an EIP-7702 delegation to 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b. Its balanceOf is 5,282,187,308,935 LP-token units (DIREWOLF, 2 decimals), and the farm's lpToken balanceOf is 5,195,090,929,871, so withdraw of that amount is backed. withdraw(5,195,090,929,871) called from the staker reverts with "Contracts are not allowed to interact with the farm"; with a state override that clears the staker's code it succeeds. The farm holds no rewardToken (FEG) or rewardToken1 ($GOLD), so getReward and getReward1 pay nothing; lpTokenReward(staker) is 0. The farm holds 0.6 ETH, and receive() reverts (line 749), so no function sends ETH out. The ETH came in one plain transfer from 0x3e5f2c0e08fbf49e225c729df38249bbe01c06fe in block 12,119,484 (balance 0 one block before, 0.6 ETH from then on), before the farm was deployed at this address in block 12,678,580; the address had no code at block 12,678,579. The farm is the owner's first contract (its first transaction, in that block), so only someone who knew the owner's future address sent it, and no staker can take it: `whose` is operator.
 
 ### History
 
 - 2026-12-19: read on #3690 from the gist of #3658; scaffolded by tools/new_finding.py at block 26663900.
 - 2026-12-22: #4564: added the owner's recoverLostTokensAfterFarmExpired; traced the 0.6 ETH to a plain transfer from 0x3e5f2c0e before deployment; kept a candidate on which whose applies.
-
-### Questions
-
-- The 0.6 ETH came from 0x3e5f2c0e in a plain transfer before deployment and cannot leave; which `whose` applies, or should it be excluded from value?
+- 2026-12-24: #4564: confirmed; `whose` is operator, since the ETH went to the address of the owner's first contract before it existed.
