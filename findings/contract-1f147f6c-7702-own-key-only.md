@@ -2,7 +2,7 @@
 id: contract-1f147f6c-7702-own-key-only
 format: 2
 title: This account's signed operations stop counting if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the account's key holder gives it real code; its EIP-7702 delegation keeps working.
 category: migration-notice
@@ -146,7 +146,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bundle re-run: the entry point refuses a caller with code. XATU lists three senders, all on this delegate; only the account's own key passes. Delegate source verified on Routescan."
+  claims: "fb62fe3cc0a5dc9d9c9ffb24920a34e975c0cca57e7040dbefc0312c57da5d78"
 related: []
 ---
 
@@ -180,3 +186,4 @@ The account's code is an EIP-7702 delegation to 0xbc3926fe, which Routescan name
 ### History
 
 - 2026-12-24: found among the accounts of the entry points that refuse a caller with code (#5074).
+- 2026-12-24: confirmed by a second reader (#5093), who ran the bundle on the entry point from a caller with code and from one without, and listed its three senders from XATU again.
