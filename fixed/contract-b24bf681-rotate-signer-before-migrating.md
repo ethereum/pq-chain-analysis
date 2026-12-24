@@ -4,7 +4,7 @@ format: 2
 title: "Account accepts only its stored owner's signature"
 status: confirmed
 severity: INFORMATIONAL
-justification: "A stored owner key validates operations; if that account takes real code, signatures stop and the account locks."
+justification: 'Breaks only if the owner''s account takes real code; the owner can bundle its own operation, so its wallet vouches first.'
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,7 +30,6 @@ activity:
   txs_90d:
   last:
 impact: liveness
-unfixed: no-vouch
 action: "Move any funds out before the owner's account takes real code; the code has no transferOwnership."
 evidence_level: bytecode
 checks:
@@ -69,6 +68,28 @@ checks:
   reverts_with: "not owner"
   says: "the owner calling the batch function 0x16381090 directly, with empty lists, is refused with not owner at the block"
   for: [what, evidence-2, justification]
+- id: "entrypoint"
+  bytecode: "0xb24bf6816c6034ca59da733301fc157e2c6fdacd"
+  has: "71727de22e5e9d8baf0edac6f37da032"
+  says: "the account's code names EntryPoint v0.7"
+  for:
+  - what
+  - justification
+- id: "handleops-open"
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "EntryPoint v0.7 takes handleOps from a caller with code"
+  for:
+  - what
+  - justification
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
 sources:
 - who: "skylenet:T-01a28f8c-b9f0-770a-97b5-b2c41a33ecb8"
   date: 2026-12-19
@@ -81,12 +102,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp compares ecrecover with the stored owner (slot and getter pass), the owner has no code, and the owner's direct batch call is refused with not owner, so only the EntryPoint path moves funds: no-vouch holds"
   claims: "46b8218ce1219945ac9ceecd4e5f67946645ce8235d943c93b70a18a27471816"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own wallet runs first and vouches."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The stored owner is the only signer and can send handleOps itself on EntryPoint v0.7, which takes a caller with code, so its wallet vouches first: covered."
+  claims: "359301a89c849c19e10d074cbedd0507f6a9cece5f9df70a265bed900bd3e675"
 related: []
 ---
 
 ## What happens
 
-An ERC-4337 account: validateUserOp recovers the signature with ECDSA and accepts it only when it equals the owner key it stores. If that owner's account takes real code, its signatures stop counting and the account can no longer move what it holds.
+An ERC-4337 account whose validateUserOp accepts only its stored owner's ECDSA signature. If that owner's account takes real code, its signatures stop counting; the owner can bundle its own operation on EntryPoint v0.7, so its wallet runs first and vouches.
 
 ## Evidence
 
@@ -98,7 +130,7 @@ An ERC-4337 account: validateUserOp recovers the signature with ECDSA and accept
 
 ### Mechanism
 
-The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0x1930aae94c263457262f26d1a1f2dd522e0f6fd2. The code has no transferOwnership function, and the owner's own direct call to the batch function at selector 0x16381090 is refused with "not owner". Under EIP-8151 the recovery returns no address once the owner's account has real code, so validation fails and the account cannot move what it holds. The signer is not the sender of the user operation, so a vouch from its account does not cover the check.
+The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0x1930aae94c263457262f26d1a1f2dd522e0f6fd2. The code has no transferOwnership function, and the owner's own direct call to the batch function at selector 0x16381090 is refused with "not owner". Under EIP-8151 the recovery returns no address once the owner's account has real code, so validation fails unless the owner's wallet vouched first. The owner can send handleOps itself on EntryPoint v0.7, so its own wallet runs first and vouches for its signature: covered by the amended text.
 
 ### Checks
 
@@ -111,3 +143,4 @@ The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover preco
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the ERC-4337 validation family scan.
 - 2026-12-20: #3805: confirmed.
+- 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23 and moved to fixed/: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own wallet runs first and vouches.

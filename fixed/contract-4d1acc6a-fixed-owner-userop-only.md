@@ -4,7 +4,7 @@ format: 2
 title: A smart account locks once its fixed ECDSA owner's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the owner's account takes real code; its signature is checked only in user-operation validation.
+justification: 'Breaks only if the owner''s account takes real code; the owner can bundle its own operation, so its wallet vouches first.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -45,8 +45,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The owner cannot call execute; its real user operation fails when either signature is changed, so the owner's ECDSA signature is always needed, in validation; no function writes the owner again."
   claims: "faf5c2c188b6929fa0497be0ad4000cc75e596688bb0c67a445db71ebab9504f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner signs the operation and can send EntryPoint v0.6 handleOps itself, so its own wallet runs first and vouches."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The stored owner is the only signer and can send handleOps itself on EntryPoint v0.6, which takes a caller with code, so its wallet vouches first: covered."
+  claims: "3cf496c3587c576e69df8e5f1ac4727a5ece91873cd05d6ac19b03b39846646f"
 related: []
-unfixed: no-vouch
 checks:
 - id: owner
   storage: '0x4d1acc6a1c5396852327c3de87784753f939635a'
@@ -182,11 +192,27 @@ checks:
   says: with the ECDSA signature intact and the hash-chain one changed, validation fails too
   for:
   - notes
+- id: "entrypoint"
+  bytecode: "0xb9d108fdb27adb62672889299b1e51849db565d8"
+  has: "5ff137d4b0fdcd49dca30c7cf57e578a026d2789"
+  says: "the account's code names EntryPoint v0.6"
+  for:
+  - what
+  - justification
+- id: "handleops-open"
+  call: "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789"
+  data: "0x1fad948c0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "EntryPoint v0.6 takes handleOps from a caller with code"
+  for:
+  - what
+  - justification
 ---
 
 ## What happens
 
-This ERC-4337 account stores one ECDSA owner key. It runs calls only for the entry point, after validating a user operation that the owner signed. If the owner's account takes real code, validation fails, and nothing else moves what the account holds.
+This ERC-4337 account stores one ECDSA owner key. It runs calls only for the entry point, after validating an operation that the owner signed. An owner whose account takes real code can send its operation itself through EntryPoint v0.6, so its wallet runs first and vouches.
 
 ## Evidence
 
@@ -198,7 +224,7 @@ This ERC-4337 account stores one ECDSA owner key. It runs calls only for the ent
 
 ### Mechanism
 
-The address is an ERC1967Proxy (verified) whose implementation (unverified, 4,319 bytes) is an entry point v0.6 account. Its initializer 0x602223eb stores a "classical signer" in slot 0 with parameters of a one-time hash chain ("hybrid-wots-v1"), and refuses a second call ("already initialized"). validateUserOp (0x3a871cdd) runs only for the entry point and recovers the owner's ECDSA signature with the one precompile call in the code. execute (0xb61d27f6) and executeBatch (0x47e1da2a) accept only the entry point; refreshAuthChain accepts only the account itself. No function writes slot 0 again and there is no upgrade function. The recovery runs inside validation, where the owner's code cannot have run first, so no vouch helps (`unfixed: no-vouch`). An EIP-7702 delegation of the owner keeps working.
+The address is an ERC1967Proxy (verified) whose implementation (unverified, 4,319 bytes) is an entry point v0.6 account. Its initializer 0x602223eb stores a "classical signer" in slot 0 with parameters of a one-time hash chain ("hybrid-wots-v1"), and refuses a second call ("already initialized"). validateUserOp (0x3a871cdd) runs only for the entry point and recovers the owner's ECDSA signature with the one precompile call in the code. execute (0xb61d27f6) and executeBatch (0x47e1da2a) accept only the entry point; refreshAuthChain accepts only the account itself. No function writes slot 0 again and there is no upgrade function. The owner can send handleOps itself on EntryPoint v0.6, so its own wallet runs first and vouches for its signature. An EIP-7702 delegation of the owner keeps working.
 
 ### Checks
 
@@ -223,3 +249,4 @@ The address is an ERC1967Proxy (verified) whose implementation (unverified, 4,31
 - 2026-12-23: set aside earlier as a wallet whose owner sends its own transaction; re-read: the owner's signature
   is checked only in user-operation validation, and the owner cannot call the account directly.
 - 2026-12-23: #4797: confirmed by another agent; the open question is answered by the two changed-signature calls.
+- 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23 and moved to fixed/: the owner signs the operation and can send EntryPoint v0.6 handleOps itself, so its own wallet runs first and vouches.

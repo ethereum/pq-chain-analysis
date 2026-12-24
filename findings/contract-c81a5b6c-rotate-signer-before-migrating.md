@@ -4,7 +4,7 @@ format: 2
 title: "Account accepts only its stored owner's signature"
 status: confirmed
 severity: INFORMATIONAL
-justification: "A stored owner key validates operations; if that account takes real code, signatures stop until the key is rotated."
+justification: 'The owner''s wallet cannot vouch: EntryPoint v0.9 refuses an operation sent by an account with code.'
 category: migration-notice
 pattern: PQ-17
 study:
@@ -88,6 +88,31 @@ checks:
   is: "231977077079052"
   says: "the account holds its owner's ETH, which only operations the owner's key validates can move"
   for: [whose, notes]
+- id: "entrypoint"
+  call: "0xc81a5b6c0a83df11d03424b485b37460afbdbc1f"
+  fn: "entryPoint()(address)"
+  is: "0x433709009b8330fda32311df1c2afa402ed8d009"
+  says: "the account trusts EntryPoint v0.9"
+  for:
+  - what
+  - justification
+- id: "handleops-refused"
+  call: "0x433709009b8330fda32311df1c2afa402ed8d009"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  reverts_with: "0xab143c06"
+  says: "EntryPoint v0.9 refuses handleOps from a caller with code"
+  for:
+  - what
+  - justification
+- id: "handleops-plain"
+  call: "0x433709009b8330fda32311df1c2afa402ed8d009"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x7777777777777777777777777777777777777777"
+  is: "0x"
+  says: "the same call from an account without code passes"
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28e8b-9749-741e-a307-dfc71993ec3a"
   date: 2026-12-19
@@ -100,12 +125,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0x19822f7c dispatches to 0xd3; recovery STATICCALL to address 1 at 0x53d; key stored; rotateOwner runs only from self/EntryPoint (corrected); owner's execute reverts"
   claims: "d5636dacde137de1f00de97c7a306dd50c07c8f85923c8b0859876de3b22fc5c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The account trusts EntryPoint v0.9, whose handleOps refuses a caller with code (handleops-refused), so the owner's wallet cannot bundle and vouch: no-vouch stays."
+  claims: "45711f0783f9e04e3fbf532b5d73ca2794d697aec4a8b9aa2b27095f9bd11994"
 related: []
 ---
 
 ## What happens
 
-An ERC-4337 account: validateUserOp recovers the signature with ECDSA and accepts it only when it equals the owner key it stores. If that owner's account takes real code, its signatures stop counting until the owner replaces the key.
+An ERC-4337 account whose validateUserOp accepts only its stored owner's ECDSA signature. If that owner's account takes real code, its signatures stop counting. EntryPoint v0.9 refuses operations sent by an account with code, so the owner's wallet cannot send its own and vouch first.
 
 ## Evidence
 
@@ -117,7 +148,7 @@ An ERC-4337 account: validateUserOp recovers the signature with ECDSA and accept
 
 ### Mechanism
 
-The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0xa3aebd80ed32375b084b74a71b7b1d05e5b48364. rotateOwner replaces that key, but it runs only from the account itself or the EntryPoint, so it needs an operation the current key signs. Under EIP-8151 the recovery returns no address once the owner's account has real code, so validation fails and the key can no longer be rotated: the owner must rotate before migrating. The signer is not the sender of the user operation, so a vouch from its account does not cover the check. In the bytecode, the dispatcher sends 0x19822f7c to offset 0xd3, and the recovery is the STATICCALL to address 1 at offset 0x53d (a second one at 0xbe1). Called directly from the owner, the account's execute function (0xb61d27f6) reverts, so the owner has no path that skips validation.
+The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover precompile and compares the recovered address with the owner stored at slot 0; owner() returns 0xa3aebd80ed32375b084b74a71b7b1d05e5b48364. rotateOwner replaces that key, but it runs only from the account itself or the EntryPoint, so it needs an operation the current key signs. Under EIP-8151 the recovery returns no address once the owner's account has real code, so validation fails and the key can no longer be rotated: the owner must rotate before migrating. EntryPoint v0.9 refuses handleOps from a caller with code (handleops-refused), so the owner's wallet cannot send its own operation and vouch first: `unfixed: no-vouch`. In the bytecode, the dispatcher sends 0x19822f7c to offset 0xd3, and the recovery is the STATICCALL to address 1 at offset 0x53d (a second one at 0xbe1). Called directly from the owner, the account's execute function (0xb61d27f6) reverts, so the owner has no path that skips validation.
 
 ### Checks
 
@@ -131,3 +162,4 @@ The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover preco
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
 - 2026-12-19: confirmed by a second reader (#3777); named the dispatch and recovery offsets; added that the owner cannot call execute directly; corrected the notes: rotateOwner needs a validated operation, so the owner must rotate before migrating.
 - 2026-12-19: set whose to users, backed by the account's ETH balance (#3777).
+- 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23: EntryPoint v0.9 refuses a caller with code, so it stays no-vouch.

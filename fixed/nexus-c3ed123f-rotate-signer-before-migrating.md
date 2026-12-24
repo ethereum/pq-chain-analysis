@@ -4,7 +4,7 @@ format: 2
 title: Nexus account's ECDSA owner must rotate before taking real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the owner moves its account to real code without first rotating to another key.
+justification: 'Breaks only if the owner''s account takes real code; the owner can bundle its own operation, so its wallet vouches first.'
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,7 +30,6 @@ activity:
   txs_90d: null
   last: null
 impact: liveness
-unfixed: no-vouch
 action: Before the owner key takes real code, rotate the owner with transferOwnership or install another validator.
 evidence_level: source
 checks:
@@ -159,6 +158,23 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: "entrypoint"
+  call: "0xc3ed123f11af08b6b42430cbcf54a5e5e8d85d8d"
+  fn: "entryPoint()(address)"
+  is: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  says: "the account trusts EntryPoint v0.7"
+  for:
+  - what
+  - justification
+- id: "handleops-open"
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "EntryPoint v0.7 takes handleOps from a caller with code"
+  for:
+  - what
+  - justification
 sources:
 - who: skylenet:T-01a25beb-24ce-715d-b647-980772a81fba (Claude)
   date: 2026-12-09
@@ -182,12 +198,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the default K1MeeValidator recovers the stored owner in validateUserOp; the owner is not the sender and its code cannot run first, so unfixed no-vouch holds"
   claims: "d34b57b85b1257066df8bd1a9fe3c2b99ba2ba348a0cc95c9f0c52c88e9fbc2f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own wallet runs first and vouches."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The stored owner is the only signer and can send handleOps itself on EntryPoint v0.7, which takes a caller with code, so its wallet vouches first: covered."
+  claims: "29f1e120294326eaee8975fdabd4fc54bcb3d1d5219a2073f5a9a15b33e3c43f"
 related: []
 ---
 
 ## What happens
 
-This Nexus account runs user operations through its default validator, K1MeeValidator, which accepts only an ECDSA signature from the stored owner. If the owner's account takes real code, its signatures stop counting until the owner is rotated: the recovery runs before any code of the owner.
+This Nexus account runs user operations through its default validator, K1MeeValidator, which accepts only an ECDSA signature from the stored owner. An owner whose account takes real code can send its operation itself through EntryPoint v0.7, so its wallet runs first and vouches.
 
 ## Evidence
 
@@ -199,7 +226,7 @@ This Nexus account runs user operations through its default validator, K1MeeVali
 
 ### Mechanism
 
-An ERC-1967 proxy of Nexus 1.2.0 0x00000000383e8cbe298514674ea60ee1d1de50ac. With no validator installed, validateUserOp uses the immutable default K1MeeValidator 0x0000000031ef4155c978d48a8a7d4edba03b04fe (ModuleManager.sol 645). It reads the stored owner 0x37ba08f9ef4f753af8022f32ff01ef5772a83153 (K1MeeValidator.sol 174) and accepts a signature whose ECDSA recovery equals it (EcdsaLib.sol 19); there is no ERC-1271 route. Under EIP-8151 an owner with real code recovers nothing. The account can rotate the owner (K1MeeValidator.sol 116-118, an owner without code only) or install another validator through a signed operation (Nexus.sol 231).
+An ERC-1967 proxy of Nexus 1.2.0 0x00000000383e8cbe298514674ea60ee1d1de50ac. With no validator installed, validateUserOp uses the immutable default K1MeeValidator 0x0000000031ef4155c978d48a8a7d4edba03b04fe (ModuleManager.sol 645). It reads the stored owner 0x37ba08f9ef4f753af8022f32ff01ef5772a83153 (K1MeeValidator.sol 174) and accepts a signature whose ECDSA recovery equals it (EcdsaLib.sol 19); there is no ERC-1271 route. Under EIP-8151 an owner with real code recovers nothing unless its wallet vouched first; it can send handleOps itself on EntryPoint v0.7, so it does. The account can rotate the owner (K1MeeValidator.sol 116-118, an owner without code only) or install another validator through a signed operation (Nexus.sol 231).
 
 ### Checks
 
@@ -211,3 +238,4 @@ An ERC-1967 proxy of Nexus 1.2.0 0x00000000383e8cbe298514674ea60ee1d1de50ac. Wit
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source and on-chain calls (task #557, row 62 of the post-snapshot proxy rows of #524).
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23 and moved to fixed/: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own wallet runs first and vouches.
