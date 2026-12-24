@@ -1,0 +1,221 @@
+---
+id: contract-56842e28-fixed-signer
+format: 2
+title: "Hyperlane module stops if three of five fixed validators take real code"
+status: candidate
+severity: INFORMATIONAL
+justification: "Its five validators are fixed in its code; if three take real code, none passes; recipients can't make them vouch."
+category: migration-notice
+pattern: PQ-17
+study:
+as_of: 2026-12-23
+block: 26690000
+contract:
+  address: "0x56842e28fd9cdd67f89259399e302dbd011ab2bb"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x56842e28fd9cdd67f89259399e302dbd011ab2bb#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: none
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+unfixed: third-party
+action: "Move the routes that use this module to a new one before its validators' accounts take real code."
+evidence_level: source
+checks:
+- id: "vt"
+  call: "0x56842e28fd9cdd67f89259399e302dbd011ab2bb"
+  fn: "validatorsAndThreshold(bytes)(address[],uint8)"
+  args: ["0x"]
+  is: [["0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36", "0x5450447aee7b544c462c9352bef7cad049b0c2dc", "0x57ddf0cd46f31ead8084069ce481507f4305c716", "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03", "0xde6c50c3e49852dd9fe0388166ebc1ba39ad8505"], 3]
+  says: "the module names 5 validators and a threshold of 3"
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
+- id: "clone"
+  bytecode: "0x56842e28fd9cdd67f89259399e302dbd011ab2bb"
+  has: "73d4dacca08737d2a910b4ad401f805f83d0c170f3"
+  says: "the code is a small proxy that pushes this one implementation address"
+  for:
+  - evidence-1
+  - upgradeable
+  - notes
+- id: "set-in-code"
+  bytecode: "0x56842e28fd9cdd67f89259399e302dbd011ab2bb"
+  has: "0000000000000000000000004f977a59fdc2d9e39f6d780a84d5b4add1495a360000000000000000000000005450447aee7b544c462c9352bef7cad049b0c2dc00000000000000000000000057ddf0cd46f31ead8084069ce481507f4305c716000000000000000000000000a5962efa3ec138bf7ca8f7fde86b7ee32e24bf03000000000000000000000000de6c50c3e49852dd9fe0388166ebc1ba39ad8505"
+  says: "the validators stand in the module's own code, so nothing can change them"
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
+  - upgradeable
+- id: "no-owner"
+  call: "0x56842e28fd9cdd67f89259399e302dbd011ab2bb"
+  fn: "owner()(address)"
+  reverts: true
+  says: "the module answers no owner call"
+  for:
+  - what
+  - evidence-1
+  - admin
+  - upgradeable
+- id: "args"
+  source: "0xd4dacca08737d2a910b4ad401f805f83d0c170f3"
+  file: "contracts/isms/multisig/StaticMultisigIsm.sol"
+  line: 25
+  has: "return abi.decode(MetaProxy.metadata(), (address[], uint8));"
+  says: "validators and threshold are read from the module's own code"
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
+  - upgradeable
+- id: "recover"
+  source: "0xd4dacca08737d2a910b4ad401f805f83d0c170f3"
+  file: "contracts/isms/multisig/AbstractMultisigIsm.sol"
+  lines: [86, 96]
+  has: "address _signer = ECDSA.recover(_digest, signatureAt(_metadata, i));"
+  says: "verify recovers one signature per threshold step and wants each to match a listed validator"
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: "zero"
+  source: "0xd4dacca08737d2a910b4ad401f805f83d0c170f3"
+  file: "../node_modules/@openzeppelin/contracts/utils/cryptography/ECDSA.sol"
+  lines: [152, 153]
+  has: "if (signer == address(0)) {"
+  says: "an empty answer from ecrecover is an invalid signature"
+  for:
+  - what
+  - justification
+- id: "real"
+  call: "0x56842e28fd9cdd67f89259399e302dbd011ab2bb"
+  fn: "verify(bytes,bytes)(bool)"
+  args: ["0x000000000000000000000000748040afb89b8fdbb992799808215419d36a09300026d1824f2e20e4464bc19dadc5fdee4a74ebad6659332ae0d80175937a46e4773ac01700000000000000000000000000000000000000000000000000000000000000002e31f5802df825468cb5cdb132a596803e07ab656c43dace42b9bbf80bb3025db4c11951957c6f8f642c4af61cd6b24640fec6dc7fc607ee8206a99e92410d3021ddb9a356815c3fac1026b6dec5df3124afbadb485c9ba5a3e3398a04b7ba85e58769b32a1beaf1ea27375a44095a0d1fb664ce2dd358e7fcbfb78c26a193440eb01ebfc9ed27500cd4dfc979272d1f0913cc9f66540d7e8005811109e1cf2d887c22bd8750d34016ac3c66b5ff102dacdd73f6b014e710b51e8022af9a1968846a50880b845f682dd034df94379d7e64029d27a19b27a41b04659b5037aa1745c94f7519ad05f9561fe83ff28a81664ea5130c7e61b7f5c4ea7203b23cd088cefad4e508c098b9a7e1d8feb19955fb02ba9675585078710969d3440f5054e0f9dc3e7fe016e050eff260334f18a5d4fe391d82092319f5964f2e2eb7c1c3a5f8b13a49e282f609c317a833fb8d976d11517c571d1221a265d25af778ecf8927d7baf40c0edbfbb7a82049c7859b540e213b43a738d62fdc45f4a91bb5e5e7ec1df82d9c4b87413eae2ef048f94b4d3554cea73d92b0f7af96e0271c691e2bbd10d56ed33c85b7b1584b3f502ab2261e95e7a2e7a4884c79d3ae88c39d1642f396c00303c43f468c4fc1d52dc34f08ad9ed03164ea743c05cf6ee85fb9f37612733e50f526ec2fa19a22b31e8ed50f23cd1fdf94c9154ed3a7609a2f1ff981fa28fb8fb94c02cc2abde60ec0c28c3cfacdabb272b1c52023228d94ca4ca164430fefe866222db1248c9ac7f1044eff40043a0e0981f524adc99376ee9036aefb46a28b6f55540f89444f63de0378e3d121be09e06cc9ded1c20e65876d36aa0c65e9645644786b620e2dd2ad648ddfcbf4a7e5b1a3a4ecfe7f64667a3f0b7e29f0857d247a9e8ad849788f49fc397ae9a51867abb37bd82513948f698cddd5a5a9c16dc00d6ef18b7933a6f8dc65ccb55667138776f7dea101070dc8796e3774df84f40ae0c8229d0d6069e5c8f39a7c299677a09d367fc7b05e3bc380ee652cdc72595f74c7b1043d0e1ffbab734648c838dfb0527d971b602bc216c9619ef0abf5ac974a1ed57f4050aa510dd9c74f508277b39d7973bb2dfccc5eeb0618db8cd74046ff337f0a7bf2c8e03e10f642c1886798d71806ab1e888d9e5ee87d0838c5655cb21c6cb83313b5a631175dff4963772cce9108188b34ac87c81c41e662ee4dd2dd7b2bc707961b1e646c4047669dcb6584f0d8d770daf5d7e7deb2e388ab20e2573d171a88108e79d820e98f26c0b84aa8b2f4aa4968dbb818ea32293237c50ba75ee485f4c22adf2f741400bdf8d6a9cc7df7ecae576221665d7358448818bb4ae4562849e949e17ac16e0be16688e156b5cf15e098c627c0056a90026d18255364625a9f58cc4dda055eb2d55e1c113c3802f15c5d85b7a4ab36ebe64e8e33bf164092aef8db944e14c3e222c0d3bdfab060bd1604601912487255b407afb1bb7a01f7193e184b4f31da8e3dadef58a6d95e62be89e0ef39e17f4f46397a8856862001e7947fdff00c8824dbe343e06c5c54d75c6318f731b2a8ac4fa4527ae1be05154e1838500556cc51a2172041436d44e1b2f42bc8f7dc16f2f11c31025b44771bd1fc4fdc831dfa90b0924f1e22eafefadab19754d2af683da08cfe9639e1c", "0x030026d1b30000a4b1000000000000000000000000ec08fb4647f3f50d1162a578d481266687c60fc500000001000000000000000000000000ec08fb4647f3f50d1162a578d481266687c60fc5000000000000a4b15b27c79c6bb75999c1e9765446c26c13893bdf9526c0dba57bfe30ff40e714550000000000000000000000001da38a31f369343bdd33ccc48e89d165e8ab3450"]
+  is: true
+  says: "the signatures of a delivered message pass at the block, called by anyone"
+  for:
+  - what
+  - evidence-2
+- id: "altered"
+  call: "0x56842e28fd9cdd67f89259399e302dbd011ab2bb"
+  fn: "verify(bytes,bytes)(bool)"
+  args: ["0x000000000000000000000000748040afb89b8fdbb992799808215419d36a09300026d1824f2e20e4464bc19dadc5fdee4a74ebad6659332ae0d80175937a46e4773ac01700000000000000000000000000000000000000000000000000000000000000002e31f5802df825468cb5cdb132a596803e07ab656c43dace42b9bbf80bb3025db4c11951957c6f8f642c4af61cd6b24640fec6dc7fc607ee8206a99e92410d3021ddb9a356815c3fac1026b6dec5df3124afbadb485c9ba5a3e3398a04b7ba85e58769b32a1beaf1ea27375a44095a0d1fb664ce2dd358e7fcbfb78c26a193440eb01ebfc9ed27500cd4dfc979272d1f0913cc9f66540d7e8005811109e1cf2d887c22bd8750d34016ac3c66b5ff102dacdd73f6b014e710b51e8022af9a1968846a50880b845f682dd034df94379d7e64029d27a19b27a41b04659b5037aa1745c94f7519ad05f9561fe83ff28a81664ea5130c7e61b7f5c4ea7203b23cd088cefad4e508c098b9a7e1d8feb19955fb02ba9675585078710969d3440f5054e0f9dc3e7fe016e050eff260334f18a5d4fe391d82092319f5964f2e2eb7c1c3a5f8b13a49e282f609c317a833fb8d976d11517c571d1221a265d25af778ecf8927d7baf40c0edbfbb7a82049c7859b540e213b43a738d62fdc45f4a91bb5e5e7ec1df82d9c4b87413eae2ef048f94b4d3554cea73d92b0f7af96e0271c691e2bbd10d56ed33c85b7b1584b3f502ab2261e95e7a2e7a4884c79d3ae88c39d1642f396c00303c43f468c4fc1d52dc34f08ad9ed03164ea743c05cf6ee85fb9f37612733e50f526ec2fa19a22b31e8ed50f23cd1fdf94c9154ed3a7609a2f1ff981fa28fb8fb94c02cc2abde60ec0c28c3cfacdabb272b1c52023228d94ca4ca164430fefe866222db1248c9ac7f1044eff40043a0e0981f524adc99376ee9036aefb46a28b6f55540f89444f63de0378e3d121be09e06cc9ded1c20e65876d36aa0c65e9645644786b620e2dd2ad648ddfcbf4a7e5b1a3a4ecfe7f64667a3f0b7e29f0857d247a9e8ad849788f49fc397ae9a51867abb37bd82513948f698cddd5a5a9c16dc00d6ef18b7933a6f8dc65ccb55667138776f7dea101070dc8796e3774df84f40ae0c8229d0d6069e5c8f39a7c299677a09d367fc7b05e3bc380ee652cdc72595f74c7b1043d0e1ffbab734648c838dfb0527d971b602bc216c9619ef0abf5ac974a1ed57f4050aa510dd9c74f508277b39d7973bb2dfccc5eeb0618db8cd74046ff337f0a7bf2c8e03e10f642c1886798d71806ab1e888d9e5ee87d0838c5655cb21c6cb83313b5a631175dff4963772cce9108188b34ac87c81c41e662ee4dd2dd7b2bc707961b1e646c4047669dcb6584f0d8d770daf5d7e7deb2e388ab20e2573d171a88108e79d820e98f26c0b84aa8b2f4aa4968dbb818ea32293237c50ba75ee485f4c22adf2f741400bdf8d6a9cc7df7ecae576221665d7358448818bb4ae4562849e949e17ac16e0be16688e156b5cf15e098c627c0056a90026d18255364625a9f58cc4dda055eb2d55e1c113c3802f15c5d85b7a4ab36ebe64e8e33bf164092aef8db945e14c3e222c0d3bdfab060bd1604601912487255b407afb1bb7a01f7193e184b4f31da8e3dadef58a6d95e62be89e0ef39e17f4f46397a8856862001e7947fdff00c8824dbe343e06c5c54d75c6318f731b2a8ac4fa4527ae1be05154e1838500556cc51a2172041436d44e1b2f42bc8f7dc16f2f11c31025b44771bd1fc4fdc831dfa90b0924f1e22eafefadab19754d2af683da08cfe9639e1c", "0x030026d1b30000a4b1000000000000000000000000ec08fb4647f3f50d1162a578d481266687c60fc500000001000000000000000000000000ec08fb4647f3f50d1162a578d481266687c60fc5000000000000a4b15b27c79c6bb75999c1e9765446c26c13893bdf9526c0dba57bfe30ff40e714550000000000000000000000001da38a31f369343bdd33ccc48e89d165e8ab3450"]
+  reverts: true
+  says: "with one digit of one signature changed, the message is refused"
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: "delivery"
+  tx: "0x5b1370de2a8d09115298f094bda150037362f44696eb73f252f3551075bae96a"
+  to: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  ok: true
+  says: "the transaction that delivered the message succeeded"
+  for:
+  - evidence-2
+- id: "anyone-delivers"
+  source: "0x7b4d881c122a5e61adcffb56a2e3ce9927d53455"
+  file: "Mailbox.sol"
+  lines: [13115, 13119]
+  has: "function process(bytes calldata _metadata, bytes calldata _message)"
+  says: "any account can deliver a message through the Mailbox; no validator sends it"
+  for:
+  - what
+  - justification
+- id: "validator-1"
+  code: "0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36"
+  is: "empty"
+  says: "validator 1 has no code at the block"
+  for:
+  - notes
+- id: "validator-2"
+  code: "0x5450447aee7b544c462c9352bef7cad049b0c2dc"
+  is: "empty"
+  says: "validator 2 has no code at the block"
+  for:
+  - notes
+- id: "validator-3"
+  code: "0x57ddf0cd46f31ead8084069ce481507f4305c716"
+  is: "empty"
+  says: "validator 3 has no code at the block"
+  for:
+  - notes
+- id: "validator-4"
+  code: "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03"
+  is: "empty"
+  says: "validator 4 has no code at the block"
+  for:
+  - notes
+- id: "validator-5"
+  code: "0xde6c50c3e49852dd9fe0388166ebc1ba39ad8505"
+  is: "empty"
+  says: "validator 5 has no code at the block"
+  for:
+  - notes
+- id: "change"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 returns nothing for an account with real code unless that code vouches; an EIP-7702 delegation still recovers"
+  for:
+  - what
+  - justification
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This Hyperlane module passes a message only with signatures from three of its five validators, fixed in its code. Once three of those accounts take real code, it refuses every message. The recipient cannot make a validator vouch, and routes that rely on it must move to a new one.
+
+## Evidence
+
+- [The module](https://etherscan.io/address/0x56842e28fd9cdd67f89259399e302dbd011ab2bb#code) returns five validators and a threshold of three, which it reads from its own code; it has no owner.
+- [A delivered message](https://etherscan.io/tx/0x5b1370de2a8d09115298f094bda150037362f44696eb73f252f3551075bae96a) passes its check again at the block; with one digit of one signature changed, it is refused.
+- [The shared code](https://etherscan.io/address/0xd4dacca08737d2a910b4ad401f805f83d0c170f3#code) recovers each signature with ECDSA, compares it with the listed validators and refuses the message when one does not match.
+
+## Reviewer notes
+
+### Mechanism
+
+The address runs Hyperlane's meta-proxy: small code that forwards to 0xd4dacca08737d2a910b4ad401f805f83d0c170f3 (StaticMerkleRootMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by merkle root: it recovers three signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 42161 for recipient 0xec08fb4647f3f50d1162a578d481266687c60fc5. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
+
+### Checks
+
+- eth_getCode at block 26,690,000: 342 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; the check `clone` shows a fixed implementation
+- owner() and admin() at block 26,690,000: no answer
+- Sourcify and Routescan for 0x56842e28fd9cdd67f89259399e302dbd011ab2bb: not verified
+- value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: ERC-1271: verify only calls ecrecover.
+- Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
+- Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,672,065.
+
+### Questions
+
+- Which routes name this module now, and which team runs them? The recipient of the re-run message is only one of them.
+
+### History
+
+- 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.

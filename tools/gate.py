@@ -26,7 +26,8 @@ A pull request is merged when all of these hold; otherwise a comment says what d
   review/added/); a discovery reaches findings/ only via triage/ (a card moved back out of fixed/ was already here, and
   an owner merges that move);
 - every card it adds to findings/, and every card whose claims it changes, records a check of those claims as they
-  are now (a `reviews` entry written by tools/verify_card.py); a card that enters findings/ needs one made with a node;
+  are now (a `reviews` entry written by tools/verify_card.py); a card that enters findings/ needs one made with a node.
+  On a card already on main, a `family` and `copies` that are exactly its family's published list change no claim;
 - a discovery (a card that came through triage/: its contract is no row of review/) is `confirmed` or `reproduced`
   only by a pull request of someone other than the participant whose pull request filed it; its finder may move it
   into findings/ as a `candidate`, which the site shows as not yet confirmed;
@@ -43,6 +44,7 @@ the refusals by kind: what the swarm keeps getting wrong becomes a rule, a check
 """
 
 import argparse
+import functools
 import gzip
 import json
 import os
@@ -58,7 +60,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import new_finding as nf  # noqa: E402
 import verify  # noqa: E402
-from verify_card import FAMILIES, checked, claims, flaky, recorded as claim_hashes, split, stamped  # noqa: E402
+from verify_card import FAMILIES, checked, claims, essence, flaky, recorded as claim_hashes, split, stamped  # noqa: E402
 
 WORK = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "pq-gate"
 REPLAYS = verify.load_replays(verify.REPLAYS_DEFAULT) if verify.REPLAYS_DEFAULT.exists() else {}  # the study's published replay record
@@ -326,23 +328,44 @@ def recorded(text: str) -> str | None:
         return None
 
 
-def same_claims(a: str, b: str) -> bool:
+def same_claims(a: str, b: str, lists=None) -> bool:
+    """Whether B, a card on main as A, claims what A did. A `family` and `copies` that are exactly the family's published
+    list (LISTS: published()) claim nothing of their own: the list, an owner's file, says them."""
     try:
-        return claims(a) == claims(b)
+        if claims(a) == claims(b):
+            return True
+        c = split(b)[0].get("contract") or {}
+        listed = lists(str(c.get("family") or "")) if lists else ()
+        return (str(c.get("address") or "").lower() in listed and c.get("copies") == len(listed)
+                and essence(a, copies=False) == essence(b, copies=False))
     except Exception:
         return False
 
 
+def published(*refs: str):
+    """family -> the addresses of its published list of copies (results/copies/, or a study's), as every one of REFS that
+    has the list has it; empty when none has it, or two differ."""
+    at = [(ref, {Path(p).stem: p for p in git("ls-tree", "-r", "--name-only", ref, "results/copies", "studies").splitlines()
+                 if re.fullmatch(r"(?:studies/[^/]+/)?results/copies/[^/]+\.txt", p)}) for ref in refs]
+
+    @functools.lru_cache(maxsize=None)
+    def lists(family: str) -> frozenset:
+        got = {frozenset(git("show", f"{ref}:{paths[family]}").lower().split()) for ref, paths in at if family in paths}
+        return got.pop() if len(got) == 1 else frozenset()
+    return lists
+
+
 def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new: dict[str, str], old: dict[str, str],
              allowed: set[str], rows: set[str], held: set[str] | None = None, count: int | None = None, finder=None,
-             replays: dict | None = None) -> list[str]:
+             replays: dict | None = None, lists=None) -> list[str]:
     """Why the gate must not merge, from the pull request's files alone. FILES as GitHub lists them (status, filename,
     previous_filename); NEW: path -> text as the pull request leaves it, for every card and triage entry it adds or
     changes; OLD: path -> text on main, for every card and triage entry it removes, renames or changes; ROWS: the
     addresses of the study's queue on main (queue()); HELD: the lanes whose task the author holds (lanes_held(); None:
     not asked, and the lane rule is not applied); COUNT: how many files GitHub says the pull request changes; FINDER:
     a path on main -> the login whose pull request first filed its contract and issue there (first_author; None: the
-    discovery rule is not applied); REPLAYS: tx -> {run: ok}, the public record of the fork engine's runs (default: REPLAYS)."""
+    discovery rule is not applied); REPLAYS: tx -> {run: ok}, the public record of the fork engine's runs (default:
+    REPLAYS); LISTS: the published lists of copies (published(); None: none)."""
     why = []
     if draft:
         why.append("it is a draft")
@@ -356,7 +379,7 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
     # a card of fixed/ may change what it does not claim (review.file links a new card to it); it enters or leaves
     # fixed/, or changes its claims there, only by an owner's merge
     booked = {f["filename"] for f in files if f["status"] == "modified" and FIXED.match(f["filename"])
-              and f["filename"] in new and f["filename"] in old and same_claims(old[f["filename"]], new[f["filename"]])}
+              and f["filename"] in new and f["filename"] in old and same_claims(old[f["filename"]], new[f["filename"]], lists)}
     outside = [p for p in paths if not ALLOWED.match(p) and p not in booked]
     if outside:
         why.append("it changes files only an owner merges: " + ", ".join(f"`{p}`" for p in outside[:10]) + (" and more" if len(outside) > 10 else ""))
@@ -399,13 +422,13 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
         why.append("a card enters findings/ only from the queue (a triage entry for its contract already on main, under the same file "
                    "name, or a row of review/ on main): " + ", ".join(f"`{p}`" for p in direct[:10]))
     unchecked = sorted(p for p, t in cards.items() if (recorded(t) != "node" if p in entering else
-                                                         not same_claims(before[p], t) and not recorded(t)))
+                                                         not same_claims(before[p], t, lists) and not recorded(t)))
     if unchecked:
         why.append("a card that enters findings/ (checked with a node), or whose claims change, records no check of its claims as they "
                    "are now: run `uv run tools/verify_card.py --card FILE --stamp WHO` on each (SWARM.md, \"Acceptance rules\"): "
                    + ", ".join(f"`{p}`" for p in unchecked[:10]))
     unowned = sorted(p for p, t in cards.items() if level(t) in ("confirmed", "reproduced")
-                     and (p in entering or not same_claims(before[p], t))
+                     and (p in entering or not same_claims(before[p], t, lists))
                      and str((split(t)[0].get("value") or {}).get("usd")) != "0"  # holds nothing: `whose` has nothing to describe (#2282)
                      and not str((split(t)[0].get("value") or {}).get("whose") or "").strip())
     if unowned:
@@ -415,7 +438,7 @@ def blockers(author: str, draft: bool, labels: set[str], files: list[dict], new:
                    + ", ".join(f"`{p}`" for p in unowned[:10]))
     record = REPLAYS if replays is None else replays
     unrun = sorted((p, c["id"]) for p, t in cards.items() if level(t) in ("confirmed", "reproduced")
-                   and (p in entering or not same_claims(before[p], t))
+                   and (p in entering or not same_claims(before[p], t, lists))
                    for c in split(t)[0].get("checks") or []
                    if isinstance(c, dict) and c.get("replay") and c.get("run") not in record.get(str(c["replay"]).lower(), {}))
     if unrun:
@@ -745,7 +768,7 @@ def run(n: int, dry: bool) -> int:
     new, old = texts(files, head, "HEAD")  # by hash: after the merge ref, FETCH_HEAD is not the head
     why = blockers(author, pr["draft"], {x["name"] for x in pr.get("labels") or []}, files, new, old,
                    workers((ROOT / ".github" / "swarm-workers").read_text(encoding="utf-8")), queue(), lanes_held(repo, author), pr["changed_files"],
-                   lambda p: first_author(repo, p))
+                   lambda p: first_author(repo, p), lists=published("HEAD", head))
     if len(files) <= MAX_FILES and (odd := odd_modes(head, files)):
         why.append("it holds files that are not plain files (a symlink, an executable): " + ", ".join(f"`{p}`" for p in odd[:10]))
     if conflicts := merge_tree(ROOT, fetch("main"), head)[0]:  # GitHub runs no check
@@ -835,7 +858,7 @@ def local(login: str | None, ref: str | None) -> int:
         skipped.append("whether you hold the lane whose files you change, and who filed the discoveries you confirm (needs `gh`, logged in)"
                        + ("" if login else "; whether you are listed (--as LOGIN)"))
     why = blockers(login or "", False, set(), files, new, old, workers(git("show", f"{ref}:.github/swarm-workers")) if login else {""},
-                   queue(ref), held, finder=finder)
+                   queue(ref), held, finder=finder, lists=published(ref, "HEAD"))
     if odd := odd_modes("HEAD", files):
         why.append("it holds files that are not plain files (a symlink, an executable): " + ", ".join(f"`{p}`" for p in odd[:10]))
     for what, cmd in (("tools/build.py", [sys.executable, str(ROOT / "tools" / "build.py")]),
@@ -1028,6 +1051,27 @@ def selftest() -> int:
         if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
             wrong.append(f"{name}: {why}")
         wrong += [f"{name}: a refusal of no kind: {w}" for w in why if kind(w) == "other"]
+    # a card that names its family's published list, with its count, claims nothing new; any other change does
+    unlisted = "\n  copies: 1\n  family:\n"
+    assert card.count(unlisted) == 1, "selftest is out of date: the example card's copies and family lines"
+    names = lambda text, n=2: text.replace(unlisted, f"\n  copies: {n}\n  family: f0\n")
+    two = lambda family: {row, "0x" + "2" * 40} if family == "f0" else set()
+    for name, folder, text, lists, expect in [
+        ("a card that names its published list", "findings", names(card), two, None),
+        ("a fixed card that names its published list", "fixed", names(card), two, None),
+        ("a card that names a family with no published list", "findings", names(card), lambda family: set(), "records no check"),
+        ("a card whose count is not its list's", "findings", names(card, 3), two, "records no check"),
+        ("a card that names a list its address is not in", "findings", names(card), lambda family: {"0x" + "2" * 40, "0x" + "3" * 40},
+         "records no check"),
+        ("a card that names its list and changes its rating", "findings", names(card).replace("severity: HIGH", "severity: MEDIUM"), two,
+         "records no check"),
+        ("a fixed card that names its list and changes its rating", "fixed", names(card).replace("severity: HIGH", "severity: MEDIUM"), two,
+         "only an owner merges"),
+    ]:
+        why = blockers("someone", False, set(), [f("modified", f"{folder}/a.md")], {f"{folder}/a.md": text}, {f"{folder}/a.md": card}, ok, {row},
+                       lists=lists)
+        if (expect is None and why) or (expect is not None and not any(expect in w for w in why)):
+            wrong.append(f"{name}: {why}")
     tx = "0x" + "ab" * 32
     run = f'checks:\n- id: replayed\n  replay: "{tx}"\n  run: eip8151\n  ok: false\n  says: the trade fails with code at the signer\n  for: [notes]\n'
     replayed = stamped(example.replace("checks:\n", run, 1), "someone, DeepSeek", ok_, "test")

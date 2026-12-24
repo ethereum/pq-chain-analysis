@@ -4,7 +4,8 @@ format: 2
 title: Smart-wallet swaps fail if the adapter's fixed signer takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Swaps need a fixed signer's authorization; if that account takes real code, every adapter call reverts.
+justification: If the fixed signer's account takes real code, callers lose their swaps; they cannot make it vouch or
+  replace it.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -22,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Deploy a new adapter with a replaceable signer before the signer's account takes real code.
 evidence_level: source
 checks:
@@ -60,9 +62,12 @@ checks:
   file: contracts/8/libraries/CallerAuth.sol
   line: 9
   has: address public immutable AUTH_SIGNER;
-  says: AUTH_SIGNER is immutable
+  says: AUTH_SIGNER is immutable; no direct call replaces it
   for:
   - action
+  - justification
+  - notes
+  - what
 - id: auth-ctor
   source: '0xe487b6a0a853bac37575c482c49815f191c872c4'
   file: contracts/8/libraries/CallerAuth.sol
@@ -72,6 +77,9 @@ checks:
   for:
   - action
   - evidence-1
+  - justification
+  - notes
+  - what
 - id: recover
   source: '0xe487b6a0a853bac37575c482c49815f191c872c4'
   file: contracts/8/libraries/CallerAuth.sol
@@ -107,18 +115,22 @@ checks:
   file: contracts/8/adapter/NativePmmAntiToxicAdapter.sol
   line: 34
   has: function sellBase(
-  says: sellBase is an external swap entry point
+  says: sellBase is an external swap entry point the caller sends with the authorization
   for:
   - evidence-2
+  - justification
+  - notes
   - what
 - id: sell-quote
   source: '0xe487b6a0a853bac37575c482c49815f191c872c4'
   file: contracts/8/adapter/NativePmmAntiToxicAdapter.sol
   line: 43
   has: function sellQuote(
-  says: sellQuote is an external swap entry point
+  says: sellQuote is an external swap entry point the caller sends with the authorization
   for:
   - evidence-2
+  - justification
+  - notes
   - what
 - id: verify
   source: '0xe487b6a0a853bac37575c482c49815f191c872c4'
@@ -168,12 +180,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source checks show the immutable AUTH_SIGNER, ECDSA-only recovery in both swap entry points, and no ERC-1271 path; PQ-17 fits and no duplicate."
   claims: "7bcccb642b7b7dd1f262d9d17e3ba6558d4ab6819dea409a8bc1e4c68a9ca377"
+- who: "skylenet:T-01a2a52c-8788-7331-be3f-c8a36973e07e, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CallerAuth.sol:9,23 sets AUTH_SIGNER immutable in the constructor and sellBase/sellQuote require its ECDSA signature; the caller loses the swap, the signer does not, and no direct call replaces it."
+  claims: "7970ed9ead7029be9faeaf8372e08ead6754ef1f7297a67bd462925cbec6618a"
 related: []
 ---
 
 ## What happens
 
-NativePmmAntiToxicAdapter runs RFQ swaps after checking fixed signer 0x9a2D7C63. Its sellBase and sellQuote recover a 64-byte signature with ECDSA only and never ask that account. If the signer takes real code, every swap through the adapter reverts; it holds no ETH.
+This adapter runs RFQ swaps after checking fixed signer 0x9a2D7C63. sellBase and sellQuote recover its ECDSA signature, never asking that account. If the signer takes real code, the caller loses the swap; the signer does not, the caller cannot make it vouch, and no direct call replaces it.
 
 ## Evidence
 
@@ -184,13 +202,13 @@ NativePmmAntiToxicAdapter runs RFQ swaps after checking fixed signer 0x9a2D7C63.
 
 ### Mechanism
 
-NativePmmAntiToxicAdapter is not a proxy and has no upgrade selector. CallerAuth's constructor sets the immutable AUTH_SIGNER (CallerAuth.sol 9, 23). sellBase (34) and sellQuote (43) both call _nativePmmSwap (53), which decodes MoreInfo, requires quote.recipient == address(this) and calls _verifyNativeAuth (58) -> _verifyAuthCommon: it requires a 64-byte authSig, recovers the signer with ECDSA.recover (57, the library's staticcall to precompile 0x1 at ECDSA.sol 33) and reverts AUTH_BadAuthSig unless the signer equals AUTH_SIGNER (58), the caller is in allowedCallers, and the nonce is unused. It then checks the beneficiary equals the calldata tail marker and executes the trade through NATIVE_ROUTER 0xa540ec8c (86), transferring output to the caller's `to` and refund to the tail address. The signer 0x9a2d7c63 has no code and nonce 0 at the block; the adapter holds 0 ETH.
+NativePmmAntiToxicAdapter is not a proxy and has no upgrade selector. CallerAuth's constructor sets the immutable AUTH_SIGNER (CallerAuth.sol 9, 23). sellBase (34) and sellQuote (43) both call _nativePmmSwap (53), which decodes MoreInfo, requires quote.recipient == address(this) and calls _verifyNativeAuth (58) -> _verifyAuthCommon: it requires a 64-byte authSig, recovers the signer with ECDSA.recover (57, the library's staticcall to precompile 0x1 at ECDSA.sol 33) and reverts AUTH_BadAuthSig unless the signer equals AUTH_SIGNER (58), the caller is in allowedCallers, and the nonce is unused. It then checks the beneficiary equals the calldata tail marker and executes the trade through NATIVE_ROUTER 0xa540ec8c (86), transferring output to the caller's `to` and refund to the tail address. The signer 0x9a2d7c63 has no code and nonce 0 at the block; the adapter holds 0 ETH. Amended text: the caller sends the swap with the fixed signer's authorization and loses it when the signer's account takes real code; the signer does not lose and the caller cannot make it vouch. AUTH_SIGNER is immutable and set once in the constructor, so no direct call replaces it: unfixed third-party.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the adapter has no isValidSignature selector; ECDSA.recover is the only check.
-- Ruled out: A signer setter: AUTH_SIGNER is immutable and set only in the constructor.
+- Ruled out: A signer setter or direct call replacing the signer: AUTH_SIGNER is immutable and set only in the constructor.
 - Ruled out: A direct unsigned path: sellBase and sellQuote both call _verifyNativeAuth before trading.
 - Ruled out: Locked funds: the adapter holds 0 ETH and reverts before moving any funds.
 
@@ -198,3 +216,4 @@ NativePmmAntiToxicAdapter is not a proxy and has no upgrade selector. CallerAuth
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4942: unfixed third-party: the caller sends the swap and loses it; the immutable AUTH_SIGNER is set once and no direct call replaces it.

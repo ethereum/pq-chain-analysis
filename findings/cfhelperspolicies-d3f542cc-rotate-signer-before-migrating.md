@@ -4,7 +4,8 @@ format: 2
 title: Cofund policy admins must rotate their key before their account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if an admin's account takes real code; the seat can move to a new key first.
+justification: Breaks only if an admin takes real code; the admin can rotate its own seat by a direct call with no
+  signatures first.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -22,8 +23,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Tell each client's admins to move their seat to a new key with rotateUser before their account takes real
-  code.
+action: Tell each client's admins to move their own seat to a new key with rotateUserWrapper before their account
+  takes real code.
 evidence_level: bytecode
 checks:
 - id: code
@@ -115,6 +116,7 @@ checks:
   - action
   - evidence-2
   - justification
+  - notes
   - what
 - id: rotate-write
   source: '0x55fb7c83429160bf82fd4f2357d277f30c23c82f'
@@ -126,6 +128,7 @@ checks:
   - action
   - evidence-2
   - justification
+  - notes
   - what
 - id: admins
   call: '0x55fb7c83429160bf82fd4f2357d277f30c23c82f'
@@ -260,10 +263,22 @@ checks:
 - id: rotate-wrapper
   selector: '0xfe0a6be15df93b39860f469b5323a2d514f15cab'
   fn: rotateUserWrapper(bytes32,string,address,string,string[],(bytes,bytes)[])
-  says: the users helper has the rotateUserWrapper entry point
+  says: the users helper has the rotateUserWrapper entry point the seat holder calls directly
   for:
   - action
+  - justification
+  - notes
   - what
+- id: rotate-self
+  call: '0xfe0a6be15df93b39860f469b5323a2d514f15cab'
+  data: '0x9a23ef2a6d987e7190e8b903041d0ca6b4025f126140ec25e7dd3d17c53928b94adaa86f00000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000002464373666366631392d393433622d343231662d616539312d613031666539333239643735000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010746573742d726f746174652d343934320000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x29e810799dbad4331de99e5f93ec70d211a9d16e'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: the active admin rotates its own seat by a direct call with no signatures
+  for:
+  - what
+  - justification
+  - notes
 - id: rotate-call
   bytecode: '0xfe0a6be15df93b39860f469b5323a2d514f15cab'
   has: 1c444cbb
@@ -298,24 +313,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: the helper's activation path calls the ECDSA precompile with no ERC-1271 path, the state contract names this helper for policies and moves a seat's address with rotateUser, and one active admin is recorded; an admin whose account takes real code can move its seat first and the helper accepts a direct call or the trusted forwarder, so the amended text covers it (no unfixed); candidate at bytecode evidence; no other card covers this contract."
   claims: "53899f6f185689ebc70691d2152d9448bdd31eb3d2b336879b97a1fc17300b75"
+- who: "skylenet:T-01a2a52c-8788-7331-be3f-c8a36973e07e, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: rotate-self (0x9a23ef2a) returns true from the active admin with no signatures and rotateUser moves the seat (CFHelpersStatev0.sol:350-372), so the amended text covers it; no unfixed."
+  claims: "63dc9774ed0ec070e8f04512542b4e40cecf9189d52a923c1349fd870cfe9332"
 related: []
 ---
 
 ## What happens
 
-This helper activates and deactivates Cofund client policies; activation needs ECDSA signatures from the client's active admins. An admin whose account takes real code is no longer recovered, so its signature is refused until its seat moves to a new key; an EIP-7702 delegation keeps working.
+This helper activates and deactivates policies; activation needs active admins' ECDSA signatures. An admin with real code is not recovered, so its signature is refused until its seat moves. The admin can move its own seat by a direct call to rotateUserWrapper on the users helper, with no signatures.
 
 ## Evidence
 
 - The [helper's code](https://etherscan.io/address/0xd3f542ccde21eaa79e97b5a831fd5a1156a7c3b3#code) calls the ECDSA precompile and has no ERC-1271 path.
-- The [state contract](https://etherscan.io/address/0x55fb7c83429160bf82fd4f2357d277f30c23c82f#code) names this helper for policies and moves a seat's address with rotateUser.
-- The [state contract](https://etherscan.io/address/0x55fb7c83429160bf82fd4f2357d277f30c23c82f#code) records one active admin for a client with an active policy.
+- The [state contract](https://etherscan.io/address/0x55fb7c83429160bf82fd4f2357d277f30c23c82f#code) names this helper for policies, moves seats only through the users helper, and has one active admin.
+- The [users helper](https://etherscan.io/address/0xfe0a6be15df93b39860f469b5323a2d514f15cab#code) lets the active admin rotate its own seat by a direct call with no signatures.
 
 ## Reviewer notes
 
 ### Mechanism
 
-activatePolicy (0xbe01ab8e) checks that the caller (the forwarder-appended sender when called through the trusted forwarder 0x824149cf, otherwise msg.sender) is an active admin in the state contract 0x55fb7c83, spends the authId in its own mapping, computes requiredPolicyActivationSignatures from state.getActiveAdmins, recovers each supplied signature through ECDSA.tryRecover (the ecrecover precompile at address 1, all gas, InvalidSignature on failure), requires ascending distinct addresses that state.getUserIdByAddress/getUser record as active admins, then calls state.activatePolicy. deactivatePolicyWrapper (0x53d65221) checks the same caller is an active admin and calls state.deactivatePolicy. The helper allows a direct EOA call or the trusted forwarder and rejects other contract callers with UnauthorizedCaller. The state contract accepts policy writes only from helperContracts['policies'] (this address) and moves a seat's address only in rotateUser, called by helperContracts['users'] (0xfe0a6be1), whose rotateUserWrapper calls it. Under EIP-8151 ecrecover returns nothing for an account with real code, so an admin whose account takes real code cannot have its signature recovered for an activation until its seat moves to a new key; a 7702 delegation still recovers.
+activatePolicy (0xbe01ab8e) checks that the caller is an active admin in the state contract 0x55fb7c83, spends the authId in its own mapping, computes requiredPolicyActivationSignatures from state.getActiveAdmins, recovers each supplied signature through ECDSA.tryRecover (the ecrecover precompile at address 1, all gas, InvalidSignature on failure), requires ascending distinct addresses that state.getUserIdByAddress/getUser record as active admins, then calls state.activatePolicy. deactivatePolicyWrapper (0x53d65221) checks the same caller is an active admin and calls state.deactivatePolicy. The state contract accepts policy writes only from helperContracts['policies'] (this address) and moves a seat's address only in rotateUser, called by helperContracts['users'] (0xfe0a6be1), whose rotateUserWrapper calls it. The users helper's rotateUserWrapper lets the active seat holder rotate its own seat by a direct call with no signatures (rotate-self returns true from the active admin at the block). Under EIP-8151 ecrecover returns nothing for an account with real code, so an admin whose account takes real code cannot have its signature recovered for an activation until its seat moves to a new key; a 7702 delegation still recovers. The admin can rotate its own seat first by a direct call, so the key is replaceable by a direct call and the amended text covers it (no unfixed).
 
 ### Checks
 
@@ -324,9 +345,9 @@ activatePolicy (0xbe01ab8e) checks that the caller (the forwarder-appended sende
 - Ruled out: No ERC-1271 path: isValidSignature(bytes32,bytes) is absent from the runtime code and the recovery library reverts InvalidSignature on a failed recovery.
 - Ruled out: Not a fixed-gas finding: the ecrecover call forwards all remaining gas (60015afa).
 - Ruled out: Not a signature another party holds and re-checks later: the admin signatures are checked in the activation call that uses them.
-- Ruled out: Deactivation is not lost for an admin whose account takes real code: deactivatePolicyWrapper checks the caller's admin record in the state and calls state.deactivatePolicy without an ECDSA recovery; a direct EOA call from the admin passes the helper's caller check.
-- Ruled out: The signer can send the activation call itself: the helper accepts a direct EOA call (caller == tx.origin) or the trusted forwarder, so the amended EIP-8151 vouch can cover its signature; no unfixed.
-- Ruled out: EIP-8151 still recovers an account that holds an EIP-7702 delegation; only an account that takes real code loses the signature path.
+- Ruled out: Deactivation is not lost for an admin with real code: deactivatePolicyWrapper checks the caller's admin record and calls state.deactivatePolicy without an ECDSA recovery.
+- Ruled out: an unfixed case: the active admin rotates its own seat by a direct call with no signatures (rotate-self), so the key is replaceable by a direct call; no unfixed.
+- Ruled out: EIP-8151 still recovers an EIP-7702 delegation; only real code loses the signature path.
 - Ruled out: Copies: one address runs this code.
 - Ruled out: The dossier has no replay for this address; the card rests on bytecode and state calls.
 
@@ -334,3 +355,4 @@ activatePolicy (0xbe01ab8e) checks that the caller (the forwarder-appended sende
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4942: settled covered: the active admin rotates its own seat by a direct call with no signatures; no unfixed.
