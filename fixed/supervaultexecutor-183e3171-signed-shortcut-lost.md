@@ -4,7 +4,7 @@ format: 2
 title: Vault session keys whose accounts take real code lose the relayed path
 status: confirmed
 severity: INFORMATIONAL
-justification: "Breaks only if the session key's account takes real code; it can send its own operation after vouching, or call directly."
+justification: "Breaks only if the session key's account takes real code; it can send its own operation after vouching, or act directly."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
