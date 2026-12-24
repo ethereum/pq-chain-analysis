@@ -257,6 +257,16 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: handleops-open
+  call: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  data: '0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xca11bde05977b3631167028862be2a173976ca11'
+  is: 0x
+  says: EntryPoint v0.7 handleOps accepts a coded caller (Multicall3), so the owner can send its own operation
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -271,12 +281,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card is a sound migration notice. All 24 re-run checks match their says and the header facts re-read clean. The mechanism is read end to end: the 107-byte proxy shape, the default-validator identity proven on chain by the DefaultValidatorAlreadyInstalled revert (thrown only for the default), the recover-and-compare against the stored owner, the branch table for owner code states (no code or 7702 delegation recovers; real code is asked through Safe-style then ERC-1271, refusing otherwise), and every entry EntryPoint-gated. The unfixed no-vouch line is right: for a real-code owner the validator never recovers, it asks the code, so the amendment's transient-storage vouch never reaches the check. INFORMATIONAL funds-locked follows the migration-notice rubric, and the action names the ERC-1271 confirmation or the move-first alternative. My own gateway reads agree on the owner (no code, 1,560 transactions) and the 2.007 WETH."
   claims: "b9be0e6b9ea05331b27aabe849e9fd9b92669002dc308df6ff6cedabdd60e53d"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the owner's account takes real code with no ERC-1271 answer; the owner can move the funds first.; checks re-ran on the node at the block"
+  claims: "682f3962539a469b69dc2d583a4d7226fe27348fe735e874674fdeea3de97f22"
 related: []
 ---
 
 ## What happens
 
-This Nexus proxy signs with an owner key its default validator stores: Superform's SuperValidator. That key's ECDSA stops counting when its account takes real code; a 7702 delegation keeps working. The validator asks the owner's code through ERC-1271; code that cannot answer locks the account.
+This Nexus proxy validates with an owner key its default validator stores: Superform's SuperValidator. The owner can send its own operation on EntryPoint v0.7, but real code is asked through ERC-1271, not ecrecover, so the vouch never applies; code that cannot answer locks the account.
 
 ## Evidence
 
@@ -288,18 +304,20 @@ This Nexus proxy signs with an owner key its default validator stores: Superform
 
 ### Mechanism
 
-A 107-byte EIP-1967 proxy on verified Nexus 1.2.0. The EntryPoint calls validateUserOp, which takes the validator from the nonce; zero selects the default set at deployment. Installing 0xb46b4773c5f53ff941533f5dfeffd0713f5f9f8e reverts with DefaultValidatorAlreadyInstalled, thrown only for the default: it is the default validator, Superform's SuperValidator, not K1MeeValidator. After its initialized check it reads the signature: a 0xef0100 sender is its own ECDSA signer; otherwise the check runs against the owner stored for the account - an owner with no code or a 7702 delegation through ECDSA.recover, real code through Safe's check then ERC-1271, reverting NOT_EIP1271_SIGNER when neither answers. The final comparison requires the recovered signer to equal the stored owner, or the sender for a 7702 sender. The owner mapping is written only in onInstall; module calls need onlyEntryPointOrSelf, and the default validator cannot be installed again, so its owner cannot be swapped in place; the account can install another validator or upgrade. Every entry is onlyEntryPoint: failed validation moves nothing. Under EIP-8151 the owner is an EOA now; a 7702-delegated owner still recovers as an EOA; real code on the owner skips the ECDSA branch, and only that code's ERC-1271 answer decides whether the account validates. The amendment's vouch does not reach here: for a real-code owner the validator never recovers, it asks the code directly.
+A 107-byte EIP-1967 proxy on verified Nexus 1.2.0. validateUserOp takes the validator from the nonce; zero selects the default. Installing 0xb46b4773c5f53ff941533f5dfeffd0713f5f9f8e reverts with DefaultValidatorAlreadyInstalled, thrown only for the default: it is the default validator, Superform's SuperValidator, not K1MeeValidator. After its initialized check it reads the signature: a 0xef0100 sender is its own ECDSA signer; otherwise the owner stored for the account is checked - no code or a 7702 delegation through ECDSA.recover, real code through Safe's check then ERC-1271, reverting NOT_EIP1271_SIGNER when neither answers. The recovered signer must equal the stored owner, or the sender for a 7702 sender. The owner mapping is written only in onInstall; module calls need onlyEntryPointOrSelf, and the default validator cannot be installed again; the account can install another validator or upgrade. Every entry is onlyEntryPoint: failed validation moves nothing. Under EIP-8151 the owner is an EOA now; a 7702-delegated owner still recovers as an EOA; real code skips the ECDSA branch, and only that code's ERC-1271 answer decides. The vouch does not reach here: the owner can send its own operation on EntryPoint v0.7, which accepts a coded caller (check handleops-open), but for real code the validator asks ERC-1271 instead of recovering, so no-vouch stays.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 44,187 addresses run this code.
-- Ruled out: erc1271: a contract owner is already asked through ERC-1271 (lines 186-192), so a migrated owner whose code answers still counts; the notice covers only code that cannot answer.
-- Ruled out: breaks-by-itself: the stored owner is an EOA with no code at the block, so recoveries today return it, and an EIP-7702 delegation on the owner still recovers; nothing fails without a migration, and the dossier lists no replay or trace window for this address.
-- Ruled out: wrong-code: the copied card's fault runs through K1MeeValidator, whose owner check falls back to the account itself; that module is not on this account's path. This address is a 107-byte proxy with a stored owner, not an EIP-7702 delegation.
-- Ruled out: an executor path without a signature: the two installed executors are Superform modules whose entry refuses a caller that did not install them (SuperExecutorBase.sol lines 108-112), so calls reach them only from the account's own validated frame.
-- Ruled out: copies: the row's 44,187 count belongs to the copied card's EIP-7702-delegation family; the number of proxies on this Nexus implementation is not established here, and this card judges this address alone.
+- Ruled out: erc1271: a contract owner is already asked through ERC-1271 (lines 186-192), so a migrated owner whose code answers still counts.
+- Ruled out: breaks-by-itself: the stored owner is an EOA at the block and a 7702 delegation still recovers; nothing fails without a migration, and the dossier lists no replay or trace window.
+- Ruled out: wrong-code: the copied card's fault runs through K1MeeValidator, not this account's path; this is a 107-byte proxy with a stored owner, not an EIP-7702 delegation.
+- Ruled out: an executor path: the installed executors are Superform modules whose entry refuses a caller that did not install them (SuperExecutorBase.sol lines 108-112), so calls reach them only from the account's validated frame.
+- Ruled out: copies: the 44,187 count belongs to the copied card's delegation family, not this card; this card judges this address alone.
+- Sender ruling: the owner can send its own operation on EntryPoint v0.7 (check handleops-open); still not covered, because for real code the validator asks ERC-1271 instead of recovering (checks v-ownkey, v-erc1271), so the vouch is never consulted.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the owner can send its own operation on EntryPoint v0.7, but real code is asked through ERC-1271, not ecrecover, so the vouch never reaches the check; stays no-vouch.

@@ -4,8 +4,7 @@ format: 2
 title: Kernel account's stored owner key stops counting if its owner takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until the owner's account takes real code; the owner can replace the key first, so it is a
-  notice.
+justification: "Breaks only if the owner's account takes real code; the owner can bundle its own operation, so its wallet vouches first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,7 +25,6 @@ value:
   basis: held
 activity: {}
 impact: funds-locked
-unfixed: no-vouch
 action: Reinstall the validator with a new owner, or install another and change the root, before the owner's account
   takes real code.
 evidence_level: source
@@ -315,6 +313,16 @@ checks:
   says: 'EIP-3607: a transaction from an address with code is refused'
   for:
   - notes
+- id: handleops-open
+  call: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  data: '0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xca11bde05977b3631167028862be2a173976ca11'
+  is: 0x
+  says: EntryPoint v0.7 handleOps accepts a coded caller (Multicall3), so an owner can send its own operation
+  for:
+  - what
+  - justification
+  - action
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -329,12 +337,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card is a sound migration notice with every claim backed. All 31 re-run checks match their says and the header facts re-read clean. The mechanism is read end to end: the 61-byte proxy shape, the type-0x01 root validator dispatch, the ECDSAValidator's recover-and-compare against the stored owner (a plain key, nonce 0, my own gateway reads agree), rotation only through EntryPointOrSelfOrRoot paths that need the owner's signature, and all eight operations' nonce words embedding this validator. The unfixed no-vouch line is right: the validator only recovers, never calls the owner's code, and a bundler's validation of a signer that is not the sender never runs the signer's code first, so the amendment's vouch cannot be set. INFORMATIONAL funds-locked follows the migration-notice rubric; nothing breaks unless the owner's own account takes real code."
   claims: "01669a05ee6614710f00b42269d36577b29b3d07141c02ba8b5c278e87d925dd"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner signs the operation and can send EntryPoint v0.7 handleOps itself (check handleops-open), so its wallet runs first and vouches for the signature; the owner is its sender."
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the owner's account takes real code; the owner can bundle its own operation, so its wallet vouches first.; checks re-ran on the node at the block"
+  claims: "b9a75ac3f6c3df92df5453c9ae75fb43d7b9738d2ba06976de790c17a34cbfa1"
 related: [kernel-147c622b-7702-own-key-only]
 ---
 
 ## What happens
 
-The account's validator accepts only one ECDSA key, the owner it has stored. If the owner's account takes real code, that key stops counting, the account's 1,255.40 USDT locks, and an EIP-7702 delegation keeps working. The checking transaction never runs the owner's account, so it cannot vouch.
+The account's validator accepts only one ECDSA key, the owner it has stored. If the owner's account takes real code, the owner can bundle its own operation on EntryPoint v0.7, so its coded wallet runs first and vouches; an EIP-7702 delegation keeps working. The account holds 1,255.40 USDT.
 
 ## Evidence
 
@@ -346,19 +365,20 @@ The account's validator accepts only one ECDSA key, the owner it has stored. If 
 
 ### Mechanism
 
-The account is a 61-byte EIP-1967 minimal proxy; its implementation slot holds Kernel 0.3.3 at 0xd6cedde84be40893d153be9d467cd6ad37875b28. rootValidator() returns 0x01 - the validator type (Constants.sol line 42) - with 0x845adb2c711129d4f3966735ed98a9f09fc4ce57, a verified ECDSAValidator. ValidationManager (lines 319-322) gives it the user-operation check. Its validateUserOp (lines 56-58) accepts only when ECDSA.recover(userOpHash, sig) returns ecdsaValidatorStorage[msg.sender].owner; isValidSignatureWithSender (75-76) compares the same owner, and preCheck (93) requires a direct caller to be it. The owner was written at install (lines 28-29) and is 0xb028c6397ebc3b67f031730e31ec06ee0752eebf, an EOA that has never sent a transaction (nonce 0). Every operation's nonce word embeds this validator address, so all eight ran through it. Rotation runs through uninstallModule and installModule (Kernel.sol 429-436, 334-339; uninstall deletes the owner, install writes the new one, ECDSAValidator lines 33-36, 28-29), or installModule of another validator plus changeRootValidator (135-140) - all onlyEntryPointOrSelfOrRoot (88-95): the EntryPoint, the account, or a caller the root approves - and the root approves only its stored owner. Once the owner's account takes real code the stored key stops counting, so no signature passes and nobody can rotate: the account's 1,255.400603 USDT locks. The validator never calls the owner's account, so the amended EIP-8151 vouch is unreachable.
+The account is a 61-byte EIP-1967 minimal proxy; its implementation slot holds Kernel 0.3.3 at 0xd6cedde84be40893d153be9d467cd6ad37875b28. rootValidator() returns 0x01 - the validator type (Constants.sol line 42) - with 0x845adb2c711129d4f3966735ed98a9f09fc4ce57, a verified ECDSAValidator. ValidationManager (lines 319-322) gives it the user-operation check. Its validateUserOp (lines 56-58) accepts only when ECDSA.recover(userOpHash, sig) returns ecdsaValidatorStorage[msg.sender].owner; isValidSignatureWithSender (75-76) compares the same owner, and preCheck (93) requires a direct caller to be it. The owner was written at install (lines 28-29) and is 0xb028c6397ebc3b67f031730e31ec06ee0752eebf, an EOA that has never sent a transaction (nonce 0). Every operation's nonce word embeds this validator address, so all eight ran through it. Rotation runs through uninstallModule and installModule (Kernel.sol 429-436, 334-339; uninstall deletes the owner, install writes the new one, ECDSAValidator lines 33-36, 28-29), or installModule of another validator plus changeRootValidator (135-140) - all onlyEntryPointOrSelfOrRoot (88-95): the EntryPoint, the account, or a caller the root approves - and the root approves only its stored owner. Once the owner's account takes real code the stored key stops counting, so no signature passes and nobody can rotate: the account's 1,255.400603 USDT locks. The owner can send EntryPoint v0.7 handleOps itself (check handleops-open), so its coded wallet runs first and vouches for the signature: covered by the amended EIP-8151.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 119,406 addresses run this code.
-- Ruled out: The copied fault does not reach here: the account is an EIP-1967 proxy, not an EIP-7702 delegation, and its root validator was set at creation (the install operation emitted ModuleInstalled and RootValidatorUpdated naming it), so the root comparison already runs real code.
-- Ruled out: An ERC-1271 callout to the owner's account: none - both checks only recover and compare (lines 56-58, 75-76), so the amended vouch cannot be reached through this validator.
-- Ruled out: Another check path: plain calls run preCheck (line 93) and revert for a non-owner (an eth_call from a random address reverts with the validator's error); every operation's nonce word embeds this validator; the only other caller past the guard is the owner, which has never sent a transaction.
+- Ruled out: the copied fault: the account is an EIP-1967 proxy, not an EIP-7702 delegation, and its root validator was set at creation (the install operation emitted ModuleInstalled and RootValidatorUpdated naming it).
+- Covered by the amended text: the owner can bundle its own operation on EntryPoint v0.7 (check handleops-open), so its coded wallet runs first and vouches for its signature.
+- Ruled out: another check path: plain calls run preCheck (line 93) and revert for a non-owner; every operation's nonce word embeds this validator; the only other caller past the guard is the owner, which has never sent a transaction.
 - Ruled out: A fixed-gas failure: the validator's recover forwards all gas (staticcall(gas(), ...)); the dossier lists no replay of this account's transactions.
-- Ruled out: A signature another party holds and re-checks later: signatures are checked only at use time in user-operation validation and ERC-1271; no voucher, channel or fraud-proof path exists.
+- Ruled out: a signature re-checked later: signatures are checked only at use time in user-operation validation and ERC-1271; no voucher, channel or fraud-proof path exists.
 - Ruled out: Other copies of this code are their own rows; this card is this address alone.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged by the sender ruling: the owner can bundle its own operation; covered, moves to fixed/.

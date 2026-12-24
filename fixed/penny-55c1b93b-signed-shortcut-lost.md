@@ -4,7 +4,7 @@ format: 2
 title: PENNY holders whose accounts take real code lose relayed token actions
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder moves its account to real code; the same acts stay open by direct call.
+justification: "Breaks only if the holder moves to real code; the validator earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell holders to send transfers, approvals, stakes and swaps themselves once their accounts take real code.
 evidence_level: source
 checks:
@@ -59,7 +58,17 @@ checks:
   says: only the stored validator can send byToken
   for:
   - evidence-2
+  - justification
   - what
+- id: fee-to-validator
+  source: '0x55c1b93b3d16861f9a6fd3a805ccba03323b2557'
+  file: PENNY.sol
+  line: 358
+  has: _transfer(accounts[0], _general._validatorAdd, details[1], 0, address(0));
+  says: byToken pays the fee details[1] from the holder to the validator, the sender
+  for:
+  - what
+  - justification
 - id: acts
   source: '0x55c1b93b3d16861f9a6fd3a805ccba03323b2557'
   file: PENNY.sol
@@ -324,12 +333,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. PENNY: a holder signs a token action, only the stored validator can send it, and each act has a direct call: PQ-19, INFORMATIONAL, liveness, no-vouch."
   claims: "ba08acdee7b0c3c19a289b684ee3a3e2b055649b63ead95723ae38c1f8595569"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the validator sends the call and earns the fee paid to it in PENNY (check fee-to-validator), so it can call the holder's wallet first and the wallet vouches for the signature."
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the holder moves to real code; the validator earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "a8953434199cc3c5d4f7540c9c839aa62953fa4e4b03ef657ed913d397e1867f"
 related: [penny-55c1b93b-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-PENNY's validator can send a holder's signed transfer, approval, stake or swap; votes are dormant. A holder whose account takes real code loses this open path; direct calls for the same acts remain. Holders other than the validator cannot send the signed call, so they cannot vouch in it.
+PENNY's validator can send a holder's signed transfer, approval, stake or swap, and takes a fee in PENNY for it. A holder whose account takes real code can have the validator call its wallet first, whose code vouches; direct calls remain. Votes are dormant.
 
 ## Evidence
 
@@ -341,12 +361,13 @@ PENNY's validator can send a holder's signed transfer, approval, stake or swap; 
 
 ### Mechanism
 
-byToken (PENNY.sol 346-384) requires msg.sender to be the stored validator (355), then _sigValidate (514-517) recovers sig[0] with ecrecover and requires it to equal accounts[0], the holder. It then takes the fee and does one act for the holder: transfer, approve, multi-transfer, stake, propose, vote, swap out or swap in. Once the holder's account has real code, ecrecover returns nothing and the call reverts with Not Authorized. transfer, approve, transferMulti, stake, propose, vote, swapOut and swapIn run the same internal functions for msg.sender. The paths differ in cost: byToken pays a fee in PENNY to the validator, a direct call costs the holder ETH for gas and a direct transfer applies the token's tax to accounts marked taxable. Votes and proposals are dormant on both paths: nobody stakes, and a proposer must have staked 100,000,000,000 PENNY where 600 exist; the validator can lower that. For the other acts the path is open: the contract is not paused, and an eth_call of byToken from the validator with a test account's signed approval returns true. The validator (0x5193...5b60, no code) has nonce 0, so it has sent no byToken call. 600 PENNY exist, 399.2 of them at 0x83d4...e5b3. The holder loses and only the validator can send the checking call, so the holder's code cannot run first: no-vouch. The validator holds PENNY too and could vouch in its own call.
+byToken (PENNY.sol 346-384) requires msg.sender to be the stored validator (355), then _sigValidate (514-517) recovers sig[0] with ecrecover and requires it to equal accounts[0], the holder. It then takes the fee and does one act for the holder: transfer, approve, multi-transfer, stake, propose, vote, swap out or swap in. Once the holder's account has real code, ecrecover returns nothing and the call reverts with Not Authorized. transfer, approve, transferMulti, stake, propose, vote, swapOut and swapIn run the same internal functions for msg.sender. The paths differ in cost: byToken pays a fee in PENNY to the validator, a direct call costs the holder ETH for gas and a direct transfer applies the token's tax to accounts marked taxable. Votes and proposals are dormant on both paths: nobody stakes, and a proposer must have staked 100,000,000,000 PENNY where 600 exist; the validator can lower that. For the other acts the path is open: the contract is not paused, and an eth_call of byToken from the validator with a test account's signed approval returns true. The validator (0x5193...5b60, no code) has nonce 0, so it has sent no byToken call. 600 PENNY exist, 399.2 of them at 0x83d4...e5b3. The validator sends the call and earns the fee (byToken pays details[1] to the validator (checks sender, fee-to-validator)); under the owner's sender ruling it can call the holder's wallet first, whose code vouches: covered by the amended EIP-8151. The validator holds PENNY too and could vouch in its own call.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size branch: _sigValidate (514-517) has none.
+- Covered by the amended text: the validator sends the call and earns the fee in PENNY (checks sender, fee-to-validator), so it can call the holder's wallet first, whose code vouches.
 - Ruled out: a path closed for good: the contract is not paused and the signed call succeeds from the validator at the block.
 - Ruled out: a signature relied on earlier and checked later: byToken checks the signature and does the act in the same call.
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards the remaining gas.
@@ -356,3 +377,4 @@ byToken (PENNY.sol 346-384) requires msg.sender to be the stored validator (355)
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged by the sender ruling: the validator earns the fee, so it calls the holder's wallet first; covered, moves to fixed/.

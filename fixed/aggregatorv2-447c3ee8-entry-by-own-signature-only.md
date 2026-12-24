@@ -4,8 +4,7 @@ format: 2
 title: Sellers whose accounts take real code can no longer sell validator NFTs here
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a seller moves its own account to real code; the buyer sends the trade, so the seller
-  cannot vouch.
+justification: Breaks only if the signer moves to real code; the buyer loses the deal, so it calls the wallet first.
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -25,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell sellers to sell before moving their account to real code; the seller's listings cannot be filled here
   afterwards.
 evidence_level: source
@@ -135,6 +133,7 @@ checks:
   says: the NFT moves from the seller to the caller after the signature check
   for:
   - what
+  - justification
 - id: pay-after
   source: '0x2dad78e21bb2315d77a4ca07cb000fd8e4523449'
   file: contracts/routes/ValidatorNftRouter.sol
@@ -142,7 +141,19 @@ checks:
   has: payable(signer).transfer(userPrice);
   says: the seller is paid after the signature check
   for:
-  - notes
+  - what
+  - justification
+- id: buyer-pays
+  source: '0x2dad78e21bb2315d77a4ca07cb000fd8e4523449'
+  file: contracts/routes/ValidatorNftRouter.sol
+  lines:
+  - 105
+  - 106
+  has: payable(signer).transfer(userPrice); nftContract.safeTransferFrom(signer, msg.sender, tokenId);
+  says: the buyer pays the seller and receives the NFT, so it loses the deal if the seller's signature fails
+  for:
+  - what
+  - justification
 - id: no-1271
   selector: '0x2dad78e21bb2315d77a4ca07cb000fd8e4523449'
   fn: isValidSignature(bytes32,bytes)
@@ -286,12 +297,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: tradeRoute checks the buyer is msg.sender (line 73) and recovers the seller (59, 95); vault authority also signs; not paused, 151 NFTs, no ERC-1271; PQ-21 no-vouch."
   claims: "75e36615540abae37a7aab2aca7d4f01bdb3cc6413b2e28cfa7730e9edfdccb5"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the buyer sends the trade and loses it if the seller's signature fails (it pays the seller and receives the NFT, check buyer-pays), so it can call the seller's wallet first and the wallet vouches for the signature."
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the buyer loses the deal, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "e87d527a02281d09fa5da31c3b4d5270a6f645df3dd7e20f0685d4acb2a278e6"
 related: []
 ---
 
 ## What happens
 
-The aggregator fills an NFT listing only if ECDSA recovers the seller and the vault authority signs. The buyer sends the trade, so a seller whose account takes real code cannot sell through it and its code cannot run first to vouch; the NFT stays in its wallet. An EIP-7702 delegation works.
+The aggregator fills an NFT listing only if ECDSA recovers the seller and the vault authority signs. The buyer sends the trade, pays the seller and receives the NFT; it loses the deal if the seller's signature fails, so it can call the seller's wallet first. An EIP-7702 delegation works.
 
 ## Evidence
 
@@ -303,21 +325,22 @@ The aggregator fills an NFT listing only if ECDSA recovers the seller and the va
 
 ### Mechanism
 
-ValidatorNftRouter.signercheck (lines 56-63) hashes the 32-byte digest under the Ethereum signed-message prefix (57-58), recovers with Solidity's ecrecover precompile (59) and requires the result to equal the expected signer (61). Aggregator.stake routes a NODE_TRADE_STRATEGY item (prefix 0x06, Aggregator.sol line 23) to tradeRoute (66-67), which enters _tradeRoute (ValidatorNftRouter.sol lines 72-116). The caller must equal the buyer encoded at data[12:32] (73). For each listing, the seller encoded at data[352:372] must own the token (88), the nonce must match and is incremented (89-91), and signercheck verifies the listing signature against that seller over keccak256(tokenId, rebate, expiredHeight, nonce) (94-95). After the loop the helper checks the vault authority's signature over the listings, expiry and caller (112-113). Under EIP-8151 ecrecover returns nothing when the recovered account has real code, so signer == signer_ fails and the call reverts 'Not authorized'; an EIP-7702 delegation still recovers. The address is an ERC-1967 proxy to AggregatorV2 0x2dad78e2..., owned by TimelockController 0x01D0Be6a... (1-day delay), not paused, 151 NFTs minted. The vault authority 0x2C217216... is a separate stored key in the vault 0xade4A1e5..., replaceable by the vault owner's setAuthority (NodeRewardVault.sol line 279).
+ValidatorNftRouter.signercheck (lines 56-63) hashes the 32-byte digest under the Ethereum signed-message prefix (57-58), recovers with Solidity's ecrecover (59) and requires the result to equal the expected signer (61). Aggregator.stake routes a NODE_TRADE_STRATEGY item (prefix 0x06, Aggregator.sol line 23) to tradeRoute (66-67), which enters _tradeRoute (lines 72-116). The caller must equal the buyer at data[12:32] (73). For each listing, the seller at data[352:372] must own the token (88), the nonce must match (89-91), and signercheck checks the listing signature against that seller (94-95); after the loop the vault authority's signature over the listings, expiry and caller is checked (112-113). Under EIP-8151 ecrecover returns nothing for an account with real code, so signer == signer_ fails and the call reverts 'Not authorized'; a 7702 delegation still recovers. The address is an ERC-1967 proxy to AggregatorV2 0x2dad78e2..., owned by TimelockController 0x01D0Be6a... (1-day delay), not paused, 151 NFTs minted; the vault authority 0x2C217216... is replaceable by the vault owner's setAuthority (NodeRewardVault.sol line 279). The buyer sends the call and loses by it (it pays the seller and receives the NFT, checks buyer-sender, buyer-pays); under the owner's sender ruling it can call the seller's wallet first, whose code vouches: covered by the amended EIP-8151.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: no isValidSignature selector or 1626ba7e magic value; signercheck compares only the ecrecover result (lines 59-62).
-- Ruled out: a direct call for the same sale: the trade branch _tradeRoute checks the seller's signature (line 95); the NFT contract's safeTransferFrom moves the token but pays nothing.
-- Ruled out: a signature checked later after another party relied on it: the buyer submits the listing and the check runs in the same call (lines 73, 95).
+- Ruled out: a direct call for the same sale: _tradeRoute checks the seller's signature (line 95); the NFT's safeTransferFrom pays nothing.
+- Ruled out: a signature relied on earlier: the buyer submits the listing and the check runs in the same call (lines 73, 95).
 - Ruled out: a fixed gas amount: signercheck calls Solidity's ecrecover builtin, which forwards all remaining gas (line 59); no replay is listed.
-- Ruled out: the amended text covering it: the buyer sends the trade (line 73) and the contract does not call the seller's code before the check (lines 95, 105-106), so the seller cannot vouch (unfixed: no-vouch).
-- Ruled out: the vault authority check: the trade and the 32 ETH deposit route also need vault.authority()'s signature (lines 113, 140); the vault owner (TimelockController 0x01D0..., 1-day delay) can replace it with setAuthority (NodeRewardVault.sol line 279), a separate rotation issue.
-- Ruled out: a closed path: stake is not paused at the block and 151 validator NFTs exist (totalSupply 151); listing nonce 0 is zero.
-- Ruled out: funds here: no ETH at the block (getEthBalance 0); the trade moves the seller's NFT to the buyer and pays the seller from the caller's msg.value.
+- Covered by the amended text: the buyer sends the trade (line 73) and loses by it (check buyer-pays), so it can call the seller's wallet first, whose code vouches.
+- Ruled out: the vault authority check: the trade and deposit routes also need vault.authority()'s signature (lines 113, 140); the vault owner (TimelockController 0x01D0..., 1-day delay) can replace it with setAuthority (line 279), a separate rotation issue.
+- Ruled out: a closed path: not paused, 151 validator NFTs exist; listing nonce 0 is zero.
+- Ruled out: funds here: no ETH at the block; the trade moves the seller's NFT to the buyer and pays the seller from the caller's msg.value.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged by the sender ruling: the buyer loses the deal, so it calls the seller's wallet first; covered, moves to fixed/.
