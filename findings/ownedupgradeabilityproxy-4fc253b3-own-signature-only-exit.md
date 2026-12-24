@@ -301,6 +301,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trigger is onlyOwner and requires ecrecover == user; the owner sends it, so a migrated user cannot vouch; proxy implementation, owner, upgrade and liveness checks re-ran."
   claims: "78a34e5bff279b69ab8cfc91d113dfb7112f71e2c78b263ce713368bae114d68"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "756490e626b6dde478ce3e3efa8821640caa4a88857d72cc5dc3f50ee32c3e2d"
 related: []
 ---
 

@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner-only bridgeFromBEP20 with ecrecover==_from, no ERC-1271 path, owner live with no code, no other card covers it."
   claims: "95aa3511cb31a52f3007314ecedeb70ca1639d5b305cf38e62e1b638ed66618d"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "a1f44a6168312c295e1832ab6d1fe1f2c4a3030a714329950baf4f42dce5e40d"
 related: []
 ---
 

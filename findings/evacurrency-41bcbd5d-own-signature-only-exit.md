@@ -223,6 +223,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onlyModer withdrawOnBehalf recovers ECDSA signer and debits it, no ERC-1271 path; transfer stays open; no other card."
   claims: "8b6cd7a1eefb2c18734de9664c36febab79ebc5aa4a09e291aa334c1ee2779d0"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; a moderator sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "f7f53963389fc76952bd5b3951473258bd11485dba92fbfa24cc35ad065960bf"
 related: []
 ---
 
