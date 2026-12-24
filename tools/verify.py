@@ -519,8 +519,10 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
                 compatible = c.get("code") == "decompiled" or claimed == verified
                 runs = (at or f["proxy_of"] or f.get("delegation") or c.get("address") or "").lower()
                 site = nf.ANSWERED.get(runs, "Sourcify, Blockscout, Etherscan or Routescan")
+                twin = nf.TWINS.get(runs)
                 out.append(("contract.code", OK if compatible else FAIL,
-                            f"file {c.get('code')}, {'verified' if verified else 'not verified'} on {site}{f' at {at}' if at else ''}"))
+                            f"file {c.get('code')}, {'verified' if verified else 'not verified'} on {site}{f' at {at}' if at else ''}"
+                            + (f"; Etherscan shows only a Similar Match of {twin}" if twin and not verified else "")))
         except nf.VerificationOutage as e:
             out.append(("contract.code", FAIL, f"could not run: {e}"))
     usd = (head.get("value") or {}).get("usd")
@@ -681,6 +683,7 @@ def selftest() -> int:
     wrong += selftest_verification()
     wrong += selftest_routescan()
     wrong += selftest_challenge()
+    wrong += selftest_twin()
     if key is not None:
         os.environ["ETHERSCAN_API_KEY"] = key
     print("\n".join(wrong) if wrong else "verify selftest passed")
@@ -872,6 +875,38 @@ def selftest_verification() -> list[str]:
                 wrong.append(f"selftest: custom implementation {implementation} through {shell}: {got}")
     finally:
         nf.http_get, nf.read_facts, time.sleep = old
+    return wrong
+
+
+def selftest_twin() -> list[str]:
+    """Source verified only at another address with the same bytecode (Etherscan's Similar Match) is not verified
+    here, though Blockscout and Routescan serve the twin's source (0x09cc9fb4, #2688); Sourcify's own match wins."""
+    twin_only, own, on_sourcify, twin = "0x" + "d1" * 20, "0x" + "d2" * 20, "0x" + "d3" * 20, "0x" + "d9" * 20
+
+    def get(url):
+        if "sourcify" in url:
+            return (200, {"match": "exact_match", "compilation": {"name": "Coin"}}) if on_sourcify in url else (404, {"match": None})
+        if "etherscan" in url:
+            return 200, {"status": "1", "result": [{"ContractName": "Coin", "SourceCode": "contract Coin {}",
+                                                    "SimilarMatch": "" if own in url else twin}]}
+        if "blockscout" in url:
+            return 200, {"is_verified": True, "is_partially_verified": True, "is_verified_via_eth_bytecode_db": True, "name": "Coin"}
+        return 200, {"status": "1", "result": [{"ContractName": "Coin", "SourceCode": "contract Coin {}"}]}
+
+    old = nf.http_get, nf.etherscan_key, time.sleep
+    nf.http_get, nf.etherscan_key, time.sleep = get, lambda: "k", lambda _: None
+    wrong = []
+    try:
+        for address, expected in ((twin_only, (False, "")), (own, (True, "Coin")), (on_sourcify, (True, "Coin"))):
+            if nf.verification(address) != expected:
+                wrong.append(f"selftest: {address}: {nf.verification(address)}, expected {expected}")
+        if nf.TWINS.get(twin_only) != twin or own in nf.TWINS:
+            wrong.append(f"selftest: the twin is a lead only for the Similar Match: {nf.TWINS}")
+        nf.etherscan_key = lambda: ""
+        if nf.verification(twin_only) != (True, "Coin"):  # without a key the answer is the sites' as before
+            wrong.append("selftest: without an Etherscan key, Blockscout's answer stands")
+    finally:
+        nf.http_get, nf.etherscan_key, time.sleep = old
     return wrong
 
 
