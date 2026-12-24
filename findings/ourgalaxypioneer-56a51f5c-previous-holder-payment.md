@@ -189,3 +189,4 @@ At the block: 13 of 3,844 tokens minted, not paused, cost 0.014 ETH, previous mi
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
 - 2026-12-24: confirmed by a second reader (#5053), who sent the takeover again from a plain account at the block, with and without code at the holder.
+- 2026-12-24: #5097: at 26,690,000, 1 account holds the position, 0xcb8e4a1813cefdb7db4a7d7a51183a946f509359; none has code at 26,699,774.
