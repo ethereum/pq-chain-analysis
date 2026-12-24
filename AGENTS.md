@@ -142,7 +142,8 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `contract.code` | `verified`, `decompiled`, `bytecode` | Where a reader sees the code (see "Code") |
 | `contract.code_url` | link | `verified` and `bytecode`: the Etherscan or Sourcify page; `decompiled`: `code/<code hash>.sol` (`code/README.md`) |
 | `contract.proxy_of` | address | The implementation, when the address is a proxy |
-| `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd`. On a card already filed, naming the family and count of its published list (`results/copies/`) needs no new check: the list says them |
+| `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd`. On a card already filed, naming the family and count of its published list (`results/copies/`) needs no new check: the list says them. For a PQ-20 card: the accounts that delegate to exactly its delegate at `block`. A count with no list stands in `counted.tsv` and needs a check |
+| `contract.family` | slug or 0x hash | The study's family id, or a 0x code hash. For PQ-20: the keccak-256 of `0xef0100` + the delegate |
 | `contract.upgradeable` | `yes`, `no`, `config-only` | The card shows only yes or no |
 | `contract.admin` | address or `none` | Who can upgrade or reconfigure. Not shown |
 | `value.usd` | integer | What this address holds, its copies not included: ETH and the priced tokens of `tools/tokens.json`, on-chain prices |
@@ -368,7 +369,8 @@ holder's own withdrawal runs the holder's code first, or warms it with an access
 forwards to its implementation then takes the stipend (the owner, 2026-12-19, #3455).
 
 One finding describes one address in use. A row whose address is not in use (an implementation never used alone, a
-retired copy) is not affected there; each copy in use is its own finding. A removal that rests on the address not being
+retired copy) is not affected there; each copy in use is its own finding. Except PQ-20: the delegate's one card stands
+for every account on it (the owner, 2026-12-23). A removal that rests on the address not being
 in use, or on its own state (a key unset, a sale ended), says nothing of the other addresses that run the same code: it
 names the live ones (the study's family members, or `tools/copies.py`'s list) and adds one row, for the live one that
 holds the most, or says that none is live (`review/README.md`, step 5 of the loop; #4064). What an address holds and whether anything
