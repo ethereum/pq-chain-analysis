@@ -71,6 +71,7 @@ checks:
   says: the delegate proxy is Coinbase's
   for:
   - evidence-3
+  - project
 - id: next
   call: '0x96732e45457c78e34d02fcea65c99420dbc45219'
   fn: nextOwnerIndex()(uint256)
@@ -347,6 +348,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: With the proxy code at the account, addOwnerAddress from the account adds a test key as owner (selfadd) and ERC-1271 accepts a stored owner's key (realcode-ok); the delegation still recovers."
   claims: "a47de7c103eb6c616e2384674a6d01d25af86fd05861a9b0d05c9589983fa0d2"
+- who: "skylenet:T-01a2a69f-0114-703f-b48f-f43505647ac2, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With the proxy code at the account, addOwnerAddress from the account adds a test key as owner (selfadd) and ERC-1271 accepts a stored owner's key (realcode-ok); the delegation still recovers."
+  claims: "3b26bed5d0e7ba6f417366d3994c709fc42d4b5653fb4016e6aab2e54bae0918"
 related: []
 ---
 ## What happens
