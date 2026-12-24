@@ -2,7 +2,7 @@
 id: franklinfarmer-ee6d409e-fee-transfer-blocks-sales
 format: 2
 title: "Players can't cash in if the owner's wallet takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Users lose their way out when the operator's wallet takes code; the owner can name another."
 category: migration-notice
@@ -54,13 +54,35 @@ checks:
   - evidence-3
   - notes
 - id: "handover"
-  selector: "0xee6d409e9d08af082c2493ea955a0d3ea418dc0f"
-  fn: "transferOwnership(address)"
+  source: "0xee6d409e9d08af082c2493ea955a0d3ea418dc0f"
+  file: "FranklinFarmer.sol"
+  lines:
+  - 23
+  - 27
+  has: "owner = newOwner;"
   says: "the owner can hand ownership, and with it the fee, to another account"
   for:
   - what
   - justification
   - action
+- id: "renounce"
+  source: "0xee6d409e9d08af082c2493ea955a0d3ea418dc0f"
+  file: "FranklinFarmer.sol"
+  line: 31
+  has: "owner = address(0);"
+  says: "renounceOwnership points the fee at the zero address"
+  for:
+  - notes
+  - action
+- id: "rest"
+  source: "0xee6d409e9d08af082c2493ea955a0d3ea418dc0f"
+  file: "FranklinFarmer.sol"
+  line: 101
+  has: "contractCall.buy.value(amountLeft)(customerAddress);"
+  says: "the rest of the sale buys Revolution1 tokens for the player"
+  for:
+  - what
+  - notes
 - id: "sale-plain"
   call: "0xee6d409e9d08af082c2493ea955a0d3ea418dc0f"
   data: "0x9a71825e"
@@ -111,7 +133,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-0b2d-7505-9b5f-022c5dd17d81, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sellKnowledge sends 10% to owner by transfer (line 97); a player's cash-in succeeds with owner plain and reverts with code; ownership moves only by the owner's own call"
+  claims: "ad16fcb0a71f4296024c97338c4f6f332b816824e540ea36a6860885d8f0a83e"
 related: []
 ---
 
@@ -129,7 +157,7 @@ A player of this game cashes in through sellKnowledge, which first sends 10% to 
 
 ### Mechanism
 
-sellKnowledge (line 88) values the player's knowledge, sends 10% of it with owner.transfer (line 97) and buys Revolution1 tokens for the player with the rest. It is the only way ETH leaves for a player. transferOwnership takes a call from the owner itself, which a migrated wallet can still make; giving it up would point the fee at the zero address, which accepts it.
+sellKnowledge (line 88) values the player's knowledge, sends 10% of it with owner.transfer (line 97) and buys Revolution1 tokens for the player with the rest. It is the only way ETH leaves for a player. transferOwnership and renounceOwnership take a call from the owner itself, which a migrated wallet can still make; transferOwnership names another account, and renouncing points the fee at the zero address, which accepts it.
 
 At the block: 1.11 ETH; fee wallet 0x31f3b1089a2485d820d48fe0d05798ee69806d83, without code. The ETH is the pot that players cash in from. The operator acts first here, so nothing fails until it moves the wallet to real code. A user who warms the wallet with an access list gets through when its receive then fits the stipend; code that refuses the transfer even warm stops everyone.
 
@@ -141,6 +169,7 @@ At the block: 1.11 ETH; fee wallet 0x31f3b1089a2485d820d48fe0d05798ee69806d83, w
 - owner() at block 26,690,000: 0x31f3b1089a2485d820d48fe0d05798ee69806d83
 - Sourcify for 0xee6d409e9d08af082c2493ea955a0d3ea418dc0f: verified, name FranklinFarmer
 - value at block 26,690,000: 1.11 ETH + 1 priced token = $1,677
+- owner() at block 26,690,000: 0x31f3b108, no code; transferOwnership (lines 23-27) and renounceOwnership (line 31) are onlyOwner.
 - Ruled out: a fixed gas amount that fails for everyone at activation: the sale succeeds while the wallet is plain.
 - Ruled out: a fee the call can do without: it is a transfer, so its failure reverts the call.
 
@@ -148,3 +177,4 @@ At the block: 1.11 ETH; fee wallet 0x31f3b1089a2485d820d48fe0d05798ee69806d83, w
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
+- 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.

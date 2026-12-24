@@ -2,7 +2,7 @@
 id: nftregistry-eda159a0-old-holder-payment-blocks-buyer
 format: 2
 title: "New NFT owners can't register if the old one's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If the last registrant's account takes code, the NFT's new owner can't register it and earns nothing on it."
 category: migration-notice
@@ -44,6 +44,25 @@ checks:
   - evidence-1
   - justification
   - action
+- id: "set-holder"
+  source: "0xeda159a0339826c96c30d39a1be8588d82212395"
+  file: "XengameV2Live/NFTregistry.sol"
+  line: 158
+  has: "currentHolder[tokenId] = owner;"
+  says: "only registerNFT writes the holder"
+  for:
+  - what
+  - notes
+- id: "withdraw"
+  source: "0xeda159a0339826c96c30d39a1be8588d82212395"
+  file: "XengameV2Live/NFTregistry.sol"
+  lines:
+  - 197
+  - 229
+  has: "payable(player).transfer(rewardAmount);"
+  says: "withdrawRewards pays the caller and leaves currentHolder"
+  for:
+  - notes
 - id: "needs-owner"
   source: "0xeda159a0339826c96c30d39a1be8588d82212395"
   file: "XengameV2Live/NFTregistry.sol"
@@ -120,7 +139,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-0b2d-7505-9b5f-022c5dd17d81, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: registerNFT pays the previous registrant by transfer (line 114); a registration succeeds with it plain and reverts with code; no function skips the payment"
+  claims: "cf97b015b30a12b9983cad9bebe9b8af91b307308d0bfb366c2cb5aed19f8e8c"
 related: []
 ---
 
@@ -140,7 +165,7 @@ Registering an NFT here pays its previous registrant's rewards first, with a 2,3
 
 registerNFT (line 78 of NFTregistry.sol) checks that the caller owns the NFT, takes the previous registrant's points off, removes the NFT from its list and pays it what it has earned with previousOwnerpay.transfer (line 114). The transfer runs the account's code even when the amount is 0. Only then does it add the points to the new owner. withdrawRewards by the old registrant drops NFTs it no longer owns but leaves currentHolder, so the payment is still made afterwards. A caller who warms the old holder's account with an access list gets through when its receive then fits the stipend; code that refuses the transfer even warm stops everyone. No function changes the old holder or skips the payment.
 
-At the block: 2.36 ETH, paid to registrants by points. NFT 4 was picked as an example; of the 230 NFTs I found registered, 43 stand with accounts that no longer own them.
+At the block: 2.36 ETH, paid to registrants by points. NFT 4 was picked as an example.
 
 ### Checks
 
@@ -158,3 +183,4 @@ At the block: 2.36 ETH, paid to registrants by points. NFT 4 was picked as an ex
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
+- 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.
