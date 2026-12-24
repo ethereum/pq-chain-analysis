@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters hold the key's signature and lose the mint or combination; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "9214e04261a3c5a42c26f0b676f58d5273eb837a6a668de76e8f8b33b4de1473"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: finalSession requires autoclaveCombine, which compares the ECDSA recovery with _signer, written only in the constructor; nothing replaces it or lifts the check, and the token holder, not the key, sends the call. So combining stops for good if the key's account takes real code, and the key's holder doesn't send: unfixed third-party, as the card keeps. Mints differ, because startNextSession (owner only) moves the sale to a public session that asks no signature, and the card now says so. All 23 checks re-ran ok at the block."
+  claims: "cdb2442e32c2be821aa170727426441a8fc995531a0d1f8db275cd179e119eaf"
 related: []
 ---
 
