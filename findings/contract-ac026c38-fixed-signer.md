@@ -2,7 +2,7 @@
 id: contract-ac026c38-fixed-signer
 format: 2
 title: "Hyperlane module refuses messages if the one fixed validator takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Its one validator is fixed in its code; if it takes real code, no message passes and recipients can't make it vouch."
 category: migration-notice
@@ -151,12 +151,31 @@ checks:
   for:
   - what
   - justification
+- id: route-scan
+  ref: https://github.com/skylenet/pq-chain-analysis/blob/8ce174bbdb7ee78ae7527d79de1295b720f4abfa/routes-4983.json
+  says: the recipients of this module's verified messages in blocks 26,046,000-26,696,000 and which of their ISM trees name
+    it at block 26,690,000
+  for:
+  - notes
+- id: route-ism
+  call: '0xa95e13eb5b3dfff5bca338f80de4be43e9050e37'
+  fn: interchainSecurityModule()(address)
+  is: '0xac026c38fc837f48afcb0df9aa68f09889a59845'
+  says: the route names its own security module
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 1 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block."
+  claims: "79003afc7c6230068e574c3256930cadf98684ff80d6997228e574b2779536cd"
 related: []
 ---
 
@@ -188,10 +207,9 @@ The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,176,871.
 
-### Questions
-
-- Which routes name this module now, and which team runs them? The recipient of the re-run message is only one of them.
+- Route check: Routes naming it at the block: 0xa95e13eb5b3dfff5bca338f80de4be43e9050e37; HypERC20Collateral 0x22400ec535ad60232aaa619444a00a18ff009d16. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
