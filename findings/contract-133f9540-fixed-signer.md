@@ -143,6 +143,18 @@ checks:
   says: the address holds no DAI
   for:
   - what
+- id: deposit-from
+  logs: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - '0x00000000000000000000000045aef32573ba60b6ddbdfb47416e77dcb49406c7'
+  - '0x000000000000000000000000133f9540bb8a3c674fc9fb98a962e9f28056f949'
+  from: 25931250
+  to: 25931250
+  count: 1
+  says: the DAI this address swept arrived from 0x45aef325, an account other than the recovery address
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -171,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative or action hold. A migration notice at INFORMATIONAL, a candidate with its questions."
   claims: "9221818b53839d25046072cefef1a66e29d8fcd11ce8eb7b5fb07c44a1a2e529"
+- who: "skylenet:T-01a2a539-a197-7707-a85c-246592eaa32d, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recoveryAddress, ecdsa-compare, no-1271, swept and resweepable hold at the block; the refund path is the only exit; deposit-from shows the DAI came from 0x45aef325"
+  claims: "499e4a7f61ec1bf71becb02a74cb9f62142c26bd0fdbd0fce282cdc1eafc4e67"
 related: []
 ---
 
@@ -201,7 +219,7 @@ The address is a minimal clone that delegates every call to 0xf4d5…a0a2 (unver
 
 ### Questions
 
-- Who holds the recovery address 0x75753e6a0697cc44b3093dd85ab2f50a29022245 (the depositor or the service), so that an action can name who must refund before migrating?
+- Who holds the recovery address 0x75753e6a0697cc44b3093dd85ab2f50a29022245 (the depositor or the service), so that an action can name who must refund before migrating? Its DAI came from 0x45aef325, not the recovery address. It decides coverage: a depositor's key vouches in its own refund (fixed); a service's key leaves the depositor unable to make it vouch (third-party).
 - Does the address hold any unpriced token other than DAI at the block? Only ETH, DAI, USDC, USDT and WETH were read (all zero).
 - Which team runs this deposit system? The factory and implementation are unverified.
 - Whose money would this clone hold: the depositor's or the service's? No check shows whose funds the recovery address refunds, so whose is left empty.
@@ -210,3 +228,4 @@ The address is a minimal clone that delegates every call to 0xf4d5…a0a2 (unver
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4943: stays until the key's holder is known.

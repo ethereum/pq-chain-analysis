@@ -4,8 +4,7 @@ format: 2
 title: Escrow parties who take real code cannot authorise the arbitrator's ruling
 status: confirmed
 severity: INFORMATIONAL
-justification: Only the arbitrator sends resolveDispute, which needs a party's ECDSA signature, so that party cannot vouch
-  first.
+justification: "Breaks only if the signer moves to real code; the arbitrator sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-16
 study: eip-8151-impact
@@ -160,7 +159,7 @@ checks:
   - 271
   - 284
   has: 'uint128 _additionalGas = uint128(msg.sender == relayer ? GAS_batchRelayBaseCost / _tradeID.length : 0);'
-  says: batchRelay is public and admits any sender; the relayer only gets a gas allowance
+  says: batchRelay is public and not restricted to a role; the relayer only gets a gas allowance
   for:
   - what
   - notes
@@ -182,6 +181,33 @@ checks:
   - justification
   - what
   - notes
+- id: arb-owner
+  call: '0xda8b21b94668300ddbc0ecbaf57530d396287848'
+  fn: arbitrator()(address)
+  is: '0x877cf5f02497607e0b4e4e6aaf6c275648cd5ce5'
+  says: the arbitrator is 0x877c..., a set party distinct from the owner who takes fees
+  for:
+  - what
+  - justification
+
+- id: owner-addr
+  call: '0xda8b21b94668300ddbc0ecbaf57530d396287848'
+  fn: owner()(address)
+  is: '0x665f3e7a712c470c7c5036ed0f762f936dfe36a7'
+  says: the owner who takes collected fees is 0x665f...
+  for:
+  - what
+  - justification
+
+- id: fees-owner
+  source: '0xda8b21b94668300ddbc0ecbaf57530d396287848'
+  file: LocalCoinSwapEthereumEscrow.sol
+  line: 306
+  has: function withdrawFees(address payable _to, uint256 _amount) external onlyOwner {
+  says: collected fees are withdrawn only by the owner, so the arbitrator earns nothing
+  for:
+  - what
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -218,12 +244,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveDispute is onlyArbitrator (lines 74, 153) and needs a buyer or seller ecrecover (158, 694); the seller sends its own cancel via batchRelay; node reads pass"
   claims: "13dc3631a21554ca6d1c1d3a6a42c8b8cd54d71f960fd3fd8d24a8b8cf0f82aa"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the arbitrator sends resolveDispute; collected fees go to the owner (0x665f), not the arbitrator (0x877c), so the arbitrator is a set party that earns nothing and no-vouch stays"
+  claims: "6a86e0a77cf527ad5eaec22adcf638315542ecd18e8728e8b4202bdc6ea4a2b2"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the arbitrator sends resolveDispute; collected fees go to the owner (0x665f), not the arbitrator (0x877c), so the arbitrator is a set party that earns nothing and no-vouch stays"
+  claims: "63d3891c7ef20d0c5d700167b66f65b3ae33fe519d35b842accf6052ad898b29"
 related: []
 ---
 
 ## What happens
 
-The arbitrator settles a disputed trade only with the buyer's or seller's ECDSA signature, and only the arbitrator sends that call. A party with real code could vouch only if that transaction called its wallet first, which nothing makes happen. The seller can send its own cancel.
+The arbitrator settles a disputed trade only with the buyer's or seller's ECDSA signature, and only the arbitrator sends it. The arbitrator is a set party and earns nothing by the call. A party with real code could vouch only if that transaction called its wallet first; the seller can still cancel.
 
 ## Evidence
 
@@ -234,7 +272,7 @@ The arbitrator settles a disputed trade only with the buyer's or seller's ECDSA 
 
 ### Mechanism
 
-resolveDispute (lines 143-184) is onlyArbitrator (lines 74, 153). It recovers a signature over (tradeID, 6) with a plain ecrecover (line 694), requires it to be the buyer or the seller (line 158), and pays the parties by 2,300-gas transfers (lines 179, 182). Under the amended text a party whose account has real code recovers only if its own code vouched earlier in the same transaction. The sender is always the arbitrator, never the party, so the party's code runs first only if the arbitrator's transaction calls it, which nothing in the contract makes happen. Warming does not help: the recovery fails on the missing vouch, not on its cost. The seller's cancel has no direct function and runs only through a relayed seller signature (lines 419-426), but batchRelay is public and admits any sender (lines 271-284), so a seller with real code can send it itself after its own code vouches: that path is covered. Release by the seller (193-202) and cancel by the buyer (229-238) stay direct calls.
+resolveDispute (lines 143-184) is onlyArbitrator (lines 74, 153). It recovers a signature over (tradeID, 6) with a plain ecrecover (line 694), requires it to be the buyer or the seller (line 158), and pays the parties by 2,300-gas transfers (lines 179, 182). Under the amended text a party whose account has real code recovers only if its own code vouched earlier in the same transaction. The sender is always the arbitrator, a set party that earns nothing by resolveDispute: collected fees go to the owner (check fees-owner), and the arbitrator is a different address (check arb-owner). The arbitrator loses nothing if the check fails, so the party cannot count on a vouch and no-vouch stays under the owner's sender ruling; warming does not help because the recovery fails on the missing vouch. The seller's cancel has no direct function and runs only through a relayed seller signature (lines 419-426), but batchRelay is public and not restricted to a role (lines 271-284), so a seller with real code can send it itself after its own code vouches: that path is covered. Release by the seller (193-202) and cancel by the buyer (229-238) stay direct calls.
 
 ### Checks
 
@@ -249,3 +287,4 @@ resolveDispute (lines 143-184) is onlyArbitrator (lines 74, 153). It recovers a 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: #3673: kept in findings/ with unfixed: no-vouch under the lead's ruling: only the arbitrator sends resolveDispute, so the signing party cannot vouch.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the arbitrator sends and earns nothing; stays no-vouch.
