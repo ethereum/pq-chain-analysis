@@ -150,7 +150,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a907-e76b-724e-b7ea-1fbb31537074, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature needs addr == address(this) (HinkalWallet.sol:55); calls only via onlyEmporium (32), and the emporium reverts InvalidSignature for a signer not the wallet (emp-other)"
+  claims: "8837d1fda8dd5a1428005c3a17a48cace30bf87cb70047994487e493abb27a48"
 related: []
 ---
 

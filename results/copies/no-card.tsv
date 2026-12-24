@@ -72,6 +72,7 @@ family	address	why
 0x1aeda84cd641886f0679db16538a339be62ea2d2118caa49a07ca55cfbba0f7a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1cc791e92cb17204626b662f1f0149364b0163f8d8ae8d55ae005ddd09294a8a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1d3fc349539d9049411bb8381ded509f53423dcbafb7d7670afc14fa5693b1f3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x1d70f2fa8aba7b7620aed823077dc7be87bea4a998c4f2172a041ca0ad8db106	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1e05c97df7bd1863e6a031f111a4136304940994102626b8c000ab2e402dfdfc	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1ea3acb58a0fd5a5484c61883951b6f7d2cca0c3fef5f94181ce9653d2968920	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1eb5ddd26de2faaa43d41b177e701e95032fbc34569ed00df3ab0a21d2506cc4	0x2021144e6d0ead0f33d311aa86cb6bd93bee4a44	check activated gives FAIL: False here, and the card's what rest on it
