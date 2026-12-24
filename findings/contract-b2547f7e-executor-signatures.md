@@ -2,7 +2,7 @@
 id: contract-b2547f7e-executor-signatures
 format: 2
 title: "PUMP bridge mints tokens on two of three executors' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys mint PUMP with nothing behind it; the bridge's admin can upgrade it to another scheme."
 category: quantum-exposure
@@ -12,11 +12,11 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0xb2547f7e834be668bb64aed044b54074557a2ebe"
-  name:
+  name: "TunnelContract"
   project:
   label:
-  code: bytecode
-  code_url: https://etherscan.io/address/0xb2547f7e834be668bb64aed044b54074557a2ebe#code
+  code: verified
+  code_url: https://routescan.io/address/0x972e6f1b1a51a2b4b606a67eda298d479775e18b/contract/1/code
   proxy_of: "0x972e6f1b1a51a2b4b606a67eda298d479775e18b"
   copies: 1
   family:
@@ -178,12 +178,31 @@ checks:
   - justification
   - action
   - admin
+- id: "admin-key"
+  code: "0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c"
+  is: "empty"
+  says: "the admin has no code: one plain key"
+  for:
+  - notes
+- id: "pump-name"
+  call: "0xb7c0007ab75350c582d5eab1862b872b5cf53f0c"
+  fn: "name()(string)"
+  is: "pumpBTC Governance token"
+  says: "the token is pumpBTC's governance token"
+  for:
+  - what
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9ad-bfb9-7300-b785-1e6b6dd40c1b, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecdsa, members and mint lines with altered1 and altered2 show two of three executors gate the mint; set, threshold and minter read; upgrade and adm show the admin key"
+  claims: "af157cea0f9089a4f0c325ade0d6b956a31bb6d98b30cd37f51941fc622fe33e"
 related: []
 ---
 
@@ -201,7 +220,7 @@ This bridge mints pumpBTC's PUMP token on Ethereum when two of its three executo
 
 ### Mechanism
 
-The proxy runs TunnelContract in mint mode. executeMint and executeBurn call _checkMultiSignatures (Permissions.sol 234-280): the threshold of set 0 is two of three executors, and SigVerifier.sol 19 compares each with ecrecover's result. Any account may submit. A mint must first be proposed: the proposer is the hub or a listed proposer, whose ordinary account key the same attacker derives. PUMP caps its supply at 1 billion; 480 million exist. updateExecutors installs a new set signed by the current one; upgradeTunnel is the admin's (one account) to a version the hub's Safe registered. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+The proxy runs TunnelContract in mint mode. executeMint and executeBurn call _checkMultiSignatures (Permissions.sol 234-280): the threshold of set 0 is two of three executors, and SigVerifier.sol 19 compares each with ecrecover's result. A mint must first be proposed: the proposer is the hub or a listed proposer, whose ordinary account key the same attacker derives. PUMP caps its supply at 1 billion; 480 million exist. updateExecutors installs a new set signed by the current one; upgradeTunnel is the admin's (one account with no code) to a version the hub's Safe registered. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
 
 ### Checks
 
@@ -209,13 +228,14 @@ The proxy runs TunnelContract in mint mode. executeMint and executeBurn call _ch
 - EIP-1967 implementation slot at block 26,700,000: 0x972e6f1b1a51a2b4b606a67eda298d479775e18b
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,700,000: no answer
 - Sourcify for 0xb2547f7e834be668bb64aed044b54074557a2ebe: verified, name DelayedERC1967Proxy
-- Sourcify and Etherscan (a Similar Match only) for 0x972e6f1b1a51a2b4b606a67eda298d479775e18b: not verified; Etherscan shows only a Similar Match of 0x7bea5af5539090597c1c921be2bb85287c5e909a, a lead
+- Routescan for 0x972e6f1b1a51a2b4b606a67eda298d479775e18b: verified, name TunnelContract (Sourcify none; Etherscan only a Similar Match)
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a burn refund as a loss: cancelBurn returns a pending burn to its sender after 72 hours.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader: executors, threshold and admin read; name and code taken from the verified source.
 
 ### Questions
 

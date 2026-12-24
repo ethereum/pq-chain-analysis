@@ -2,7 +2,7 @@
 id: gateway-cf7cea2b-signer-quorum
 format: 2
 title: "Bitcoin-backed loans rest on two of three forgeable signer keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys fake Bitcoin collateral and borrow from the pool; its owner can swap the gateway."
 category: quantum-exposure
@@ -196,18 +196,49 @@ checks:
   says: "the gateway is not a proxy"
   for:
   - upgradeable
+- id: "owner-key"
+  code: "0xdf77830fc5c9cf6f7093b72e84f852a23533291b"
+  is: "empty"
+  says: "the gateway's owner has no code: one plain key"
+  for:
+  - what
+  - notes
+- id: "add"
+  source: "0xcf7cea2b23e679b49cfd3e30b8d2aad23100dfb3"
+  file: "src/Gateway.sol"
+  line: 187
+  has: "function addSigners(address[] calldata newSigners) external onlyOwner {"
+  says: "the owner adds signers"
+  for:
+  - what
+  - notes
+- id: "thr-set"
+  source: "0xcf7cea2b23e679b49cfd3e30b8d2aad23100dfb3"
+  file: "src/Gateway.sol"
+  line: 212
+  has: "function setSignatureThreshold(uint256 newThreshold) external onlyOwner {"
+  says: "and sets the threshold"
+  for:
+  - what
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9ad-bfb9-7300-b785-1e6b6dd40c1b, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover and pass lines with signers 3, threshold 2 and altered settle the quorum; mint, lend, caps and spv settle what it backs; owner-key, add and thr-set show the owner key"
+  claims: "1b8800b01d47fef6ff4bcb8b3ad8f444aa31333b04eef85faddd57f560fe147f"
 related: []
 ---
 
 ## What happens
 
-This contract records Bitcoin collateral for a USDC lending pool. It believes a deposit exists when two of its three signers say so with ECDSA. A quantum attacker who derives two keys can record collateral that isn't there and borrow the lenders' USDC, up to the pool's caps.
+This contract records Bitcoin collateral for a USDC lending pool. It believes a deposit exists when two of its three signers say so with ECDSA. A quantum attacker who derives two keys, or the owner's one key, can record collateral that isn't there and borrow the lenders' USDC, up to the pool's caps.
 
 ## Evidence
 
@@ -219,7 +250,7 @@ This contract records Bitcoin collateral for a USDC lending pool. It believes a 
 
 ### Mechanism
 
-mintNft (Gateway.sol 372) records a Bitcoin deposit as an NFT and attestCoverageV3 (263) sets how much debt it covers; both only check _verifyContributions, which GatewayVerifier.sol answers at signatureThreshold distinct signers. SimplePool.borrow then lends USDC against the NFT and the covered debt. borrowCap is 1,000 USDC and borrowerCap 100 USDC at the block. No Bitcoin proof is checked: spvAdapter is unset. The owner, one account, can change signers, which keeps ECDSA; Reserve.setGateway lets it point the reserve at a new gateway. Rated MEDIUM (exposure rubric, step 3): a new gateway must be deployed.
+mintNft (Gateway.sol 372) records a Bitcoin deposit as an NFT and attestCoverageV3 (263) sets how much debt it covers; both only check _verifyContributions, which GatewayVerifier.sol answers at signatureThreshold distinct signers. SimplePool.borrow then lends USDC against the NFT and the covered debt. borrowCap is 1,000 USDC and borrowerCap 100 USDC at the block. No Bitcoin proof is checked: spvAdapter is the zero address. The owner, one account with no code, can add signers and set the threshold, which keeps ECDSA; Reserve.setGateway lets it point the reserve at a new gateway. Rated MEDIUM (exposure rubric, step 3): a new gateway must be deployed.
 
 ### Checks
 
@@ -234,3 +265,4 @@ mintNft (Gateway.sol 372) records a Bitcoin deposit as an NFT and attestCoverage
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader: signers, threshold, caps and owner read; the owner is one plain key.

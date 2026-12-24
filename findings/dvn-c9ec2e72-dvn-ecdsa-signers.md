@@ -2,7 +2,7 @@
 id: dvn-c9ec2e72-dvn-ecdsa-signers
 format: 2
 title: "LayerZero DVN accepts a two-key ECDSA quorum a quantum attacker could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged quorum verifies fake messages for apps that rely on it; its operator must deploy a new DVN."
 category: quantum-exposure
@@ -134,7 +134,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9ad-bfb9-7300-b785-1e6b6dd40c1b, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover, in and q lines with quorum 2 and signerSize 2 settle the quorum; rotate shows setSigner only through a call the DVN makes itself; real-tx shows it in use"
+  claims: "5b04fa9300ac73dd10eeed47945ecb209d48c85b98e7c661ee9f76257f9aeac8"
 related: []
 ---
 
