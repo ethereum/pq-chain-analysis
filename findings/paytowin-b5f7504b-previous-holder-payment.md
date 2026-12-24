@@ -207,3 +207,4 @@ At the block: no whale holds the round; the checks give it a stand-in whale with
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
 - 2026-12-24: moved from PQ-42 to PQ-40 and confirmed by a second reader (#5053): the claim pays the same account with transfer, so the pot is stuck too.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

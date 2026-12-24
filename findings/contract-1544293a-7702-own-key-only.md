@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x7e6bc54553c5b2d83c03e115e9cf6c5f20b3be76#code
   proxy_of: null
-  copies: 1
-  family: '0xfe83ccd7b2c50ac2938967e5ea3bc34845ef17ec009ef96d653318d812042d8f'
+  copies: 5
+  family: '0x46c14d554c18ae267f60979127d8b9944ed871cc2f7f31ce925de6cf6471f8c6'
   upgradeable: null
   admin: null
 value:
@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-check as another model family (Zhipu GLM vs Claude finder) after fixing the two probe checks' caller address (the filed dummy was 64 hex chars, rejected as an address; now 40 hex, and both calls genuinely revert: 0x893aa9f6 with error 0x9d26379f, 0xdaa2d813 with an empty reason). No claim changed; all checks re-ran ok at block 26588000."
   claims: "b2d3eb983ee99cbc134f65092815cd30eedb66956804a42c7be02858c17abf7f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 5) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "21e844fb8f1b7a874d10ae4c6de218c72100017f5bf015c69b046e1e11666dc5"
 related: []
 ---
 
@@ -165,7 +171,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x7e6bc54553c5b2d8
 
 ### Checks
 
-- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0x7e6bc54553c5b2d83c03e115e9cf6c5f20b3be76; type-4 authorizations since 2026-10-20 show 1 accounts delegating to it at the block, and this one holds the most.
+- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0x7e6bc54553c5b2d83c03e115e9cf6c5f20b3be76; XATU's code changes show 5 accounts on it at the block.
 - The own-key call uses the account's authorization in transaction 0x0ef523c627ede966899606b4acfde61769cd8b86c03df35252dbba7755e38d2f: the hash keccak256(0x05 || rlp([1, delegate, 14])) and its (r, s, 27 + y_parity), which recover to the account.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - Entry points read in full (2026-12-09, for #852): the decompile holds exactly five selectors, listed above; the two probes and the router read pin the gates down. The sponsored call's body parses (uint256, uint256, uint256, address) and only requires; it makes no external call and moves no value.
@@ -175,3 +181,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x7e6bc54553c5b2d8
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 86 of the post-snapshot proxy rows of #524).
 - 2026-12-09: checked for #852 by parithosh:01a25bae-faff; closed the open question by enumerating every entry point of the delegate: no unsigned entry point other than the router-gated sponsored call, whose body moves no value; corrected the Mechanism, which had called 0xdaa2d813 and 0x3fac136c "signed entry points"; named the logic Sponsored7702Account from its EIP-712 domain string.
+- 2026-12-24: copies 1 -> 5, every account on the delegate at block 26,590,000 (#3670).

@@ -267,3 +267,4 @@ At the block: balance 7.77727e-06 ETH, far less than the dividends recorded, so 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 134 accounts; at 26,699,774, 5 have EIP-7702 delegations: 0x16535dae342c3cc2daa881f220d580ba8e7aa459, 0x69bd7f72b98aeecf78ac87823e9ad45ffa85b0c1, 0x6d1d5389e906374afbe175913282fde0eb6124a6, 0x9ec7043efb31e7ac8d2982204042ec4904780771, 0xe95c9c331f208e5a1d4ad9f6351a4504b202cd82.

@@ -201,3 +201,4 @@ At the block: the owner of segment 2, 0xc6a6b6ee, is also the operator and has n
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
 - 2026-12-24: confirmed by a second reader (#5053): the operator owns all three segments, so its account blocks every purchase, not one segment.
+- 2026-12-24: #5097: at 26,690,000, 1 account holds the position, 0xc6a6b6eed43f120077736e0d6d394156de5fbba1; none has code at 26,699,774.

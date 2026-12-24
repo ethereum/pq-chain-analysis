@@ -331,3 +331,4 @@ At the block, 43 accounts have a stake, 146,041 BONES in all; 3 of them have cod
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4614: every claim checked against the chain at the block; owner, total, fee, lock, owner rescue and every coded staker added.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 43 accounts; at 26,699,774, 3 have EIP-7702 delegations: 0x253d51ed1f82fa31c949680e4bfd29ccad3c5cfd, 0x3be2a0727eb9dc377b62e5853f60d952667a1fea, 0x7f8aebab87a784b51421dba5f6d6826690bd3c1f.

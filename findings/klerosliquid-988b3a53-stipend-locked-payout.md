@@ -144,3 +144,4 @@ At the block: 1,689 disputes; in dispute 1687 (period 4, execution) all five vot
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; at 26,699,774, 1 has an EIP-7702 delegation: 0x2ff064d951996c9fe70d6ba22d8684f37b2e24ec.

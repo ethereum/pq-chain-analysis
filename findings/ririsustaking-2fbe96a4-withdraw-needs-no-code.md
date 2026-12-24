@@ -228,3 +228,4 @@ At the block, 74 accounts have 499 Riris staked, and 4 of those accounts have co
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 74 accounts; at 26,699,774, 4 have EIP-7702 delegations: 0x2e86cda55f1481f91e1b58cca904940db7b5d4b1, 0x311f2b05f8c9dacf4443da9951443664368e726b, 0x36551ab96e3d386029165fff58a2a61179515249, 0x6d5b39a501c70c25d106bf9e47ac0c6147cec29f.

@@ -16,7 +16,7 @@ contract:
   name: Xenvoque
   code: bytecode
   code_url: https://etherscan.io/address/0xf7120a8c9ef8437dfa0b6fa0988e35b6b5cf401d#code
-  copies: 200
+  copies: 4
   family: f3a82dc33fe7572ddfd5952826bf1244
 value:
   usd: 0
@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "82326c28bf1281b01e249766165ae45485567489aa49bfc5d439a7a1c5832b02"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies changed, 200 to 4: the accounts on the delegate at the card's block by XATU's code changes, each read on the node."
+  claims: "33ceb1f2342931801d52d3eb71eed0a2ed62e50384b22f2b11b55f851020da01"
 related: []
 ---
 
@@ -207,7 +213,7 @@ The account's code is a 23-byte delegation to 0xd133…, so a call to the accoun
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 200 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 4 accounts delegate to this code.
 - Ruled out: The dossier's replays are not this code: both transactions call 0x6d94554900937c5b3efb52ed21c09a4953b7c451, whose runtime code hashes to 0x6f656c4f4becb874b7eb2aaf0656a9ff808102bac8da7a9b1cb3ac868bc1f015, not this family's 0x97046a1204d09b8dc4ae11ce67f4ca132656ed21d088ea36aa6b0a49c1c641d0; no replay is cited.
 - Ruled out: A fixed gas amount (PQ-14): the recovery forwards all gas to 0x01, so the higher price under the change does not make it run out of gas.
 - Ruled out: Not an implementation used only by proxies: this address holds tokens and ether and was called 13 times in the 90 days to the block.
@@ -220,3 +226,4 @@ The account's code is a 23-byte delegation to 0xd133…, so a call to the accoun
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 200 -> 4, every account on the delegate at block 26,438,999 (#3670); no list, because this account and one more stand in the list of the delegate they moved to.

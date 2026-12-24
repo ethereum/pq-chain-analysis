@@ -16,8 +16,8 @@ contract:
   name: Simple7702Account
   code: verified
   code_url: https://etherscan.io/address/0xe6cae83bde06e4c305530e199d7217f42808555b#code
-  copies: 370883
-  family: fee93b7122a61d2cfff39c5f7b2fe64a
+  copies: 370483
+  family: '0x7181cae9612f1e0b0f24eefb3490cc24c8e92494fca6a85e732dd24eb96f63d2'
 value:
   usd: 467373
   whose: users
@@ -180,6 +180,12 @@ reviews:
     Consistent with the accepted TokenPocket card on the same code. Refuter agreed with no objection (minor notes:
     the action does not name who tells holders, as in the sibling cards; evidence-2''s ''after that check'' is exact
     for the EntryPoint path).'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (370,883 to 370,483) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "836a73bf37283587f764aa7234969df25122701f5b5e5b996a4a0ebd526332e5"
 related: []
 ---
 
@@ -201,7 +207,7 @@ The address is an EOA (nonce 1,658) whose code is the EIP-7702 indicator to eth-
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 370,883 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 370,483 accounts delegate to this code.
 - Ruled out: a stored key or an ERC-1271 fallback in the logic: _checkSignature (line 40) compares only with address(this), and the logic keeps no owner or signer.
 - Ruled out: a direct path for another party: execute and executeBatch accept only the account itself or EntryPoint v0.8 (lines 43-48); a plain caller reverts.
 - Ruled out: breaks-by-itself, gas: the recovery is OpenZeppelin ECDSA.recover, a precompile call that forwards all gas; the family replays are other accounts' handleOps transactions (0x1238...843a reverts only with the logic as real code): not cited.
@@ -211,3 +217,4 @@ The address is an EOA (nonce 1,658) whose code is the EIP-7702 indicator to eth-
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 370,883 -> 370,483, every account on the delegate at block 26,438,999 (#3670).
