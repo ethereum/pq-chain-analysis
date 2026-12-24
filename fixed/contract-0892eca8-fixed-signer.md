@@ -487,6 +487,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 15 signers, threshold 3, no setter (selectors, getSigners); test-key calls: three keys pay with 12 signers given code, a third empty recovery or two signatures revert"
   claims: "7bb3e9e693ef7dd737f0b918ed7e869a752b8424a58421ac07003394099825aa"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the custodian's own account sends every payment and carries the signatures, no signer has ever sent a transaction, and a lock leaves the custodian owing its customers. One party runs the keys and sends, so its signers' wallets vouch first in its own payment."
 related: []
 ---
 
@@ -521,9 +526,10 @@ Whose money: the wallet took 39,537 ETH from the multisig 0x3d9256ad, which it e
 - Funding and payments: Xatu's transfer and log tables, by address; the wallet's own Deposit and Payment logs back them.
 - Ruled out: a signer setter, an owner or an upgrade: none of the eight functions is one, and the code has no DELEGATECALL.
 - Ruled out: that one or two migrations lock it: 12 signers can move and three plain keys still pay.
-- Ruled out: copies: no other address has this init code hash or code hash in Xatu's contract table; 0xd871c03d differs (eight signers, threshold four).
+- Ruled out: copies: no other address has its init code hash or code hash; 0xd871c03d differs (eight signers, threshold four).
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: whose set to users from the wallet's funding and payments; confirmed by a second reader.
+- 2026-12-24: #4980: moved to fixed/: one party signs and sends.
