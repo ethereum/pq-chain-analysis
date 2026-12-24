@@ -17,7 +17,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -443,6 +443,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs; no dispute stored, nothing exitable, no owner or sweep (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358)"
   claims: "361bc97abf0c0f3701476bc9d6e164eb2a62289ee9ef7304f61f8bbbfab802b5"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: withdraw and disputeChannel require both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute is open, so a migrated signer voids the other's co-signed state."
+  claims: "bbb4959078af972611c4d8b02e44ab7cb26841256bb6134f9300d6114792f1af"
 related: []
 ---
 
@@ -464,7 +470,7 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (0xe3cf…4492, slot 1
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol 13-19) only compares the recovered address.
 - Ruled out: a way out without both signatures: nothing is exitable for either; no owner, admin, rescue or upgrade function.
 - Ruled out: taken back without migrating: no dispute is stored, so no timeout ran and none lapsed; an older state can be answered with a newer co-signed one.

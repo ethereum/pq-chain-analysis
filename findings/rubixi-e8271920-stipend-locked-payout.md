@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xe82719202e5965cf5d9b6673b7503a3b92de20be#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: "0x5d300a40efbe8176b85ea632a0d3da8988e0256d9c3a36e87e40cc8884a9862f"
   upgradeable: "no"
   admin:
 value:
@@ -102,6 +102,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: addPayout pays the queue by unchecked send in a later entrant's transaction; no withdraw, collectedFees 0; head 0xb3e34298 no code; 4.0222 ETH held."
   claims: "a7daa05aa1e36cef633adb741d85670d87a6936df40429f4b8b8817463f685c8"
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies set to the in-use list (accounts on this code holding ETH or called in the 90 days to block 26,660,000); the other claims are unchanged and all checks pass."
+  claims: "3b8933ece4f81174a621b90b551708bec005265780d5dca585d0fca30ffe77a2"
 related: []
 ---
 
@@ -122,12 +128,14 @@ The fallback calls init and addPayout (lines 34-69): each entry of 1 ETH or more
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000; 2 addresses run this code.
 - Source: Sourcify's copy of the verified source.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: the creator's functions take only collectedFees or change parameters.
+- Copies (#4356): 2 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 1, was the card's own address.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-22: copies 1 -> 2, the in-use accounts, with their list (#4356, skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43).
