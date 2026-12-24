@@ -4,7 +4,7 @@ format: 2
 title: Bridged EVAI claims fail once a user's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: "Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays."
+justification: "Breaks only if a user's account takes real code; the owner sends the call and earns nothing, and the user can't vouch."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner-only bridgeFromBEP20 with ecrecover==_from, no ERC-1271 path, owner live with no code, no other card covers it."
   claims: "95aa3511cb31a52f3007314ecedeb70ca1639d5b305cf38e62e1b638ed66618d"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeFromBEP20 is owner-only, needs the signature of _from and pays only _from; no fee and no other exit, so the sender loses nothing by a failure: no-vouch"
+  claims: "8d3fd34001fb2b71ba937813aa9417717277fa0c4883fa6cf12072dfd9bf905b"
 related: []
 ---
 
@@ -238,7 +244,7 @@ bridgeFromBEP20 (EvaiCollateral.sol 105-116) reverts unless msg.sender is the ow
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271 path: none. recoverSigner only calls ecrecover (line 131) and the runtime code has no 0x1626ba7e selector.
 - Ruled out: Another exit for the tokens: none. The verified source defines only getLockedTokens (view, 101-103) and bridgeFromBEP20 (105-116); the runtime exposes only their selectors and the public processedTransactions getter (0x8b266c41). No owner sweep or transfer function exists.
-- Ruled out: Covered by the vouch: no. Only the owner can call bridgeFromBEP20 (line 106; a stranger's call reverts at the owner check), so the user _from cannot send the transaction or make its account vouch first, and the contract never calls the signer's account. No-vouch under the lead's 2026-12-21 interim (#209).
+- Ruled out: Covered by the vouch: no. Only the owner can call bridgeFromBEP20 (line 106; a stranger's call reverts at the owner check), so the user _from cannot send the transaction or make its account vouch first, and the contract never calls the signer's account. No-vouch under the owner's sender rule of 2026-12-23.
 - Ruled out: Wrong code or proxy: this address is the verified EvaiCollateral itself; no DELEGATECALL or upgrade selector; no copies in the dossier.
 - Ruled out: Key state: the owner slot is set to 0x330f68252614491af5d9a1f13710ed1a4af7d5ff, an account with no code and nonce 373; the gate is msg.sender == owner, and the owner is configured.
 - Ruled out: Holds nothing: the card says only that the contract holds no EVAI at the block (getLockedTokens() and EVAI balanceOf both 0); it does not claim the contract holds no other asset.

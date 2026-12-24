@@ -4,7 +4,7 @@ format: 2
 title: Bridge claims fail for users whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: "Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays."
+justification: "Breaks only if a user's account takes real code; the owner sends the call and earns nothing, and the user can't vouch."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -301,6 +301,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trigger is onlyOwner and requires ecrecover == user; the owner sends it, so a migrated user cannot vouch; proxy implementation, owner, upgrade and liveness checks re-ran."
   claims: "78a34e5bff279b69ab8cfc91d113dfb7112f71e2c78b263ce713368bae114d68"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: trigger is onlyOwner and needs the signature of the user; feeValues is 0 at the block and the call pays the owner nothing, so the sender is a set party with no loss: no-vouch"
+  claims: "0dc0523d5f4611cf61b332726cd58e53f1e620b5b04ed4c32ce8feba8f0bbec2"
 related: []
 ---
 
@@ -330,7 +336,7 @@ The proxy 0x4fc253b3 delegates (OwnedUpgradeabilityProxy.sol 176) to implementat
 - Ruled out: Unused implementation: the row's address is the proxy, in use (owner set, uniqueID 8, currentChainType 1, not in maintenance), delegating to the verified Bridge 0x2d9f3e1d.
 - Ruled out: A closed path: owner 0x99834733 has sent 3,667 transactions and is live; the proxy is not in maintenance; trigger has no pause.
 - Ruled out: A sender-gas-limit failure or replay: the dossier lists no transactions or replays of this address.
-- Ruled out: Covered by the amended text: the signer is the one who loses and the owner sends trigger, so the signer cannot vouch; unfixed no-vouch (lead interim 2026-12-21, #209).
+- Ruled out: Covered by the amended text: the signer is the one who loses and the owner sends trigger, so the signer cannot vouch; unfixed no-vouch (the owner's sender rule, 2026-12-23).
 
 ### History
 
