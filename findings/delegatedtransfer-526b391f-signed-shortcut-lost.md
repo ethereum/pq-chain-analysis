@@ -4,7 +4,7 @@ format: 2
 title: Delegated token transfers stop for users whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a user moves its account to real code; its tokens stay in its own wallet.
+justification: "Breaks only if the signer moves to real code; the operator sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -38,6 +38,8 @@ checks:
   - action
   - evidence-1
   - what
+  - justification
+
 - id: gate-eth
   source: '0x526b391f9ebe6cd1b70505f04ead465f71fd25f9'
   file: DelegatedTransfer.sol
@@ -112,7 +114,7 @@ checks:
   file: DelegatedTransfer.sol
   line: 61
   has: IERC20(token).transferFrom(user, recipient, amount);
-  says: the tokens move from the user's own wallet to the recipient, by allowance
+  says: the tokens move from the user's own wallet to the recipient; the operator receives nothing
   for:
   - action
   - evidence-3
@@ -207,12 +209,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. DelegatedTransfer: only an immutable operator sends a transfer of a user's approved tokens on the user's signature; the user can call the token's own t"
   claims: "2a3f0ca3233606daa593ad6db0f3cf7b4868f0b2b5ab2daff8fdd10227845b5e"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the operator sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "2c4c2607e15d238b5bda5476743c3fc38efa21a7c53aef1beadca6a48549f7b9"
 related: []
 ---
 
 ## What happens
 
-The operator sends a user's approved tokens to a recipient if an ECDSA signature recovers to that user. If the user's account takes real code, this stops: the operator sends the call, so the user cannot vouch in it. The user can still transfer its tokens directly.
+The operator sends a user's approved tokens to a recipient if an ECDSA signature recovers to that user. The operator is a set party that earns nothing; no-vouch stays. The user can still transfer its tokens directly.
 
 ## Evidence
 
@@ -224,7 +232,7 @@ The operator sends a user's approved tokens to a recipient if an ECDSA signature
 
 ### Mechanism
 
-executeERC20Transfer (lines 42-65) requires msg.sender to be the operator, a time limit not yet passed and an unused nonce of the user. It recovers the signer through _recover (lines 93-113), which calls ecrecover and reverts on an empty answer, and requires the signer to equal the user named in the call. It then marks the nonce used and calls transferFrom(user, recipient, amount) on the token. executeETHTransfer (lines 68-90) has the same operator gate and signature check and pays from the contract's own ETH, which is zero at the block. The operator is an immutable set at deployment: a plain account that has sent 33 transactions. A user whose account has real code no longer recovers, so both functions revert for it; an EIP-7702 delegation still recovers. The user cannot send either function, so its wallet code runs first only if the operator calls it. The user's tokens stay in its wallet, and the token's own transfer needs no signature here.
+executeERC20Transfer (lines 42-65) requires msg.sender to be the operator, a time limit not yet passed and an unused nonce of the user. It recovers the signer through _recover (lines 93-113), which calls ecrecover and reverts on an empty answer, and requires the signer to equal the user named in the call. It then marks the nonce used and calls transferFrom(user, recipient, amount) on the token. executeETHTransfer (lines 68-90) has the same operator gate and signature check and pays from the contract's own ETH, which is zero at the block. The operator is an immutable set at deployment: a plain account that has sent 33 transactions. A user whose account has real code no longer recovers, so both functions revert for it; an EIP-7702 delegation still recovers. The user cannot send either function, so its wallet code runs first only if the operator calls it. The user's tokens stay in its wallet, and the token's own transfer needs no signature here. The operator sends the call and earns nothing (the operator is paid nothing; tokens move from the user to the recipient (check pull)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
@@ -237,7 +245,9 @@ executeERC20Transfer (lines 42-65) requires msg.sender to be the operator, a tim
 - Ruled out: A failure with nobody migrating: the recovery forwards all remaining gas, so no gas amount is fixed in the code.
 - Ruled out: A closed path: there is no pause, and the operator is a plain account that has sent transactions, so the path is live at the block. Whether users rely on it is not established: the dossier has no data on use.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

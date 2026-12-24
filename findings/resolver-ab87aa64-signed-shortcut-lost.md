@@ -4,8 +4,7 @@ format: 2
 title: EvaUSD signed transfers and withdrawals stop for holders with real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until a holder's account takes real code; only moderators send the signed calls. Direct transfers
-  remain.
+justification: "Breaks only if the signer moves to real code; a moderator sends, and the plain paths pay 0 commission."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -79,6 +78,8 @@ checks:
   says: this account is on the moderator list at the block
   for:
   - what
+  - justification
+
 - id: setmod
   source: '0x21e6493ad31a788d79fe0836b336d86862bfe191'
   file: AddressList.sol
@@ -116,6 +117,8 @@ checks:
     and it succeeds'
   for:
   - what
+  - justification
+
 - id: w-debit
   call: '0xab87aa641c0fddb24907f6d5e2e02b8dbd844dd2'
   data: '0xdb78f5ef00000000000000000000000000000000000000000000000000000000000001f400000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000006553f100000000000000000000000000000000000000000000000000000000000000001bfe774a526ab70fa3d16427ecc4afe080556011acae58a76f11aa3a99b71bec704f85706624dda2686ff7864a28bd1d9e8641ee76ed0f11c1792e972f9977a06d000000000000000000000000000000000000000000000000000000000000000650617950616c0000000000000000000000000000000000000000000000000000'
@@ -165,6 +168,8 @@ checks:
   says: 'simulated: a moderator submits a transfer signed by the test account, and it succeeds'
   for:
   - what
+  - justification
+
 - id: t-empty
   call: '0xab87aa641c0fddb24907f6d5e2e02b8dbd844dd2'
   data: '0xa5d02e7a0000000000000000000000003fb6a98ed885a170822f2937ab4fde3afbb4354b00000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000006553f100000000000000000000000000000000000000000000000000000000000000000147012b83ad39242ba71a77430bf9ac4bf225528d23d47fd35523caacf831e967065d4295566b9d0d062b495cdbd51849ec4408940121f245beb706e35b761ca1'
@@ -281,6 +286,97 @@ checks:
   for:
   - action
   - upgradeable
+- id: staker
+  call: '0xab87aa641c0fddb24907f6d5e2e02b8dbd844dd2'
+  fn: staker()(address)
+  is: '0xd5bf22930749b22b601df600104293a597060505'
+  says: the staker who receives commissions is 0xd5bf..., not the moderator 0xfa4b
+  for:
+  - what
+  - justification
+- id: fees
+  call: '0xab87aa641c0fddb24907f6d5e2e02b8dbd844dd2'
+  fn: commissionList()(address)
+  is: '0xbf23004c2ff9fc22da30cb79d76a39ed7a430c23'
+  says: the commission list the signed paths ask
+  for:
+  - what
+  - justification
+
+- id: fee-t
+  call: '0xbf23004c2ff9fc22da30cb79d76a39ed7a430c23'
+  fn: calcTransfer(uint256)(uint256)
+  args:
+  - '100000'
+  is: 0
+  says: calcTransfer charges 0 at the block
+  for:
+  - what
+  - justification
+
+- id: fee-w-paypal
+  call: '0xbf23004c2ff9fc22da30cb79d76a39ed7a430c23'
+  fn: calcWithdraw(string,uint256)(uint256)
+  args:
+  - 'PayPal'
+  - '100000'
+  is: 0
+  says: calcWithdraw charges 0 on PayPal at the block
+  for:
+  - what
+  - justification
+
+- id: fee-w-usd
+  call: '0xbf23004c2ff9fc22da30cb79d76a39ed7a430c23'
+  fn: calcWithdraw(string,uint256)(uint256)
+  args:
+  - 'Payeer_USD_USD'
+  - '100000'
+  is: 0
+  says: calcWithdraw charges 0 on Payeer_USD_USD at the block
+  for:
+  - what
+  - justification
+
+- id: fee-w-eur
+  call: '0xbf23004c2ff9fc22da30cb79d76a39ed7a430c23'
+  fn: calcWithdraw(string,uint256)(uint256)
+  args:
+  - 'Payeer_EUR_EUR'
+  - '100000'
+  is: 0
+  says: calcWithdraw charges 0 on Payeer_EUR_EUR at the block
+  for:
+  - what
+  - justification
+
+- id: fee-log-w
+  logs: '0xab87aa641c0fddb24907f6d5e2e02b8dbd844dd2'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  from: 9898554
+  to: 9898554
+  topics:
+  - '0x0000000000000000000000006d1db106d95e615319fd82af396299ebf4205afa'
+  - '0x000000000000000000000000d5bf22930749b22b601df600104293a597060505'
+  has: '000000000000000000000000000000000000000000000000000000000000000a'
+  says: the cited withdrawal paid 0.10 EvaUSD to staker
+  for:
+  - what
+  - justification
+
+- id: fee-log-t
+  logs: '0xab87aa641c0fddb24907f6d5e2e02b8dbd844dd2'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  from: 10298805
+  to: 10298805
+  topics:
+  - '0x0000000000000000000000006d1db106d95e615319fd82af396299ebf4205afa'
+  - '0x000000000000000000000000d5bf22930749b22b601df600104293a597060505'
+  has: '0000000000000000000000000000000000000000000000000000000000000007'
+  says: the cited transfer paid 0.07 EvaUSD to staker
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -310,12 +406,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. EvaUSD, a token that delegate-calls unverified code: holders sign transfers and withdrawals, only listed moderators can send the calls that recover the"
   claims: "b3168cd8f5058b2eb607a5b0d34592fac2937c0a07947403d3f9405f505e2e19"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; a moderator sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "7f86ed183998be2fbf534c7d23ea619ee121b0798e3ffb748eb5ab5ecb7c7e00"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; a moderator sends, and the plain paths pay 0 commission.; checks re-ran on the node at the block"
+  claims: "e6c981f0eea36f4e8f2bad92f3d207a7db6c4a215c51db3cfca4f38e752777b4"
 related: []
 ---
 
 ## What happens
 
-EvaUSD is open. Moderators submit holders' signed transfers and withdrawals, and the token debits the recovered address. Once a holder's account takes real code, these calls fail, and the holder cannot send them to vouch. Direct transfers and burns still work.
+EvaUSD is open. Moderators submit holders' signed transfers and withdrawals, and the token debits the recovered address. The plain transferOnBehalf and withdrawOnBehalf pay 0 commission at the block, so no-vouch stays for them; the WithFee variants pay staker. Direct transfers and burns still work.
 
 ## Evidence
 
@@ -327,7 +435,7 @@ EvaUSD is open. Moderators submit holders' signed transfers and withdrawals, and
 
 ### Mechanism
 
-The address asks a router for its code and runs it by delegatecall. In that unverified code, transferOnBehalf, transferOnBehalfWithFee, withdrawOnBehalf and withdrawOnBehalfWithFee first require the caller on the moderator list, then that the token is not paused. They call ecrecover with all remaining gas over a hash of the amounts, the nonce and the token address, compare the nonce with the recovered address's last one, and debit the recovered address. A transfer credits the recipient; a withdrawal burns the amount; the fee goes to the staker address. The holder is not named in the call, so an empty recovery makes the zero address the payer, whose balance is zero, and the call returns false without moving anything. The moderators are ordinary senders and the holder cannot send the call, so the holder's own code does not run before the check. Whether the operator pays out for tokens burned by a direct call is decided off chain and is not known, so the direct burn is not called a replacement for a signed withdrawal.
+The address asks a router for its code and runs it by delegatecall. In that unverified code, transferOnBehalf, transferOnBehalfWithFee, withdrawOnBehalf and withdrawOnBehalfWithFee first require the caller on the moderator list, then that the token is not paused. They call ecrecover with all remaining gas over a hash of the amounts, the nonce and the token address, compare the nonce with the recovered address's last one, and debit the recovered address. A transfer credits the recipient; a withdrawal burns the amount; the fee goes to the staker address. The holder is not named in the call, so an empty recovery makes the zero address the payer, whose balance is zero, and the call returns false without moving anything. The moderators are ordinary senders and the holder cannot send the call, so the holder's own code does not run before the check. Whether the operator pays out for tokens burned by a direct call is decided off chain and is not known, so the direct burn is not called a replacement for a signed withdrawal. The plain transferOnBehalf and withdrawOnBehalf take their fee from commissionList 0xbf23...: calcTransfer returns 0 at the block and calcWithdraw returns 0 on PayPal, Payeer_USD_USD and Payeer_EUR_EUR (checks fees, fee-t, fee-w-paypal, fee-w-usd, fee-w-eur). transferOnBehalfWithFee and withdrawOnBehalfWithFee take the fee the moderator states; the cited transactions paid 7 and 10 units to staker 0xd5bf (checks fee-log-t, fee-log-w). On the plain paths the moderator earns nothing, so no-vouch stays under the owner's sender ruling.
 
 ### Checks
 
@@ -338,7 +446,10 @@ The address asks a router for its code and runs it by delegatecall. In that unve
 - Ruled out: A fixed gas amount for the recovery: the code passes all remaining gas.
 - Ruled out: A closed path: the token is not paused and a moderator is listed at the block; the two transactions cited are from 2020.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.
+- 2026-12-24: lead ruling on #4967: the plain transferOnBehalf and withdrawOnBehalf pay 0 commission via the commission list; the WithFee variants pay staker; stays no-vouch for the plain paths.

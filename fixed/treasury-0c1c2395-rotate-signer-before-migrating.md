@@ -15,7 +15,8 @@ contract:
   name: Treasury
   code: verified
   code_url: https://etherscan.io/address/0x0c1c2395e7063e84b781dd54835e7e8ade7bce27#code
-  copies: 1
+  copies: 12
+  family: fadfeead5236f4194006cb00f11b3449
   upgradeable: 'no'
   admin: '0x603f3f69e8407760073094bd3aa8b2d52576558d'
 value:
@@ -229,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (Contract.sol:183-186) requires ecrecover == stored verifier; setVerifier (204-206) is onlyOwner, owner call succeeds; path live: not paused, bad signature reverts"
   claims: "6aeead0b9b6a94f3768ee212692478b27922bcd29353dcfff2b6b79292fa0c09"
+- who: "skylenet:T-01a28ea4-43d4-7439-9b45-e278ee67d594, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw's ecrecover-to-verifier check, the owner's setVerifier and the nothing-held state are what the card says; its checks re-ran ok at the block."
+  claims: "9a003cee9dc6418c0446f1062c4111dc80c625c04549f6255830d499a9856735"
 related: []
 ---
 

@@ -17,7 +17,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -647,6 +647,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: New clause holds: withdraw and disputeChannel need both ECDSA signatures (CMCWithdraw.sol 92-99, CMCAdjudicator.sol 351-358), the other cannot make the signer vouch, gas-all; cuts drop unread facts"
   claims: "00fa1489c7d66469e2c39cebbfe3de313714d7e913dee1c64af4439fe626062d"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: withdraw and disputeChannel need both stored participants' ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); no dispute is open and the clone has no update path."
+  claims: "caeb942f385e92ec6703a05c81c8ba3f2e86fffeb334d518f96b149ccdba3209"
 related: []
 ---
 
@@ -668,7 +674,7 @@ The address is a 45-byte clone that delegates to ChannelMastercopy 0xd105b6b4…
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a way out without signatures: exit pays only registered amounts; getExitableAmount is 0 for both participants in USDT and MANA, and getChannelDispute is all zero, so no dispute ever ran or lapsed here. The source has no owner, admin or rescue function.
 - Ruled out: taken back without migrating: neither participant can withdraw or defund alone; disputeChannel needs both signatures and a higher nonce replaces a stored state, so the holder of the latest co-signed state can still answer an old one today.
 - Ruled out: an unused implementation: this is a clone with its own participants and balances; the mastercopy reverts ONLY_VIA_PROXY.
