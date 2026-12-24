@@ -2,7 +2,7 @@
 id: escrow-bc79dc8d-signature-rechecked
 format: 2
 title: Escrow seller loses the buyer's signed release if the buyer takes real code
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: No update path; a buyer with real code voids the seller's release, and only the mediator can still pay the seller.
 category: voided-by-migration
@@ -24,7 +24,7 @@ contract:
   admin: "0xf08153f2340b32e011f70e316896e81362939acd"
 value:
   usd: 0
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -211,6 +211,71 @@ checks:
   is: 19
   says: the factory has created 18 contracts
   for: [notes]
+- id: release-run
+  call: '0x51276911472b1b1de2ee41249eb4c95e47cd399d'
+  from: '0x146cfed833cc926b16b0da9257e8a281c2add9f3'
+  value: '1015000000000000'
+  data: '0x06ee39e600000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000041cb1166c2b902fbaa4876520283f2eda2daf163ce657dafb00ff4e5104d5bc2f723496b31ecddd356554e0f104668b95c8db7bbb522fb82e784a3466b81933a2d1c00000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x51276911472b1b1de2ee41249eb4c95e47cd399d':
+      code: '0x3615605e5760006000600060003473bc79dc8d36495967166c5b6fded1ade0f04be8305af15036600060003760006000366000600073bc79dc8d36495967166c5b6fded1ade0f04be8305af13d600060003e6059573d6000fd5b3d6000f35b00'
+    '0xbc79dc8d36495967166c5b6fded1ade0f04be830':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000006': '0x000000000000000000000000dc4bc07eb4186e528c2940fc79e6cb3123b1ffbd'
+  is: '0x'
+  says: a stub deposits, then sends a release signed by a test key set as buyer, and the escrow accepts it
+  for: [what, evidence-1, justification]
+- id: ruling-run
+  call: '0x51276911472b1b1de2ee41249eb4c95e47cd399d'
+  from: '0x146cfed833cc926b16b0da9257e8a281c2add9f3'
+  value: '1015000000000000'
+  data: '0x508fe58300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004160a172903907a5645bdc6c0cc9aa47ed0c511a5520f5e2c0a468cb2f211dbeca2243d0051af727cf50f43f7230cdfddcd0fea2ed16a29de01b18c6e9eff79ccd1b00000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x51276911472b1b1de2ee41249eb4c95e47cd399d':
+      code: '0x3615605e5760006000600060003473bc79dc8d36495967166c5b6fded1ade0f04be8305af15036600060003760006000366000600073bc79dc8d36495967166c5b6fded1ade0f04be8305af13d600060003e6059573d6000fd5b3d6000f35b00'
+    '0xbc79dc8d36495967166c5b6fded1ade0f04be830':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000007': '0x000000000000000000000001dc4bc07eb4186e528c2940fc79e6cb3123b1ffbd'
+  is: '0x'
+  says: a stub at the mediator deposits, then rules 100% to a test key set as seller on its signature, and it passes
+  for: [what, evidence-1, justification, notes]
+- id: ruling-seller
+  call: '0xdc4bc07eb4186e528c2940fc79e6cb3123b1ffbd'
+  from: '0x146cfed833cc926b16b0da9257e8a281c2add9f3'
+  value: '1015000000000000'
+  data: '0x508fe58300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004160a172903907a5645bdc6c0cc9aa47ed0c511a5520f5e2c0a468cb2f211dbeca2243d0051af727cf50f43f7230cdfddcd0fea2ed16a29de01b18c6e9eff79ccd1b00000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0xdc4bc07eb4186e528c2940fc79e6cb3123b1ffbd':
+      code: '0x3615605e5760006000600060003473bc79dc8d36495967166c5b6fded1ade0f04be8305af15036600060003760006000366000600073bc79dc8d36495967166c5b6fded1ade0f04be8305af13d600060003e6059573d6000fd5b3d6000f35b00'
+    '0xbc79dc8d36495967166c5b6fded1ade0f04be830':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000007': '0x000000000000000000000001dc4bc07eb4186e528c2940fc79e6cb3123b1ffbd'
+  reverts_with: Only the mediator can call this function.
+  says: the same ruling sent by the seller itself is refused
+  for: [what, justification, notes]
+- id: mediator-live
+  nonce: "0xf5e68b30907c15be17c61f4e5bfdf7e9f71633cd"
+  min: 1
+  says: one of the mediator multisig's two owners has sent transactions
+  for: [notes]
+- id: mediator-live-2
+  nonce: "0x74220bebdabc283e1bd23deb4a6341379891c36c"
+  min: 1
+  says: the multisig's other owner has sent transactions too
+  for: [notes]
+- id: past-ruling
+  tx: "0x72be7eda82c88252b3a71fcbe25b061efb1dd4dd3bd4575b13156f288e519287"
+  to: "0x0da379017a0fbc482ad62a45a7cda985fcc32a0a"
+  ok: true
+  says: a mediator's ruling settled another escrow of this factory
+  for: [notes]
+- id: whose-deposit
+  source: "0x59f2b254d440e366a694ceaa307e651df79be3d7"
+  file: Escrow.sol
+  lines: [380, 388]
+  has: "emit FundsDeposited(msg.sender, msg.value);"
+  says: the deposit is the buyer's payment, held for the buyer and the seller
+  for: [whose]
 - id: eip-amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: the amended EIP-8151 lets only the signer's own code vouch, keeps recovering an EIP-7702 delegation, and lowers a warm signer's price
@@ -220,13 +285,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every fact and check re-ran. Release and mediator ruling simulated on a funded escrow; the seller depends on the mediator, who can pay it in full, so MEDIUM holds. No duplicate."
+  claims: "84b4f2b618d766876eaf5d4168781a42d0e881bc88d930e85fac3c809ad986b4"
 related: []
 ---
 
 ## What happens
 
-This escrow pays its seller when the buyer's signed release is submitted, which the seller holds once it has delivered. If the buyer's account takes real code first, that signature stops recovering: the seller is paid only if the mediator rules for it. The escrow is not funded at the block.
+This escrow pays its seller on the buyer's signed release, which the seller can hold after delivering. If the buyer's account takes real code first, it stops recovering and only the buyer's code could vouch. The seller is then paid only if the mediator rules for it. It holds nothing today.
 
 ## Evidence
 
@@ -246,13 +317,11 @@ EIP-1167 clone of Escrow (0x59f2b254d440e366a694ceaa307e651df79be3d7), deployed 
 - Mediator 0x5127…399d is a multisig needing 2 confirmations; the escrow's owner can replace it (449-452).
 - The factory made 18 clones (nonce 19). The first is complete; its release transaction was sent from its seller's address (Etherscan shows the sender), which is how this template is used.
 - Ruled out: an ERC-1271 path: the implementation has no 1626ba7e selector.
-- Ruled out: the other clones of this implementation: those read are completed, a state no function resets.
-
-### Questions
-
-- Is MEDIUM right, or LOW because the mediator's ruling on the seller's own signature keeps the payout open to the seller?
-- The factory's other clone open at the block (a DAI escrow) has a buyer with real code, so no buyer signature can exist there; does it need a line on this card?
+- The factory's 18 clones, read at the block: 16 are completed, a state no function resets. This escrow and the DAI escrow 0xfe90…006e are open; that one runs other code and has its own card (erc20escrow-fe90f595), and its buyer already has real code, so no release can be signed there.
+- Rating: MEDIUM. The contract cannot change, and the release dies. Nothing is locked: the mediator can still pay the seller in full on the seller's own signature (simulated with a test key), and rulings have been made on other escrows. It is not LOW, because the seller cannot do this itself and the mediator chooses the split, 0 to 100%. It is not HIGH, because the money can always leave by the mediator or by the seller's refund.
+- Ruled out: a migration notice: the buyer cannot take the deposit back without migrating; refund is the seller's.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000 and judged from verified source and state at that block.
+- 2026-12-24: read again by parithosh:01a257b2-46d3: release and ruling simulated on a funded escrow, both open questions answered, MEDIUM kept.
