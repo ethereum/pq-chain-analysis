@@ -53,7 +53,6 @@ import copy
 import csv
 import gzip
 import hashlib
-import itertools
 import json
 import re
 import sys
@@ -273,7 +272,7 @@ def get(h: dict, dotted: str):
     return v
 
 
-def follows(parent: dict, card: dict, root: Path = ROOT, bullets: tuple[int, int] = (0, 0)) -> list[str]:
+def follows(parent: dict, card: dict, root: Path = ROOT, dropped: tuple[int, ...] = ()) -> list[str]:
     """How a copy card claims more than its parent: empty when it repeats the parent's judgment exactly. Its `related`
     names the parent, and may name the copy's own address's other cards (build.py's duplicate rule wants them)."""
     out = [f"{k} differs" for k in SAME if get(card, k) != get(parent, k)]
@@ -291,10 +290,10 @@ def follows(parent: dict, card: dict, root: Path = ROOT, bullets: tuple[int, int
     if (cc.get("code") == "verified") != (pc.get("code") == "verified") or (cc.get("code") == "decompiled" and cc.get("code_url") != pc.get("code_url")):
         out.append("contract.code differs")
     theirs = {c["id"]: (kind_of(c), set(c.get("for") or [])) for c in parent.get("checks") or []}
-    n, k = bullets  # the parent's Evidence bullets and the copy's; (0, 0) when the caller does not know them: none dropped
 
-    def moved(parts: set, dropped: tuple) -> set:
-        """PARTS with the Evidence bullets in DROPPED gone and the ones after them moved up, as card() writes them."""
+    def moved(parts: set) -> set:
+        """PARTS with the parent's Evidence bullets DROPPED (the ones card() left out) gone, and the ones after them
+        moved up, computed here and not taken from card(): a renumbering bug there shows as a label that does not fit."""
         out = set()
         for p in parts:
             if not (e := re.fullmatch(r"evidence-([0-9]+)", p)):
@@ -303,11 +302,8 @@ def follows(parent: dict, card: dict, root: Path = ROOT, bullets: tuple[int, int
                 out.add(f"evidence-{int(e[1]) - sum(d < int(e[1]) for d in dropped)}")
         return out
 
-    def fits(dropped: tuple) -> bool:  # every check of the copy is the parent's, backing no part the parent's does not
-        return all(c["id"] in theirs and theirs[c["id"]][0] == kind_of(c) and set(c.get("for") or []) <= moved(theirs[c["id"]][1], dropped)
-                   for c in card.get("checks") or [])
-    # one set of dropped bullets, as many as the copy has fewer, for the whole card
-    if k > n or not any(fits(d) for d in itertools.combinations(range(1, n + 1), n - k)):
+    if any(c["id"] not in theirs or theirs[c["id"]][0] != kind_of(c) or not set(c.get("for") or []) <= moved(theirs[c["id"]][1])
+           for c in card.get("checks") or []):
         out.append("a check that is not the parent's (id, kind, or a part the parent's does not back)")
     def own(cid: str) -> bool:  # a card of the copy's own address, filed or in triage/
         path = build.card_file(root, cid) or root / "triage" / f"{cid}.md"
@@ -429,7 +425,7 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
             why.append(f"its text states what check {i} read on the card, which differs here")
     if re.search(re.escape(P[2:10]), shown, re.I):
         why.append("its text still names the card's address in a form the script does not replace")
-    why += follows(parent, c, bullets=(len(bullets), len(kept)))
+    why += follows(parent, c, dropped=tuple(n for n in range(1, len(bullets) + 1) if f"evidence-{n}" in gone))
     if why:
         return None, "", why
     kept_ids = {k["id"] for k in c["checks"]}
@@ -1275,12 +1271,22 @@ def selftest() -> int:
         bad.append(f"a copy that drops Evidence bullet 1 keeps the old labels of the bullets after it: {labels}")
     g = copy.deepcopy(got)
     g["checks"][0]["for"] = [p.replace("evidence-1", "evidence-2") for p in g["checks"][0]["for"]]
-    if "evidence-2" not in g["checks"][0]["for"] or not follows(head, g, bullets=(2, 2)):
+    if "evidence-2" not in g["checks"][0]["for"] or not follows(head, g):
         bad.append("follows() accepted a check whose Evidence bullet moved down")
     g = copy.deepcopy(got)  # no bullet dropped, and the check behind bullet 2 relabelled as bullet 1's
     g["checks"] = [{**x, "for": [p.replace("evidence-2", "evidence-1") for p in x.get("for") or []]} for x in g["checks"]]
-    if not any("evidence-2" in (x.get("for") or []) for x in got["checks"]) or not follows(head, g, bullets=(2, 2)):
+    if not any("evidence-2" in (x.get("for") or []) for x in got["checks"]) or not follows(head, g):
         bad.append("follows() accepted a label that moved up with no bullet dropped")
+    h3 = copy.deepcopy(head)  # skylenet's case on #5157: bullet 3 dropped, and its check relabelled onto bullet 2,
+    h3["checks"].append({"id": "z", "nonce": P, "is": 1, "for": ["evidence-3"]})  # which it never backed; dropping
+    g = copy.deepcopy(got)  # bullet 2 instead would explain the label, so only the set card() dropped tells them apart
+    g["checks"] = [g["checks"][0], {"id": "z", "nonce": a, "is": 1, "for": ["evidence-2"]}]
+    if not follows(h3, g, dropped=(3,)):
+        bad.append("follows() accepted a check moved onto a kept bullet it never backed")
+    g = copy.deepcopy(got)  # bullet 1 dropped, as card() writes it: bullet 2's check now backs bullet 1
+    g["checks"] = [{**x, "for": [{"evidence-2": "evidence-1"}.get(p, p) for p in x.get("for") or [] if p != "evidence-1"]} for x in g["checks"]]
+    if follows(head, g, dropped=(1,)):
+        bad.append(f"follows() refused a copy renumbered as card() writes it: {follows(head, g, dropped=(1,))}")
     for name, change in (("an extra check", lambda g: g["checks"].append({"id": "x", "nonce": a, "is": 1})),
                          ("a check of another kind", lambda g: g["checks"].__setitem__(0, {"id": g["checks"][0]["id"], "code": a, "is": "contract",
                                                                                             "for": g["checks"][0].get("for")}))):
