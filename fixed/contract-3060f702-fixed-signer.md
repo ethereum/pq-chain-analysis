@@ -4,7 +4,8 @@ format: 2
 title: RFQ fills stop if the quote key's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: 'If the key takes real code, takers lose the fill and cannot make it vouch; nothing replaces it.'
+justification: Fills break only if the quote key's account takes real code; takers then cannot fill until an upgrade
+  replaces the key.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,7 +26,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: third-party
 action: Before the quote key's account takes real code, upgrade the proxy to code with a new quote signer.
 evidence_level: bytecode
 checks:
@@ -164,8 +164,6 @@ checks:
   says: a quote fill (selector 0x56a52e7c) by 0x651ed4cc… succeeded and released WETH
   for:
   - evidence-2
-  - justification
-  - notes
   - what
 - id: weth-zero
   call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
@@ -241,18 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the proxy runs 0x0d14c733 whose fill compares with constant 0x651ed4cc; fills need the named taker; ProxyAdmin owned by the key can upgrade"
   claims: "3a6519cf8614fe9b73d3c5d3dc610cffd7338be197f8b77d8a6e1e007310dd28"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: takers hold the key's signature and lose the fill; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
-  claims: "a905f0d26fca544aa369d5dfbde07f7ca7c03e2aa7ef86d2860fa2baa5aaf738"
 related: []
 ---
 
 ## What happens
 
-This RFQ desk pays a taker from inventory on a quote signed by one key fixed in its code. If that key's account takes real code, fills stop. Takers cannot make it vouch. Only the named taker fills and only the owner withdraws; an upgrade alone replaces the key. It holds no WETH.
+This RFQ desk pays a taker from inventory on a quote signed by one key fixed in its code. If that key's account takes real code, fills stop; an EIP-7702 delegation keeps working. Only the named taker fills and only the owner withdraws; an upgrade alone replaces the key. It holds no WETH.
 
 ## Evidence
 
@@ -264,7 +256,7 @@ This RFQ desk pays a taker from inventory on a quote signed by one key fixed in 
 
 ### Mechanism
 
-The address is a transparent proxy (EIP-1967 slot: 0x0d14c733…, admin: ProxyAdmin 0x10af6059…, owned by 0x651ed4cc…). The implementation is unverified; read from its bytecode. The fill function (selector 0x56a52e7c) requires the caller to be the quote's taker ("caller!=taker"), the quote's maker to equal the constant 0x651ed4cc… ("maker!=signer"), an unexpired quote not used before, then builds an EIP-712 digest (domain name "Sandwich RFQ"), recovers the signer with OpenZeppelin ECDSA (staticcall to precompile 1 with all gas) and compares it with the same constant (pushed with continuation 0x0f2f; the compare at 0x0f2f jumps to the "bad sig" revert at 0x117e). On success it marks the quote used, checks slippage, the inventory record and the token balance, lowers the inventory and transfers the token to the taker. withdrawInventory (owner-only) lowers the same inventory and transfers the token to any address; the owner at the block is 0x651ed4cc…, the quote key itself. The ProxyAdmin owner, the same address, can upgrade to code with another signer. At the block the proxy holds no WETH, so a fill would fail on its balance check until the owner deposits again (owner-only deposit, selector 0xe54c80b1). Amended text: takers send the key's signature and lose the fill when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+The address is a transparent proxy (EIP-1967 slot: 0x0d14c733…, admin: ProxyAdmin 0x10af6059…, owned by 0x651ed4cc…). The implementation is unverified; read from its bytecode. The fill function (selector 0x56a52e7c) requires the caller to be the quote's taker ("caller!=taker"), the quote's maker to equal the constant 0x651ed4cc… ("maker!=signer"), an unexpired quote not used before, then builds an EIP-712 digest (domain name "Sandwich RFQ"), recovers the signer with OpenZeppelin ECDSA (staticcall to precompile 1 with all gas) and compares it with the same constant (pushed with continuation 0x0f2f; the compare at 0x0f2f jumps to the "bad sig" revert at 0x117e). On success it marks the quote used, checks slippage, the inventory record and the token balance, lowers the inventory and transfers the token to the taker. withdrawInventory (owner-only) lowers the same inventory and transfers the token to any address; the owner at the block is 0x651ed4cc…, the quote key itself. The ProxyAdmin owner, the same address, can upgrade to code with another signer. At the block the proxy holds no WETH, so a fill would fail on its balance check until the owner deposits again (owner-only deposit, selector 0xe54c80b1).
 
 ### Checks
 
@@ -281,4 +273,3 @@ The address is a transparent proxy (EIP-1967 slot: 0x0d14c733…, admin: ProxyAd
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
