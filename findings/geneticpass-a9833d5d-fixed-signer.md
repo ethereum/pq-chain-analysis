@@ -157,7 +157,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Constructor-set signer, no setter, no upgrade; the minter sends the signed mint; 1,849 of 4,000 used; mints revert now because the next id exists, and one burn reopens them, so it is dormant"
-  claims: "971b50b860e7f93c63863e4603c2f8b4c2279408f23c866d05b89688311ae644"
+  claims: "b9a5e32a9a1cd78b329e3f206befc07be85c63bab541b6b8784880e0493a0e80"
 related:
 - geneticpass-1bc2f28f-fixed-signer
 ---
