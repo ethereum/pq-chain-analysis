@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x5ada779d7afd59989b34b9ec76dde75d3868a232#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x276c9b5353de5826bf72de2a1d7ff4f06e928f3eae62fa663d1f818ee92664e5'
   upgradeable: "no"
   admin: "0xc5b221ac9a50f95611a39ede3a363fa661a5069d"
 value:
@@ -91,6 +91,15 @@ checks:
   is: '0x4b986b94e1ac238e7027a1c64479798b9d77eb5bb89a971598ea313daef49389'
   says: 'the last request is still unfulfilled'
   for: [notes]
+- id: other-copies
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x735ada779d7afd59989b34b9ec76dde75d3868a2323f739f2170aaafa7242f3987978d70a4eadc32730e6e3f146000510160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: '1 other address has this contract''s code hash'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -103,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: push-plain/push-coded show the callback pays the stored player 0.0252 ETH by stipend transfer and pays nothing once it has code; subscription 846 is funded and the last request's commitment is set."
   claims: "db12a1ddbc4258c9f31519a0317e3b63a110c0faa47a507032704fe3f6f39b7a"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x9f2170aa have the parent's code hash at block 26,660,000 (other-copies); the callback's stipend send and unfulfilled request still pass."
+  claims: "1abf07be34225372c39e5b6e8820e477467275474fc683d9ddbee39109c35a2c"
 related: []
 ---
 
@@ -127,7 +142,7 @@ At the block: balance 0.0253 ETH; the contract has made 11 requests and none was
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code (`other-copies`).
 - Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim or refund by the player in the decompiled code: none.
@@ -136,3 +151,4 @@ At the block: balance 0.0253 ETH; the contract has made 11 requests and none was
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4547: filed as a candidate under PQ-40 from a scan of games whose payout runs only in an oracle's callback.
+- 2026-12-23: #4478: `copies` is 2: 0x9f2170aa runs the same code, and the family has a list.

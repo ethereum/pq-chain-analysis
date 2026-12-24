@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xbaa43006db572fbe2d49439ee32f72723b3d0e88#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x61ce5a271ed060b0ac8e965a20b1a9961913e82c49f1508e1c74e58dd396ba74'
   upgradeable: "no"
   admin:
 value:
@@ -67,6 +67,15 @@ checks:
   is: 180000000000001
   says: 'the contract holds 0.0002 ETH'
   for: [evidence-2, whose, notes]
+- id: other-copies
+  call: '0x00000000219ab540356cbb839cbe05303d7705fa'
+  data: '0x00000000'
+  override:
+    '0x00000000219ab540356cbb839cbe05303d7705fa':
+      code: '0x73baa43006db572fbe2d49439ee32f72723b3d0e883f736f3eb623960f61833cb42ec81455cf99fe76f7a83f146000510160005260206000f3'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: '1 other address has this contract''s code hash'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -79,6 +88,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: decay is manager-only and pays by unchecked send (86), clearing records; its loop starts at slot 0 (85) so the latest depositor is skipped, as reworded; dormant"
   claims: "b701433df2ac8a33c34f202c1c4c55c9c0544262a78b6b0f2fa97d4dec4f728c"
+- who: "skylenet:T-01a2a427-2964-70a4-8519-9cecd82057bf, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies 2 and 0x6f3eb623 have the parent's code hash at block 26,660,000 (other-copies); decay, manager and balance checks still pass."
+  claims: "658eab2a39187fdeba8b27b99f99872e3441e6a57e8710335a4a3c7d0e11c6bd"
 related: []
 ---
 
@@ -103,7 +118,7 @@ At the block: balance 0.0002 ETH. Dormant: the manager has to act.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000. One other address runs this code (`other-copies`).
 - Source: Sourcify's copy of the verified source.
 - Not executed: the payout was read in the source, not run.
 - Ruled out: a claim after decay: none for a depositor decay reaches; its record is cleared.
@@ -114,3 +129,4 @@ At the block: balance 0.0002 ETH. Dormant: the manager has to act.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts below 0.1 ETH that were called in the 90 days to the block and made 2,300-gas pushes earlier.
 - 2026-12-22: #4529: reworded: decay's loop runs from slot 0 (line 85) but depositors are stored from slot 1 (line 60), so it skips the latest depositor, whose record stays.
 - 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-23: #4478: `copies` is 2: 0x6f3eb623 runs the same code, and the family has a list.

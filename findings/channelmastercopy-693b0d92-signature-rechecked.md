@@ -17,7 +17,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -679,6 +679,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA sigs; nonce-1 dispute lapsed 2021-04-13, defund needs its phase, defundNonce 0, nothing exitable: neither takes it alone"
   claims: "c78f85b46c617b3e943218bf4887ab33f981dad3777b8488b12c093739a22280"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: both exits need both ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358); the nonce-1 dispute lapsed in 2021 with nothing exitable, so the other's 39,930 USDC is stranded."
+  claims: "9fab4783b19398987ae3f2b452f31afffccfcee63dd8561d0544be904ec32e00"
 related: []
 ---
 
@@ -700,7 +706,7 @@ A 45-byte clone of ChannelMastercopy 0xd105…0476. alice (0xe3cf…4492) and bo
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a signer with real code asked another way: checkSignature (LibChannelCrypto.sol 13-19) only compares the recovered address.
 - Ruled out: a way out without both signatures: nothing is exitable for either; no owner, admin, rescue or upgrade function.
 - Ruled out: taken back without migrating: the nonce-1 dispute's windows passed with nothing defunded or exitable; defundChannel runs only in the defund phase, and a new dispute needs a newer state both signed, so neither takes the balance alone.

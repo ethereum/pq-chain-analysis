@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -662,6 +662,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both stored participants' ECDSA signatures (withdraw-both, dispute-both); only the signer's code can vouch and recovery forwards all gas (gas-all)"
   claims: "48d5b02774dde88a459d02ff7be9b6055b9922d428309fbfd16f54647e428162"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: withdraw and disputeChannel re-check both participants' ECDSA signatures (CMCWithdraw.sol:92-99, CMCAdjudicator.sol:351-358) with no ERC-1271; no dispute stored and both accounts codeless, so the signed path is live"
+  claims: "8fed7354403b23f6af285b85e1a04013780f29c9636662b7509bcdae1cdae0c3"
 related: []
 ---
 
@@ -683,7 +689,7 @@ The address is a 45-byte clone that delegates to the mastercopy 0xd105…0476. a
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: a way out without both signatures: exit pays only registered amounts; getExitableAmount(DAI) is 0 for both participants and no dispute was ever stored. The source has no owner, admin or rescue function.
 - Ruled out: taken back without migrating: with no dispute open, neither participant can withdraw or dispute alone; every path needs a state both signed, so the co-signed latest state is what the other relies on.
 - Ruled out: an unused implementation: this is a clone with its own participants and state; the mastercopy refuses direct calls.
