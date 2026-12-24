@@ -4,7 +4,7 @@ format: 2
 title: DODO makers and RFQ takers lose fills if their account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The taker sends fillLimitOrder and an admin sends the RFQ match, so a maker or RFQ taker cannot vouch.
+justification: 'A maker or taker with real code cannot vouch in the platform match, which an admin sends and earns nothing by.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -122,6 +122,23 @@ checks:
   - evidence-2
   - justification
   - what
+- id: "fee-optional"
+  source: "0x093b68bfe0859d3c857fc3529952897c30dd17eb"
+  file: "DODOLimitOrder.sol"
+  line: 740
+  has: "if(order.makerTokenFeeAmount > 0) {"
+  says: "the match pays the platform only when the admin passes a fee"
+  for:
+  - what
+  - justification
+- id: "last-match"
+  tx: "0x6c2be94eea7d792cf37a343e5231fb9ddd6e5d59ca6d758c2047a3ee9b2ced30"
+  to: "0x093b68bfe0859d3c857fc3529952897c30dd17eb"
+  ok: true
+  says: "the last platform match, sent by the admin with a fee of 0"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -160,12 +177,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: fillLimitOrder requires order.taker as caller and recovers the maker; matchingRFQByPlatform is admin-only and recovers maker and taker signatures; checks pass."
   claims: "26a181836d8b524638e5f0c34843a3c836f2f14e5844bc268b68ea9d9ebcac0d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. An admin sends the platform match and passes the fee in, 0 in every match so far, so for a match's two signers no-vouch stays."
+  claims: "3c146a9045b107cb48b6ca2c148ea09aa810b310f333552acf82de6d7284efd6"
 related: []
 ---
 
 ## What happens
 
-Makers sign limit orders filled by a taker or an admin. fillLimitOrder requires order.taker as caller and recovers the maker; the RFQ path requires an admin and recovers maker and taker signatures. A maker or RFQ taker with real code cannot vouch and loses fills; its tokens stay in its wallet.
+Makers sign limit orders and quotes. A taker fills a limit order itself, so it can call the maker's wallet first. The platform's quote match recovers the maker's and the taker's signatures in a call only an admin sends, for no fee so far: a signer with real code cannot vouch there.
 
 ## Evidence
 
@@ -177,7 +200,7 @@ Makers sign limit orders filled by a taker or an admin. fillLimitOrder requires 
 
 ### Mechanism
 
-fillLimitOrder requires the order not fully filled, order.taker == msg.sender, ECDSA.recover(orderHash, signature) == order.maker and an unexpired order; it then pulls makerToken from order.maker to msg.sender through the approve proxy's claimTokens and takerToken from msg.sender to order.maker. matchingRFQByPlatform requires isAdminListed[msg.sender], recovers the maker signature (orderHashForMaker) to equal order.maker, requires order.taker == address(0), sets order.taker = taker, and recovers the taker signature (orderHashForTaker) to equal taker. ECDSA.recover calls ecrecover. A taker or an admin sends; a maker or RFQ taker whose account has real code cannot vouch in that transaction and the fill reverts while its tokens stay in its wallet.
+fillLimitOrder requires the order not fully filled, order.taker == msg.sender, ECDSA.recover(orderHash, signature) == order.maker and an unexpired order; it then pulls makerToken from order.maker to msg.sender through the approve proxy's claimTokens and takerToken from msg.sender to order.maker. matchingRFQByPlatform requires isAdminListed[msg.sender], recovers the maker signature (orderHashForMaker) to equal order.maker, requires order.taker == address(0), sets order.taker = taker, and recovers the taker signature (orderHashForTaker) to equal taker. ECDSA.recover calls ecrecover. A limit order's taker loses the fill if the maker's signature fails, so it can call the maker's wallet first: that path is covered. An admin sends matchingRFQByPlatform and passes makerTokenFeeAmount in; 0 pays nobody on its side (740). It loses nothing when a signature fails, so the match keeps `unfixed: no-vouch`; the signers' tokens stay in their wallets.
 
 ### Checks
 
@@ -186,8 +209,10 @@ fillLimitOrder requires the order not fully filled, order.taker == msg.sender, E
 - Ruled out: A direct fill by the signer: fillLimitOrder requires order.taker == msg.sender and the maker signs as maker; matchingRFQByPlatform requires an admin.
 - Ruled out: Signer tokens stay in its wallet and move only through claimTokens when the fill passes.
 - Ruled out: State at the block: an unexpired, unfilled order is open to its taker or an admin.
+- Fees (XATU): all 56 successful matchingRFQByPlatform calls, sent by one admin, passed a fee of 0; the last is 0x6c2be94e in block 14,948,617.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5000: re-judged by the owner's sender ruling: the admin that sends the platform match earns nothing, so no-vouch stays for it; the limit-order path is covered.
