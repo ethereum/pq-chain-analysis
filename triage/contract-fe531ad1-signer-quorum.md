@@ -100,6 +100,14 @@ checks:
   says: "a real withdrawal sent to this contract succeeded"
   for:
   - evidence-2
+- id: "signs-now"
+  tx: "0x53438b42274965c618b5bf0f9ffdcac2bd81c36878c093fcf45f056bf19f6a4a"
+  to: "0xfe531ad1b3f4a2fb971eebec315e9da3512485b1"
+  ok: true
+  says: "the validators signed a withdrawal days before the block"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -124,7 +132,7 @@ This contract pays withdrawals that five of its eight stored validators sign wit
 
 ### Mechanism
 
-Unverified. One verifier takes a list of 65-byte signatures, reverts below the threshold in slot 2, recovers each by STATICCALL to address 1 and requires ascending signers flagged in slot 1. The withdrawal (0x372f2c1f) and the set update (0xddefb3a0) both use it. The contract isn't a proxy and no owner path was found. Rated MEDIUM (exposure rubric, step 3): a new contract must be deployed and the validators must sign the funds over.
+Unverified. One verifier takes a list of 65-byte signatures, reverts below the threshold in slot 2, recovers each by STATICCALL to address 1 and requires ascending signers flagged in slot 1. The withdrawal (0x372f2c1f) and the set update (0xddefb3a0) both use it. The contract isn't a proxy and no owner path was found. Rated MEDIUM (exposure rubric, step 3): a new contract must be deployed and the validators must sign the funds over; they still sign, last in December 2026.
 
 ### Checks
 

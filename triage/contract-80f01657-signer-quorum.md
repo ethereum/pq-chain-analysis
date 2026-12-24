@@ -155,6 +155,22 @@ checks:
   for:
   - whose
   - what
+- id: "up-admin"
+  storage: "0x80f016574ccc725c27782f3f528558a9df4ae2e5"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x0000000000000000000000009b351d06e1bf6ab11cdc72ab661d02d6fc269f21"
+  says: "the proxy's admin contract, which can replace the code"
+  for:
+  - justification
+  - action
+- id: "up-owner"
+  call: "0x9b351d06e1bf6ab11cdc72ab661d02d6fc269f21"
+  fn: "owner()(address)"
+  is: "0xa804873d76c0f449d5689ce275a986418e14a36d"
+  says: "the account that controls the admin contract"
+  for:
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24

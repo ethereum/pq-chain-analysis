@@ -163,6 +163,7 @@ checks:
   for:
   - notes
   - admin
+  - justification
 - id: "dep"
   selector: "0xbffd79740f9dbb1db94f53bc4c7f8e6ae67b2678"
   fn: "depositNative(address)"
@@ -188,6 +189,14 @@ checks:
   says: "the contract holds about 0.137 ETH"
   for:
   - what
+- id: "signs-now"
+  tx: "0xe3765279ef7b64c4cd3b092cd24281cbe78f244149f59a56c5fb752668795dcc"
+  to: "0xbffd79740f9dbb1db94f53bc4c7f8e6ae67b2678"
+  ok: true
+  says: "the validators signed a release days before the block"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -212,7 +221,7 @@ This contract holds USDT and ETH users deposited. It releases them on ECDSA sign
 
 ### Mechanism
 
-Unverified. The release function (0x7570bbc6) checks a deadline, needs at least two signatures, recovers each by a STATICCALL to address 1 and requires flagged, ascending signers. 0x2f29d581 replaces the three keys, from the admin role and only while paused. The contract isn't a proxy. Rated MEDIUM (exposure rubric, step 3): a new contract must be deployed and the funds released to it.
+Unverified. The release function (0x7570bbc6) checks a deadline, needs at least two signatures, recovers each by a STATICCALL to address 1 and requires flagged, ascending signers. 0x2f29d581 replaces the three keys, from the admin role and only while paused. The contract isn't a proxy. Rated MEDIUM (exposure rubric, step 3): a new contract must be deployed and the funds released to it; the validators still sign, last in December 2026.
 
 ### Checks
 

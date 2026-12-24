@@ -114,6 +114,7 @@ checks:
   for:
   - evidence-3
   - admin
+  - justification
 - id: "safe-threshold"
   call: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
   fn: "getThreshold()(uint256)"
@@ -121,6 +122,7 @@ checks:
   says: "three of its owners must approve"
   for:
   - evidence-3
+  - justification
 - id: "paused"
   call: "0xcebfc5dfbd5ce21694fe2acefa63ad6f828831d2"
   fn: "paused()(bool)"

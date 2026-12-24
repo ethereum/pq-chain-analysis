@@ -129,6 +129,14 @@ checks:
   - what
   - evidence-3
   - whose
+- id: "signs-now"
+  tx: "0xfb9301c7e38936a4ce41a79bb816ec750c266507f696c7a5148f3c6f72ccba02"
+  to: "0x2f2f36a88dd5ff8d53ba2505b2dbc0c153d910ab"
+  ok: true
+  says: "the validators signed a transfer in December 2026"
+  for:
+  - justification
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -153,7 +161,7 @@ This bridge holds USDT and USDC users locked for transfers. It releases them on 
 
 ### Mechanism
 
-Unverified. completeTransfer (0x8392e88b), the validator changes, the token settings, fee claims and pauses all take a bytes[] of signatures. The shared check needs (validators x 5 + 10) / 9 signatures, two at the block, recovers each by STATICCALL to address 1 and requires a listed validator not yet counted. No owner and no proxy: two validators' keys run everything. The recipient or its sender submits a transfer. Rated MEDIUM (exposure rubric, step 3): a new bridge must be deployed and the validators must sign the funds over.
+Unverified. completeTransfer (0x8392e88b), the validator changes, the token settings, fee claims and pauses all take a bytes[] of signatures. The shared check needs (validators x 5 + 10) / 9 signatures, two at the block, recovers each by STATICCALL to address 1 and requires a listed validator not yet counted. No owner and no proxy: two validators' keys run everything. The recipient or its sender submits a transfer. Rated MEDIUM (exposure rubric, step 3): a new bridge must be deployed and the validators must sign the funds over; they still sign, last in December 2026.
 
 ### Checks
 

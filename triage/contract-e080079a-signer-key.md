@@ -3,7 +3,7 @@ id: contract-e080079a-signer-key
 format: 2
 title: "Loom-style gateway pays tokens out on one validator's forgeable signature"
 status: candidate
-severity: MEDIUM
+severity: CRITICAL
 justification: "One forged key withdraws the tokens the gateway holds; its code cannot change."
 category: quantum-exposure
 pattern: PQ-4
@@ -98,6 +98,7 @@ checks:
   says: "addValidator from any sender gets to the validator-signature count"
   for:
   - evidence-2
+  - justification
 - id: "wd-eth"
   call: "0xe080079ac12521d57573f39543e1725ea3e16dcc"
   fn: "withdrawETH(uint256,bytes)"
@@ -167,7 +168,7 @@ This gateway holds tokens and NFTs users deposited for another chain. It pays a 
 
 ### Mechanism
 
-Unverified, with the functions of Loom's transfer gateway. withdrawETH, withdrawERC20, withdrawERC721 and withdrawERC721X recover a signature with ecrecover and require a listed validator. addValidator and removeValidator count validators' votes; nonce() is 0, so the set never changed. The contract isn't a proxy. Rated MEDIUM (exposure rubric, step 3): a new gateway must be deployed and the validator must sign the tokens over.
+Unverified, with the functions of Loom's transfer gateway. withdrawETH, withdrawERC20, withdrawERC721 and withdrawERC721X recover a signature with ecrecover and require a listed validator. addValidator and removeValidator count validators' votes; nonce() is 0, so the set never changed. The contract isn't a proxy. Rated CRITICAL (exposure rubric, steps 2 and 4): nobody can change the check, users leave only on the validator's signature, and nothing shows that the validator still signs.
 
 ### Checks
 

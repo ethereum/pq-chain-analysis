@@ -86,6 +86,24 @@ checks:
   says: "0xef61f36f holds DEFAULT_ADMIN_ROLE at the block"
   for:
   - evidence-2
+- id: "up-ok"
+  call: "0x94c9d55f064980ed1faf0abb42f3548700619039"
+  data: "0x3659cfe6000000000000000000000000d09d5dec00e48a148ab2bf74a5c6f82325d39d41"
+  from: "0xef61f36f79af4b3f06bb5c5d65aad7bed6ec27af"
+  is: "0x"
+  says: "the default admin can upgrade the contract at the block"
+  for:
+  - justification
+  - action
+- id: "up-other"
+  call: "0x94c9d55f064980ed1faf0abb42f3548700619039"
+  data: "0x3659cfe6000000000000000000000000d09d5dec00e48a148ab2bf74a5c6f82325d39d41"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24

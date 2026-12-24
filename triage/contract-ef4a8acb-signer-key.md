@@ -126,6 +126,22 @@ checks:
   says: "the owner can move 1 unit of the held USDC to its own address"
   for:
   - notes
+- id: "up-admin"
+  storage: "0xef4a8acb6d7d54c76ff7101a8fb30e416d17252c"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x000000000000000000000000ad0f12126b7861156fd0cb6767f4d8b9db9e543a"
+  says: "the proxy's admin contract, which can replace the code"
+  for:
+  - justification
+  - action
+- id: "up-owner"
+  call: "0xad0f12126b7861156fd0cb6767f4d8b9db9e543a"
+  fn: "owner()(address)"
+  is: "0x0bdbb412aec895a3ac90ef771d26ceeb4087c224"
+  says: "the account that controls the admin contract"
+  for:
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24

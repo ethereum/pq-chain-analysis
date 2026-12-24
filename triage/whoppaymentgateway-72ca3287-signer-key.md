@@ -58,6 +58,7 @@ checks:
   says: "setSigner changes the signer"
   for:
   - evidence-2
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24

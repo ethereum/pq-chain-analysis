@@ -168,6 +168,26 @@ checks:
   says: "notary 0 has a stored main key, a recovery key and is valid"
   for:
   - notes
+- id: "upg"
+  source: "0x71518580f36feceffe0721f06ba4703218cd7f63"
+  file: "contracts/Main/Delegator.sol"
+  line: 166
+  has: "function upgradeContracts(bytes calldata data) external payable returns (uint8) {"
+  says: "the bridge replaces its logic contracts through its upgrade manager"
+  for:
+  - justification
+  - action
+  - notes
+- id: "upg-vote"
+  source: "0xfc98c062c682c6681cb1d954552fd6291e477f3c"
+  file: "contracts/VerusBridge/UpgradeManager.sol"
+  line: 65
+  has: "getVoteCount(contractsHash) > WINNINGAMOUNT"
+  says: "an upgrade passes only after enough votes, which notarizations carry"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -192,7 +212,7 @@ The Verus bridge on Ethereum pays out what a notarized Verus state proves. A not
 
 ### Mechanism
 
-setLatestData (any sender) delegatecalls VerusNotarizer: ecrecover against notaryAddressMapping[].main, quorum notaries.length / 2 + 1 (8 of 15). It stores bestForks and proofs, which submitImports and getProof read to release ETH and tokens. More than three revoked notaries halt imports, so a watching notary set can stop a forgery in progress. The logic contracts are addresses in contracts(n). Rated MEDIUM (exposure rubric, step 3): new logic contracts are needed, which takes the notaries acting together.
+setLatestData (any sender) delegatecalls VerusNotarizer: ecrecover against notaryAddressMapping[].main, quorum notaries.length / 2 + 1 (8 of 15). It stores bestForks and proofs, which submitImports and getProof read to release ETH and tokens. More than three revoked notaries halt imports, so a watching notary set can stop a forgery in progress. upgradeContracts replaces the logic contracts once enough recent notarizations voted for them (UpgradeManager.sol 65), so forged notarizations can also vote. Rated MEDIUM (exposure rubric, step 3): new logic contracts are needed, which takes the notaries acting together.
 
 ### Checks
 

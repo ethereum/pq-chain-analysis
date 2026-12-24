@@ -96,6 +96,22 @@ checks:
   - what
   - evidence-1
   - justification
+- id: "up-admin"
+  storage: "0x24b22b031ae1b5a6b09f9a0fd33613a40e0d70e6"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x0000000000000000000000008a6344d2b0a0d80763cde48281ff06d2845004ce"
+  says: "the proxy's admin contract, which can replace the code"
+  for:
+  - justification
+  - action
+- id: "up-owner"
+  call: "0x8a6344d2b0a0d80763cde48281ff06d2845004ce"
+  fn: "owner()(address)"
+  is: "0x6e3ee03b880a4f1399971e4c0b696ae5b2c289c0"
+  says: "the account that controls the admin contract"
+  for:
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24

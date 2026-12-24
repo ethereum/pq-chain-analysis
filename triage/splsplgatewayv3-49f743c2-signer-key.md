@@ -60,6 +60,7 @@ checks:
   says: "setValidater changes the signer"
   for:
   - evidence-2
+  - justification
 - id: "signer"
   call: "0x49f743c2d3ba45fadf2768ba30844d0ecd548bc6"
   fn: "validater()(address)"

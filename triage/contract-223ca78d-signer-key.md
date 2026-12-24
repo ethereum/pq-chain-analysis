@@ -3,7 +3,7 @@ id: contract-223ca78d-signer-key
 format: 2
 title: "Loom-style gateway pays withdrawals on one validator's forgeable signature"
 status: candidate
-severity: MEDIUM
+severity: CRITICAL
 justification: "One forged key withdraws the tokens and NFTs the gateway holds; its code cannot change."
 category: quantum-exposure
 pattern: PQ-4
@@ -73,6 +73,7 @@ checks:
   says: "a function adds a validator from signatures"
   for:
   - evidence-2
+  - justification
 - id: "deposit"
   selector: "0x223ca78df868367d214b444d561b9123c018963a"
   fn: "depositERC20(uint256,address)"
@@ -133,7 +134,7 @@ This gateway holds tokens users deposited for another chain. It pays the caller 
 
 ### Mechanism
 
-Unverified. withdrawETH, withdrawERC20, withdrawERC721 and the ERC721X withdrawal recover a 66-byte signature with ecrecover, require a listed validator and pay msg.sender. withdrawERC20 reverts unless transfer returns a value, which BNB's doesn't. addValidator and removeValidator need the validators' votes. The contract isn't a proxy. Rated MEDIUM (exposure rubric, step 3): a new gateway must be deployed and the validator must sign the tokens over.
+Unverified. withdrawETH, withdrawERC20, withdrawERC721 and the ERC721X withdrawal recover a 66-byte signature with ecrecover, require a listed validator and pay msg.sender. withdrawERC20 reverts unless transfer returns a value, which BNB's doesn't. addValidator and removeValidator need the validators' votes. The contract isn't a proxy. Rated CRITICAL (exposure rubric, steps 2 and 4): nobody can change the check, users leave only on the validator's signature, and nothing shows that the validator still signs.
 
 ### Checks
 

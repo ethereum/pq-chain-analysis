@@ -3,7 +3,7 @@ id: contract-075af085-signer-quorum
 format: 2
 title: "ETH vault pays anyone its validators' forgeable ECDSA signatures name"
 status: candidate
-severity: MEDIUM
+severity: CRITICAL
 justification: "Forged validator keys empty the vault; nobody can change its code, its validators or their weights."
 category: quantum-exposure
 pattern: PQ-5
@@ -80,6 +80,7 @@ checks:
   for:
   - what
   - notes
+  - justification
 - id: "w0"
   call: "0x075af08596c26a81384e1f06757f96c96bb1e896"
   fn: "voteWeight(address)(uint256)"
@@ -203,7 +204,7 @@ This vault holds 212 ETH. It pays the caller when validators with more than half
 
 ### Mechanism
 
-Unverified code. withdrawBySigns (0x3dc17a52) takes arrays of signers, r, s and v, recovers each with ecrecover, adds voteWeight of the recovered addresses and requires more than totalVoteWeight / 2 (445,000,000 in all: ten validators at 40,000,000, one at 45,000,000; six are enough). The caller must be the recipient. No function writes the weights; the owner can only transfer ownership. Rated MEDIUM (exposure rubric, step 3): the validators can sign the funds over to a new vault that checks another scheme, as for other committee vaults that cannot change.
+Unverified code. withdrawBySigns (0x3dc17a52) takes arrays of signers, r, s and v, recovers each with ecrecover, adds voteWeight of the recovered addresses and requires more than totalVoteWeight / 2 (445,000,000 in all: ten validators at 40,000,000, one at 45,000,000; six are enough). The caller must be the recipient. No function writes the weights; the owner can only transfer ownership. Rated CRITICAL (exposure rubric, steps 2 and 4): nobody can change the check or the validators, users leave only on the validators' signatures, and the last withdrawal ran in August 2023 (block 17,949,669 at the latest), so nothing shows they still sign.
 
 ### Checks
 

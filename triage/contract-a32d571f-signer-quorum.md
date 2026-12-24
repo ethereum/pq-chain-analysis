@@ -77,6 +77,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: "usdc"
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: "balanceOf(address)(uint256)"
@@ -118,7 +119,7 @@ This bridge holds USDC. It pays batches of withdrawals that validators with over
 
 ### Mechanism
 
-Unverified, read from bytecode. 0x2ba5ab69 takes the validator set, its powers, signatures and a batch, checks the set against the checkpoint in slot 3, recovers each signature with ecrecover and needs power above 0xaaaaaaaa of 2^32. The batch waits a dispute window, then 0x035c6886 pays it without signatures. 0x027ecf18 installs a new set on the same check. The contract isn't a proxy. Rated MEDIUM (exposure rubric, step 3): a new bridge must be deployed and the funds moved by a signed batch.
+Unverified, read from bytecode. 0x2ba5ab69 takes the validator set, its powers, signatures and a batch, checks the set against the checkpoint in slot 3, recovers each signature with ecrecover and needs power above 0xaaaaaaaa of 2^32. The batch waits a dispute window, then 0x035c6886 pays it without signatures. 0x027ecf18 installs a new set on the same check. The contract isn't a proxy. Rated MEDIUM (exposure rubric, step 3): a new bridge must be deployed and the funds moved by a batch the validators sign; they last signed one in November 2026.
 
 ### Checks
 

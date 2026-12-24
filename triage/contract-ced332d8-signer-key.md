@@ -131,6 +131,24 @@ checks:
   says: "the code has no ERC-1271 call for a signer with code"
   for:
   - notes
+- id: "up-ok"
+  call: "0xced332d82394fc79eca4da5d128e01799a7aa351"
+  data: "0x3659cfe600000000000000000000000049704f74eaa4084a484057c12e0765375dbd3efc"
+  from: "0x169fccbb561b29069aec8699c2400ba0084d2f9e"
+  is: "0x"
+  says: "the owner, one account can upgrade the contract at the block"
+  for:
+  - justification
+  - action
+- id: "up-other"
+  call: "0xced332d82394fc79eca4da5d128e01799a7aa351"
+  data: "0x3659cfe600000000000000000000000049704f74eaa4084a484057c12e0765375dbd3efc"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for:
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
