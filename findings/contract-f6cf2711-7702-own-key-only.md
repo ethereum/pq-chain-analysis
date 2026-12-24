@@ -15,8 +15,8 @@ contract:
   address: '0xf6cf271147adce6c841aecfbfe7530264759126e'
   code: bytecode
   code_url: https://etherscan.io/address/0xf6cf271147adce6c841aecfbfe7530264759126e#code
-  copies: 34742
-  family: ef01f713265e8ce219e7526705dcb831
+  copies: 34746
+  family: '0x4e4b377ffe55814f299805946d444f3d8755d2a925e8fcd160cd594fba75bd2c'
 value:
   usd: 7339948
   whose: users
@@ -251,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate code requires the recovered signer to be the account; other validators need its flag. All 26 checks re-ran ok on the node at block 26,438,999."
   claims: "1b525e8fd42ee6694052ff288edd5c5f90ce2408a7c5c6713d4cb8742455c1c8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (34,742 to 34,746) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "6f39dd4cab46cb8c52957846141cd739c6a11fb049822a7f04482b00eecad303"
 related: []
 ---
 
@@ -272,7 +278,7 @@ The address is an EOA (nonce 6) whose code is the EIP-7702 indicator to unverifi
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 34,742 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 34,746 accounts delegate to this code.
 - Ruled out: fixed-gas-recovery: the recovery call forwards all remaining gas (GAS right before STATICCALL to address 1) (ec).
 - Ruled out: an ERC-1271 or user-operation route for another signer: neither selector is in the code (no1271, no4337); the validator route asks only validators the account enabled, and an arbitrary one reverts (vvrev).
 - Ruled out: breaks-by-itself: the family has no replays and no fixed gas on the recovery; nothing here fails under EIP-8151 with nobody migrating.
@@ -285,3 +291,4 @@ The address is an EOA (nonce 6) whose code is the EIP-7702 indicator to unverifi
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 34,742 -> 34,746, every account on the delegate at block 26,438,999 (#3670).

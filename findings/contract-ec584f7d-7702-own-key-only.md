@@ -14,7 +14,8 @@ contract:
   address: '0xec584f7d5de088ebda69d894066adfad3e31f233'
   code: bytecode
   code_url: https://etherscan.io/address/0xec584f7d5de088ebda69d894066adfad3e31f233#code
-  copies: 1
+  copies: 2
+  family: '0x0e132d2fcd521dd1972eb121cb8dbb00ba5e19d9a79af53681bc1ef7f6021415'
 value:
   usd: 0
   basis: held
@@ -136,3 +137,4 @@ The delegate 0x827af3ab (unverified, read from its disassembly with a decompiler
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1 -> 2, every account on the delegate at block 26,438,999 (#3670).
