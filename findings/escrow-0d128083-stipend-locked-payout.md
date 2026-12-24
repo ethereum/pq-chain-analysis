@@ -206,3 +206,4 @@ At the block: balance 0.002 ETH, no request stored. party_a 0x67d80b18: no code;
 - 2026-12-22: #4529: same-code claim backed by checks: both runtimes' sizes and a 32-byte run of this code in the carded twin's; the full code hashes match at the block.
 - 2026-12-22: #4529: reworded: dropped a sentence carried over from 0x26a868a8's card (read for #4209's 1 to 10 ETH tier); this contract holds less than 0.1 ETH.
 - 2026-12-22: #4529: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

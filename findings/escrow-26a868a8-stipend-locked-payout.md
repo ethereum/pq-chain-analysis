@@ -173,3 +173,4 @@ At the block: balance 1.2321 ETH, no request stored. party_a 0x865808bb: no code
 - 2026-12-22: #4460: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
 - 2026-12-22: #4460: reworded: a split that gives the coded party nothing still pays the other one (line 104); what locks is the coded party's own share.
 - 2026-12-22: copies 1 -> 7, the in-use accounts, with their list (#4478, skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b).
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.
