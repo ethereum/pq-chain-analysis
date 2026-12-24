@@ -15,8 +15,8 @@ contract:
   address: '0x3ce316d3b3d9a20f3e48e9da4d95892773e29f8e'
   code: decompiled
   code_url: code/0x39723c4382a4d5924acec3e229cfc0fd349b5fb9b1273f82cfd8b164385d3cc0.sol
-  copies: 267
-  family: 265caf9c5b396e96c7f009ae9b4d356b
+  copies: 266
+  family: '0xcb259538dd699e7e146ff7252f87a4fb13dda6628655068cd797ceda30196d8c'
   admin: '0xc248edad808faa531e7fd0b64ea5f97d122f0ab5'
 value:
   usd: 542
@@ -143,6 +143,14 @@ checks:
   for:
   - action
   - what
+- id: owner-cannot-set
+  call: '0x3ce316d3b3d9a20f3e48e9da4d95892773e29f8e'
+  data: '0xecd8dc3a000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001'
+  from: '0xc248edad808faa531e7fd0b64ea5f97d122f0ab5'
+  reverts_with: '0x72674b42'
+  says: the logic's owner, setting a relayer through the account, is refused
+  for:
+  - evidence-2
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -172,6 +180,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account logic runs a relayed batch only when the signature recovers to the account's own address. All 15 checks re-ran ok on the node at block 26,438,999."
   claims: "10dbaa1afdf68d24a647368a839c616b547611fc27be63ee869cc5774e11eded"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show recovery compared with ADDRESS, the self-call branch and relayer gate; owner-cannot-set call reverts; selfok passes; 0.295 ETH held under a live delegation"
+  claims: "2d851aa4eb15808f9a5d7b6f3c08f37c4db358e3ebcae13678cac332dc7cc77e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Relayed batches need a signature recovering to ADDRESS (own, relayer, unauth); the self path (self, selfok) dies under EIP-3607; the immutable owner can only set relayers (owner-cannot-set)"
+  claims: "62d5f31fbc379ba0d06e2623471939ff28fcfaabd19ef0a917d77ac7e8db2a65"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 242 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "7e9e15b732dd164874e079de474a175c9e9cb4f91ea256d58f8a765037688477"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 266, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "72af9de7395fa6674644258e4aa5aa44a98693d4c247f535312467e5e4129f35"
 related: []
 ---
 
@@ -193,11 +225,11 @@ EOA (nonce 417) delegated by EIP-7702 to unverified logic 0x14eb85c766a24fa18a20
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 267 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 266 accounts delegate to this code (its copies list).
 - Ruled out: a stored key or a key the admin can set: the only stored settings are the relayer flags, which the immutable owner 0xc248edad808faa531e7fd0b64ea5f97d122f0ab5 writes; a relayer only submits, the signature must still recover to ADDRESS.
 - Ruled out: an ERC-1271 path for another key: isValidSignature compares the recovered address with ADDRESS only.
 - Ruled out: breaks-by-itself: the recovery forwards all gas; the family replay 0x259b6d70a327af45f42625cacb7cd1cded2afb93d540f07ed30031150aa80f75 (another account, 0xd79ead367b8338a4107bec5a7f685631fe0f3d4e, not cited) succeeds under EIP-8151 and reverts only with the logic as real code there.
-- Ruled out: unused-implementation: a live EOA (nonce 417, 0.295 ETH); its last calls in the dossier are self-sent batches. The dossier counts 267 accounts with this logic; the richest it names, 0xd73d44149deb8aabd4b53197654a286dedfda827 ($96,379 in the study's data), also delegates to it. EIP-7702 accounts get no per-copy rows: this row carries the family's card.
+- Ruled out: unused-implementation: a live EOA (nonce 417, 0.295 ETH); its last calls in the dossier are self-sent batches. EIP-7702 accounts get no per-copy rows: this row carries the family's card.
 - Ruled out: a relayer with a wrong signature was not called: new reverting calls with custom errors did not answer through the gateway; the bytecode checks back the relayer gate instead.
 - Ruled out: old card: filed LOW, liveness; an own-key notice is INFORMATIONAL and, with no exit but the own key, funds-locked. No other filed card names this logic or its owner; findings/deboxtoken-32b77729-signed-shortcut-lost.md is a token, unrelated code.
 
@@ -206,3 +238,4 @@ EOA (nonce 417) delegated by EIP-7702 to unverified logic 0x14eb85c766a24fa18a20
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 267 -> 266, all accounts on the delegate at the block; keyed by it (#3670).

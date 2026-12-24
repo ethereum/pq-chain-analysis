@@ -16,8 +16,8 @@ contract:
   name: ExecutorV2
   code: verified
   code_url: https://etherscan.io/address/0x6d154b2eccaf6c9d2ae0d07897d4cf522ecb2e93#code
-  copies: 1399
-  family: a26b4c788fab1ce853b7266e478b1909
+  copies: 1398
+  family: '0x4858cda4c484d8429a04b608d2a2f844b65ec40cac334b4cfb829bad869d5fc1'
 value:
   usd: 755
   whose: users
@@ -234,6 +234,36 @@ reviews:
     are self-only; no ERC-1271. As real code the account could neither sign nor send: INFORMATIONAL PQ-20, funds-locked
     (re-rated from LOW/liveness). A copy''s replay reverts with the logic as real code and passes with the delegation.
     Refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: batchExecuteRelayed requires the ECDSA signer == address(this) (SanityChecks.sol:17-21), batchExecute/fallback are onlySelf; replays succeed under EIP-8151 and fail with real code"
+  claims: "240019269cdc18caeca4e9758fe739a8a95e85ab37b36c02bdd9b92abdbac290"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ExecutorV2.sol 74, 87-107, 270 and SanityChecks 17-27 gate batches on onlySelf or a signer equal to address(this); no 1271 (no1271); replays rself fail and r8151 succeed"
+  claims: "0c17988ea35846aa1c4f1ca7fb73f1ef680a00d07f75cc423ea4bc753526db4b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-21
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ExecutorV2.sol 74, 87-107, 270 and SanityChecks 17-27 gate batches on onlySelf or a signer equal to address(this); no 1271 (no1271); replays rself fail and r8151 succeed"
+  claims: "74a996bf3667e9024507eccd69c29a7713254989267348fc89ffb3b664957898"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 137 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "a0cb83af32b6ad56a88912d289607e237d008b66ec30d838aef9afa98be88433"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 1,398, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "9cfe748fc45d91858fe582b98fd368d81435a904d7cefda97e04edb2fae94c5e"
 related: []
 ---
 
@@ -255,15 +285,16 @@ The address is an EOA (nonce 13) whose code is the EIP-7702 indicator to Executo
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,399 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 1,398 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: the code has neither isValidSignature selector, and _requireValidSigner compares the recovered address only with address(this) (SanityChecks lines 17-21).
 - Ruled out: a direct path after migrating: batchExecute and the fallback need the account itself as caller, which an account with real code cannot send (EIP-3607).
 - Ruled out: breaks-by-itself: ECDSA.recover forwards all gas to the precompile, and the family replay 0x67e3e578e44660f4a715eb59c41b9d7a89966f23cadcc959ca667cad7635cd77 succeeds under EIP-8151 with the delegation.
-- Ruled out: unused-implementation: this row is a live account (nonce 13, 0.26 ETH, 283.39 USDC); per the reader's rulings the 1,399 accounts delegating to this logic share this card. The richest in the study's data, 0xdfbc0bee04dde84567d0a1e6c316bedc422a4c02, also delegates to it and holds 49,854.31 USDC.
+- Ruled out: unused-implementation: this row is a live account (nonce 13, 0.26 ETH, 283.39 USDC); per the reader's rulings the accounts delegating to this logic share this card. The richest in the study's data, 0xdfbc0bee04dde84567d0a1e6c316bedc422a4c02, also delegates to it and holds 49,854.31 USDC.
 - Ruled out: the bulk card executorv2-ba0826d8-7702-own-key-only rated this LOW with impact liveness; the rulings make it a migration notice, funds-locked. Its mechanism (recovered signer compared with the account's own address) agrees with the code.
 - Ruled out: the LimitOrderSettler card (limitordersettler-d06dfc33-entry-by-own-signature-only) covers a different contract that recovers the order's user, some of whom delegate to this logic; it is not this check.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-02: reviewed again, rewritten.
+- 2026-12-24: copies 1,399 -> 1,398, all at the block; keyed by the delegate (#3670).
