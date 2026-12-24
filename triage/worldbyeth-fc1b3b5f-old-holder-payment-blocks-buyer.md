@@ -49,10 +49,45 @@ checks:
   file: "WorldByEth.sol"
   line: 124
   has: "lastplayer.transfer(win);"
-  says: "the first purchase after a round ends pays the last buyer the same way"
+  says: "a purchase after a round has run out pays the last buyer the same way"
+  for:
+  - notes
+- id: "rid"
+  call: "0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c"
+  fn: "rID_()(uint256)"
+  is: 2
+  says: "round 2 is open at the block"
   for:
   - what
   - evidence-3
+  - notes
+- id: "players"
+  call: "0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c"
+  fn: "getvalid()(uint256[])"
+  is: [12]
+  says: "round 2 has one country played, 12"
+  for:
+  - what
+  - notes
+- id: "country"
+  call: "0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c"
+  fn: "ctry_(uint256,uint256)(uint256,uint256,bytes32,bytes32,address)"
+  args: [2, 12]
+  is: [12, 28000000000000000, "0x0000000000000000000000000000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000000000000000000000000000", "0xf0333b94f895eb5aab3822da376f9cbcfce8a19c"]
+  says: "country 12 is owned by 0xf0333b94 at 0.028 ETH in round 2"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: "pot"
+  call: "0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c"
+  fn: "pot_(uint256)(uint256)"
+  args: [2]
+  is: 183742800000000000
+  says: "round 2's pot is 0.18 ETH, all the contract holds"
+  for:
+  - evidence-3
+  - notes
 - id: "take"
   tx: "0xe5e240af9144e6d8134abefabab3aa2f23ebf475b76e12e9a11ee9b776b7dbc4"
   to: "0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c"
@@ -80,15 +115,14 @@ checks:
   call: "0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c"
   fn: "timeleft()(uint256)"
   is: 1540933663
-  says: "the last round ended on 2018-10-30"
+  says: "the stored timer ran out on 2018-10-30"
   for:
-  - evidence-3
   - notes
 - id: "last-buyer"
   call: "0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c"
   fn: "lastplayer()(address)"
   is: "0xf0333b94f895eb5aab3822da376f9cbcfce8a19c"
-  says: "the last buyer of that round"
+  says: "the last buyer of the stored round"
   for:
   - evidence-3
   - notes
@@ -119,23 +153,27 @@ related: []
 
 ## What happens
 
-Anyone can buy a country in this game, and the same call pays its present owner 86% of the price with a 2,300-gas transfer. If that account has taken code that needs more gas, nobody can buy the country for the rest of the round. No round is running today; the next purchase opens one.
+Buying a country here pays its present owner 86% of what the buyer pays with a 2,300-gas transfer, then records the buyer. If that account has taken code that needs more gas, nobody can buy the country. The open round has one country owned, and its owner can still sell it today.
 
 ## Evidence
 
 - [buy](https://etherscan.io/address/0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c#code) pays the country's owner with transfer before it records the buyer.
 - [A real purchase](https://etherscan.io/tx/0xe5e240af9144e6d8134abefabab3aa2f23ebf475b76e12e9a11ee9b776b7dbc4) took a country from its owner, whom the same call paid.
-- [The contract](https://etherscan.io/address/0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c) holds 0.18 ETH. The last round ended in 2018; the purchase that opens the next one first pays its last buyer, by the same kind of transfer.
+- [The contract](https://etherscan.io/address/0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c) holds 0.18 ETH, the pot of round 2; country 12 is owned by 0xf0333b94 at 0.028 ETH, and active is true.
 
 ## Reviewer notes
 
 ### Mechanism
 
-buy (line 69) pays 10% into the pot and 86% to the country's owner with transfer (line 98), then records the buyer. When a round has run out, update pays 60% of the pot to the last buyer with lastplayer.transfer (line 124) and the purchase opens a new round, where every country is free again. If that last buyer's account takes such code first, no round can open again. A caller who warms the owner's account with an access list gets through when its receive then fits the stipend; code that refuses the transfer even warm stops everyone. No function changes the owner or skips the payment.
+buy (line 69) pays 10% into the pot and 86% to the country's owner with transfer (line 98), then records the buyer. At the block round 2 is open (rID_ 2), country 12 is owned by 0xf0333b94 at 0.028 ETH, and active is true; a purchase at the block resets the timer because the round has 50 players or fewer and does not end the round. When a round has run out and more than 50 countries have been played, update pays 60% of the pot to the last buyer with lastplayer.transfer (line 124) and the purchase opens a new round; that path is not reached at the block. A caller who warms the owner's account with an access list gets through when its receive then fits the stipend; code that refuses the transfer even warm stops everyone. No function changes the owner or skips the payment.
 
-Run outside the checks, which can't send ETH from a plain account (isHuman refuses a sender with code): the purchase above, on the state before it, succeeds as it was and reverts once the owner 0xf0333b94 has code that writes storage. A purchase that opens the next round also succeeds at the block.
+Run outside the checks, which can't send ETH from a plain account (isHuman refuses a sender with code): the real purchase above, on the state before its block, succeeds as it was and reverts once its owner 0xf0333b94 has code that writes storage. At the block, a purchase of country 12 would pay 0xf0333b94 86% the same way, but no check shows it.
 
 At the block: 0.18 ETH, all of it the pot. withcom lets the developer take only what is above the pot.
+
+### Questions
+
+- No check shows a purchase at the block reverting once the owner has code: buy needs ETH from a sender without code (isHuman refuses a sender with code), and a call check cannot set a value. Keep this a candidate until a check can show it.
 
 ### Checks
 
@@ -145,6 +183,7 @@ At the block: 0.18 ETH, all of it the pot. withcom lets the developer take only 
 - owner() and admin() at block 26,690,000: no answer
 - Sourcify for 0xfc1b3b5fdae98b30f2d2b4130c9a867f5a733c8c: verified, name WorldByEth
 - value at block 26,690,000: 0.18 ETH + 0 priced tokens = $279
+- rID_ at block 26,690,000: 2; getvalid(): [12]; ctry_(2,12): owner 0xf0333b94, price 0.028 ETH; pot_(2): 0.1837 ETH.
 - Ruled out: PQ-40: the payment is not the old holder's only way to ETH the contract owes it; the one shut out is the next holder.
 - Ruled out: a break at activation: the call succeeds while the old holder's account is plain.
 
@@ -152,3 +191,4 @@ At the block: 0.18 ETH, all of it the pot. withcom lets the developer take only 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
+- 2026-12-24: #4981: corrected the round state (round 2 is open with country 12 owned); the round-opening transfer is not reached at the block; kept a candidate because no check sends ETH from a plain sender.

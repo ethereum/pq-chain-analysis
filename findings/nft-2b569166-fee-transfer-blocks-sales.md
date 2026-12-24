@@ -2,7 +2,7 @@
 id: nft-2b569166-fee-transfer-blocks-sales
 format: 2
 title: "Card holders can't redeem ETH if the owner's wallet takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Users lose their way out when the operator's wallet takes code; the owner can name another."
 category: migration-notice
@@ -44,6 +44,47 @@ checks:
   - evidence-1
   - justification
   - action
+- id: "percent"
+  source: "0x2b569166416c05e908220a395e1899ad6761a05f"
+  file: "contracts/NFT.sol"
+  lines:
+  - 172
+  - 173
+  has: "uint256 fee = (refund * 2) / 10;"
+  says: "the owner's fee is a fifth of the refund"
+  for:
+  - what
+  - justification
+- id: "buy-fee"
+  source: "0x2b569166416c05e908220a395e1899ad6761a05f"
+  file: "contracts/NFT.sol"
+  line: 166
+  has: "payable(owner()).transfer(fee);"
+  says: "purchases pay the owner's fee by the same transfer"
+  for:
+  - notes
+- id: "renounce"
+  source: "0x2b569166416c05e908220a395e1899ad6761a05f"
+  file: "contracts/NFT.sol"
+  line: 54
+  has: "revert(\"can't renounceOwnership here\");"
+  says: "renounceOwnership is blocked"
+  for:
+  - notes
+- id: "burn-active"
+  call: "0x2b569166416c05e908220a395e1899ad6761a05f"
+  fn: "isBurnActive()(bool)"
+  is: true
+  says: "burn is switched on at the block"
+  for:
+  - what
+  - notes
+- id: "owner-code"
+  code: "0x0a5b2276483b6e04d590baaa5660a732d5862d27"
+  is: "empty"
+  says: "the owner has no code at the block"
+  for:
+  - notes
 - id: "wallet-now"
   call: "0x2b569166416c05e908220a395e1899ad6761a05f"
   fn: "owner()(address)"
@@ -111,7 +152,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-0b2d-7505-9b5f-022c5dd17d81, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: burn sends 20% to owner() by transfer (line 176); a redemption succeeds with owner plain and reverts with code; transferOwnership lets the owner name another account"
+  claims: "a6b0509a3bf39b2185f9f853a2ee57f28b1a204814791628c8dbd1365c67c56c"
 related: []
 ---
 
@@ -141,6 +188,7 @@ At the block: 1.70 ETH; fee wallet 0x0a5b2276483b6e04d590baaa5660a732d5862d27, w
 - owner() at block 26,690,000: 0x0a5b2276483b6e04d590baaa5660a732d5862d27
 - Sourcify for 0x2b569166416c05e908220a395e1899ad6761a05f: verified, name NFT
 - value at block 26,690,000: 1.70 ETH + 1 priced token = $2,572
+- isBurnActive() at block 26,690,000: true; owner() 0x0a5b2276, no code; buyAmount pays the same fee (line 166); renounceOwnership reverts (line 54).
 - Ruled out: a fixed gas amount that fails for everyone at activation: the redemption succeeds while the wallet is plain.
 - Ruled out: a fee the call can do without: it is a transfer, so its failure reverts the call.
 
@@ -148,3 +196,4 @@ At the block: 1.70 ETH; fee wallet 0x0a5b2276483b6e04d590baaa5660a732d5862d27, w
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
+- 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.
