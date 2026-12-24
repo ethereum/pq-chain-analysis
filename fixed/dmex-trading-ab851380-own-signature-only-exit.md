@@ -4,8 +4,7 @@ format: 2
 title: DMEX traders with real code cannot close positions until the market ends
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Breaks only for a trader with real code: an admin sends the trade, so it can''t vouch; it waits
-  for expiry or settlement.'
+justification: "Breaks only if the signer moves to real code; the admin's side earns the trade fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -24,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: If trading resumes, tell traders to close open positions before their accounts take real code.
 evidence_level: source
 checks:
@@ -388,6 +386,42 @@ checks:
   says: the market of the cited trade was never settled
   for:
   - notes
+- id: fee-account
+  call: '0xab8513802ee8d1958f04d181926bc33e5030d478'
+  fn: feeAccount()(address)
+  is: '0xe4fb07efa6ff433b61aa331a7dcc7886ff51466c'
+  says: feeAccount is 0xe4fb..., the account that receives trading fees
+  for:
+  - what
+  - justification
+
+- id: maker-fee
+  call: '0xab8513802ee8d1958f04d181926bc33e5030d478'
+  fn: makerFee()(uint256)
+  is: 9999999999999990
+  says: makerFee is about 1% at the block
+  for:
+  - what
+  - justification
+
+- id: taker-fee
+  call: '0xab8513802ee8d1958f04d181926bc33e5030d478'
+  fn: takerFee()(uint256)
+  is: 9999999999999990
+  says: takerFee is about 1% at the block
+  for:
+  - what
+  - justification
+
+- id: fee-line
+  source: '0xab8513802ee8d1958f04d181926bc33e5030d478'
+  file: DMEX_Trading.sol
+  line: 1019
+  has: addBalance(addressValues[0], feeAccount
+  says: each trade credits the fee to feeAccount
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -422,12 +456,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. DMEX_Trading: maker and taker sign, and only an admin sends futuresTrade, which also closes an open position. A trader whose account takes real code ca"
   claims: "59c60240a1b09269c84d2436948cd47d7aef045e9e5fe173766bf0d37a847021"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the admin sends the trade and its side earns the trading fee paid to feeAccount (checks fee-account, fee-line), so it can call the trader's wallet first and the wallet vouches for the signature."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the admin sends the trade and its side earns the fee paid to feeAccount 0xe4fb (about 1%); the operator can call the trader's wallet first and the wallet vouches; covered"
+  claims: "0445e962a717572f1cbccd67c19ff7b76387f062fdd1c16172d04b65a4657c68"
+
 related: []
 ---
 
 ## What happens
 
-A DMEX trader can close a position before its market expires or settles only by a signed trade, which an admin sends. A trader with real code cannot vouch in that call, so it fails, and the trader waits for expiry or settlement. Trading is quiet, but admins can still send trades.
+A DMEX trader can close a position before its market expires or settles only by a signed trade, which an admin sends. The admin's side earns the trade fee to feeAccount, so it can call the trader's wallet first and the wallet vouches. Trading is quiet, but admins can still send trades.
 
 ## Evidence
 
@@ -439,7 +485,7 @@ A DMEX trader can close a position before its market expires or settles only by 
 
 ### Mechanism
 
-futuresTrade (lines 439-857) and batchFuturesTrade (385-436) are onlyAdmin (287-290). futuresTrade recovers the maker and the taker with ecrecover (512, 519) and returns 0 when either differs from the address named in the call. A trade against a trader's open position closes it and frees its margin in the DMEX base contract 0x2101e480. With real code at the trader's account the recovery is empty. The trader does not send the call and cannot make the admin run its code first: no-vouch under the lead's interim rule on #209. Exits without a signature come later: closeFuturesPosition (1208-1211) once the oracle has settled the market (1219), and forceReleaseReserve (1098-1106), open to anyone 500 blocks after the market's expiry, which returns the margin without profit or loss. Free balances leave the base contract by a direct withdraw. So nothing locks for good, and the impact is liveness. The path is open at the block: owner and trading admin are accounts without code, and the base contract trusts this address. It is quiet: the trades read are of January 2021, the cited market expired at block 13,951,897 without settlement, and the admin has sent five transactions since block 13,800,000.
+futuresTrade (lines 439-857) and batchFuturesTrade (385-436) are onlyAdmin (287-290). futuresTrade recovers the maker and the taker with ecrecover (512, 519) and returns 0 when either differs from the address named in the call. A trade against a trader's open position closes it and frees its margin in the DMEX base contract 0x2101e480. With real code at the trader's account the recovery is empty. The admin sends and its side earns the trade fee: every trade credits makerFee and takerFee to feeAccount (checks fee-account, maker-fee, taker-fee, fee-line), so under the owner's sender ruling the operator can call the trader's wallet first in the same transaction and the wallet vouches: covered by the amended text. Exits without a signature come later: closeFuturesPosition (1208-1211) once the oracle has settled the market (1219), and forceReleaseReserve (1098-1106), open to anyone 500 blocks after the market's expiry, which returns the margin without profit or loss. Free balances leave the base contract by a direct withdraw. So nothing locks for good, and the impact is liveness. The path is open at the block: owner and trading admin are accounts without code, and the base contract trusts this address. It is quiet: the trades read are of January 2021, the cited market expired at block 13,951,897 without settlement, and the admin has sent five transactions since block 13,800,000.
 
 ### Checks
 
@@ -455,3 +501,4 @@ futuresTrade (lines 439-857) and batchFuturesTrade (385-436) are onlyAdmin (287-
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the admin sends the trade and its side earns the fee; covered by the amended text, moves to fixed/.
