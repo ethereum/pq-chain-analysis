@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: dogFight pays waiting underdogs by unchecked sends in a later player's call; push runs pay a plain payee and nothing once coded"
   claims: "422a451d2a1821fcbb41356d730922e4500cd9308cff963d8c722e53e9a72862"
+- who: "skylenet:T-01a2a77b-063f-74d0-8d1a-a3ae00e6c4c0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only contract.name and contract.code changed to the tool's Etherscan reading; the card's claims and checks are unchanged."
+  claims: "071aa42bd5d52f5a2ec058b6c21eee8527f01f83ad255fdd7f95271ecf52fbf7"
 related: []
 ---
 
