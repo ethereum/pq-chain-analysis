@@ -425,3 +425,4 @@ At the block, 12 accounts have 0.176299 onETH of rewards that a claim would pay 
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4659: every guard on the claim path and the stake exit read; holder counts, coded holders and claims re-derived at the block; confirmed.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 12 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x24b27dcd4b2da3e094a6e41f98a2bdf5dfa72aa8.
