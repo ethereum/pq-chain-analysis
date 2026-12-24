@@ -156,6 +156,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; code now names the backed proxy_of 0xb61d97fa, verified on Sourcify or Blockscout (#1114)"
   claims: "1cac77518ddce9c239b25d50b66593e8441de4d79c0b9f4f49d3c735e2190369"
+- who: "skylenet:T-01a2a539-a197-7707-a85c-246592eaa32d, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: recoverERC20 and recoverETH check no caller (EscrowBase.sol l.36-70), and the source names the recipient as who recovers (SkyEscrow.sol l.125-126), so the recovery account's holder sends the recovery itself; once that account has code the escrow asks it through ERC-1271 (RecoveryAuthLib.sol l.31-36), so the holder's own wallet code answers, as it would vouch."
 related: []
 ---
 
@@ -208,3 +213,4 @@ pass this check again, and nothing else moves a token the route does not handle 
 - 2026-12-09: corrected on integration: a later run of the unstake route redeems held shares, so only what the route
 - 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
   cannot move locks; title, justification, What happens and Evidence rewritten.
+- 2026-12-23: #4943: covered by the amended EIP-8151, moved to fixed/.

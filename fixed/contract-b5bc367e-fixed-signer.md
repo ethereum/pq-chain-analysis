@@ -243,6 +243,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: subject, initlock, default-validator, one-session, mgr-only-account and acct-exec hold at the block; the account emitted no ModuleInstalled/Recover since deployment (its code has those events)"
   claims: "05e4d302e52f4341e611452a48868eb662ed84425a2893a78767cf2928d0a8ca"
+- who: "skylenet:T-01a2a539-a197-7707-a85c-246592eaa32d, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: whoever holds the session key bundles the account's operation itself: it sends handleOps to the EntryPoint v0.7, which takes it from a caller with code, from its own wallet, whose code vouches for the operation's signature first; that operation can install a validator with another key through the manager. Who holds the key stays this card's question."
 related: []
 ---
 
@@ -280,3 +285,4 @@ The address is a minimal clone of unverified code at 0x3c35c20c. Read from bytec
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4943: covered by the amended EIP-8151, moved to fixed/.
