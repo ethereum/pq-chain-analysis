@@ -14,8 +14,7 @@ contract:
   address: '0x9fa7f0702246b8e510869cebfe5b8d3ecb124918'
   code: decompiled
   code_url: code/0xc95ea2f7ba242f7a57225dcf65b068fa35c2278d0ff05867c69735132ea04a9d.sol
-  copies: 2
-  family: fff6a25d071b50a63e2074b4813d8ab2
+  copies: 1
 value:
   usd: 13382
   whose: users
@@ -226,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic accepts a user operation or an ERC-1271 signature only if it recovers to the account itself. All 22 checks re-ran ok on the node at block 26,438,999."
   claims: "599806192e9da3b041623a1fcbbad12263496abe6e75fcb849d82577f04aa3c2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "93eb82124128c4072778c7768d698730dd718f569fcc7f380c433ab3c5ef286f"
 related: []
 ---
 
@@ -247,7 +252,7 @@ An EOA (nonce 9058) whose code is the EIP-7702 indicator to unverified logic 0x2
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: a stored key or ERC-1271 path: the recovered address is compared with ADDRESS only; no signer's code is asked.
 - Ruled out: a signature-free exit: execute and executeBatch need the account itself or EntryPoint (a plain caller reverts); EntryPoint runs them only after validateUserOp passes; the other functions are views, hooks and an empty fallback.
 - Ruled out: fixed-gas-recovery: the recovery forwards all but 1/64 of the remaining gas; the account's batch replays under EIP-8151 succeed with the delegation in place, so no gas row.
@@ -260,3 +265,4 @@ An EOA (nonce 9058) whose code is the EIP-7702 indicator to unverified logic 0x2
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

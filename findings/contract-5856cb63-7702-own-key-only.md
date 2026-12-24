@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x5856cb6349651b364e8916fe326d56b2a6cfcf41#code
   proxy_of:
   copies: 11
-  family: '0x502704fab4c7a787bb26e34be178ef1611bf3daf2ba56d20c16246b889a334f7'
+  family: '0xf4448b4c006826617e153e9bf4f149a990e0e71a2d6b87a36f8e57c0137cd188'
   upgradeable:
   admin:
 value:
@@ -225,5 +225,6 @@ The executor 0x5961cd68 verifies no signature of the account: no isValidSignatur
 
 ### History
 
-- 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-14: answered the open question (parithosh:01a25f3a-cd7a, Zhipu GLM): the executor 0x5961cd68 checks no signature of the account (no ERC-1271 selector, no ecrecover call in its decompiled body); its owner and guardian are the account itself, its operator is 0xe87d4f8fbebad47d21288414f8f4118c880897b5, and it is not paused, so it acts on its own roles' say. Candidate: the finder's own check cannot confirm (another participant must).
+- 2026-12-10: scaffolded at block 26590000.
+- 2026-12-14: answered (parithosh:01a25f3a-cd7a, Zhipu GLM): the executor 0x5961cd68 checks no signature of the account (no ERC-1271 selector, no ecrecover call in its decompiled body); its owner and guardian are the account itself, its operator is 0xe87d4f8fbebad47d21288414f8f4118c880897b5, and it is not paused, so it acts on its own roles' say. Candidate: the finder's own check cannot confirm (another participant must).
+- 2026-12-24: copies 11 -> 11 (#3670).

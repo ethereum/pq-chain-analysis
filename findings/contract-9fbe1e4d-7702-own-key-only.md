@@ -168,3 +168,4 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic a
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-18: drafted from the #3423 delegate scan.
 - 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths and, where verified, the source.
+- 2026-12-24: copies 2 -> 2 (#3670).

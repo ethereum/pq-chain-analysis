@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0xadcb814812ca5d40d44d70917fb4cf945bf45b9f#code
   proxy_of: null
   copies: 4
-  family: '0x9d57acb689441d425c0021c0ef65ce338a99277a114ac1a892547d05b0900c9e'
+  family: '0x74359810858bf1bed6df9ea582e81d2eb117511cc3e8ee36d9db420986341d76'
   upgradeable: null
   admin: null
 value:
@@ -302,3 +302,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xadcb814812ca5d40
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 48 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): every path needs the account's own key (with an operator for relayed calls), and the verifier registry holds no type or key for the account.
+- 2026-12-24: copies stay 4, every account on the delegate at block 26,590,000 (#3670).

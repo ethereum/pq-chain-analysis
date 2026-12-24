@@ -14,8 +14,8 @@ contract:
   address: '0x69f1bca3d5ccd774c0952390a5e8d2f63897f84b'
   code: bytecode
   code_url: https://etherscan.io/address/0x69f1bca3d5ccd774c0952390a5e8d2f63897f84b#code
-  copies: 4
-  family: a00915a8526a022554953c9bf31d3bdc
+  copies: 2
+  family: '0xb1af28961083f32e8a82af1b3b6f8f69d606cb4598890d5cb7356d881427acf7'
 value:
   usd: 1
   whose: users
@@ -118,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegate's bytecode reverts unless the recovered address is the account's own address. All 7 checks re-ran ok on the node at block 26,438,999."
   claims: "1094db42c5c86db13ec9f948b2c5a0e5bbcdd1a95cb789251a08a06271f7f458"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "40bb8a9e51a9899924d034d5a615b1e65b9a277ff9084bc94d547bcd498e8942"
 related: []
 ---
 
@@ -138,7 +144,7 @@ The account's code is a 23-byte EIP-7702 delegation to 0xa036...634c, unverified
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: an ERC-1271 path for an account with code: selector 0x1626ba7e is absent from the delegate.
 - Ruled out: a fixed gas amount: the recovery staticcall forwards GAS, so nothing here breaks under the change by itself.
 - Ruled out: a stored or replaceable key: the recovered address is compared with ADDRESS only; no storage slot holds a signer.
@@ -150,3 +156,4 @@ The account's code is a 23-byte EIP-7702 delegation to 0xa036...634c, unverified
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 4 -> 2, every account on the delegate at block 26,438,999 (#3670).

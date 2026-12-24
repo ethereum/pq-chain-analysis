@@ -15,8 +15,7 @@ contract:
   address: '0xaf8c45345e79da97dd41db5fe04d13ad4beb1640'
   code: bytecode
   code_url: https://etherscan.io/address/0xaf8c45345e79da97dd41db5fe04d13ad4beb1640#code
-  copies: 2
-  family: 9a37d7659b67ed708aff423ae5863b46
+  copies: 1
 value:
   usd: 0
   whose: users
@@ -311,7 +310,7 @@ The account's code is the EIP-7702 indicator to 0xbcf835448ac37c4e5de6707d18c363
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: erc1271: the logic has no isValidSignature(bytes32,bytes) selector, and the signed execute reverted for a key other than the account's own.
 - Ruled out: direct-path: the unsigned execute reverted with 0x29c3b7ee on a call from 0x...dEaD.
 - Ruled out: breaks-by-itself: the logic's STATICCALL is preceded by GAS, so it forwards all remaining gas, and an EIP-7702 delegation keeps recovering.
@@ -325,3 +324,4 @@ The account's code is the EIP-7702 indicator to 0xbcf835448ac37c4e5de6707d18c363
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed on a second reading (#3551) from the bytecode paths.
 - 2026-12-20: impact stays funds-locked at value.usd 0: the Crown Dog it holds trades in the Uniswap V2 Crown Dog/WETH pair 0x94d783b7 (checks mkt-t0, mkt-t1, mkt-weth); the lead's ruling on #3895 (#3895).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

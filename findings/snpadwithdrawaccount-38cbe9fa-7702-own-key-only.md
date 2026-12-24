@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x19506be08bf4829dd14fd4aad716a61776b04fed#code
   proxy_of: null
-  copies: 3
-  family: '0x80297d6fdc7dd0b2ae313c3edbac0340d77e8f07b9c21b0b48f901a220fb61b2'
+  copies: 34
+  family: '0x6cbf409b167141282bec5655636a364d4041d4ed3379f6c221821af3a9fffcb1'
   upgradeable: null
   admin: null
 value:
@@ -172,3 +172,4 @@ The address is an EOA whose code is the EIP-7702 indicator to SNPadWithdrawAccou
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 37 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): read in full against the verified source.
+- 2026-12-24: copies 3 -> 34, every account on the delegate at block 26,438,999 (#3670).

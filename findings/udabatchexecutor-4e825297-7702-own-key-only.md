@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x4986579bcdd269b3f3c51eb0954114b2694afcf4#code
   proxy_of: null
-  copies: 74
-  family: '0x7bf4230ae366a4d4681ea78b64102cd848886152c732a79b1224b8885b2a26d8'
+  copies: 591
+  family: '0x9b72862477a1c4cf93f6400d4ace95baee7532592e1ab4e4cf95e4a1d219686a'
   upgradeable: null
   admin: null
 value:
@@ -145,3 +145,4 @@ The address is an EOA whose code is the EIP-7702 indicator to UDABatchExecutor 0
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 34 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 74 -> 591, every account on the delegate at block 26,590,000 (#3670).
