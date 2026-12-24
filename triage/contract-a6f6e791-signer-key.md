@@ -4,7 +4,7 @@ format: 2
 title: "Swap-and-bridge contract accepts orders on one forgeable ECDSA signer key"
 status: candidate
 severity: LOW
-justification: "A forged order only spends its sender's own money; the admin can swap the signer."
+justification: "A forged key signs orders the contract runs; the admin can swap the signer, but only for another ECDSA key."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -127,7 +127,7 @@ related:
 
 ## What happens
 
-This contract runs a user's swap or bridge order only when one stored key signed it with ECDSA. A quantum attacker who derives that key can sign orders of its own. Each order is paid by the account that sends it, so others' money isn't exposed by it.
+This contract runs a user's swap or bridge order only when one stored key signed it with ECDSA. A quantum attacker who derives that key can sign orders of its own.
 
 ## Evidence
 
@@ -138,7 +138,7 @@ This contract runs a user's swap or bridge order only when one stored key signed
 
 ### Mechanism
 
-Unverified. 0x0c751e0b recovers the order's signer with ecrecover, requires signer() (slot 3) and runs the swap with the sender's funds. setSigner is the default admin's. The contract isn't a proxy. Rated LOW (exposure rubric): the check guards nothing the contract holds.
+Unverified. 0x0c751e0b recovers the order's signer with ecrecover, requires signer() (slot 3) and runs the swap with the sender's funds. setSigner is the default admin's. The contract isn't a proxy. Proposed LOW (exposure rubric) if no order can spend what the contract holds; see Questions.
 
 ### Checks
 
@@ -154,3 +154,7 @@ Unverified. 0x0c751e0b recovers the order's signer with ecrecover, requires sign
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+
+### Questions
+
+- Can a forged order spend what the contract itself holds (1.20 ETH and one priced token at the block), or only the money its sender brings? The code is not verified and the traced orders were paid by their senders, which does not settle it. The rating rests on the answer.

@@ -2,9 +2,9 @@
 id: contract-547afff8-signer-quorum
 format: 2
 title: "Old bridge's ETH waits on three fixed peers' forgeable signatures"
-status: candidate
+status: confirmed
 severity: CRITICAL
-justification: "Forged peer signatures take the ETH; the code and peers can't change, and no peer has signed since 2018."
+justification: "Forged peer signatures take the ETH; the code and its three peers cannot change, and users cannot move it."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -166,19 +166,55 @@ checks:
   ok: true
   says: "the 0.01 ETH the contract still holds reached it from a relay"
   for: [whose]
+- id: "impl-slot"
+  storage: "0x547afff8e3d9b678dbb3ae55d2994a4978859ffc"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "the EIP-1967 implementation slot is empty"
+  for: [justification, notes]
+- id: "admin-slot"
+  storage: "0x547afff8e3d9b678dbb3ae55d2994a4978859ffc"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: 0
+  says: "the EIP-1967 admin slot is empty"
+  for: [justification, notes]
+- id: "no-upgrade"
+  selector: "0x547afff8e3d9b678dbb3ae55d2994a4978859ffc"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the code has no upgradeTo function"
+  for: [justification, action]
+- id: "no-upgrade2"
+  selector: "0x547afff8e3d9b678dbb3ae55d2994a4978859ffc"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the code has no upgradeToAndCall function"
+  for: [justification, action]
+- id: "no-upgrade3"
+  selector: "0x547afff8e3d9b678dbb3ae55d2994a4978859ffc"
+  fn: "upgrade(address)"
+  absent: true
+  says: "the code has no upgrade function"
+  for: [justification, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a9d6-cbd3-7648-84eb-25b39702001e, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: 0.01 ETH held; withdraw pays on three peers' ecrecover signatures (3 of 3); peers mapping and disable flag only written to 1, addPeer reverts; proxy slots empty, no upgrade selector; test-key withdrawal needs the peer slot set."
+  claims: "f060aea62ef539a9b2a686f4e58575b643c894aa79e08c00a41f11fd95fba42b"
 related:
 - contract-547afff8-fixed-peers
 ---
 
 ## What happens
 
-This 2018 bridge holds 0.01 ETH and pays it out when all three of its peers sign a withdrawal with ECDSA. Anyone can submit it. The peers are fixed. A quantum attacker who derives the three keys can sign the ETH over to any address.
+This 2018 bridge holds 0.01 ETH and pays it out when all three of its peers sign a withdrawal with ECDSA. The peers are fixed and the code cannot change. A quantum attacker who derives the three keys can sign the ETH over to any address.
 
 ## Evidence
 
@@ -190,19 +226,21 @@ This 2018 bridge holds 0.01 ETH and pays it out when all three of its peers sign
 
 ### Mechanism
 
-Unverified code. withdraw(token, amount, to, txHash, v, r, s, from) (0xeea29e3e) recovers each signature over the packed payout, counts a recovered address once and only when peers[address] is 1, needs peersCount - (peersCount - 1) / 3 of them (3 here), and pays. isWhiteListed(from, to) refuses only a registered relay another payee, so a from that isn't registered passes. addPeer reverts once disableAdding ran, and nothing unmarks a peer. No proxy; the owner can only add tokens. No withdrawal ran after 2018 (all calls to this address up to block 26.7 million were listed), so nothing shows that the peers can still move the ETH. Rated CRITICAL (exposure rubric): forging the operator's keys takes the pooled funds, and no fix can be counted on.
+Unverified code. withdraw(token, amount, to, txHash, v, r, s, from) (0xeea29e3e) recovers each signature over the packed payout with the Ethereum Signed Message prefix, counts a recovered address once and only when peers[address] is 1, needs peersCount - (peersCount - 1) / 3 of them (3 of 3 here), and pays. isWhiteListed(from, to) refuses only a registered relay another payee, so a from that isn't registered passes. addPeer reverts once the disable function (0xd486885a) ran; the flag in slot 8 is only ever written to 1, and the peers mapping is only written in addPeer. There is no proxy and no upgrade selector, and the owner in slot 0 can only add tokens. No withdrawal ran after 2018 (all calls to this address up to block 26.7 million were listed), so nothing shows that the peers can still move the ETH. Rated CRITICAL (exposure rubric): forging the three peer keys takes the pooled ETH (step 1); the verification cannot change and users cannot move the ETH (steps 2 and 4).
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 3,431 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,700,000: no answer
+- eth_getCode at block 26,700,000: 3,431 bytes; identical runtime code to 0x164fe081694ccf1963060f3d1ae34ced15629416
+- EIP-1967 implementation and admin slots empty; no upgradeTo, upgradeToAndCall or upgrade selector
+- disassembly: no DELEGATECALL, CALLCODE or SELFDESTRUCT; the peers mapping (slot 1) has one write, in addPeer; slot 8 has one write, which sets it to 1
+- the contract has no owner() or admin() getter; slot 0 holds owner 0x180b900f9e08fef6fb8d93e0b77359c9e3071d41, an account with no code
 - Sourcify and Routescan for 0x547afff8e3d9b678dbb3ae55d2994a4978859ffc: not verified
-- value at block 26,700,000: 0.01 ETH + 0 priced tokens = $16
-- Ruled out: an owner path to the ETH: the owner's functions only add tokens.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- value at block 26,700,000: 0.01 ETH + 0 priced tokens = $16; the 0.01 ETH reached it through a relay
+- ruled out: an owner path to the ETH: the owner's functions only add tokens
+- ruled out: a signer change: addPeer reverts for the owner, and nothing removes or replaces a peer
+- checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: confirmed CRITICAL (steps 1-4); added checks for the empty implementation and admin slots, the missing upgrade selectors, and the peers and flag writes.

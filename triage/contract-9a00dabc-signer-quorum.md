@@ -162,3 +162,9 @@ Unverified. In 0xa6cbd76a each signature is recovered and looked up in mapping 0
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: the open points below decide impact and whose; MEDIUM proposal kept (step 3: the upgrade).
+
+### Questions
+
+- What can a forged signer approve: only the caller's own recorded balance (0xa6cbd76a pays the caller's entry in mapping 0xa7), or more, through the admin path 0xf280c91c that pays the token at slot 0x9d to the caller? The impact rests on the answer.
+- Whose is the $55 the contract holds? The code is not verified.

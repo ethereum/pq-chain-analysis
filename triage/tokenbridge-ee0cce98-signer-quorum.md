@@ -4,7 +4,7 @@ format: 2
 title: "Token bridge releases tokens on forgeable Wormhole guardian signatures"
 status: candidate
 severity: MEDIUM
-justification: "Forged guardian keys release the bridge's tokens; its proxy admin can upgrade it."
+justification: "Forged guardian keys release the ASG users lock here; its proxy admin can upgrade it."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -115,7 +115,7 @@ checks:
   file: "contracts/TokenBridge.sol"
   line: 188
   has: "SafeToken.safeTransfer(out.dstToken, out.dstUser, amt);"
-  says: "a verified message pays the bridged tokens to the user it names, so what the bridge holds is its users"
+  says: "a verified message pays the bridged token to the user it names"
   for:
   - what
   - evidence-1
@@ -125,6 +125,57 @@ checks:
   lines: [207, 208]
   has: "function withdrawEmergency(address token_, address to, uint256 value) external onlyOwner { SafeToken.safeTransfer(token_, to, value);"
   says: "the owner moves any token out by a direct call"
+  for:
+  - notes
+- id: "only-token"
+  source: "0xbcd2619ab95f49b1a660c383756a4c83359ce05d"
+  file: "contracts/TokenBridge.sol"
+  line: 182
+  has: "require(out.dstToken == address(token));"
+  says: "a release pays only the bridge's own token"
+  for:
+  - what
+  - justification
+  - notes
+- id: "token-is"
+  call: "0xee0cce9859a90fa6e2b7518205bef4c799b716d7"
+  fn: "token()(address)"
+  is: "0xb533687ef77459093368c43e95f8df1c2b5a1f7a"
+  says: "the bridge's token"
+  for:
+  - what
+- id: "token-sym"
+  call: "0xb533687ef77459093368c43e95f8df1c2b5a1f7a"
+  fn: "symbol()(string)"
+  is: "ASG"
+  says: "that token is ASG"
+  for:
+  - what
+  - justification
+- id: "asg-held"
+  call: "0xb533687ef77459093368c43e95f8df1c2b5a1f7a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xee0cce9859a90fa6e2b7518205bef4c799b716d7"]
+  is: 0
+  says: "the bridge holds no ASG at the block"
+  for:
+  - what
+  - notes
+- id: "lock-in"
+  source: "0xbcd2619ab95f49b1a660c383756a4c83359ce05d"
+  file: "contracts/TokenBridge.sol"
+  line: 89
+  has: "SafeToken.safeTransferFrom(address(token), account, address(this), exactAmt);"
+  says: "sendToken locks the sender's ASG in the bridge"
+  for:
+  - what
+  - justification
+- id: "eth-held"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xee0cce9859a90fa6e2b7518205bef4c799b716d7"]
+  is: 32581155725846171
+  says: "the bridge holds 0.0326 ETH"
   for:
   - notes
 sources:
@@ -139,7 +190,7 @@ related:
 
 ## What happens
 
-This bridge pays tokens to the user a Wormhole message names. Wormhole believes ECDSA signatures of 13 of its 19 guardians. A quantum attacker who derives 13 keys can send itself the tokens in the bridge.
+This bridge locks the ASG users send to another chain and pays ASG to the user a Wormhole message names. Wormhole believes ECDSA signatures of 13 of its 19 guardians. A quantum attacker who derives 13 keys can send itself the ASG locked here, none at the block.
 
 ## Evidence
 
@@ -151,7 +202,7 @@ This bridge pays tokens to the user a Wormhole message names. Wormhole believes 
 
 ### Mechanism
 
-The release path calls parseAndVerifyVM on the core bridge and transfers out.dstToken to out.dstUser. The owner can also move any token out by a direct call. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+The release path (receiveEncodedToken) calls parseAndVerifyVM on the core bridge, requires out.dstToken to be its token, ASG, and transfers it to out.dstUser; it checks no pause. The owner can also move any token out by a direct call. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
 
 ### Checks
 
@@ -163,7 +214,13 @@ The release path calls parseAndVerifyVM on the core bridge and transfers out.dst
 - value at block 26,700,000: 0.03 ETH + 0 priced tokens = $51
 - Ruled out: a setter for the Wormhole address: none.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- What it holds at the block is 0.0326 ETH (the $51), which comes in through receive() and leaves only by the owner's withdrawEmergency, not by a release. The ASG at stake is whatever users lock next.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: the card now says a release pays only ASG, of which the bridge holds none at the block; MEDIUM proposal kept (step 3: the proxy admin's upgrade; value never sets the rating); whose of the ETH is open.
+
+### Questions
+
+- Whose is the 0.0326 ETH the bridge holds? It comes in through receive() and only the owner moves it, which does not say whose it is.
