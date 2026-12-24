@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only contract.name and contract.code changed to the tool's Etherscan reading; the card's claims and checks are unchanged."
   claims: "162b0fb6688161d6d2d28fe0a3bac61656565c43fa230f6497b0a7b7c515f973"
+- who: "skylenet:T-01a2a77b-063f-74d0-8d1a-a3ae00e6c4c0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Name capitalization restored to the Etherscan reading; only contract.name changed."
+  claims: "782f63602a0f476d7574e0cc463c8086bf0e8aeda76b19b82c8663a2ca91ae52"
 related: []
 ---
 
