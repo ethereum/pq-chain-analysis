@@ -4,7 +4,7 @@ format: 2
 title: EvaCurrency holders with real code lose the moderator-sent withdrawal
 status: confirmed
 severity: INFORMATIONAL
-justification: "Breaks only if the signer moves to real code; the fee is 0 on the used payment system, so no-vouch stays."
+justification: "Breaks only if a holder's account takes real code; a moderator sends it, may earn no fee, and the holder can't vouch."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -252,12 +252,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; a moderator sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
   claims: "f7f53963389fc76952bd5b3951473258bd11485dba92fbfa24cc35ad065960bf"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawOnBehalf is moderator-only and needs the signature of the holder; both fee checks re-ran: 3,000 of 100,000 on USD, 0 on EUR; on the free path the sender loses nothing: no-vouch, as the lead ruled"
+  claims: "cb65a5bf99960c8ea0c9739d3f4dfbe2180b2122dabeecf299ea26dc0de61216"
 related: []
 ---
 
 ## What happens
 
-withdrawOnBehalf burns a holder's balance only on the holder's ECDSA signature; real code makes recovery empty and the withdrawal fail, while an EIP-7702 delegation works. A moderator sends it; the fee is 3% on Payeer_USD_USD and 0 on Payeer_EUR_EUR, so no-vouch stays; transfer works.
+withdrawOnBehalf burns a holder's balance only on the holder's ECDSA signature. If that account takes real code, the withdrawal fails. A moderator sends it, so the holder can't vouch. The moderator picks the payment system: the fee is 3% on Payeer_USD_USD, 0 on Payeer_EUR_EUR. transfer still works.
 
 ## Evidence
 
