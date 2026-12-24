@@ -976,6 +976,68 @@ def sheet_finds_a_fixed_card():
     assert not card.exists() and state(filed) == ("taken", None), "reopening the row left its card in fixed/"
 
 
+@contextmanager
+def fresh_dossier(run: dict | None, eth: int, balances: list[int] | None):
+    """dossier.fresh on a scratch row with a stubbed node: RUN is what the study's run tables say of the address, ETH its
+    balance in wei, BALANCES what the multicall of balanceOf answers token by token (None: the multicall reverts).
+    Yields (the dossier, the valuer read_facts got, the node methods called)."""
+    from eth_abi import encode
+    from . import dossier as D
+    from . import recipes as RC
+    seen, got = [], {}
+
+    def rpc(method, params):
+        seen.append(method)
+        if method == "eth_getBalance":
+            return hex(eth)
+        if method == "eth_call" and params[0]["to"].lower() == D.MULTICALL3.lower() and balances is not None:
+            return "0x" + encode(["(bool,bytes)[]"], [[(True, b.to_bytes(32, "big")) for b in balances]]).hex()
+        raise RuntimeError(f"{method}: execution reverted")
+
+    def read_facts(a, h, names=True, valuer=None):
+        got["valuer"] = valuer
+        return {"proxy_of": None, "delegation": None, "value_usd": None, "eth": None, "tokens_held": None}, []
+
+    saved = D.row, D.nf.rpc, D.nf.read_facts, D.nf.block_time, RC.run_by
+    D.row, D.nf.rpc, D.nf.read_facts = (lambda key: {"key": key, "address": ADDRESS}), rpc, read_facts
+    D.nf.block_time, RC.run_by = (lambda h: (h, 1_763_000_000)), (lambda a: run)
+    try:
+        yield D.fresh(f"signature-rechecked|{ADDRESS}"), got["valuer"], seen
+    finally:
+        D.row, D.nf.rpc, D.nf.read_facts, D.nf.block_time, RC.run_by = saved
+
+
+def dossier_skips_valuing_an_implementation():
+    from . import dossier as D
+    tokens = len(D.nf.TOKENS["tokens"])
+    for run in ({"proxies_here": 1, "run_by_proxy": 0}, {"proxies_here": 0, "run_by_proxy": 1}):
+        with fresh_dossier(run, eth=0, balances=[0] * tokens) as (d, valuer, seen):
+            assert valuer is None, f"an implementation ({run}) with no ETH and no priced token was valued token by token"
+            assert d.get("valuation", {}).get("valued") is False and "multicall" in d["valuation"].get("why", ""), d.get("valuation")
+            assert seen.count("eth_getBalance") == 1 and seen.count("eth_call") == 1, f"an implementation skips only after its balances are read: {seen}"
+
+
+def dossier_skips_valuing_an_empty_address():
+    from . import dossier as D
+    tokens = len(D.nf.TOKENS["tokens"])
+    with fresh_dossier(None, eth=0, balances=[0] * tokens) as (d, valuer, seen):
+        assert valuer is None, "an address with no ETH and no priced token was valued token by token"
+        assert d.get("valuation", {}).get("valued") is False and "multicall" in d["valuation"].get("why", ""), d.get("valuation")
+        assert d["facts"]["value_usd"] == 0 and d["facts"]["tokens_held"] == 0, d["facts"]
+        assert seen.count("eth_call") == 1, f"one multicall, not one call per token: {seen}"
+
+
+def dossier_values_what_holds_something():
+    from . import dossier as D
+    tokens = len(D.nf.TOKENS["tokens"])
+    for run in ({"proxies_here": 0, "run_by_proxy": 0}, {"proxies_here": 1, "run_by_proxy": 0}, {"proxies_here": 0, "run_by_proxy": 1}):
+        for eth, balances, what in ((0, [0] * (tokens - 1) + [5], "the last token"), (0, [5] + [0] * (tokens - 1), "the first token"),
+                                    (1, [0] * tokens, "1 wei of ETH"), (0, None, "a multicall that reverts")):
+            with fresh_dossier(run, eth, balances) as (d, valuer, seen):
+                assert valuer is not None, f"an address ({run}) with {what} was not valued"
+                assert d.get("valuation", {}).get("valued") is True, f"{run}, {what}: {d.get('valuation')}"
+
+
 def main():
     scratch()
     failed = []
@@ -984,7 +1046,8 @@ def main():
                  file_keeps_a_card_it_just_wrote, removal_names_live_copies, removal_by_recipe, locked_requires_clone_coverage, locked_leaves_configured_code, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
                  sources_keep_their_names, second_only_source_asked_again, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, removal_after_filing_drops_links, link_reaches_a_fixed_card,
-                 file_keeps_a_fixed_card_it_never_filed, sheet_finds_a_fixed_card):
+                 file_keeps_a_fixed_card_it_never_filed, sheet_finds_a_fixed_card,
+                 dossier_skips_valuing_an_implementation, dossier_skips_valuing_an_empty_address, dossier_values_what_holds_something):
         try:
             test()
             print(f"ok    {test.__name__}")
