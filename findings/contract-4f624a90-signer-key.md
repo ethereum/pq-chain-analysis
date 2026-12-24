@@ -2,7 +2,7 @@
 id: contract-4f624a90-signer-key
 format: 2
 title: "Attestation check accepts one notary's forgeable ECDSA signature"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged attestation moves nothing here; the owner can replace the notary by a direct call."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x7e00d33b5c571ca2b2879309c4846ddd80f4128e"
 value:
   usd: 155
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -123,12 +123,29 @@ checks:
   is: "99149000000000000"
   says: "the contract holds 0.099149 ETH"
   for: [what, justification]
+- id: "sweep"
+  selector: "0xa50f05bb8ae6ac6958885e7d57aeb28a48fe325d"
+  fn: "sweep()"
+  says: "the implementation dispatches sweep(), which the decompiled code shows paying the balance to the fee recipient"
+  for: [whose, notes]
+- id: "fee-to"
+  call: "0x4f624a90ae152e524b12258ce6aa9df6ed70ddfb"
+  fn: "feeRecipient()(address)"
+  is: "0x757b1a49b38b31c1be0456bbd77ae7c9c9eff65d"
+  says: "the fee recipient at the block"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa28-c532-748a-bf58-95125984e053, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: notary-gate and notary-pass show verify refuses a non-notary signer and passes the notary check once its slot is set; fee-gate, sweep and fee-to show the ETH is fees"
+  claims: "1703e3a05f0ee6ee0d000d93909e013064d61b0e9a2ea74fa4fcc0c4a883ffe1"
 related:
 - contract-4f624a90-rotate-signer-before-migrating
 ---
@@ -146,7 +163,7 @@ This contract checks attestations: it takes a small fee and accepts a message si
 
 ### Mechanism
 
-The proxy runs unverified code at 0xa50f05bb. verify(bytes,bytes) requires msg.value equal to the fee, recovers the eth-signed hash with the precompile and requires the notary mapping. setNotary is the owner's. Whoever relies on an accepted attestation is a case of its own. Rated LOW (exposure rubric): nothing the contract holds can be taken through the check.
+The proxy runs unverified code at 0xa50f05bb. verify(bytes,bytes) requires msg.value equal to the fee, recovers the eth-signed hash with the precompile and requires the notary mapping. setNotary is the owner's. The ETH it holds is collected fees: sweep sends the whole balance to the fee recipient 0x757b1a49. Whoever relies on an accepted attestation is a case of its own. Rated LOW (exposure rubric): nothing the contract holds can be taken through the check.
 
 ### Checks
 
@@ -162,3 +179,4 @@ The proxy runs unverified code at 0xa50f05bb. verify(bytes,bytes) requires msg.v
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader; whose set to operator (fees swept to the fee recipient); LOW kept.
