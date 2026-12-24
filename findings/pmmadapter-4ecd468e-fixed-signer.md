@@ -101,10 +101,10 @@ checks:
   - evidence-3
 - id: who-sends
   source: '0x4ecd468e1010e006f768ec034e5a6d8803183469'
-  file: 'src/PmmAdaptor.sol'
-  line: 319
-  has: 'function sellBase(address to, address pool, bytes memory moreInfo) external nonReentrant {'
-  says: 'sellBase does not test its sender: any account can send it with the signature'
+  file: 'src/libraries/CallerAuth.sol'
+  line: 76
+  has: 'if (allowedCallers[i] == msg.sender) return true;'
+  says: 'the signed authorisation lists who may call, and the caller must be on that list; the signer is not asked'
   for:
   - what
   - justification
@@ -122,7 +122,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: takers need the key's signature and lose the fill; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
-  claims: "dbc3c0d9ef0e56301d9f813feff17d5f6c6d4d007628c7a192a41616ad01f28b"
+  claims: "f9159dab6a4d793507df591a8b7c7e864f1d54135159d8e13e914b633314eddb"
 related: []
 ---
 

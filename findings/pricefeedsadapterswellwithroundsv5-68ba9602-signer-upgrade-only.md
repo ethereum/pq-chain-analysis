@@ -4,7 +4,7 @@ format: 2
 title: swETH/ETH price feed stops updating once signers move to real code
 status: candidate
 severity: INFORMATIONAL
-justification: 'With real code at the key, readers of the feed lose the fresh price and can''t make it vouch; only an upgrade helps.'
+justification: 'Once four of five signers have real code, updates stop and readers can''t make them vouch; only an upgrade helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -242,8 +242,8 @@ reviews:
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; only an upgrade replaces the key; nothing already paid or owed waits on it"
-  claims: "7d75ea91f3e772f85d1c3e3221482cb6c0640425022a6bd0971cd797c390b139"
+  note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
+  claims: "1a4a355b60bcde9ed1de371ae6fa571bbf89179cb0dba1e2f2375886ca4c71c1"
 related: []
 ---
 

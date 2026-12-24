@@ -4,7 +4,7 @@ format: 2
 title: Price feed stops updating if its fixed RedStone signers take real code
 status: candidate
 severity: INFORMATIONAL
-justification: 'If the key takes real code, readers of the feed lose the fresh price and can''t make it vouch; nothing replaces it.'
+justification: 'Once three of five signers have real code, updates stop and readers can''t make them vouch; nothing replaces them.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -144,8 +144,8 @@ reviews:
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
-  claims: "0db99b737b31ebe828743c7058840b638f32cdaa896e936e7ae0ebf2b4b90c85"
+  note: "tools/verify_card.py, another model, from --prepare: three of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and nothing replaces them"
+  claims: "a012f3a4d117744c63a5a5d2a829f84f1e9e95e664baa196575539a20a420c1c"
 related: []
 ---
 

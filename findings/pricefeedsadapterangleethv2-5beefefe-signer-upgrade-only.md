@@ -4,7 +4,7 @@ format: 2
 title: C3M price feed stops updating once its data signers move to real code
 status: candidate
 severity: INFORMATIONAL
-justification: 'With real code at the key, readers of the feed lose the fresh price and can''t make it vouch; only an upgrade helps.'
+justification: 'Once three of five signers have real code, updates stop and readers can''t make them vouch; only an upgrade helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -215,8 +215,8 @@ reviews:
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; only an upgrade replaces the key; nothing already paid or owed waits on it"
-  claims: "ab0baf939c7f47ca3ccf2415dc420d41a3bf05abace7a3190bc5337a81e08afb"
+  note: "tools/verify_card.py, another model, from --prepare: three of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
+  claims: "97e404fbdaf62a085c5c96aa59aee5489483b35095a6813db83a14fb592e4a45"
 related: []
 ---
 

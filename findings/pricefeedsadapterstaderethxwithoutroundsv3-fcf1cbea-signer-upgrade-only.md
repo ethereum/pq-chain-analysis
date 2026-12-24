@@ -4,7 +4,7 @@ format: 2
 title: ETHx price adapter stops updating if its signers' accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: 'With real code at the key, readers of the feed lose the fresh price and can''t make it vouch; only an upgrade helps.'
+justification: 'Once four of five signers have real code, updates stop and readers can''t make them vouch; only an upgrade helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -254,8 +254,8 @@ reviews:
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; only an upgrade replaces the key; nothing already paid or owed waits on it"
-  claims: "0023de4ecd03d728819761f558ef94ef62e2b393817830fd2faf58c493d03aaf"
+  note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
+  claims: "f619047919cf02639c58dc6fa612a89ec4b22f6446d16e253a9b174f52a200a0"
 related: []
 ---
 

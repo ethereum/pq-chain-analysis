@@ -4,7 +4,7 @@ format: 2
 title: RedStone osETH/ETH feed's five signer keys are fixed in its code
 status: candidate
 severity: INFORMATIONAL
-justification: 'If the key takes real code, readers of the feed lose the fresh price and can''t make it vouch; nothing replaces it.'
+justification: 'Once four of five signers have real code, updates stop and readers can''t make them vouch; nothing replaces them.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -169,8 +169,8 @@ reviews:
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
-  claims: "a87ef774731dd343770e08153bc98b74bb58c5939461ddb05d4b8d1dc9d486f5"
+  note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and nothing replaces them"
+  claims: "f4bb98ad2020a0589dc4137bc2c642ae3e69f533490322585c0112eb0ee96782"
 related: []
 ---
 

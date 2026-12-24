@@ -102,10 +102,10 @@ checks:
   - evidence-3
 - id: who-sends
   source: '0x69a52a0570636ca391175ce619bbb9d348040bbc'
-  file: 'contracts/8/adapter/DynamicRoute.sol'
-  line: 59
-  has: 'function sellBase('
-  says: 'sellBase is open to any caller, who brings the authorisation'
+  file: 'contracts/8/libraries/CallerAuth.sol'
+  line: 70
+  has: 'if (allowedCallers[i] == msg.sender) return true;'
+  says: 'the signed authorisation lists who may call, and the caller must be on that list; the signer is not asked'
   for:
   - what
   - justification
@@ -123,7 +123,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: takers need the key's signature and lose the fill; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
-  claims: "e0da5f328cc22ce1b07a3c58be77d4edb821a68b885567cb8e2e29d675f0aa4b"
+  claims: "b25ba1120368b5fd779d5a53fc830312787d0677567121291496767c4dc51d48"
 related: []
 ---
 

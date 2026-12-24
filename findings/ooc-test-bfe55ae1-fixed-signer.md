@@ -77,9 +77,9 @@ checks:
 - id: who-sends
   source: '0xbfe55ae1da00e4d03e34bcb9aa86008bb6f77fc6'
   file: 'VOC/VOC_ERC721A.sol'
-  line: 341
-  has: 'function checkandmint(_signvrs calldata signinfo,uint256 quantity)private{'
-  says: 'checkandmint does not test its sender: any account can send it with the signature'
+  line: 344
+  has: 'require(msg.sender==gainer,"sender is no gainer");'
+  says: 'the signed data names the caller, so the buyer sends the mint'
   for:
   - what
   - justification
@@ -97,7 +97,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
-  claims: "b8961ea7e2555cbbb14e986fe87ffded91460fe018a53565571755260d5e0b02"
+  claims: "1a891292720d892bd9ece45b701c0c672181d742cda4bad952c656f98ca86d68"
 related: []
 ---
 

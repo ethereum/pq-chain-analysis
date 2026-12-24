@@ -94,10 +94,10 @@ checks:
   - evidence-3
 - id: who-sends
   source: '0x73b920dc64ab6156f2d22b85ab9a9b06e597e154'
-  file: 'src/PmmProtocol.sol'
-  line: 106
-  has: 'function fillOrderRFQTo('
-  says: 'fillOrderRFQTo does not test its sender: any account can send it with the signature'
+  file: 'src/libraries/CallerAuth.sol'
+  line: 76
+  has: 'if (allowedCallers[i] == msg.sender) return true;'
+  says: 'the signed authorisation lists who may call, and the caller must be on that list; the signer is not asked'
   for:
   - what
   - justification
@@ -115,7 +115,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: takers need the key's signature and lose the fill; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
-  claims: "e0dd5461824ed9bb9cf8d5bc3dcd1e4c923fefab6d304ccee0f9278cc1874158"
+  claims: "716632c4568f74787f970635a14f2d2a1410d602ae9c469cc6295050d0a56d57"
 related: []
 ---
 

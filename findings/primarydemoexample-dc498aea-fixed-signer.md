@@ -4,7 +4,7 @@ format: 2
 title: Demo price reader stops if either of its two fixed signers takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: 'If the key takes real code, readers of the feed lose the fresh price and can''t make it vouch; nothing replaces it.'
+justification: 'Once either of its two signers has real code, reads fail and readers can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -172,7 +172,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
-  claims: "fd0aafc01a05fc67d02e86b20a53216a5a90aee71b4dfe1d3a428941b1b6d03a"
+  claims: "0fdc7c77c8845d02426c1486d1d031b89bd8dfa11d43d4aed472883a0a73262a"
 related: []
 ---
 

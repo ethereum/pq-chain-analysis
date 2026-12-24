@@ -4,7 +4,7 @@ format: 2
 title: ETH+/ETH feed refuses its data signers once their accounts take real code
 status: candidate
 severity: INFORMATIONAL
-justification: 'With real code at the key, readers of the feed lose the fresh price and can''t make it vouch; only an upgrade helps.'
+justification: 'Once four of five signers have real code, updates stop and readers can''t make them vouch; only an upgrade helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -283,14 +283,14 @@ reviews:
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; only an upgrade replaces the key; nothing already paid or owed waits on it"
-  claims: "e496a7a8e0d92f80baf34dc88bfd8e2a31e15fa516dc0ecb8efcdc26aaa3df03"
+  note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
+  claims: "d0894e1f2b134452670ff03a874af95666b6bda3f8692f6920426f7a957c2846"
 related: []
 ---
 
 ## What happens
 
-This ETH+/ETH price feed stores a new price only from ECDSA-signed data of two distinct signer keys fixed in its code. Data signed by a key whose account has real code makes the update revert. No price has been stored yet. Readers of the feed can't make the key vouch.
+This ETH+/ETH price feed stores a new price only from ECDSA-signed data of two of the five signer keys fixed in its code. Data signed by a key with real code is refused, so updates stop once four of the five have it. No price has been stored yet. Readers of the feed can't make the key vouch.
 
 ## Evidence
 

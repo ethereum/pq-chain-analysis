@@ -4,7 +4,7 @@ format: 2
 title: Price feed stops updating if its signers move accounts to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: 'With real code at the key, readers of the feed lose the fresh price and can''t make it vouch; only an upgrade helps.'
+justification: 'Once three of five signers have real code, updates stop and readers can''t make them vouch; only an upgrade helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -160,8 +160,8 @@ reviews:
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; only an upgrade replaces the key; nothing already paid or owed waits on it"
-  claims: "f16c93d080de860b1c9985824beb49ffe7834f14f15d7e3d1609b32a14ae6afa"
+  note: "tools/verify_card.py, another model, from --prepare: three of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
+  claims: "127289eff87538edfea8c34dce4ac5b68550c5ab49071d31bfeb43b90a2ba5cc"
 related: []
 ---
 

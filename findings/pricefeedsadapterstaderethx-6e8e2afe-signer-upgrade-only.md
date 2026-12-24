@@ -4,7 +4,7 @@ format: 2
 title: ETHx price feed signers must stay off real code until an upgrade
 status: candidate
 severity: INFORMATIONAL
-justification: 'With real code at the key, readers of the feed lose the fresh price and can''t make it vouch; only an upgrade helps.'
+justification: 'Once four of five signers have real code, updates stop and readers can''t make them vouch; only an upgrade helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -186,8 +186,8 @@ reviews:
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; only an upgrade replaces the key; nothing already paid or owed waits on it"
-  claims: "a32b5be6e6c0c65d9652654df0c8305b227f9529ce3ff4960e1a7c5a634dded3"
+  note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
+  claims: "d5f09f91f2eecfab38fa025320cbe9051938a0941f6b609893ecb333c3501540"
 related: []
 ---
 

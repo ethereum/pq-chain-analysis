@@ -4,7 +4,7 @@ format: 2
 title: RedStone example reader fails if a fixed signer moves to real code
 status: candidate
 severity: INFORMATIONAL
-justification: 'If the key takes real code, readers of the feed lose the fresh price and can''t make it vouch; nothing replaces it.'
+justification: 'Once one of its five signers has real code, reads fail and readers can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -156,7 +156,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
-  claims: "623c23779b632a6bb1ba00cd109317840c7461027e8a2356e9971b9193a306ba"
+  claims: "af6a5f938d666b5677c1c22ceb081cd992cb0d82f5698f5726a3b3ab560ed921"
 related: []
 ---
 
