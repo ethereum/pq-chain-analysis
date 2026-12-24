@@ -44,6 +44,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The clone forwards to the verified implementation whose source requires both signatures for every exit and disables recovery at recMode 0, and the vault's own args name its ECDSA key with recovery off, so only that key's signature moves funds and its account can vouch."
   claims: "e1c5ae7145df84650d519bcc948acb78c2beae60b11186acae8a224e9e179f15"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: withdraw, execute and attest check the two signatures and no caller, and both keys come from the vault owner's phrase. The owner is the one who loses, and once its ECDSA key's account has code, that wallet sends the withdrawal and vouches for its own signature first."
 related:
 - pqswapvault-560cd12b-own-signature-only-exit
 - pqswapvault-04959efc-own-signature-only-exit
@@ -167,3 +172,4 @@ An EIP-1167 clone of 0x9ea299dd6d5ef987b55a1e97bf8b32040654304a with 133 bytes o
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: rechecked for #4709 and #4768 with a static search for calls to ecrecover, after the first scan had missed functions. Filed: one of the factory's four vaults.
+- 2026-12-24: #4838: moved to fixed/: the vault's owner signs, can send and is the one who loses, so its wallet vouches first.
