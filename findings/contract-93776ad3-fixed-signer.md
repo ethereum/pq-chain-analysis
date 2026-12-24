@@ -4,7 +4,7 @@ format: 2
 title: WETH price feed stops updating once either fixed signer key takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: 'If the key takes real code, readers of the feed lose the fresh price and cannot make it vouch; nothing replaces it.'
+justification: "If either of its two keys takes real code, readers lose the fresh price and can't make it vouch; nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed hold the key's signature and lose the fresh price; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "131de797160676fe664ae19dd4c24ce1b1fd05eb68164efb9dbe792d917aab2b"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the feed needs both of two constant keys, so either one with real code stops it; readers lose the price, can not make it vouch, and no function changes the signers"
+  claims: "ae1968c74b739c94f80e3596ff0a9f52a3bc08bf489ebcb6586b0d5acfb0a02f"
 related: []
 ---
 
@@ -165,3 +171,4 @@ Unverified. Selector 0xb9b00d50 (no CALLER opcode anywhere in the runtime) check
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-24: justification corrected: the feed needs two keys, and either one stops it.

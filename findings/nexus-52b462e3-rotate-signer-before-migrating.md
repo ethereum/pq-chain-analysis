@@ -4,8 +4,7 @@ format: 2
 title: Nexus account's stored owner key to rotate before that account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the owner's account takes real code; a delegation keeps working and the key can be
-  replaced first.
+justification: Breaks only if the owner's account takes real code; the validator asks code, not a recovery, so no vouch reaches it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -126,6 +125,7 @@ checks:
   says: the owner is treated as a plain key while it has no code or only a 7702 delegation
   for:
   - evidence-1
+  - justification
   - what
 - id: sv1271
   source: '0xb46b4773c5f53ff941533f5dfeffd0713f5f9f8e'
@@ -135,6 +135,7 @@ checks:
   says: an owner with real code is asked through its own approve call instead of a signature recovery
   for:
   - evidence-1
+  - justification
   - what
 - id: svrevert
   source: '0xb46b4773c5f53ff941533f5dfeffd0713f5f9f8e'
@@ -143,6 +144,7 @@ checks:
   has: revert NOT_EIP1271_SIGNER();
   says: the validator refuses an owner whose real code does not answer
   for:
+  - justification
   - what
 - id: selfowner
   call: '0xb46b4773c5f53ff941533f5dfeffd0713f5f9f8e'
@@ -269,12 +271,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card is a sound migration notice. All 26 re-run checks match their says and the header facts re-read clean, including the WETH balance my own gateway reads confirm (0.992591284858596607). The mechanism is read end to end: the 107-byte initialized proxy, the immutable default SuperValidator plus the installed SuperDestinationValidator both ending in the stored-owner comparison for owner 0x4a24fd84 (a plain wallet, 895 transactions, no code, my reads on both validators), the ERC-1271 branch for a real-code owner, EntryPoint-only execution, and owner replacement only through the account's own validated frames. The corrected unfixed no-vouch line is right: for a real-code owner the validator never recovers a signature (line 172 branches on the owner's code), it asks the code, so the amendment's vouch never reaches these checks. INFORMATIONAL funds-locked follows the migration-notice rubric."
   claims: "9d006027eb77c10552d21cc60f80296f6811127939f05f440be60b0d9332ff55"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: once the owner has real code the validator asks it through ERC-1271 instead of recovering, so the vouch cannot reach the check; checks ok on node"
+  claims: "56f703258651d0b1f00353581bc2413c2790286430aa5ab43b84787c4441172c"
 related: []
 ---
 
 ## What happens
 
-Operations pass only on the separate owner key this account's validators store. That key counts while its account is a plain key or an EIP-7702 delegation. Real code there is asked to approve and refused otherwise; no vouch reaches these checks. Nothing validates then, and the 0.99 WETH locks.
+Operations pass only on the owner key the validators store. That key counts while its account is a plain key or a 7702 delegation. With real code there the validator asks its code by ERC-1271 instead of recovering, so no vouch reaches the check; nothing validates and the 0.99 WETH locks.
 
 ## Evidence
 
@@ -286,20 +294,21 @@ Operations pass only on the separate owner key this account's validators store. 
 
 ### Mechanism
 
-The address is a 107-byte ERC-1967 proxy of Nexus 0xa3aa…5b3a, initialized. One validator module is installed, SuperDestinationValidator 0xadeff5…0098, whose validateUserOp reverts; a zero validator nonce falls through to the implementation's immutable default, SuperValidator 0xb46b…8f8e. The bridge executor 0x6ac58e…17ef checks its signatures through 0xadeff5…0098. Both validators share SuperValidatorBase and store owner 0x4a24…fcA0 for this account, a plain account with 895 sent transactions and no code. SuperValidator.validateUserOp (lines 47-58) requires the account initialized, recovers a signer (_processSignatureForAccountType, 166-192: ECDSA while the owner has no code or a delegation prefix; with real code there, a Safe-style check, then ERC-1271, then revert NOT_EIP1271_SIGNER), then requires the signer to equal the stored owner (line 244). The account's ERC-1271 (Nexus.sol 367-385) routes to the same validators; execute is EntryPoint-only (Nexus.sol 149) and the upgrade onlyEntryPointOrSelf (Nexus.sol 510). The bridge executor checks each intent's signature against the same stored owner before it acts (its lines 119-123). onUninstall then onInstall (SuperValidatorBase.sol 73-88), called by the account through execute (ModuleManager.sol 62), replace the owner.
+The address is an initialized 107-byte ERC-1967 proxy of Nexus 0xa3aa…5b3a. One validator module is installed, SuperDestinationValidator 0xadeff5…0098, whose validateUserOp reverts; a zero validator nonce falls through to the immutable default, SuperValidator 0xb46b…8f8e. The bridge executor 0x6ac58e…17ef checks its signatures through 0xadeff5…0098. Both validators share SuperValidatorBase and store owner 0x4a24…fcA0 for this account, a plain account with 895 sent transactions and no code. SuperValidator.validateUserOp (lines 47-58) requires the account initialized, recovers a signer (_processSignatureForAccountType, 166-192: ECDSA while the owner has no code or a delegation prefix; with real code there, ERC-1271, then revert NOT_EIP1271_SIGNER), then requires the signer to equal the stored owner (line 244). The account's ERC-1271 (Nexus.sol 367-385) routes to the same validators; execute is EntryPoint-only (Nexus.sol 149) and the upgrade onlyEntryPointOrSelf (Nexus.sol 510). onUninstall then onInstall (SuperValidatorBase.sol 73-88), through execute (ModuleManager.sol 62), replace the owner. The vouch cannot reach the check: once the owner has code the validator asks it through ERC-1271 instead of ecrecover (checks svowner, sv1271, svrevert).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 44,187 addresses run this code.
-- Ruled out: The copied own-key card: both validators store a separate owner for this account, and the own-key branch runs only while the account's code is a 7702 delegation; this address is a 107-byte initialized proxy.
-- Ruled out: An ERC-1271 rescue: an owner with real code keeps working if its code answers the validator's approve call; the notice is about code that answers nothing. The amendment's vouch cannot help: once the owner has code the validator never recovers (line 172), it asks the code.
-- Ruled out: A signature checked later: the bridge executor checks the intent's signature in the same call, before it acts (its lines 119-123); a migration voids only the signer's own pending intent.
-- Ruled out: A signature-free path: execute is EntryPoint-only, the upgrade onlyEntryPointOrSelf, and the fallback calls only handlers installed per selector; nothing moves funds or replaces the owner without the owner key.
-- Ruled out: A break with nobody migrating: no fixed gas stipend sits on the recovery, nothing fails until the owner's account takes real code, and the owner is live (895 transactions sent).
+- Ruled out: The copied own-key card: both validators store a separate owner for this account; the own-key branch runs only while the account's code is a 7702 delegation, and this address is an initialized proxy.
+- Stays no-vouch: once the owner has code the validator asks its code through ERC-1271 instead of recovering, so the vouch cannot reach the check whoever sends (checks svowner, sv1271, svrevert).
+- Ruled out: A signature checked later: the bridge executor checks the intent's signature in the same call, before it acts (its lines 119-123); migration voids only the signer's pending intent.
+- Ruled out: A signature-free path: execute is EntryPoint-only, the upgrade onlyEntryPointOrSelf, and the fallback calls installed handlers; nothing moves funds or replaces the owner without the owner key.
+- Ruled out: A break with nobody migrating: no fixed gas stipend sits on the recovery, nothing fails until the owner's account takes real code, and the owner is live.
 - Ruled out: An unused address: the account is initialized, one validator and two executors are installed, and it holds 0.9926 WETH.
-- Ruled out: The row's copy count: 44,187 is the copied card's delegation-code family; this address runs a 107-byte proxy of a separate Nexus 1.2.0 deployment.
+- Ruled out: The row's copy count: 44,187 belongs to the delegation-code family; this is a separate Nexus 1.2.0 proxy.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the validator asks the owner's code instead of recovering, so the vouch cannot reach the check; stays no-vouch.

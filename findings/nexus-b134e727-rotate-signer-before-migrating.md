@@ -4,7 +4,7 @@ format: 2
 title: Account's funds lock if its owner moves to real code that cannot vouch
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the owner key's account takes real code that cannot vouch; a delegation keeps working.
+justification: Breaks only if the owner's account takes real code with no ERC-1271 answer; a delegation keeps working.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -119,6 +119,7 @@ checks:
   has: require(msg.sender == _ENTRYPOINT, AccountAccessUnauthorized());
   says: onlyEntryPoint refuses any other caller
   for:
+  - justification
   - notes
 - id: install-self
   source: '0xa3aa31f8d4da6005aafb0d61e5012a64d15f5b3a'
@@ -196,6 +197,32 @@ checks:
   for:
   - evidence-1
   - what
+- id: entry-point
+  call: '0xb134e727b79392947520714330231a10c6393e52'
+  fn: entryPoint()(address)
+  args: []
+  is: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  says: the account uses EntryPoint v0.7, which calls validateUserOp
+  for:
+  - justification
+  - what
+- id: deposit
+  call: '0xb134e727b79392947520714330231a10c6393e52'
+  fn: getDeposit()(uint256)
+  args: []
+  is: '0'
+  says: the account has no EntryPoint deposit at the block
+  for:
+  - justification
+- id: eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xb134e727b79392947520714330231a10c6393e52'
+  is: '3261434411'
+  says: the account holds 3,261,434,411 wei ETH at the block, the prefund a bundler can take
+  for:
+  - justification
 - id: v-owner-set
   source: '0xb46b4773c5f53ff941533f5dfeffd0713f5f9f8e'
   file: src/validators/SuperValidatorBase.sol
@@ -297,12 +324,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card is a sound migration notice. All 27 re-run checks match their says and the header facts re-read clean, including the WETH balance my own gateway reads confirm (0.899776183111281266). The mechanism is read end to end: the 107-byte initialized proxy, the immutable default SuperValidator plus the installed SuperDestinationValidator both ending in the stored-owner comparison for owner 0x35c4215c (a plain wallet, 83 transactions, no code, my reads on both validators), the plain-ECDSA branch for a no-code or delegated owner, the ERC-1271 branch that reverts when a real-code owner does not answer, EntryPoint-only execution, and owner replacement only through the account's own validated frames. The corrected unfixed no-vouch line is right: for a real-code owner the validator skips recovery (lines 172-173) and asks the code, so the amendment's vouch never enters. INFORMATIONAL funds-locked follows the migration-notice rubric."
   claims: "4093584ba93aecc2dc95e8f282591f61fbd90bfa09a3a8d6436246058c95ac5b"
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the owner's account takes real code with no ERC-1271 answer; the EntryPoint earns nothing and the vouch never enters, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "e059466605fbeead4aaab39124ce9977d663c3fe562dacd4feb9141ca2780b05"
 related: []
 ---
 
 ## What happens
 
-The account acts only on signatures its stored owner key signs. If that key's account takes real code, the validator asks the code through ERC-1271; a delegation keeps plain ECDSA. Code that cannot answer locks the account: nothing validates, and only that key could replace the owner.
+The account acts only on signatures its stored owner key signs. If that key's account takes real code, the validator asks the code through ERC-1271; a delegation keeps plain ECDSA. The EntryPoint sends the check and earns nothing; the vouch never enters, so code that cannot answer locks the account.
 
 ## Evidence
 
@@ -314,20 +347,22 @@ The account acts only on signatures its stored owner key signs. If that key's ac
 
 ### Mechanism
 
-This address is an ERC-1967 proxy to the verified Nexus 1.2.0 implementation 0xa3aa31f8…5b3a, initialized at the block. A user operation's nonce names a validator, or none names the immutable default, held in the bytecode as SuperValidator 0xb46b…9f8e; the installed one refuses user operations. validateUserOp verifies a merkle proof over the operation hash, then _processSignatureForAccountType (SuperValidatorBase.sol lines 157-193): the sender is this proxy, not a 7702 account, so the code reads _accountOwners[sender], stored by onInstall (lines 73-81). An owner without code is checked with ECDSA recovery against the stored owner (lines 199-204, 240-244); the stored owner is 0x35c4…05fb, an EOA. When the owner's account takes real code, lines 181-192 ask it through ERC-1271 and revert if it does not answer; an owner with an EIP-7702 delegation keeps the plain ECDSA path (lines 172-173). The account's execution functions run only for the EntryPoint (Nexus.sol line 149) or an installed executor; the destination executor pays out only when the destination validator approves an owner-signed root (lines 119-123). onInstall is keyed to msg.sender; installModule and the UUPS upgrade are onlyEntryPointOrSelf (Nexus.sol lines 231, 510), so replacing the stored owner needs the account itself through the EntryPoint — the current key's signature.
+This address is an ERC-1967 proxy to the verified Nexus 1.2.0 implementation 0xa3aa31f8…5b3a, initialized at the block. A user operation's nonce names a validator, or none names the default SuperValidator 0xb46b…9f8e; the installed one refuses user operations. validateUserOp verifies a merkle proof over the operation hash, then _processSignatureForAccountType (SuperValidatorBase.sol lines 157-193): the sender is this proxy, not a 7702 account, so it reads _accountOwners[sender], stored by onInstall (lines 73-81). An owner without code is checked with ECDSA recovery against the stored owner (lines 199-204, 240-244); the stored owner is 0x35c4…05fb, an EOA. Real code on the owner makes lines 181-192 ask it through ERC-1271; a 7702 delegation keeps the ECDSA path (lines 172-173). The EntryPoint calls validateUserOp and earns nothing; a bundler that sends the transaction is paid the gas fee from the prefund (no deposit and 3,261,434,411 wei ETH; checks entry-point, deposit, eth), but no sender can make the vouch apply: a real-code owner is asked through ERC-1271, not ecrecover. Execution runs only for the EntryPoint (Nexus.sol line 149) or an installed executor. onInstall is keyed to msg.sender; installModule and the UUPS upgrade are onlyEntryPointOrSelf (Nexus.sol lines 231, 510), so replacing the stored owner needs the account itself through the EntryPoint — the current key's signature.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 44,187 addresses run this code.
-- Ruled out: the copied own-key fault does not reach this address: a 107-byte ERC-1967 proxy, not a 7702-delegated account, so the validator's own-key branch (lines 240-242) never applies and an owner is stored.
-- Ruled out: no fixed-gas recovery: the validator recovers with OpenZeppelin ECDSA (precompile, all gas, ECDSA.sol line 148), so the cost rise for a cold signer fails nothing by itself.
-- Ruled out: a signature-free exit: execute and its variants are EntryPoint-only (Nexus.sol line 149, BaseAccount.sol line 44), executeFromExecutor is executor-only, and the destination executor pays out only on the destination validator's approval of an owner-signed root (lines 119-123).
-- Ruled out: an owner settable by anyone: onInstall is keyed to msg.sender, so only the account can set or reset its owner; both validators return owner 0x35c4215c641ce82fe97a052a03e618fea2a505fb.
-- Ruled out: a dead owner: 0x35c4215c641ce82fe97a052a03e618fea2a505fb has no code and has sent 83 transactions at the block.
-- Ruled out: no ERC-1271 path for a coded owner: found one (lines 181-192); the notice is about real code that does not answer. The amendment's vouch never enters: a real-code owner skips recovery (lines 172-173) and is asked through ERC-1271.
-- Ruled out: a pending cross-chain intent a relayer holds and has acted on: nothing in the dossier's tables shows one for this address.
+- Ruled out: the copied own-key fault: a 107-byte proxy, not 7702, so the validator's own-key branch (lines 240-242) never applies and an owner is stored.
+- Ruled out: no fixed-gas recovery: OpenZeppelin ECDSA forwards all gas (ECDSA.sol line 148).
+- Ruled out: a signature-free exit: execute is EntryPoint-only (Nexus.sol line 149, BaseAccount.sol line 44); the destination executor pays out only on the validator's approval (lines 119-123).
+- Ruled out: an owner settable by anyone: onInstall is keyed to msg.sender, so only the account sets its owner; both validators return 0x35c4215c641ce82fe97a052a03e618fea2a505fb.
+- Ruled out: a dead owner: 0x35c4215c641ce82fe97a052a03e618fea2a505fb has no code and 83 transactions at the block.
+- Ruled out: no ERC-1271 path: found one (lines 181-192); the notice covers code that does not answer. The vouch never enters: a real-code owner skips recovery (lines 172-173).
+- Stays no-vouch: the EntryPoint sends validateUserOp and earns nothing (entry-point); the vouch never enters because a real-code owner takes the ERC-1271 branch (v-branches).
+- Ruled out: a pending cross-chain intent: none in the dossier's tables for this address.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the EntryPoint sends the check and earns nothing; the vouch never enters, so no-vouch stays.

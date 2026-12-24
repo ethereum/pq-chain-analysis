@@ -4,8 +4,7 @@ format: 2
 title: BDC Token holders other than the owner lose signed transfers with real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Signed transfers stop for a holder, other than the owner, that moves to real code; direct transfers
-  still work.
+justification: "Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -45,9 +44,10 @@ checks:
   file: BDCToken.sol
   line: 114
   has: _transfer(from, _to, _value);
-  says: the recovered holder's tokens move to the recipient
+  says: the recovered holder's tokens move to the recipient and the owner is paid nothing
   for:
   - evidence-1
+  - justification
   - what
 - id: gate
   source: '0xc767d1c12c544f4b6268dfc632b59aa1ae1791a0'
@@ -351,12 +351,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. The later BDC Token: a holder's signed transfer can be sent only by the contract's owner, holders keep transfer and approve: no-vouch. The refuter agre"
   claims: "67113a202cd5a3ffa435d94a8d9b3783957f40cc9b87fdfc58d6794337a345b6"
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner sends ECDSATransfer and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "943bb932022efbe1883388016c7dd2590a9e3f48cb576cc10415d546420c0bee"
 related: []
 ---
 
 ## What happens
 
-BDC Token's owner can move a holder's tokens with that holder's ECDSA signature. If another holder's account takes real code, this reverts: only the owner can send the call, so that holder cannot vouch. Direct transfers still work. The path is open but unused; the owner holds all tokens.
+BDC Token's owner can move a holder's tokens with that holder's ECDSA signature. If another holder's account takes real code, this reverts: the owner sends and earns nothing, so no-vouch stays. Direct transfers still work. The path is open but unused; the owner holds all tokens.
 
 ## Evidence
 
@@ -368,7 +374,7 @@ BDC Token's owner can move a holder's tokens with that holder's ECDSA signature.
 
 ### Mechanism
 
-ECDSATransfer (lines 100-115) can be called by contractOwner only. It refuses a signature already used, recovers an address (lines 227-254) and moves that address's tokens with _transfer (lines 256-268). An empty recovery yields the zero address, which holds nothing and cannot be credited by a transfer or a mint, so a transfer of any positive amount reverts in SafeMath.sub. A holder other than the owner cannot send the call, so its wallet cannot vouch first in that transaction. The owner, when it is itself the holder, can send its own signed call. transfer, approve and the allowance functions act for the caller with no signature. The owner can also burn from any account and mint to any account (lines 170-198), with no signature. The owner deployed this token with its transaction number 90 and minted 1,000,000 tokens to itself with number 91. Its count has not moved since, so it is still the first owner, ECDSATransfer was never called successfully here, and no other mint, burn or transfer of these tokens took place.
+ECDSATransfer (lines 100-115) can be called by contractOwner only. It refuses a signature already used, recovers an address (lines 227-254) and moves that address's tokens with _transfer (lines 256-268). An empty recovery yields the zero address, which holds nothing and cannot be credited by a transfer or a mint, so a transfer of any positive amount reverts in SafeMath.sub. A holder other than the owner cannot send the call, so its wallet cannot vouch first in that transaction. The owner sends the call and earns nothing (the tokens move from the recovered holder to the recipient and the owner is paid nothing (check move)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. The owner, when it is itself the holder, can send its own signed call. transfer, approve and the allowance functions act for the caller with no signature. The owner can also burn from any account and mint to any account (lines 170-198), with no signature. The owner deployed this token with its transaction number 90 and minted 1,000,000 tokens to itself with number 91. Its count has not moved since, so it is still the first owner, ECDSATransfer was never called successfully here, and no other mint, burn or transfer of these tokens took place.
 
 ### Checks
 
@@ -376,10 +382,11 @@ ECDSATransfer (lines 100-115) can be called by contractOwner only. It refuses a 
 - Ruled out: a path closed for good: the owner is an account without code that has sent transactions, and the signed call passes from it at the block. There is no pause, cap or date in the code.
 - Ruled out: a retired copy: the tokens exist here, and this is the later of the two tokens the same owner deployed. The earlier one, 0xff1a3264, has its own card.
 - Ruled out: an ERC-1271 or code-size path for holders with real code: recover calls ecrecover alone (line 252).
-- Ruled out: unfixed: third-party: the holder is the one who loses the signed transfer; the code gives the owner nothing for it.
+- Stays no-vouch: the owner sends ECDSATransfer and earns nothing; the tokens move from the recovered holder to the recipient (check move).
 - Ruled out: a fixed gas amount: Solidity's ecrecover forwards the remaining gas (line 252).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-23: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the owner sends and earns nothing; stays no-vouch.
