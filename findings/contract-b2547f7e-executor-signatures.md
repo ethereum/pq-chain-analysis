@@ -209,6 +209,14 @@ checks:
   for:
   - upgradeable
   - notes
+- id: "name"
+  source: "0x972e6f1b1a51a2b4b606a67eda298d479775e18b"
+  file: "contracts/Tunnel/TunnelContract.sol"
+  line: 12
+  has: "contract TunnelContract is LockContract, MintContract, UUPSUpgradeable {"
+  says: "the verified source declares the contract TunnelContract"
+  for:
+  - name
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -227,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecdsa, members and mint lines with altered1 and altered2 show two of three executors gate the mint; no-direct and via-hub settle the admin's only upgrade path"
   claims: "1b97c9c2bbe53a46c000fdfc09e29d742591d7865922f72854edd930bcbac891"
+- who: "skylenet:T-01a2a9ad-bfb9-7300-b785-1e6b6dd40c1b, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecdsa, members and mint lines with altered1 and altered2 show two of three executors gate the mint; name line 12 declares TunnelContract; no-direct and via-hub settle the upgrade path"
+  claims: "02b686208ed69a85c9eb1791844e05bca17ec38b70c5648dd089023856d3b0fa"
 related: []
 ---
 
