@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea#code
   proxy_of: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
-  copies: 30
+  copies: 2
   family: 356434880283283fb67b67b84dd58f13
   upgradeable: 'no'
 value:
@@ -120,6 +120,14 @@ checks:
   for:
   - evidence-3
   - notes
+- id: author
+  source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
+  file: src.sol/CMCWithdraw.sol
+  line: 15
+  has: '@author Connext <support@connext.network>'
+  says: the verified source of the channel code names Connext as its author
+  for:
+  - project
 - id: defund-phase
   source: '0x8407ef1bc244b3b70a3c61abb7653eb4e571ceea'
   file: src.sol/CMCAdjudicator.sol
@@ -226,17 +234,41 @@ reviews:
     only to the empty action; the reader added it (co-sign a withdrawal before either migrates), backed by the withdraw
     and EOA checks.'
 - who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every check re-read ok at the block; only copies changed, to 2, which matches the family's published in-use list"
+  claims: "5bc556fdb78a20838ae84989ea1f0db0865777ee45754f6df7b9890f0f714431"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All ten checks re-run ok; the new author check (CMCWithdraw.sol line 15, @author Connext) backs project: connext; claims otherwise unchanged"
+  claims: "7a4b8e4a15e512326cdf66f5f1bc195c4b24ae375234c876a1360e612278e889"
+- who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-22
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures; only the migrated participant's code could vouch. No dispute open, nothing exitable; the newer-state question stays."
   claims: "d2bf39b8861c9db39335919afb52adfc33bc6f777d0f5317868718c32e5e2a21"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures; main's checks and the Connext author check all re-ran; claims are both sides' text, unchanged, after the merge."
+  claims: "d257dd6e54470ace52d2301a50ac870a7bc3a9d444b0012ec0ae99f0e58eab3e"
 - who: "skylenet:T-01a2a005-68db-715e-ab33-ae6cd41c1838, Ergo"
   date: 2026-12-22
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both exits need both ECDSA signatures; the nonce-170 windows passed with nothing exitable, and a new dispute needs a newer state both signed, so the other party loses; no timeout exit exists."
   claims: "ef806c79330b30c8cd60f84712ddf4839fe49e2a439ea988b3a22b3959c0389a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and disputeChannel need both ECDSA signatures; nothing is exitable after the nonce-170 windows, so the other party loses if one migrates. The Connext author line backs project."
+  claims: "9e53b64429cf11bc7bb78c81c22f7d6e6344015a272f51587732bd278064305f"
 related: []
 ---
 
@@ -258,7 +290,7 @@ The address is a 45-byte minimal clone that delegates to ChannelMastercopy 0x840
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 30 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 path: checkSignature only compares ECDSA.recover with the participant (LibChannelCrypto 19-28).
 - Ruled out: a one-party exit: exit pays only exitable amounts, set by defundChannel or withdraw, both behind the two signatures; neither participant can take the balance back alone.
 - Ruled out: taken back without migrating: the nonce-170 dispute's windows passed and nothing is exitable; defundChannel runs only in the defund phase, a new dispute needs a newer state both signed, and resetDispute moves nothing, so neither takes the balance alone.
@@ -273,5 +305,6 @@ The address is a 45-byte minimal clone that delegates to ChannelMastercopy 0x840
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
-- 2026-12-22: #4646: says why the amended EIP-8151 does not help, and reads the dispute state: the path exists, and no dispute is open. Rating unchanged; it is HIGH where the family's re-read cards (#3673) are CRITICAL, a question for a reader of another model family.
+- 2026-12-19: #3750: added the author check that backs `project: connext`.
+- 2026-12-22: #4646: says why the amended EIP-8151 does not help; no dispute is open.
 - 2026-12-22: #4666: re-read beside the eight Connext channels under the lead's 2026-12-19 ruling (#3673); rated CRITICAL, funds-loss: the nonce-170 windows passed with nothing exitable, and a new dispute needs a newer state both signed, so the timeout exception does not apply.

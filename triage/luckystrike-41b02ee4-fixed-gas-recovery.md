@@ -1,10 +1,11 @@
 ---
 id: luckystrike-41b02ee4-fixed-gas-recovery
 format: 2
-title: LuckyStrike's fixed 3,000-gas recovery stops every jackpot draw for good
+title: LuckyStrike players wait on Oraclize warming its proof signers
 status: candidate
 severity: CRITICAL
-justification: The 3,000 gas given to the signature check is fixed in code, with no proxy or upgrade path.
+justification: The proof check has 3,000 gas; only Oraclize sends the callback, so players cannot warm the proof
+  signers.
 category: breaks-at-activation
 pattern: PQ-14
 study: eip-8151-impact
@@ -27,6 +28,9 @@ activity:
   txs_90d: null
   last: null
 impact: funds-locked
+unfixed: third-party
+action: Tell players not to bet; a draw pays only if Oraclize answers again and warms the signer, and the code cannot
+  change.
 evidence_level: source
 checks:
 - id: gas
@@ -54,6 +58,24 @@ checks:
   has: function __callback(bytes32 _queryId, string _result, bytes _proof) public {
   says: the oracle callback is the only path to a jackpot draw
   for:
+  - what
+- id: cb-sender
+  source: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
+  file: LuckyStrike.sol
+  line: 2021
+  has: require(msg.sender == oraclize_cbAddress());
+  says: only Oraclize's callback address may deliver the jackpot draw
+  for:
+  - action
+  - evidence-2
+  - justification
+  - what
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800
+    gas, plus 3,100 cold or 200 warm
+  for:
+  - justification
   - what
 - id: revert
   source: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
@@ -179,12 +201,12 @@ related:
 
 ## What happens
 
-LuckyStrike pays its jackpot pools only via an Oraclize callback that checks a proof by ecrecover. It gets a fixed 3,000 gas, so under EIP-8151 it fails; no other function pays. Provable's two known callback senders, silent since early 2022, are not registered today; its admin can register one.
+LuckyStrike pays its jackpot pools only through an Oraclize callback whose proof check has 3,000 gas: enough warm, not 5,900 cold. Only Oraclize's callback address sends it, so players cannot warm the signers, and a failed proof reverts. Provable's known senders are silent since early 2022.
 
 ## Evidence
 
 - [safer_ecrecover](https://etherscan.io/address/0x41b02ee4209e74d543a6df85938ec628cde380e3#code) calls the precompile with a fixed 3,000 gas.
-- [__callback](https://etherscan.io/address/0x41b02ee4209e74d543a6df85938ec628cde380e3#code) reverts on a failed proof; only the success branch pays a jackpot pool to its winner.
+- [__callback](https://etherscan.io/address/0x41b02ee4209e74d543a6df85938ec628cde380e3#code) reverts on a failed proof; only Oraclize's callback address may call it, and only the success branch pays a jackpot pool to its winner.
 
 ## Reviewer notes
 
@@ -204,4 +226,4 @@ The same code family as 0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c (code hash 0x
 
 ### History
 
-- 2026-12-09: Written by script from the reviewed card of the same code (luckystrike-56c66952-fixed-gas-recovery), by tools/copies.py; no reader has read this address.
+- 2026-12-20: Written by script from the reviewed card of the same code (luckystrike-56c66952-fixed-gas-recovery), by tools/copies.py; no reader has read this address.

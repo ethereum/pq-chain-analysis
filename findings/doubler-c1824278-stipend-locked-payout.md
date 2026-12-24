@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xc1824278b767d9efb304c63128b1a92babc3fa4b#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 3
+  family: "0x6a418f2ae93295f3126c2fd64166397b9b33bf2512e62e092849cd055128544d"
   upgradeable: "no"
   admin: "0x4f691fb14282fd40517511b47d33fed39dbd6a69"
 value:
@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() queues the sender and pays the head by unchecked send in the next entrant's transaction; no withdraw, collectedFees 0; head 0x87ccf5f3 no code; 28 ETH held."
   claims: "dd18b7676a2e97ddcceee3288bc382f17236b20c99f71f6ddb3c6a7c88774e0e"
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies set to the in-use list (accounts on this code holding ETH or called in the 90 days to block 26,660,000); the other claims are unchanged and all checks pass."
+  claims: "61a738d73eb6c3c7a25789a5dbffcae5a4a67d59dfcd9e628eb41ccc5610c526"
 related: []
 ---
 
@@ -144,11 +150,13 @@ enter (lines 26-52), also reached by the fallback, queues msg.sender with its de
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000; 3 addresses run this code.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: collectFees and setOwner are the only owner functions.
+- Copies (#4356): 3 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 1, was the card's own address.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-22: copies 1 -> 3, the in-use accounts, with their list (#4356, skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43).
