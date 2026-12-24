@@ -1,10 +1,11 @@
 ---
 id: shieldedpoolv2-644c105c-fixed-signer
 format: 2
-title: 'Shielded pool users can''t withdraw if its fee attestor takes real code'
+title: Shielded pool stops if its fee attestor's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: 'With the fee on, users need the fixed attestor to withdraw; they can''t make it vouch or replace it.'
+justification: Breaks only if the fixed fee attestor key moves to real code; the claim address can turn the fee
+  off first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,7 +26,6 @@ value:
 activity:
   txs_90d: 5
 impact: liveness
-unfixed: third-party
 action: Turn the fee off with setFeeEnabled, or move users to a new pool, before the fee attestor's account takes
   real code.
 evidence_level: source
@@ -151,16 +151,6 @@ checks:
   says: no shifted ERC-1271 selector in the pool
   for:
   - notes
-- id: who-sends
-  source: '0x644c105c03206dbc0239d06e5d725e31a3dc9e85'
-  file: 'contracts/ShieldedPoolV2.sol'
-  lines: [156, 198]
-  has: 'token.safeTransfer(ext.recipient, uint256(-ext.extAmount));'
-  says: 'transact is open to anyone; a withdrawal pays the recipient the user names'
-  for:
-  - what
-  - justification
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -191,18 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ShieldedPoolV2.sol:248-256 requires feeAttestor signature while fee on; controller feeAttestor is immutable; only setFeeEnabled by EOA claim address; pool feeController() = 0x28a792e2"
   claims: "9f38f6df46f5906906c8410d134973d62f2bb2c9d8ba5df063ce8193c33e293d"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: with the fee on, transact needs the controller's immutable attestor; users can't withdraw until the claim address turns the fee off"
-  claims: "e112e5f76daa41a4f02c525939a4fb692831ef3c8e0f5e0bbe0efcf810c2ac09"
 related: []
 ---
 
 ## What happens
 
-While its fee is on, this pool accepts deposits, transfers and withdrawals only with a signature from a fee attestor fixed in its controller. If that key's account takes real code, users can't withdraw and can't make it vouch, until the claim address turns the fee off.
+While its fee is on, this shielded pool accepts a deposit, transfer or withdrawal only with an ECDSA signature from a fee attestor key fixed in its controller. If that key's account takes real code, all transactions fail until the claim address turns the fee off; an EIP-7702 delegation still works.
 
 ## Evidence
 
@@ -213,7 +197,7 @@ While its fee is on, this pool accepts deposits, transfers and withdrawals only 
 
 ### Mechanism
 
-transact (ShieldedPoolV2.sol 156-201) calls _validateFeeAttestation (248-256) before the proof check. When feeController.feeEnabled() is true it requires a 65-byte attestation, recovers it with OpenZeppelin ECDSA.recover over an EIP-712 digest and reverts unless the result equals feeController.feeAttestor(). feeController is an immutable of the pool (line 33). The controller at 0x28a792e2... holds feeAttestor 0xe600f88b... as an immutable: the address is embedded in its runtime code, its storage slot 0 is only feeEnabled (true), and its code dispatches six selectors, the only state-changing one being setFeeEnabled(bool), callable only by protocolClaimAddress 0xeef31aa3... (an account with no code at the block). With the fee off, _validateFeeAttestation returns without recovering (249-251). Under EIP-8151 a recovery for an attestor with real code returns zero, OpenZeppelin's recover reverts, and every transact reverts while the fee is on. The pool itself has no owner or upgrade path. Users or relayers send transact and nothing calls the attestor, so its code cannot run first and vouch: third-party. Turning the fee off is a switch, not a new key; it reopens withdrawals, so impact stays liveness.
+transact (ShieldedPoolV2.sol 156-201) calls _validateFeeAttestation (248-256) before the proof check. When feeController.feeEnabled() is true it requires a 65-byte attestation, recovers it with OpenZeppelin ECDSA.recover over an EIP-712 digest and reverts unless the result equals feeController.feeAttestor(). feeController is an immutable of the pool (line 33). The controller at 0x28a792e2... holds feeAttestor 0xe600f88b... as an immutable: the address is embedded in its runtime code, its storage slot 0 is only feeEnabled (true), and its code dispatches six selectors, the only state-changing one being setFeeEnabled(bool), callable only by protocolClaimAddress 0xeef31aa3... (an account with no code at the block). With the fee off, _validateFeeAttestation returns without recovering (249-251). Under EIP-8151 a recovery for an attestor with real code returns zero, OpenZeppelin's recover reverts, and every transact reverts while the fee is on. The pool itself has no owner or upgrade path.
 
 ### Checks
 
@@ -227,4 +211,3 @@ transact (ShieldedPoolV2.sol 156-201) calls _validateFeeAttestation (248-256) be
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-23: #4903: moved back from fixed/ with unfixed third-party: pool users lose and cannot make the key vouch, and no direct call replaces it.

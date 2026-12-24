@@ -1,10 +1,10 @@
 ---
 id: woreprivatesale-e617f172-fixed-signer
 format: 2
-title: WORE private sale ETH locks for good if its fixed signer takes real code
+title: 'WORE private sale refuses every buyer if its fixed signer takes real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: 'If the key takes real code, buyers lose their purchase and cannot make it vouch; nothing replaces it.'
+justification: 'If the key takes real code, buyers are refused and cannot make it vouch; no function replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,10 +23,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 unfixed: third-party
-action: Keep the presale signer key without real code until 100 are sold and withdrawn; an EIP-7702 delegation keeps
-  working.
+action: 'Finish the sale, or sign the passes still needed, before the signer takes real code; an EIP-7702 delegation keeps working.'
 evidence_level: source
 checks:
 - id: chk
@@ -136,6 +135,29 @@ checks:
   says: withdraw is open to the stored admins
   for:
   - notes
+- id: "limit"
+  source: "0xe617f1722955706bc487257439d9d61fd3a991a4"
+  file: "WOREPrivateSale.sol"
+  line: 427
+  has: "require(_purchaseAmount + PURCHASED[msg.sender] <= MAX_PURCHASE, \"Maximum amount exceded per wallet\");"
+  says: "a wallet may buy a limited number, and no other rule looks at who buys"
+  for:
+  - what
+  - notes
+- id: "limit-now"
+  call: "0xe617f1722955706bc487257439d9d61fd3a991a4"
+  fn: "MAX_PURCHASE()(uint256)"
+  is: 3
+  says: "the limit is three per wallet"
+  for:
+  - notes
+- id: "price"
+  call: "0xe617f1722955706bc487257439d9d61fd3a991a4"
+  fn: "PRICE()(uint256)"
+  is: 500000000000000000
+  says: "each costs 0.5 ETH"
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -175,12 +197,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyers send the key's signature and lose the purchase; SIGNER is set only in the constructor, and withdraw needs 100 sold, so the ETH locks too; they cannot make the key vouch"
   claims: "a3cbf2e774b93dc84e999fd8d9f6be542fb2a385955559fe1af71ab57099e23c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run: SIGNER is set once; buyers send its pass and are refused if it takes code: third-party. The project can buy the 68 left from its own accounts, so the 16 ETH is not lost: liveness."
+  claims: "6d6fc35aac4291569b892cae52b3245511d6d28631ffae3fb394999b9f5973fd"
 related: []
 ---
 
 ## What happens
 
-Each purchase needs an ECDSA signature from a signer fixed at deployment. If its account takes real code, buyers can't buy and can't make it vouch. The 16 ETH raised leaves only by an admin withdraw that needs 100 sold; 32 are sold, so that ETH then locks for good.
+Each purchase needs a signature from a signer fixed at deployment. If its account takes real code, buyers are refused and can't make it vouch. The 16 ETH raised leaves only once 100 are sold, and 32 are. The project can get there: it can buy the rest from accounts its signer's wallet vouches for.
 
 ## Evidence
 
@@ -190,7 +218,7 @@ Each purchase needs an ECDSA signature from a signer fixed at deployment. If its
 
 ### Mechanism
 
-buy (WOREPrivateSale.sol 425-436) calls _checkHash (397-403), which requires the ECDSA-recovered signer of keccak(this, msg.sender) to equal SIGNER (430). SIGNER is set only in the constructor (350); no function writes it and the contract is not upgradeable. withdraw (454-466) is admin-only and requires SUPPLY >= 100 (455); it is the only function that sends ETH. At the block SUPPLY is 32 and the contract holds 16 ETH, so withdraw cannot run until 68 more are sold, and only signed purchases raise SUPPLY. The signer account has no code and nonce 0. Amended text: buyers send the key's signature and lose their purchase when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The project's 16 ETH locks with the sale; nothing shows that its admin holds the signer's key.
+buy (WOREPrivateSale.sol 425-436) calls _checkHash (397-403), which requires the ECDSA-recovered signer of keccak(this, msg.sender) to equal SIGNER (430). SIGNER is set only in the constructor (350); no function writes it and the contract is not upgradeable. withdraw (454-466) is admin-only and requires SUPPLY >= 100 (455); it is the only function that sends ETH. At the block SUPPLY is 32 and the contract holds 16 ETH, so withdraw cannot run until 68 more are sold, and only signed purchases raise SUPPLY. The signer account has no code and nonce 0. Amended text: buyers send the key's signature and lose their purchase when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The project's 16 ETH locks with the sale; nothing shows that its admin holds the signer's key. The project can end the sale itself: 23 accounts of its own, at most three each, buy the 68 left for 34 ETH. The signer signs their passes before it migrates, or its wallet vouches for them in transactions it sends. withdraw then pays out 50 ETH, the 34 included, to the project's three addresses. So the 16 ETH is not lost for good, and what is lost is a buyer's purchase.
 
 ### Checks
 
@@ -204,3 +232,4 @@ buy (WOREPrivateSale.sol 425-436) calls _checkHash (397-403), which requires the
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-24: impact set to liveness (was funds-locked): the project can buy the rest itself, as the lead asked on #4914 (#4927).
