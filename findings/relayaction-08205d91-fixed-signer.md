@@ -2,7 +2,7 @@
 id: relayaction-08205d91-fixed-signer
 format: 2
 title: "Deposits stop bridging through Relay if its fixed quote signer takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Its one quote signer is fixed. If it takes real code, no quote passes and users can't make it vouch."
 category: migration-notice
@@ -169,7 +169,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a6f0-05e7-71fa-81ca-a0f92f2499c8, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: QUOTE_SIGNER is set once in the constructor (RelayAction.sol:91) and checked at :187-188; the replayed deposit fails with one quote digit changed; the gateway admits it."
+  claims: "976873651c6d01d3877ea38a083daaef3ec45dad3a83bf32d42a7c5466d0a0e2"
 related: []
 ---
 
@@ -205,3 +211,4 @@ Fun's gateway 0x118149e0701d88098a76b0bb4a6f091ba9cf2298 calls executeInstructio
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: confirmed (#5054); the quote signer has no setter, and the gateway admits a new action only with users' new signatures.
