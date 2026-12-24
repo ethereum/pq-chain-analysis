@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settle is engine-only and needs the EIP-712 order signer to be the maker or its swapper, no 1271; checks re-read ok; candidate with its engine and ETH questions; PQ-21 no-vouch per interim"
   claims: "842bd936bc04b560f4827c4ee85e3a9f2b2ff877588b74e158fa037303c3785c"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the matching engine sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "d2bb1aa81435b0808be842353cdc227c448784a259483f42bc4f6dbddc76636e"
 related: []
 ---
 

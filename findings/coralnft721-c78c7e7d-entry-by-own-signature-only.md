@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. CoralNFT721: mintAndTransferVoucher is the only mint path, callable only by the voucher minter, and requires the recovered ECDSA signer to be the voucher's creator; no token exists. PQ-21 INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): the creator loses and the minter sends the checking call, so it stays in findings/ until the owner rules (#3673). Refuter agrees; no corrections."
   claims: "e7740569430f3792fccf9ba4efc64980a727bbe2319e8eca061e83d93c52e8be"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the voucher minter sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "f9c1b5fea2fc12a383e87d6559b6fa46ac184c5e82376d61ddf2367d15d960cc"
 related: []
 ---
 

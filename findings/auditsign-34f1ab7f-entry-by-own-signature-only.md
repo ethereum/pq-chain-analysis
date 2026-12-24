@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. byterocket AuditSign records an audit signer's signature only when it recovers with ECDSA to that signer; only a submitter it allows sends it (checks only-signer, submitter); no audit exists here yet. PQ-21 INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): the signer loses and someone else sends the checking call, so it stays in findings/ until the owner rules on the open-sender question (#3673). The action says to get signatures recorded on chain before migrating (the check runs at submission, line 170), as the refuter asked; the owner can give a signer submit rights (modifySigningRights, lines 86-91)."
   claims: "d309cf792846db78f860766150d14bee06591355f83e4dca57c690ee83d3cb40"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the submitter sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "359338104bf3821ee2d8e1caeec4bc347924dd1f2c7910751b5bc9426cb104ce"
 related: []
 ---
 

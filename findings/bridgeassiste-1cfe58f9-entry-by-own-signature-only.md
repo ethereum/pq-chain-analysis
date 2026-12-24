@@ -191,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. BridgeAssistE takes a user's EQO in only when the owner calls collect with that user's own ECDSA signature (check restricted, line 55); nothing the user holds is locked; about 3,893.9 unpriced EQO held, whose not established, and the owner can send it out with dispense. The owner, the only sender of collect, has sent nothing since block 20,135,022 (2024-06-20; checks owner-nonce-before, owner-nonce-last, owner-nonce). PQ-21 INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): the user who loses is the signer and the owner sends the checking call; the author's third-party became no-vouch under that rule. The refuter objected that the owner's transaction can call the user's wallet first (covered); the interim rule decides against that until the owner rules (#3673). Corrected after the refuter: the dormancy is now stated with checks."
   claims: "92a62c24f82a78a16c6b33e3ab6731de920e4a9431046a22a59b275d11e7ace0"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "cc7dd7c4912d9a2d5f59c1e7d0d809a4f72d7d125548572aabba460fee4170aa"
 related: []
 ---
 

@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. Chronicle ValidatorRegistry adds a validator only when the key's own ECDSA signature recovers to its address (lines 146-163; no ERC-1271, no self-registration), and only the registry's four authorized accounts send lift; the 25 listed validators stay. PQ-21 INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): the key's holder loses and an authorized account sends the checking call. Corrected after the refuter: the signed message has no nonce (lines 66-70, check msg), so an old signature lifts a dropped validator again; the action and mechanism now say to lift new validators before their key's account takes real code and not to drop one whose key's account has real code."
   claims: "4eaf5911808a18c8e819a37108897ff5eb047b17d9fe62e03192e3a957ee632b"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the authorized account sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "4504d296d99bd2c15f34667b2ab8f7fc874174ea2faba9423d743d73ad7960ac"
 related: []
 ---
 

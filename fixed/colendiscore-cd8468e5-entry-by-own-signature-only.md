@@ -257,6 +257,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the controller sends and loses or earns by the call, so it can call the signer's wallet first and the signer's wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the controller earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "a29cccd6ef5f89bc905a4b3e5bc2e7886884d8bff8fe1cc8c9c5b856a236356e"
 
 related: []
 ---

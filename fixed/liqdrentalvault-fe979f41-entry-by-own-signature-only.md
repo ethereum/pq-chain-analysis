@@ -222,6 +222,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the sender loses the rental or earns the rent, so it calls the wallet. sends and loses or earns by the call, so it can call the signer's wallet first and the signer's wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the sender loses the rental or earns the rent, so it calls the wallet.; checks re-ran on the node at the block"
+  claims: "9f0ab86121daa1d6313994e6a339af599cbf63af897043e37f14618c6c3a0b8b"
 
 related: []
 ---

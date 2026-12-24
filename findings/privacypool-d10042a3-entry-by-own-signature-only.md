@@ -140,6 +140,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. PrivacyPool: fund is relayer-only (line 281) and checks the funder's own signature with plain ecrecover (lines 202, 289) before pulling its tokens (line 244); no ERC-1271 and no other funding path; the relayer 0x275f... has no code; notes already in the pool leave on the operator's stored signer only. PQ-21 INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): the funder loses and the relayer sends the checking call. Refuter agrees; no corrections."
   claims: "ff0ff73e05305bc18eeda5a2ac54f17eabbff0612569bd1b1969acb66c16f95a"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the relayer sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "2f181b4696613ded2e33362919f582cd939789116766357a0145d04b52c89ac6"
 related: []
 ---
 

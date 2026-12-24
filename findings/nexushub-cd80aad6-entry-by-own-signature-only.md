@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. NexusHub: onboardExistingUrbitID adds an existing Urbit ID only with an ECDSA signature from the ID's owner or management proxy (line 439; no ERC-1271), and only the nexus inviter, the leader's owner or an allowed management proxy sends it; 18 unpriced URBIT of escrow leaves without any signature, and rageQuitNexus is a direct call. PQ-21 INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): the signer loses and someone else sends the checking call, so it stays in findings/ until the owner rules (#3673). Refuter agrees; no corrections."
   claims: "b8319564f2c0c31ed3608cc73770712c8602d548bd374ce462f963e2c6cd2a78"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the inviter or leader sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "c84f49d93e49a0c6a520cd7fe96108ac24f271ba966741391e8092c3c5a3879d"
 related: []
 ---
 

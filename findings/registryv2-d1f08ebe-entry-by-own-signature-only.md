@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. Blubird RegistryV2 proxy records an attestation credited to a named signer (attestV2) only when ECDSA recovers that signer, and only an operator sends attestV2; bare-hash attestations (attestAsset, lines 104-111) need no signature. A demo registry with no attestations yet and 0 ETH; the admin 0xc883...dc44 is an account without code and can upgrade. PQ-21 INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209). Corrected after the refuter: what sentence 1 now limits the signature check to attestations credited to a named signer (check hashonly)."
   claims: "6d4a6c810de84f6da4b771940b7698a70aa6265c0d216323dfde423f543d30d7"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the operator sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "53c0cb71055010f5cf4ef7567add8ec62ffab4987cfafb7cd6b4e676c4764583"
 related: []
 ---
 

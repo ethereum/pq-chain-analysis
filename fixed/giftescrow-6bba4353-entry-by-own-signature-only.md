@@ -162,6 +162,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the receiver sends and loses or earns by the call, so it can call the signer's wallet first and the signer's wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the receiver loses by the call, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "34b413c8c5f4d3b15ef29388e9186939ddd781fa7981e09571b8234207faaa5f"
 
 related: []
 ---

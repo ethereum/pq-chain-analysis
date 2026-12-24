@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: router: only the deployer's account may send crossChainTransfer, which recovers the user's signature. PQ-21 INFORMATIONAL, liveness, unfixed no-v"
   claims: "23c2a8ec5d058af87423ecd610f88dcb00a5662f9b4bfb5e6da7b6931518bc80"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the deployer relayer sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "5ec28e019561587d80c938858b6d56e15573388d2eb662fce801f758b40cdd71"
 related: []
 ---
 

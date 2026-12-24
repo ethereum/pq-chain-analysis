@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner-only collect needs the user's EIP-712 signature (chain id, nonce); no 1271, no upgrade; owner idle; checks ok: PQ-21 no-vouch per interim"
   claims: "3f77e0367c304771737d61f27773c1a992b514315c13e66302d0829aba384738"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "5cfb049493982a5609f060a4ed3e52a8b3f9d56d00fdd1f5ebf55d94d5359e42"
 related: []
 ---
 

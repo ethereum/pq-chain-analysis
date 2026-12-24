@@ -269,6 +269,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the owner or admin sends and loses or earns by the call, so it can call the signer's wallet first and the signer's wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner or admin earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "72206d817d4d8d6337393441aa90acd349fa3f8867c4b853d690538e7451cec9"
 
 related: []
 ---

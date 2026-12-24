@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. Payroll: disburse takes an employer's tokens into the pool only with the employer's own ECDSA signature (line 286; no ERC-1271), and only the relayer 0x2a38...b8ee, an account without code, sends it; 0.01 USDC held. PQ-21 INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209). Correction by the reader on the refuter's unsure answer: an employer with code could still transfer tokens to the pool, and the leaf inserts are public, so whether such a deposit is credited depends on the operator's off-chain signer; the card now claims only the loss of the signed disburse path (title, justification, what-1, what-2), which the checks show. Refuter otherwise agreed."
   claims: "30ff83ed494c05daa878ac23311ffe0b00d1e934b02d4e99b6a4cbd1949b4465"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the relayer sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "d9c369093f8b9f2661b48ec2db0b7e1314df33d1ed818f2f89e93a391141ec33"
 related: []
 ---
 

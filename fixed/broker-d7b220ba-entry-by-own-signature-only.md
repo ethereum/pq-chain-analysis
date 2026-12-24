@@ -218,6 +218,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the coordinator sends and loses or earns by the call, so it can call the signer's wallet first and the signer's wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the coordinator earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "24368945a600d7085bf7d3d76035bb02ac54c5d2d96b2132b0d1e1a6417ee4a0"
 
 related: []
 ---

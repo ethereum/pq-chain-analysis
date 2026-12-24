@@ -391,6 +391,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Edgeless Casino's proxy: the player signs moves and relayed withdrawals, and only an address the owner authorized can send them; a player whose account"
   claims: "dc09e6ecb657d77bdf8846e93faf8dc6ddce1ccd67c36254aeb9be2c6376edc9"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the authorized sender sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "3d89c49791025d2dabc1ff368824db0985018f7557a89648a71ac789f60f4043"
 related: []
 ---
 

@@ -339,6 +339,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the relayer sends and loses or earns by the call, so it can call the signer's wallet first and the signer's wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the relayer earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "d17772c646b40349257822d4067560f032b1929236c2c072fbaf9ada2adcd4a7"
 
 related: []
 ---

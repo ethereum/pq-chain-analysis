@@ -323,6 +323,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. NescrowExchangeService: only the owner or an admin sends a trade, which recovers both traders' signatures; deposits leave by direct calls. PQ-21 INFORM"
   claims: "14b6828b6395c3091c553496c864878e030eb05278bcc6a2721353db00dc38cb"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner or admin sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "0dcc8fb8b5a2db840ca97e2e1563124982b453db651208812b05c551903a31be"
 related: []
 ---
 

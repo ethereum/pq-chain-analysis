@@ -233,6 +233,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. Edgeless casino proxy: a player plays only through an authorized operator that submits the player's ECDSA signature (check auth-gate, lines 183-186); a player withdraws its balance directly with no signature; 840 EDG held against 840.665 owed. Play is dormant (closeAt 2018-02-21, bankroll 0) but reopenable by the live owner. PQ-21 INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): the signer loses and someone else sends the checking call, so it stays in findings/ until the owner rules (#3673). Corrected after the refuter: evidence-3 now says a move reverts until the owner calls open() and the bankroll is refilled (line 283, bankroll() = 0)."
   claims: "b25ac79bda3ca07c1358c39a937a2ba9727664dd116949a826868fbbc725b07a"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the authorized operator sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "92b373b9e8031d39ac3d9927ed07a7592d8f5fed335e4003f4d8f2197a76a16e"
 related: []
 ---
 
