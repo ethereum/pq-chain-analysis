@@ -1,0 +1,215 @@
+---
+id: contract-4272826f-fixed-signer
+format: 2
+title: "Hyperlane module refuses messages if two of four fixed validators take real code"
+status: candidate
+severity: INFORMATIONAL
+justification: "Its four validators are fixed in its code; if two take real code, none passes; recipients can't make them vouch."
+category: migration-notice
+pattern: PQ-17
+study:
+as_of: 2026-12-23
+block: 26690000
+contract:
+  address: "0x4272826fbec1bb0c1addffb7c2d056ae5ab9acf0"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x4272826fbec1bb0c1addffb7c2d056ae5ab9acf0#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: none
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+unfixed: third-party
+action: "Move the routes that use this module to a new one before its validators' accounts take real code."
+evidence_level: source
+checks:
+- id: "vt"
+  call: "0x4272826fbec1bb0c1addffb7c2d056ae5ab9acf0"
+  fn: "validatorsAndThreshold(bytes)(address[],uint8)"
+  args: ["0x"]
+  is: [["0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36", "0x5450447aee7b544c462c9352bef7cad049b0c2dc", "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03", "0xcf0211fafbb91fd9d06d7e306b30032dc3a1934f"], 3]
+  says: "the module names 4 validators and a threshold of 3"
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
+- id: "clone"
+  bytecode: "0x4272826fbec1bb0c1addffb7c2d056ae5ab9acf0"
+  has: "735371942d3ed75b10d77f0f4184ddc85cc35a1420"
+  says: "the code is a small proxy that pushes this one implementation address"
+  for:
+  - evidence-1
+  - upgradeable
+  - notes
+- id: "set-in-code"
+  bytecode: "0x4272826fbec1bb0c1addffb7c2d056ae5ab9acf0"
+  has: "0000000000000000000000004f977a59fdc2d9e39f6d780a84d5b4add1495a360000000000000000000000005450447aee7b544c462c9352bef7cad049b0c2dc000000000000000000000000a5962efa3ec138bf7ca8f7fde86b7ee32e24bf03000000000000000000000000cf0211fafbb91fd9d06d7e306b30032dc3a1934f"
+  says: "the validators stand in the module's own code, so nothing can change them"
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
+  - upgradeable
+- id: "no-owner"
+  call: "0x4272826fbec1bb0c1addffb7c2d056ae5ab9acf0"
+  fn: "owner()(address)"
+  reverts: true
+  says: "the module answers no owner call"
+  for:
+  - what
+  - evidence-1
+  - admin
+  - upgradeable
+- id: "args"
+  source: "0x5371942d3ed75b10d77f0f4184ddc85cc35a1420"
+  file: "contracts/isms/multisig/StaticMultisigIsm.sol"
+  line: 25
+  has: "return abi.decode(MetaProxy.metadata(), (address[], uint8));"
+  says: "validators and threshold are read from the module's own code"
+  for:
+  - what
+  - evidence-1
+  - justification
+  - action
+  - upgradeable
+- id: "recover"
+  source: "0x5371942d3ed75b10d77f0f4184ddc85cc35a1420"
+  file: "contracts/isms/multisig/AbstractMultisigIsm.sol"
+  lines: [86, 96]
+  has: "address _signer = ECDSA.recover(_digest, signatureAt(_metadata, i));"
+  says: "verify recovers one signature per threshold step and wants each to match a listed validator"
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: "zero"
+  source: "0x5371942d3ed75b10d77f0f4184ddc85cc35a1420"
+  file: "../node_modules/@openzeppelin/contracts/utils/cryptography/ECDSA.sol"
+  lines: [152, 153]
+  has: "if (signer == address(0)) {"
+  says: "an empty answer from ecrecover is an invalid signature"
+  for:
+  - what
+  - justification
+- id: "real"
+  call: "0x4272826fbec1bb0c1addffb7c2d056ae5ab9acf0"
+  fn: "verify(bytes,bytes)(bool)"
+  args: ["0x000000000000000000000000b2b0a80b2fa3fc9ab1564a4faf013d4d6084b325b7ca7b2ccba7b09c142866a57cad0b800d7d19a1f8e9480aa7a7c58728e51b9a00000dd03c72cc9cf59c2cb0eb2113a9e5883a2f8fbc0a09306ad69a8eb50ab835fcda35795d8c6af6f3e1a0212c931fc6edc1503e11422e3ab1d1fe5b3e85cf5452af441c1311d4496959cf6f15081c2343b840dacd9564c7d134cd419e367351b33988882b10d2221f431a2e0cf11a1ac1525ce521caa80426c055f86a0a5a83f60bebda1c810ac302f7f8acdfd176b6d1cdfce6d0aca11c8b303c74ef14f6b4dd18b253067f61d4ec6948e5fb97def8704331469e0b83d3b1fbaa9185bdd212f4804d82461c", "0x0300000dd0000003c4000000000000000000000000b833e8137fedf80de7e908dc6fea43a029142f20000000010000000000000000000000003c43c421f08e2a48889ea3f75a747b7a7a366a0b0000000000000000000000009c8235dd14f1d8bf860d8004cae7ea9c98f336a300000000000000000000000000000000000000000000000000000000001460fc"]
+  is: true
+  says: "the signatures of a delivered message pass at the block, called by anyone"
+  for:
+  - what
+  - evidence-2
+- id: "altered"
+  call: "0x4272826fbec1bb0c1addffb7c2d056ae5ab9acf0"
+  fn: "verify(bytes,bytes)(bool)"
+  args: ["0x000000000000000000000000b2b0a80b2fa3fc9ab1564a4faf013d4d6084b325b7ca7b2ccba7b09c142866a57cad0b800d7d19a1f8e9480aa7a7c58728e51b9a00000dd03c72cc9cf59c2cb0eb2113a9e5883a2f8fbc0a09306ad69a8eb50ab835fcda35795d8c6af6f3e1a0202c931fc6edc1503e11422e3ab1d1fe5b3e85cf5452af441c1311d4496959cf6f15081c2343b840dacd9564c7d134cd419e367351b33988882b10d2221f431a2e0cf11a1ac1525ce521caa80426c055f86a0a5a83f60bebda1c810ac302f7f8acdfd176b6d1cdfce6d0aca11c8b303c74ef14f6b4dd18b253067f61d4ec6948e5fb97def8704331469e0b83d3b1fbaa9185bdd212f4804d82461c", "0x0300000dd0000003c4000000000000000000000000b833e8137fedf80de7e908dc6fea43a029142f20000000010000000000000000000000003c43c421f08e2a48889ea3f75a747b7a7a366a0b0000000000000000000000009c8235dd14f1d8bf860d8004cae7ea9c98f336a300000000000000000000000000000000000000000000000000000000001460fc"]
+  reverts: true
+  says: "with one digit of one signature changed, the message is refused"
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: "delivery"
+  tx: "0xa65abd32cf8019f5cece87fe60076b1a3fe23398cec1e552e6408041c9e0133e"
+  to: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  ok: true
+  says: "the transaction that delivered the message succeeded"
+  for:
+  - evidence-2
+- id: "anyone-delivers"
+  source: "0x7b4d881c122a5e61adcffb56a2e3ce9927d53455"
+  file: "Mailbox.sol"
+  lines: [13115, 13119]
+  has: "function process(bytes calldata _metadata, bytes calldata _message)"
+  says: "any account can deliver a message through the Mailbox; no validator sends it"
+  for:
+  - what
+  - justification
+- id: "validator-1"
+  code: "0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36"
+  is: "empty"
+  says: "validator 1 has no code at the block"
+  for:
+  - notes
+- id: "validator-2"
+  code: "0x5450447aee7b544c462c9352bef7cad049b0c2dc"
+  is: "empty"
+  says: "validator 2 has no code at the block"
+  for:
+  - notes
+- id: "validator-3"
+  code: "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03"
+  is: "empty"
+  says: "validator 3 has no code at the block"
+  for:
+  - notes
+- id: "validator-4"
+  code: "0xcf0211fafbb91fd9d06d7e306b30032dc3a1934f"
+  is: "empty"
+  says: "validator 4 has no code at the block"
+  for:
+  - notes
+- id: "change"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 returns nothing for an account with real code unless that code vouches; an EIP-7702 delegation still recovers"
+  for:
+  - what
+  - justification
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: []
+---
+
+## What happens
+
+This Hyperlane module passes a message only with signatures from three of its four validators, fixed in its code. Once two of those accounts take real code, it refuses every message. The recipient cannot make a validator vouch, and routes that rely on it must move to a new one.
+
+## Evidence
+
+- [The module](https://etherscan.io/address/0x4272826fbec1bb0c1addffb7c2d056ae5ab9acf0#code) returns four validators and a threshold of three, which it reads from its own code; it has no owner.
+- [A delivered message](https://etherscan.io/tx/0xa65abd32cf8019f5cece87fe60076b1a3fe23398cec1e552e6408041c9e0133e) passes its check again at the block; with one digit of one signature changed, it is refused.
+- [The shared code](https://etherscan.io/address/0x5371942d3ed75b10d77f0f4184ddc85cc35a1420#code) recovers each signature with ECDSA, compares it with the listed validators and refuses the message when one does not match.
+
+## Reviewer notes
+
+### Mechanism
+
+The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers three signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 964 for recipient 0x3c43c421f08e2a48889ea3f75a747b7a7a366a0b. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
+
+### Checks
+
+- eth_getCode at block 26,690,000: 310 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; the check `clone` shows a fixed implementation
+- owner() and admin() at block 26,690,000: no answer
+- Sourcify and Routescan for 0x4272826fbec1bb0c1addffb7c2d056ae5ab9acf0: not verified
+- value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: ERC-1271: verify only calls ecrecover.
+- Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
+- Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,684,032.
+
+### Questions
+
+- Which routes name this module now, and which team runs them? The recipient of the re-run message is only one of them.
+
+### History
+
+- 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.

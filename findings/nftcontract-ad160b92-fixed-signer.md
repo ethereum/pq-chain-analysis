@@ -4,7 +4,8 @@ format: 2
 title: Presale mints stop if the fixed presale authority takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Presale mints need a fixed authority signature; if that account takes real code, presaleMint reverts.
+justification: If the fixed authority's account takes real code, buyers lose presale mints; they cannot make it vouch
+  or replace it.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Deploy a new sale with a replaceable presale authority before the authority's account takes real code.
 evidence_level: source
 checks:
@@ -32,19 +34,22 @@ checks:
   file: contracts/NFTContract.sol
   line: 42
   has: '0x09B49f49767f44908ccD4c1F9A154DE3b30066d3'
-  says: the presale authority is the constant 0x09b49f49
+  says: the presale authority is the constant 0x09b49f49; no direct call replaces it
   for:
   - action
   - evidence-1
   - justification
+  - notes
   - what
 - id: presale-mint
   source: '0xad160b92e5c27ee2e0aa1c9ab0379230b01a0dbe'
   file: contracts/NFTContract.sol
   line: 168
   has: function presaleMint(
-  says: presaleMint is the signed presale entry point
+  says: presaleMint is the signed presale entry point the buyer sends
   for:
+  - justification
+  - notes
   - what
 - id: recover
   source: '0xad160b92e5c27ee2e0aa1c9ab0379230b01a0dbe'
@@ -182,12 +187,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source checks show the constant presale authority, ECDSA-only recovery, and the owner-reopenable paused presale; PQ-17 fits and no duplicate."
   claims: "92e082280e8f62629483d1b212404908f906b68084c45949d98f716c4311bacb"
+- who: "skylenet:T-01a2a52c-8788-7331-be3f-c8a36973e07e, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _PRESALE_AUTHORITY is a constant (NFTContract.sol:42) and presaleMint requires its ECDSA signature; buyers lose the mint, the authority does not, and no direct call replaces it."
+  claims: "a30d3b7df0f80aba30c8f1d4c83f787ed3c2d642dd38a3ee516210a37ab9309c"
 related: []
 ---
 
 ## What happens
 
-This NFT sale's presaleMint needs a signature from constant authority 0x09B49f49. Recovery is ECDSA only and never asks that account; the owner can reopen the paused presale. If the authority takes real code, presaleMint reverts; the unsigned saleMint still works.
+This sale's presaleMint needs constant authority 0x09B49f49's ECDSA signature, never asking its account. The owner can reopen it. If the authority takes real code, buyers lose the mint; it does not, they cannot make it vouch, and no direct call replaces it. The unsigned saleMint works.
 
 ## Evidence
 
@@ -198,13 +209,13 @@ This NFT sale's presaleMint needs a signature from constant authority 0x09B49f49
 
 ### Mechanism
 
-NFTContract is not a proxy and has no upgrade selector. _PRESALE_AUTHORITY is a private constant 0x09B49f49767f44908ccD4c1F9A154DE3b30066d3 (NFTContract.sol 41-42). presaleMint (168-213) rejects when mintPaused is true or block.timestamp is outside [presale1Start, saleStart), then requires keccak256(abi.encodePacked(msg.sender, isPhase1)).toEthSignedMessageHash().recover(signature) to equal _PRESALE_AUTHORITY (186-189), using solady ECDSA (ecrecover). No ERC-1271 path. At block 26,438,999 conf() returns presale1Start 1702818000, presale2Start 1702823400, saleStart 1702827000 (December 2023), prices 0.015/0.015/0.016 ETH, max mints 2/3/5 and mintPaused true; the owner 0x1b6af8b8 (live EOA, nonce 10) can call setConf (84-90) to set new times and unpause. saleMint (221-253) needs no signature. The authority 0x09b49f49 has no code and nonce 0. The contract holds 0.0127987 ETH and a priced token; the owner is a caller and can run shareETHSalesPart (SharesDistributor.sol 60-77) to distribute sale proceeds.
+NFTContract is not a proxy and has no upgrade selector. _PRESALE_AUTHORITY is a private constant 0x09B49f49767f44908ccD4c1F9A154DE3b30066d3 (NFTContract.sol 41-42). presaleMint (168-213) rejects when mintPaused is true or block.timestamp is outside [presale1Start, saleStart), then requires keccak256(abi.encodePacked(msg.sender, isPhase1)).toEthSignedMessageHash().recover(signature) to equal _PRESALE_AUTHORITY (186-189), using solady ECDSA (ecrecover). No ERC-1271 path. At block 26,438,999 conf() returns presale1Start 1702818000, presale2Start 1702823400, saleStart 1702827000 (December 2023), prices 0.015/0.015/0.016 ETH, max mints 2/3/5 and mintPaused true; the owner 0x1b6af8b8 (live EOA, nonce 10) can call setConf (84-90) to set new times and unpause. saleMint (221-253) needs no signature. The authority 0x09b49f49 has no code and nonce 0. The contract holds 0.0127987 ETH and a priced token; the owner is a caller and can run shareETHSalesPart (SharesDistributor.sol 60-77) to distribute sale proceeds. Amended text: the buyer sends presaleMint with the constant authority's signature and loses the mint when the authority's account takes real code; the authority does not lose and the buyer cannot make it vouch. The authority is a constant and no direct call replaces it: unfixed third-party. The unsigned saleMint remains.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the source and bytecode have no isValidSignature path; solady ECDSA.recover is the only check.
-- Ruled out: A key setter: _PRESALE_AUTHORITY is a constant in the code; only a new deployment replaces it.
+- Ruled out: A key setter or direct call replacing the authority: _PRESALE_AUTHORITY is a constant in the code; only a new deployment replaces it.
 - Ruled out: A direct unsigned presale path: presaleMint always recovers and compares the signature; saleMint is a separate public-sale function.
 - Ruled out: The path is dormant but reopenable: mintPaused is true and the window ended in 2023, but the live owner can setConf to reopen it.
 
@@ -212,3 +223,4 @@ NFTContract is not a proxy and has no upgrade selector. _PRESALE_AUTHORITY is a 
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4942: unfixed third-party: the buyer sends presaleMint and loses the mint; the constant authority has no setter and cannot be made to vouch.
