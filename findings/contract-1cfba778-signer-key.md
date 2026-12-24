@@ -2,7 +2,7 @@
 id: contract-1cfba778-signer-key
 format: 2
 title: "Bridge mints wrapped tokens on its wallet key's forgeable signature"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key mints wrapped tokens; the bridge wallet can upgrade the contract."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x2d2ebda4332b80450d3acb461879cc5964d30b25"
 value:
   usd: 6
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -98,12 +98,46 @@ checks:
   reverts: true
   says: "the same upgrade fails from another account"
   for: [evidence-2, justification, action, notes, what]
+- id: "signed-claim"
+  call: "0x1cfba7788638151f5f14c1cbb9b8593d2a511b5d"
+  data: "0x26073e6700000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000003e8000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000774782d3432343200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004194523a5c6a242088024c808a7e9daa86e48599c0e4b5107ff083d2842390317a7a356e960df3426b02468ff73881c9af6214e8135602775fe35e1d20f71b19e61c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  override: {"0x1cfba7788638151f5f14c1cbb9b8593d2a511b5d": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000000": "0x581355bfab99f8e8d3929a6ed2431ca38735c2fd438e2caa23f094191d89675b"}}}
+  is: "0x"
+  says: "a claim minting 1,000 units of a wrapped token to 0x...beef, signed by a test key stored as bridge wallet, passes"
+  for: [what, evidence-1, justification]
+- id: "signed-claim-refused"
+  call: "0x1cfba7788638151f5f14c1cbb9b8593d2a511b5d"
+  data: "0x26073e6700000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000003e8000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000774782d3432343200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004194523a5c6a242088024c808a7e9daa86e48599c0e4b5107ff083d2842390317a7a356e960df3426b02468ff73881c9af6214e8135602775fe35e1d20f71b19e61c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x8baa579f"
+  says: "the same claim reverts with InvalidSignature while the real bridge wallet is stored"
+  for: [what, evidence-1]
+- id: "eth"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x1cfba7788638151f5f14c1cbb9b8593d2a511b5d"]
+  is: 4140440000000000
+  says: "the bridge holds 0.00414044 ETH"
+  for: [what, whose]
+- id: "lock-in"
+  tx: "0x0a33d158aaeeb6b2a7337d9661cb06fdadd958e568414417d42cd6ff959d5fe2"
+  to: "0x1cfba7788638151f5f14c1cbb9b8593d2a511b5d"
+  ok: true
+  says: "the first ETH came in with another account's call to the bridge itself (0x81548319), in block 24,899,760"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa28-c532-748a-bf58-95125984e053, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signed-claim mints on a test key stored as bridge wallet and signed-claim-refused reverts with the real one; setter and do-upgrade show the same wallet replaces the key or the code"
+  claims: "135942c4e9e76ad98c94989f7e6f7d5a898a72793d4f1685c36cc36d82cefaca"
 related:
 - contract-1cfba778-rotate-signer-before-migrating
 ---
@@ -121,7 +155,7 @@ This bridge mints wrapped tokens on a claim signed with ECDSA by one stored key,
 
 ### Mechanism
 
-The proxy runs unverified code at 0xfb9777e2. claim(string,uint256,address,uint256,uint8,bytes) hashes its arguments with the contract and chain id, recovers with ECDSA, compares with slot 0 and mints the wrapped token. releaseETH, releaseToken, setBridgeWallet and upgradeToAndCall accept only the bridge wallet as caller. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade, by that same wallet while only it has the key.
+The proxy runs unverified code at 0xfb9777e2. claim(string,uint256,address,uint256,uint8,bytes) hashes abi.encode of its arguments with the contract and chain id under the eth_sign prefix, recovers with ECDSA, compares with slot 0 and mints the wrapped token. releaseETH, releaseToken, setBridgeWallet and upgradeToAndCall accept only the bridge wallet as caller. The ETH it holds came in with users' calls to the bridge, the first in block 24,899,760. Rated MEDIUM (exposure rubric, step 3): the fix is an upgrade, by that same wallet while only it has the key.
 
 ### Checks
 
@@ -137,3 +171,4 @@ The proxy runs unverified code at 0xfb9777e2. claim(string,uint256,address,uint2
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: checked by a second reader with a claim signed by a test key; whose set to users (locked ETH); MEDIUM kept.
