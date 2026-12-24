@@ -68,20 +68,20 @@ checks:
   for:
   - evidence-1
 - id: "sel-verify"
-  selector: "0x7579581472a50a7bc74be958029140e12935a087"
+  selector: "0x8880af11c30353afd604cb43f9ef8875fc3f7c21"
   fn: "verifySignatures(bytes[],(uint8,uint8,uint64,uint8,bytes))"
   says: "the code has the committee's signature check"
   for:
   - evidence-2
   - what
 - id: "sel-blocklist"
-  selector: "0x7579581472a50a7bc74be958029140e12935a087"
+  selector: "0x8880af11c30353afd604cb43f9ef8875fc3f7c21"
   fn: "updateBlocklistWithSignatures(bytes[],(uint8,uint8,uint64,uint8,bytes))"
   says: "the code has the signed blocklist update"
   for:
   - evidence-2
 - id: "sel-upgrade"
-  selector: "0x7579581472a50a7bc74be958029140e12935a087"
+  selector: "0x8880af11c30353afd604cb43f9ef8875fc3f7c21"
   fn: "upgradeWithSignatures(bytes[],(uint8,uint8,uint64,uint8,bytes))"
   says: "the code has the committee-signed upgrade"
   for:
@@ -113,13 +113,13 @@ This contract checks the committee signatures that the Sui bridge needs to relea
 ## Evidence
 
 - [The bridge](https://etherscan.io/address/0xa5b1f063134d75fa1a292d3a60eb81fc6f51e768) checks its signatures here; its vault holds USDT, USDC and WETH.
-- The [unverified code](https://etherscan.io/address/0x7579581472a50a7bc74be958029140e12935a087#code) has the entry points of the Sui bridge's open-source committee, which recovers each signer with ECDSA.
+- The [unverified code](https://etherscan.io/address/0x8880af11c30353afd604cb43f9ef8875fc3f7c21#code) it runs has the entry points of the Sui bridge's open-source committee, which recovers each signer with ECDSA.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The proxy runs implementation 0x7579…a087, unverified. Its dispatcher has the selectors of MystenLabs' BridgeCommittee (verifySignatures, updateBlocklistWithSignatures, upgradeWithSignatures with the bridge Message struct, committeeStake, committeeIndex, blocklist, config, initialize, initializeConfig, upgradeToAndCall), so that open source is the lead for the logic. verifySignatures recovers each signature with ECDSA.tryRecover, refuses a blocklisted signer or one with no stake, and sums stake against the message's required stake. The bridge at 0xa5b1…e768 names this address as its committee. Members are set only by initialize, which is locked (initializer slot is 1); updateBlocklistWithSignatures only blocks or unblocks members; a new key needs upgradeWithSignatures, signed by the committee, which installs new code. Rated MEDIUM (exposure rubric, step 3): an upgrade that the committee signs.
+The proxy runs 0x8880af11 since block 26,524,881, unverified code whose dispatcher has the selectors of MystenLabs' BridgeCommittee: verifySignatures, updateBlocklistWithSignatures and upgradeWithSignatures. In that source each signature is recovered with ECDSA and the signer's stake is added; members are set once, by initialize, and an upgrade needs committee signatures. The bridge 0xa5b1f063 asks this address to check each release from its vault 0x8e9dd3e3. Rated MEDIUM (exposure rubric, step 3): an upgrade that the committee signs.
 
 ### Checks
 
