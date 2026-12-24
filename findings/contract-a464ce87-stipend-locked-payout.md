@@ -2,7 +2,7 @@
 id: contract-a464ce87-stipend-locked-payout
 format: 2
 title: 'Coin game pays winners only by a transfer its owner sends'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner pays a winning bet, by transfer; a coded winner makes the call revert and can''t claim its win.'
 category: migration-notice
@@ -72,6 +72,13 @@ checks:
   is: 259
   says: 'the last round is 259'
   for: [evidence-2, notes]
+- id: owner-takes
+  call: '0xa464ce87d6ae47c23254f9bb431274cdc4164625'
+  data: '0x5e318e07000000000000000000000000000000000000000000000000025203839e720000'
+  from: '0x3fb8e882a6372fb9438b419c043f546e49383d4b'
+  is: '0x'
+  says: 'the owner''s withdrawFees can take 0.1672 ETH, nearly the whole balance, at the block'
+  for: [notes]
 - id: payee-code
   code: '0x72e2d1a26e9369cd22b5c6bc9a41f6867b39a460'
   is: empty
@@ -89,7 +96,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a631-5b89-72d1-9867-e512c78ced02, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pay is owner-only and reverts on a refused transfer (push-coded); the ABI has no bettor claim; owner-takes shows withdrawFees reaches the whole balance"
+  claims: "3a9541076eb536a8adbe970ba0b35e655472c71ba26c03b66e62274c5aa8a9ee"
 related: []
 ---
 
@@ -106,7 +119,7 @@ Players bet on heads or tails in this game, and its owner then pays each winning
 
 ### Mechanism
 
-Etherscan's verified source: sendBet stores a bet and its bettor (line 1184). startSettlementProcess, onlyOwner, closes the round, and pay(round, bet), onlyOwner, pays one bet with transfer (line 1238). A refusal reverts that call only; other bets can still be paid.
+Etherscan's verified source: sendBet stores a bet and its bettor (line 1184). startSettlementProcess, onlyOwner, closes the round, and pay(round, bet), onlyOwner, pays one bet with transfer (line 1238). A refusal reverts that call only; other bets can still be paid. The owner's withdrawFees can take nearly the whole balance, an unpaid win included; nothing obliges it to pay a winner.
 
 At the block: balance 0.1673 ETH, round 259 settled in block 5,648,494 (May 2018). The owner is 0x3fb8e882. New rounds need the owner to open them and an outside random-number service to answer. The simulated payee is 0x72e2d1a2 (no code); whether its side won that round is not checked, because the code doesn't check it either.
 
@@ -115,9 +128,10 @@ At the block: balance 0.1673 ETH, round 259 settled in block 5,648,494 (May 2018
 - Header facts: this address alone, at block 26,660,000.
 - Source: Etherscan shows verified source; Sourcify has none, so the card rests on the node's reads and the line numbers refer to Etherscan's text.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
-- Ruled out: a claim by the bettor: none.
+- Ruled out: a claim by the bettor: none; the published ABI has no such function.
 
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5021: confirmed by a second reader; the owner's withdrawal of the balance read at the block and noted.

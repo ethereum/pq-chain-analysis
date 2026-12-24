@@ -2,7 +2,7 @@
 id: contract-06464ced-stipend-locked-payout
 format: 2
 title: 'A second offers contract refunds bidders by a send that anyone triggers'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Anyone may clear an expired offer; a coded bidder''s refund goes to the operator''s lost-and-found, not to the bidder.'
 category: migration-notice
@@ -87,7 +87,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a631-5b89-72d1-9867-e512c78ced02, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-coded: a third party's batchRemoveExpired succeeds and the coded bidder gets nothing; same reading as the confirmed offers-57831a0c card"
+  claims: "6ddf9e7a3d80fca9cad740a0e7e36fa3f86112a0714d37b3358b8911c38484cf"
 related:
 - offers-57831a0c-stipend-locked-payout
 ---
@@ -122,3 +128,4 @@ At the block: balance 0.02 ETH, offers open for tokens 573, 1480, 2211 and 3880,
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes: anyone can clear its four expired offers.
+- 2026-12-24: #5021: confirmed by a second reader: the payout path, its sender and what a refusal leaves read again; every check re-run on the node at the block.

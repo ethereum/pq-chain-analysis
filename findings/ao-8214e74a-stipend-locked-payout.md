@@ -2,7 +2,7 @@
 id: ao-8214e74a-stipend-locked-payout
 format: 2
 title: 'AO pays its listed recipients only by sends its administrators trigger'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only administrators pay out, by unchecked send; a coded recipient is passed over and can''t claim its share.'
 category: migration-notice
@@ -111,7 +111,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a631-5b89-72d1-9867-e512c78ced02, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payout is admin-only and its send result is ignored (line 332); push-coded pays nothing and succeeds; no other ETH exit in the source"
+  claims: "c952f431b67d057d982e60a331d16ed0e614c928afb8c8cb3c86e990d871c50b"
 related: []
 ---
 
@@ -144,3 +150,4 @@ At the block: balance 0.0144 ETH, payKeyIndex 4746, payValue 1.332 ETH. The shar
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes: its last payout stopped before the end of the list.
+- 2026-12-24: #5021: confirmed by a second reader: the payout path, its sender and what a refusal leaves read again; every check re-run on the node at the block.

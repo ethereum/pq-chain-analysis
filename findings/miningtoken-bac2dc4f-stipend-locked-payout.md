@@ -2,7 +2,7 @@
 id: miningtoken-bac2dc4f-stipend-locked-payout
 format: 2
 title: 'One holder''s code locks the mining payouts of all token holders'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Only the owner pays holders, all in one call by transfer; one coded holder makes the payout revert for everyone.'
 category: migration-notice
@@ -92,7 +92,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a631-5b89-72d1-9867-e512c78ced02, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: getPayout (line 190) pays every holder by transfer in one loop; push-coded reverts; a holder with no tokens is skipped, as the notes say"
+  claims: "1c92526ceeb425d22329e4b25943da67badb2aad9a4d52490ce07be6e81d5179"
 related: []
 ---
 
@@ -125,3 +131,4 @@ At the block: balance 0.2 ETH, owner 0xe53408a5. The last payout was in block 8,
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5021: confirmed by a second reader: the payout path, its sender and what a refusal leaves read again; every check re-run on the node at the block.

@@ -2,7 +2,7 @@
 id: contract-b17e3a56-stipend-locked-payout
 format: 2
 title: 'One payee''s code locks the whole team''s share of an NFT sale'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The owner pays all fixed shares in one call by transfer; one coded payee makes it revert, so nobody is paid.'
 category: migration-notice
@@ -86,7 +86,13 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a631-5b89-72d1-9867-e512c78ced02, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: push-coded at the state before the real payout reverts withdrawAll; the runtime code has two stipend transfers in it and no other value-sending path"
+  claims: "e6db3e500ebe73b30584522ac280b549a0f9491356d94773db3e9395c26b48db"
 related: []
 ---
 
@@ -119,3 +125,4 @@ At the block: balance 0.12 ETH, 4 payees. The replayed withdrawal was in block 1
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 0.1 to 1 ETH.
+- 2026-12-24: #5021: confirmed by a second reader: the payout path, its sender and what a refusal leaves read again; every check re-run on the node at the block.
