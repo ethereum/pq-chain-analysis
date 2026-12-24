@@ -143,6 +143,13 @@ checks:
   - evidence-1
   - notes
 
+- id: head-code
+  code: '0x779677c15162419b30ec8220236ad7151b872411'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -155,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The bytecode gate on unstake and migrate, the delegated staker's refusal and the LP balance re-run at the block; no other call returns a stake."
   claims: "8d5c198b73e36fa71162a2485453bed5e92f84771d756adc9a417e95d4648d2a"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "54bb993151a74c7bfdfa8ed1f692d16326141844f3b2be9d94ae6affa1cab97e"
 related: []
 ---
 
@@ -173,7 +186,7 @@ This pool keeps the LP tokens that users stake and gives them back only to the s
 
 The source is not verified. unstake(address,uint256) (0xc2a672e0) requires that the caller has no code ("Please use your individual account") and pays the caller's recorded stake. migrate(address), which moves a stake to a follow-up contract, carries the same check. stake(address,uint256) does not, so an account with code can put tokens in and not take them out.
 
-At the block, 35 accounts have a stake, 195.948 LP tokens of 0xaeaf0c8f in all; 7 of them have code, all of it EIP-7702 delegations, with 24.13 LP tokens. The contract holds 195.948 LP tokens. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 35 accounts have a stake, 195.948 LP tokens of 0xaeaf0c8f in all; 7 of them have code, all of it EIP-7702 delegations, with 24.13 LP tokens. The contract holds 195.948 LP tokens. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 7 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -186,3 +199,4 @@ At the block, 35 accounts have a stake, 195.948 LP tokens of 0xaeaf0c8f in all; 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

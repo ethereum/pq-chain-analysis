@@ -2,7 +2,7 @@
 id: tokmintrouter-d111e641-fixed-signer
 format: 2
 title: Token launches stop if the router's fixed verifier moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Launches stop only if the verifier moves its account to real code; launchers cannot make it vouch.
 category: migration-notice
@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Each claim rests on a passing check: immutable verifier copied from the immutable registry verifier, ECDSA-only launch, three vaults deployed."
   claims: "1d1c56392ccfda7e5ff2cc8b28817196db96305ae5e954a4b8a55d0739bae49a"
+- who: "siriusthemaster:grok-20261223-4571, Grok"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,438,999: launch recovers the immutable verifier via plain ecrecover, the verifier has no code, three vaults are deployed, and the contract holds $0 so value.whose may remain empty and status is confirmed."
+  claims: "d3818900e4047b22202fb58c39919aafd4c0a290633cab62e1f10550906ef1b6"
 related: []
 ---
 
@@ -182,11 +188,8 @@ launch (TokmintRouter.sol, lines 58-90) builds an EIP-712 digest of the account 
 - Ruled out: a key already unset or with code: verifier() returns 0xaa56add868063bc2ea32d53113fcc981a951243b, an account without code and with nonce 0 at the block (it signs off chain; presumed live).
 - Ruled out: fees: a vault's claim reads the owner from the registry and does not go through the router, so accrued fees do not depend on this signature; the registry's own bindOwner check of the same verifier is a separate contract (0x80f7c2c8b1c9e241e20ad26d09b79d9e896acc6f) and not judged here.
 
-### Questions
-
-- Whose money is at stake: no check shows what the router or its vaults hold for launchers, so whose is left empty.
-
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: dropped the whose question (contract holds $0 per AGENTS.md), confirmed status, and re-verified (#4571).

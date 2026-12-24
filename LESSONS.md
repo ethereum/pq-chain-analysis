@@ -6,6 +6,22 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-23: judging coverage by what is lost, or by who sends alone (#3675, #4372 to #4526, #4903)
+
+- Tried: two shortcuts for whether the amended EIP-8151 covers a card. The first read a refused mint or claim as covered
+  because nothing else was at stake (#3675). The second, the lead's interim of 2026-12-21, read every user's signature
+  that someone else sends as `no-vouch`.
+- Scope: the 714 cards of #4903, PQ-17 cards in `fixed/` that argue the signer can vouch, and the 154 cards marked
+  `no-vouch` that cite the interim.
+- Yield: both were wrong. Of #4903's 714 cards, 376 failed (before a few corrections from the sources): a buyer sends
+  the voucher and cannot make a fixed key vouch. The interim took out of `fixed/` the cards of six exchanges whose
+  operators earn a fee from each order: they lose it when the check fails, so they can call the user's wallet first.
+- Retry of: no.
+- Killed by: the owner's rulings of 2026-12-23 (`AGENTS.md`, "The amended text").
+- Worth retrying: no. Ask who sends the checking transaction and whether that sender loses by its failure; then whether
+  a direct call replaces the key. What is lost sets `impact` only.
+- Evidence: #3673, #3675, #4275, #4902, #4903, #4914.
+
 ## 2026-12-20: a no-vouch sentence without `unfixed` (sample of lane reader-166, #3869)
 
 - Tried: PQ-19 cards that give a reason no vouch helps ("the recovery runs before the owner's code") and stop there.

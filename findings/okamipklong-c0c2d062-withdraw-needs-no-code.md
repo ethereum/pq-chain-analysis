@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 15925
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -229,6 +229,51 @@ checks:
   says: this ETH send pays the paired game the devs set, not a player
   for:
   - notes
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b60a3606051116100b0577f630664340000000000000000000000000000000000000000000000000000000061010052606051610104526000610200526000610220526000610240526060610200602461010073c0c2d062306fe840e11f7fcf394df831a09ef20c5afa156100aa5761020051610220510161024051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x000000000000000000000000000000000000000000000000000000000000004800000000000000000000000000000000000000000000000098c290dcade06af6'
+  says: 'a loop over all 163 player ids: 72 have vaults, 11.0075 ETH in all'
+  for:
+  - whose
+  - notes
+- id: operator-1
+  call: '0xc0c2d062306fe840e11f7fcf394df831a09ef20c'
+  data: '0x630664340000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000171790c951d377b1'
+  says: player 1 is 0x008d20ea, whose vaults add up to 1.6640 ETH
+  for:
+  - whose
+  - notes
+- id: operator-1-book
+  call: '0xc4665811782e94d0f496c715ca38d02dc687f982'
+  data: '0x10f01eba000000000000000000000000008d20ea31021bb4c93f3051ad7763523bbb0481'
+  at: 6199146
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: 0x008d20ea is player 1 from the block that created the player book
+  for:
+  - whose
+  - notes
+- id: operator-10
+  call: '0xc0c2d062306fe840e11f7fcf394df831a09ef20c'
+  data: '0x63066434000000000000000000000000000000000000000000000000000000000000000a'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000175824c1b00df1f1'
+  says: player 10 is 0xce7aed49, whose vaults add up to 1.6821 ETH
+  for:
+  - whose
+  - notes
+- id: operator-10-book
+  call: '0xc4665811782e94d0f496c715ca38d02dc687f982'
+  data: '0x10f01eba000000000000000000000000ce7aed496f69e2afdb99979952d9be8a38ad941d'
+  at: 6199146
+  is: '0x000000000000000000000000000000000000000000000000000000000000000a'
+  says: 0xce7aed49 is player 10 from the block that created the player book
+  for:
+  - whose
+  - notes
 sources:
 - who: "skylenet:T-01a2824c-d277-7730-9dc6-3e689894cfad, DeepSeek"
   date: 2026-12-18
@@ -241,6 +286,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isHuman (728-729) gates withdraw (896-898), the only payout to a player (928, 957); other sends go to fee contracts and the dev-set paired game (1622, 1817); node: WETH and 7702 account revert"
   claims: "5023cf8f89b49385a7d75681ede5108548cf611df47110e32856f82f2db1a7f4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read; whose users to mixed, by the operator's own accounts."
+  claims: "bb19ca1ce574ea6eebd76b20da4cc34a74f4322bf3b771b5a6723c28bcf276a7"
 related: []
 ---
 
@@ -264,8 +315,10 @@ withdraw (lines 896-898) carries isHuman, which reads the caller's code size (li
 
 - Header facts: this address alone, at block 26,653,800.
 - At block 26,653,800: withdraw called from WETH reverts with "sorry humans only"; from player 10 (0xce7aed496f69e2afdb99979952d9be8a38ad941d), which has no code and has sent 6 transactions, it succeeds. The player's vaults: 1.6821 ETH.
+- Whose: the operator's own accounts, registered as the player book was created: player 1 (0x008d20ea, 1.6640 ETH), player 10 (0xce7aed49, 1.6821 ETH). Together 3.3461 ETH, 30.4% of the 11.0076 ETH held, so mixed. All 163 player ids were read.
 
 ### History
 
 - 2026-12-18: filed from a scan of verified sources for caller code-size gates (#3427).
 - 2026-12-18: confirmed by a second reader.
+- 2026-12-23: #4849: every player read; `whose` users to mixed, by the operator's own accounts.

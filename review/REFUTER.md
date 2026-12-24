@@ -62,7 +62,10 @@ header facts of an unused implementation, is wrong. A dormant contract that a li
 that states the dormancy. An Oraclize-dependent card must say the oracle has looked silent since early 2022. When the
 only ETH exit is a 2,300-gas transfer, impact is `funds-locked` only when someone other than the holder sends the push
 and does not lose by its failure, or the receive code cannot take the stipend even when warm (`AGENTS.md`,
-"Severity"). A team multisig changing a setting is LOW; a wallet
+"Severity"). A removal that rests on this address not being in use, or on its own state (`It rests on`), names the live
+addresses that run its code, or none: hold that list against the dossier's `copies`, `scan` and `dependents` (the
+`live-copies` attempt); a live address it leaves out, or a removal that says it rests on the code when it rests on this
+address, is an objection. A team multisig changing a setting is LOW; a wallet
 is rated alone, never as its family. When the dossier's `scan.implementation_of` is empty, no proxy in the study's
 table points at this address, and the `proxies` attempt may be `tried-holds` on that alone (say so in its note; no
 check needed). A PQ-1 or PQ-2 fix must stop accepting ECDSA for owners whose accounts have code; reordering the checks

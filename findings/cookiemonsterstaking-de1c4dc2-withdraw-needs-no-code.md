@@ -175,6 +175,13 @@ checks:
   says: the owner's rescue waits until two hours after the reward period
   for:
   - notes
+- id: head-code
+  code: '0x2b97eb170a57fa2b5ea499b9f0176ef587c6f54d'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -187,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and emergencyWithdraw, the delegated staker's refusal, the 42,560,612,638.7 COOKIE held and every holder's code re-run at the block."
   claims: "dd5061c665bcdd3713e8480803523901d3465c91bbda61bd9d9996acf3ae20dc"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "ce1cbacbbafb7f451d19326d5c9ae1592e177b97029341ba0e664941b5860c4d"
 related: []
 ---
 
@@ -205,7 +218,7 @@ This COOKIE staking pool keeps the COOKIE that users put in and gives it back on
 
 withdraw and emergencyWithdraw carry a check that reads the caller's code size, and pay only the caller. The owner can take any token out with recoverERC20 two hours after the reward period, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 15 accounts have a stake, 31,655,565,814.65 COOKIE in all; 1 of them has code, all of it EIP-7702 delegations, with 376,051,001 COOKIE. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 15 accounts have a stake, 31,655,565,814.65 COOKIE in all; 1 of them has code, all of it EIP-7702 delegations, with 376,051,001 COOKIE. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), the refused account still has an EIP-7702 delegation (0xef0100), clearable with its key; none has other code.
 
 ### Checks
 
@@ -218,3 +231,4 @@ At the block, 15 accounts have a stake, 31,655,565,814.65 COOKIE in all; 1 of th
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

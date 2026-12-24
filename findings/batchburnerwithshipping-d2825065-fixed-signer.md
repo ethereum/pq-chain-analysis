@@ -4,8 +4,7 @@ format: 2
 title: Users cannot burn and ship NFTs if the backend signer takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Orders need a fixed backend signature; if that account takes real code, every burn-and-ship order
-  reverts.
+justification: 'If the fixed backend signer takes real code, users lose the burn-and-ship order; they cannot make it vouch.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Deploy a new burner with a replaceable signer before the backend signer's account takes real code.
 evidence_level: source
 checks:
@@ -119,6 +119,16 @@ checks:
   for:
   - evidence-2
   - what
+- id: "who-sends"
+  source: "0xd28250657b3715a86a8bf9bd8fba89fd2cf14148"
+  file: "src/extensions/BatchBurnerShipping.sol"
+  lines: [94, 112]
+  has: "msg.sender,"
+  says: "the order is external, and the signed hash names its sender: the user sends it"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -150,12 +160,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source checks show the constructor-set trustedSigner, ECDSA-only order recovery, and the fee-and-burn order path; PQ-17 fits and no duplicate."
   claims: "37f282a0cdf13699e08553e8be6c7d7f9731b4308aa04491349bc7def22a1ac3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the hash names msg.sender, so the user sends the order and loses it; trustedSigner is set only in the constructor"
+  claims: "3ee4652e699d7da71bdf5686360448b159f787038eca3acc0fc2e8cd706876b9"
 related: []
 ---
 
 ## What happens
 
-This burner burns users' NFTs and charges a shipping fee for orders signed by fixed signer 0x48E92527. The constructor sets that signer once; orders recover it with ECDSA only and never ask its account. If the signer takes real code, every burn-and-ship order reverts and users keep their NFTs.
+This burner burns users' NFTs and charges a shipping fee for orders signed by a signer that the constructor sets once. If the signer's account takes real code, every order reverts: users lose the shipment but keep their NFTs, the signer does not lose, and users cannot make it vouch.
 
 ## Evidence
 
@@ -166,7 +182,7 @@ This burner burns users' NFTs and charges a shipping fee for orders signed by fi
 
 ### Mechanism
 
-BatchBurnerWithShipping is not a proxy and has no upgrade selector. Its constructor sets the immutable trustedSigner (BatchBurnerShipping.sol 64-72); no function assigns it again. batchBurnWithShipping (86-176) requires an unexpired order, hashes the caller, NFT contract, token ids, payment token, shipping amount, expiry, chain id, this address and orderId, prepends the Ethereum signed message prefix, recovers the signer with OpenZeppelin ECDSA.recover (127-130) and requires it to equal trustedSigner (132). Passing transfers the shipping fee from the caller to feeRecipient (138-142), checks the caller owns or is approved for each NFT (152-160) and burns each token (161). The contract holds 0 ETH; owner is 0xeeaf52f5 (live EOA, nonce 48) and can only change feeRecipient or selfdestruct. The signer 0x48e92527 has no code and nonce 0 at the block.
+BatchBurnerWithShipping is not a proxy and has no upgrade selector. Its constructor sets the immutable trustedSigner (BatchBurnerShipping.sol 64-72); no function assigns it again. batchBurnWithShipping (86-176) requires an unexpired order, hashes the caller, NFT contract, token ids, payment token, shipping amount, expiry, chain id, this address and orderId, prepends the Ethereum signed message prefix, recovers the signer with OpenZeppelin ECDSA.recover (127-130) and requires it to equal trustedSigner (132). Passing transfers the shipping fee from the caller to feeRecipient (138-142), checks the caller owns or is approved for each NFT (152-160) and burns each token (161). The contract holds 0 ETH; owner is 0xeeaf52f5 (live EOA, nonce 48) and can only change feeRecipient or selfdestruct. The signer 0x48e92527 has no code and nonce 0 at the block. Amended text: the user sends the order (the signed hash names msg.sender, line 112) and loses it; the signer does not lose and the user cannot make it vouch: unfixed third-party.
 
 ### Checks
 
@@ -180,3 +196,4 @@ BatchBurnerWithShipping is not a proxy and has no upgrade selector. Its construc
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4883, #4903).

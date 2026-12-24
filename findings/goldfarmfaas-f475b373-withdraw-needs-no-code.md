@@ -150,6 +150,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0xdac269fc700c2c9ec831949afd1863c593c6832a'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -162,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on withdraw and exit, the delegated staker's refusal and the DIREWOLF balance re-run at the block; no other function returns the stake."
   claims: "3aa65b97705ae7c86dcebf05329d32b5a0ab397bfc90eb9f1790e292d9958237"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "11a155c5137d25f5f86c48db4c7dc4848717512bd0c96b2b7baba37a206a7c8d"
 related: []
 ---
 
@@ -180,7 +193,7 @@ This DIREWOLF farm keeps the DIREWOLF that users put in and gives it back only t
 
 withdraw carries a check that reads the caller's code size, and pays only the caller. exit calls withdraw, so it is refused too. The owner can take tokens out with emergencySaveLostTokens, so it could repay a refused user by hand; nothing obliges it to.
 
-At the block, 48 accounts have a stake, 35.55 trillion DIREWOLF in all; 2 of them have code, all of it EIP-7702 delegations, with 2.151 trillion DIREWOLF. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay.
+At the block, 48 accounts have a stake, 35.55 trillion DIREWOLF in all; 2 of them have code, all of it EIP-7702 delegations, with 2.151 trillion DIREWOLF. A delegated account can clear its delegation with its key and then withdraw; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 2 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -193,3 +206,4 @@ At the block, 48 accounts have a stake, 35.55 trillion DIREWOLF in all; 2 of the
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.

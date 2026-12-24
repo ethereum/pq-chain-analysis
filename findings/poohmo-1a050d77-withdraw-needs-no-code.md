@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 9044
-  whose: mixed
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -326,6 +326,33 @@ checks:
   for:
   - whose
   - notes
+- id: claims-total
+  call: '0x9999999999999999999999999999999999999999'
+  data: '0x00000000'
+  override:
+    '0x9999999999999999999999999999999999999999':
+      code: '0x60016060526000608052600060a0525b60ec606051116100b0577f6306643400000000000000000000000000000000000000000000000000000000610100526060516101045260006102005260006102205260006102405260606102006024610100731a050d77003caee532df18d04d86b99ca15bf9e85afa156100aa5761020051610220510161024051018060a0510160a05215156080510160805260605160010160605261000f565b60006000fd5b60406080f3'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000700000000000000000000000000000000000000000000000002b6fac355def0302'
+  says: 'a loop over all 236 players: 112 are owed 3.1299 ETH together'
+  for:
+  - whose
+  - notes
+- id: open-pot
+  call: '0x1a050d77003caee532df18d04d86b99ca15bf9e8'
+  data: '0x747dff42'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000699a72f7000000000000000000000000000000000000000000000000000000006999ca37000000000000000000000000000000000000000000000000000023efd78722a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: the sixth value, the open pot, is 0.000040 ETH
+  for:
+  - whose
+  - notes
+- id: buy-shares
+  source: '0x1a050d77003caee532df18d04d86b99ca15bf9e8'
+  file: POOHMO.sol
+  line: 1310
+  has: _eth.mul(14)
+  says: 14% comes off each buy before the pot; 1% to the operator and 10% for referrals are all that is paid of it
+  for:
+  - notes
 sources:
 - who: "CPerezz:01a28342, Claude"
   date: 2026-12-19
@@ -338,6 +365,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The node confirms the code-size and tx.origin gate on withdraw, its full payout, and the PlayerBook's write-once address; the round-end share to admin makes whose mixed."
   claims: "cac7ac3219ad35bd3555ddafb74017ed080bb864f276943b46e072944c7e1b33"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran and the changed claims follow from them: every player read; whose mixed to users; the ETH in no vault explained."
+  claims: "00474b8540103f3f9852461b1867658257f0117b2fadab9c32fdbcf064647a64"
 related: []
 ---
 
@@ -355,13 +388,16 @@ This FoMo3D-style game keeps players' winnings, dividends and referral rewards a
 
 ### Mechanism
 
-withdraw (POOHMO.sol lines 468-470) carries isHuman, which requires the caller to be the transaction's sender (line 203) and reads the code size of the caller, reverting unless it is zero (lines 201-202). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 500 and 529). A player's address comes from the PlayerBook at 0x9ffbbea8028165c97ba98a7e0dd367a2ce6788e2, set once by the constructor (line 172); the game holds it in slot 0 at the block. The game writes it itself only for a caller new to the game (lines 1077 and 1086); otherwise only the PlayerBook may set it (line 1041). The PlayerBook writes an address to an id only when it creates that id for a new address (PlayerBook.sol lines 344 and 348), so an id keeps the address it was created for. The other sends of ETH, in endRound, distributeExternal and potSwap (lines 1167, 1169, 1253, 1279 and 1295), pay admin and flushDivs only (admin is set at line 131; flushDivs is set in the constructor at line 171). When a round ends, a share of the pot goes to the operator (lines 1148, 1150, 1167 and 1169), so part of what the game holds is the operator's. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
+withdraw (POOHMO.sol lines 468-470) carries isHuman, which requires the caller to be the transaction's sender (line 203) and reads the code size of the caller, reverting unless it is zero (lines 201-202). withdraw pays the caller's own player id with plyr_[_pID].addr.transfer (lines 500 and 529). A player's address comes from the PlayerBook at 0x9ffbbea8028165c97ba98a7e0dd367a2ce6788e2, set once by the constructor (line 172); the game holds it in slot 0 at the block. The game writes it itself only for a caller new to the game (lines 1077 and 1086); otherwise only the PlayerBook may set it (line 1041). The PlayerBook writes an address to an id only when it creates that id for a new address (PlayerBook.sol lines 344 and 348), so an id keeps the address it was created for. The other sends of ETH, in endRound, distributeExternal and potSwap (lines 1167, 1169, 1253, 1279 and 1295), pay admin and flushDivs only (admin is set at line 131; flushDivs is set in the constructor at line 171). When a round ends, a share of the pot goes to the operator (lines 1148, 1150, 1167 and 1169); the open pot is under 0.0001 ETH, so almost none of the money is the operator's. An account that adopts code under EIP-8298 keeps it for good, so its vaults stay here. An EIP-7702 delegation reads as 23 bytes of code and is refused too.
 
 ### Checks
 
 - At block 26,663,900: withdraw called from WETH reverts; from player 124 (0xc9fb528e6e478d7c36dd66cebad79ee0b2c87ac9), which has no code and has sent 472 transactions, it succeeds. Its vaults: 2.989991 ETH. Player 48 (0x18a57da87a37eaad6e380afce94803a87e9b2446) already holds an EIP-7702 delegation and is refused today with 0.010049 ETH in its vaults; 6 delegated players with a balance in all.
+- Whose: the operator's part is 12% of the open pot (0.00004 ETH) plus nothing in its own accounts (0.0000 ETH): 0.00% of the 5.7736 ETH held, so users. Of 236 players, 112 are owed 3.1299 ETH.
+- The other 2.6437 ETH: line 1310 takes 14% off each buy, but 1% and 10% are all that is paid of it; the last 3% (of 88.12 ETH bought) is recorded nowhere, and nothing moves it.
 
 ### History
 
 - 2026-12-19: found as a selector cousin of carded PQ-26 games and read on #3658; scaffolded by tools/new_finding.py at block 26663900.
 - 2026-12-19: #3682: confirmed.
+- 2026-12-23: #4849: every player read; `whose` mixed to users; the ETH in no vault explained.

@@ -340,7 +340,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Edgeless's bankroll-lending contract (test token T-EDG): the lender signs a withdrawal, only a wallet the casino authorises can send it, and withdraw d"
   claims: "91650d406d29f8ae05f592c403eb9622e3195442fa6455986ddc90db6a4488dc"
-related: []
+related: [bankrolllending-f7a542a7-rotate-signer-before-migrating]
 ---
 
 ## What happens

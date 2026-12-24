@@ -27,8 +27,7 @@ value:
 activity: {}
 impact: liveness
 unfixed: third-party
-action: Keep the Fair.xyz signer account without real code, or upgrade the proxy to a new signer key before it takes
-  real code.
+action: "Keep the signer's account free of real code; else first upgrade to a new key, or call releaseSignature, which opens the mint to anyone."
 evidence_level: source
 checks:
 - id: signer
@@ -156,6 +155,7 @@ checks:
   is: true
   says: the owner holds the default admin role
   for:
+  - action
   - evidence-2
 - id: release
   source: '0xbcf7c21f35d2dc68271b9e61ce59f7b6fd17c57b'
@@ -166,6 +166,7 @@ checks:
   has: signatureReleased = true;
   says: a default admin can switch off the mint signature check
   for:
+  - action
   - notes
 - id: set-stages
   source: '0xbcf7c21f35d2dc68271b9e61ce59f7b6fd17c57b'
@@ -233,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint compares ECDSA with a signer constant and names no caller; the owner's UUPS upgrade replaces it; all 142 stages have ended and setStages opens new ones."
   claims: "956202683dc424f0345b843e24d7dee9fec8db4d6b45c05b1f7cfa52ed00b93b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseSignature (RugStubs.sol:446-451): only a default admin (the owner is one) sets signatureReleased, never unset; mint then skips the key check (604-615); no key is replaced"
+  claims: "023ac0e7c5baf43fbd93b76d791c592e5393fcf046a72ff92190b3085be8d039"
 related: []
 ---
 
@@ -263,3 +270,4 @@ mint (RugStubs.sol 577-656) has no caller check: the buyer sends it. While signa
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: the action names releaseSignature, an owner setting: it switches the signature check off and does not replace the key, so the card stays unfixed: third-party (lead, #4641).

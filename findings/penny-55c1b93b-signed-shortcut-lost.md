@@ -324,7 +324,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. PENNY: a holder signs a token action, only the stored validator can send it, and each act has a direct call: PQ-19, INFORMATIONAL, liveness, no-vouch."
   claims: "ba08acdee7b0c3c19a289b684ee3a3e2b055649b63ead95723ae38c1f8595569"
-related: []
+related: [penny-55c1b93b-rotate-signer-before-migrating]
 ---
 
 ## What happens

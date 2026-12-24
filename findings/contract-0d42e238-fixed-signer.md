@@ -78,7 +78,7 @@ checks:
 - id: signer-nonce
   nonce: "0xed625c9aba1245fa8e22eb1f1825881517a9dce7"
   is: 53
-  says: the signer has sent 53 transactions
+  says: the signer's account nonce is 53
   for:
   - evidence-2
 - id: next-nonce
@@ -225,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One storage write, the nonce; no function replaces the key. Holders submit vouchers and lose, the signer does not: third-party. The ETH left is users' deposits, taken back by voucher."
   claims: "fc634ddce5efecb1a9ee720203fb798f0ed34643b935df59b78cece370210695"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Unchanged but for the nonce: 53 counts the EIP-7702 delegation too. Fixed key in slot 0, no function replaces it; holders submit vouchers and lose, the signer does not: third-party."
+  claims: "51040852387c1eeef687b04981f7ad86fb15f36ae1d58d02e17e38864acbcde0"
 related: []
 ---
 
@@ -235,7 +241,7 @@ This contract pays ETH to whoever calls verify with a voucher for the next nonce
 ## Evidence
 
 - [verify](https://etherscan.io/address/0x0d42e2386878ca1b57485eea289678ca892af118#code) recovers the signer of nonce and amount, requires it to equal the address in storage slot 0, then pays the caller.
-- The [signer](https://etherscan.io/address/0xed625c9ABa1245Fa8e22eb1f1825881517A9DCE7), the deployer, has sent 53 transactions and is an EIP-7702 delegation, which still signs.
+- The [signer](https://etherscan.io/address/0xed625c9ABa1245Fa8e22eb1f1825881517A9DCE7), the deployer, has nonce 53 and is an EIP-7702 delegation, which still signs.
 - Six vouchers were redeemed, and the contract still holds [0.0015 ETH](https://etherscan.io/address/0x0d42e2386878ca1b57485eea289678ca892af118).
 
 ## Reviewer notes
@@ -262,3 +268,4 @@ verify(nonce, amount, v, r, s) (selector 0x2a5bb563) requires nonce to equal nex
 - 2026-12-22: judged for task #4548 from the disassembly, the state at the block and calls with overrides.
 - 2026-12-22: checked again for #4617. The fixed key and `third-party` hold; the question is narrowed to whether the first depositor is the team.
 - 2026-12-22: #4661: the ETH left is users' deposits, by the lead's reading; confirmed.
+- 2026-12-23: reworded: 53 is the signer's nonce, which its EIP-7702 delegation raises too, not its number of transactions.

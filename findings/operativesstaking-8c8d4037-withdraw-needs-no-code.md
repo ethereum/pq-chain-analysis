@@ -172,6 +172,13 @@ checks:
   for:
   - whose
   - notes
+- id: head-code
+  code: '0x08fbbd722421674603f8062e6b916f65015920f5'
+  is: delegation
+  at: 26691755
+  says: at the head the refused account still has an EIP-7702 delegation
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -184,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gate on unstake, the 90 stakers and 192 AICO NFTs held re-run at the block; no other function returns a staked NFT."
   claims: "57f46b8d7b76a5d6db0d1d8019213d7f171b4bbe3fb9f7bc94d3f16de3769844"
+- who: "skylenet:T-01a2a1bc-b664-758d-b537-379780ec9772, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
+  claims: "bbcaacf26a944aebe6b1c22148ced0ab2050c484fa908dbd722e33916b63679b"
 related: []
 ---
 
@@ -202,7 +215,7 @@ This pool keeps AICO NFTs that users stake and gives them back only to the stake
 
 unstake(uint256[]) carries notContract, which reads the caller's code size, and returns a token only to its recorded staker. It skips a token whose lock is still running without an error; the locks of the tokens tested have run out (stake date plus the tier's lock). The owner has no function that moves a staked NFT.
 
-At the block, 90 accounts have 192 AICO NFTs staked, and 12 of those accounts have code, all of it EIP-7702 delegations, with 16 NFTs. The pool holds 192. A delegated account can clear its delegation with its key and then unstake; code adopted in place under EIP-8298 would stay.
+At the block, 90 accounts have 192 AICO NFTs staked, and 12 of those accounts have code, all of it EIP-7702 delegations, with 16 NFTs. The pool holds 192. A delegated account can clear its delegation with its key and then unstake; code adopted in place under EIP-8298 would stay. At the head (block 26,691,755), all 12 refused accounts still have EIP-7702 delegations (0xef0100), clearable with their keys; none has other code.
 
 ### Checks
 
@@ -215,3 +228,4 @@ At the block, 90 accounts have 192 AICO NFTs staked, and 12 of those accounts ha
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
