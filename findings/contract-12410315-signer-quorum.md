@@ -101,7 +101,7 @@ checks:
   from: "0x417ac50e32eb035075b9ba4800791b6e5992b028"
   override: {"0xec318ee4384f7273570086c98970006746c5ac8b": {"stateDiff": {"0x6e1540171b6c0c960b71a7020d9f60077f6af931a8bbf590da0223dacf75c7af": "0x000000000000000000000000d2431ca38735c2fd438e2caa23f094191d89675b", "0x6e1540171b6c0c960b71a7020d9f60077f6af931a8bbf590da0223dacf75c7b2": "0x000000000000000000000000612b7be154a64292aae070aaa86fcd66ba218071"}}}
   is: "0x"
-  says: "a route whose target is USDC with transfer(0x...beef, 19 USDC), signed by two test keys set as the bridge's first two validators, passes when the relayer sends it"
+  says: "a route that transfers the 19 USDC away, signed by two test keys set as two of the validators, passes when the relayer sends it"
   for: [what, evidence-1, justification]
 - id: "signed-route-refused"
   call: "0x124103158f2af26f33147d0552aec69f5a912f3f"
@@ -155,7 +155,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signed-route moves the 19 USDC on two test-key validators sent by the relayer, signed-route-refused refuses it with the real set; weights and quorum read 2 of 3 equal weights"
-  claims: "4057e7f6f77c6feb92f6d628269d202323be47a4afe790122692cf53916915e1"
+  claims: "df50983bb87efd918487424de918d04e112a10609b84fcf30671f2b4acfbd720"
 related:
 - contract-12410315-rotate-signer-before-migrating
 ---

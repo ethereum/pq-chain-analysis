@@ -123,7 +123,7 @@ checks:
   from: "0x000000000000000000000000000000000000dead"
   override: {"0x0ceb89b27db3107c7d8dbdb7fe7e4f3008a61124": {"stateDiff": {"0x0f58404cbf67deef36de149fdcba99aebc22732ceda66a9c9cbc94821d095c57": "0x0000000000000000000000000000000000000000000000000000000000000001", "0x9bb9624889d87a922747bc762557c2c86da09158aa7e0c2857ad7f39dca44590": "0x0000000000000000000000000000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000000000000000000000000000001": "0x0000000000000000000000d2431ca38735c2fd438e2caa23f094191d89675b00"}}}
   is: "0x"
-  says: "a withdrawal of the 0.0069 ETH to 0x...beef, signed by two test keys set as miners with the first set as owner, passes when another account sends it"
+  says: "a withdrawal of the 0.0069 ETH, signed by two test keys set as miners, one as owner, passes when another account sends it"
   for: [what, evidence-1, justification]
 - id: "signed-no-owner"
   call: "0x0ceb89b27db3107c7d8dbdb7fe7e4f3008a61124"
@@ -149,7 +149,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signed-pay pays the ETH on two test-key miners with one as owner, signed-no-owner refuses it without the owner; required and miners read 2 of 7"
-  claims: "cc5a72dbf4b73fd5fb5645723f112a1b752eeb950cc21846b7ca0f7c2a97287d"
+  claims: "bf8a978d220d55c3647b8dd775748b168606959df3f8f560022c5924b8b56a9f"
 related:
 - contract-0ceb89b2-rotate-signer-before-migrating
 ---
