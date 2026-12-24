@@ -2,7 +2,7 @@
 id: diamond-62152c58-signer-quorum
 format: 2
 title: "Reddio bridge pays out on its three authorities' forgeable ECDSA signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys release users' deposits; the diamond's owner can replace the code."
 category: quantum-exposure
@@ -210,12 +210,33 @@ checks:
   says: "the token facet has a depositERC20Token function"
   for:
   - whose
+- id: "update-owner"
+  source: "0xa5b859bbe4cbaf9d6170c5beb081ce73e3cecc02"
+  file: "contracts/parentLayer/ParentStateVerifierFacet.sol"
+  lines: [160, 163]
+  has: ") public onlyOwner{"
+  says: "updateAuthorities is also the owner's"
+  for:
+  - notes
+- id: "owner-key"
+  code: "0x136b96499fefc977443db6b9e58a99d2b66afde1"
+  is: empty
+  says: "the owner is one key account"
+  for:
+  - notes
+  - justification
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verifier needs all three ecrecover'd authorities (ParentStateVerifierFacet.sol:92-156); the test-key calls pay ETH and a stub token; not paused; the owner's diamondCut passes"
+  claims: "89d366791065afdbcfadd92b8e87b53ef823a4fa08914286c7a6c51faa1033c7"
 related:
 - diamond-62152c58-rotate-signer-before-migrating
 ---
@@ -246,7 +267,9 @@ receiveUpwardMessages asks verifyUpwardMessages (authorities.length * requiredSi
 - value at block 26,700,000: 0.06 ETH + 1 priced token = $93
 - Ruled out: a pause in force: pauseStatusBridge() is false.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on receiveUpwardMessages at the block: pauseStatusBridge false and all three authorities' signatures; the test-key calls show the pay path runs for a random sender. The path is live.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards and the owner read; MEDIUM kept (step 3: the owner's diamondCut).

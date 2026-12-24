@@ -2,7 +2,7 @@
 id: machine-e51638da-signer-quorum
 format: 2
 title: "Makina vault takes its value from forgeable Wormhole guardian signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged guardian keys set the vault's value and its share price; the beacon's owner can upgrade it."
 category: quantum-exposure
@@ -38,7 +38,7 @@ checks:
   file: "src/machine/Machine.sol"
   lines: [469, 473]
   has: "nonReentrant"
-  says: "updateSpokeCaliberAccountingData is external with only a reentrancy guard, no caller check"
+  says: "updateSpokeCaliberAccountingData is external with only a reentrancy guard and does not restrict who calls it"
   for:
   - what
   - evidence-1
@@ -156,14 +156,20 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the CCQ response is checked against Wormhole's current guardians with ecrecover, 13 of 19 (CoreBridge.sol:51,332); it sets the Base position's value; data is stale; the beacon owner upgrades"
+  claims: "dc6de88667455a351b2ed1ca39736191d12e1c9ad1a0581364d623305e1c5150"
 related:
 - machine-e51638da-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This vault values its position on another chain from data that 13 of Wormhole's 19 guardians sign with ECDSA. Anyone can submit it. A quantum attacker who derives 13 keys can report a false value, then buy or redeem shares at a false price.
+This vault values its position on another chain from data that 13 of Wormhole's 19 guardians sign with ECDSA. It does not matter who submits it. A quantum attacker who derives 13 keys can report a false value, then buy or redeem shares at a false price.
 
 ## Evidence
 
@@ -175,7 +181,7 @@ This vault values its position on another chain from data that 13 of Wormhole's 
 
 ### Mechanism
 
-updateSpokeCaliberAccountingData (Machine.sol 469) has no caller gate; CaliberAccountingCCQ.decodeAndVerifyQueryResponse checks the signatures against the guardian set of the Wormhole core and stores the spoke's value. updateTotalAum adds it, and deposits and redemptions use the total. The stored data is stale at the block, so the next update would restart both. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
+updateSpokeCaliberAccountingData (Machine.sol 469) takes the call from whoever submits it; CaliberAccountingCCQ.decodeAndVerifyQueryResponse checks the signatures against the guardian set of the Wormhole core and stores the spoke's value. updateTotalAum adds it, and deposits and redemptions use the total. The stored data is stale at the block, so the next update would restart both. Rated MEDIUM (exposure rubric, step 3): a contract upgrade.
 
 ### Checks
 
@@ -185,9 +191,10 @@ updateSpokeCaliberAccountingData (Machine.sol 469) has no caller gate; CaliberAc
 - Etherscan for 0xe51638dad0ebaff103de9262f0c32796daa26d3d: verified, name BeaconProxy
 - Sourcify for 0xebcf4e782f06f36a1568867ad6951addc72ce060: verified, name Machine
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $85
-- Ruled out: a caller check: none.
+- Ruled out: a restriction on who submits the data.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: the guards are the ones the card names (the guardian quorum and the stale threshold, stale at the block, which the next update clears); MEDIUM kept (step 3: the beacon owner's upgrade).

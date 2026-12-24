@@ -2,7 +2,7 @@
 id: harvestcrossswap-d844c69e-signer-key
 format: 2
 title: "Cross-chain swap contract pays out on one forgeable ECDSA signer key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key pays out the contract's USDC; the owner can move the funds to a new contract."
 category: quantum-exposure
@@ -106,12 +106,26 @@ checks:
   - what
   - evidence-3
   - whose
+- id: "sender-gate"
+  source: "0xd844c69ed51ea9842a4974bea5d41901c76620fd"
+  file: "HarvestCrossSwap.sol"
+  lines: [467, 470]
+  has: "require(isSigner(msg.sender), \"Anti Bot\");"
+  says: "a payout sent by someone other than its user must come from a signer; the user may send its own"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: payWithPermit requires isSigner(ecrecover(...)) (HarvestCrossSwap.sol:465) and pays the named user from the USDC float; the deployer is a signer; no pause"
+  claims: "5657408e92d5be66092ffc705de579e5641e27e846d75a3629acb70fc462ea69"
 related:
 - harvestcrossswap-d844c69e-rotate-signer-before-migrating
 ---
@@ -142,7 +156,10 @@ payWithPermit (lines 448-478) hashes the payout with this address and the chain 
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $161
 - Ruled out: a pause on payouts: none.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on payWithPermit at the block: the chain id, a key account as sender (a sender other than the user must be a signer), an unpaid hash and a listed signer's signature; no pause exists. The path is live.
+- whose: users' swap deposits enter this float, and the owner can withdraw any of it (withdraw, sendToken), so both have a part.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards checked; MEDIUM kept (step 3: a new deployment, the owner moving the balance meanwhile).

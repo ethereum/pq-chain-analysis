@@ -2,7 +2,7 @@
 id: contract-a97fe3e9-signer-quorum
 format: 2
 title: "B2 Network lock releases tokens on two of three forgeable executor keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys release locked tokens; the admin can upgrade the lock."
 category: quantum-exposure
@@ -99,7 +99,7 @@ checks:
   args: ["0x0000000000000000000000000000000000000000000000000000000000000000", [], [], [], 0]
   from: "0x000000000000000000000000000000000000dead"
   reverts_with: "Invalid reqId"
-  says: "executeUnlock has no caller check before the request lookup"
+  says: "executeUnlock reaches the request lookup whoever calls it"
   for:
   - evidence-1
 - id: "admin"
@@ -156,12 +156,53 @@ checks:
   for:
   - proxy_of
   - upgradeable
+- id: "proposer0"
+  call: "0xa97fe3e9c1d3be7289030684ed32a6710d2d02ba"
+  fn: "proposerOfIndex(uint256)(address)"
+  args: [0]
+  is: "0x666d6b8a44d226150ca9058beebafe0e3ac065a2"
+  says: "the lock's one proposer"
+  for:
+  - notes
+- id: "one-proposer"
+  call: "0xa97fe3e9c1d3be7289030684ed32a6710d2d02ba"
+  fn: "proposerOfIndex(uint256)(address)"
+  args: [1]
+  reverts: true
+  says: "there is no second proposer"
+  for:
+  - notes
+- id: "proposer-key"
+  code: "0x666d6b8a44d226150ca9058beebafe0e3ac065a2"
+  is: delegation
+  says: "the proposer is a key account with an EIP-7702 delegation, so its key still signs"
+  for:
+  - notes
+- id: "proposer-sent"
+  nonce: "0x666d6b8a44d226150ca9058beebafe0e3ac065a2"
+  min: 1000
+  says: "its key has sent transactions, so its public key is on chain"
+  for:
+  - notes
+- id: "no-pause"
+  selector: "0x389b8bccf541c4f130239ac78fa693642bbb2ad1"
+  fn: "paused()"
+  absent: true
+  says: "the code has no paused() function"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the AtomicLock-style code ECDSA-recovers executors against set 0 (3 listed, threshold 2); one proposer; the admin's upgradeToAndCall passes and another's reverts"
+  claims: "c016847d45d8d24f0cbcfb5daeddf734a3a0d887cd8e0b52995455bc2190d314"
 related:
 - contract-a97fe3e9-rotate-signer-before-migrating
 ---
@@ -172,7 +213,7 @@ This bridge lock takes users' tokens for B2 Network and releases them when two o
 
 ## Evidence
 
-- The [lock](https://etherscan.io/address/0xa97fe3e9c1d3be7289030684ed32a6710d2d02ba) lists three executors and needs two; anyone can submit their signatures.
+- The [lock](https://etherscan.io/address/0xa97fe3e9c1d3be7289030684ed32a6710d2d02ba) lists three executors and needs two, whoever submits their signatures.
 - [Its code](https://etherscan.io/address/0x389b8bccf541c4f130239ac78fa693642bbb2ad1#code) recovers each with ecrecover and compares it with the named executor.
 - The [admin](https://etherscan.io/address/0x000039ddcf1f63cf3555e62a8d32a11bd1e7e1e1), one account, can upgrade it.
 
@@ -192,11 +233,9 @@ Unverified AtomicLockContract build. executeUnlock (0xaf05a1e3) reads the propos
 - value at block 26,700,000: 0.03 ETH + 1 priced token = $42
 - Ruled out: a second executor set: none exists.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on executeUnlock at the block: a proposed request, set 0 active with no next set, two distinct executors' signatures; one proposer, a key account. No pause selector was found. The path is live.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0x389b8bccf541c4f130239ac78fa693642bbb2ad1 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
+- 2026-12-24: second reading: upgradeable settled (the admin's upgradeToAndCall passes at the block, another account's reverts "Require admin"); proposer read; MEDIUM kept (step 3: the admin's upgrade).
