@@ -2,9 +2,9 @@
 id: contract-ba1a44a4-signature-rechecked
 format: 2
 title: A payer moving to real code voids the vouchers its payee already earned
-status: candidate
+status: confirmed
 severity: CRITICAL
-justification: The payee delivers against vouchers it settles later; the payer can void them all, and nothing can change the contract.
+justification: The payee settles vouchers later; the payer can void those it signed itself, and nothing can change the contract.
 category: voided-by-migration
 pattern: PQ-15
 study: ecrecover-caller-census
@@ -114,17 +114,23 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959"
+  who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-4743, Grok"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the payer-compare bytecode accepts only the payer or its stored delegate, recovered by the precompile, and 1626ba7e is absent, so payer-signed vouchers fail once the payer has real code"
+  claims: "6471a441e1daab37171079dab42bb4fdb83d73f374b7cfd9fb4e53f5e77994e5"
 related: []
 ---
 
 ## What happens
 
-Fans deposit ETH into a channel for a payee and pay with signed vouchers, which the payee settles on chain later. Each voucher must recover to the payer or its delegate key. If the payer's account takes real code first, every voucher the payee holds fails, and the payer can close and withdraw.
+Fans deposit ETH into a channel for a payee and pay with signed vouchers, which the payee settles later. Each voucher must recover to the payer or its delegate key. If the payer's account takes real code, every voucher the payer signed itself fails; one signed by its delegate key still settles.
 
 ## Evidence
 
@@ -136,7 +142,7 @@ Fans deposit ETH into a channel for a payee and pay with signed vouchers, which 
 
 ### Mechanism
 
-deposit(payee) funds a payer-payee channel. The voucher routine loads the channel, checks the voucher's window and nonce, recovers the EIP-712 signer and accepts it only if it equals the voucher's payer, or the delegate key stored in the channel while it is unexpired; then it checks the cumulative amount against the balance. requestClose starts a one-hour close; the payer then withdraws. The payee relies on vouchers it has not settled; a payer whose account takes real code makes them all fail, and gains by not vouching. No owner or upgrade path exists.
+deposit(payee) funds a payer-payee channel. The voucher routine loads the channel, checks the voucher's window and nonce, recovers the EIP-712 signer and accepts it only if it equals the voucher's payer, or the delegate key stored in the channel while it is unexpired; then it checks the cumulative amount against the balance. requestClose starts a one-hour close; the payer then withdraws. The payee relies on vouchers it has not settled; a payer whose account takes real code makes its own vouchers fail, and gains by not vouching. No owner or upgrade path exists.
 
 ### Checks
 
@@ -150,12 +156,8 @@ deposit(payee) funds a payer-payee channel. The voucher routine loads the channe
 - The payer and delegate compares and the recovery are in the runtime (the bytecode checks); the EIP-712 domain name in the code is PaidSpaceFanEscrow.
 - Ruled out: ERC-1271 (no 1626ba7e); an owner fix (no owner function, no proxy).
 
-### Questions
-
-- Which of the three unnamed settle entries reach the voucher routine, and whether the payer can withdraw before the payee's settle grace ends: read from the bytecode flow, not traced.
-- Whether a voucher signed by a delegate key survives the payer's migration: the delegate is a separate key, so such vouchers would still pass.
-
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: judged for task #4674 from the bytecode and the state at the block.
+- 2026-12-24: checked for #4743 by siriusthemaster:reader-4743 (Grok). Confirmed CRITICAL for vouchers the payer signs itself. Narrowed: a voucher signed by the channel's delegate key survives the payer's migration; the voucher settled in 0xd1cbdc91 recovered to the delegate 0x782564ec, and the runtime compares the recovered signer with the payer or the stored delegate and never reads code (no EXTCODESIZE). On a fork of block 26,680,000, payer-signed and delegate-signed vouchers both settled; a third key was refused. The delegate cannot be the payer (InvalidArgs). The payer cannot withdraw before lockedUntil: after requestClose, lockedUntil is close plus one hour, so the payer can withdraw then, before the one-day grace ends, and the payee can settle until then. Migration still adds harm, because it voids the payer's own vouchers at once, with no hour to settle.
