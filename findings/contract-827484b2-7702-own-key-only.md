@@ -15,8 +15,8 @@ contract:
   address: '0x827484b2eb18843c8c9fe72cedeb5b7155134b6d'
   code: decompiled
   code_url: code/0xef1c61b48dbf8c218aa8da3948cc2bad0face1fa52eb67ab4fc61e66376c4cf6.sol
-  copies: 25
-  family: d32709381ded1b4cbac918ca42e7622c
+  copies: 26
+  family: '0x5c5a56071823a0f04ccf82fc7d29474877dbb839e014f9613e352957f4407d22'
 value:
   usd: 12366
   whose: users
@@ -177,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading: whose set to users (an EOA in use, nonce 8, holding its own ETH and USDT); the own-key compare and empty validator list hold; the executor module's reach stays open. All 14 checks re-ran ok on the node at block 26,438,999."
   claims: "e942e1f8cf64213fc62a3daa3af509a7d0d420c5e7d35a8be7df74b462643866"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 26, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "285b7c07d14f11941aeac1feb44167b4af62aac77623e9ab6015b6b155def451"
 related: []
 ---
 
@@ -198,7 +204,7 @@ The address is an EOA (nonce 8) whose code is the EIP-7702 indicator to 0xb365..
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 25 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 26 accounts delegate to this code at block 26,590,000.
 - Ruled out: ERC-1271 or a second signer path: a validator module would be asked first, but the validator list is empty (slot 0 = 0; layout read from the bytecode helper that reads list slot 0 for validators and slot 2 for executors); the fallback compares only with ADDRESS.
 - Ruled out: Fixed gas (PQ-14): the recovery call is preceded by GAS, so it forwards all gas; nothing here fails under EIP-8151 with nobody migrating.
 - Ruled out: Direct path: execute and installModule need the EntryPoint as caller. An executor module (0xe5e1...adaf, unverified) is installed on this account; what it can make the account do is not established here (see questions).
@@ -213,3 +219,4 @@ The address is an EOA (nonce 8) whose code is the EIP-7702 indicator to 0xb365..
 - 2026-12-18: whose answered: the account is an EOA in use (nonce 8) holding its own ETH and USDT, so whose is users; the executor module's reach stays open.
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 25 -> 26, every account on the delegate at block 26,590,000 (#3670).

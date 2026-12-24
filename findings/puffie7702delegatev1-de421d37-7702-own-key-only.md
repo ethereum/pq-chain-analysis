@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xa09d0df9bbe050462c1ab6e7c5fd8b39414276d1#code
   proxy_of: null
-  copies: 1
-  family: '0xff21edba3ea5fa5c653f91547fc842cb83a29f216100ce3847fb3d6e5ca4cb9b'
+  copies: 4
+  family: '0x658222615ce4a7f39d9c5f13c5ba3e78f5eaa95480af22af7018e9aab19bf623'
   upgradeable: null
   admin: null
 value:
@@ -173,3 +173,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Puffie7702Delegate
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: confirmed on a second reading (#722): execute binds every call's terms into the digest the own key must sign; the sponsor only relays. The account holds ETH, USDT and USDC.
 - 2026-12-09: judged from the verified source (task #557, row 88 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 1 -> 4, every account on the delegate at block 26,438,999 (#3670), and this one, which joined later.

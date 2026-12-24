@@ -15,8 +15,8 @@ contract:
   address: '0x1f6bd7a141d73d4162993e44cc4931e53e02edd1'
   code: verified
   code_url: https://etherscan.io/address/0x813d4a8747f5f2f67510f7ff364a6a46450ca2f0#code
-  copies: 124
-  family: 884665d9662698f1382a236f155d6021
+  copies: 2
+  family: '0xc6171c6c3508f0b4830869a000de5a0c4ce40c066cc368080ba4864d5ecaff87'
 value:
   usd: 201
   whose: users
@@ -219,6 +219,12 @@ reviews:
     its 0.111 ETH locks. Claude fixed the first refuter''s two points (the nonce came from its own authorization
     in a relayer''s tx, not a sent tx; the code link now goes to the Nexus delegate via a renderer fix). Fresh refuter
     agrees; Claude read the sheet.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "9eaf4074f22921bb02c216e3cb283846b20e2da425f6e1a5c3e85eeca2db197b"
 related: []
 ---
 
@@ -239,7 +245,7 @@ This account runs Nexus through an EIP-7702 delegation, and both of its signatur
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 124 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: Nexus's own recoveries (initializeAccount 7702 branch 365-388, PREP 129-136) are setup paths gated by !isInitialized(); this account is initialized, so they play no part. The hazard is the validator owner, set to the account itself.
 - Ruled out: erc1271: SuperValidatorBase asks an owner with real code through ERC-1271 (186), but the owner here is the account itself, routing back to a validator with the same self owner; no other key.
 - Ruled out: direct-path: the only installed executors are SuperExecutor (acts for msg.sender only) and the bridge executor (checks the same self-owned validator); getActiveHook is zero.
@@ -252,3 +258,4 @@ This account runs Nexus through an EIP-7702 delegation, and both of its signatur
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 124 -> 2, every account on the delegate at block 26,438,999 (#3670).

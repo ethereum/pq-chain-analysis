@@ -14,8 +14,8 @@ contract:
   address: '0x99243d667a73e8ebb1c4d967138c5164049be99d'
   code: verified
   code_url: https://etherscan.io/address/0x4986579bcdd269b3f3c51eb0954114b2694afcf4#code
-  copies: 573
-  family: 67f18f734c73b8639066ecaac46c0c28
+  copies: 591
+  family: '0x9b72862477a1c4cf93f6400d4ace95baee7532592e1ab4e4cf95e4a1d219686a'
 value:
   usd: 403
   basis: held
@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature accepts only signer == address(this) (UDABatchExecutor.sol:95-101); execute is gated by ADMIN isExecutor alone; 7702 delegation and relayer tx sender confirmed on node"
   claims: "c5578fcdf83c1211b5d734968f309e78f3ba4435671cc169065ceadceadf018d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 591, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "80c7f55727e5093e8694cc234792498a08fed48d9b3c7f69156ce82b29b4be2d"
 related: []
 ---
 
@@ -178,7 +184,7 @@ The address holds an EIP-7702 delegation to UDABatchExecutor (0x4986...afcf4). i
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 573 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 591 accounts delegate to this code at block 26,590,000.
 - Ruled out: funds-locked: execute needs no signature, only an allowlisted relayer (lines 77-89, 119-121), so an account with real code is not locked by this logic; impact is liveness (its ERC-1271 signatures).
 - Ruled out: a second signed path or an ERC-1271 call to another signer: the only recovery is in isValidSignature, compared with address(this) (line 97).
 - Ruled out: unused implementation: this address is a user account with its own delegation, holding about 0.2235 ETH and called seven times in the 90 days to the block.
@@ -190,3 +196,4 @@ The address holds an EIP-7702 delegation to UDABatchExecutor (0x4986...afcf4). i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 573 -> 591, every account on the delegate at block 26,590,000 (#3670).

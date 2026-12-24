@@ -14,8 +14,8 @@ contract:
   address: '0xfec266a3b8aed9ebe97400a7e4e3fa907ed4d8b0'
   code: verified
   code_url: https://etherscan.io/address/0x424b5d94cd8fc92ed77c0d1a85a15c4144ffb3ea#code
-  copies: 739
-  family: 6804d8782770450edbf64692c48de82d
+  copies: 738
+  family: '0x0436d3b0d17d7d9b0ca2b868cd438257a77f5bf1ccee111b0ba7c343e1112e73'
   admin: '0xfec266a3b8aed9ebe97400a7e4e3fa907ed4d8b0'
 value:
   usd: 0
@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "4086a9bba4188c62c0cc7b7e36ec63188b0a590169387cc9aa3594eca36d259e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 738, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "ca15181137d377910911fc23c9f4f6e4b59b126f2cd270be2923dae2a16e2cd8"
 related: []
 ---
 
@@ -174,7 +180,7 @@ The address holds an EIP-7702 delegation to DSRVSmartAccount 1.0.0. execute and 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 739 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 738 accounts delegate to this code.
 - Ruled out: an ERC-1271 path for the owner: isValidSignature itself recovers with ECDSA against address(this) (line 656), it never asks other code.
 - Ruled out: a recover or session signer as a second path: getRecoverSigner() returns zero and activeSignerCount() returns 0 at the block.
 - Ruled out: a fixed gas amount: the logic recovers with OpenZeppelin ECDSA.tryRecover, which uses the ecrecover builtin with all gas; nothing breaks with nobody migrating.
@@ -185,3 +191,4 @@ The address holds an EIP-7702 delegation to DSRVSmartAccount 1.0.0. execute and 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 739 -> 738, every account on the delegate at block 26,438,999 (#3670).

@@ -15,8 +15,8 @@ contract:
   address: '0xb81b4377bef32837551ca5ef1e61cd5678567cc7'
   code: bytecode
   code_url: https://etherscan.io/address/0xb81b4377bef32837551ca5ef1e61cd5678567cc7#code
-  copies: 10
-  family: 87b815c9d200f8558709a9f16825f08b
+  copies: 9
+  family: '0x3ff200e5ae2821671243a381114d3e3a60d7ad289d36ed8ecc3c4b4dcc971cac'
 value:
   usd: 0
   whose: users
@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (13 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "2ba13b82ee9ac6b276682d5e26b2a500b9e8b23b221682a6ef8de6ac0010b9b7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 9, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "9a365afebf7fcd91f4ba24583b180eef60b8d178b596f87b7eb7a293db59c28a"
 related: []
 ---
 
@@ -207,7 +213,7 @@ The account's code is the 23-byte EIP-7702 indicator 0xef0100 followed by 0x87dc
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 10 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 9 accounts delegate to this code.
 - Ruled out: breaks-by-itself: the precompile call forwards all remaining gas (ec), so EIP-8151's higher recovery cost is covered; the family's real transaction still succeeds under EIP-8151 alone (replay8151) and fails only when its signer has real code (replaysigner).
 - Ruled out: other entry points: owner(), feeWallet() and paused() revert with Unauthorized through the account (notself), and the operator sweep refuses even the delegate's owner there (sweep), so no admin path reaches a delegated account.
 - Ruled out: unused implementation: this address is in use. Its delegation was set by a transaction carrying its own authorization (authtx), its nonce is 44 (nonce) and it holds ETH (bal). The delegate's own address answers nothing (notatdelegate); the 9 other accounts running this code are their own rows, not this card.
@@ -218,3 +224,4 @@ The account's code is the 23-byte EIP-7702 indicator 0xef0100 followed by 0x87dc
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 10 -> 9, every account on the delegate at block 26,438,999 (#3670).

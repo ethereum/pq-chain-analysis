@@ -16,8 +16,8 @@ contract:
   project: utila
   code: verified
   code_url: https://etherscan.io/address/0x03a46a241aa7073552652032aba85be46f647795#code
-  copies: 7332
-  family: d9044f6a847131108d14cf3b90539e81
+  copies: 7331
+  family: '0x7db4ddc5dcd1fe6012840c0db869c96a924ba4cd127ad65f593498630f9d3019'
 value:
   usd: 17667
   whose: users
@@ -241,6 +241,12 @@ reviews:
     LOW -> INFORMATIONAL PQ-20, impact funds-locked; project utila from the verified name and EIP-712 domain. Refuter''s
     single objection resolved by the reader: evidence-3 said ''has sent 517 transactions'', but 517 is the nonce
     (which also counts delegation authorizations); now ''has nonce 517''. Resubmitted ACCEPTED.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 7,331, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "b84f20aa31ba56060bd12b6b30ddd5018250eccf55c3bad85a659cd4769c52ef"
 related: []
 ---
 
@@ -262,7 +268,7 @@ The address is an EOA (nonce 517, 9.79 ETH) whose code is the EIP-7702 indicator
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 7,332 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 7,331 accounts delegate to this code.
 - Ruled out: a co-signer, guardian or stored key (Utila is a custody provider): the storage struct holds only nonce and hash mappings (lines 23-27); restrictToOrigins and restrictToSenders are optional filters inside the signed message, not signers.
 - Ruled out: an ERC-1271 route for another signer: isValidSignature recovers and compares with the account itself (line 167); a foreign signature returns 0xffffffff at the account.
 - Ruled out: a direct path once the account has real code: execute(Call[]) needs msg.sender to be the account (reverts OnlySelf for a plain caller), and signed batches refuse the account as a target (line 418).
@@ -274,3 +280,4 @@ The address is an EOA (nonce 517, 9.79 ETH) whose code is the EIP-7702 indicator
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 7,332 -> 7,331 (#3670).

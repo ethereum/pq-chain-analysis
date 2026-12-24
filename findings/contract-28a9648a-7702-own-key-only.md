@@ -14,8 +14,7 @@ contract:
   address: '0x28a9648a7506bd68271c793448b3e96eb0813511'
   code: bytecode
   code_url: https://etherscan.io/address/0x28a9648a7506bd68271c793448b3e96eb0813511#code
-  copies: 2
-  family: efdc31b76cb2dff2f460de39e8077e44
+  copies: 1
 value:
   usd: 2
   whose: users
@@ -136,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated code recovers the signer and reverts with \"bad signature\" unless it is the account itself. All 9 checks re-ran ok on the node at block 26,438,999."
   claims: "06388a81fad5f4de8b32215e7c1cad117920db5fc458645f718864f8719aa8f4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "a42a8640e6cd74c78db62eda6889d34787193739cb3df3bc450d1a2a76197a9a"
 related: []
 ---
 
@@ -156,7 +161,7 @@ The account's code is an EIP-7702 delegation to 0xf10e95e8 (unverified). Selecto
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: an ERC-1271 or stored-key path: the code has no isValidSignature selector and compares the recovered address only with ADDRESS (bytecode at 0x240-0x251).
 - Ruled out: a direct call by the account that runs a batch: the disassembly has no CALLER opcode and selector 0x7b6d6a18 only hashes calls; as an EOA with a delegation the key can still send its own transactions.
 - Ruled out: a fixed gas amount: the precompile call forwards all gas (60015afa), so nothing breaks under EIP-8151 with nobody migrating; no replays are listed for this code.
@@ -167,3 +172,4 @@ The account's code is an EIP-7702 delegation to 0xf10e95e8 (unverified). Selecto
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

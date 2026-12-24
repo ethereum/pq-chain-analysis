@@ -14,8 +14,7 @@ contract:
   address: '0xaf42fdf3f98a90b1e442b7b3fd7729504bead435'
   code: decompiled
   code_url: code/0xd151ac470a829c62199bab9a29f40e5f3e4b0e685ccf7f8092236ba7602ac0d8.sol
-  copies: 2
-  family: 66247e8a50731d8f2982cdf98ab92e73
+  copies: 1
   admin: '0xaf42fdf3f98a90b1e442b7b3fd7729504bead435'
 value:
   usd: 6298
@@ -115,6 +114,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok); the only change is impact: value.usd is $6,298 (a header fact from the dossier, not re-read), so the lead's #3785 ruling makes it funds-locked."
   claims: "35a23ce58d347561bd4ed429ff714d721e759d84a82c264ca15c3e0ed4c53f5b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "a65a9a4499412aa22ef14e4ea786d52c85d400b1be9702bb5452f1cfd4ffa28d"
 related: []
 ---
 
@@ -135,7 +140,7 @@ The address is an EOA (nonce 103) with an EIP-7702 delegation to 0x4daadb76ce569
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: another key or ERC-1271 path: isValidSignature compares the recovered signer with ADDRESS only; owner is written once by initialize to the account itself and the code has no transferOwnership selector.
 - Ruled out: breaks by itself on gas: the recovery call passes all remaining gas, not a constant, so the higher price does not break it with nobody migrating.
 - Ruled out: the second copy 0x4daadb76ce569802a0494594e0561274b617f024 is the delegate code itself: its owner() is zero and initialize needs a call from itself, so it serves no account; this address is the one in use.
@@ -148,3 +153,4 @@ The address is an EOA (nonce 103) with an EIP-7702 delegation to 0x4daadb76ce569
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-20: impact set to funds-locked (was liveness): holds $6,298 by value.usd; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

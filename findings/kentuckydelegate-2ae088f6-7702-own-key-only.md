@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xa34995732725b87aa889a31af23dac5029ec019a#code
   proxy_of: null
-  copies: 1
-  family: '0x2b44d387874b82ed721ef9855ea4b8ab9bc2bf917b525aec765b8d2554ce662d'
+  copies: 36
+  family: '0xaa82ac61891de0485d90843d9c734538eab1ce9f9ac641720e023d17854b425e'
   upgradeable: null
   admin: null
 value:
@@ -156,3 +156,4 @@ The address is an EOA whose code is the EIP-7702 indicator to KentuckyDelegate 0
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 16 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): read in full against the verified source.
+- 2026-12-24: copies 1 -> 36, every account on the delegate at block 26,438,999 (#3670).

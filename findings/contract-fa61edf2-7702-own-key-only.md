@@ -15,8 +15,8 @@ contract:
   address: '0xfa61edf2aaf38c103461f7f6493ba36cb16e42dc'
   code: verified
   code_url: https://etherscan.io/address/0x3d965cfdda791589ccab955498d509f2f7e30b79#code
-  copies: 207
-  family: da66349e5e15a97061363300ed627090
+  copies: 222
+  family: '0xbc2fabfd04378da39d86f931899bd9d222bf7f0129f7c5e571c82039813f2429'
 value:
   usd: 39
   whose: users
@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Atlas.sol lines 99-100, 134-135, 145, 151, 157-158 accept only address(this) with no other key; deleg, bal, nonce checks pass and tx 0x092e6d85 was sent by the account to itself"
   claims: "b5f0280f0cd746f7fbbf4896ec1ae92d35336d49fc3569551d53ff00d6b8209a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 222, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "dcb858d13cb22c4832f5b05d305a9a2cddfdcdada683addead44ca0e3e2c4894"
 related: []
 ---
 
@@ -195,7 +201,7 @@ The address is an EOA whose code is the EIP-7702 indicator to Atlas 0x3d965cfdda
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 207 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 222 accounts delegate to this code at block 26,590,000.
 - Ruled out: an ERC-1271 or second-key path for a signer with code: every check compares with address(this) (lines 100, 135, 145, 151, 158) and the storage holds only nonces (lines 72-76).
 - Ruled out: a direct path that survives migration: the unsigned calls need the account to call itself, which EIP-3607 stops once it has real code.
 - Ruled out: breaks by itself: the family's replay (tx 0x25f9df76…, account 0xc862c89a…, another account running this code) succeeds under EIP-8151 alone and reverts only with the logic as real code at that account; it is another account's transaction, so it is not cited here.
@@ -205,3 +211,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Atlas 0x3d965cfdda
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 207 -> 222, every account on the delegate at block 26,590,000 (#3670).

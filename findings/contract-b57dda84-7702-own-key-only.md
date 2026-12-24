@@ -15,8 +15,8 @@ contract:
   address: '0xb57dda84e58a31f8527354d19edd73d0c4b164b0'
   code: verified
   code_url: https://etherscan.io/address/0x3ae1f70cf6da80955936f5599d103fcf62162d10#code
-  copies: 7954
-  family: 91dd46a33b075196924fb43a8c37044e
+  copies: 8311
+  family: '0xd137e258eb425e72a0d99b59535838c177dc4d41d01e030949703f092e91e605'
 value:
   usd: 0
   whose: users
@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: account delegates via 7702 to Reconstructed; execute requires recovered == address(this) (line 108); forward functions fixed target; checks ok"
   claims: "88acd4170e3a8a3de993acff7e08d042691babdd0a4751dc0903de82b219ec57"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 8,311, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "8dbc3cccf0bd5fe5aba9fd261c84b1ed5b60ca3b242580c9852ea4ec21f6d3a6"
 related: []
 ---
 
@@ -144,7 +150,7 @@ The address is an EOA whose code is the EIP-7702 indicator to Reconstructed 0x3a
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 7,954 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 8,311 accounts delegate to this code at block 26,590,000.
 - Ruled out: another key, owner or module: every signed path compares the recovered address with address(this) only (lines 108, 113).
 - Ruled out: an ERC-1271 path: the logic has none.
 - Ruled out: funds-locked: the forward functions need no signature and send what the account holds to a fixed address; the account holds 0 ETH at the block.
@@ -154,3 +160,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Reconstructed 0x3a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 7,954 -> 8,311, every account on the delegate at block 26,590,000 (#3670); 1 left out, in another delegate's list.

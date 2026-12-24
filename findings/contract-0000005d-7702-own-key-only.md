@@ -14,8 +14,8 @@ contract:
   address: '0x0000005d3584925bfe774d112b623469533d1655'
   code: decompiled
   code_url: code/0xc7a64b30e83ae611777673037c1eeafbc7082ed9ba1a467b6ae4f0f668194d36.sol
-  copies: 4
-  family: 40f0e4bb1f878faf6edb2c52787834f7
+  copies: 2
+  family: '0x8c84db13deb5107e22e88af5b9d7d8df713ccd25100ae59a01f1e8336b3ec54b'
 value:
   usd: 0
   whose: users
@@ -118,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (6 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "9522f418c7a8c5b91656d6a7e6384ff6b3e8ab5a0837f990dbe4fc2be370e712"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "caa665f53e9a81134145e615808b6b40b86a36a5789656d5fa0c32c769d7f79c"
 related: []
 ---
 
@@ -137,7 +143,7 @@ The account's code is an EIP-7702 delegation to 0x76c81ef8 (unverified). Its sig
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: a fixed gas amount: the recovery STATICCALL forwards GAS (bytecode 5afa), so nothing breaks under EIP-8151 with nobody migrating.
 - Ruled out: an ERC-1271 or second-key path: the logic has no isValidSignature selector, no owner storage, and compares only with ADDRESS or CALLER.
 - Ruled out: the two transactions in the last 90 days (0xcd63361c..., 0x148d7b75...) were sent by other accounts to other contracts and recovered nothing at this address; they are not used as evidence.
@@ -149,3 +155,4 @@ The account's code is an EIP-7702 delegation to 0x76c81ef8 (unverified). Its sig
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 4 -> 2, every account on the delegate at block 26,438,999 (#3670).

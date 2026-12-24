@@ -162,3 +162,4 @@ The delegate (3,330 bytes, no verified source) has three value-moving entry poin
 
 - 2026-12-19: read for #3693 (the own-key-only delegates #3659 left as leads); scaffolded at block 26664900.
 - 2026-12-19: #3776: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call; corrections: three value-moving entry points, not two (the signed batch 0x25b73b86); the EntryPoint is a constant, not stored; the `own` and `self` windows now cover the comparisons; impact `liveness` at value $0; `copies` is the finder's scan count and stays unconfirmed until its list is published.
+- 2026-12-24: copies stay 15, every account on the delegate at block 26,664,900 (#3670).

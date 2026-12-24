@@ -16,8 +16,8 @@ contract:
   name: BivoContract7702
   code: verified
   code_url: https://etherscan.io/address/0xfb77826eb7964cbeb6f1da9c0857da3d5f6dfe1e#code
-  copies: 6
-  family: 7a7bf7fa114dbc15819210430208ce5f
+  copies: 5
+  family: '0x00211f31be4674e5d01116ce088c94ce795c90ccc49d6fafd88e1bbde50c658e'
 value:
   usd: 0
   whose: users
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signed execute (BivoContract7702.sol:122) accepts only address(this) via SignerEIP7702:23; the unsigned path needs a self-call (:138); the cited tx is a sponsor's call to the signed execute."
   claims: "70a4c8782ec51385e8e34d028125ed937857cb7a37440ac974566dbe1d6ab83f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 5, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "59141bb54e37945189d731994bc5e0cce8ec785866de8caaf7d0ec877d8306af"
 related: []
 ---
 
@@ -192,7 +198,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to BivoCont
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 6 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 5 accounts delegate to this code.
 - Ruled out: an ERC-1271 or other key path: isValidSignature exists (ERC-7739) but validates through the same own-key check (draft-ERC7739.sol lines 38-54); there is no stored signer.
 - Ruled out: breaks-by-itself: OpenZeppelin ECDSA calls Solidity's ecrecover (ECDSA.sol line 190), which forwards all gas; no fixed gas.
 - Ruled out: unused: one transaction in the last 90 days (block 26,170,961) set the delegation and ran a signed batch relayed by 0x857b5437...; the account holds no ETH or USDC at the block, so impact is liveness, not funds-locked.
@@ -202,3 +208,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to BivoCont
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 6 -> 5, every account on the delegate at block 26,438,999 (#3670).

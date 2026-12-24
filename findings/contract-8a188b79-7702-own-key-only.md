@@ -15,8 +15,8 @@ contract:
   address: '0x8a188b7911bf69116d3e8757376113ea62fe9b96'
   code: verified
   code_url: https://etherscan.io/address/0x7e6cf01e1879e4f7cd451269c4bb2f00afe0ace3#code
-  copies: 122
-  family: a4bf5856ecfefe8dee6d849d9c0f2247
+  copies: 121
+  family: '0xf450103660af1dadb052965b27144db1d5e84eb302dd9d4ed9e6dcd0bd980eaf'
 value:
   usd: 0
   basis: held
@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "0eb119ea00b6d1efad6c17dfa10597013900895b41462c10cf399df73e51dba3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 121, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "5ce331cb19799bced41f6e2a24c2532ba823d8f43fd99157defdf612e399e6b7"
 related: []
 ---
 
@@ -162,7 +168,7 @@ The address is an EOA (nonce 24) whose code is the EIP-7702 indicator to a verif
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 122 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 121 accounts delegate to this code.
 - Ruled out: a stored key or ERC-1271 fallback beside the own-address check: _checkSignature (line 47) compares only with address(this), and the logic has no owner storage.
 - Ruled out: a direct path for another party: execute and executeBatch accept only the account itself or the EntryPoint (lines 50-56).
 - Ruled out: not in use: the account has nonce 24 and holds ETH (checks nonce, bal); this card describes this address alone, the other 121 addresses running this code are their own rows.
@@ -173,3 +179,4 @@ The address is an EOA (nonce 24) whose code is the EIP-7702 indicator to a verif
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 122 -> 121, every account on the delegate at block 26,438,999 (#3670).

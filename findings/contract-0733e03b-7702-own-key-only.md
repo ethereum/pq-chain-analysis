@@ -15,8 +15,8 @@ contract:
   address: '0x0733e03ba746831b34ec1a66459794ae7828e228'
   code: verified
   code_url: https://etherscan.io/address/0xa46cc63ebf4bd77888aa327837d20b23a63a56b5#code
-  copies: 105
-  family: 4b5708863f2a3f68834a670bc407968d
+  copies: 99
+  family: '0x8030962c58e9577d2918c7260bf05a72cbd056fc0ced46bbf5164a930e2be041'
 value:
   usd: 368
   whose: users
@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: source lines 37/41/45/49-52 and delegation, nonce, balance checks ok; replay checks skipped by design (fork engine) but claims are settled by source"
   claims: "f38c8ca520f17b36d67b3d9b4028bca7f51621d1452ac0297e36299ee30f0e04"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 99, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "cb3505e1b69d6e1bbbc40053f034040121760bd6867f8b0614ae970c0fa1c4af"
 related: []
 ---
 
@@ -213,7 +219,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to eth-infi
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 105 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 99 accounts delegate to this code.
 - Ruled out: a stored key or an ERC-1271 fallback in the logic: _checkSignature (line 45) compares only with address(this); the logic keeps no owner or signer.
 - Ruled out: a direct path for another party: execute and executeBatch accept only the account itself or the EntryPoint (lines 49-52); a plain caller reverts.
 - Ruled out: breaks-by-itself: the recovery is OpenZeppelin ECDSA.recover, a precompile call that forwards all gas, and the replay under EIP-8151 alone succeeds (228,467 gas against 225,167 today).
@@ -224,3 +230,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to eth-infi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 105 -> 99, every account on the delegate at block 26,438,999 (#3670).

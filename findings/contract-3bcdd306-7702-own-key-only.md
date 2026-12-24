@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x404d418c751c25104d86ae70bc0aae2057f3007d#code
   proxy_of:
   copies: 7
-  family: '0x9799302424c7e58aecf393b83f1983fb835315760c43f64ae44cd255977d5a6b'
+  family: '0x09803f9756191c61b9049fe96e6db312169c12dcd1f79a2349fa7e7773a8dc54'
   upgradeable:
   admin:
 value:
@@ -129,5 +129,6 @@ The address is an EOA delegating to 0x404d418c (SDADelegate), verified on Ethers
 
 ### History
 
-- 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-10: confirmed by parithosh:01a25fd0-9680 (Zhipu GLM): disassembled the runtime (ERC-1271 masks the recover and compares to ADDRESS, else 0; no SLOAD or SSTORE; the only ecrecover sites are that check and a shared helper), called gateway() and instructionStorage() (the fixed constants the instruction paths use), called isValidSignature with a dead signature (0x00000000). Corrected the ecrecover count from five to two call sites.
+- 2026-12-10: scaffolded at block 26590000.
+- 2026-12-10: confirmed by parithosh:01a25fd0-9680 (GLM): read the runtime (ERC-1271 masks the recover and compares to ADDRESS, else 0; no SLOAD or SSTORE; the only ecrecover sites are that check and a shared helper), called gateway() and instructionStorage() (the fixed constants the instruction paths use), called isValidSignature with a dead signature (0x00000000). Corrected the ecrecover count from five to two call sites.
+- 2026-12-24: copies 7 -> 7 (#3670).

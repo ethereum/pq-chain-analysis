@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xe73d866b2acc6f93476a722ad2d26c89104d360b#code
   proxy_of: null
-  copies: 93
-  family: '0xd8ffb66e9f8b9eb54bea43593aabceb26860b64415b9e533ed44ed7d53287460'
+  copies: 354
+  family: '0x83b1dda1da5e683041745f53f8198918297b2a9dd1defe53759c0779be679646'
   upgradeable: null
   admin: null
 value:
@@ -163,3 +163,4 @@ The address is an EOA whose code is the EIP-7702 indicator to SimpleCustodySpons
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 71 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): every path that moves value needs a signature recovering the account itself.
+- 2026-12-24: copies 93 -> 354, every account on the delegate at block 26,590,000 (#3670).

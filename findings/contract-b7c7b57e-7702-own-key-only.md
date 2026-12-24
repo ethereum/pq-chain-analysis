@@ -15,8 +15,8 @@ contract:
   address: '0xb7c7b57ef042fe6dc59437915bdf4e8e4e6d0c81'
   code: bytecode
   code_url: https://etherscan.io/address/0xb7c7b57ef042fe6dc59437915bdf4e8e4e6d0c81#code
-  copies: 201
-  family: 984a965c82811d0a74993479bec799ff
+  copies: 200
+  family: '0xb85c9f14978fd950458a0a2eaf9d7eec582a317bf6e766e9868a25689fe3ea1a'
 value:
   usd: 0
   basis: held
@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card's facts, bytecode and node calls hold on the re-run checks after the unbacked header clauses were dropped."
   claims: "f9d56a68a6920c69ff09abb9b9129e15405312fd544effc7ec6d0836e9cdfc64"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 200, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "8e435985381828e05bafd109a2d20cd853cf5b9dd4bafca5af393683eef6e6b8"
 related: []
 ---
 
@@ -182,7 +188,7 @@ The address 0xb7c7b57ef042fe6dc59437915bdf4e8e4e6d0c81 is an EOA whose 23-byte c
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 201 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 200 accounts delegate to this code.
 - Ruled out: ERC-1271: isValidSignature also requires the recovered signer to equal ADDRESS (0x3a4) before returning its magic value; it accepts no other key.
 - Ruled out: A stored key, owner or setter: the code has no SLOAD, SSTORE or DELEGATECALL and no owner or admin function.
 - Ruled out: A fixed gas amount: both ecrecover calls use GAS then STATICCALL (0x387-0x388, 0x817-0x818), forwarding all remaining gas, so the higher EIP-8151 recovery cost does not break them.
@@ -194,3 +200,4 @@ The address 0xb7c7b57ef042fe6dc59437915bdf4e8e4e6d0c81 is an EOA whose 23-byte c
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 201 -> 200, every account on the delegate at block 26,438,999 (#3670).

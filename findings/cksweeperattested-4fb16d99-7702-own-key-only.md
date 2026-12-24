@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x939743e3d48eb541317b2c6ad862f5283899023b#code
   proxy_of: null
-  copies: 1
-  family: '0xdd9b40554f129ff29ee2d9dd6bf04fb769e28b750c72ca6e72038c97c34ad50b'
+  copies: 4
+  family: '0x89b7d619d78500d0610484da0ed0da116db53754c48b37e5cc259051abbe534d'
   upgradeable: null
   admin: null
 value:
@@ -159,3 +159,4 @@ The address is an EOA whose code is the EIP-7702 indicator to CkSweeperAttested 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 73 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): both sweeps need an attestation recovering to address(this) and pay only the deposit it names; nonce 0 to 1 in the 90 days.
+- 2026-12-24: copies 1 -> 4, every account on the delegate at block 26,438,999 (#3670).

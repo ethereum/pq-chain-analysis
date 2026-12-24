@@ -17,8 +17,8 @@ contract:
   project: circle
   code: bytecode
   code_url: https://etherscan.io/address/0x07052f21d6f86f595afcf0de1e2d0ff6472b3e69#code
-  copies: 12
-  family: cd95e3f2c83ce2d5ac5e9124a2755edb
+  copies: 11
+  family: '0xd325fc8969cf25b1b1e96d9ba34ac3d09a2d7005858e40400f36a6b7e47c34d3'
 value:
   usd: 0
   whose: users
@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the account validates a user operation only for its own key and refuses another key's valid signature, the EntryPoint calls execute on it, and the delegation is live at the block."
   claims: "aa4e2452be862d14151b4fbe9da8893bcfbd0a979f6b571c30eb930c4ae17c5b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 11, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "d0b0c0ebbf82e4c92bb8b3d57e5f1422011ca3b8f131cb8519f1a74478b75428"
 related: []
 ---
 
@@ -233,7 +239,7 @@ The address is an EOA whose code is the EIP-7702 delegation indicator 0xef0100 |
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 12 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 11 accounts delegate to this code.
 - Ruled out: Fixed gas: the precompile is called with GAS, all remaining gas (ec), so the path is not priced out by EIP-8151; this is not a gas finding.
 - Ruled out: Stored key: the recovered address is compared with ADDRESS in both checks (cmp1271, cmpvu) and the delegate reads no storage, so no stored key stands beside it.
 - Ruled out: Third-party path: execute from a stranger reverts UnauthorizedCaller 0x5c427cd9 (execstranger) and validateUserOp from a stranger caller reverts 0x5c427cd9 (caller); the account's own call to execute succeeds (execself).
@@ -247,3 +253,4 @@ The address is an EOA whose code is the EIP-7702 delegation indicator 0xef0100 |
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 12 -> 11, every account on the delegate at block 26,438,999 (#3670).

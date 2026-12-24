@@ -135,3 +135,4 @@ The delegate (2,423 bytes, no verified source) has one value-moving function, ex
 
 - 2026-12-19: read for #3693 (the own-key-only delegates #3659 left as leads); scaffolded at block 26664900.
 - 2026-12-19: #3776: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call; corrections: the recovered signer is compared with ADDRESS after the recovery, not passed to it, and the `own` window now covers that comparison; impact `liveness` at value $0; `copies` is the finder's scan count and stays unconfirmed until its list is published.
+- 2026-12-24: copies stay 11, every account on the delegate at block 26,664,900 (#3670).

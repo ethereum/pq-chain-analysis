@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x74b02e949024b3cc3473215a6175de48b90c92f4#code
   proxy_of: null
-  copies: 6
-  family: '0x846d1ff6bdaa1a5476611419422d4e4df9df7e5c11208b8006b1af63a0dbb4b0'
+  copies: 976
+  family: '0xa6b72b3296b174c73b45201f203ce019290bd64c978daf11aff6d2d0a026b8c8'
   upgradeable: null
   admin: null
 value:
@@ -163,3 +163,4 @@ The address is an EOA whose code is the EIP-7702 indicator to UniversalExecutor 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 40 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): every path that moves value needs the own key or a call from the account itself.
+- 2026-12-24: copies 6 -> 976, every account on the delegate at block 26,590,000 (#3670).

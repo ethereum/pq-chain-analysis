@@ -15,8 +15,8 @@ contract:
   address: '0x2f8324ba3d7bd95327be2708bdd0aa8aa5d690a0'
   code: decompiled
   code_url: code/0x24ff0d29ffa54257829902ea9e66b9bf1519d72ed19cf46b352e4748006c741d.sol
-  copies: 3
-  family: 162eaef1fdad6c96dce8b8e936bf219e
+  copies: 2
+  family: '0x02a6b93932471145b10a11698f530d7833322f48f17c057f6135c2e55a6bdadc'
 value:
   usd: 4
   whose: users
@@ -109,6 +109,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The delegated code compares the recovered signer with its own address and reverts when they differ. All 6 checks re-ran ok on the node at block 26,438,999."
   claims: "e168417f095e8cd6f2dbe0418568d6a80c81f7e53bee56f63ef5e7e4564b8c04"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "4c61e0dffeed7deb7d4b41285349babf5829db2d4e86cbf741b1b22de3a5b875"
 related: []
 ---
 
@@ -129,7 +135,7 @@ The address holds an EIP-7702 delegation to 0xd1c4...82f1 (unverified; it names 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: a fixed gas amount: the only call to the precompile forwards all remaining gas (PUSH1 01 GAS STATICCALL), so nothing breaks under EIP-8151 with nobody migrating.
 - Ruled out: a second key or ERC-1271 path: the disassembly has no SSTORE and no EXTCODESIZE; the manager is called only for useNonce().
 - Ruled out: other accounts delegating to the same code (the family counts 3 addresses): each holder's card is its own; this card covers this account only.
@@ -139,3 +145,4 @@ The address holds an EIP-7702 delegation to 0xd1c4...82f1 (unverified; it names 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

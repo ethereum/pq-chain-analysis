@@ -17,8 +17,8 @@ contract:
   project: turnkey
   code: verified
   code_url: https://etherscan.io/address/0x955d84139e7621bc571b117d8eb5d28a4a222c6f#code
-  copies: 6049
-  family: 3ef2c9364de6f62ebba26afe6de4ab38
+  copies: 6048
+  family: '0x0f6b384c86533e704d509661183bdc7b6a499c13bb9eb5fb2b8c01e700d3082c'
 value:
   usd: 2426
   whose: users
@@ -248,6 +248,12 @@ reviews:
     PQ-20 notice, impact funds-locked (the family replay reverts with the logic as real code at the account). Fix:
     keep the delegation. The older TKGasDelegate cards (d9f4a02d, 2a7465b2) still say LOW/liveness. Refuter agreed
     with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 6,048, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "602224a5a30e6ae29ad3a7c078eec7361543ecb179b3d2823a2e37dc81da778d"
 related: []
 ---
 
@@ -269,7 +275,7 @@ The address is an EOA (nonce 5013) whose code is the EIP-7702 indicator to 0x955
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 6,049 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 6,048 accounts delegate to this code.
 - Ruled out: ERC-1271 or a stored key: only the nonce is stored (55-57); isValidSignature answers only the own key (122-126).
 - Ruled out: a direct path: none acts without the signature; a plain caller's executeNoValueNoReturn reverts. Today the delegated key also sends ordinary transactions, which real code would stop (EIP-3607).
 - Ruled out: breaks-by-itself: replay 0xaf23...930b (account 0xc3a0...6c62, relayed via 0x5af5...f07d, limit 86,472, 84,575 used) reverts under EIP-8151 alone on its sender's tight limit: the gas question of the contract it calls, not this account's, which has no failing replay. Replay 0x9f77...c75 passes (+200 gas).
@@ -281,3 +287,4 @@ The address is an EOA (nonce 5013) whose code is the EIP-7702 indicator to 0x955
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 6,049 -> 6,048, every account on the delegate at block 26,438,999 (#3670).

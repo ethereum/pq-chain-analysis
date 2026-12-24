@@ -16,7 +16,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x1f1435428abb0c0fee3e84747de16cbcb54a6380#code
   copies: 6
-  family: f52c3fc5d9e7f0ab570d1d82d478e4fd
+  family: '0x4911f8ad82e68f2128c61e80a75dd0571481f13caa87998589efb8db27ef7283'
 value:
   usd: 0
   whose: users
@@ -203,6 +203,7 @@ The account's code is the EIP-7702 indicator for 0xf39016b7 (unverified, 5,216 b
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-12: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed from re-run checks; questions settled as scope notes.
+- 2026-11-19: reported.
+- 2026-12-12: reviewed again; checks re-run.
+- 2026-12-18: confirmed; questions settled.
+- 2026-12-24: copies 6 -> 6 (#3670).

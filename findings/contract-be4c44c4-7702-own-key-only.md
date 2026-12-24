@@ -14,8 +14,7 @@ contract:
   address: '0xbe4c44c4336ee9f1e688c1a77577e1dea6f6f9a8'
   code: bytecode
   code_url: https://etherscan.io/address/0xbe4c44c4336ee9f1e688c1a77577e1dea6f6f9a8#code
-  copies: 2
-  family: 020014ea65c06e0bfb93e068a261df78
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -153,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (11 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "dd35d1e69263fc3cba272a2d286e3fad406709c68d4e661f68f1e839ec585bd0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "774c7627b5b58a97961e7b9578504ba2503c3d95dbfb36f7a1b584bd3bf56662"
 related: []
 ---
 
@@ -173,7 +178,7 @@ The address holds an EIP-7702 delegation to unverified code at 0x8a45caeb. Its f
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: an ERC-1271 or code-size path for a signer with code: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the delegate code, and the only recovery compares with ADDRESS.
 - Ruled out: a break with nobody migrating: the recovery forwards all gas (GAS STATICCALL), and the replay of the payment transaction under EIP-8151 succeeds as today.
 - Ruled out: a direct path in the logic: no function of the delegate code moves funds without the signature; the key can only send its own transactions while the account has no real code.
@@ -183,3 +188,4 @@ The address holds an EIP-7702 delegation to unverified code at 0x8a45caeb. Its f
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

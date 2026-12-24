@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xf39016b765d81f06977f75ed28cb2cfede29ffde#code
   proxy_of: null
-  copies: 1
-  family: '0xf64ca7fbda803dd61716491a88357eb32774ae9e022b0a653c00f7941fb221f0'
+  copies: 6
+  family: '0x4911f8ad82e68f2128c61e80a75dd0571481f13caa87998589efb8db27ef7283'
   upgradeable: null
   admin: null
 value:
@@ -158,3 +158,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xf39016b765d81f06
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 85 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): both signed entry points share the one recovery routine, and no other selector moves value.
+- 2026-12-24: copies 1 -> 6, every account on the delegate at block 26,438,999 (#3670), and this one, which joined later.

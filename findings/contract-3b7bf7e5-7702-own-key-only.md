@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x6640c1cccaf07dbe765ec05e294fe427cc92831c#code
   proxy_of: null
-  copies: 4
-  family: '0x1a6a18670d1bc1749ef55b0e78c09ef5ac93277d0aede05a994f41da9ac4d1ae'
+  copies: 496
+  family: '0x30f573f76cd42d3e913b711684a9ad918cf5a5fc7664922a591b2c9e9d3b9cbb'
   upgradeable: null
   admin: null
 value:
@@ -208,3 +208,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x6640c1cccaf07dbe
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 9 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): every value-moving path needs the account's own signature through the EntryPoint; the co-signer cannot act alone.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 4 -> 496, every account on the delegate at block 26,438,999 (#3670).

@@ -14,8 +14,7 @@ contract:
   address: '0xaa2f7d295aff7d01343fd6a9a6e84fb948f23546'
   code: bytecode
   code_url: https://etherscan.io/address/0xaa2f7d295aff7d01343fd6a9a6e84fb948f23546#code
-  copies: 2
-  family: dd87b458107402eff031ec1c294292d8
+  copies: 1
 value:
   usd: 0
   basis: held
@@ -89,6 +88,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: both ecrecover sites in the delegate compare the recovered address with ADDRESS and revert on mismatch, no ERC-1271 selector, delegation read; no other finding filed."
   claims: "2510c3f9982cb01b91080c583114ea27643b34fa7a37eba2b3407352c3a41e7c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "4d20031810b99da270629a2192f3b1d497f25208f1ad5d7455b52c2f9657a601"
 related: []
 ---
 
@@ -108,7 +113,7 @@ The account's code is a 23-byte EIP-7702 delegation to 0xc285...8eb8, unverified
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: ERC-1271 path: selector 0x1626ba7e is absent from the delegate.
 - Ruled out: a call that bypasses the signature was not ruled out: the decompiled entry points also check msg.sender against an argument; not read in full.
 - Ruled out: the account's one call in 90 days was a plain transfer with no recovery.
@@ -117,3 +122,4 @@ The account's code is a 23-byte EIP-7702 delegation to 0xc285...8eb8, unverified
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).
