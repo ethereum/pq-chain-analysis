@@ -4,7 +4,7 @@ format: 2
 title: Registry users whose accounts take real code lose their signed, gas-free calls
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a user moves its account to real code; the same acts stay open by direct call.
+justification: Breaks only if a user moves its account to real code; the manager, owner or validator sends and earns nothing.
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -295,6 +295,28 @@ checks:
   says: the only delegate call runs this contract's own code
   for:
   - upgradeable
+- id: no-fee
+  source: '0x5ef6501044f39cc5b55575ec0d6216817de137d5'
+  file: browser/Feeless.sol
+  lines:
+  - 41
+  - 67
+  has: (bool _success, bytes memory _payload) = target.delegatecall(data);
+  says: performFeelessTransaction only delegate-calls the signed call; it pays the sender nothing
+  for:
+  - what
+  - justification
+- id: feeless-nonpayable
+  source: '0x5ef6501044f39cc5b55575ec0d6216817de137d5'
+  file: browser/IdentityRequestRegistry.sol
+  lines:
+  - 220
+  - 298
+  has: 'external whenNotPaused feeless() {'
+  says: the feeless functions declare no payable modifier, so a successful signed call carries no payment
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -322,12 +344,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. certSign's identity request registry: a user signs a gas-free call, only the manager, the owner or a validator sends it, and each act has a direct call"
   claims: "e537d285f812e708c96d80de0707549c1bfd68543c01d1b4db48dd48e549ecf1"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if a user moves its account to real code; the manager, owner or validator sends and earns nothing.; checks re-ran on the node at the block"
+  claims: "b4cdedbedd79c9259a188770d73d470432c5588fb2f7963ed4d637cf507791b2"
 related: []
 ---
 
 ## What happens
 
-certSign's registry records requests for identity data and clients' answers. Users can sign these calls, and a validator, the owner or the manager can send them. A user whose account takes real code loses this open path and, unless it is such a sender, cannot vouch in it. Direct calls remain.
+certSign's registry records requests for identity data and clients' answers. Users can sign these calls; the manager, the owner or a validator sends them and earns nothing. A user whose account takes real code loses this open path and cannot vouch in it. Direct calls remain.
 
 ## Evidence
 
@@ -339,7 +367,7 @@ certSign's registry records requests for identity data and clients' answers. Use
 
 ### Mechanism
 
-performFeelessTransaction (Feeless.sol, lines 41-67) recovers the signer of (target, data, nonce) with ecrecover (CertECRecovery.sol, line 50), requires it to equal the sender argument, checks and raises the signer's nonce, then delegate-calls this contract's own code with msgSender set to the signer. Three functions act for msgSender: addRequestFeeless, addPreauthorisedRequestFeeless and grantPermissionFeeless. Each has a direct twin that acts for msg.sender: addRequest, addPreauthorisedRequest and grantPermission. Under EIP-8151 a user whose account has real code no longer recovers, so the signed call reverts with Unexpected sender; an EIP-7702 delegation keeps working. The modifier (lines 69-78) lets the dapp manager, the owner or a validator send the call, so a client that is none of these cannot run its own code first to vouch. A user that is itself a validator can send its own signed call and vouch in it. The signed path is open at the block: the registry is not paused and a validator passes the sender gate. The two direct add functions are payable and forward any payment as a fee; the direct addRequest succeeds at the block with no payment.
+performFeelessTransaction (Feeless.sol, lines 41-67) recovers the signer of (target, data, nonce) with ecrecover (CertECRecovery.sol, line 50), requires it to equal the sender argument, checks and raises the signer's nonce, then delegate-calls this contract's own code with msgSender set to the signer. Three functions act for msgSender: addRequestFeeless, addPreauthorisedRequestFeeless and grantPermissionFeeless. Each has a direct twin that acts for msg.sender: addRequest, addPreauthorisedRequest and grantPermission. Under EIP-8151 a user whose account has real code no longer recovers, so the signed call reverts with Unexpected sender; an EIP-7702 delegation keeps working. The modifier (lines 69-78) lets the dapp manager, the owner or a validator send the call, so a client that is none of these cannot run its own code first to vouch. A user that is itself a validator can send its own signed call and vouch in it. The signed path is open at the block: the registry is not paused and a validator passes the sender gate. The two direct add functions are payable and forward any payment as a fee; the direct addRequest succeeds at the block with no payment. The manager, owner or validator sends the call and earns nothing: performFeelessTransaction only delegate-calls the signed call (check no-fee) and the feeless functions declare no payable modifier (check feeless-nonpayable); under the owner's sender ruling the sender loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
@@ -350,8 +378,10 @@ performFeelessTransaction (Feeless.sol, lines 41-67) recovers the signer of (tar
 - Ruled out: a retired copy: the fee contract at this registry's taxRegistryAddress still names this registry, and a direct request succeeds at the block. The latest activity seen in the leads is from January 2021.
 - Ruled out: a fixed gas amount: the recovery is Solidity's own ecrecover, which forwards the gas left.
 - Ruled out: an upgrade: the code is not a proxy, and its delegate call accepts only its own address as target.
+- Sender ruling: the manager, owner or validator sends and earns nothing (checks no-fee, feeless-nonpayable); a user that is none of these does not send it.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the manager, owner or validator sends and earns nothing; stays no-vouch.

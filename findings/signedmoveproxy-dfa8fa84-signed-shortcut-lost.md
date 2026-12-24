@@ -4,7 +4,7 @@ format: 2
 title: Moss token holders whose accounts take real code lose relayed signed transfers
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder moves its account to real code; the token's own transfer stays open to it.
+justification: Breaks only if a holder moves to real code; the relayer sends and earns nothing; the token's own transfer stays open.
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -225,6 +225,17 @@ checks:
   says: a relayer's moveWithSignature call that succeeded
   for:
   - evidence-3
+- id: no-fee
+  source: '0xdfa8fa843babace5c4f293eae5a60de750edb7d9'
+  file: contracts/SignedMoveProxy.sol
+  lines:
+  - 45
+  - 83
+  has: IERC20Operator(tokenAddress).forcedTransfer(from, to, value);
+  says: moveWithSignature moves the holder's tokens from `from` to `to` and pays the relayer nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -251,12 +262,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Moss's signed-move relay for the MCO2 token: a holder signs a move, only the relayer role can send it, and the token's own transfer does the same under"
   claims: "9d3c73c7f237eaf417f861a3bdb02d3467cb98c2ec7f032454a3540362c27522"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if a holder moves to real code; the relayer sends and earns nothing; the token's own transfer stays open.; checks re-ran on the node at the block"
+  claims: "a3b9fb7bb10174fdb4f18cbc81e7423fa25979965487b03264ffae520134bbe2"
 related: []
 ---
 
 ## What happens
 
-Approved relayers can move a holder's Moss Carbon Credit tokens with the holder's ECDSA signature; this path is open. It fails once the holder's account takes real code, and a holder who is not a relayer cannot send the call. The holder can still transfer directly on the token.
+Approved relayers can move a holder's Moss Carbon Credit tokens on the holder's ECDSA signature; the relayer earns nothing. It fails once the holder's account takes real code, and a holder who is not a relayer cannot send the call. The holder can still transfer directly on the token.
 
 ## Evidence
 
@@ -268,7 +285,7 @@ Approved relayers can move a holder's Moss Carbon Credit tokens with the holder'
 
 ### Mechanism
 
-moveWithSignature (lines 45-83) is behind onlyAuthorizedRole. It builds an EIP-712 Move message (from, to, value, nonce, deadline), recovers the signer with ECDSA and requires it to equal from, then calls forcedTransfer(from, to, value) on the token. Two accounts hold the relayer role at the block; the admin can grant it to others. The token address is set in the constructor and has no setter. The token (ControlledToken) accepts forcedTransfer from its operators, and this contract is one at the block. The same token gives every holder transfer, behind the same pause and access-list checks as forcedTransfer; the token is not paused and its access list is off. Under the amended text the holder's wallet would have to run first in the relayer's transaction, which the holder does not send, so the card says no-vouch.
+moveWithSignature (lines 45-83) is behind onlyAuthorizedRole. It builds an EIP-712 Move message (from, to, value, nonce, deadline), recovers the signer with ECDSA and requires it to equal from, then calls forcedTransfer(from, to, value) on the token. Two accounts hold the relayer role at the block; the admin can grant it to others. The token address is set in the constructor and has no setter. The token (ControlledToken) accepts forcedTransfer from its operators, and this contract is one at the block. The same token gives every holder transfer, behind the same pause and access-list checks as forcedTransfer; the token is not paused and its access list is off. Under the amended text the holder's wallet would have to run first in the relayer's transaction, which the holder does not send, so the card says no-vouch. The relayer sends the call and earns nothing: moveWithSignature moves the tokens from `from` to `to` only (check no-fee); under the owner's sender ruling the relayer is a set party that loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
@@ -278,8 +295,10 @@ moveWithSignature (lines 45-83) is behind onlyAuthorizedRole. It builds an EIP-7
 - Ruled out: a replaced token or a retired copy: the token address has no setter, and the token still lists this contract as an operator.
 - Ruled out: an ERC-1271 path for signers with real code: moveWithSignature has none (lines 75-76).
 - Ruled out: a holder sending the signed call itself: only role holders can; a relayer that is itself a holder could.
+- Sender ruling: the relayer sends moveWithSignature and earns nothing (check no-fee); a holder who is not a relayer does not send it.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the relayer sends and earns nothing; stays no-vouch.

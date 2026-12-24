@@ -4,8 +4,7 @@ format: 2
 title: Edgeless test lenders with real code lose signed withdrawals, not direct ones
 status: confirmed
 severity: INFORMATIONAL
-justification: Only casino wallets can send signed withdrawals, so a lender with real code cannot vouch; its direct
-  withdraw stays.
+justification: Casino wallets send signed withdrawals and earn nothing, so a lender with real code cannot vouch; direct withdraw stays.
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -78,8 +77,10 @@ checks:
   - 341
   - 342
   has: assert(token.transfer(to, safeSub(value, withdrawGasCost)));
-  says: both withdrawals pay the same amount through the same internal function
+  says: both withdrawals pay `to` through the same internal function; the sender receives nothing
   for:
+  - what
+  - justification
   - notes
 - id: safesub
   source: '0x6fcc56c41bfdb62fd09bb208c0de9dcc40efeb1a'
@@ -419,6 +420,14 @@ checks:
   is: false
   for:
   - notes
+- id: gas-cost
+  call: '0x6fcc56c41bfdb62fd09bb208c0de9dcc40efeb1a'
+  fn: withdrawGasCost()(uint8)
+  is: 0
+  says: withdrawGasCost is 0 at the block, so the casino wallet that sends earns nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -452,12 +461,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. The older Edgeless bankroll contract, for test servers by its own source: the lender signs a withdrawal, only a casino wallet sends it, and withdraw do"
   claims: "6a7875111617e4811112f0e51990fcf9808d8ed4c9618b43017be44ac01ca1e3"
+- who: "skylenet:T-01a2a614-a12c-70ee-b0bf-f97cb2d9384f, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Casino wallets send signed withdrawals and earn nothing, so a lender with real code cannot vouch; direct withdraw stays.; checks re-ran on the node at the block"
+  claims: "d27296259a5b992e78dee7a650e859b64b470950e890b2129ba404b5ee17ae8c"
 related: [bankrolllending-6fcc56c4-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-Edgeless's test casino: lenders stake T-EDG test tokens. Only casino wallets can send withdrawals that lenders sign, so a lender with real code cannot vouch and they fail. Its own withdraw needs no signature. Both are dormant until the casino closes the cycle and releases stakes, which it can do.
+Edgeless's test casino: lenders stake T-EDG test tokens. Only casino wallets send withdrawals that lenders sign and earn nothing (withdrawGasCost is 0). A lender with real code cannot vouch, so they fail. Its own withdraw needs no signature. Both are dormant until the casino releases stakes.
 
 ## Evidence
 
@@ -470,11 +485,11 @@ Edgeless's test casino: lenders stake T-EDG test tokens. Only casino wallets can
 
 withdrawFor (BankrollLending.sol 317-320) is onlyAuthorized (430-433) and takes the lender from ecrecover(keccak256(to, value, cycle), v, r, s). makeWithdrawal (329-343) debits that address and pays `to`. For a lender with real code the recovery gives address(0), whose stake is 0, so safeSub (42-45) asserts and the call reverts for any value above 0. An EIP-7702 delegation still recovers. The lender does not send this call and cannot make the casino wallet run its code first: no-vouch. A lender that is itself an authorized casino wallet can send it and vouch.
 
-The direct call: withdraw (304-306) runs the same makeWithdrawal for msg.sender, in the same phase, with the same gas-cost deduction and no signature.
+The direct call: withdraw (304-306) runs the same makeWithdrawal for msg.sender, in the same phase, with no signature.
 
 State: cycle 576 has an initial stake of 1,000 and no final stake, which is the bankroll phase (418-427), so both withdrawals revert at the block. Nine addresses are listed as lenders. Not closed: the owner is an authorized casino wallet with no code; closeCycle passes for it at the block, and updateUserShares, open to the same wallets, then sets totalStakes, which is the withdraw phase (254-285).
 
-The token is T-Edgeless (T-EDG). The contract holds 49,995 of them (0 decimals), unpriced. The stakes on record are far larger (one lender alone has 4,266,676), so not every stake can be paid.
+The token is T-Edgeless (T-EDG), unpriced. The contract holds 49,995 (0 decimals); stakes on record are far larger (one lender alone has 4,266,676), so not every stake can be paid. The casino wallet sends the call and earns nothing: withdrawGasCost is 0 at the block (check gas-cost) and the transfer pays `to` (check pay); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
@@ -484,10 +499,12 @@ The token is T-Edgeless (T-EDG). The contract holds 49,995 of them (0 decimals),
 - Ruled out: an ERC-1271 path: neither selector is in the runtime code, and the recovered address is used directly (318-319).
 - Ruled out: a fixed gas amount: the recovery is a plain ecrecover in the source (318).
 - Ruled out: a path closed for good: closeCycle passes at the block when the owner sends it, and updateUserShares follows.
-- Ruled out: a retired copy: a later deployment, 0xf7a542a7f61d6479e8c63b8c43943df32262d71d, has the same casino, token and owner. Nothing read here names it as the replacement: this contract stores no successor, still lists lenders with stakes, still holds T-EDG, and its cycle can go on.
-- Ruled out: whether withdrawFor was ever sent is not shown here; the card says only that casino wallets can send it.
+- Ruled out: a retired copy: a later deployment, 0xf7a542a7f61d6479e8c63b8c43943df32262d71d, has the same casino, token and owner. Nothing read names it as the replacement: this contract stores no successor, still lists lenders with stakes, still holds T-EDG, and its cycle can go on.
+- Ruled out: past use of withdrawFor is not shown here; the card says only that casino wallets can send it.
+- Sender ruling: the casino wallet that sends withdrawFor earns nothing (checks gas-cost, pay); the lender does not send it.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the casino wallet sends and earns nothing; stays no-vouch.
