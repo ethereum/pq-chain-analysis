@@ -2,7 +2,7 @@
 id: ssbstaking-f66b068d-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot get their SSB back'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'The only call that returns a stake refuses an account with code; 2 accounts with a stake already have some.'
 category: migration-notice
@@ -220,6 +220,47 @@ checks:
   says: at the head the refused account still has an EIP-7702 delegation
   for:
   - notes
+- id: unpause-owner
+  call: '0xcb781689de60d5c48037065a2cf5f837805ff133'
+  data: '0x3f4ba83a'
+  from: '0x4e8ea8458faafb176220ccd2d17a4da516d94521'
+  is: '0x'
+  says: the token's owner can lift the pause at the block with unpause
+  for:
+  - justification
+  - notes
+- id: unpaused-coded
+  call: '0xf66b068d708a8853cffefe42521b32cd2c7858e2'
+  data: '0x3ccfd60b'
+  from: '0x2e71ead5c3aaf642526d898c55ac570c079fd8ae'
+  override:
+    '0xcb781689de60d5c48037065a2cf5f837805ff133':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x0000000000000000000000004e8ea8458faafb176220ccd2d17a4da516d94521'
+    '0x2e71ead5c3aaf642526d898c55ac570c079fd8ae':
+      code: '0x00'
+  reverts_with: contract not allowed
+  says: with the pause lifted, withdraw refuses the staker once it has one byte of code
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: unpaused-plain
+  call: '0xf66b068d708a8853cffefe42521b32cd2c7858e2'
+  data: '0x3ccfd60b'
+  from: '0x2e71ead5c3aaf642526d898c55ac570c079fd8ae'
+  override:
+    '0xcb781689de60d5c48037065a2cf5f837805ff133':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000000': '0x0000000000000000000000004e8ea8458faafb176220ccd2d17a4da516d94521'
+    '0x2e71ead5c3aaf642526d898c55ac570c079fd8ae':
+      code: '0x'
+  is: '0x'
+  says: with the pause lifted, the same account without code withdraws its stake
+  for:
+  - what
+  - justification
+  - action
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -232,6 +273,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card's checks re-run at the block (the exit refuses a coded caller); head-code reads the refused account as an EIP-7702 delegation at the head."
   claims: "53d7eeffdcb18dd1d9f10fca334c1a8302de0165fe139c55a0cac9abad071b0c"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw and emergencyWithdraw carry a check on the caller's code size and pay only the caller. The pause does not clear the entry: the token's owner lifts it with unpause at the block, and with it lifted the staker is refused once it has one byte of code, while the same account without code withdraws. Two stakers already have a delegation. The owner can move the pool's tokens but owes no staker a payment, so no other exit exists for a coded account."
+  claims: "138936de5314c54b813e87fe5e35b89cb4ddf2096fad50b37ccb52a152c7198d"
 related: []
 ---
 
@@ -259,12 +306,9 @@ At the block, 29 accounts have a stake, 2.096 trillion SSB in all; 2 of them hav
 - Executed as read-only calls at the block: 0x2e71ead5 is refused as it is; with its delegation cleared, withdraw still reverts because the SSB token is paused. A staker without code also cannot withdraw while the token is paused.
 - Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
 
-### Questions
-
-- Is this entry affected while the SSB token is paused? withdraw reverts with ContractPaused for all callers, with or without code, until the owner unpauses the token or whitelists the pool; the same owner runs the token and the pool. Once unpaused, the code gate refuses a coded account.
-
 ### History
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #4660: confirmed. The pause is dormant, not a way out: the token's owner lifts it with unpause, and with it lifted a coded staker is refused while the same account without code withdraws.
