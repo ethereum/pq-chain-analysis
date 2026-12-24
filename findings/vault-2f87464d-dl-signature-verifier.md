@@ -286,8 +286,8 @@ checks:
   - justification
 - id: em-rec
   source: '0x98cad9a205f1f7a7150241ef2d565d1702bce57c'
-  file: ExecutionManager.sol
-  line: 187
+  file: ExecutionManagerDF.sol
+  line: 197
   has: executor = signatureVerifier__.recoverSigner(packedMessage, sig);
   says: the executor is the recovered signer
   for:
@@ -409,6 +409,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every guard and key re-read at the block; the only-connector logs check settles the dormancy: one connector ever, off since 22,120,137"
   claims: "4e0dc8ad61d965ee437c0d1be7fa63da4e2ce4ad7120c4872aa1e979ea9a165c"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the check em-rec changed: it now cites ExecutionManagerDF.sol line 197, the contract the execution manager's address runs (verified on Sourcify), where the executor is the signer recovered from the packet; the code is the same as the line it replaced. All 50 checks and the header facts re-ran ok at the block, and no claim, rating or impact changed."
+  claims: "7f0eb44d9e2dfbb96908c5eb00f4aca5d802d58edfd49d9d928451aeea5ec880"
 related:
 - vault-dff78a94-dl-signature-verifier
 - signatureverifier-f1abf110-dl-signature-verifier
@@ -446,3 +452,4 @@ receiveInbound runs only for a valid connector; connector 0xa7384185 passes on w
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-13: judgment written for #2353; proposed LOW.
 - 2026-12-13: second reading for #2371 (casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73): path re-traced in source; any watcher can trip a forged proposal, so the two-hour claim is narrowed; balance and deposit checks added; liveness window narrowed to 1,000 blocks, whose emptied since the vault holds no priced token. LOW kept: nothing passes the off connector today, as for the dormant adapters myoftadapter-801642b6 and oftlockboxbridge-e0d147f2.
+- 2026-12-24: the check of the executor's recovery now cites ExecutionManagerDF, the contract this address runs; its code there is the same.
