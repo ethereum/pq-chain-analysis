@@ -64,8 +64,8 @@ checks:
 - id: pairing
   source: '0x85814b3ff84da95363c15879b605f3c47fa6a762'
   file: lib/eigenlayer-middleware/src/libraries/BN254.sol
-  line: 218
-  has: staticcall(sub(gas(), 2000), 8
+  line: 262
+  has: staticcall(pairingGas, 8
   says: the check ends in the BN254 pairing precompile (address 8)
   for:
   - what
@@ -155,3 +155,4 @@ confirmAlert (src/core/MachServiceManager.sol line 267) checks the aggregate sig
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: second reading on #1639: confirmed LOW; the proxy admin's owner read, and nothing in the contract acts on the record.
+- 2026-12-24: the pairing check now cites safePairing, the function the checker calls; it calls the same precompile.

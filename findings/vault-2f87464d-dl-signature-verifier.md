@@ -286,8 +286,8 @@ checks:
   - justification
 - id: em-rec
   source: '0x98cad9a205f1f7a7150241ef2d565d1702bce57c'
-  file: ExecutionManager.sol
-  line: 187
+  file: ExecutionManagerDF.sol
+  line: 197
   has: executor = signatureVerifier__.recoverSigner(packedMessage, sig);
   says: the executor is the recovered signer
   for:
@@ -446,3 +446,4 @@ receiveInbound runs only for a valid connector; connector 0xa7384185 passes on w
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-13: judgment written for #2353; proposed LOW.
 - 2026-12-13: second reading for #2371 (casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73): path re-traced in source; any watcher can trip a forged proposal, so the two-hour claim is narrowed; balance and deposit checks added; liveness window narrowed to 1,000 blocks, whose emptied since the vault holds no priced token. LOW kept: nothing passes the off connector today, as for the dormant adapters myoftadapter-801642b6 and oftlockboxbridge-e0d147f2.
+- 2026-12-24: the check of the executor's recovery now cites ExecutionManagerDF, the contract this address runs; its code there is the same.
