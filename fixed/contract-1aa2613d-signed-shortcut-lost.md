@@ -388,6 +388,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the role holder sends the call and is paid the signed fee, so it calls the user's wallet first."
+- who: "skylenet:T-01a2a6e3-b5bb-74c1-a7b3-179be2882520, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The deployer holds both signed roles and is feeAccount; the signed calls pass for a test key and the direct withdrawal stays open; the role holder earns the fee and can call the user's wallet first."
+  claims: "a914d8140e7cdb45389734e002da870c23de607f9ea9ce56f6bd255facaf7927"
 related:
 - contract-05beaa27-signed-shortcut-lost
 ---

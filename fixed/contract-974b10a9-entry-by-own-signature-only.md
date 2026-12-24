@@ -50,6 +50,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the buyer sends the call and loses the item when the seller's signature fails, so it calls the seller's wallet first."
+- who: "skylenet:T-01a2a6e3-b5bb-74c1-a7b3-179be2882520, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A buyer's signed purchase passes and a changed signature is refused; the buyer sends and loses the item, so it calls the seller's wallet first; the market is online with no direct listing."
+  claims: "dd29869e7595dfcfc0db94cc1087a7b6e44bd06232f5852b5e7fc51aea95ba5d"
 related: []
 checks:
 - id: sold
