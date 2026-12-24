@@ -2,7 +2,7 @@
 id: contract-f2ed6f2c-rotate-signer-before-migrating
 format: 2
 title: Post-quantum wallet loses its recovery key if that account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the recovery key's account takes real code; the wallet's main key can set a new one first.
 category: migration-notice
@@ -32,7 +32,6 @@ activity:
 impact: liveness
 action: Set a new recovery key with the wallet's main key before the old key's account takes real code.
 evidence_level: bytecode
-unfixed: no-vouch
 checks:
 - id: recovery-key
   call: '0xf2ed6f2ced7c8b6f10c07602706e83599dd98969'
@@ -115,6 +114,7 @@ checks:
   - action
   - evidence-2
   - justification
+  - what
 - id: set-other
   call: '0xf2ed6f2ced7c8b6f10c07602706e83599dd98969'
   data: '0xc22e1337000000000000000000000000000000000000000000000000000000000000dead'
@@ -168,13 +168,24 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a6f0-05e7-71fa-81ca-a0f92f2499c8, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recovery needs ecrecover of the stored key (key-test, key-other, no-1271); v0.9 refuses a caller with code; set-key shows the wallet replaces the key in a main-key operation."
+  claims: "6e94d352177fae825b051c0145ced2004c24def1fdadb5f0a594785ae84e4451"
+- who: "skylenet:T-01a2a6f0-05e7-71fa-81ca-a0f92f2499c8, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the holder, who holds both keys, replaces the ECDSA recovery key with setRecoveryKey, a self-call in an operation its post-quantum main key signs, which EIP-8151 does not touch. So the key is never lost for good: it is rotated before its account takes code, and nobody has to warm or vouch (PQ-17, a replaceable key; the lead, #5054)."
 related: []
 ---
 
 ## What happens
 
-This wallet's main key is post-quantum; one ECDSA key is kept to recover the wallet if that key is lost. If the recovery key's account takes real code, recovery fails: EntryPoint v0.9 refuses a sender with code, so the key's wallet can't send the operation and vouch first.
+This wallet's main key is post-quantum; one ECDSA key is kept to recover it. If that key's account takes real code, recovery fails: EntryPoint v0.9 refuses a sender with code, so the key's wallet can't send the operation and vouch first. The main key can set a new recovery key before that.
 
 ## Evidence
 
@@ -195,12 +206,11 @@ A 76-byte ERC-1967 proxy of unverified 0x7351b7857e99369fae15248c8eb67e22d1b8957
 - Sourcify and Etherscan (a Similar Match only) for 0xf2ed6f2ced7c8b6f10c07602706e83599dd98969: not verified; Etherscan shows only a Similar Match of 0xcc7322a2f9f82251da51584b1a89915dbc02185b, a lead
 - Sourcify and Etherscan for 0x7351b7857e99369fae15248c8eb67e22d1b89577: not verified
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
+- Copies: XATU lists 20 accounts with this 76-byte proxy code up to block 26,690,000; at the block none but this one points at 0x7351b785.
+- The team stays not established: nothing on chain names it, and the finding does not rest on it.
 - Ruled out: funds-locked: the main key still moves everything; only the backup is lost. A user who has also lost the main key would lose the wallet.
-
-### Questions
-
-- Which team runs this wallet? Nothing on chain names it.
 
 ### History
 
 - 2026-12-24: found in the list of accounts on EntryPoint v0.9 (#5022).
+- 2026-12-24: confirmed and moved to fixed/ (#5054, the lead's reading): setRecoveryKey replaces the key through an operation the post-quantum main key signs, so it is never lost for good; unfixed dropped.
