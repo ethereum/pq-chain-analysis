@@ -50,6 +50,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the operator sends the call and is paid the signed fee, so it calls the user's wallet first."
+- who: "skylenet:T-01a2a6e3-b5bb-74c1-a7b3-179be2882520, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The operator is feeAccount and holds the trade and withdraw roles; the twin's source credits the signed fee to feeAccount, and the direct exit pays after a day without a signature."
+  claims: "0890f0e45e1b6b09e8ac747e1a39cd5d06465d5f8d66117144dc31b32d93b88d"
 related:
 - exchange-01330204-signed-shortcut-lost
 checks:
