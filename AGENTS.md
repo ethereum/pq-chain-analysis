@@ -142,7 +142,7 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `contract.code` | `verified`, `decompiled`, `bytecode` | Where a reader sees the code (see "Code") |
 | `contract.code_url` | link | `verified` and `bytecode`: the Etherscan or Sourcify page; `decompiled`: `code/<code hash>.sol` (`code/README.md`) |
 | `contract.proxy_of` | address | The implementation, when the address is a proxy |
-| `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd` |
+| `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd`. On a card already filed, naming the family and count of its published list (`results/copies/`) needs no new check: the list says them |
 | `contract.upgradeable` | `yes`, `no`, `config-only` | The card shows only yes or no |
 | `contract.admin` | address or `none` | Who can upgrade or reconfigure. Not shown |
 | `value.usd` | integer | What this address holds, its copies not included: ETH and the priced tokens of `tools/tokens.json`, on-chain prices |
