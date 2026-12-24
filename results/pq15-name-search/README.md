@@ -9,28 +9,38 @@ Companion to #3460 (bytecode half) and #3424 (known protocols by address).
 
 `search.py` is the script: `uv run results/pq15-name-search/search.py` reads the export, runs the
 join and filters below, writes `hits.tsv` and prints the counts. It was fixture-tested on local
-tables, not re-run against the full 60 GB export.
+tables; the author has not run it against the full 60 GB export.
 
-**`hits.tsv` is not the script's full output for its snapshot.** On #4130 (casparschwa's review on
-#3527), a re-run of the script's own filters on one slice of the 2026-10-22 export (chain-1
-deployments in `contract_deployments_0_1000000.parquet`: 570 addresses) reproduced every `hits.tsv`
-triple on those addresses (1,797 of 1,797). It also found 155 triples on 24 addresses that `hits.tsv`
-lacks, about 4% of the slice's addresses. The export only grows, so the 2026-12-08 run most likely
-missed about as many. The reviewer read all 24, and none is PQ-15. The script as first committed also
-wrote addresses as Python byte reprs, deduped only within each 10,000-row batch (the cause of the 295
-duplicates below) and counted dropped (row, function) pairs. It now writes `0x` lowercase hex, dedupes
-across the whole run and counts dropped address-file rows.
+**A run today gives more rows than `hits.tsv` holds.** The list comes from the search's
+first run, on the 2026-12-08 export, which is gone. Two reviews compared it with the script's filters:
+
+- casparschwa (#4130), on one slice of the 2026-10-22 export (570 addresses): every `hits.tsv` triple on those
+  addresses came back (1,797 of 1,797), with 155 more triples on 24 addresses. The reviewer read all 24, and
+  none is PQ-15.
+- skylenet (#3527, 2026-12-24), on the full export of that day, with the filter `recover\s*\(` alone: 47,428 of
+  the 47,746 rows came back, and 5,306 more. The 318 missing rows (133 addresses) are texts that only mention
+  `ecrecover`, `tryRecover` or `ECDSA.recover`, with no `(` after it. Of the 5,306, 4,256 are older texts that
+  call `recover(` and name none of the three, 591 are older texts that do name one, and 459 were verified after
+  2026-12-08.
+
+So `recover\s*\(` is not wider than the three names, as this file used to say: each finds texts the other
+misses. The script now takes both. `hits.tsv` holds both kinds too (of 26 of its files read again on 2026-12-24,
+19 match either filter, 6 only `recover(`, 1 only a name), so neither filter alone made it, and the first run's
+exact filter is not recorded. With both, every row the second review missed is kept by the filter, and a run
+gives more rows than the list. The script has not been run on the full export since that change.
+
+The script as first committed also wrote addresses as Python byte reprs, deduped only within each 10,000-row
+batch (the cause of the 295 duplicates below) and counted dropped (row, function) pairs. It now writes `0x`
+lowercase hex, dedupes across the whole run and counts dropped address-file rows.
 
 1. Source: the Sourcify full-text parquet export of 2026-12-08
    (https://docs.sourcify.dev/docs/repository/download-dataset, `s3://sourcify-production-parquet-export/v2/`) —
    33,191,602 address-file rows from 1,181,312 source texts. The join is chain 1:
    `contract_deployments` → `verified_contracts` (deployment) → `compiled_contracts_sources`
    (compilation) → `sources` (content), one row per (address, file).
-2. Keep the 33,198 texts whose content matches `recover\s*\(` case-insensitively. That is wider
-   than the ecrecover / ECDSA.recover / tryRecover names: a text whose own lines only call
-   `.recover(` (an imported OpenZeppelin bundle) is kept too, as with TantinBridge.sol
-   0x023d7404c0ac6a88dd1c23d5ea9f0debdba5a925, which has no recover call of its own beyond
-   `.recover(`.
+2. Keep the texts that recover a signature. The script takes a text that names `ecrecover`, `ECDSA.recover` or
+   `tryRecover`, or that contains `recover\s*\(`, all case-insensitive. The first run kept 33,198 texts; the
+   counts from here on are that run's.
 3. In those, take every function definition whose name matches, case-insensitive: `claim`,
    `redeem`, `dispute`, `settle`, `slash`, `challenge`, `cashout`, or `withdraw` followed by
    `sig`, `voucher` or `receipt` (`withdraw.*(sig|voucher|receipt)` — the receipt branch is real:

@@ -10,9 +10,9 @@ Reads the Sourcify full-text parquet export (https://docs.sourcify.dev/docs/repo
 joins chain-1 deployments to their verified source texts, and keeps one row per (address, file, function)
 whose function name matches the PQ-15 terms, in a text that recovers a signature:
 
-- recover filter: the text contains `recover(` case-insensitive. That is wider than the ecrecover /
-  ECDSA.recover / tryRecover names: a text whose own lines only call `.recover(` (an imported OpenZeppelin
-  bundle) is kept too, as with TantinBridge.sol 0x023d7404c0ac6a88dd1c23d5ea9f0debdba5a925.
+- recover filter: the text names `ecrecover`, `ECDSA.recover` or `tryRecover`, or contains `recover(`, all
+  case-insensitive. The names keep a text that only mentions one (a comment, an error string); `recover(` keeps a
+  text whose own lines only call `.recover(` on an imported library.
 - terms, on the function name, case-insensitive: `claim`, `redeem`, `dispute`, `settle`, `slash`,
   `challenge`, `cashout`, or `withdraw` followed by `sig`, `voucher` or `receipt`.
 - paths containing node_modules/, test/, mock, lib/, deps/, forge-std or @openzeppelin are dropped, after
@@ -21,8 +21,7 @@ whose function name matches the PQ-15 terms, in a text that recovers a signature
 Writes address<TAB>path<TAB>function, the address as 0x lowercase hex, deduped across the whole run
 (first occurrence kept), and prints the counts the README reports, dropped rows counted per address-file
 row. The 2026-12-08 export behind the run cannot be re-created (the export grows daily). hits.tsv is the
-list that was read for that snapshot, but it is not this script's full output for it: a re-run on a
-slice of an older export found about 4% more addresses (README, "Method").
+list that was read for that snapshot. A run of this script gives more rows than it holds (README, "Method").
 """
 
 import argparse
@@ -33,7 +32,7 @@ import duckdb
 BUCKET = "sourcify-production-parquet-export"
 PREFIX = "v2"
 
-RECOVER_SQL = r"regexp_matches(content, 'recover\s*\(', 'i')"
+RECOVER_SQL = r"regexp_matches(content, 'ecrecover|ECDSA\.recover|tryRecover|recover\s*\(', 'i')"
 FUNCTION = re.compile(r"(?i)\bfunction\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(")
 TERMS = [
     ("claim", re.compile(r"(?i)claim")),
