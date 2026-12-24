@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x748defc02aa6221ae4db129bbe7e6a97537a6f45"
-  name:
+  name: lottery
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x748defc02aa6221ae4db129bbe7e6a97537a6f45#code
   proxy_of:
   copies: 2

@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x4229a873bbd207deef8f41e807e563c26033d118"
-  name:
+  name: triple
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x4229a873bbd207deef8f41e807e563c26033d118#code
   proxy_of:
   copies: 1

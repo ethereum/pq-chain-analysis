@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x80d9c4f6209044de069c545f68644419b520a02f"
-  name:
+  name: the10ethpyramid
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x80d9c4f6209044de069c545f68644419b520a02f#code
   proxy_of:
   copies: 1

@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x51170b18bca7896b49c52dcc18e66e5c921e100f"
-  name:
+  name: crystaldoubler
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x51170b18bca7896b49c52dcc18e66e5c921e100f#code
   proxy_of:
   copies: 1

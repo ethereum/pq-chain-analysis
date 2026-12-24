@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x683c53084d997e6056c555f85f031f8317e26c2b"
-  name:
+  name: microdao
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x683c53084d997e6056c555f85f031f8317e26c2b#code
   proxy_of:
   copies: 1

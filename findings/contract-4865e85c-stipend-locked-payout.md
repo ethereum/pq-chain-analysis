@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x4865e85c72a27ca6c362da75ba6707c07464b953"
-  name:
+  name: treasurechest
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x4865e85c72a27ca6c362da75ba6707c07464b953#code
   proxy_of:
   copies: 1

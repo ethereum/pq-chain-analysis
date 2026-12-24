@@ -12,10 +12,10 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x7894ccf2997c8c89a80b86faa012d09d53ed48b9"
-  name:
+  name: thesimplegame
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x7894ccf2997c8c89a80b86faa012d09d53ed48b9#code
   proxy_of:
   copies: 3
