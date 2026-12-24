@@ -16,8 +16,8 @@ contract:
   name: HermesDelegateV1
   code: verified
   code_url: https://etherscan.io/address/0x24b576bc271823bf9c24be627b4363b9b00191e9#code
-  copies: 1239
-  family: 821064140cd90f31bf8e588b8b0bcb38
+  copies: 1238
+  family: '0x549cdd043f01244d50a0e1aca022f7903632fcf01977bb5effd8cfbbdfd50e2b'
 value:
   usd: 124577
   whose: users
@@ -216,6 +216,12 @@ reviews:
     INFORMATIONAL PQ-20 notice, impact funds-locked: as real code no signature passes and EIP-3607 stops it sending.
     Refuter objected only to evidence-2''s wording; the reader corrected it to ''a relayed batch from any sender
     only after the account''s own signature is checked'' and resubmitted ACCEPTED.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1,238, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "391e199af283646ae0acab70db4312b79c4f04335624a283210b76b8df7a63ed"
 related: []
 ---
 
@@ -237,7 +243,7 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to HermesDe
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,239 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 1,238 accounts delegate to this code.
 - Ruled out: a stored key or a second signer: _validateSignature (line 590) compares only with address(this), and the logic declares no mutable storage (line 67); the constructor sets only the immutables manager and delegateAddress (lines 185-192). No stored owner exists, so nothing here is a rotate-signer case and no event log is needed.
 - Ruled out: a direct path for another party: execute without opData reverts for any caller other than the account itself or an EntryPoint (line 312); with opData it needs the account's own signature (line 350).
 - Ruled out: breaks-by-itself, gas: the recovery is OpenZeppelin ECDSA.tryRecover, a precompile call that forwards all gas. The family's three replays (0x3b4bdc66...23b3, 0x9748780a...277e, 0xbd99b2ae...dc3c) belong to other accounts and succeed under EIP-8151 alone; not cited.
@@ -248,3 +254,4 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to HermesDe
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1,239 -> 1,238, every account on the delegate at block 26,438,999 (#3670).

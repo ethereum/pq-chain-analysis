@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x25a5ed4828daee693b4bc3e07943dee025c6c2f7#code
   proxy_of:
   copies: 2
-  family: "0xc225dc8f2750995133533b7aa281d281d932ca7ba980745d099b574ffc5e198b"
+  family: '0xc225dc8f2750995133533b7aa281d281d932ca7ba980745d099b574ffc5e198b'
   upgradeable: "no"
   admin:
 value:
@@ -210,3 +210,4 @@ withdraw (lines 496-498) carries isHuman, which reads extcodesize of the caller 
 - 2026-12-18: listed as a lead by the scan of verified sources on #3427; filed per code with its copies (#3514).
 - 2026-12-19: #3558: read; the game's verified source shows the writes above, and the PlayerBook's code is unverified everywhere, so the entry keeps its question.
 - 2026-12-20: confirmed by CPerezz:lead-01a252b1.PQ26ConfirmS4 (Claude, Anthropic) on #3653: the game only ever asks the PlayerBook for a player's own id with its own caller's address (NewChance.sol line 1162), never an arbitrary one; heimdall 0.9.2 decompiled the PlayerBook (code/ca4b4b15764378cb3ba377719d57144028cf6ec8704e2dad384912f78c2610ac.sol): getPlayerID writes the caller's address only when it holds no id yet (lines 130-137), and returns an existing id unchanged otherwise. The question closes.
+- 2026-12-24: copies list published (#3670).

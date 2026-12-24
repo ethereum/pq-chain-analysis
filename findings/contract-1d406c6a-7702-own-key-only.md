@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x1d406c6a2b46a44beb7764652f904cf6cb6a2cd9#code
   proxy_of:
   copies: 20
-  family: '0x229b1853f16bc04655420d4d6dd0b40073267ac4eca42b8a04ae8f4dbbef7cf7'
+  family: '0x53e57e3077d7d09f9ed193efccf7735b59e5bc5c7212f7c55f88e0d637577e82'
   upgradeable:
   admin:
 value:
@@ -162,3 +162,4 @@ The address is an EOA delegating to unverified 0x3993dacd0ca1237820c3cccb9c112a8
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: confirmed for #1426 after re-reading at the block.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies stay 20, every account on the delegate at block 26,590,000 (#3670).

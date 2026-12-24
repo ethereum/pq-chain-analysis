@@ -14,8 +14,7 @@ contract:
   address: '0x16344ea95e25505d9c72c4be0a0d0719f651c5f0'
   code: bytecode
   code_url: https://etherscan.io/address/0x16344ea95e25505d9c72c4be0a0d0719f651c5f0#code
-  copies: 12
-  family: ca6a0e3c8c3b2068f53f82b245892169
+  copies: 1
   upgradeable: 'no'
 value:
   usd: 0
@@ -179,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run: the 8,867-byte unverified logic compares the recovered signer with ADDRESS at three sites, has no ERC-1271 selector, and own-key vs other-key overridden calls differ."
   claims: "91e82b9c460d5d4ffe76c61e50c01f7c0afd15da872109ede538013a426768cc"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "f2eb1a536ba23077728a9ca990239949e7f8ba6bb0591ae3c8398efbe06b0405"
 related: []
 ---
 
@@ -200,7 +205,7 @@ The address holds 8,867 bytes of unverified runtime code (code; not a delegation
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 12 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: another key, owner or stored signer: no SLOAD or SSTORE opcode, no owner function and no ERC-1271 selector (no1271); all three ecrecover sites compare the result with ADDRESS (selfcmp), and another key's signature reverts 'Only admin' (other, bfother).
 - Ruled out: a direct call without a signature: the two batch helpers only call the addresses in the caller's array with the caller's arguments; aimed back at this account they reach the same signed functions and still need the account's own signature.
 - Ruled out: a fixed gas amount: GAS precedes each STATICCALL (ecr), so recovery forwards all gas; nothing fails with nobody migrating.
@@ -213,3 +218,4 @@ The address holds 8,867 bytes of unverified runtime code (code; not a delegation
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 12 -> 1 (#3670): the 11 accounts that delegate to this logic are on contract-4ef12957.

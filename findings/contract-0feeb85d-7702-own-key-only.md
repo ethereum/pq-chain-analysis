@@ -15,8 +15,8 @@ contract:
   address: '0x0feeb85d237db3917c444fd1c14e812913781a29'
   code: bytecode
   code_url: https://etherscan.io/address/0x0feeb85d237db3917c444fd1c14e812913781a29#code
-  copies: 14
-  family: aaf036674e52bc8dc16309ffe9dc774d
+  copies: 13
+  family: '0x30da4669c8f09cc4645c23d3529d148d54b51ab64c4156e05f543160b40008e9'
 value:
   usd: 0
   whose: users
@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (9 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "1bec40a9fa52a6d263155a10f6d44aae1da783618ed6ad99f7d8db0cee355e9d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 13, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "39e98e77505c9172c62269549216599784dbd07b301337bc80b5f0c7922cfbeb"
 related: []
 ---
 
@@ -172,7 +178,7 @@ The address is an EOA (nonce 20) whose code is the EIP-7702 indicator to unverif
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 14 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 13 accounts delegate to this code.
 - Ruled out: another key, owner or module: the dispatcher has only sweepERC20, execute and nonce(); execute compares the recovered address with ADDRESS only.
 - Ruled out: breaks-by-itself: the recovery staticcall forwards all gas (GAS before STATICCALL), so the higher recovery price alone breaks nothing.
 - Ruled out: unused-implementation: this address is a live EOA (nonce 20, signed-batch counter 1) with a delegation, not the logic itself; 13 other addresses run the same delegation and are their own rows.
@@ -183,3 +189,4 @@ The address is an EOA (nonce 20) whose code is the EIP-7702 indicator to unverif
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 14 -> 13, every account on the delegate at block 26,438,999 (#3670).

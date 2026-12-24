@@ -15,8 +15,8 @@ contract:
   address: '0x06fdcca0b6a73b47dee6796a9b5cc848e9d4c06c'
   code: bytecode
   code_url: https://etherscan.io/address/0x06fdcca0b6a73b47dee6796a9b5cc848e9d4c06c#code
-  copies: 22
-  family: 953cc373d8e75bee640759015262d3d1
+  copies: 21
+  family: '0x25e36776d728917a5ce74c45b687e6b40c78e3c611d8e3bbb0c178e67bb5255a'
 value:
   usd: 0
   basis: held
@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Executed at block: 1271 answers only the account own key, execute gate is self or the fixed address; holdings 0; path state stated (live); no duplicate."
   claims: "1b7c7b016f496f6326743f2b54ae3ce09f0a62fb96b7f327f52cb34c06bacd9b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 21, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "2a91cc41f7cf6ade1bf16ce1604c426ed9066d4650eecb9b25ef4900515e6c27"
 related: []
 ---
 
@@ -234,7 +240,7 @@ The account delegates by EIP-7702 to 0xd4d545e8a6625745866782ae44d8a5d3087c998d,
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 22 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 21 accounts delegate to this code.
 - Ruled out: erc1271: the only precompile call is the ecrecover inside its own ERC-1271 answer, compared with address(this) only; execute asks no signature.
 - Ruled out: wrong-code: the decompilation bakes the owner's address in for address(this); the bytecode and calls are the authority.
 - Ruled out: key-state: the code reads no storage; the checked value is address(this), so no stored or contract key.
@@ -248,6 +254,7 @@ The account delegates by EIP-7702 to 0xd4d545e8a6625745866782ae44d8a5d3087c998d,
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-13: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed from re-run checks; holdings settled as a scope note (Checks).
+- 2026-11-19: reported.
+- 2026-12-13: reviewed again; checks re-run.
+- 2026-12-18: confirmed; holdings settled.
+- 2026-12-24: copies 22 -> 21 (#3670).

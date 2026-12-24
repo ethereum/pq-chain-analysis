@@ -14,8 +14,8 @@ contract:
   address: '0x13e41cde1d55880cbe031c69f206c2e9bc3c94c2'
   code: verified
   code_url: https://etherscan.io/address/0x7cb55539d1144f62422099c3fa3405092022c88c#code
-  copies: 3
-  family: bbd57f8b517589cd10dd806a0c529c29
+  copies: 2
+  family: '0x671e4e4f5e960863e1cd89504ad88d74bfa401da90dc1d9fb43d69002c762375'
 value:
   usd: 10
   whose: operator
@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own and erc1271 checks: _rawSignatureValidation and isValidSignature (SolverAccount.sol:175-189) require ECDSA to recover address(this); deleg, bal, usdc confirm"
   claims: "719bebe12fc4c5d60ca265fed25ecb7d3d54a4e71ea2ae083d56ed758e62d040"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "daa93b9880fca172f060f83da8eb559c146480b586238abe2e6aecb7bf438643"
 related: []
 ---
 
@@ -149,7 +155,7 @@ The account (nonce 16) holds the EIP-7702 indicator to SolverAccount 0x7cb5...c8
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: an ERC-1271 fallback: isValidSignature itself recovers with ECDSA against the account (lines 187-189); it asks no other code.
 - Ruled out: a stored or replaceable signer: the only accepted key is address(this); the logic has no setter and no storage key.
 - Ruled out: an unsigned exit: execute needs the EntryPoint (after a signed user operation) or the account itself as caller (lines 198-206).
@@ -160,3 +166,4 @@ The account (nonce 16) holds the EIP-7702 indicator to SolverAccount 0x7cb5...c8
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

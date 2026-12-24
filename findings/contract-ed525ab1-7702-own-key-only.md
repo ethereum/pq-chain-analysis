@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xb365d1c574f18a84d4c49c2bdb48d0da299624c6#code
   proxy_of: null
-  copies: 2
-  family: '0xef1c61b48dbf8c218aa8da3948cc2bad0face1fa52eb67ab4fc61e66376c4cf6'
+  copies: 26
+  family: '0x5c5a56071823a0f04ccf82fc7d29474877dbb839e014f9613e352957f4407d22'
   upgradeable: null
   admin: null
 value:
@@ -202,3 +202,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xb365d1c574f18a84
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 81 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): no modules are installed, and the EntryPoint's own authority rests on the account's own signature.
+- 2026-12-24: copies 2 -> 26, every account on the delegate at block 26,590,000 (#3670).

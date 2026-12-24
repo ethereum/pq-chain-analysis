@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x78608e7a956fe1ca4af4a31138fd67779b08f9b5#code
   proxy_of: null
-  copies: 119
-  family: '0x126bd1042807a1243321268dbf2f2bf977c5efc03f2b32cb6774a03ef0c39cc3'
+  copies: 22
+  family: '0x8810d4261d66978ae3df873ec259489dec1eef464b84ecd28ff79bee5ef6373c'
   upgradeable: null
   admin: '0xff7a212e2bedb42ef4350341136ce9f10e25eba8'
 value:
@@ -191,3 +191,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x78608e7a956fe1ca
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 7 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): the CCIP path cannot run (no router set), and only the account's own key could ever enable it.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 119 -> 22, every account on the delegate at block 26,438,999 (#3670), and this one, which joined later.

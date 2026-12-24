@@ -14,8 +14,7 @@ contract:
   address: '0x35535fdb3d86e7a2fc99e3ae9b83b951548ccf1f'
   code: bytecode
   code_url: https://etherscan.io/address/0x35535fdb3d86e7a2fc99e3ae9b83b951548ccf1f#code
-  copies: 2
-  family: ffb3240180edaa9a2fd2c2ec15a6b65e
+  copies: 1
   upgradeable: 'no'
 value:
   usd: 0
@@ -222,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run: the unverified 4,461-byte logic's execute recovers to ADDRESS or requires a self-call, has no ERC-1271 selector, and own-key vs other-key overridden calls differ."
   claims: "2392f6719eda2c0edb40fc8524cbf19a0872f98e8265c751a9ffab89d7a0fe10"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "54937fbf812b160bbfd5ee37e4758b9cdc79484147b71b745891829ece6fed8e"
 related: []
 ---
 
@@ -243,7 +248,7 @@ This address is a 4,461-byte contract, not an EIP-7702 delegation: its three sel
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: erc1271: no isValidSignature selector; the code asks no other contract and compares only with address(this).
 - Ruled out: direct-path: execute(Call[]) reverts 'Only self' unless address(this) calls; an account with real code cannot send (EIP-3607), so it cannot start that path.
 - Ruled out: key-state: no stored key, owner or setter; only slot 0 (nonce) is read or written, 0 at the block; the key checked is address(this).
@@ -259,5 +264,6 @@ This address is a 4,461-byte contract, not an EIP-7702 delegation: its three sel
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-11-19: reported.
+- 2026-12-18: reviewed again; checks re-run.
+- 2026-12-24: copies 2 -> 1 (#3670).

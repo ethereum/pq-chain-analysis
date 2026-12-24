@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x00000000228a69a77a83bba0d354505b8d17dc65#code
   proxy_of: null
-  copies: 71
-  family: '0x5df219073952af4672575f73a48a44e40d40a60e19bf4f3961a2c86f8d7c8afd'
+  copies: 167
+  family: '0x4b9b044dcb4a51e96e4701305e27d4bc599f92bf4c4cd2955f1a70a94203c22b'
   upgradeable: null
   admin: null
 value:
@@ -248,3 +248,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x00000000228a69a7
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 22 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): the delegation manager redeems a delegation only when the account's isValidSignature accepts it, and every other entry point answers only the account.
+- 2026-12-24: copies 71 -> 167 (#3670).

@@ -15,8 +15,8 @@ contract:
   address: '0x89d88badb85f061b3a1e2c4f7ee218b7a2f9f3dc'
   code: bytecode
   code_url: https://etherscan.io/address/0x89d88badb85f061b3a1e2c4f7ee218b7a2f9f3dc#code
-  copies: 3
-  family: f3c6715aad046e6b934d4e033daa876d
+  copies: 6
+  family: '0x989ec417b73fdc2dab921034a4aad6f9058f38cbecc877dea468527fbb40d468'
 value:
   usd: 4
   whose: users
@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: the relay and isValidSignature accept only signatures recovering to the account itself, other movers need CALLER == ADDRESS; whose set to users: an EOA in use holding its own ETH. All 9 checks re-ran ok on the node at block 26,438,999."
   claims: "820197e175caf6ca0c65730e27d917c91667ea58cd63a38a549e71c4bc9251ee"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 6, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "6d1f0882ab2f23e8b5a2882364b1f4e1d59f7e277dcf6cc824e5be8ab5fff030"
 related: []
 ---
 
@@ -153,7 +159,7 @@ The account holds an EIP-7702 delegation to unverified code (12,409 bytes). The 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 6 accounts delegate to this code at block 26,590,000.
 - Ruled out: a stored or second key: the code's only storage reads and writes are the nonce bitmap (nonceUsed and the relay's nonce mark); nothing else is compared with the recovered address.
 - Ruled out: an ERC-1271 path to another signer: isValidSignature compares the recovered address with the account's own address only.
 - Ruled out: a fixed gas amount for the recovery: both precompile calls pass all remaining gas (GAS before STATICCALL).
@@ -167,3 +173,4 @@ The account holds an EIP-7702 delegation to unverified code (12,409 bytes). The 
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: whose answered: the account is an EOA that has sent transactions and holds its own ETH (used, bal), so whose is users.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 3 -> 6, every account on the delegate at block 26,590,000 (#3670); 1 left out, in another delegate's list.

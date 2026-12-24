@@ -15,8 +15,8 @@ contract:
   name: CkSweeperAttested
   code: verified
   code_url: https://etherscan.io/address/0x939743e3d48eb541317b2c6ad862f5283899023b#code
-  copies: 5
-  family: c065a541f59a049629e1c43874806cd8
+  copies: 4
+  family: '0x89b7d619d78500d0610484da0ed0da116db53754c48b37e5cc259051abbe534d'
 value:
   usd: 0
   basis: held
@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "a50a15a6ffa2df0aa909cadddf09060bf4aaf6bd94166a50abefece8167dde6a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 4, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "7c67f690bbf53f86a2f571cb43ab63930a58d2419def62670ce3f1104f6c2e21"
 related: []
 ---
 
@@ -149,7 +155,7 @@ The address holds an EIP-7702 delegation to CkSweeperAttested. sweepErc20 (lines
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 4 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path beside the own-key check: the verified source has none (lines 34-123), and the implementation's code lacks the ERC-1271 selector (check no1271).
 - Ruled out: a fixed gas amount on the recovery: the source calls ecrecover as a Solidity builtin, which forwards the gas it needs.
 - Ruled out: citing the family's replay 0x1196ea9bf32a1e0702fe8be852d6f386cf399804eadb1cb6cb56844a61238cad: it sweeps another account (0x4fb16d994cbd342c4e8eb30b87764390d1885020) running the same code, and it succeeds under EIP-8151 because that account keeps its delegation; it is not cited for this address.
@@ -159,3 +165,4 @@ The address holds an EIP-7702 delegation to CkSweeperAttested. sweepErc20 (lines
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 5 -> 4, every account on the delegate at block 26,438,999 (#3670).

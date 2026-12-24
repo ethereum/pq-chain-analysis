@@ -15,8 +15,7 @@ contract:
   address: '0x306bfeded9790b45133c4cbe06acb918a5f5468b'
   code: bytecode
   code_url: https://etherscan.io/address/0x306bfeded9790b45133c4cbe06acb918a5f5468b#code
-  copies: 2
-  family: f6c4c8865a6aecfe11dcb241d3bb79e4
+  copies: 1
 value:
   usd: 2
   whose: users
@@ -148,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic recovers the signer with ECDSA and returns the ERC-1271 value only when it is the account's own address. All 11 checks re-ran ok on the node at block 26,438,999."
   claims: "7b9d93aeefdb40308cae7655d494dafd0bbff0f2ec713be6301f83f9e65089d8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "1671a7e66314544c2072df2c091c26568824343d7af9752c8f287956c7d2ac0e"
 related: []
 ---
 
@@ -168,7 +173,7 @@ The account 0x306b... holds an EIP-7702 delegation to unverified code at 0x42c8.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: an ERC-1271 or stored-key path beside the own key: the only signature check compares the recovered address with ADDRESS (offsets 0x3d1-0x3ef); the same signature returns 0xffffffff when the logic runs at its own address 0x42c8..., and a signature of another key returns 0xffffffff at the account.
 - Ruled out: a fixed gas amount: the precompile call forwards GAS (offset 0x398), so nothing breaks under EIP-8151 while the delegation stays.
 - Ruled out: an implementation unused alone: this address is an EOA with a delegation and its own transactions (nonce 20 at the block).
@@ -179,3 +184,4 @@ The account 0x306b... holds an EIP-7702 delegation to unverified code at 0x42c8.
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

@@ -15,8 +15,8 @@ contract:
   address: '0x1d2994391fba1563111ebb94727f6c988274bd56'
   code: bytecode
   code_url: https://etherscan.io/address/0x1d2994391fba1563111ebb94727f6c988274bd56#code
-  copies: 3
-  family: 23221904e10d243512c0682cefde703c
+  copies: 2
+  family: '0x6ce79744c84f0b54d4063167d62921b4cee8675bfe3443b473319f9c6b75d9c7'
 value:
   usd: 0
   whose: users
@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (7 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "50816397bce625aaa0c77e21ae19a14c28a1c23d43169fba79a9b205eb5a0887"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "f29484a4b624bb5b7e16029e02b0eb6c038a70c17f43d82e428cca050460262d"
 related: []
 ---
 
@@ -148,7 +154,7 @@ The account's code is an EIP-7702 delegation to unverified logic at 0xa644850b57
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2 accounts delegate to this code.
 - Ruled out: an ERC-1271 path: selector 0x1626ba7e is absent from the logic's code.
 - Ruled out: an unsigned or owner path: the runtime code has no CALLER check and only the five selectors and a plain receive; no owner storage is read on the call path.
 - Ruled out: a fixed gas amount for the recovery: the STATICCALL to the precompile passes GAS (all gas).
@@ -161,3 +167,4 @@ The account's code is an EIP-7702 delegation to unverified logic at 0xa644850b57
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 3 -> 2, every account on the delegate at block 26,438,999 (#3670).

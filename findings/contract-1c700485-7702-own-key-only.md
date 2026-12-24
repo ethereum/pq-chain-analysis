@@ -14,8 +14,8 @@ contract:
   address: '0x1c70048513352ebef7c3127c15e66075b3ca0adb'
   code: decompiled
   code_url: code/0xf2c863abe37498eaa84460f87cbf2aa191c26040adaa57914d83f5f22c790872.sol
-  copies: 5
-  family: 439e4702eff51ddf210197fe05d8bf57
+  copies: 4
+  family: '0xc0383e3b121a35b848d6a1625c666c882f042da5cee86b5523c5833dc424fa70'
 value:
   usd: 0
   basis: held
@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "4e0d26d17bafe6830c91a5e560e3b4a8dd6352fa2135a47c7a131a530e23f036"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 4, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "b381ed94b3c35696929563830b7e34ae26b8cb0f69b7e59aadca9966c342711e"
 related: []
 ---
 
@@ -176,7 +182,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x292650c20352f720
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 4 accounts delegate to this code.
 - Ruled out: erc1271: the logic holds neither ERC-1271 selector, and its only other external calls are balanceOf and transfer to tokens; the recovered signer is compared with ADDRESS only.
 - Ruled out: direct-path: the disassembly has no CALLER opcode in code, so no function lets the account act by a direct call; an account with real code cannot send transactions anyway (EIP-3607).
 - Ruled out: breaks-by-itself: the recovery STATICCALL passes GAS (all remaining gas), not a constant, and a delegated account still recovers under EIP-8151.
@@ -188,6 +194,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x292650c20352f720
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-14: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed from re-run checks; both questions settled as scope notes (see Checks).
+- 2026-11-19: reported.
+- 2026-12-14: reviewed again; checks re-run.
+- 2026-12-18: confirmed; both questions settled.
+- 2026-12-24: copies 5 -> 4 (#3670).

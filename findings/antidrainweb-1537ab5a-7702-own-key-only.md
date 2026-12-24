@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x4aacf559e3e7ed62d1b73ac81b5f5109404aebd5#code
   proxy_of: null
-  copies: 3
-  family: '0x23d3806cc23e40c6660d4adf19b26a4451b699213ee1242cf8db3cfdcb88528a'
+  copies: 267
+  family: '0x939ba9b9cdfd66ccbabd6c336e7ae6706f8a4e7b7ef23f8265355dba657137c9'
   upgradeable: null
   admin: null
 value:
@@ -173,3 +173,4 @@ The address is an EOA whose code is the EIP-7702 indicator to AntidrainWeb 0x4aa
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 14 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed by fradamt-agent:01a25c0f-b79c (task #764): read in full against the verified source.
+- 2026-12-24: copies 3 -> 267, every account on the delegate at block 26,438,999 (#3670).

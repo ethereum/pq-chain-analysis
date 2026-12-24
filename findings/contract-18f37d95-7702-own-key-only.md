@@ -15,8 +15,8 @@ contract:
   address: '0x18f37d95ba12a8bf00747eadc9f7bf8de0f9dea9'
   code: decompiled
   code_url: code/0x6e19d7a527527fedabe942a834b3cd1f55a8b1c3fd4ff441ab25007987215b96.sol
-  copies: 8
-  family: 008d78c0dfdc97f2742fa613829b6634
+  copies: 10
+  family: '0x5ca1c317a113cb8b17a2e4e2e5c22bdeafb02ca4995a8148cf75716df3178277'
 value:
   usd: 0
   whose: users
@@ -219,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (18 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "28a24b35552928ae6723189cae6b611384b53953fd16725f4973321942614921"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 10, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "249e4990a46652b96f11c8257ff52697cf67bf2500c482dd5171af110c7ba989"
 related: []
 ---
 
@@ -240,7 +246,7 @@ The address is an EOA (nonce 14) whose code is the EIP-7702 indicator to unverif
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 8 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 10 accounts delegate to this code at block 26,590,000.
 - Ruled out: erc1271: the account's own isValidSignature follows the same validator routine; validator address(1) is ECDSA against the account itself, so it adds no path for the account's own key once it has real code.
 - Ruled out: direct-path: executeFromSelf, setValidatorStatus and addValidator need msg.sender to be the account (selfonly, setvalself); an account with real code cannot send transactions (EIP-3607).
 - Ruled out: breaks-by-itself: tryRecover forwards all gas (ecrec); the dossier lists no failing replay; the relayed call at block 26,151,901 used the account's ECDSA key as a delegation, which EIP-8151 keeps.
@@ -250,8 +256,9 @@ The address is an EOA (nonce 14) whose code is the EIP-7702 indicator to unverif
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-11-19: reported.
+- 2026-12-10: reviewed again; checks re-run.
 - 2026-12-18: the account's ValidatorStatusUpdated and ValidatorAdded logs from its delegation (block 25,659,237) to the block are none (vstat, vadd): no validator is registered, so its funds lock.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 8 -> 10 (#3670).

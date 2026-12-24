@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x8544e1d67ac134ce6642cd086cca98df3f0a4c3f#code
   proxy_of:
   copies: 218
-  family: '0xaaee3e5cd26579724ddc50cf56294dacbf5c46d7a60133fe4c8c9dda417af24a'
+  family: '0xd27228c0a85cb9cd852c869ce96ae988e1be361e7898197074df3ca1567cf103'
   upgradeable:
   admin:
 value:
@@ -145,3 +145,4 @@ The account is an EOA whose code is the EIP-7702 indicator to Consent7702Account
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: confirmed for #1426 after re-reading at the block.
+- 2026-12-24: copies stay 218, every account on the delegate at block 26,590,000 (#3670).

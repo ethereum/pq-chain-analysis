@@ -14,8 +14,8 @@ contract:
   address: '0xb5be1639c33d255cb2aadf96d23d7b8ce3fc3bad'
   code: bytecode
   code_url: https://etherscan.io/address/0xb5be1639c33d255cb2aadf96d23d7b8ce3fc3bad#code
-  copies: 239
-  family: aaab25b4293d0157ab9b566a7ba2ee77
+  copies: 523
+  family: '0xedee5b84364394b05f5aa6cb0bace0bb21d640ab784dff98bd533ae6ad561295'
 value:
   usd: 0
   whose: users
@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: the bridge logic requires recovery to equal ADDRESS before transferring PIEVERSE, no ERC-1271 selector, one use shown by nonce and Transfer log; no other finding filed."
   claims: "a83e785c2a0f775cee3c6a641a95d6ae80403b378043d5071a7509f7610c037a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 523, the accounts on the delegate at block 26,590,000, each read on the node and in its list. Judgment unchanged."
+  claims: "d942223bc3c6b10bcd1a96af58dd997244d448fcebb9639603b8c9fb36fe3e8f"
 related: []
 ---
 
@@ -186,7 +192,7 @@ The address holds an EIP-7702 delegation to unverified code at 0x74abd7dc. Its f
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 239 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 523 accounts delegate to this code at block 26,590,000.
 - Ruled out: an ERC-1271 or code-size path: neither isValidSignature selector is in the delegate's bytecode, and the signature routine accepts only 65-byte ECDSA signatures.
 - Ruled out: a fixed gas amount: the recovery STATICCALL forwards GAS (offset 0x70c), so nothing breaks under EIP-8151 alone; the family's two replays (0xb4b95d02, 0xcdf2032c, other accounts) succeed under eip8151.
 - Ruled out: unused address: this account installed the delegation and used the path in transaction 0xe6777401; nextNonce is 1.
@@ -197,3 +203,4 @@ The address holds an EIP-7702 delegation to unverified code at 0x74abd7dc. Its f
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 239 -> 523, every account on the delegate at block 26,590,000 (#3670).

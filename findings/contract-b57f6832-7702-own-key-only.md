@@ -15,8 +15,8 @@ contract:
   address: '0xb57f683223058024259f09bc729bcfdc1ae391ad'
   code: verified
   code_url: https://etherscan.io/address/0x31c934f4db134d3110e963044836d7a89609b783#code
-  copies: 1168
-  family: dcce0a2f399935c1a0175732ecd798a4
+  copies: 1167
+  family: '0xdb9aa48dd6bfb6cdbb3072f7c6dbca6c988d348fdbf8aaadac135d904f4aaabc'
 value:
   usd: 0
   whose: users
@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok). The only change is impact, to liveness: value.usd is 0, and the account's token (207.9751 CTOC, by its balanceOf check) has no market the card shows, which the lead's ruling on #3895 rates liveness. The no-pool search is provenance in History and no claim rests on it. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "583b176118831aea4df71b266aca22bb0860840d69e7adb3878b67067fb8b9c5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1,167, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "aa93e1aa7c91aefc3b94d5752d361e4162cc8db5806e77b6b4d28f9a6e999910"
 related: []
 ---
 
@@ -185,7 +191,7 @@ The account's code is an EIP-7702 delegation to CTOCDelegate (verified, solidity
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,168 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 1,167 accounts delegate to this code.
 - Ruled out: an ERC-1271 or second-key path: the logic has no isValidSignature and no generic execute; the only comparison is with address(this) (line 107).
 - Ruled out: a signature checker library: none is used; the code calls ecrecover directly, so there is no ECDSA-before-ERC-1271 order to judge.
 - Ruled out: a direct call doing the same act inside this logic (PQ-19, step 3): the logic exposes no unsigned transfer; while delegated, the key holder can still send token.transfer itself as an EOA, which real code would end (EIP-3607).
@@ -198,3 +204,4 @@ The account's code is an EIP-7702 delegation to CTOCDelegate (verified, solidity
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0, and the CTOC it holds has no Uniswap V2 or V3 pool against WETH at the block, so no market shows it is worth something; the lead's ruling on #3895 (#3895).
+- 2026-12-24: copies 1,168 -> 1,167, every account on the delegate at block 26,438,999 (#3670).

@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xe0758d9549b8072505292fb5a3df5d654b25b13f#code
   proxy_of: null
-  copies: 1464
-  family: '0xf427fa64c4c61eb143e3ac30a42af70fce2ea843f146e15fbb61e1fb2081e5a1'
+  copies: 1520
+  family: '0x6b8ea8f6a27209430608c6c6cf29c6766f28f3c921ae395b0cbd7f600601c230'
   upgradeable: null
   admin: null
 value:
@@ -156,3 +156,4 @@ The address is an EOA whose code is the EIP-7702 indicator to DelegatedSweepWall
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: confirmed on a second reading (#722): HUB only relays a sweep whose token, collector and amount are bound into the account's own signed digest; it holds USDC.
 - 2026-12-09: judged from the verified source (task #557, row 84 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 1,464 -> 1,520, every account on the delegate at block 26,590,000 (#3670).

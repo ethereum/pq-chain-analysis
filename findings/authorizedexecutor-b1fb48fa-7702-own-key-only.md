@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x438f67c2aa7ff150352295dcb190c19fb6672ad5#code
   proxy_of: null
-  copies: 12
-  family: '0x7f6fdd47ac70e7a3dd5b2646446a10908a25b138085f0067850a94e069d6db40'
+  copies: 346
+  family: '0x4438d1261794d566fbb21191c7311e6a1f62995cdd886031dacc5a0bdf05292a'
   upgradeable: null
   admin: null
 value:
@@ -154,3 +154,4 @@ The address is an EOA whose code is the EIP-7702 indicator to AuthorizedExecutor
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 35 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): execute is the only path that moves value and needs a recovery equal to address(this); the account holds ETH and USDT.
+- 2026-12-24: copies 12 -> 346, every account on the delegate at block 26,590,000 (#3670).

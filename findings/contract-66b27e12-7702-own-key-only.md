@@ -14,8 +14,7 @@ contract:
   address: '0x66b27e128ad70c71c81a1163981a31debe298f5d'
   code: decompiled
   code_url: code/0xac49ea953b8249ba69a752b4d4e61edcf51b1d0157b5ceca473e3757a5d6f569.sol
-  copies: 3
-  family: 30cd28e8c87dcbb3cd6764211a01139f
+  copies: 1
   admin: '0x9ed59587af8d7e156707539b9a4a22e7b3cac1a0'
 value:
   usd: 4727
@@ -131,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: Delegate bytecode recovers the signer with all gas and reverts unless it is the account itself. All 9 checks re-ran ok on the node at block 26,438,999."
   claims: "3aca08060aa5139ddc18fb6790107e0097485f3039172c13ec9fc901ccf6c3c4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "da5b1d4c7db173267b72c21cc1a94e83ea899bee574da85823af4141f971c9dd"
 related: []
 ---
 
@@ -150,7 +155,7 @@ The account's code is an EIP-7702 delegation to 0x65d3...ac79 (unverified). A se
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: fixed gas: the recovery forwards GAS, not a constant.
 - Ruled out: ERC-1271: no isValidSignature selector or code-size branch on the recovery path; the recovered address is compared with ADDRESS only.
 - Ruled out: locked funds: the owner is a separate live EOA that can sweep ETH and tokens by direct call, so migrating locks nothing; impact is liveness.
@@ -161,3 +166,4 @@ The account's code is an EIP-7702 delegation to 0x65d3...ac79 (unverified). A se
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 3 -> 1, every account on the delegate at block 26,438,999 (#3670).

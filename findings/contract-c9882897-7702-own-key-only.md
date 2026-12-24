@@ -15,8 +15,8 @@ contract:
   address: '0xc98828972a4ddcb525ca381b4a4583459c1b8d8b'
   code: decompiled
   code_url: code/0xe14744fe8986eb8d9cde42197dd6ccc2a02730c57ffeae749433a85a6ecbeec6.sol
-  copies: 703
-  family: 1de909e221014850a252fcd24cce3d20
+  copies: 200
+  family: '0xf34b76ac0431024bafd37df1d4b9706e0a0be8654ccf85e10c1f0b34feae52ae'
 value:
   usd: 0
   basis: held
@@ -126,6 +126,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "5b2dc3095a2a6df8fd975007d1b2a3526edcd65fa770d459a9a5ba6d8d07d9b1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 200, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "e3eb965e39d01c2d41fcbff87d6838539da0668915750ea6d1ee09a6b2fcac1f"
 related: []
 ---
 
@@ -147,7 +153,7 @@ The account's code is an EIP-7702 delegation to 0x6e6cf5a13ca0408696f680f5eec849
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 703 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 200 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path beside the self check: the logic compares the recovered address with ADDRESS only (offsets 0x225-0x28c), and holds no SLOAD-based signer.
 - Ruled out: a direct exit for ETH: execute is gated on the orchestrator and its CALL forwards CALLVALUE, not the account's balance; the batch transferFrom calls carry value 0.
 - Ruled out: a break with nobody migrating: the recovery STATICCALL forwards all gas (GAS opcode), and while delegated EIP-8151 still recovers the account; the dossier lists no replays and no recoveries in the trace window.
@@ -158,7 +164,8 @@ The account's code is an EIP-7702 delegation to 0x6e6cf5a13ca0408696f680f5eec849
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-14: reviewed again and rewritten from checks that were re-run.
-- 2026-12-18: confirmed from re-run checks; both questions settled as scope notes (see Checks).
+- 2026-11-19: reported.
+- 2026-12-14: reviewed again; checks re-run.
+- 2026-12-18: confirmed; both questions settled.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 703 -> 200 (#3670).

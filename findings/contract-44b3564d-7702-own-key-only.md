@@ -14,8 +14,8 @@ contract:
   address: '0x44b3564df03e4e46d4f0f4f113c6c31e253266fa'
   code: decompiled
   code_url: code/0x0b6aa46b9a4d3b5e894200df5303e0e23442acc667af2dc44a4ad66911b9e2e6.sol
-  copies: 17
-  family: 8bb4e9bbab8e9e51473a33587e17ec83
+  copies: 12
+  family: '0xefbec6536fc2f12f5aed8478065e0f9bb6f826fca6bc9fc83baa36248f58b68a'
 value:
   usd: 48
   whose: users
@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Delegate 0x8da00456 recovers only to ADDRESS; its inheritance module 0xf362080f acts only while the account's code is a 0xef0100 delegation, so the heir path ends with real code."
   claims: "eb74b73b7224c18c2107937937536d6334082f55703ed591824077a3492bbeb7"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 12, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "b9c1da5c30dff85be14766a01b651738e4bcf79a3781de7656e27e32af32049e"
 related: []
 ---
 
@@ -147,7 +153,7 @@ The account's code is an EIP-7702 delegation indicator to 0x8da0...85b0 (unverif
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 17 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 12 accounts delegate to this code.
 - Ruled out: a fixed gas for the recovery: the call passes GAS (60015afa).
 - Ruled out: another signer: no stored owner key is compared; the only comparisons are with ADDRESS.
 - Ruled out: a direct call by the key holder: it works today, but an account with real code cannot send transactions (EIP-3607).
@@ -158,3 +164,4 @@ The account's code is an EIP-7702 delegation indicator to 0x8da0...85b0 (unverif
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-20: #3864: the heir path of the inheritance module 0xf362080f named, with bytecode checks: it needs the account's EIP-7702 delegation prefix (the module checks the account, not its caller), so it ends with real code (lead's ruling on #3864, 05:39 UTC).
+- 2026-12-24: copies 17 -> 12, every account on the delegate at block 26,438,999 (#3670).

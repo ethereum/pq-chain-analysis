@@ -14,8 +14,7 @@ contract:
   address: '0xa7e73607e23ef093b0883d00d539bdf0ab938ed5'
   code: decompiled
   code_url: code/0x1569ada3725584f72b3ad2107161961e4bab9e89d0753e2c8e6eed1f05ba524d.sol
-  copies: 2
-  family: 0a55d01f3ecde479b68443d104f9d70a
+  copies: 1
 value:
   usd: 9
   whose: users
@@ -150,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account is an EIP-7702 delegation to unverified wallet logic, and holds about 0.0035 ETH and 2.77 USDT. All 11 checks re-ran ok on the node at block 26,438,999."
   claims: "1d676285ad92ea9d3206b3ee247169cb302c099b6af306dceae038add1443692"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "4746eb03db4bc8377e995c4b1e945f41b5fe49d32b030056f93b7e6088a26bda"
 related: []
 ---
 
@@ -170,7 +175,7 @@ The account (nonce 17) holds an EIP-7702 delegation to 0xb7d0a95b. In that code,
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: a way for the holder to move its funds without its own signature: the batch function 0xcdd385f1 runs only for callers the registry lists as relayers, and isRelayer(account) is false at the block, so the holder depends on a relayer acting for it.
 - Ruled out: a fault usable today through the relayer path: isRelayer returns false for an arbitrary address (0x...dead) at the block.
 - Ruled out: a rated issue that breaks with nobody migrating: the recovery forwards all gas (GAS before STATICCALL), and the dossier lists no replays and no calls in 90 days.
@@ -181,3 +186,4 @@ The account (nonce 17) holds an EIP-7702 delegation to 0xb7d0a95b. In that code,
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).

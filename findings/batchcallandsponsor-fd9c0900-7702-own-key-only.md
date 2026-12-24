@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x2a17a9ef6854697aefee2f550238894f010de045#code
   proxy_of: null
-  copies: 8
-  family: '0x0b42d3db0612f87f053365191c83a400128c7fde3c1ccf7d2c14e1a7b4fe3a45'
+  copies: 40
+  family: '0x847ce3a3ca290f7aafd8a1420c76faca85870214880cf83039c381c9eeb835ca'
   upgradeable: null
   admin: null
 value:
@@ -178,3 +178,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 3 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): both execute paths and isValidSignature need address(this); nonce 0 to 1 in the 90 days.
+- 2026-12-24: copies 8 -> 40, every account on the delegate at block 26,590,000 (#3670).

@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x25054a2b9d4544ed292dc1a74e8bf1f6f449d988#code
   proxy_of: null
-  copies: 13
-  family: '0xc242cd8240a31c204dd17e8072c1122b52a4483ab58c344762c224e6aa43c476'
+  copies: 322
+  family: '0x4f1f84b3d68168b8f943f61bd39114001f7107674ab7921892b8c072e1f118e3'
   upgradeable: null
   admin: null
 value:
@@ -164,3 +164,4 @@ The address is an EOA whose code is the EIP-7702 indicator to ProviderBatchCallA
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: confirmed on a second reading (#722): the only batch path needs the own key and the unsigned path always reverts; the account's nonce moved in the last 90 days.
 - 2026-12-09: judged from the verified source (task #557, row 64 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 13 -> 322, every account on the delegate at block 26,438,999 (#3670); 1 left out, in another delegate's list.

@@ -14,8 +14,8 @@ contract:
   address: '0x1186f5e9fa9c4f53a2359318990adf1622012662'
   code: decompiled
   code_url: code/0x6aad216f81cdff32b2875fef66cadfc2037be700b79bf4314af94619c40a78f1.sol
-  copies: 13
-  family: 31a3c0e55a77c4cddd33bd5648360462
+  copies: 12
+  family: '0x0b866796a947157d57ed029fad04a1efcb7344cb6c7bffc670c7801b5e38870f'
 value:
   usd: 0
   whose: users
@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "d37d52567f9801c45f1bf16b5fea7ae3f662161593617d65a943336917b2b342"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 12, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "bb41dfbd858ce1ef14c33cf8c0840f921ce8c04c45c9fc1a15c32c83b7f425b9"
 related: []
 ---
 
@@ -187,7 +193,7 @@ The address is an EOA (nonce 3) whose code is the EIP-7702 indicator to unverifi
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 13 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 12 accounts delegate to this code.
 - Ruled out: fixed-gas-recovery: the STATICCALL to the precompile forwards GAS (all remaining gas), not a constant.
 - Ruled out: breaks-by-itself: the dossier lists no replays and no recoveries for this family; nothing here fails under EIP-8151 with nobody migrating.
 - Ruled out: an ERC-1271 or user-operation route, or a stored key: isValidSignature is absent, the code has only three selectors, and the only storage read is the nonce slot.
@@ -199,3 +205,4 @@ The address is an EOA (nonce 3) whose code is the EIP-7702 indicator to unverifi
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 13 -> 12, every account on the delegate at block 26,438,999 (#3670).

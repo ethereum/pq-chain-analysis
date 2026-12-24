@@ -17,7 +17,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xa09d0df9bbe050462c1ab6e7c5fd8b39414276d1#code
   copies: 4
-  family: 186fb8ff65c434d0020ad18deeda9cc1
+  family: '0x658222615ce4a7f39d9c5f13c5ba3e78f5eaa95480af22af7018e9aab19bf623'
 value:
   usd: 2
   whose: users
@@ -240,3 +240,4 @@ The address is an EOA (nonce 40) whose code is the 23-byte EIP-7702 delegation i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies stay 4, every account on the delegate at block 26,438,999 (#3670), and one card's account that joined later.

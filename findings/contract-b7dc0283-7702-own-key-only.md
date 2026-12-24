@@ -14,8 +14,8 @@ contract:
   address: '0xb7dc0283b7b9945113f67f0cab46fa85ed53d050'
   code: bytecode
   code_url: https://etherscan.io/address/0xb7dc0283b7b9945113f67f0cab46fa85ed53d050#code
-  copies: 725
-  family: ffec57a91619d204f96ed6427962b97e
+  copies: 724
+  family: '0x6b6cfca518e75750052d002a9c3f92a2279ac12a1932c5045be830e5ec78f598'
 value:
   usd: 0
   basis: held
@@ -267,6 +267,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card's delegation, own-key recovery path, absence of other key paths, balances and amended-text analysis hold on the re-run checks; the only source fetch failed because Blockscout returned HTTP 403, and the card is bytecode evidence."
   claims: "e50911126f0cb2c0e4428e7003fca4c716e330c46441a3dd2479825895a8c721"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 724, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "5680e0edf1a67c316a6548ff0628b3201050dbb0c66b1459ca57900d80761b38"
 related: []
 ---
 
@@ -288,7 +294,7 @@ The address is an EOA whose 23-byte code is an EIP-7702 delegation to 0x95791e89
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 725 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 724 accounts delegate to this code.
 - Ruled out: an ERC-1271 path: selector 0x1626ba7e is absent; the only signature check is the ecrecover call (checks erc1271, ecrec).
 - Ruled out: an owner, admin or stored key: owner() and admin() are absent, the comparison is against ADDRESS (check cmp), and the code has no SLOAD, SSTORE or CALLER.
 - Ruled out: a direct-call path: the same signed call from the account itself still reverts InvalidSignature (check mismatch-self).
@@ -307,5 +313,6 @@ The address is an EOA whose 23-byte code is an EIP-7702 delegation to 0x95791e89
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-11-19: reported.
+- 2026-12-20: reviewed again; checks re-run.
+- 2026-12-24: copies 725 -> 724 (#3670).

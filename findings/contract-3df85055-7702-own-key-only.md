@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x3df85055a0455233bb0cb48695279259da4afb47#code
   proxy_of: null
-  copies: 3
+  copies: 16
   family: '0x2491d22db28e65ffd60fdf47c077a8759adc795fd95090d464b28c2149f5a0c4'
   upgradeable: null
   admin: null
@@ -186,5 +186,6 @@ The decompiled validateUserOp (selector 0x19822f7c) recovers a signer and compar
 
 ### History
 
-- 2026-12-20: found by task #3824 from public Xatu type-4 authorizations since 2026-10-20; scaffolded by tools/new_finding.py at block 26,668,129; the logic is read from #3733's decompiled code and the earlier account cards of the same code.
+- 2026-12-20: task #3824, from Xatu type-4 authorizations since 2026-10-20; scaffolded at block 26,668,129; the logic is read from #3733's decompiled code and the earlier account cards of the same code.
 - 2026-12-20: #3864: second reading from the runtime bytecode of the delegate and of its fixed validator 0x7d74fcde at block 26,668,129: every value-moving path needs a recovery equal to the account, the account's own call, or the fixed EntryPoint running this logic's own-key check; corrections: the validator is 0x7d74fcde, not 0x696ada22, the unsigned batch functions run only for caller zero, the validator's owner can change only the co-signer list; `copies` is the finder's count and stays unconfirmed until its list is published.
+- 2026-12-24: copies 3 -> 16 (#3670).

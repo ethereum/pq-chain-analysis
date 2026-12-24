@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xb24043ebdc72ddc1923ec749cfbdfbeff3fc82f6#code
   proxy_of: null
-  copies: 59
-  family: '0xba5e6ba629ac32ee27310db5d0ff95bc450404becfa2742fcab786cb004c5557'
+  copies: 308
+  family: '0x46304659cfd01342249b886ff7d86e54c91775cef3c93d832ea4875376ab3e33'
   upgradeable: null
   admin: null
 value:
@@ -163,3 +163,4 @@ The address is an EOA whose code is the EIP-7702 indicator to HinkalWallet 0xb24
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 55 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 59 -> 308, every account on the delegate at block 26,590,000 (#3670).

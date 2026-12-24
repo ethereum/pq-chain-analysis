@@ -15,8 +15,8 @@ contract:
   address: '0x96ae533814f9a128333a2914a631b9ae690e2b0a'
   code: decompiled
   code_url: code/0x4c77a2600385fe3a00a83db7aa1398daa25ea34fcf91e205ad0e2e0d0eff9f12.sol
-  copies: 4
-  family: dff5b9834353b815f759752d5c7a924e
+  copies: 3
+  family: '0x849784187129b3d5af7a6c9ff188965117a5a00dc52f4656f45e1784f6b56963'
 value:
   usd: 793
   whose: users
@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok). The new checks wg-disp, wg-gate and wg-send back the notes: withdrawGas (0x813f3f44) runs only for the immutable key 0x14e19591 and sends ETH to the address given with a plain CALL, with no signature. impact stays liveness: that exit survives real code."
   claims: "577d908aef4f2fdd91f1b1c45b1e2b74ab6cc6efe629efec8c0df33f83f7db0f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "fff9ed7f1c69b357b4d37c1911507a29867f368100580896546477661308cb49"
 related: []
 ---
 
@@ -165,7 +171,7 @@ The account's code is an EIP-7702 delegation to 0x44064ce4 (unverified). Selecto
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: an ERC-1271 or other key: the only comparison after the recovery is with ADDRESS (bytes 1405-1428).
 - Ruled out: a fixed gas amount: the precompile call forwards GAS (bytes 2183-2206), so the new price breaks nothing.
 - Ruled out: dormancy: the account's nonce rose from 41,229 at block 26,000,000 to 41,256; the relayed path itself shows no call in the study's 90-day window.
@@ -176,3 +182,4 @@ The account's code is an EIP-7702 delegation to 0x44064ce4 (unverified). Selecto
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
 - 2026-12-20: the withdrawGas exit is backed by checks of the delegate's code (#3895).
+- 2026-12-24: copies 4 -> 3, every account on the delegate at block 26,438,999 (#3670).

@@ -16,8 +16,8 @@ contract:
   name: TokenCollectDelegate7702
   code: verified
   code_url: https://etherscan.io/address/0xd6ec33a4a523faddfb8217eeaa7c191f8494d4d3#code
-  copies: 4
-  family: cc9dfc3619c8a3241dd77bd6da4acee5
+  copies: 3
+  family: '0xf3098d7e8424b79000a96d4e4becdd43e4a6b3949477d2a1f6cd3b628eb94def'
 value:
   usd: 0
   basis: held
@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (8 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Its open questions (unpriced tokens, last collect) stay open; a check showing an unpriced token would make it funds-locked."
   claims: "d6439468c516e6e9b2963d605dbddfe3556d215ecfff8e96e220d41902d51ce8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 3, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "544d2224af7d52cefece59b80164f0d70174e94031ee5fd4d5979ec67bbf5ef9"
 related: []
 ---
 
@@ -166,7 +172,7 @@ The address is an EOA whose code is the EIP-7702 indicator to TokenCollectDelega
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 3 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: the source has none; the only comparison is with address(this) (line 98).
 - Ruled out: breaks-by-itself: the recovery uses the Solidity ecrecover with all remaining gas (line 157), and the dossier lists no replay that fails.
 - Ruled out: copies: the family has 4 addresses; this card covers this account only.
@@ -181,3 +187,4 @@ The address is an EOA whose code is the EIP-7702 indicator to TokenCollectDelega
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 4 -> 3, every account on the delegate at block 26,438,999 (#3670).

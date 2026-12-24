@@ -14,8 +14,8 @@ contract:
   address: '0x07914d9fb3ab5b5331af38b53cfcae2765177e5a'
   code: verified
   code_url: https://etherscan.io/address/0xa4b2befee38792b931777df37feae679ed8cfa17#code
-  copies: 7
-  family: c70ea12793f819b64c4c12a275598280
+  copies: 6
+  family: '0x62209944be147c2220ef8417a0403fdf7552fd3ad8aad2d2f9ce7ae9119515c3'
 value:
   usd: 0
   whose: users
@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (12 ok); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness."
   claims: "e5b075d6696e0b0e9e0d501f3ae734d6103c2dedc45ea663e7ed22efb96fc351"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 6, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "547374db4d1d95c938da950aa2bddd9e6f04b3293357c5507791c88b06915268"
 related: []
 ---
 
@@ -194,7 +200,7 @@ The account's code is an EIP-7702 delegation to UGTPAccount (verified). executeW
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 7 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 6 accounts delegate to this code.
 - Ruled out: an ERC-1271 or code-first path for the account: isValidSignature (lines 230-238) only compares the recovered address with the account itself; no signature-checker library is used.
 - Ruled out: a direct call that keeps the same act open (patterns.md, Choosing between patterns, step 3): execute and executeBatch need msg.sender to be the account or the EntryPoint (lines 116-121); the code has no validateUserOp (selectors 0x19822f7c and 0x3a871cdd absent), so an ERC-4337 operation cannot be validated for it, and an account with real code cannot send its own transaction.
 - Ruled out: a rated issue under EIP-8151 alone: the account is an EIP-7702 delegation, which still recovers, and ecrecover is a plain call with all remaining gas, so no gas amount is fixed in the code. The dossier lists no replays and no calls in the 90 days to the block.
@@ -206,3 +212,4 @@ The account's code is an EIP-7702 delegation to UGTPAccount (verified). executeW
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 7 -> 6, every account on the delegate at block 26,438,999 (#3670).

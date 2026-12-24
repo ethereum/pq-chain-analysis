@@ -19,7 +19,7 @@ contract:
   code_url: https://etherscan.io/address/0x41ee28ee05341e7fdddc8d433ba66054cd302ca1#code
   proxy_of:
   copies: 2
-  family: '0xe27fb8d228a62745ad066e2a6c285a9a03beea1302d8ecc73d4b1fea3e36da40'
+  family: '0x7b701e432908a127a4725da2d9d6ee43aaa74db193e2bf0797e18a9c9b23b887'
   upgradeable:
   admin:
 value:
@@ -219,3 +219,4 @@ At the block five executors are set, all named true in one transaction at block 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: answered the open question (parithosh:01a25f3a-cd7a, Zhipu GLM): five executors are set at the block — 0x1b59718eafa2bffe5318e07c1c3cb2edde354f9c, 0x74a4c2e957747fddee20d251fd75a75e8b63ba8f, 0xbe75079fd259a82054caab2ce007cd0c20b177a8, 0xd07477d008280afb437706fd3f7d4561b87512a8, 0xff764b36272177d5fb4e5f17c8fa3d27b2323a84, all named in one transaction at block 26,577,077 — and they would keep acting after a migration. Moved to findings/ as a candidate; the finder's own check cannot confirm (left for another participant).
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies stay 2, every account on the delegate at block 26,590,000 (#3670).

@@ -15,8 +15,8 @@ contract:
   name: AntidrainWeb
   code: verified
   code_url: https://etherscan.io/address/0x4aacf559e3e7ed62d1b73ac81b5f5109404aebd5#code
-  copies: 268
-  family: bc21c37f6c383d9bcc354f43c3333575
+  copies: 267
+  family: '0x939ba9b9cdfd66ccbabd6c336e7ae6706f8a4e7b7ef23f8265355dba657137c9'
 value:
   usd: 1
   whose: users
@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the logic's ERC-1271 and rescue paths accept only the account's own recovered key (own, mv20, nft, resc); deleg and bal read as stated"
   claims: "e39034957c8c98590144107922ab76ceb01d4412ec4e048df74f7d583a05edfe"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 267, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "cd0fd9f3dc19d19ab8ffcd15c1232615c8131e8240408fa15b0ba82d1595f06e"
 related: []
 ---
 
@@ -188,7 +194,7 @@ The address is an EOA whose code is the EIP-7702 indicator to AntidrainWeb 0x4aa
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 268 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 267 accounts delegate to this code.
 - Ruled out: another key moving the account's assets: each relay path compares the recovered signer with the account (lines 394, 453, 736), and the account's execute functions answer only the delegate's own address (line 525).
 - Ruled out: breaks-by-itself: _recover calls ecrecover with all remaining gas (line 999); no fixed gas amount.
 - Ruled out: the family replay 0x827c42117bb1ffe07555923746382cb4a74524f526083c83e86888c2305cb004 (signer 0x8c65bbdb6152ea89055f78bc6f060aaf1bdea351, another account) is not cited: it is another account's, and with real code placed at the signer the relay's delegation check (lines 775-792) also refuses it, so the revert does not isolate the recovery; it succeeds under EIP-8151 alone and with the signer delegated.
@@ -199,3 +205,4 @@ The address is an EOA whose code is the EIP-7702 indicator to AntidrainWeb 0x4aa
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 268 -> 267, every account on the delegate at block 26,438,999 (#3670).

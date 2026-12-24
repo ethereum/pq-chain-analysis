@@ -15,8 +15,7 @@ contract:
   address: '0x59337aa160538d7770757062775a93697a9290d6'
   code: decompiled
   code_url: code/0x59ec6fdcf61981eea6567e2fa898625e9a29c52b8dc4f5bf74ad6c4fec5aa1e3.sol
-  copies: 2
-  family: db890f745d964ec65a9c579f83094d57
+  copies: 1
 value:
   usd: 23
   whose: users
@@ -170,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The account logic accepts a signature only when it recovers the account's own address; it has no stored key. All 14 checks re-ran ok on the node at block 26,438,999."
   claims: "0cdeedb05744de6248df2a350cb4fe158d3c05aaaaaae2fba5f270ed0ba3a0e8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "4c2966dc43733b6d03ba81ae43ee87b0e29d7a61aaf7abf3bcbf56ca1e3de48f"
 related: []
 ---
 
@@ -191,7 +196,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xe702f9fb (4,735 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: an ERC-1271 or stored-key path: the runtime has no SLOAD and calls no signer contract; the only comparison is with ADDRESS (0x539-0x55f).
 - Ruled out: a direct path that survives migration: the only direct path is the account calling itself, which EIP-3607 stops once it has real code; the entry point path needs its own ECDSA signature.
 - Ruled out: a fixed gas amount for the recovery: the staticcall to the precompile forwards GAS (0xb9d-0xb9e).
@@ -204,3 +209,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0xe702f9fb (4,735 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 2 -> 1, every account on the delegate at block 26,438,999 (#3670).
