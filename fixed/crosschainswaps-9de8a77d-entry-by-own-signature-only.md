@@ -1,11 +1,10 @@
 ---
 id: crosschainswaps-9de8a77d-entry-by-own-signature-only
 format: 2
-title: NF3 cross-chain swap offers stop counting when a seller's account has real code
+title: NF3 cross-chain swap sellers with real code need a vouching wallet
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until a seller moves its own account to real code; the buyer sends the call, so the seller
-  cannot vouch.
+justification: "Breaks only if the signer moves to real code; the buyer sends and pays, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -26,9 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
-action: Tell sellers to cancel or finish open offers before moving their accounts to real code; an EIP-7702 delegation
-  keeps working.
+action: Call a seller's wallet to vouch before sending its signed offer; sellers can still cancel open offers directly.
 evidence_level: source
 checks:
 - id: team
@@ -125,6 +122,24 @@ checks:
   says: only after the checks does initializeTrade call the vault to pull assets
   for:
   - evidence-2
+  - what
+- id: vault-impl
+  storage: '0xe1894b01333c0d9965254542fd74042762cf58fe'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x000000000000000000000000204fd7979db82941a8db7d770cb70b7b5b5e9a3a'
+  says: the configured vault is an EIP-1967 proxy whose implementation is 0x204f…9a3a
+  for:
+  - notes
+- id: vault-buyer
+  source: '0x204fd7979db82941a8db7d770cb70b7b5b5e9a3a'
+  file: contracts/vault/Vault.sol
+  lines:
+  - 58
+  - 62
+  has: _receiveAssets(trade.considerationAssets, trade.buyer);
+  says: the vault pulls the buyer's consideration assets, so the buyer who sends loses the deal if the signature fails
+  for:
+  - justification
   - what
 - id: no-1271
   bytecode: '0x2d68676c40bf820eb84e3b7d8d77a1c473b08b61'
@@ -282,12 +297,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: initializeTrade recovers the seller's ECDSA offer (lines 171-176) before any call, the buyer is msg.sender; owner and ProxyAdmin live, no ERC-1271; PQ-21 no-vouch."
   claims: "94ddd81df43049b9367fc49119f904e821f74ad54a19597bd8ad479b98309cde"
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the buyer sends initializeTrade and pays the consideration, so it loses the deal and calls the seller's wallet first; the wallet vouches."
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the buyer sends initializeTrade and pays the consideration, so it calls the seller's wallet first.; checks re-ran on the node at the block"
+  claims: "01177e73a078147099aa833f5843879e7233ea2a6edbc132053d59589b9fcaff"
 related: []
 ---
 
 ## What happens
 
-NF3's cross-chain swap opens a trade only when the seller signs the offer with ECDSA and a buyer submits it; the offer's owner becomes the seller. A seller whose account takes real code can no longer have an offer accepted: the buyer sends the call, and the offer check comes first.
+NF3's cross-chain swap opens a trade only when the seller signs the offer with ECDSA and a buyer submits it; the offer's owner becomes the seller. The buyer sends the call and pays the consideration, so it loses the deal if the signature fails and calls the seller's wallet first; the wallet vouches.
 
 ## Evidence
 
@@ -298,7 +324,7 @@ NF3's cross-chain swap opens a trade only when the seller signs the offer with E
 
 ### Mechanism
 
-initializeTrade (CrossChainSwaps.sol 110-158) calls _initTradeSanityChecks (415-428), which calls _verifyTradeOfferSignature (CrossChainSwapsSignatureUtil.sol 151-177). That hashes the TradeOffer with EIP-712, recovers the signer with ECDSA.recover (ECDSA.sol 88-92, 139-142: ecrecover, address(0) as InvalidSignature, _throwError reverts), and reverts unless _offer.owner equals the signer. initializeTrade sets trade.seller = _offer.owner and trade.buyer = _msgSender() (135-144), then calls the vault's receiveAssets (147-151). Under EIP-8151 the recovery returns nothing for an account with real code, so recover reverts and no buyer can accept the seller's offer. Under the amended text the signer's account must vouch first in the same transaction; the buyer sends the call and the signature check is the first thing initializeTrade does, before it calls the vault, so the seller's account cannot have vouched. A second check, _verifyForwardingGasSignature (182-201), compares the recovered signer with the stored gasSignatureAdmin (CrossChainSwaps.sol 426), which the owner can replace via setGasSignatureAdmin (389-393): a separate rotation notice.
+initializeTrade (CrossChainSwaps.sol 110-158) calls _initTradeSanityChecks (415-428), which calls _verifyTradeOfferSignature (CrossChainSwapsSignatureUtil.sol 151-177). That hashes the TradeOffer with EIP-712, recovers the signer with ECDSA.recover (ECDSA.sol 88-92, 139-142: ecrecover, address(0) as InvalidSignature, _throwError reverts), and reverts unless _offer.owner equals the signer. initializeTrade sets trade.seller = _offer.owner and trade.buyer = _msgSender() (135-144), then calls the vault's receiveAssets (147-151). Under EIP-8151 the recovery returns nothing for an account with real code, so recover reverts and no buyer can accept the seller's offer. The buyer sends the call and pays the consideration: initializeTrade sets trade.buyer = _msgSender() and the vault pulls the buyer's consideration assets (checks seller-buyer, vault-buyer), so the buyer loses the deal if the signature fails and calls the seller's wallet first; covered by the amended EIP-8151. A second check, _verifyForwardingGasSignature (182-201), compares the signer with gasSignatureAdmin (CrossChainSwaps.sol 426), replaceable by the owner (389-393): a separate rotation notice.
 
 ### Checks
 
@@ -307,11 +333,12 @@ initializeTrade (CrossChainSwaps.sol 110-158) calls _initTradeSanityChecks (415-
 - Ruled out: a direct-call entry for the seller: initializeTrade always calls _verifyTradeOfferSignature (CrossChainSwaps.sol 422) and no other external function creates a trade; the others cancel, recover, withdraw, receive messages, or are owner setters.
 - Ruled out: the seller sending initializeTrade itself: it does not require buyer != seller, so the offer owner could call it and become the buyer too; a buyer accepting the offer still cannot.
 - Ruled out: cancelTrade: it also recovers the offer signature (CrossChainSwaps.sol 91) but requires the offer's owner to be the caller (line 94); after the seller's account takes real code the offer can be neither cancelled nor accepted, and no funds are locked.
-- Ruled out: a closed path: paused() is false, the vault, relayer and gas admin are set, targetChainIdToContract(5) is registered, WETH is whitelisted as an ERC-20, and the owner (no code, nonce 334) can set token types, register chains and upgrade through its ProxyAdmin.
-- Ruled out: a stored-key rotation issue: _verifyForwardingGasSignature (CrossChainSwapsSignatureUtil.sol 182-201) compares the recovered signer with the stored gasSignatureAdmin (CrossChainSwaps.sol 426), replaceable with setGasSignatureAdmin (389-393); a separate rotation notice.
-- Ruled out: the implementation alone: the code runs behind this initialized EIP-1967 proxy (implementation 0x2d68676c40bf820eb84e3b7d8d77a1c473b08b61); it is not in use by itself.
+- Ruled out: a closed path: paused() is false, the vault, relayer and gas admin are set, targetChainIdToContract(5) is registered, WETH is whitelisted, and the owner (no code, nonce 334) can set token types, register chains and upgrade.
+- Covered by the amended text: the buyer sends initializeTrade, pays the consideration and loses the deal (checks seller-buyer, vault-buyer).
+- Ruled out: the implementation alone: it runs behind this initialized EIP-1967 proxy (0x2d68…8b61), not by itself.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the buyer sends and pays the consideration, so it calls the seller's wallet first; covered by the amended text, moves to fixed/.

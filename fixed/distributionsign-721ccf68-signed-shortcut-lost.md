@@ -1,11 +1,10 @@
 ---
 id: distributionsign-721ccf68-signed-shortcut-lost
 format: 2
-title: Distribution makers whose accounts take real code can no longer sign claims
+title: Distribution makers with real code get claims only through a vouching wallet
 status: confirmed
 severity: INFORMATIONAL
-justification: Only signed claims break; the maker's tokens never leave its account until a claim pays, so nothing
-  is locked.
+justification: "Breaks only if the signer moves to real code; the recipient sends and receives payment, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -24,9 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
-action: Tell makers to let signed claims settle before moving to real code, and to pay recipients by direct token
-  transfer after.
+action: Call a maker's wallet to vouch before sending its signed claim; a maker can still pay recipients by direct transfer.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -60,6 +57,7 @@ checks:
   says: only the recipient named in the maker's order can send the claim
   for:
   - evidence-2
+  - justification
   - what
 - id: first-auth
   source: '0x721ccf685a11d357ee7da3b16b26be59e4a1d402'
@@ -78,7 +76,7 @@ checks:
   - 218
   - 222
   has: IERC20(owner.token).transferFrom(
-  says: a passing claim moves the maker's tokens straight to the target with transferFrom
+  says: a passing claim moves the maker's tokens straight to the recipient who sent it, with transferFrom
   for:
   - action
   - evidence-2
@@ -152,12 +150,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok: claim may be sent only by the recipient named in the maker's order, validateOrderAuthorization accepts only an ECDSA (or personal_sign) recovery equal to the maker with no ERC-1271 selector in the code, and a passing claim moves the maker's tokens straight to the recipient. The recipient sends, so the maker's wallet code never runs first, and unfixed: no-vouch holds (the lead's ruling of 2026-12-21 on #4194)."
   claims: "f5c3c9a5b466b0bc1b4b014a8129b60e44208539fefc8eba7af4471a538425ab"
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the recipient sends claim and receives the maker's tokens, so it can call the maker's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a622-3998-733d-91fd-31b02d744550, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the recipient sends claim and receives the maker's tokens, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "6c09b887bdad59a307beb701a07509fddb4787e0bb83f66f745c1eabbb3ba640"
 related: []
 ---
 
 ## What happens
 
-This contract pays a recipient from a maker's approved tokens when the recipient sends a claim the maker signed with ECDSA. A maker whose account takes real code can no longer sign claims: only the recipient sends, so the maker's wallet cannot vouch first.
+This contract pays a recipient from a maker's approved tokens when the recipient sends a claim the maker signed with ECDSA. The recipient sends the call and receives the payment, so it can call the maker's wallet first and the wallet vouches for the signature.
 
 ## Evidence
 
@@ -168,7 +177,7 @@ This contract pays a recipient from a maker's approved tokens when the recipient
 
 ### Mechanism
 
-claim (lines 150-228) requires msg.sender to be owner.target, checks both orders' expiry (lines 135-148), that the target has not claimed before (line 180) and that the order is unfilled (lines 182-185). validateOrderAuthorization (lines 100-133) recovers the signature over the EIP-712 hash, then over its personal_sign form, and accepts only if either equals the maker named in the order; there is no ERC-1271 branch (EIP1271.sol is imported but never used, and neither ERC-1271 selector is in the code). On success, claim calls transferFrom(owner.maker, owner.target, owner.amount) on the token named in the order, so the tokens stay in the maker's account until a claim pays. The second order's maker (claimer.maker) is any address the caller names with a matching signature, so a recipient can sign it with any ordinary key. No function of the contract moves a maker's tokens without its signature; the admin role from AccessControl gates no function here. A maker that takes real code loses only this signed path; its tokens stay with it, and it can send them to recipients by a direct token transfer.
+claim (lines 150-228) requires msg.sender to be owner.target, checks both orders' expiry (lines 135-148), that the target has not claimed before (line 180) and that the order is unfilled (lines 182-185). validateOrderAuthorization (lines 100-133) recovers the signature over the EIP-712 hash, then over its personal_sign form, and accepts only if either equals the maker named in the order; there is no ERC-1271 branch (EIP1271.sol is imported but never used, and neither ERC-1271 selector is in the code). On success, claim calls transferFrom(owner.maker, owner.target, owner.amount) on the token named in the order, so the tokens stay in the maker's account until a claim pays. The recipient named in the order sends the claim and receives the payment (msg.sender is owner.target and transferFrom pays owner.target; checks sender, pay), so it loses the deal if the maker's signature fails and calls the maker's wallet first; covered by the amended EIP-8151. The second order's maker (claimer.maker) is any address the caller names with a matching signature, so a recipient can sign it with any ordinary key. No function of the contract moves a maker's tokens without its signature; the admin role from AccessControl gates no function here. A maker that takes real code loses only this signed path; its tokens stay with it, and it can send them to recipients by a direct token transfer.
 
 ### Checks
 
@@ -176,7 +185,7 @@ claim (lines 150-228) requires msg.sender to be owner.target, checks both orders
 - Ruled out: an ERC-1271 path for makers with code: none; the bytecode contains neither 0x1626ba7e nor 0x20c13b0b, and validateOrderAuthorization only compares ecrecover results (lines 113-130).
 - Ruled out: a rated voucher finding (signature checked after others relied on it): the maker can already void any signed claim without migrating, by lowering its token allowance or moving the tokens, so migrating adds nothing for the recipient; and the tokens are the maker's own until paid.
 - Ruled out: entry by one's own signature (the row's old issue): nobody registers or joins here; the recovered address is the maker whose tokens pay, and the recipient's second signature can come from any key it names (lines 208-215).
-- Ruled out: unfixed: not set. The tokens at stake are the maker's own until a claim pays; a maker with real code keeps them and can pay recipients directly, so nothing is lost for good.
+- Covered by the amended text: the recipient sends the claim and receives the maker's tokens (checks sender, pay).
 - Ruled out: a fault under EIP-8151 with nobody migrating: the recovery is a plain ecrecover with all gas forwarded (no fixed gas in the source).
 - Ruled out: use of this address: the dossier has no activity leads, and logs were not scanned; the card does not state any use.
 
@@ -184,3 +193,4 @@ claim (lines 150-228) requires msg.sender to be owner.target, checks both orders
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #4936: re-judged under the owner's sender ruling: the recipient sends and receives the payment, so it calls the maker's wallet first; covered by the amended text, moves to fixed/.
