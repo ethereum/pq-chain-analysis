@@ -4,7 +4,8 @@ format: 2
 title: Whitelist presale mints stop if the fixed signer takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Presale mints need the fixed signer's signature; if it takes real code, presale reverts.
+justification: If the fixed signer's account takes real code, buyers lose presale mints; they cannot make it vouch
+  or replace it.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Deploy a new sale with a replaceable signer before the signer's account takes real code.
 evidence_level: source
 checks:
@@ -32,10 +34,13 @@ checks:
   file: contracts/ZeroXZeroFactory.sol
   line: 23
   has: address public signerAddress = 0x82078e077526409D7057d533bD9eb722ea8Da2F2;
-  says: signerAddress is initialized once at deployment
+  says: signerAddress is initialized once at deployment; no direct call replaces it
   for:
   - action
   - evidence-1
+  - justification
+  - notes
+  - what
 - id: signer-getter
   call: '0xa656e1d41d7704c01ac2a78f2fc80c2dbefc9c8f'
   fn: signerAddress()(address)
@@ -61,8 +66,10 @@ checks:
   file: contracts/ZeroXZeroFactory.sol
   line: 112
   has: function presale(
-  says: presale is the signed whitelist entry point
+  says: presale is the signed whitelist entry point the buyer sends
   for:
+  - justification
+  - notes
   - what
 - id: is-authorized
   source: '0xa656e1d41d7704c01ac2a78f2fc80c2dbefc9c8f'
@@ -189,12 +196,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source checks show signerAddress set once, ECDSA-only whitelist recovery, and the owner-reopenable inactive presale; PQ-17 fits and no duplicate."
   claims: "2d2f573db570c9534a6cceb0401693caac46a7746f14f19e8a69ba2379c6e775"
+- who: "skylenet:T-01a2a52c-8788-7331-be3f-c8a36973e07e, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ZeroXZeroFactory.sol:23 sets signerAddress once at deployment and isAuthorized (line 146) compares its ECDSA signature; buyers lose the presale mint, the signer does not, and no direct call replaces it."
+  claims: "72c450dc8f85ca8d45158397558f6500bf03573c8fbdaa351c773c35ee15f9bb"
 related: []
 ---
 
 ## What happens
 
-ZeroXZeroFactory's presale needs a ticket and a signature recovering to signerAddress 0x82078E07. Recovery is ECDSA only and never asks that account; the owner can reopen the inactive presale. If the signer takes real code, presale reverts; the active public sale buy stays unsigned.
+ZeroXZeroFactory's presale needs a ticket and signerAddress 0x82078E07's ECDSA signature, never asking it. The owner can reopen it. If the signer takes real code, buyers lose the mint; it does not, they cannot make it vouch, and no direct call replaces it. The public sale buy stays unsigned.
 
 ## Evidence
 
@@ -205,13 +218,13 @@ ZeroXZeroFactory's presale needs a ticket and a signature recovering to signerAd
 
 ### Mechanism
 
-ZeroXZeroFactory is not a proxy and has no upgrade selector. signerAddress is a public storage variable initialized at deployment to 0x82078e077526409D7057d533bD9eb722ea8Da2F2 (ZeroXZeroFactory.sol 23); no function in the source assigns it again. presale (112-136) requires an unused ticket, then isAuthorized (138-147): keccak256(abi.encodePacked(ticket, msg.sender)).toEthSignedMessageHash().recover(signature) must equal signerAddress, using OpenZeppelin ECDSA (ecrecover) only. It then checks presaleActive, maxTx, presalePrice and mintSupply, mints, and marks the ticket used. No ERC-1271 path. At the block presaleActive is false, saleActive is true and the unsigned buy (149-157) mints at price; the owner 0x74ad7279 (live EOA, nonce 163) can setPresaleActive(true) (92-94) to reopen the presale. The signer 0x82078e07 has no code and nonce 10. The contract holds 0.02 ETH; the owner can withdraw it through withdrawTeam (190) or withdraw (196).
+ZeroXZeroFactory is not a proxy and has no upgrade selector. signerAddress is a public storage variable initialized at deployment to 0x82078e077526409D7057d533bD9eb722ea8Da2F2 (ZeroXZeroFactory.sol 23); no function in the source assigns it again. presale (112-136) requires an unused ticket, then isAuthorized (138-147): keccak256(abi.encodePacked(ticket, msg.sender)).toEthSignedMessageHash().recover(signature) must equal signerAddress, using OpenZeppelin ECDSA (ecrecover) only. It then checks presaleActive, maxTx, presalePrice and mintSupply, mints, and marks the ticket used. No ERC-1271 path. At the block presaleActive is false, saleActive is true and the unsigned buy (149-157) mints at price; the owner 0x74ad7279 (live EOA, nonce 163) can setPresaleActive(true) (92-94) to reopen the presale. The signer 0x82078e07 has no code and nonce 10. The contract holds 0.02 ETH; the owner can withdraw it through withdrawTeam (190) or withdraw (196). Amended text: the buyer submits the whitelist signature and loses the presale mint when the signer's account takes real code; the signer does not lose and the buyer cannot make it vouch. signerAddress is set once at deployment and no function assigns it again: unfixed third-party.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the source has no isValidSignature path; OpenZeppelin ECDSA.recover is the only check.
-- Ruled out: A signer setter: signerAddress is initialized once and no function assigns it again in the verified source.
+- Ruled out: A signer setter or direct call replacing the signer: signerAddress is initialized once and no function assigns it again in the verified source.
 - Ruled out: A direct unsigned presale path: presale always calls isAuthorized before minting; buy is a separate public sale.
 - Ruled out: The path is dormant but reopenable: presaleActive is false at the block, but the live owner can setPresaleActive(true).
 
@@ -219,3 +232,4 @@ ZeroXZeroFactory is not a proxy and has no upgrade selector. signerAddress is a 
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4942: unfixed third-party: the buyer submits the whitelist signature and loses the presale mint; signerAddress is set once and no direct call replaces it.

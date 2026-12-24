@@ -265,6 +265,14 @@ checks:
   says: settlement is not paused
   for:
   - notes
+- id: release-fee
+  source: '0xccb2718d633ed28bdf0639134380e2f5b05162b5'
+  file: ERC20EscrowV2.sol
+  line: 537
+  has: feesAvailableForWithdraw[token] += feeAmt;
+  says: a seller's release credits the same trade fee to the operator
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -297,6 +305,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the arbitrator sends the dispute signature; it passes from it and reverts from another account. Release, cancel and the owner's sweep remain. Checks and header facts re-ran ok."
   claims: "d161cb43f25ade21daa6ea2a8b6e9a00a2fa0b5ba02ee463d9ca547634e89807"
+- who: "skylenet:T-01a2a52c-79ff-745c-9174-f73c9e884fe6, Anthropic Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the arbitrator sends resolveDispute (arbitrator check); a refused dispute costs it nothing, as a release pays the same fee (release-fee) and its sweep pays withdrawTo"
+  claims: "46da5c7049e0c8268f0535826f3df010cc5151224481ecbca7b159ad1bbe2555"
 related: []
 ---
 
@@ -313,18 +327,18 @@ Only the arbitrator can settle a disputed trade, and only on its buyer's or sell
 
 ### Mechanism
 
-resolveDispute (ERC20EscrowV2.sol 320-363) reverts unless the arbitrator sends it (333). It recovers one signature over the trade and a deadline (340) and requires the buyer or the seller (341), then pays as the arbitrator chooses. With real code at a party's account the recovery is empty, and that party cannot ask for arbitration. It does not send the call and cannot make the arbitrator run its code first: no-vouch under the lead's interim rule of 2026-12-21 (#209). Either party's signature is enough, so the path is lost when both have real code, or when the party without code refuses to sign.
+resolveDispute (ERC20EscrowV2.sol 320-363) reverts unless the arbitrator sends it (333). It recovers one signature over the trade and a deadline (340) and requires the buyer or the seller (341), then pays as the arbitrator chooses. With real code at a party's account the recovery is empty, and that party cannot ask for arbitration. It does not send the call: the arbitrator, a set party, does, and a refused call costs it nothing (below), so nothing makes it call the party's wallet first: no-vouch, under the owner's sender rule of 2026-12-23. Either party's signature is enough, so the path is lost when both have real code, or when the party without code refuses to sign.
 
 The other ways out: the seller releases (227) and the buyer cancels (240) by a direct call, each in the other party's favour. The owner sweeps a trade to withdrawTo with claimStuck (372-391) after stuckDelaySeconds. The owner sets that delay with no limit (433-435), so it can sweep at once or never. It can also pause release and cancel (442); settlement is not paused at the block.
 
-What the sender earns: a dispute settled for the buyer credits the trade's fee to the operator (354), and the owner withdraws the fees (365). Owner and arbitrator are the same account, 0x8e466cdd, so the sender does earn on that outcome; it earns nothing when the seller wins.
+What the sender earns: a dispute settled for the buyer credits the trade's fee to the operator (354), and the owner withdraws the fees (365). Owner and arbitrator are the same account, 0x8e466cdd, so the sender does earn on that outcome; it earns nothing when the seller wins. A refused dispute loses it nothing: a seller's release pays the same fee (536-537), and its own sweep pays the whole trade to withdrawTo.
 
 Use: disputes are settled this way today; the one replayed is of block 26,437,049.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: covered by the vouch (the earlier reading): only the arbitrator sends the dispute signature, never the party who loses it.
+- Ruled out: covered by the sender rule (the owner, 2026-12-23): the arbitrator, a set party, sends the dispute signature and loses nothing by a refused call; a seller's release pays the same fee, and the owner's sweep pays the trade to withdrawTo.
 - Ruled out: funds locked: the owner, who is also the arbitrator, can lower the delay and sweep the trade to withdrawTo at any time (372-391, 433-435).
 - Ruled out: an ERC-1271 path: recovery is ECDSA only (line 513).
 - The relayed release and cancel (relay) stay covered, on their own card: relay has no sender check, so the party can send it itself.
@@ -335,3 +349,4 @@ Use: disputes are settled this way today; the one replayed is of block 26,437,04
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: moved back to findings/ under the 2026-12-21 interim, pending the owner's sender ruling (#209). Impact stays liveness (#4311).
+- 2026-12-23: kept no-vouch under the owner's sender rule (#4933, #4935): the arbitrator chooses the outcome.

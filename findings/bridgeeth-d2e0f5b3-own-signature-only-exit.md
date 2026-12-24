@@ -4,8 +4,7 @@ format: 2
 title: BridgeEth cannot credit bridged tokens to users whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Breaks only for a user who moves to real code: the admin sends the check, so the user cannot vouch
-  in it.'
+justification: "Breaks only if the signer moves to real code; the admin sends mint and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -205,6 +204,24 @@ checks:
   says: that user has no credit left at the block
   for:
   - notes
+- id: mint-pay
+  source: '0xd2e0f5b373fca57b6b9ebaa4227e03e2a5cced14'
+  file: BridgeEth.sol
+  line: 146
+  has: accounts[to] += amount;
+  says: mint credits only the user and pays the admin nothing
+  for:
+  - what
+  - justification
+
+- id: fee-wallet
+  call: '0xd2e0f5b373fca57b6b9ebaa4227e03e2a5cced14'
+  fn: feeWallet()(address)
+  is: '0xcae28d03f6042e57b79790840890b53afdab825a'
+  says: withdraw fees go to feeWallet 0xcae2..., not the admin
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -234,12 +251,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. BridgeEth, the Ethereum side of the F11 token bridge: the user signs, only the admin sends mint, which recovers the signature and credits the user; the"
   claims: "0da1e87d811f36425fb7280267ad092f17b694cf475d86ab0190421af6a5fe87"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the admin sends mint; mint credits only the user and withdraw fees go to feeWallet 0xcae2, not the admin, so the admin is a set party that earns nothing and no-vouch stays"
+  claims: "541dbccf1cb54c67e52e59f8494da83d1eef810b408b7d8d52c730216408f29d"
 related: []
 ---
 
 ## What happens
 
-BridgeEth credits bridged F11 tokens to a user only when its admin submits that user's own ECDSA signature. A user with real code cannot vouch in the admin's call, so the credit fails and there is nothing to withdraw. Credits are open today. An EIP-7702 delegation keeps working.
+BridgeEth credits bridged F11 tokens to a user only when its admin submits that user's own ECDSA signature. The admin is a set party and earns nothing by mint. A user with real code cannot vouch in the admin's call, so the credit fails; credits are open today.
 
 ## Evidence
 
@@ -251,7 +274,7 @@ BridgeEth credits bridged F11 tokens to a user only when its admin submits that 
 
 ### Mechanism
 
-mint (134-156) requires msg.sender to be admin (140), recovers the signer of (to, amount, nonce) with ecrecover (141-142, 165-177) and requires it to equal to. It then marks the nonce and adds the amount to accounts[to] (143-146), the only line that raises a balance. withdraw (118-132) pays the caller its credited balance, less a fee, with no signature. With real code at the user's account the recovery is empty and mint reverts. The user signs and loses; the admin sends. The user cannot send mint, so its wallet cannot vouch first unless the admin's own transaction calls that wallet: no-vouch. State: no pause, cap or window guards mint; the admin is a live account without code, and a signed test credit passes from it at the block. Partial ways round, all in the admin's hands: name another account of the user that signs for itself; take the tokens with emergencyWithdrawTokens (202-207) and pay by hand; hand the admin role (66-69) to a contract that calls the user's wallet first. None is a right of the user. Amounts already credited are not affected. Impact is liveness for that reason.
+mint (134-156) requires msg.sender to be admin (140), recovers the signer of (to, amount, nonce) with ecrecover (141-142, 165-177) and requires it to equal to. It then marks the nonce and adds the amount to accounts[to] (143-146), the only line that raises a balance. withdraw (118-132) pays the caller its credited balance, less a fee, with no signature. With real code at the user's account the recovery is empty and mint reverts. The user signs and loses; the admin sends. The admin is a set party that earns nothing by mint: mint credits only the user (check mint-pay) and withdraw fees go to feeWallet, a different address (check fee-wallet). The admin loses nothing if the check fails, so the user cannot count on a vouch and no-vouch stays under the owner's sender ruling. State: no pause, cap or window guards mint; the admin is a live account without code, and a signed test credit passes from it at the block. Partial ways round, all in the admin's hands: name another account of the user that signs for itself; take the tokens with emergencyWithdrawTokens (202-207) and pay by hand; hand the admin role (66-69) to a contract that calls the user's wallet first. None is a right of the user. Amounts already credited are not affected. Impact is liveness for that reason.
 
 ### Checks
 
@@ -270,3 +293,4 @@ mint (134-156) requires msg.sender to be admin (140), recovers the signer of (to
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the admin sends mint and earns nothing; stays no-vouch.

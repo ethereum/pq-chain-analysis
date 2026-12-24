@@ -4,7 +4,7 @@ format: 2
 title: Feral File token owners with real code lose signed transfers
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a token owner's account takes real code; that owner can still transfer directly.
+justification: "Breaks only if the signer moves to real code; the owner or trustee sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -39,6 +39,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: entry
   source: '0x22e130a4ef1effddafdf0b9825dc03d83747664e'
   file: FeralfileExhibitionV3_1.sol
@@ -50,6 +52,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: compare
   source: '0x22e130a4ef1effddafdf0b9825dc03d83747664e'
   file: FeralfileExhibitionV3_1.sol
@@ -79,9 +83,11 @@ checks:
   - 2490
   - 2495
   has: _safeTransfer(
-  says: a valid request moves the token from the signer to the recipient
+  says: a valid request moves the token from the signer to the recipient and pays the sender nothing
   for:
   - what
+  - justification
+
 - id: direct
   source: '0x22e130a4ef1effddafdf0b9825dc03d83747664e'
   file: FeralfileExhibitionV3_1.sol
@@ -207,12 +213,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Feral File exhibition 3-1: the token owner signs authorizedTransfer and only the contract's owner or a trustee can send it; a token owner whose account"
   claims: "53850b5aa256c8b26302f0fc18cfb0e97b9cc644401344913eb5026e4a113507"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner or trustee sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "fb195f3afa07105528970c781b1e099a66fedd457c3202e0d87772c8a45d025a"
 related: []
 ---
 
 ## What happens
 
-Feral File's operators can move a token when its owner signs the transfer. Once the owner's account takes real code, that signature is refused. The operator sends the call, so the owner's wallet cannot vouch in it. The path is open at the block; direct transfers keep working.
+Feral File's operators can move a token when its owner signs the transfer. Once the owner's account takes real code, that signature is refused. The owner or a trustee is a set party that earns nothing; no-vouch stays. The path is open at the block; direct transfers keep working.
 
 ## Evidence
 
@@ -223,7 +235,7 @@ Feral File's operators can move a token when its owner signs the transfer. Once 
 
 ### Mechanism
 
-authorizedTransfer (lines 2443-2450) is onlyAuthorized: a trustee or owner() (lines 704-707). For each entry _authorizedTransfer (lines 2452-2496) requires that the token exists, that `from` is its owner or approved, that the request has not expired, and that isValidRequest holds: ECDSA.recover must return `from` (lines 2432-2438). It then calls _safeTransfer(from, to). A `from` with real code recovers to nothing and ECDSA.recover reverts. The signer is the one who loses the signed path, and the sender is a trustee or the contract's owner, so the signer's own code has not run when the signature is checked. The same transfer stays open to the token's owner through transferFrom and safeTransferFrom (lines 1384-1416). An EIP-7702 delegation still recovers. At the block 251 tokens exist, owner() is an account without code that has sent transactions, a trustee is set too, and owner()'s call reaches the signature check: no pause, sale window or cap stands before it.
+authorizedTransfer (lines 2443-2450) is onlyAuthorized: a trustee or owner() (lines 704-707). For each entry _authorizedTransfer (lines 2452-2496) requires that the token exists, that `from` is its owner or approved, that the request has not expired, and that isValidRequest holds: ECDSA.recover must return `from` (lines 2432-2438). It then calls _safeTransfer(from, to). A `from` with real code recovers to nothing and ECDSA.recover reverts. The signer is the one who loses the signed path, and the sender is a trustee or the contract's owner, so the signer's own code has not run when the signature is checked. The same transfer stays open to the token's owner through transferFrom and safeTransferFrom (lines 1384-1416). An EIP-7702 delegation still recovers. At the block 251 tokens exist, owner() is an account without code that has sent transactions, a trustee is set too, and owner()'s call reaches the signature check: no pause, sale window or cap stands before it. The owner or a trustee sends the call and earns nothing (the token moves from the signer to the recipient and the sender is paid nothing (check move)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
@@ -234,7 +246,9 @@ authorizedTransfer (lines 2443-2450) is onlyAuthorized: a trustee or owner() (li
 - Ruled out: a locked token: the simulated transferFrom from that token's owner succeeds without a signature.
 - Ruled out: a fixed gas amount: the recovery uses Solidity's ecrecover, which forwards the remaining gas (line 2051).
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.
