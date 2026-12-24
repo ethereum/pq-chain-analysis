@@ -201,7 +201,4 @@ At the block, 1,785 users can still claim 1,462,698,322.19 PYE in all; 35 of the
 - What each user is owed is its allotment less what it has claimed, read from Allotments at the block for every address in the owner's setBatchAllotment and setAllotment calls (2,153 addresses, 1,785 with a balance left). claimTokens was run for all 1,785 with the token's code replaced by one that echoes its transfer, and each asked for exactly that amount.
 
 ### History
-
-- 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: #4710: filed as a PQ-26 candidate from #4545's scan, after reading the contract's whole history.
-- 2026-12-23: #4773: code read at the head (block 26,691,755): the users with code are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 1785 accounts; at 26,699,774, 36 have EIP-7702 delegations.
