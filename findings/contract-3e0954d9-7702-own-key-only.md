@@ -2,7 +2,7 @@
 id: contract-3e0954d9-7702-own-key-only
 format: 2
 title: 'Batch logic runs only for the account itself or its own signature'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead.'
 category: migration-notice
@@ -85,6 +85,16 @@ checks:
   reverts: true
   says: 'the same signed by another key reverts'
   for: [evidence-1, what, action, justification]
+- id: direct-only
+  call: '0xebee91cf1683177782c48f84f9f8ba084ee7f9ff'
+  data: '0x3f707e6b0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000001111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x4fc0727bf38c5edfb4e629e6728e8582e6602b40'
+  override:
+    '0xebee91cf1683177782c48f84f9f8ba084ee7f9ff':
+      code: '0xef01003b93b0ab85590f1d1046bd64a5806709ac6725d3'
+  reverts_with: '0x14d4a4e8'
+  says: 'the unsigned batch entry, sent by a third party to a stand-in account with this delegation, reverts NotOwner'
+  for: [what, notes]
 - id: standin
   code: '0xebee91cf1683177782c48f84f9f8ba084ee7f9ff'
   is: empty
@@ -103,7 +113,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a907-e76b-724e-b7ea-1fbb31537074, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeSigned accepts only a signer equal to ADDRESS (own-run ok, other-run 0x5cd5d233); the unsigned execute reverts NotOwner for a third party; only storage is the nonce map"
+  claims: "a6416d49bdac7998033dc6b8b8058203a0b453e84ddbf2a518012f7df4c826b4"
 related: []
 ---
 
@@ -127,7 +143,7 @@ As a delegation the account keeps recovering under EIP-8151. If it took this log
 ### Checks
 
 - Read from the bytecode (disassembly and decompilation) and executed: a stand-in account with this delegation accepts its own key's signature and refuses another's.
-- Ruled out: another authority: the logic's only storage is the map of used nonces.
+- Ruled out: another authority: the logic's only storage is the map of used nonces, and the unsigned batch entry reverts NotOwner unless the account itself sends it (run). Its other entries are views and token-receipt hooks.
 - Etherscan has no source for the delegate at 2026-12-24.
 - Copies: 1 account delegates to 0x3b93b0ab85590f1d1046bd64a5806709ac6725d3 at block 26,700,000 (XATU code diffs, each read on the node); this card is on the one that holds the most.
 
@@ -135,3 +151,4 @@ As a delegation the account keeps recovering under EIP-8151. If it took this log
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: #5095: prepared as a candidate from the delegates in use that #3423's reading had skipped.
+- 2026-12-24: #5172: second reader re-read the bytecode's entries, re-ran the signature runs at 30M gas, ran the unsigned batch from a third party, and read the one account on the delegate at the block; confirmed.

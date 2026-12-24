@@ -72,6 +72,7 @@ family	address	why
 0x1aeda84cd641886f0679db16538a339be62ea2d2118caa49a07ca55cfbba0f7a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1cc791e92cb17204626b662f1f0149364b0163f8d8ae8d55ae005ddd09294a8a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1d3fc349539d9049411bb8381ded509f53423dcbafb7d7670afc14fa5693b1f3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x1d70f2fa8aba7b7620aed823077dc7be87bea4a998c4f2172a041ca0ad8db106	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1e05c97df7bd1863e6a031f111a4136304940994102626b8c000ab2e402dfdfc	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1ea3acb58a0fd5a5484c61883951b6f7d2cca0c3fef5f94181ce9653d2968920	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1eb5ddd26de2faaa43d41b177e701e95032fbc34569ed00df3ab0a21d2506cc4	0x2021144e6d0ead0f33d311aa86cb6bd93bee4a44	check activated gives FAIL: False here, and the card's what rest on it
@@ -211,6 +212,7 @@ family	address	why
 0x850ca37f7aded8d33da84702a5afbe8924db3c22cc9d0e444764fb34a5f205da	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x87535f24735f4779b21d90feb93b05686114c177f2011acc47307131294e3803	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x8810d4261d66978ae3df873ec259489dec1eef464b84ecd28ff79bee5ef6373c	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x893a9dd745297c706f5768245b85bd77fa041df9860f98e9ab3af765305072ad	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x8999a14029c737e684c8ce76a9e573842ad8c85b8e6dd99cfe027183b82c68fa	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x89b7d619d78500d0610484da0ed0da116db53754c48b37e5cc259051abbe534d	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x8a6a125d70e0cc4addd4da632135ad3f7b054abd630398d7eeccd0e951892bf2	0x58aa3d34631a3246c5f314dab59b30d67132a90c	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
@@ -364,6 +366,7 @@ family	address	why
 0xeaf34629d2044ef771388d5a1b7367f8b0d00cf38ba471d68308e6bdd38b77fa	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0xedee5b84364394b05f5aa6cb0bace0bb21d640ab784dff98bd533ae6ad561295	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xee0ce4d4d60915eab40c698619c0aff9b04025861280e7bfff7a27b068d486a9	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xee99e85b3ea6fc14fc13e8eb5f40ec990aa05f593c24d446ac3a7ba9ae18f325	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xef915679b35f0336ee890aed0373cbaa410fe5dfa805065413139572fcd7f9d0	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xefbec6536fc2f12f5aed8478065e0f9bb6f826fca6bc9fc83baa36248f58b68a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
