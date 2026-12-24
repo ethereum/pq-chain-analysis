@@ -402,6 +402,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Arbitrator-sent resolveDispute recovers buyer/seller ECDSA with no ERC-1271 path; direct release/cancel stay; no other card."
   claims: "3db448da13a01b06b7b1b79ffcd88830a2d028beeef74830559cb4ef787798f2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The arbitrator sends the call and chooses the outcome; its fee does not count, as for every arbitrator, so the signer's wallet has no turn to vouch: no-vouch stays."
+  claims: "4c956ff72664e4f08aa489c502cf302e5a3d885f8e7ac87e8127dc2c9c2672b6"
 related: []
 ---
 
@@ -419,7 +425,7 @@ Only the arbitrator settles a dispute with a buyer's or seller's ECDSA signature
 
 ### Mechanism
 
-resolveDispute (lines 239-269) is onlyArbitrator (lines 50, 253): only the arbitrator (0xa38f728c9431a4248753c63423518faf4de63e18) can send it. It recovers the signer with ecrecover over keccak256(_tradeID, ACTION_DISPUTE) (line 254) and requires _buyer or _seller (line 255). It requires the escrow to exist (line 258), credits its fee to feesAvailableForWithdraw (line 263), deletes the escrow (line 265) and pays buyer and seller with 2,300-gas transfers (lines 267-268). Under the amended EIP-8151 a party with real code recovers only if its own code vouched earlier in the transaction; the sender is always the arbitrator and resolveDispute calls no party before the check. Direct calls stay: release, sellerCancel and sellerRequestCancel by the seller; buyerCancel and disableSellerCancel by the buyer (lines 271-290). At the block the balance is 235,349,078,049,234 wei, exactly feesAvailableForWithdraw; escrows are funded with msg.value > 0 (line 113) and paid out only when deleted (doRelease, doBuyerCancel, doSellerCancel, resolveDispute; transferMinusFees lines 371-376), so no trade is escrowed and the balance is the owner's withdrawable fees (withdrawFees lines 378-385).
+resolveDispute (lines 239-269) is onlyArbitrator (lines 50, 253): only the arbitrator (0xa38f728c9431a4248753c63423518faf4de63e18) can send it. It recovers the signer with ecrecover over keccak256(_tradeID, ACTION_DISPUTE) (line 254) and requires _buyer or _seller (line 255). It requires the escrow to exist (line 258), credits its fee to feesAvailableForWithdraw (line 263), deletes the escrow (line 265) and pays buyer and seller with 2,300-gas transfers (lines 267-268). Only the arbitrator can send resolveDispute. It chooses the outcome, so it stays a set party although the escrow pays it a fee, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`. Direct calls stay: release, sellerCancel and sellerRequestCancel by the seller; buyerCancel and disableSellerCancel by the buyer (lines 271-290). At the block the balance is 235,349,078,049,234 wei, exactly feesAvailableForWithdraw; escrows are funded with msg.value > 0 (line 113) and paid out only when deleted (doRelease, doBuyerCancel, doSellerCancel, resolveDispute; transferMinusFees lines 371-376), so no trade is escrowed and the balance is the owner's withdrawable fees (withdrawFees lines 378-385).
 
 ### Checks
 
@@ -429,7 +435,6 @@ resolveDispute (lines 239-269) is onlyArbitrator (lines 50, 253): only the arbit
 - Ruled out: the party sending the ruling: resolveDispute is onlyArbitrator (lines 50, 253), and the arbitrator at the block has no code (nonce 3577).
 - Ruled out: an owner rescue: withdrawFees is capped by feesAvailableForWithdraw (lines 378-385); the owner is the same account with no code.
 - Ruled out: a second path to the split: release and cancels pay one side in full (lines 137, 184, 208); the signature-rechecked issue does not apply because the signature is checked in the call that pays, and the signer can delete the escrow by a direct release or cancel.
-- Ruled out: the relayed path (relay, lines 308-339) checks the buyer's or seller's signature for acts with direct twins (lines 271-290): the signed-shortcut notice, covered by the amended text; the createEscrow relayer (line 111) is replaceable with setRelayer (lines 403-409), a separate covered notice.
 - Ruled out: the 2,300-gas payout of a ruling (lines 267-268) is a second lock for a receiver whose code cannot take the stipend; not rated here.
 - Ruled out: the contract is dormant at the block but not closed: owner, arbitrator and relayer are one live account with no code (nonce 3577), and nothing pauses createEscrow or resolveDispute.
 
@@ -437,3 +442,4 @@ resolveDispute (lines 239-269) is onlyArbitrator (lines 50, 253): only the arbit
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged by the owner's sender ruling of 2026-12-23: the arbitrator sends the call and chooses the outcome; its fee does not count, as for every arbitrator, so it stays no-vouch.
