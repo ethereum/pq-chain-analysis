@@ -4,7 +4,7 @@ format: 2
 title: Etherspot wallet owners must add a key before their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: A migrated owner stops counting here; it can first add a new owner to its wallet by a direct call.
+justification: Breaks only if the owner's account takes real code; the owner can bundle its own operation, so its wallet vouches first.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Have each wallet owner add a new owner key with addOwner before moving that owner's account to real code.
 evidence_level: source
 checks:
@@ -136,6 +135,25 @@ checks:
   says: wallet 0xcc77681b has this module initialized
   for:
   - evidence-3
+- id: ep
+  call: '0xcc77681bdbbe8a023221fc0c0ff741acfc6c2e60'
+  fn: entryPoint()(address)
+  is: '0x0000000071727De22E5E9d8BAf0edAc6f37da032'
+  says: the wallet trusts EntryPoint v0.7
+  for:
+  - what
+  - justification
+  - notes
+- id: handleops-open
+  call: '0x0000000071727de22e5e9d8baf0edac6f37da032'
+  data: '0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xca11bde05977b3631167028862be2a173976ca11'
+  is: 0x
+  says: EntryPoint v0.7 handleOps accepts a coded caller (Multicall3), so an owner can send its own operation
+  for:
+  - what
+  - justification
+  - action
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -163,12 +181,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers with ECDSA and asks the wallet's isOwner (44-71); the wallet's execute refuses direct calls, addOwner takes an owner's; wallet 0xcc77681b has the module."
   claims: "5fcffb77cd0a09f80402c8ced02f7b553e17f8fbce48d83f6a1790a67a8c6d93"
+- who: "skylenet:T-01a2a614-9897-77cd-a58f-2438228d0690, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers with ECDSA and asks the wallet's isOwner; the wallet trusts EntryPoint v0.7, whose handleOps takes a coded caller, so the owner bundles its own operation and vouches."
+  claims: "c9f6fd46873babb6eed9306e0039be4bda31d04534fc9aae39eb7deeec9ab271"
 related: []
 ---
 
 ## What happens
 
-This module approves an Etherspot modular wallet's user operations and signed messages when ECDSA recovers one of the wallet's owners. An owner whose account takes real code stops counting: the check runs in validation, before any code of the owner. An EIP-7702 delegation keeps working.
+This module approves an Etherspot modular wallet's user operations and signed messages when ECDSA recovers an owner. An owner whose account takes real code can bundle its own operation on EntryPoint v0.7, so its wallet runs first and vouches; it can also add a key by a direct call.
 
 ## Evidence
 
@@ -180,7 +204,7 @@ This module approves an Etherspot modular wallet's user operations and signed me
 
 ### Mechanism
 
-The wallet (ModularEtherspotWallet, whose source is verified with this module) takes the validator from the top 20 bytes of the user operation's nonce and calls validateUserOp here, only from EntryPoint v0.7 (onlyEntryPoint). The module's validateUserOp (lines 44-71) recovers the signer of the EIP-191 hash of the userOpHash with solady ECDSA, which calls the precompile with all remaining gas and reverts when it returns nothing, and returns failure unless the calling wallet's isOwner(signer) is true. isValidSignatureWithSender (lines 73-90) does the same for ERC-1271 messages, on the raw hash then on its EIP-191 form. Owners are stored in each wallet (AccessController): addOwner and removeOwner (lines 54-78) take an owner's direct call or the wallet's own call; three or more guardians can also propose and cosign a new owner (lines 147-208). execute and installModule are onlyEntryPointOrSelf, so an owner moves funds only through a validated user operation. Under the amended EIP-8151 an owner whose account takes real code no longer recovers in validation: the EntryPoint runs validation before any frame of the owner's code, so no vouch can be set there. The module holds no keys of its own: it stores only which wallets installed it. An index of traces lists three wallets that validated through it: 0xcc77681b (22 operations, the last in August 2025), 0x6c66abbd and 0x1f7f28e7.
+The wallet (ModularEtherspotWallet, whose source is verified with this module) takes the validator from the top 20 bytes of the user operation's nonce and calls validateUserOp here, only from EntryPoint v0.7 (onlyEntryPoint). The module's validateUserOp (lines 44-71) recovers the signer of the EIP-191 hash of the userOpHash with solady ECDSA, which calls the precompile with all remaining gas and reverts when it returns nothing, and fails unless the calling wallet's isOwner(signer) is true. isValidSignatureWithSender (lines 73-90) does the same for ERC-1271 messages, on the raw hash then on its EIP-191 form. Owners are stored in each wallet (AccessController): addOwner and removeOwner (lines 54-78) take an owner's direct call or the wallet's own call; three or more guardians can also propose and cosign a new owner (lines 147-208). execute and installModule are onlyEntryPointOrSelf, so an owner moves funds only through a validated user operation. Under the amended EIP-8151 an owner whose account takes real code can bundle its own operation on EntryPoint v0.7 (check handleops-open), so its coded wallet runs first and vouches: covered by the amended text. The module stores only which wallets installed it. An index of traces lists three wallets that validated through it: 0xcc77681b (22 operations, the last in August 2025), 0x6c66abbd and 0x1f7f28e7.
 
 ### Checks
 
@@ -188,8 +212,8 @@ The wallet (ModularEtherspotWallet, whose source is verified with this module) t
 - Ruled out: a fixed gas amount: solady's recover passes gas() to the precompile (ECDSA.sol lines 60-75), so nothing breaks with nobody migrating.
 - Ruled out: an ERC-1271 or code-size path for owners with code: validateUserOp and isValidSignatureWithSender (lines 44-90) only compare ECDSA recoveries with isOwner.
 - Ruled out: a direct path for an owner to move funds: execute is onlyEntryPointOrSelf (ModularEtherspotWallet line 43, AccountBase lines 14-19); addOwner is the direct path that lets an owner add a new key first.
-- Ruled out: a fixed owner list (the old root issue): owners are replaceable in each wallet through addOwner, removeOwner and the guardians' proposal.
-- Ruled out: the replacement counting as covered at this address: the owner list lives in each wallet, not in this module, and the check runs in ERC-4337 validation.
+- Ruled out: a fixed owner list: owners are replaceable in each wallet through addOwner, removeOwner and the guardians' proposal.
+- Covered by the amended text: an owner can bundle its own operation on EntryPoint v0.7 (check handleops-open), so its coded wallet runs first and vouches.
 - Ruled out: the sibling module 0x0ea25bf9f313344d422b513e1af679484338518e (Etherspot's listed mainnet MultipleOwnerECDSAValidator) has its own card; wallet 0x178c87ef2c225cc3919e789003bcb055b87c8c6a uses that one and has not installed this one (isInitialized false here).
 - Ruled out: value: the module holds no ETH and no priced token at the block; wallets hold their users' funds.
 
@@ -197,3 +221,4 @@ The wallet (ModularEtherspotWallet, whose source is verified with this module) t
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5003: re-judged under the owner's self-bundling ruling: the owner bundles its own operation on EntryPoint v0.7, so its wallet vouches; covered, moves to fixed/.
