@@ -15,8 +15,8 @@ contract:
   address: '0x06a8379de0868b95de1491007c928ef038c30ef3'
   code: bytecode
   code_url: https://etherscan.io/address/0x06a8379de0868b95de1491007c928ef038c30ef3#code
-  copies: 23
-  family: 3fef4f606c17e92d324cbb3b20834933
+  copies: 22
+  family: '0x9b627fdf13ad9c5f584f9ba050e19e251eb452360ab80987b8b045b435f5fc3b'
   admin: '0x06a8379de0868b95de1491007c928ef038c30ef3'
 value:
   usd: 0
@@ -222,7 +222,7 @@ This account runs ERC-4337 account logic through an EIP-7702 delegation, which k
 ## Evidence
 
 - [The logic](https://etherscan.io/address/0x3e46b3b413c31dda037ca8a780883495aceac226#code) approves a user operation only when ECDSA returns the account's own address; another key's signature fails.
-- [execute and executeBatch](https://etherscan.io/address/0x3e46b3b413c31dda037ca8a780883495aceac226#code) refuse every caller but the EntryPoint, even the account itself; owner() returns the account.
+- [execute and executeBatch](https://etherscan.io/address/0x3e46b3b413c31dda037ca8a780883495aceac226#code) accept calls only from the EntryPoint, not even from the account itself; owner() returns the account.
 - [The account](https://etherscan.io/address/0x06a8379de0868b95de1491007c928ef038c30ef3) delegates to this logic, has nonce 2, and holds no ETH and no EntryPoint deposit.
 
 ## Reviewer notes
