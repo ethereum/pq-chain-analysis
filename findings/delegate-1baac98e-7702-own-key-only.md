@@ -16,8 +16,8 @@ contract:
   name: Delegate
   code: verified
   code_url: https://etherscan.io/address/0x5884bff4876c979271e65d2fea8d0cf3bf6e6ccc#code
-  copies: 186
-  family: dd83a0e1b040c1a662f0e2658b648ec6
+  copies: 185
+  family: '0xa47d976c71f983eaaf26bbf15b68d09409fa72f167b4cd783b5a48ac959f5af3'
 value:
   usd: 91
   whose: users
@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute accepts only \"ecdsa\" with ECDSA.recover == address(this) (Delegate.sol:111-119), selfExecute needs msg.sender == this (191), no 1271; receipt shows IntentSubmitted relayed by 0x279b8347"
   claims: "9cfced0f87246ed8c5c9431a29e675a33414c441a61e2ca2898f4f02455c9b89"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 185, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "452db354646fe57f17bcacb56db0ad810487b267f79a4210deec66b309a89f9b"
 related: []
 ---
 
@@ -202,7 +208,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to Delegate
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 186 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 185 accounts delegate to this code.
 - Ruled out: an ERC-1271 or other key path: the delegate's runtime code has no isValidSignature(bytes32,bytes) selector, any signature type other than "ecdsa" reverts (line 119), and the recovered address is compared with address(this) only (line 115).
 - Ruled out: breaks-by-itself: OpenZeppelin ECDSA calls the precompile through Solidity's ecrecover (ECDSA.sol line 148), which forwards all gas; the family's replay 0xa4a1fdfe... (another account, 0x4466ae4e..., of the same code) succeeds under EIP-8151 alone. Not cited: it is another account.
 - Ruled out: unused: three IntentSubmitted events from this account between blocks 26,151,914 and 26,153,211, each relayed by account 0x279b8347... (itself delegated to the same logic) through its selfExecute; the account holds ETH and USDC.
@@ -212,3 +218,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to Delegate
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 186 -> 185, every account on the delegate at block 26,438,999 (#3670).

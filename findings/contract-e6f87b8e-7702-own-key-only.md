@@ -15,8 +15,7 @@ contract:
   address: '0xe6f87b8eae04944d5209d0ba290e7067050b728b'
   code: bytecode
   code_url: https://etherscan.io/address/0xe6f87b8eae04944d5209d0ba290e7067050b728b#code
-  copies: 5
-  family: 4388764dbaa36d83700562a2fd10ee38
+  copies: 1
 value:
   usd: 1455924
   whose: operator
@@ -199,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The deployed logic answers isValidSignature only when ECDSA recovers the account's own address. All 17 checks re-ran ok on the node at block 26,438,999."
   claims: "cd46c9278d5512586e7dc48713aea534a23723c4aea0745dbacd2e7844c270cb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
+  claims: "9315919fb3c769bb9aba476268702972e53a34a42a9b3abba9fb49a7596fa105"
 related: []
 ---
 
@@ -220,7 +225,7 @@ The address is an EIP-7702 delegation to 0x3525...d1ff (unverified, 3,667 bytes,
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; no other account delegates to its delegate.
 - Ruled out: erc1271: the only signature check is isValidSignature and it compares the recovered address with the account itself; the code stores no other signer (one mapping, of operators, who cannot sign for it).
 - Ruled out: direct-path: operators only swap into the account (recipient ADDRESS) and pay builders from its ETH, capped at the balance; the callback pays only the derived pool; addOperator from a plain address reverts 03; the disassembly has no DELEGATECALL or SELFDESTRUCT.
 - Ruled out: breaks-by-itself: the recovery forwards all gas; family replays under EIP-8151 alone succeed. The eip8151_self_real_code revert of 0x7435ecf9... is account 0x111f686f...dcd4, which at the block delegates to other code (0xfc6008ce...94ab); not cited.
@@ -233,3 +238,4 @@ The address is an EIP-7702 delegation to 0x3525...d1ff (unverified, 3,667 bytes,
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 5 -> 1 (#3670).

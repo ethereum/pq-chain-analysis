@@ -183,6 +183,6 @@ The address is an EOA whose code is the EIP-7702 indicator to unverified logic 0
 
 ### History
 
-- 2026-12-18: scaffolded by tools/new_finding.py at block 26650000.
-- 2026-12-18: drafted from the #3423 delegate scan.
-- 2026-12-19: #3550: second reading from the delegate's bytecode: every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the coordinator path read: the account compared with the recovery is the one called with executeMoveERC20/executeRescue, and 0x0cac494d only emits events; `copies` (11) is the finder's scan count and stays unconfirmed until its list is published.
+- 2026-12-18: drafted at block 26650000 from the #3423 delegate scan.
+- 2026-12-19: #3550: second reading (bytecode): every value-moving path accepts only a recovery equal to the account or the account's own call, which settles the replay question as the confirmed PQ-20 cards settled it; the coordinator path read: the account compared with the recovery is the one called with executeMoveERC20/executeRescue, and 0x0cac494d only emits events; `copies` (11) is the finder's scan count and stays unconfirmed until its list is published.
+- 2026-12-24: copies 11 -> 11 (#3670).

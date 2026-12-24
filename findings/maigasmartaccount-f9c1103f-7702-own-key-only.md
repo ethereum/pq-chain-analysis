@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x114d1acf57133235acfb46d4d802c3edbedc36d0#code
   proxy_of: null
-  copies: 2
-  family: '0x77413e5d3d3bd45cb45c423b90304c1d7237896e34a97eedb16d80e4e5021fbe'
+  copies: 18
+  family: '0xca3a4e2f70c0fd2df5f1d771a07e9d82a6ec81f7e4f902322a43dcacb9706776'
   upgradeable: null
   admin: null
 value:
@@ -163,3 +163,4 @@ The address is an EOA whose code is the EIP-7702 indicator to MaigaSmartAccount 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: confirmed on a second reading (#722): every call needs the own key over a hash bound to the account, chainid and nonce; the account's nonce moved in the last 90 days.
 - 2026-12-09: judged from the verified source (task #557, row 32 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 2 -> 18, every account on the delegate at block 26,590,000 (#3670).

@@ -16,8 +16,8 @@ contract:
   name: MinimalAccount
   code: verified
   code_url: https://etherscan.io/address/0x3e515544f8d8293b0a353e10ff3b7ca03b52f35b#code
-  copies: 2473
-  family: dd54c4b3de594bdb9369d883d373309f
+  copies: 2472
+  family: '0xc4406669e5ec67ab7c9dd3eecbb68bad43fb06ef50a92e3d075d53419f8ebc35'
 value:
   usd: 180
   whose: users
@@ -203,6 +203,12 @@ reviews:
     exists (only the account''s own signature adds one); no ERC-1271. As real code the 0.1 ETH here has no exit.
     Last relayed batch found at 24,683,704. LOW -> INFORMATIONAL PQ-20, funds-locked, users. The reader corrected
     ''neither sign nor send'' before refutation; the refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 2,472, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "174b2fcb438bbb5d8536ba6889883ca40e665383b231798c0395caa6068848fc"
 related: []
 ---
 
@@ -224,7 +230,7 @@ The address is an EOA (nonce 1, from its EIP-7702 authorization) whose code is t
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2,473 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 2,472 accounts delegate to this code.
 - Ruled out: stored key to rotate: the session signer set is empty at the block, and session keys can only be added with the account's own signature; the rotate-signer row on this address is not affected and points here.
 - Ruled out: erc1271 for signers with code: executeWithSig and createSessionWithSig recover with ECDSA only and never ask a signer's code.
 - Ruled out: breaks-by-itself: Solady ECDSA.recover forwards all gas; the family's replay 0xab62e10ca6d9ff6cf8a09f1fd62b79ad2f11ae7d16ee1faf2b56fd4171f0c468 (another account of this code) succeeds under EIP-8151 with the delegation in place.
@@ -235,3 +241,4 @@ The address is an EOA (nonce 1, from its EIP-7702 authorization) whose code is t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 2,473 -> 2,472, every account on the delegate at block 26,438,999 (#3670).

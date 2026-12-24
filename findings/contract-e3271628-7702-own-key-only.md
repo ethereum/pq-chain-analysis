@@ -15,8 +15,8 @@ contract:
   address: '0xe3271628c58633664d0b4d00f6f967267b0b1b68'
   code: verified
   code_url: https://etherscan.io/address/0xf67b710f95eb8aa07a3180f0addd469fe6e6bde0#code
-  copies: 5876
-  family: 036ae40ddedd946fdfd03c19bea36f72
+  copies: 5875
+  family: '0xa8738ea70a77e71c899ab8d0478e81fd587b896bfb6b93d0bfc8040204b0c130'
 value:
   usd: 4
   whose: users
@@ -106,6 +106,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: all five checks ok: account holds 7702 delegation to CTOCDelegate; executeTransfer (lines 104-115) recovers and requires signer==address(this), then moves tokens; account holds 0.002 ETH"
   claims: "98c84e0c1182dcf002d67fd5154e64b2bbd68d0c6730651beeeb111b77bb9197"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 5,875, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "e5e3732b5c0beaaa258aee838e8344520c9adfb2d3348b72cbd35da68e9d3eeb"
 related: []
 ---
 
@@ -126,7 +132,7 @@ The account 0xe327...1b68 holds the delegation indicator to CTOCDelegate (0xf67b
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 5,876 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 5,875 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: executeTransfer compares the recovered address with address(this) only (lines 104-108); the code has no other key.
 - Ruled out: breaks by itself: the dossier lists no replays and no recoveries in the trace window for this code; nothing here gives the precompile a fixed gas amount (plain ecrecover, line 104).
 - Ruled out: direct path: while the account is a delegated EOA its key also sends transactions directly; that ends when it takes real code.
@@ -136,3 +142,4 @@ The account 0xe327...1b68 holds the delegation indicator to CTOCDelegate (0xf67b
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 5,876 -> 5,875, every account on the delegate at block 26,438,999 (#3670).

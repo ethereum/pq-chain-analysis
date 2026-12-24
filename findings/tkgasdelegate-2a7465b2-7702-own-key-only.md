@@ -16,8 +16,8 @@ contract:
   name: TKGasDelegate
   code: verified
   code_url: https://etherscan.io/address/0xfa5a20d173801c9762c5dda2157e0133ed9ca32a#code
-  copies: 5
-  family: 2993c3f456b3ead2f6f122cafd7719d5
+  copies: 4
+  family: '0x7f939213c1104c30960f6c10b711229985fb6b8457c3c450cd023bd88b95521a'
 value:
   usd: 1
   whose: users
@@ -209,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every signed path requires ECDSA.recover == address(this) (TKGasDelegate.sol 119-618), state is two counters, no ERC-1271; delegation, nonce and 0.98 USDC confirmed on node"
   claims: "53e92528a3b2de9fb6100d69a76d7a3c517355b000b0481b6ce20fcd5d20f7c8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 4, the accounts on the delegate at block 26,438,999, each read on the node and in its list. Judgment unchanged."
+  claims: "076ceba1cbeb52758df4b59908a2898d75ba93ec1bec8d3b8c9ecd2967755b2a"
 related: []
 ---
 
@@ -230,7 +236,7 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to 0xfa5a20
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 4 accounts delegate to this code.
 - Ruled out: ERC-1271 or a stored key: the only state is two counters (lines 66-67) and the selector of isValidSignature (0x1626ba7e) is absent from the logic's code.
 - Ruled out: a direct path: execute and executeBatch from a plain caller revert InvalidSignature; the unsigned burnNonce() and burnTimeboxedCounter() move nothing and need the account itself as sender.
 - Ruled out: breaks-by-itself: no replay is listed for this code family, no fixed gas amount is given to the precompile (recover forwards gas()), and nobody called the account in the 90 days to the block.
@@ -241,3 +247,4 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to 0xfa5a20
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 5 -> 4, every account on the delegate at block 26,438,999 (#3670).
