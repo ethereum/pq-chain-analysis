@@ -17,7 +17,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1#code
   proxy_of: '0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1'
-  copies: 1
+  copies: 51
+  family: '0xca28fad3051a7f14abc7d795428753921b4b36ee93f908cbc1519a8ac3cb8685'
   upgradeable: 'no'
 value:
   usd: 0
@@ -132,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose operator holds: removeLiquidity and updateSigner are authorizedOperations (operations only) and operations() names the maker's account; no deposit path for others."
   claims: "03f6d68d7087a4a3151c61cf4827b6a055466568a7f8ece52b061687eb2f79c8"
+- who: "skylenet:T-01a28ea4-43d4-7439-9b45-e278ee67d594, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Quote recovery to signerConfig.signer (lines 131/176) and updateSigner only writing that address (line 434) are as the card says; all nine checks re-ran ok at the block."
+  claims: "9fdd99395e4677607c3d41a522b31ea94c34d8ae854d8a1f0d993747f5e66959"
 related: []
 ---
 

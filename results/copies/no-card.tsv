@@ -41202,6 +41202,8 @@ family	address	why
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffbb187211eb4c0b00827adcd10223ae4fb4da46	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffda855a9d3c3bfea57f94f5e53de468fbbdb814	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	0xffde9c8ee4d8393918d86d2eab527b853afa3711	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0x8a6a125d70e0cc4addd4da632135ad3f7b054abd630398d7eeccd0e951892bf2	0x58aa3d34631a3246c5f314dab59b30d67132a90c	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
+0x8c352448225aea4cb40f0bddb46d2d26bc383a362a83fb4acc0ad5d6c7bac22b	0xb8abc1490c4fd684015354d04c34a33c73536db3	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
 0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0x104740c7c66ad653826f139a15a6279669258bac	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
 0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0x5376a158031269b57e0d908e47e7ccdffc1d9dfd	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
 0x8e638c4ef5995fc7aa6f7feae7b61dfbcd60e70aa6391df3235de60abbbfdd1e	0xa085a408a17624ac4a769c9e5914fd005f93c737	check push-plain gives FAIL: 0x here, and the card's justification, what rest on it
@@ -75950,6 +75952,8 @@ family	address	why
 0xabfd2dfbb9f1b63da008db9f3d405ec3c11d9cf641d23724b472062fd1753584	0xfff724e132aebe4ce49bb926781231e5fe073f8a	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xabfd2dfbb9f1b63da008db9f3d405ec3c11d9cf641d23724b472062fd1753584	0xfff94e8a0c85a38d407db2e3de5dbde614b1323a	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xabfd2dfbb9f1b63da008db9f3d405ec3c11d9cf641d23724b472062fd1753584	0xfffbadc9c4e493e0bfb29c838bc9722e6bb8adfd	no copy card yet: tools/copies.py has not asked this copy the card's checks
+0xb1e45485fa7e19060abaf68e12c5ff768a5b9510850d0841303ae09939c40c00	0xf59e71e57a5c9edf6491e80ef4b6ffcbee17a273	check activated gives FAIL: False here, and the card's what rest on it
+0xb2e9075ba7e0af130b6f8fb1ed59aa2aa38b20ae8615c5dd587d2731e23d36b4	0xedfd2e59cd5e5a683d14fc5cbd939a3602203e2f	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
 0xb51105411a098e9ff103cb5162fcdf2dc9064fcc238a58d91c949936119af4fc	0x117ec8ad107976e1dbcc21717ff78407bc36aadc	check proposer-self gives FAIL: False here, and the card's what rest on it
 0xb51105411a098e9ff103cb5162fcdf2dc9064fcc238a58d91c949936119af4fc	0xad97c0270a243270136e40278155c12ce7c7f87b	check proposer-self gives FAIL: False here, and the card's what rest on it
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0x00000a821407fe92f83d2dc70f6e4bde00046e0b	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -113492,6 +113496,7 @@ family	address	why
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0xfffe14af6157385bd4fb640bb645eae8b9812574	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	0xffff0025ab1ef9494f25689efecee989bbf3074d	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xc48adedac66615ad4d2ed0ddb62790437ed4a6a47e581bd28be7f4ef05c15403	0x827ce5d8943d69c8538cd5662daf72be52176ed6	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
+0xce89cd82cf6995b8d2866e9703a12c3da7aa0d0e251ba88ccf92ac44b84f9376	0xc99cc92d34aafd6064fc8a72ad0739872d641100	check activated gives FAIL: False here, and the card's what rest on it
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x000c132897df1863b4b045bdef6eb1d104ce7a87	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x00240a2b03906216f6fb838b8aabd46a7eedaabe	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x003b00f28deba393391e96720c9400977b28b18d	no copy card yet: tools/copies.py has not asked this copy the card's checks
@@ -149549,4 +149554,6 @@ family	address	why
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0xfffe505b50d00b1b6c04114988c143bd949bc41d	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xed224deaac1adc847515b2fac099a07ce03552f4448ce6ff41918a73619bdfd2	0xfffeea4b219c04e6b59f68d53e1c0450dbce1df2	no copy card yet: tools/copies.py has not asked this copy the card's checks
 0xefa506b1bf521f701798347b3af3356ab2bcb125cf4aea7552862c924ba3bafe	0x6418c5674d2388e79d30c5cab2fd398b5be24b3b	not a copy of the card's code: it shares only a generic proxy; its implementation 0xd6d07a45b4b8a8165cb996837a8096d08dbe0033 has no refund function and pays only an address its foundation names
+0xf1452c166224eb209235b3f81b706f09374970c038d0d8276c02e6a1c60a3811	0xd9ae9f4ef53ec2e8315354862fb44aa173ddec61	check activated gives FAIL: False here, and the card's what rest on it
 0xf65f58d0d460e66fbd8d7fa114e57310e19aef8e8e36f061a388ed7db808594f	0x71ca2024400e091b21f31ac9d9bb24b1ff67799c	no round can open: a round needs seed source A, slot 12, which is the contract 0x2faa316fc4624ec39adc2ef7b5301124cfb68777; that contract has no call to birth or setSeedSourceA here, and only slot 12 can replace itself; no round was ever opened, and it holds nothing
+0xf7accc3390a7330ec356aed2871f7ad7dfeebcaa1aaa4889691b2be61f1b93ff	0x7c5e1229226a8f9ad768fe5a696d9b3b02dc6103	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
