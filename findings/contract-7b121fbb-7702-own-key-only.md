@@ -15,7 +15,7 @@ contract:
   address: '0x7b121fbb6dde5cf206bfefbc575157d63101fbcc'
   code: bytecode
   code_url: https://etherscan.io/address/0x7b121fbb6dde5cf206bfefbc575157d63101fbcc#code
-  copies: 168
+  copies: 329
   family: '0x304499379596311dac46299ff59638bd9f39518129ab0881279b2ddd466b3f12'
 value:
   usd: 68
@@ -219,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 168 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "12e78679c1481103e12d04e5b4e5166e2a2b721eb41c29e4e2a7a966e6dbe564"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 329, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "b3c2dc4c777f5463aa7364343bbde59524b2458f77e510c91b3ccf21f0dc335f"
 related: []
 ---
 
@@ -240,7 +246,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to 0x13e00e
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 168 addresses in use run this code (its copies list).
+- Header facts: this address alone, at block 26,438,999; 329 accounts delegate to this code (its copies list).
 - Ruled out: erc1271 or stored key: the code has no SLOAD and makes no ERC-1271 call for the account's own key; both recoveries compare with ADDRESS only (0x05d9-0x069c). The one ERC-1271 call goes to the co-signer contract and is required in addition, not instead.
 - Ruled out: direct path for another party: the call functions revert with 0xe6fce6a5 for any caller but EntryPoint 0x5ff1...2789, and the EntryPoint runs them only after validation passes.
 - Ruled out: breaks-by-itself: the recovery forwards all gas; the family's replay 0x3524...5aa1 (account 0xf1f8...0df5) succeeds under EIP-8151 with the delegation in place.
@@ -252,5 +258,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to 0x13e00e
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: copies 336 -> 168 in use (#3670).
-- 2026-12-23: family keyed by the delegate (#4933, #3670).
+- 2026-12-24: copies 336 -> 329, all accounts on the delegate at the block; keyed by it (#3670).

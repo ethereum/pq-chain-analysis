@@ -15,7 +15,7 @@ contract:
   address: '0x02b3a7a8f6eb526819e192de877a3d106b7a6755'
   code: verified
   code_url: https://etherscan.io/address/0x9a4cfb6bbb22112c36f9e585b47ccc27b7270f0f#code
-  copies: 60
+  copies: 87
   family: '0xbd4ebedf300e5ca968e63901183fbfc8befc517f20534c2348dd47c4db7ad7b1'
 value:
   usd: 0
@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 60 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "5173480bfeb0ddfa7ca7fe024cd50d45caa42271fcf671b1675c4f9fc4ed4616"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 87, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "2198fc491ab43244cc4399fb912456e9dc14a5372abc6705ab85cbb0f8e437ac"
 related: []
 ---
 
@@ -188,13 +194,14 @@ The address is an externally owned account whose code is an EIP-7702 delegation 
 - Ruled out: an ERC-1271 path or a stored key: the only recovery is compared with address(this) (lines 80-89); the contract keeps no storage.
 - Ruled out: a direct path without a signature: executeBatch is the only function that makes calls or moves value; receive and fallback are empty (lines 196-201).
 - Ruled out: a failure with nobody migrating: the ECDSA library forwards all gas to the recovery and the dossier lists no replays for this code.
-- Ruled out: other accounts that delegate to the same code (88 addresses in the study's family) are their own rows; this card covers this account only.
-- Copies (#3670): 60 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 88, was every account the scan found on it.
+- Ruled out: other accounts that delegate to the same code (86 at the block) are their own rows; this card covers this account only.
+- Copies (#3670): 87 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: copies 88 -> 60, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 88 -> 60, in use (#3670).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
 - 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 60 -> 87, every account on the delegate at the block (#4188).

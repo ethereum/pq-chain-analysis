@@ -15,7 +15,7 @@ contract:
   address: '0x019760458a3f203157b41731d12a732daae2984a'
   code: bytecode
   code_url: https://etherscan.io/address/0x019760458a3f203157b41731d12a732daae2984a#code
-  copies: 30
+  copies: 50
   family: '0xca3c7131d29dfd7d8f281d67905670fd53e7881ac1b0d917d638c75054488a26'
 value:
   usd: 0
@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 30 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "25e596bb4527d03c92d151b88632595c64d84e2e70c692fd67f9ad4143d5032a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 50, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "38a81378ca7bac8506a8c5d0d36cbf6868b80c257de59575fb375e9569143b98"
 related: []
 ---
 
@@ -227,7 +233,7 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 delegation indicator 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 30 addresses in use run this code (its copies list).
+- Header facts: this address alone, at block 26,438,999; 50 accounts delegate to this code (its copies list).
 - Ruled out: another key or an ERC-1271 path: the code has no isValidSignature selector and no stored signer; a factory change at the current nonce (7) with a future deadline and a foreign signature reverts InvalidSignature.
 - Ruled out: funds-locked: not claimed. execute is open to the stored factory with no signature from the account (a call from 0x0265abb4be4e1c4ffb527e0221f7a3deb43f2d94 succeeds), so this logic does not lock what the account holds.
 - Ruled out: fixed-gas-recovery: the precompile gets all gas (GAS then STATICCALL), so EIP-8151's higher price cannot make the call fail; the dossier holds no replay of this account's transactions.
@@ -240,5 +246,5 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 delegation indicator 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
-- 2026-12-19: copies 51 -> 30 in use (#3670).
 - 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 51 -> 50, all accounts on the delegate at the block; keyed by it (#3670).

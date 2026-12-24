@@ -15,7 +15,7 @@ contract:
   address: '0x0493d461e9b6dc8277fe541f08927c954e82268e'
   code: bytecode
   code_url: https://etherscan.io/address/0x0493d461e9b6dc8277fe541f08927c954e82268e#code
-  copies: 41
+  copies: 84
   family: '0x1a9a976a2e69a5fa2fc159e5b49fe67caa7af872513e604f61e57935e16798c7'
 value:
   usd: 0
@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 41 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "0a4793c0945b33645488f1daf1731a82ecaaeab2f3a87394fd8686684ef80ee6"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 84, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "3b2e4e68e98f7d640e20cc12c6b49a5b24da0ff70dcfa2877b1212fb6a300c2c"
 related: []
 ---
 
@@ -186,14 +192,15 @@ The address holds an EIP-7702 delegation to unverified code (no verified source)
 - Ruled out: an ERC-1271 path: the only signature check is the ecrecover precompile call compared with ADDRESS.
 - Ruled out: a fixed gas amount: the precompile call forwards all gas (GAS STATICCALL), so nothing breaks under EIP-8151 with nobody migrating; the dossier lists no replays.
 - Ruled out: ETH: the account holds 0 ETH at the block (eth-balance); only the RLS balance read here is claimed, other unpriced tokens were not listed.
-- Ruled out: the 84 other addresses on this code are separate accounts with their own state and are not described here.
-- Copies (#3670): 41 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 85, was every account the scan found on it.
+- Ruled out: the 83 other accounts on this code are separate accounts with their own state and are not described here.
+- Copies (#3670): 84 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
-- 2026-12-19: copies 85 -> 41, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 85 -> 41, in use (#3670).
 - 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0, and the RLS it holds has no Uniswap V2 or V3 pool against WETH at the block, so no market shows it is worth something; the lead's ruling on #3895 (#3895).
 - 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 41 -> 84, every account on the delegate at the block (#4188).

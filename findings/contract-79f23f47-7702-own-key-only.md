@@ -15,7 +15,7 @@ contract:
   address: '0x79f23f471a194421096b7d1a2bcdf789bf087130'
   code: verified
   code_url: https://etherscan.io/address/0xcea43594f38316f0e01c161d8dabde0a07a1f512#code
-  copies: 131
+  copies: 1342
   family: '0xd364824b6d25c263c3d5c941282db301b6cb1161f09d7b3c3f75d871b1d24c17'
 value:
   usd: 476
@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 131 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "6d90e09636a71dd102fa4562876e6b08bb31de3e54c580d524818e4caa909c37"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 1,342, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "0185388b3702be69e38112e6dad8738163a7a18bcd36c7d977bd3e45fe7cb57c"
 related: []
 ---
 
@@ -186,7 +192,7 @@ The address is an EOA whose code is the EIP-7702 indicator to DfnsSmartAccount 0
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 131 addresses in use run this code.
+- Header facts: this address alone, at block 26,438,999; 1,342 accounts delegate to this code.
 - Ruled out: an ERC-1271 route or stored key: the isValidSignature selector is absent from the logic's code and the only storage is the nonce (source lines 9, 16-18).
 - Ruled out: fixed-gas-recovery: the recovery is OpenZeppelin ECDSA.recover, which forwards all gas; no fixed amount (line 47).
 - Ruled out: unused-implementation: this address is an account delegating to the logic (code is a 23-byte delegation indicator), not the logic itself; the other accounts running this code are their own rows.
@@ -197,5 +203,6 @@ The address is an EOA whose code is the EIP-7702 indicator to DfnsSmartAccount 0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: copies 1,343 -> 131, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 1,343 -> 131, in use (#3670).
 - 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 131 -> 1,342, every account on the delegate at the block (#4188).

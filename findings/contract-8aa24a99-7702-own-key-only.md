@@ -15,7 +15,7 @@ contract:
   address: '0x8aa24a9998ba0a178dcc4122b50c599266676c5e'
   code: verified
   code_url: https://etherscan.io/address/0x9aff917969747d5e3d5d016c57930a3dddc53862#code
-  copies: 77
+  copies: 224
   family: '0x40fcbe7cbf7641c433aaee5f8c521cec8c7beb8dd791e0e3f0bf4758f478531f'
 value:
   usd: 1
@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 77 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "9bd3b912f3f37cffcd856deacc5f21b09759609bce62323a1cff77aa18bbca26"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 224, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "c349422f150ebb2b51def3c5d9bcfd6a1b088432b9a4c806527879363e5d4291"
 related: []
 ---
 
@@ -152,7 +158,7 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to Delegate
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 77 addresses in use run this code.
+- Header facts: this address alone, at block 26,438,999; 224 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: the logic has none (lines 20-91).
 - Ruled out: a direct-call path: no function sends funds without the signature check (lines 20-69); while the account is an EOA its key can also send transactions itself.
 - Ruled out: breaks-by-itself: plain ecrecover with all gas forwarded, no fixed gas amount; no replay in the dossier.
@@ -162,5 +168,6 @@ The address is an EOA (nonce 2) whose code is the EIP-7702 indicator to Delegate
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: copies 225 -> 77, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 225 -> 77, in use (#3670).
 - 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 77 -> 224, every account on the delegate at the block (#4188).

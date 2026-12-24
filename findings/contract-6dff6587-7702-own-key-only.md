@@ -15,7 +15,7 @@ contract:
   address: '0x6dff6587bf0bcb14b004d0d0c9357234cca63923'
   code: decompiled
   code_url: code/0x6709ecb1745b775600ddbb52a596f1e612048c3552c4c9e65f6fb102a3c3c7e7.sol
-  copies: 196
+  copies: 2643
   family: '0x6ae2c4fd010fc4827fd7a387c1f916406ef5c6659806536ed38e7b89170e8e76'
 value:
   usd: 8
@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 196 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "b636da30e620862e5462f21d9043f4060619c5c6525b6ca3563ae8fe29301e01"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 2,643, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "fa27f19bff91dd02bd3941dca6589e63b082fdc0ed9f620649ee307128045a44"
 related: []
 ---
 
@@ -233,7 +239,7 @@ An EOA (nonce 3, 0.0047 ETH) delegated by EIP-7702 to unverified logic 0xd2c66eb
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 196 addresses in use run this code (its copies list).
+- Header facts: this address alone, at block 26,438,999; 2,643 accounts delegate to this code (its copies list).
 - Ruled out: a stored key, owner or ERC-1271 route for another key: the only storage is the used-nonce map; both signature checks compare the recovered address with ADDRESS; a signature by another key returns 0xffffffff.
 - Ruled out: an unsigned batch for the account itself: no selector runs calls without the signature; 0x7b6d6a18 returns a hash for a list sending 1,000,000 ETH, far above the account's balance, so it sends nothing.
 - Ruled out: breaks-by-itself: the recovery forwards all gas, no fixed gas amount; the dossier lists no replays for this code.
@@ -247,5 +253,4 @@ An EOA (nonce 3, 0.0047 ETH) delegated by EIP-7702 to unverified logic 0xd2c66eb
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
-- 2026-12-19: copies 2,646 -> 196 in use (#3670).
-- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 2,646 -> 2,643, all at the block; keyed by the delegate (#3670).

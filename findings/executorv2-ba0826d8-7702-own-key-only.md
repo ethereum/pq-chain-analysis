@@ -16,7 +16,7 @@ contract:
   name: ExecutorV2
   code: verified
   code_url: https://etherscan.io/address/0x6d154b2eccaf6c9d2ae0d07897d4cf522ecb2e93#code
-  copies: 137
+  copies: 1398
   family: '0x4858cda4c484d8429a04b608d2a2f844b65ec40cac334b4cfb829bad869d5fc1'
 value:
   usd: 755
@@ -258,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 137 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "a0cb83af32b6ad56a88912d289607e237d008b66ec30d838aef9afa98be88433"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 1,398, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "9cfe748fc45d91858fe582b98fd368d81435a904d7cefda97e04edb2fae94c5e"
 related: []
 ---
 
@@ -279,7 +285,7 @@ The address is an EOA (nonce 13) whose code is the EIP-7702 indicator to Executo
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 137 addresses in use run this code.
+- Header facts: this address alone, at block 26,438,999; 1,398 accounts delegate to this code.
 - Ruled out: an ERC-1271 or stored-key path: the code has neither isValidSignature selector, and _requireValidSigner compares the recovered address only with address(this) (SanityChecks lines 17-21).
 - Ruled out: a direct path after migrating: batchExecute and the fallback need the account itself as caller, which an account with real code cannot send (EIP-3607).
 - Ruled out: breaks-by-itself: ECDSA.recover forwards all gas to the precompile, and the family replay 0x67e3e578e44660f4a715eb59c41b9d7a89966f23cadcc959ca667cad7635cd77 succeeds under EIP-8151 with the delegation.
@@ -291,5 +297,4 @@ The address is an EOA (nonce 13) whose code is the EIP-7702 indicator to Executo
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again, rewritten.
-- 2026-12-19: copies 1,399 -> 137 in use (#3670).
-- 2026-12-23: keyed by the delegate (#4933).
+- 2026-12-24: copies 1,399 -> 1,398, all at the block; keyed by the delegate (#3670).

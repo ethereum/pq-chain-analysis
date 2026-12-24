@@ -16,7 +16,7 @@ contract:
   name: BatchCallAndSponsor
   code: verified
   code_url: https://etherscan.io/address/0xab77f99a308e52adec555e75d1b5e10a1517a4d2#code
-  copies: 60
+  copies: 80
   family: '0x6e141af523dd2fc177cd56c7d4bc65cb4397ea0f87ed121d76a3366f4ac92e07'
 value:
   usd: 10376
@@ -219,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 60 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "d3f7429cab4b8fc85f8017346aec4859d6af66e3e933566d903cc0d32b1a3b84"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 80, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "6321247b23683b1faca4a5f393570d6f66261aaba8c0927ca7a12555631fbdf9"
 related: []
 ---
 
@@ -246,11 +252,12 @@ The address is an EOA (nonce 4) whose code is the EIP-7702 indicator to BatchCal
 - Ruled out: breaks-by-itself: the recovery is OpenZeppelin ECDSA.recover, which forwards all gas; the family's replay 0x985f...f85f (another account of this code) succeeds under EIP-8151.
 - Ruled out: unused-implementation: a live EOA (nonce 4) holding 0.39 ETH and 9,597.4 USDT, not the logic; the dossier counts 81 accounts with this code, of which 0xff261b5bedd5b6de65f93e835eb89cfc3362410c is the richest; EIP-7702 accounts get no per-copy rows.
 - Ruled out: old card: filed LOW with impact liveness; an own-key notice is INFORMATIONAL and, with no exit but the own key, funds-locked.
-- Copies (#3670): 60 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 81, was every account the scan found on it.
+- Copies (#3670): 80 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: copies 81 -> 60, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 81 -> 60, in use (#3670).
 - 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 60 -> 80, every account on the delegate at the block (#4188).

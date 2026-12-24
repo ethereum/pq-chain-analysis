@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x64d9de27a6d769712148e6e14118c253bbfc1633#code
   proxy_of: null
-  copies: 168
+  copies: 169
   family: '0xeaf34629d2044ef771388d5a1b7367f8b0d00cf38ba471d68308e6bdd38b77fa'
   upgradeable: null
   admin: null
@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 168 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "c552cd5637701b673e67b2cc1b6b5cc5ec5b5ef65d0d446f4937704f0d0a0eaa"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 169, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "10b2325d8ba9b39febbbf79a0e4d75e00c92a0a027a8adaf281fad1329100fd8"
 related: []
 ---
 
@@ -220,7 +226,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x64d9de27a6d76971
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - The fixed receiver is in the bytecode (check gate-in-code): anything sent to the account can be forwarded there.
 - The receiver and entry points read in full (2026-12-09, for #852): 0x95b6b59c…5b60 is an EOA with 130 transactions (checks recv-code, recv-nonce). flush's path is read from the code (checks fl-disp, fl-open, fl-go, fl-bal, fl-recv, fl-call).
-- Copies (#3670): 168 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 8, was every account the scan found on it.
+- Copies (#3670): 169 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
@@ -228,5 +234,6 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x64d9de27a6d76971
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 79 of the post-snapshot proxy rows of #524).
 - 2026-12-09: checked for #852 by parithosh:01a25bae-faff; closed both open questions: the fixed receiver is an EOA key with 130 transactions (who holds that key is not on chain), and every entry point of the delegate is enumerated above.
 - 2026-12-20: the sweep exit is backed by checks of flush's path in the delegate's code, and narrowed to the account's ETH, which is what those checks show (#3895).
-- 2026-12-19: copies 8 -> 168, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 8 -> 168, in use (#3670).
 - 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 168 -> 169, every account on the delegate at the block (#4188).

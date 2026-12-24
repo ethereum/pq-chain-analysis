@@ -16,7 +16,7 @@ contract:
   project: utila
   code: bytecode
   code_url: https://etherscan.io/address/0x78f4564bf45254c1d29b65180b1949f372a812f8#code
-  copies: 165
+  copies: 3804
   family: '0x2714d657486e17813fce7587a04d197e224e3dcf35b860667db18fe7c774af37'
 value:
   usd: 1253629
@@ -230,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 165 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "0b89790e5758da5f3f1a4b5a9ef18aa4887ed2b7f024e30afeb03ebe6a4852aa"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 3,804, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "4e4fa9ad4ec1a7a903d85a9e06addf1806c8bdbad8e14910625d6bf5ea137ece"
 related: []
 ---
 
@@ -259,12 +265,13 @@ EOA (nonce 222) whose code is the EIP-7702 indicator to 0x242e...8713, unverifie
 - Ruled out: breaks-by-itself: the family has no replays; the account's signed-execute nonce is 0 (never used), and its 222 transactions are its own.
 - Ruled out: unused-implementation: a live account (nonce 222, 334.64 ETH); the other 3,804 accounts on this code are their own rows.
 - Ruled out: consistency: the filed Utila cards (utila7702delegate-75f91106, -ecd7053a) on later verified builds reach the same own-key notice; the old card on this address rated it LOW/liveness, re-rated to the notice by the reader's ruling.
-- Copies (#3670): 165 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 3,805, was every account the scan found on it.
+- Copies (#3670): 3,804 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
-- 2026-12-19: copies 3,805 -> 165, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 3,805 -> 165, in use (#3670).
 - 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 165 -> 3,804, every account on the delegate at the block (#4188).

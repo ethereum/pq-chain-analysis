@@ -18,7 +18,7 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x6d94554900937c5b3efb52ed21c09a4953b7c451#code
   proxy_of: null
-  copies: 184
+  copies: 230
   family: '0xdaa5f8654b1e8327f99d7725eb5494eb8bdfb8b1a15752ab1f5a93194fb0f280'
   upgradeable: null
   admin: null
@@ -189,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 184 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "950ba1b55688defd6f2d9549f4ca67309aa98f7f1accf696d722a223c6b48232"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 230, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "9b3f13ee7ee8a290d9e5cc38b27448a7c7107c7872a481df8fee007de9933b1c"
 related: []
 ---
 
@@ -210,7 +216,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x6d94554900937c5b
 
 ### Checks
 
-- Header facts at block 26,590,000; 184 addresses in use run this code (its copies list).
+- Header facts at block 26,590,000; 230 accounts delegate to this code (its copies list).
 - The own-key call uses the account's authorization in transaction 0x1c6d78798d2dd520fbd8e377f48753c9a6c0b8017a0e711ecd036b569f467041: the hash keccak256(0x05 || rlp([1, delegate, 978])) and its (r, s, 27 + y_parity), which recover to the account.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - Ruled out: other entry points. Of the service's functions reachable on a delegated account, executeMoveERC20 answers only a call from the service itself (execgate), and the service's own moveERC20 recovers a signer from an EIP-712 message and reverts InvalidSigner for anything that is not that signature, re-run with a forged one (badsig). Traced on a local replay of this state: the recovered signer is compared with the `account` argument itself, not a fixed operator key, and the per-account nonce and block-list (be0c742c, notblocked) are keyed the same way. Its setters (pause, blockAccount and the like) revert with the same "not self" guard whenever address(this) is the account rather than the service (pause-on-account); its getters (owner, feeWallet, paused) only read the account's empty storage.
@@ -223,3 +229,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x6d94554900937c5b
 - 2026-12-09: confirmed on a second reading (#722): the service only moves tokens on a signature that recovers to the account itself; every owner/admin path is unreachable through the delegated account.
 - 2026-12-19: copies 41 -> 184 in use (#3670).
 - 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 184 -> 230, every account on the delegate at the block (#4188).

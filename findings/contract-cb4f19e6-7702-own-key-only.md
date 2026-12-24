@@ -15,7 +15,7 @@ contract:
   address: '0xcb4f19e685922d6f0a7d53d3f975e019566231d9'
   code: verified
   code_url: https://etherscan.io/address/0x92dfbe8cbefadd7fdd2222c61834456dd9887453#code
-  copies: 27
+  copies: 50
   family: '0x4c4ce1a53779a78fc44bcd0e6b35beefba73892d3a814799dc2f0c48d9e4cc29'
 value:
   usd: 80
@@ -223,6 +223,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 27 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "430771a32a60f3a861c71dbd810c0cb741740bc11550440643b7620f2f53d663"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 50, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "736bbfdd09be26b8520dd6204ece69d5e65f3c6cdd02fa09c3dbb6b7bb600d4c"
 related: []
 ---
 
@@ -244,18 +250,19 @@ An EOA (nonce 1, 0.0435 ETH and 1.14 USDC) whose code is the EIP-7702 indicator 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 51 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 50 accounts delegate to this code.
 - Ruled out: a stored key, owner or ERC-1271 route for another key: storage holds only the nonce (line 48), and every recovery is compared with address(this) (lines 209, 252, 282); a signature by another key gets 0xffffffff at the block.
 - Ruled out: a direct path: no function runs a call without the signature, and no self-call branch exists; as real code the account cannot send transactions.
 - Ruled out: breaks-by-itself: ECDSA calls ecrecover with no fixed gas amount; the family's replay 0xaca26e83... (account 0x46e3c190..., another copy) succeeds under EIP-8151 and reverts only with the logic as real code at the account. It is another account's transaction, so it is not cited. The cited call had a 72,942 gas limit.
 - Ruled out: unused address: the study counts 234 calls to this account in the 90 days to the block; the cited signed call landed at block 26,429,398 (2026-11-16), and the delegation is unchanged at block 26,538,999.
 - Ruled out: copies: the study counts 51 accounts on this logic ($998 in all, richest 0x2223280efbbefd990eef09e3769f1be45f450b7c at $168); EIP-7702 accounts get no copy rows.
 - Ruled out: old card: filed LOW with impact liveness; an own-key notice is INFORMATIONAL and, with no exit but the account's own signature, funds-locked.
-- Copies (#3670): 27 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 51, was every account the scan found on it.
+- Copies (#3670): 50 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-04: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: copies 51 -> 27, in use, with their list (#3670).
+- 2026-12-19: copies 51 -> 27, in use (#3670).
 - 2026-12-23: family keyed by the delegate (#4933, #3670).
+- 2026-12-24: copies 27 -> 50, every account on the delegate at the block (#4188).

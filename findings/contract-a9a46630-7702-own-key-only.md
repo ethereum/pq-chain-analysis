@@ -14,7 +14,7 @@ contract:
   address: '0xa9a46630b51abb8fb33de9c9cf4d04b537154e75'
   code: bytecode
   code_url: https://etherscan.io/address/0xa9a46630b51abb8fb33de9c9cf4d04b537154e75#code
-  copies: 25
+  copies: 279
   family: '0xfa89a5586cdac3b61801a85b17321d0dfba3b3346aea58833261cda6782b0f16'
 value:
   usd: 16
@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 25 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "92fc565593be5177b76f0215b66d15f3675699efbc2183a6ba604e6bccddb806"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 279, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "941d4e3c33b47ab9c2375c905f8af3c9fcce6834c6f6c8e01d121b6c78ca923f"
 related: []
 ---
 
@@ -204,13 +210,14 @@ The account holds only an EIP-7702 delegation to 0xeb96...ce54 (unverified, 8,70
 - Ruled out: an ERC-1271 path: neither isValidSignature selector is in the delegate code.
 - Ruled out: a fixed-gas or rated issue: no gas amount is fixed for the recovery site read (GAS is forwarded); an exit for another key: the logic has five entries (dispatch-five); 0x11e7c58e and 0x874988d8 only forward to the other accounts they are given, and the three that act for this account each compare the recovered signer with the account (signer-cmp-1 to 3, e13-entry); the whole-balance send refuses a forged signature (forged-9e625f6c).
 - Ruled out: calls in the last 90 days: the dossier lists none; the account is delegated but dormant.
-- Copies (#3670): 25 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 280, was every account the scan found on it.
+- Copies (#3670): 279 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
-- 2026-12-19: copies 280 -> 25, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 280 -> 25, in use (#3670).
 - 2026-12-20: impact set to funds-locked (was liveness): holds $16 by value.usd; the lead's ruling on #3785 (#3895).
 - 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 25 -> 279, every account on the delegate at the block (#4188).

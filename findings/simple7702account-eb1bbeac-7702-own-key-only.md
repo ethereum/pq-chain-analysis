@@ -16,7 +16,7 @@ contract:
   name: Simple7702Account
   code: verified
   code_url: https://etherscan.io/address/0x487db2fd20522c4a3ed542249483d9a12de66b1f#code
-  copies: 158
+  copies: 455
   family: '0x16a375dfbc2d136d0399e5cf6c6fedc8a15b72ac583cb14cf1598ba6b6a9c711'
 value:
   usd: 5209
@@ -198,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 158 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "7b51d3b9342683f3397810248a0267e263f3c65c8bf7accd1d138e90da442a36"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 455, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "29bce4faa9c376bb578928f1451c53ede78b36dc69149b2936d3e3cb531a0ddc"
 related: []
 ---
 
@@ -219,7 +225,7 @@ The address is an EOA (nonce 179) whose code is the EIP-7702 indicator to eth-in
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 158 addresses in use run this code.
+- Header facts: this address alone, at block 26,438,999; 455 accounts delegate to this code.
 - Ruled out: a stored key or an ERC-1271 fallback in the logic: _checkSignature (line 40) compares only with address(this), and the logic keeps no owner or signer.
 - Ruled out: a direct path for another party: execute and executeBatch accept only the account itself or EntryPoint v0.8 (lines 43-48); a call from a plain address reverts at the block.
 - Ruled out: breaks-by-itself, gas: the recovery is OpenZeppelin ECDSA.recover, a precompile call that forwards all gas; the family replay 0xb6157472 (another account's handleOps) passes under EIP-8151 alone: not cited.
@@ -230,5 +236,6 @@ The address is an EOA (nonce 179) whose code is the EIP-7702 indicator to eth-in
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
-- 2026-12-19: copies 464 -> 158, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-19: copies 464 -> 158, in use (#3670).
 - 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
+- 2026-12-24: copies 158 -> 455, every account on the delegate at the block (#4188).

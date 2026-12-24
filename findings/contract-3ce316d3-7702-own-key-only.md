@@ -15,7 +15,7 @@ contract:
   address: '0x3ce316d3b3d9a20f3e48e9da4d95892773e29f8e'
   code: decompiled
   code_url: code/0x39723c4382a4d5924acec3e229cfc0fd349b5fb9b1273f82cfd8b164385d3cc0.sol
-  copies: 242
+  copies: 266
   family: '0xcb259538dd699e7e146ff7252f87a4fb13dda6628655068cd797ceda30196d8c'
   admin: '0xc248edad808faa531e7fd0b64ea5f97d122f0ab5'
 value:
@@ -198,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 242 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
   claims: "7e9e15b732dd164874e079de474a175c9e9cb4f91ea256d58f8a765037688477"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 266, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "72af9de7395fa6674644258e4aa5aa44a98693d4c247f535312467e5e4129f35"
 related: []
 ---
 
@@ -219,7 +225,7 @@ EOA (nonce 417) delegated by EIP-7702 to unverified logic 0x14eb85c766a24fa18a20
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 242 addresses in use run this code (its copies list).
+- Header facts: this address alone, at block 26,438,999; 266 accounts delegate to this code (its copies list).
 - Ruled out: a stored key or a key the admin can set: the only stored settings are the relayer flags, which the immutable owner 0xc248edad808faa531e7fd0b64ea5f97d122f0ab5 writes; a relayer only submits, the signature must still recover to ADDRESS.
 - Ruled out: an ERC-1271 path for another key: isValidSignature compares the recovered address with ADDRESS only.
 - Ruled out: breaks-by-itself: the recovery forwards all gas; the family replay 0x259b6d70a327af45f42625cacb7cd1cded2afb93d540f07ed30031150aa80f75 (another account, 0xd79ead367b8338a4107bec5a7f685631fe0f3d4e, not cited) succeeds under EIP-8151 and reverts only with the logic as real code there.
@@ -232,5 +238,4 @@ EOA (nonce 417) delegated by EIP-7702 to unverified logic 0x14eb85c766a24fa18a20
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
-- 2026-12-19: copies 267 -> 242 (#3670).
-- 2026-12-23: family keyed by the delegate (#4933, #3670).
+- 2026-12-24: copies 267 -> 266, all accounts on the delegate at the block; keyed by it (#3670).
