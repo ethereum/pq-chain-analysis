@@ -15,8 +15,8 @@ contract:
   name: ManyChainMultiSig
   code: verified
   code_url: https://etherscan.io/address/0x117ec8ad107976e1dbcc21717ff78407bc36aadc#code
-  copies: 5
-  family: c818ec651f1d0519fb8991f233f7a3ae
+  copies: 3
+  family: '0xb51105411a098e9ff103cb5162fcdf2dc9064fcc238a58d91c949936119af4fc'
   upgradeable: 'no'
   admin: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
 value:
@@ -95,6 +95,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setRoot recovers signers with ECDSA.recover (line 220), rejects non-members (228-230); setConfig is onlyOwner; no ERC-1271 or pause in source."
   claims: "38efc43089c320b6a2614564375bf27d65d89afab459b363ee641ea4397ababe"
+- who: "skylenet:T-01a2a547-073f-7004-aa63-17b4e8086884, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Family 0xb5110541 is the runtime code at block 26,438,999; setRoot recovers signers with ECDSA.recover (220) into s_signers (228-230); setConfig is onlyOwner; no ERC-1271 or pause."
+  claims: "3a840a2ca3fe88151809fb336aaff611ee8515666a9bcf85ecf325c5dfcd26e1"
 related: []
 ---
 
@@ -114,7 +120,7 @@ setRoot (ManyChainMultiSig.sol, lines 195-235) recovers each signature with ECDS
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 5 addresses run this code, and the family's list holds the 3 in use: those that hold ETH or were called between blocks 26,032,000 and 26,680,000 (#4326).
 - Ruled out: an ERC-1271 path for signers with real code: the source has none.
 - Ruled out: a direct call by the signer: setRoot takes only signatures, so there is no direct path.
 
@@ -122,3 +128,4 @@ setRoot (ManyChainMultiSig.sol, lines 195-235) recovers each signature with ECDS
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4922: names the family by its code hash and `copies` 3, as the list and manychainmultisig-e53289f3 do; its `no-card.tsv` line is dropped, since it has this card.

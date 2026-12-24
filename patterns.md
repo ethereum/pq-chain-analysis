@@ -601,12 +601,12 @@ field index for the withdrawal credentials (1) or the withdrawable epoch (7), `s
 A contract keeps a user's own funds or rights (winnings, dividends, a deposit, a vault) and pays them out only to a
 caller that has no code: it checks `extcodesize(msg.sender) == 0`, `msg.sender.code.length == 0` or OpenZeppelin's
 `isContract`. No signature is involved, so the scheme the account signs with does not matter: the check reads the
-caller's code. An account that moves to post-quantum authorisation gets code. Adoption under EIP-8298 writes regular
-code that the account cannot remove, and an EIP-7702 delegation already reads as 23 bytes of code. From then on the
-check refuses the account for good, and what the contract keeps for it is out of reach unless an administrator can
-pay it out. The holder avoids it by withdrawing before migrating; a holder that only delegated with EIP-7702 can still
-clear the delegation with its key and withdraw. A card's `impact` is `funds-locked` when the contract keeps value for
-the account.
+caller's code. An account that moves to post-quantum authorisation gets code. An EIP-7702 delegation already reads as
+23 bytes of code, and one that EIP-7851 (`SETSELFDELEGATE`) closes to the account's ECDSA key can no longer be cleared
+with that key. From then on the check refuses the account for good, and what the contract keeps for it is out of reach
+unless an administrator can pay it out. The holder avoids it by withdrawing before migrating; a holder that only
+delegated with EIP-7702 can still clear the delegation with its key and withdraw. A card's `impact` is `funds-locked`
+when the contract keeps value for the account.
 
 What tells it apart: PQ-16 and PQ-21 rest on the account's own ECDSA signature, which stops counting only under
 EIP-8151; here the gate is the code itself, with or without EIP-8151, and a post-quantum signature does not open it.
@@ -765,12 +765,11 @@ with `ecrecover` used as curve arithmetic (hash 0, `r` the generator's x coordin
 modulo the group order) and comparing it with a committed address. The scalar is the private key of the address that
 `ecrecover` has to return. Under EIP-8151 `ecrecover` returns nothing for an address with rejected code, and whoever
 holds a key can give its address such code: an ECDSA-disabled delegation under EIP-7851 (one EIP-7702 authorization
-and one call), or code under EIP-8298's `SETCODEFROM`. So anyone who learns the secret before the reveal is included
-(the counterparty, a relayer it was handed to, a block builder, anyone reading the public mempool, or anyone once a
-first attempt failed on chain) can put such a transaction first: the reveal fails, and keeps failing, while the
-secret is public anyway. What the reveal was to settle then settles against the party that revealed: in an atomic
-swap the counterparty keeps its own funds and takes the other side with the secret; an agent that published on time
-is treated as having failed.
+and one call). So anyone who learns the secret before the reveal is included (the counterparty, a relayer it was
+handed to, a block builder, anyone reading the public mempool, or anyone once a first attempt failed on chain) can put
+such a transaction first: the reveal fails, and keeps failing, while the secret is public anyway. What the reveal was
+to settle then settles against the party that revealed: in an atomic swap the counterparty keeps its own funds and
+takes the other side with the secret; an agent that published on time is treated as having failed.
 
 What tells it apart: under PQ-15 the party that voids the check is the one that signed; here it is whoever saw the
 secret, and nobody signed anything. Under PQ-22 and PQ-23 an answer is kept or simulated and relied on elsewhere;
@@ -893,14 +892,15 @@ someone else sends, or receive code that cannot take the stipend warm.
 A push that already fails with nobody migrating is not this pattern: an oracle or keeper that no longer sends it, or a
 recipient whose code already refuses it (rule 1 of "Choosing between patterns").
 
-The holder loses the ETH once its account takes real code (EIP-8298 code in place, or a smart account with code),
-unless it withdraws first or moves to code whose receive fits the stipend. An EIP-7702 delegation is code too:
-resolving it costs the caller nothing, so a cheap receive fits even cold; a delegate whose receive writes storage or
-forwards value fails warm. A harness that executed 55 wallet and delegate receive paths at block 26,660,000 found 49
-take the stipend once warm, 7 fail cold but pass warm (Safe 1.3.0/1.4.1, Coinbase Smart Wallet, AmbireAccount proxy,
-EIP7702Proxy ×2, SemiModularAccountBytecode), and 5 fail even warm: Kernel V2 proxies, EIP7702AccountLogicV2 and
-CTOCDelegate 0xf67b710f revert on any value, and the delegates behind 0x9da26fc2 (0x8a67b502) and 0xb57dda84
-(0x3ae1f70c) need about 6.9-7.2k gas warm ([#3740](https://github.com/ethereum/pq-chain-analysis/issues/3740#issuecomment-7871811465)).
+The holder loses the ETH once its account takes real code (a delegation that EIP-7851 closes to its ECDSA key, or a
+smart account with code), unless it withdraws first or moves to code whose receive fits the stipend. An EIP-7702
+delegation is code too: resolving it costs the caller nothing, so a cheap receive fits even cold; a delegate whose
+receive writes storage or forwards value fails warm. A harness that executed 55 wallet and delegate receive paths at
+block 26,660,000 found 49 take the stipend once warm, 7 fail cold but pass warm (Safe 1.3.0/1.4.1, Coinbase Smart
+Wallet, AmbireAccount proxy, EIP7702Proxy ×2, SemiModularAccountBytecode), and 5 fail even warm: Kernel V2 proxies,
+EIP7702AccountLogicV2 and CTOCDelegate 0xf67b710f revert on any value, and the delegates behind 0x9da26fc2
+(0x8a67b502) and 0xb57dda84 (0x3ae1f70c) need about 6.9-7.2k gas warm
+([#3740](https://github.com/ethereum/pq-chain-analysis/issues/3740#issuecomment-7871811465)).
 
 What tells it apart: PQ-26 gates on the caller's code size (`extcodesize(msg.sender) == 0`) and refuses a coded
 account outright; here no code-size check is involved, a coded account passes the caller check, and the 2,300-gas

@@ -865,6 +865,26 @@ def refiling_replaces_a_fixed_card():
         assert cards(reg) == ["findings/scratch-candidate.md"], cards(reg)
 
 
+def removal_after_filing_drops_links():
+    """A row added in review (no old card), filed as a card and then filed again as removed, logs its removal with no
+    card: filing deletes its card and drops it from every `related` that named it, and keeps the other card (#4913)."""
+    from . import file as Fi
+    with filing("removed-after") as (reg, file, sweep):
+        gone = file("selftest-removed-after", "scratch-removed-after")
+        file("selftest-names-removed", "scratch-names-removed", related=["scratch-removed-after"])
+        c, first = R.db(), R.WORK / "refute1" / S.out_dir(gone).name  # both refuters answered: the first moved aside
+        c.execute("UPDATE rows SET outcome = 'removed', settled_at = ? WHERE key = ?", (R.now(), gone))
+        R.log(c, gone, "reader-selftest-removed-after", "settle", "removed")
+        (S.out_dir(gone) / "refute_results.json").write_text("{}")
+        first.mkdir(parents=True)
+        (first / "refute.json").write_text('{"verdict": "agree"}')
+        run(Fi.main, "--who", "reader-selftest-removed-after")
+        last = c.execute("SELECT outcome, detail FROM ledger WHERE key = ? AND step = 'file' ORDER BY at DESC, rowid DESC", (gone,)).fetchone()
+        assert last == ("removed", None), last
+        assert cards(reg) == ["findings/scratch-names-removed.md"], cards(reg)
+        assert "\nrelated: []\n" in (reg / "findings" / "scratch-names-removed.md").read_text(), "a card still names the removed row's card"
+
+
 def link_reaches_a_fixed_card():
     """`review.file --link` writes the link into both cards when one of them is in fixed/, whichever of the two the
     row filed."""
@@ -985,7 +1005,7 @@ def main():
                  clean_leaves_no_pointer, save_keeps_neutral_notes, save_keeps_later_round, sync_keeps_main_steps, submit_needs_the_row_held, covered_by_a_filed_card, file_keeps_a_card_it_never_filed,
                  file_keeps_a_card_it_just_wrote, removal_names_live_copies, removal_by_recipe, locked_requires_clone_coverage, set_aside_unreviewed, trusted_needs_a_card_recipe, copy_question,
                  redone_recipe_needs_a_new_stamp, recipes_defer_unestablished_ownership, recipes_file_zero_value_without_whose,
-                 sources_keep_their_names, second_only_source_asked_again, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, link_reaches_a_fixed_card,
+                 sources_keep_their_names, second_only_source_asked_again, file_keeps_links_to_a_fixed_card, refiling_replaces_a_fixed_card, removal_after_filing_drops_links, link_reaches_a_fixed_card,
                  file_keeps_a_fixed_card_it_never_filed, sheet_finds_a_fixed_card,
                  dossier_skips_valuing_an_implementation, dossier_skips_valuing_an_empty_address, dossier_values_what_holds_something):
         try:

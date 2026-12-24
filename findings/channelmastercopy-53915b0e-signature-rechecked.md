@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xd105b6b42206dfa6db00e6a4823bc88efac00476#code
   proxy_of: '0xd105b6b42206dfa6db00e6a4823bc88efac00476'
-  copies: 1647
+  copies: 100
   family: 58b8e695129ef8eab1cfe41710150735
   upgradeable: 'no'
 value:
@@ -521,6 +521,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw-both, dispute-both, recover, gas-all: the other participant relied on co-signed states, cannot make the migrated one vouch, and recovery gets all gas; mana and no-dispute give the state"
   claims: "d1530db3c73a1a95f40e7ea0a0eca3d118a0e28d344426941feb8b4e72d26a7e"
+- who: "skylenet:T-01a29f97-f9c9-72f9-a475-263d4f685f36, Ergo"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:amp -x \"Read the file {prompt} and follow its instructions exactly\" --model ef/ergo: withdraw and disputeChannel re-check both off-chain signatures by ECDSA recovery (CMCWithdraw.sol 92-99, CMCAdjudicator.sol 351-358); no ERC-1271 or alternate exit, and the clone is immutable."
+  claims: "61d6e0c7219d8aedbe345da536513331677b13ae6fcdbaaf32b3217a5da3b6c9"
 related: []
 ---
 
@@ -541,7 +547,7 @@ A 45-byte clone of ChannelMastercopy 0xd105b6b4…0476. alice (slot 1) and bob (
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 1,647 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 100 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path: checkSignature (LibChannelCrypto.sol 13-19) only compares the recovered address.
 - Ruled out: an exit without signatures: getExitableAmount(MANA) is 0 for both; no owner, admin or rescue function.
 - Ruled out: a lapsed dispute: none was ever stored, so none lapsed.

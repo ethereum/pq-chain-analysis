@@ -142,7 +142,7 @@ set its status, check it with `--stamp`, and open a pull request with that one c
 | `contract.code` | `verified`, `decompiled`, `bytecode` | Where a reader sees the code (see "Code") |
 | `contract.code_url` | link | `verified` and `bytecode`: the Etherscan or Sourcify page; `decompiled`: `code/<code hash>.sol` (`code/README.md`) |
 | `contract.proxy_of` | address | The implementation, when the address is a proxy |
-| `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd` |
+| `contract.copies` | integer | Addresses running the same code; above 1 with `contract.family`. The site shows what the family holds beside `value.usd`. On a card already filed, naming the family and count of its published list (`results/copies/`) needs no new check: the list says them |
 | `contract.upgradeable` | `yes`, `no`, `config-only` | The card shows only yes or no |
 | `contract.admin` | address or `none` | Who can upgrade or reconfigure. Not shown |
 | `value.usd` | integer | What this address holds, its copies not included: ETH and the priced tokens of `tools/tokens.json`, on-chain prices |
@@ -188,7 +188,7 @@ result it must give, a line on what it shows (`says`), and the parts of the card
 | `bytecode: "0x…"` | `has` (hex), `absent` | A byte sequence in the runtime code |
 | `selector: "0x…"` | `fn`, `absent` | A function's selector in the runtime code |
 | `storage: "0x…"` | `slot`, `is` | A storage slot |
-| `call: "0x…"` | `fn` as `name(types)(return types)` with `args`, or raw `data` (0x calldata, for a function known only by its selector); `is`, `reverts` or `reverts_with` (text of the revert reason or its hex data); `from`; `override` (address → `code` as 0x hex, and `state` for the whole storage or `stateDiff` for the listed slots, slot and value 32-byte 0x hex) | A read-only call. With `data`, `is` is the raw returned hex. With `override`, it runs against that replaced code or storage (a hypothetical such as a stubbed feed), sent as `eth_call`'s third parameter |
+| `call: "0x…"` | `fn` as `name(types)(return types)` with `args`, or raw `data` (0x calldata, for a function known only by its selector); `is`, `reverts` or `reverts_with` (text of the revert reason or its hex data); `from`; `value` (the wei it sends; `from` needs that balance at the block); `override` (address → `code` as 0x hex, and `state` for the whole storage or `stateDiff` for the listed slots, slot and value 32-byte 0x hex) | A read-only call. With `data`, `is` is the raw returned hex. With `override`, it runs against that replaced code or storage (a hypothetical such as a stubbed feed), sent as `eth_call`'s third parameter |
 | `source: "0x…"` | `file`, `line` or `lines: [first, last]`, `has` | Text at those lines of the verified source |
 | `tx: "0x…"` | `to`, `ok` | A transaction and its outcome |
 | `nonce: "0x…"` | `is` or `min` | An account's transaction count |
@@ -340,11 +340,14 @@ The owner's rulings of 2026-12-23 settle three questions on this:
   `third-party` when no direct call replaces that key, even when nothing but the refused act is at stake: the user
   cannot make that key vouch. A key that a direct call replaces, behind a plain caller check, is covered (PQ-17).
 - **A user's own signature in a call someone else sends** is `no-vouch` only when the sender is a set party that loses
-  nothing if the check fails (an admin, an arbitrator, a relayer role). A sender who loses by it (a buyer, a taker, an
-  operator who earns a fee from it) calls the user's wallet first in the same transaction, so its vouch is set: covered.
-- **A holder who bundles its own ERC-4337 operation is its sender**, when the EntryPoint takes `handleOps` from anyone:
-  its wallet vouches first, so its own signature is covered. The signer of someone else's operation (a paymaster's
-  verifier) is not its sender.
+  nothing if the check fails (an admin, an arbitrator, a relayer role). A sender who loses by it calls the user's wallet
+  first in the same transaction, so its vouch is set: covered. That is a buyer or a taker, or an operator whose side
+  earns a fee or a payment from the call, on the sending account or on another (IDEX v1's fees go to a fee account). An
+  arbitrator who chooses the outcome stays a set party, also when one outcome pays it a fee: a user cannot count on it.
+- **A holder who bundles its own ERC-4337 operation is its sender**: its wallet vouches first, so its own signature is
+  covered, on every EntryPoint that takes `handleOps` from a caller with code (v0.6, v0.7 and v0.8; v0.9 refuses one).
+  The signer of someone else's operation (a paymaster's verifier) is not its sender: that check is `no-vouch`, also
+  when the users who lose the sponsorship could not make its key vouch.
 
 The other patterns of EIP-8151 are not covered at all: the signer decides and someone else loses (PQ-15, PQ-22,
 PQ-23, PQ-35), the account's own logic, as deployed, never vouches (PQ-20), or no signature is involved (PQ-26).

@@ -264,6 +264,20 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: handleops-refused
+  call: '0x433709009b8330fda32311df1c2afa402ed8d009'
+  data: '0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xca11bde05977b3631167028862be2a173976ca11'
+  reverts_with: '0xab143c06'
+  says: "EntryPoint v0.9 refuses a bundle sent by a caller with code (Multicall3)"
+  for: [what]
+- id: handleops-plain
+  call: '0x433709009b8330fda32311df1c2afa402ed8d009'
+  data: '0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  is: '0x'
+  says: "the same bundle from an account without code runs"
+  for: [what]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -297,12 +311,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp recovers a secp256k1 hot key in the bundler's transaction, before the key's code can run, so no vouch can be set; the current P-256 key is not touched by EIP-8151."
   claims: "f2740c69e4113d01e0e41944bc009e3227f86ef3221e7ccee7371e2061dd7355"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: still no-vouch: the signer's own wallet can't send the operation and vouch first, as the card's checks and text now say"
+  claims: "3ecc9a0bb9d292cd9d50bcd41463752c8e421ca8f959bc4ac55e5d7b6e296238"
 related: []
 ---
 
 ## What happens
 
-This KNOAD Wallet account runs operations signed by its hot key: a secp256k1 key checked with ecrecover, or a P-256 key. The current hot key is a P-256 key, which EIP-8151 spares. A secp256k1 hot key whose account takes real code stops counting; no vouch can be set in the bundler's validation.
+This KNOAD Wallet account runs operations signed by its hot key: a secp256k1 key or, today, a P-256 key, which the change spares. If a secp256k1 hot key's account takes real code, its operations fail: EntryPoint v0.9 refuses a sender with code, so its wallet can't send them and vouch first.
 
 ## Evidence
 
@@ -336,3 +356,4 @@ EIP-1967 proxy to the unverified implementation 0x7004…9f28, read from its byt
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-24: #5003: still `no-vouch`: the entry point refuses a sender with code.
