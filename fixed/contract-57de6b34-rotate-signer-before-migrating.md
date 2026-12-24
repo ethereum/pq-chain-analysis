@@ -107,6 +107,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the owner signs the operation and can send EntryPoint v0.7 handleOps itself, so its own account runs first and its wallet vouches for the signature; the owner is its sender."
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateUserOp accepts only its stored owner by ECDSA and no function replaces it; the owner direct execute is refused (owner-direct), but it can send EntryPoint v0.7 handleOps from an account with code (entrypoint-v07, handleops-open) after vouching; every check re-ran ok"
+  claims: "d131035f62c3f19a0f3e1acea9c5fe232e5cadae80ce7a272c85efa11e9d6443"
 
 related: []
 ---
