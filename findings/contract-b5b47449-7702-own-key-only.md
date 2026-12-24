@@ -14,8 +14,8 @@ contract:
   address: '0xb5b474499833e686a3bc281224604cb2415f2ca1'
   code: bytecode
   code_url: https://etherscan.io/address/0xb5b474499833e686a3bc281224604cb2415f2ca1#code
-  copies: 201
-  family: 154799287fd84d64194b4a6df8ee1107
+  copies: 198
+  family: '0x92ab3519da2853a62cfe92b444994b0041e20d58c0607da973079f09052258f7'
 value:
   usd: 0
   whose: users
@@ -126,6 +126,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: signed execute reverts unless recovery equals ADDRESS, a signed call succeeded, delegation/nonce/balance read; no other finding filed."
   claims: "b1ea8e5606790f5390c04f0a48bae15c8c73162518255e7dd04b627d32791574"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode compares the recovered address with ADDRESS and reverts 0x5cd5d233; the logic has no CALLER opcode (disassembly at the block); 0 ETH, liveness matches"
+  claims: "ba96a88af9bdb096a3f72c7c853cda2141af604dfb92f74843209593766d3e81"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 198 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "c76e4782db38839da055bb8604bdbef6659006276cd14d14688b7e8c886df97c"
 related: []
 ---
 
@@ -152,8 +164,11 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x6ed83f85518cb881
 - Ruled out: a fixed gas amount: the recovery STATICCALL forwards GAS, so nothing breaks under EIP-8151 by itself; the family's replay (tx 0xded965ac…, another account) succeeds under EIP-8151.
 - Ruled out: a fault usable today: none seen; the signed path needs the account's own signature and a fresh nonce.
 - Ruled out: other accounts delegating to the same logic (200 more) are rows of their own.
+- Copies (#3670): 198 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 201, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 201 -> 198, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).

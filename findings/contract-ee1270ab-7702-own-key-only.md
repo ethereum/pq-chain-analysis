@@ -14,8 +14,8 @@ contract:
   address: '0xee1270ab435413396a050ee0758907e805eae607'
   code: bytecode
   code_url: https://etherscan.io/address/0xee1270ab435413396a050ee0758907e805eae607#code
-  copies: 779
-  family: cd1f0b12386ffa1074c399d5179355e6
+  copies: 778
+  family: '0x67be04c4930cf2bcca6b6685ca8e085e66a7715018fe421d47f04865aa38d26f'
 value:
   usd: 2
   whose: users
@@ -149,6 +149,29 @@ checks:
   for:
   - action
   - what
+- id: batch-ba73a666-reentrant
+  call: '0xee1270ab435413396a050ee0758907e805eae607'
+  data: '0xba73a66600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: reentrant
+  says: batch entry 0xba73a666 reverts "reentrant" at the account
+  for:
+  - notes
+- id: batch-cd5a2629-reentrant
+  call: '0xee1270ab435413396a050ee0758907e805eae607'
+  data: '0xcd5a262900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: reentrant
+  says: batch entry 0xcd5a2629 reverts "reentrant" at the account
+  for:
+  - notes
+- id: slot2-unset
+  storage: '0xee1270ab435413396a050ee0758907e805eae607'
+  slot: '0x2'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the account's slot 2, which those entries require set, is zero
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -183,6 +206,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic runs a signed batch only if the recovered signer is the account; another key's signature reverts. All 15 checks re-ran ok on the node at block 26,438,999."
   claims: "c9e9fcbfadd1feb1f5bc35c8c87688fd930f77851c8df5dcaa09d49ec5be5e45"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed batch requires signer == ADDRESS (cmp, rexec 'invalid signature'); owner slot 0 zero and owner calls revert; other batch entries revert 'reentrant' with slot 2 = 0; 0.0009 ETH read"
+  claims: "0fd7c8e200303f9262c3b81af33655ba34d8090dcc6bf23b84ad3fc0e054d403"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 33 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "47988234ca551a798712248d940697e44e816067c1619585dd9964ad94389e6e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 778, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "76d063e42f63b40599bf9e4b05b4037b36a056c295a2446360f6a2c4fc91929e"
 related: []
 ---
 
@@ -211,9 +252,13 @@ An EOA (nonce 12) delegated by EIP-7702 to unverified logic 0x597c...06f1 (EIP-7
 - Ruled out: breaks-by-itself: the study's replay record has no transaction of this account or logic; the dossier lists none. Its last recovery (study table) was in tx 0xc8a1...12c3 of 2025-10, a type-4 relayer batch sent to the logic's address, which succeeded.
 - Ruled out: unused address: nonce 12, 0.0009 ETH, and an ETH transfer in at block 26,349,421; EIP-7702 accounts get no per-copy rows, and 779 addresses run this logic.
 - Ruled out: other assets: only the ETH balance was read; whether it holds unpriced tokens was not read, so the card names only its ETH.
+- Copies (#3670): 778 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-19: copies 779 -> 33, in use (#3670).
+- 2026-12-23: family keyed by the delegate (#4933, #3670).
+- 2026-12-24: copies 33 -> 778, every account on the delegate at the block (#4188).

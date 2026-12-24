@@ -16,8 +16,8 @@ contract:
   name: PairSendAccount
   code: verified
   code_url: https://etherscan.io/address/0x4b684f414ad0535041953f1f751220094e57d0f7#code
-  copies: 33
-  family: d99415f85d9d7bd6028a199bd87db865
+  copies: 32
+  family: '0xbed28a91e35216b498f227577099aa857ff3e6891a09b31a767b93781c0659dc'
 value:
   usd: 0
   basis: held
@@ -152,6 +152,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute runs a signed batch only if it recovers to the account itself (exec, recover); ERC-1271 reply the same (erc1271); onlyDelegated (onlydel); account delegates here (deleg)"
   claims: "448aa6b48056cd7d7f3be6d68d69a91059dccff395df065a51d419a0f9d9b07e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execute is onlyDelegated (PairSendAccount.sol:72-75) and needs recover == address(this) (:85) unless self-called; relay only forwards to execute (:181); isValidSignature same key (:134)"
+  claims: "13787a126ee13f748c4758aff3039eda1f2f5dd6097b15a5576601d5b44093bb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 32 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "a1182863e562d71fbbb271129fa7ec7700f71e237bbe4f8746e3e386179e74f0"
 related: []
 ---
 
@@ -180,8 +192,11 @@ The address is an EOA whose code is the EIP-7702 indicator to PairSendAccount 0x
 - Ruled out: the onlyDelegated guard (lines 72-75) already refuses execute when this logic runs as real code, whatever EIP-8151 does; the notice stands because the account loses its signed path either way.
 - Ruled out: unused-implementation: this row is a delegating account, not the logic 0x4b68...57d0f7; the other accounts running this code are their own rows.
 - Ruled out: holdings: the scaffold reads 0 ETH and no priced tokens at the block; unpriced tokens were not read, so the card claims nothing about what the account holds.
+- Copies (#3670): 32 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 33, was every account the scan found on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-19: copies 33 -> 32, the in-use accounts, with their list (#3670, parithosh:01a25a43-beea).
+- 2026-12-23: `family` and the list renamed to the delegate's key, the hash of the delegation code its accounts hold (the owner's ruling on PQ-20, #4933; #3670).
