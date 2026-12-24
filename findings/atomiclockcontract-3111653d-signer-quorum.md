@@ -2,7 +2,7 @@
 id: atomiclockcontract-3111653d-signer-quorum
 format: 2
 title: "Bridge lock releases tokens on three of six forgeable executor keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys release the locked tokens; the admin can upgrade the lock."
 category: quantum-exposure
@@ -110,7 +110,7 @@ checks:
   file: "contracts/lock/AtomicLockContract.sol"
   lines: [135, 135]
   has: "function executeUnlock(bytes32 reqId, bytes32[] memory r, bytes32[] memory yParityAndS, address[] memory executors, uint256 exeIndex) external {"
-  says: "executeUnlock has no caller check"
+  says: "executeUnlock does not restrict who submits the signatures"
   for:
   - evidence-1
 - id: "lockheld"
@@ -131,19 +131,67 @@ checks:
   - justification
   - action
   - admin
+- id: "proposer0"
+  call: "0x3111653db0e7094b111b8e435df9193b62c2c576"
+  fn: "proposerOfIndex(uint256)(address)"
+  args: [0]
+  is: "0x666d6b8a44d226150ca9058beebafe0e3ac065a2"
+  says: "the lock's first proposer"
+  for:
+  - notes
+- id: "proposer1"
+  call: "0x3111653db0e7094b111b8e435df9193b62c2c576"
+  fn: "proposerOfIndex(uint256)(address)"
+  args: [1]
+  is: "0xb3d29057fbf7cc83f498898fc516bfbdc71a4249"
+  says: "the lock's second proposer"
+  for:
+  - notes
+- id: "proposers-end"
+  call: "0x3111653db0e7094b111b8e435df9193b62c2c576"
+  fn: "proposerOfIndex(uint256)(address)"
+  args: [2]
+  reverts: true
+  says: "there is no third proposer"
+  for:
+  - notes
+- id: "proposer0-key"
+  code: "0x666d6b8a44d226150ca9058beebafe0e3ac065a2"
+  is: delegation
+  says: "the first proposer is a key account with an EIP-7702 delegation"
+  for:
+  - notes
+- id: "proposer1-key"
+  code: "0xb3d29057fbf7cc83f498898fc516bfbdc71a4249"
+  is: empty
+  says: "the second proposer is a key account"
+  for:
+  - notes
+- id: "proposer1-sent"
+  nonce: "0xb3d29057fbf7cc83f498898fc516bfbdc71a4249"
+  min: 1000
+  says: "its key has sent transactions, so its public key is on chain"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeUnlock needs 3 of 6 ecrecover'd executors (Permissions.sol:261-296) on a proposed request; two key-account proposers; the admin upgrades"
+  claims: "eb989f18e67c9b383bd3a2df8eb6e0dd4533e6f44544d81554acedeca2779906"
 related:
 - atomiclockcontract-3111653d-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge lock holds tokens users locked for another chain. It releases them when three of its six executors sign with ECDSA; anyone submits the signatures. A quantum attacker who derives three keys can sign releases of the tokens.
+This bridge lock holds tokens users locked for another chain. It releases them when three of its six executors sign with ECDSA, whoever submits the signatures. A quantum attacker who derives three keys can sign releases of the tokens.
 
 ## Evidence
 
@@ -168,7 +216,9 @@ executeUnlock calls _checkMultiSignatures (Permissions.sol): threshold three of 
 - value at block 26,700,000: 0.00 ETH + 2 priced tokens = $121
 - Ruled out: a second executor set: none exists.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on executeUnlock at the block: a proposed request, set 0 active with no next set, three distinct executors' signatures; no pause exists. Two proposers, both key accounts. The path is live.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: proposers and guards checked; MEDIUM kept (step 3: the admin's upgrade).

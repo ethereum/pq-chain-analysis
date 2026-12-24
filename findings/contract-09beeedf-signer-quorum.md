@@ -2,7 +2,7 @@
 id: contract-09beeedf-signer-quorum
 format: 2
 title: "Oraichain bridge pays batches on forgeable validator ECDSA signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged validator keys pay out the bridge; its admin Safe can move the funds to a new one."
 category: quantum-exposure
@@ -121,7 +121,7 @@ checks:
   data: "0x9e281a98000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000001"
   from: "0x10049c176e29f1ab862cfd9595b743ccbc5f6e09"
   reverts: true
-  says: "withdrawToken from anyone but the admin reverts"
+  says: "withdrawToken from another account reverts"
   for:
   - evidence-3
 - id: "tx"
@@ -131,12 +131,25 @@ checks:
   says: "a signed batch payout succeeded at block 26,421,213"
   for:
   - evidence-2
+- id: "no-pause"
+  selector: "0x09beeedf51aa45718f46837c94712d89b157a9d3"
+  fn: "paused()"
+  absent: true
+  says: "the code has no paused() function"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Gravity-style code ECDSA-recovers validators up to 0xaaaaaaaa of power for batches and valsets; the cited batch paid out; admin Safe withdraws; no pause selector"
+  claims: "fc3c8b6e0f14e75c6808448e7ca8f7c493a529e3c005bac42ee027f6e47b0eaf"
 related:
 - contract-09beeedf-rotate-signer-before-migrating
 ---
@@ -167,7 +180,9 @@ Unverified Gravity bridge code. submitBatch, submitLogicCall and updateValset ch
 - value at block 26,700,000: 0.00 ETH + 3 priced tokens = $72
 - Ruled out: a contract signer: no isValidSignature selector.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards at the block: a validator set matching the stored checkpoint, signatures over two thirds of its power and a new batch nonce; the code has no pause. The path is live (a batch paid out in block 26,421,213).
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards read; MEDIUM kept (step 3: a new deployment, the admin Safe moving the funds meanwhile).

@@ -2,7 +2,7 @@
 id: staking-8a4b4c2a-signer-quorum
 format: 2
 title: "Celer staking slashes delegators on its validators' forgeable signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged validator keys slash staked CELR and claim rewards; stake must move to a new contract."
 category: quantum-exposure
@@ -154,19 +154,60 @@ checks:
   says: "the claim that carried those signatures succeeded"
   for:
   - notes
+- id: "max-slash-line"
+  source: "0x8a4b4c2acadeaa7206df96f00052e41d74a015ce"
+  file: "contracts/Staking.sol"
+  line: 334
+  has: "require(request.slashFactor <= params[dt.ParamName.MaxSlashFactor], \"Exceed max slash factor\");"
+  says: "a slash may take no more than the MaxSlashFactor parameter"
+  for:
+  - what
+  - notes
+- id: "max-slash"
+  call: "0x8a4b4c2acadeaa7206df96f00052e41d74a015ce"
+  fn: "params(uint8)(uint256)"
+  args: [8]
+  is: 1
+  says: "MaxSlashFactor is 1 at the block"
+  for:
+  - what
+  - notes
+- id: "slash-decimal"
+  source: "0x8a4b4c2acadeaa7206df96f00052e41d74a015ce"
+  file: "contracts/libraries/DataTypes.sol"
+  line: 10
+  has: "uint256 constant SLASH_FACTOR_DECIMAL = 1e6;"
+  says: "slash factors are in millionths"
+  for:
+  - what
+  - notes
+- id: "unbonding"
+  call: "0x8a4b4c2acadeaa7206df96f00052e41d74a015ce"
+  fn: "params(uint8)(uint256)"
+  args: [2]
+  is: 45000
+  says: "the unbonding period is 45,000 blocks"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignatures ECDSA-recovers validators up to 2/3 of bonded stake (Staking.sol:451-461); slash pays collectors, bounded by MaxSlashFactor 1e-6; not paused; immutable"
+  claims: "9d9e8c05ff91c6eae673f47e17ce5adfafc1ef95a235ed0a5ef082e04cb60150"
 related:
 - staking-8a4b4c2a-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This contract holds CELR that delegators staked. It slashes a validator's stake on a request that validators with two thirds of the bonded stake sign with ECDSA. A quantum attacker who derives their keys can slash delegators and send itself the slashed CELR.
+This contract holds CELR that delegators staked. It slashes a validator on a request that validators with two thirds of the bonded stake sign with ECDSA. A quantum attacker who derives their keys can slash delegators, at most a millionth of a validator's stake a request, and take the slashed CELR.
 
 ## Evidence
 
@@ -190,7 +231,9 @@ slash (Staking.sol 327) checks verifySignatures over the request, which names th
 - value at block 26,700,000: 0.04 ETH + 0 priced tokens = $64
 - Ruled out: a pause in force: paused() is false.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on slash at the block: not paused, an unused nonce, an unexpired request, a bonded or unbonding validator, and MaxSlashFactor 1 of 1,000,000, so each request takes at most a millionth of the validator's tokens and a large take needs many requests. MaxSlashFactor is a parameter, so it can change. Delegators can leave after 45,000 blocks of unbonding.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: the MaxSlashFactor bound added to the card; MEDIUM kept (step 3: a new staking contract that delegators move to).

@@ -2,7 +2,7 @@
 id: faceterc20bridge-00000000-signer-key
 format: 2
 title: "Facet bridge pays withdrawals on one forgeable ECDSA signer key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key withdraws the bridge's tokens; its admin, a 2-signature Safe, can upgrade it."
 category: quantum-exposure
@@ -131,12 +131,34 @@ checks:
   says: "the admin Safe needs 2 owner signatures"
   for:
   - evidence-3
+- id: "eoa-gate"
+  source: "0xbd03b56bfa4b1b4a6e4676672352b4a4284640ee"
+  file: "src/FacetERC20Bridge.sol"
+  lines: [115, 116]
+  has: "require(s().withdrawEnabled, \"Withdraw disabled\");"
+  says: "withdraw takes a key account's own call while withdrawals are enabled"
+  for:
+  - notes
+- id: "switch"
+  source: "0xbd03b56bfa4b1b4a6e4676672352b4a4284640ee"
+  file: "src/FacetERC20Bridge.sol"
+  line: 154
+  has: "function setWithdrawEnabled(bool enabled) external onlyAdmin {"
+  says: "the admin can switch withdrawals off"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw recovers the request with ECDSA against the stored signer and pays the named recipient (FacetERC20Bridge.sol:132-140); withdrawals enabled; the Safe upgrades via the factory"
+  claims: "a8cfb980c3538fbee39824ea3e987b9350580a2c86730032a51209d47199e877"
 related:
 - faceterc20bridge-00000000-rotate-signer-before-migrating
 ---
@@ -161,13 +183,15 @@ withdraw (lines 112-152) builds an EIP-712 hash, recovers it with recoverCalldat
 
 - eth_getCode at block 26,700,000: 121 bytes
 - EIP-1967 implementation slot at block 26,700,000: 0xbd03b56bfa4b1b4a6e4676672352b4a4284640ee
-- EIP-1967 admin slot empty and no upgrade function in the implementation; upgradeable left empty
+- EIP-1967 admin slot empty and no upgrade function in the implementation; the upgrade runs through the factory, whose record names the Safe
 - Etherscan for 0x00000000000001a49e2dac26e7a55efb3f8fc0b6: verified, name FacetERC20Bridge
 - Sourcify for 0xbd03b56bfa4b1b4a6e4676672352b4a4284640ee: verified, name FacetERC20Bridge
 - value at block 26,700,000: 0.00 ETH + 5 priced tokens = $230
 - Ruled out: a switch that stops withdrawals: withdrawals are enabled.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on withdraw at the block: msg.sender == tx.origin, withdrawEnabled true, an unused withdrawal id and a block hash that is zero or matches. The path is live; the admin Safe can switch it off.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards checked; MEDIUM kept (step 3: the Safe's upgrade through the factory).
