@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The user-signed path needs the account's own key; the session-key path is present and whether this account has an enabled session stays a Question in this candidate."
   claims: "55338f13d527f5b04c2e4229abcd3bfd7b13b9a4dcda6575f9a35852ea2b945c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies is 3, each account read on the node, and Etherscan now has the logic's source; the checks of the own-key path re-ran. Judgment unchanged; it stays a candidate."
+  claims: "46bec44ed29f0802381636946e16b199c0610c4dedec932722b853c1389127de"
 related: []
 ---
 

@@ -19,6 +19,7 @@ contract:
   family: '0xae84c77e5908e1e4cf980fe535cf1a94f5da5377c5260d9d92e32d303930948b'
 value:
   usd: 9715475
+  whose: users
   basis: held
 activity: {}
 impact: funds-locked
@@ -35,12 +36,14 @@ checks:
   - evidence-3
   - justification
   - what
+  - whose
 - id: nonce
   nonce: '0x5ca1ed2406c79c2bb8c466dd13d54e14ad22c72b'
   is: 245
   says: the account has sent 245 transactions
   for:
   - evidence-3
+  - whose
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -138,8 +141,8 @@ reviews:
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Only copies (299,854 to 299,853) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
-  claims: "e21fdfdeb5a2840cd878989509b1b15c6fe0cbe66cbbc65c4856e2e40b9a7a2d"
+  note: "tools/verify_card.py, another model, from --prepare: copies is 299,853 (XATU's code changes, 300 at random read on the node) and family follows the delegate; whose is users: nonce 245, and only the account's own key can move what it holds."
+  claims: "0f2d6ca8bd76950dc31a14683d9c6fc9f411c4e55954bff3b0c4860ff2a9f7d6"
 related: []
 ---
 
@@ -172,3 +175,4 @@ The account 0x5ca1ed24 is an EOA with an EIP-7702 delegation to UniversalGasless
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: copies 299,854 -> 299,853, every account on the delegate at block 26,438,999 (#3670).
+- 2026-12-24: `value.whose` filled: only the account's own key can move it (#3670).
