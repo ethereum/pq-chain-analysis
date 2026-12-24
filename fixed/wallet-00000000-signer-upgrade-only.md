@@ -212,6 +212,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the signer of the operation sends it to EntryPoint v0.6 itself; its own wallet runs first in that transaction and vouches for its signature."
+- who: "skylenet:T-01a2a6e3-b5bb-74c1-a7b3-179be2882520, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signer is the immutable SIGNER; EntryPoint v0.6 takes handleOps from a coded caller, so the signer can self-bundle and its wallet vouches; the direct call reverts, only the upgrade moves the ETH."
+  claims: "b154bb612b85c41c17d79b36bc3aefb86660dad6fb177d7eed8397a426c64189"
 related: []
 ---
 
