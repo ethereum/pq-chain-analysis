@@ -16,7 +16,8 @@ contract:
   name: MinimalAccount
   code: verified
   code_url: https://etherscan.io/address/0xbac7e770af15d130cd72838ff386f14fbf3e9a3d#code
-  copies: 1
+  copies: 4
+  family: '0xcf3a0fc35d6af8888e8259649d5dfdaa4aa6c4668c842874bc3b768ac72d6ec9'
 value:
   usd: 3
   whose: users
@@ -224,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the account's MinimalAccount delegation accepts only its own key (no sessions, no ERC-1271) and locks 0.00168 ETH as real code; PQ-20 fits."
   claims: "376cc8b2ea316703824e03f1288aa92d79a6250980f8662f4ab9315cd72347ec"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 4) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "2ee5f1cdc19b4d4e88e164a92d8f27aa7b44d44dabac2a192e4e0f16061de0bb"
 related: []
 ---
 
@@ -261,3 +268,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 delegation indicator 
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1 -> 4 (#3670).

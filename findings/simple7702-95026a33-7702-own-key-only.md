@@ -15,7 +15,8 @@ contract:
   name: Simple7702
   code: verified
   code_url: https://etherscan.io/address/0x3f7702844d95078439a9fb517bd626b91f7dda7f#code
-  copies: 1
+  copies: 2
+  family: '0x333b36ef3d120887a1f76387819f19cf15bef4734b862f3af8a7e3b7f4ae7f6c'
 value:
   usd: 208
   whose: operator
@@ -227,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (18 ok, 2 written records); the only change is impact: value.usd is $208 (a header fact from the dossier, not re-read), so the lead's #3785 ruling makes it funds-locked. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "c92572ffcea8bcfc72f671e7fc518085eeea88e0c91badf16f85368c0f31ce0b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 2) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "a07d9045930fd58a0e7beaea992cfd5bf288b2971616973a87cc8410a19cc02b"
 related: []
 ---
 
@@ -260,3 +267,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Simple7702 0x3f770
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-05: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: impact set to funds-locked (was liveness): holds $208 by value.usd; the lead's ruling on #3785 (#3895).
+- 2026-12-24: copies 1 -> 2, every account on the delegate at block 26,438,999 (#3670).

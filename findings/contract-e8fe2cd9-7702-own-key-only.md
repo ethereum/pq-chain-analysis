@@ -15,7 +15,8 @@ contract:
   address: '0xe8fe2cd99c6b5e1aff8cae1c43238cb4527f46c0'
   code: bytecode
   code_url: https://etherscan.io/address/0xe8fe2cd99c6b5e1aff8cae1c43238cb4527f46c0#code
-  copies: 1
+  copies: 3
+  family: '0xda0d3a5e5bf553d56ad81bd446509e3d867ee5c8b125fb6287a6b1188ba92e86'
 value:
   usd: 0
   basis: held
@@ -295,7 +296,7 @@ The account's code is the 23-byte EIP-7702 delegation 0xef0100 || 0x4f4121535555
 - Ruled out: Holdings: 0 ETH (bal) and 0 of the 54 priced tokens; other tokens only logs would show, so liveness.
 - Ruled out: Amended text: only the account's own code can vouch; this logic never writes the vouch slot (no TSTORE); PQ-20 has no Fixed-by line.
 - Ruled out: Replay: no replay on record; own/other/stub are calls at the block with the delegate code at a test address.
-- Ruled out: Copies: the dossier lists no copies.
+- Ruled out: Copies: the dossier listed none.
 
 ### Questions
 
@@ -304,4 +305,5 @@ The account's code is the 23-byte EIP-7702 delegation 0xef0100 || 0x4f4121535555
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: reviewed again, rewritten.
+- 2026-12-24: copies 1 -> 3 (#3670).
