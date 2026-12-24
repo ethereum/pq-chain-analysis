@@ -4,8 +4,7 @@ format: 2
 title: EvaUSD holders who are not moderators lose signed calls if they migrate
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder moves its account to real code; the holder can still transfer by a direct
-  call.
+justification: "Breaks only if the signer moves to real code; a moderator sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -41,6 +40,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: t-gate
   source: '0x69045c7b87ee35aee4f21deccba945d8822e7be4'
   file: EvaCurrency.sol
@@ -258,6 +259,8 @@ checks:
   says: the commission list still answers, and charges nothing on a transfer of 1.00 EvaUSD
   for:
   - what
+  - justification
+
 - id: open-now
   call: '0x69045c7b87ee35aee4f21deccba945d8822e7be4'
   data: '0xdb78f5ef000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001cf9c9d26ee094c6b457a92057299d2ea78275bd68b368509cbbbd9bdc3993d7484ad3f6824baa2b714236c85c0dd288301c70eb5780b3216175f4718d77c3c1970000000000000000000000000000000000000000000000000000000000000000'
@@ -569,12 +572,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. An EvaUSD copy, 19.39 EvaUSD: holders sign, only a listed moderator sends, and the direct transfer works: PQ-19, INFORMATIONAL, liveness, no-vouch for"
   claims: "04daf59b4136ec19e5a086e5f0e7c581343a6d8e17e5e18b836b7ea2129a1be7"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; a moderator sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "bcbea92425888e062fc7e6c71838c43801c295ec7d6612a3279884406ae1b40b"
 related: []
 ---
 
 ## What happens
 
-Listed moderators can send transfers and withdrawals that EvaUSD holders sign; this path is open. If a holder off that list takes real code, its signature no longer recovers and it cannot vouch in the moderator's call, so the call is refused. Its own direct transfer still works.
+Listed moderators can send transfers and withdrawals that EvaUSD holders sign; this path is open. A moderator is a set party that earns nothing; no-vouch stays. Its own direct transfer still works.
 
 ## Evidence
 
@@ -586,7 +595,7 @@ Listed moderators can send transfers and withdrawals that EvaUSD holders sign; t
 
 ### Mechanism
 
-transferOnBehalf (lines 506-526) and withdrawOnBehalf (529-548) hash the call's values with this address, recover the holder with ecrecover and debit that address. Neither compares it with a named user. Both carry onlyModer (500-503), which asks moderList.onList(msg.sender). With real code at the holder the recovery is empty and reads as the zero address, which holds nothing, so a positive amount fails the balance check (513, 536). The holder signs and loses the path, and a moderator sends the call, so the holder's code cannot run first: no-vouch under the lead's interim rule of 2026-12-21 (#209). Direct path: transfer (330-332, 195-203) debits msg.sender; the owner can pause it, and it is not paused. The withdrawal has no exact direct twin: burn (224-226) takes no payment system. A holder can transfer to another account of its own that still signs, and withdraw from there. State: the sender of the signed transfer of block 5,984,937 (18 July 2018) is still a moderator, and a zero-amount withdrawal call gets past the moderator check when it sends it.
+transferOnBehalf (lines 506-526) and withdrawOnBehalf (529-548) hash the call's values with this address, recover the holder with ecrecover and debit that address. Neither compares it with a named user. Both carry onlyModer (500-503), which asks moderList.onList(msg.sender). With real code at the holder the recovery is empty and reads as the zero address, which holds nothing, so a positive amount fails the balance check (513, 536). A moderator sends the call and earns nothing (the commission is 0 at the block (check fee-live)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. Direct path: transfer (330-332, 195-203) debits msg.sender; the owner can pause it, and it is not paused. The withdrawal has no exact direct twin: burn (224-226) takes no payment system. A holder can transfer to another account of its own that still signs, and withdraw from there. State: the sender of the signed transfer of block 5,984,937 (18 July 2018) is still a moderator, and a zero-amount withdrawal call gets past the moderator check when it sends it.
 
 ### Checks
 
@@ -598,7 +607,9 @@ transferOnBehalf (lines 506-526) and withdrawOnBehalf (529-548) hash the call's 
 - Ruled out: a fixed gas amount: the source calls ecrecover directly, which forwards the remaining gas.
 - Ruled out: a closed path: both lists answer, and the owner can replace them (setLists, 495-498; its call succeeds).
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

@@ -4,7 +4,7 @@ format: 2
 title: Creators whose accounts take real code lose signed lazy-mint sales here
 status: confirmed
 severity: INFORMATIONAL
-justification: The buyer sends redeem, so a creator with real code cannot vouch; that creator can still mint directly.
+justification: "Breaks only if the signer moves to real code; the buyer loses by the call, so it can call the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -26,7 +26,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell creators to mint with mint instead of signed vouchers once their accounts take real code.
 evidence_level: source
 checks:
@@ -58,6 +57,8 @@ checks:
   for:
   - what
   - whose
+  - justification
+
 - id: mintfn
   source: '0xb68c8ce82bade6455d220c90428ecc7a4798a1a8'
   file: contracts/ArtongNFT.sol
@@ -163,12 +164,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. ArtongNFT beacon proxy: redeem mints against a creator-signed voucher checked with ECDSA only (lines 127, 234), sent and paid for by the buyer (check buyer-sends, line 128); mint needs no signature and is open at the block. Re-keyed to signed-shortcut-lost (PQ-19). INFORMATIONAL migration notice with unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): the signer loses and someone else sends the checking call, so it stays in findings/ until the owner rules (#3673); the creator could only send redeem by buying its own token. Refuter agreed with the earlier text."
   claims: "d0ff150e042750ef6ed96190df556c6302f2c45ed7619ed7a0f88cc8326986b4"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the buyer sends redeem and loses the mint when the creator's voucher fails, so it can call the creator's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the buyer loses by the call, so it can call the wallet first.; checks re-ran on the node at the block"
+  claims: "242c21441f03c0ad794a86006cadc342269b0a89d0813b1462a9130cc001ec59"
+
 related: []
 ---
 
 ## What happens
 
-A buyer pays to mint a token whose creator signed a voucher with ECDSA. A creator whose account takes real code no longer signs; an EIP-7702 delegation keeps working. The buyer sends redeem, so the creator's own code cannot run first to vouch. Direct minting needs no signature and is open.
+A buyer pays to mint a token whose creator signed a voucher with ECDSA. A creator whose account takes real code no longer signs; an EIP-7702 delegation keeps working. The buyer loses by the call and can call the signer's wallet first. Direct minting needs no signature and is open.
 
 ## Evidence
 
@@ -179,7 +192,7 @@ A buyer pays to mint a token whose creator signed a voucher with ECDSA. A creato
 
 ### Mechanism
 
-The address is a beacon proxy running ArtongNFT. redeem (lines 120-142) recovers the EIP-712 voucher signature with OpenZeppelin ECDSA.recover (_verify, lines 232-235) and requires the result to equal voucher.creator (line 127); it then pays the platform fee, mints the token to the creator, transfers it to the redeemer, and sends the rest of msg.value to the marketplace credited to the signer (line 139). There is no ERC-1271 path. mint (lines 107-115) mints to any address with no signature, whenNotPaused, while policy == Immediate (line 113). At the block policy() is 0 (Immediate) and paused() is false. The owner (an EOA with nonce 4) can switch the policy to Approved with setPolicy (lines 144-147), which would leave redeem as the only way to mint; the beacon owner can upgrade the code. Under the amended text the creator's own account can vouch for its voucher signature in the buyer's redeem transaction; a buyer whose redeem fails loses nothing, since the call reverts.
+The address is a beacon proxy running ArtongNFT. redeem (lines 120-142) recovers the EIP-712 voucher signature with OpenZeppelin ECDSA.recover (_verify, lines 232-235) and requires the result to equal voucher.creator (line 127); it then pays the platform fee, mints the token to the creator, transfers it to the redeemer, and sends the rest of msg.value to the marketplace credited to the signer (line 139). There is no ERC-1271 path. mint (lines 107-115) mints to any address with no signature, whenNotPaused, while policy == Immediate (line 113). At the block policy() is 0 (Immediate) and paused() is false. The owner (an EOA with nonce 4) can switch the policy to Approved with setPolicy (lines 144-147), which would leave redeem as the only way to mint; the beacon owner can upgrade the code. The buyer sends the call and loses by it (the mint fails); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151.
 
 ### Checks
 
@@ -189,7 +202,9 @@ The address is a beacon proxy running ArtongNFT. redeem (lines 120-142) recovers
 - Ruled out: an ERC-1271 path for creators with code: _verify only calls ECDSA.recover (lines 232-235).
 - Ruled out: a gas finding: OpenZeppelin ECDSA.recover forwards all gas to the precompile; no fixed amount.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.

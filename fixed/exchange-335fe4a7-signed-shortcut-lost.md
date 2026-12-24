@@ -4,8 +4,7 @@ format: 2
 title: DMEX exchange users with real code lose signed trades and admin withdrawals
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Breaks only for a user with real code: an admin sends the signed calls, so it cannot vouch; withdraw
-  stays open.'
+justification: "Breaks only if the signer moves to real code; the admin's side earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -26,7 +25,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell users, before their accounts take real code, that signed trades will stop and that withdraw needs no
   signature.
 evidence_level: source
@@ -320,6 +318,24 @@ checks:
   - action
   - justification
   - what
+- id: fee-account
+  call: '0x335fe4a7ff2150d88f66b8cfd6eadbe0656e9ca9'
+  fn: feeAccount()(address)
+  is: '0x95445852148540acb6fcb9e39856d15f1c416381'
+  says: feeAccount is 0x9544..., the owner who sends the signed calls
+  for:
+  - what
+  - justification
+
+- id: fee-line
+  source: '0x335fe4a7ff2150d88f66b8cfd6eadbe0656e9ca9'
+  file: Exchange.sol
+  line: 616
+  has: addBalance(t.makerTokenBuy, feeAccount, safeMul(tv.qty, makerFee) / (1 ether));
+  says: each trade credits maker and taker fees to feeAccount
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -347,12 +363,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. DMEX exchange: the user signs, and only the owner or an admin sends adminWithdraw, trade and cancelOrder, which recover the user's signature with ECDSA"
   claims: "cb387c4fc582e1cfb8051484a80e09331cb0a64b828b5988d375b4ed627a76e6"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the admin or owner sends the call and its side earns the fee credited to feeAccount, so it can call the signer's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the admin's side earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "b4106411725f6011f4154c5bd5858b8e562545d6755b1fe1795d5c4fe09332f2"
+
 related: []
 ---
 
 ## What happens
 
-On this exchange an admin submits trades and relayed withdrawals, which need users' ECDSA signatures. A user with real code cannot vouch in the admin's call, so both fail for it. Its own withdraw call needs no signature. The signed calls are open to the owner; the contract holds no ETH now.
+On this exchange an admin submits trades and relayed withdrawals, which need users' ECDSA signatures. The admin or owner earns the fee and can call the signer's wallet first. Its own withdraw call needs no signature. The signed calls are open to the owner; the contract holds no ETH now.
 
 ## Evidence
 
@@ -363,20 +391,22 @@ On this exchange an admin submits trades and relayed withdrawals, which need use
 
 ### Mechanism
 
-onlyAdmin (line 90) admits the owner or an admin. adminWithdraw (389-425) throws unless ecrecover gives the user (402); trade (497-726) logs an error and returns 0 unless it gives the maker (547) and the taker (554); cancelOrder (748-812) needs the user's two signatures (785, 789). The batch functions loop over these. With real code at the user the recovery is empty. The user cannot send these calls, so its code does not run first: no-vouch. Allowing a futures contract by signature is sent by an admin (364) or a listed futures contract (374). Direct calls: withdraw (340-354), whose waiting period is commented out (341), and userAllowFuturesContract (356). Trading and cancelling have no direct call. An order whose signer has real code cannot fill either, since trade recovers the same signer. withdraw pays ETH by send (349), which the holder sends itself, so its code can be warm: not a lock. State: no pause, date or cap guards the signed calls; the owner has no code, and a zero-amount adminWithdraw signed by a test key passes from the owner and reverts from the signer. The contract holds 0 ETH while its ledger credits the owner's account 0.5415 ETH, so an ETH withdrawal, signed or direct, pays only once ETH is there.
+onlyAdmin (line 90) admits the owner or an admin. adminWithdraw (389-425) throws unless ecrecover gives the user (402); trade (497-726) logs an error and returns 0 unless it gives the maker (547) and the taker (554); cancelOrder (748-812) needs the user's two signatures (785, 789). The batch functions loop over these. With real code at the user the recovery is empty. The admin or owner sends the call and its side earns the fee to feeAccount, the owner 0x9544 (feeAccount is the owner and trading fees credit it (checks fee-account, fee-credit)); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151. Allowing a futures contract by signature is sent by an admin (364) or a listed futures contract (374). Direct calls: withdraw (340-354), whose waiting period is commented out (341), and userAllowFuturesContract (356). Trading and cancelling have no direct call. An order whose signer has real code cannot fill either, since trade recovers the same signer. withdraw pays ETH by send (349), which the holder sends itself, so its code can be warm: not a lock. State: no pause, date or cap guards the signed calls; the owner has no code, and a zero-amount adminWithdraw signed by a test key passes from the owner and reverts from the signer. The contract holds 0 ETH while its ledger credits the owner's account 0.5415 ETH, so an ETH withdrawal, signed or direct, pays only once ETH is there.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: erc1271: the selector is absent and each check compares the ecrecover result directly.
-- Ruled out: covered by a vouch: only the owner or an admin sends adminWithdraw, trade and cancelOrder; the signer's own call reverts.
+- Covered by the amended text: the admin or owner sends the call and its side earns the fee to feeAccount, the owner 0x9544 (feeAccount is the owner and trading fees credit it (checks fee-account, fee-credit)); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151.
 - Ruled out: funds locked: withdraw needs no signature, admin or wait, and the holder sends it itself.
 - Ruled out: path closed: the owner can send the signed calls at the block. When they were last used was not read (no logs).
 - Ruled out: holdings: 0 ETH and no priced token at the block; unpriced tokens were not listed, so the card does not say it holds nothing.
 - Ruled out: rechecked later: signatures are checked in the call that uses them, and a refused trade moves no balance.
 - Ruled out: fixed gas: the source calls ecrecover directly, which forwards the remaining gas.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.

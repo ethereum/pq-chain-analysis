@@ -4,8 +4,7 @@ format: 2
 title: EvaUSD signed transfers and withdrawals stop for holders with real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until a holder's account takes real code; only moderators send the signed calls. Direct transfers
-  remain.
+justification: "Breaks only if the signer moves to real code; a moderator sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -79,6 +78,8 @@ checks:
   says: this account is on the moderator list at the block
   for:
   - what
+  - justification
+
 - id: setmod
   source: '0x21e6493ad31a788d79fe0836b336d86862bfe191'
   file: AddressList.sol
@@ -116,6 +117,8 @@ checks:
     and it succeeds'
   for:
   - what
+  - justification
+
 - id: w-debit
   call: '0xab87aa641c0fddb24907f6d5e2e02b8dbd844dd2'
   data: '0xdb78f5ef00000000000000000000000000000000000000000000000000000000000001f400000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000006553f100000000000000000000000000000000000000000000000000000000000000001bfe774a526ab70fa3d16427ecc4afe080556011acae58a76f11aa3a99b71bec704f85706624dda2686ff7864a28bd1d9e8641ee76ed0f11c1792e972f9977a06d000000000000000000000000000000000000000000000000000000000000000650617950616c0000000000000000000000000000000000000000000000000000'
@@ -165,6 +168,8 @@ checks:
   says: 'simulated: a moderator submits a transfer signed by the test account, and it succeeds'
   for:
   - what
+  - justification
+
 - id: t-empty
   call: '0xab87aa641c0fddb24907f6d5e2e02b8dbd844dd2'
   data: '0xa5d02e7a0000000000000000000000003fb6a98ed885a170822f2937ab4fde3afbb4354b00000000000000000000000000000000000000000000000000000000000001f4000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000006553f100000000000000000000000000000000000000000000000000000000000000000147012b83ad39242ba71a77430bf9ac4bf225528d23d47fd35523caacf831e967065d4295566b9d0d062b495cdbd51849ec4408940121f245beb706e35b761ca1'
@@ -281,6 +286,14 @@ checks:
   for:
   - action
   - upgradeable
+- id: staker
+  call: '0xab87aa641c0fddb24907f6d5e2e02b8dbd844dd2'
+  fn: staker()(address)
+  is: '0xd5bf22930749b22b601df600104293a597060505'
+  says: the staker who receives commissions is 0xd5bf..., not the moderator 0xfa4b
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -310,12 +323,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. EvaUSD, a token that delegate-calls unverified code: holders sign transfers and withdrawals, only listed moderators can send the calls that recover the"
   claims: "b3168cd8f5058b2eb607a5b0d34592fac2937c0a07947403d3f9405f505e2e19"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; a moderator sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "7f86ed183998be2fbf534c7d23ea619ee121b0798e3ffb748eb5ab5ecb7c7e00"
 related: []
 ---
 
 ## What happens
 
-EvaUSD is open. Moderators submit holders' signed transfers and withdrawals, and the token debits the recovered address. Once a holder's account takes real code, these calls fail, and the holder cannot send them to vouch. Direct transfers and burns still work.
+EvaUSD is open. Moderators submit holders' signed transfers and withdrawals, and the token debits the recovered address. A moderator is a set party that earns nothing; no-vouch stays. Direct transfers and burns still work.
 
 ## Evidence
 
@@ -327,7 +346,7 @@ EvaUSD is open. Moderators submit holders' signed transfers and withdrawals, and
 
 ### Mechanism
 
-The address asks a router for its code and runs it by delegatecall. In that unverified code, transferOnBehalf, transferOnBehalfWithFee, withdrawOnBehalf and withdrawOnBehalfWithFee first require the caller on the moderator list, then that the token is not paused. They call ecrecover with all remaining gas over a hash of the amounts, the nonce and the token address, compare the nonce with the recovered address's last one, and debit the recovered address. A transfer credits the recipient; a withdrawal burns the amount; the fee goes to the staker address. The holder is not named in the call, so an empty recovery makes the zero address the payer, whose balance is zero, and the call returns false without moving anything. The moderators are ordinary senders and the holder cannot send the call, so the holder's own code does not run before the check. Whether the operator pays out for tokens burned by a direct call is decided off chain and is not known, so the direct burn is not called a replacement for a signed withdrawal.
+The address asks a router for its code and runs it by delegatecall. In that unverified code, transferOnBehalf, transferOnBehalfWithFee, withdrawOnBehalf and withdrawOnBehalfWithFee first require the caller on the moderator list, then that the token is not paused. They call ecrecover with all remaining gas over a hash of the amounts, the nonce and the token address, compare the nonce with the recovered address's last one, and debit the recovered address. A transfer credits the recipient; a withdrawal burns the amount; the fee goes to the staker address. The holder is not named in the call, so an empty recovery makes the zero address the payer, whose balance is zero, and the call returns false without moving anything. The moderators are ordinary senders and the holder cannot send the call, so the holder's own code does not run before the check. Whether the operator pays out for tokens burned by a direct call is decided off chain and is not known, so the direct burn is not called a replacement for a signed withdrawal. A moderator sends the call and earns nothing (the commission goes to staker 0xd5bf, not the moderator 0xfa4b (check staker)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays.
 
 ### Checks
 
@@ -338,7 +357,9 @@ The address asks a router for its code and runs it by delegatecall. In that unve
 - Ruled out: A fixed gas amount for the recovery: the code passes all remaining gas.
 - Ruled out: A closed path: the token is not paused and a moderator is listed at the block; the two transactions cited are from 2020.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

@@ -4,7 +4,7 @@ format: 2
 title: Morpher bridge users whose accounts take real code lose signed claims
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if a user's account takes real code; the user's own claim needs no signature.
+justification: "Breaks only if the signer moves to real code; the operator's side earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -25,7 +25,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell users to claim before their accounts take real code; afterwards only the direct claim is left, and
   it waits for a real root.
 evidence_level: source
@@ -57,6 +56,8 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
+
 - id: gate-role
   source: '0x2ff56722b83752c9309fcc0c78af7cb619da986b'
   file: /contracts/MorpherBridge.sol
@@ -86,6 +87,8 @@ checks:
   says: the signed claim mints the user's tokens and sends them, less a fee, to the address the user signed
   for:
   - what
+  - justification
+
 - id: burned
   source: '0x2ff56722b83752c9309fcc0c78af7cb619da986b'
   file: /contracts/MorpherBridge.sol
@@ -280,6 +283,15 @@ checks:
   says: the bridge holds no MPH at the block
   for:
   - notes
+- id: fee-recipient
+  source: '0x2ff56722b83752c9309fcc0c78af7cb619da986b'
+  file: /contracts/MorpherBridge.sol
+  line: 491
+  has: MorpherToken(state.morpherTokenAddress()).transfer(feeRecipient, fee);
+  says: the operator passes fee and feeRecipient and the claim sends the fee there
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -311,12 +323,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Morpher's bridge: the user signs a claim for MPH burned on another chain, and only the operator role can send the call that recovers the signature. A u"
   claims: "6075f5e84f0f47c8de5e75a9046f12e25892e2eca069e1be61a0ed234c506039"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the operator sends the claim and passes fee and feeRecipient, so it can call the signer's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the operator's side earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "52c68bf7ab038f151f363f818d3e39dee9e3e207e28e5ebfea70c5340b6fb128"
+
 related: []
 ---
 
 ## What happens
 
-Morpher's bridge pays users tokens they burned on another chain. The operator can send a claim the user signed. Once the user's account takes real code, that claim fails, and the user cannot vouch in the operator's call. Claiming directly needs no signature but now waits for a real root.
+Morpher's bridge pays users tokens they burned on another chain. The operator can send a claim the user signed. The operator earns the fee and can call the signer's wallet first. Claiming directly needs no signature but now waits for a real root.
 
 ## Evidence
 
@@ -328,7 +352,7 @@ Morpher's bridge pays users tokens they burned on another chain. The operator ca
 
 ### Mechanism
 
-claimStagedTokensAndSendForUser (MorpherBridge.sol 469-502) and claimStagedTokensConvertAndSendForUser (407-461) require SIDECHAINOPERATOR_ROLE on the sender, recover an eth-signed hash of (amount, output address, chain id) with OpenZeppelin ECDSA and compare it with _usrAddr. They store the root the operator passes, check the user's leaf against it, count the claim, mint MPH through the platform's token contract, pay a fee and send the rest as MPH or, in the second function, as ETH. There is no ERC-1271 path. Under EIP-8151 the recovery is empty once the user's account has real code, so both revert. Direct path: claimStagedTokens (338-350) mints to msg.sender on the same kind of leaf, with no signature. It needs a root that lists the user, which the operator role stores with updateSideChainMerkleRoot (183-187). At the block the root is a placeholder, so a direct claim waits for the operator, while the signed claim brings its own root and passes in a simulated call. The user signs and loses the shortcut; the operator sends the checking call and the user's own call is refused, so the user's code cannot run first: no-vouch.
+claimStagedTokensAndSendForUser (MorpherBridge.sol 469-502) and claimStagedTokensConvertAndSendForUser (407-461) require SIDECHAINOPERATOR_ROLE on the sender, recover an eth-signed hash of (amount, output address, chain id) with OpenZeppelin ECDSA and compare it with _usrAddr. They store the root the operator passes, check the user's leaf against it, count the claim, mint MPH through the platform's token contract, pay a fee and send the rest as MPH or, in the second function, as ETH. There is no ERC-1271 path. Under EIP-8151 the recovery is empty once the user's account has real code, so both revert. Direct path: claimStagedTokens (338-350) mints to msg.sender on the same kind of leaf, with no signature. It needs a root that lists the user, which the operator role stores with updateSideChainMerkleRoot (183-187). At the block the root is a placeholder, so a direct claim waits for the operator, while the signed claim brings its own root and passes in a simulated call. The operator sends the call and its side earns the fee it passes to feeRecipient (the operator passes fee and feeRecipient (check fee-recipient)); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151.
 
 ### Checks
 
@@ -345,7 +369,9 @@ claimStagedTokensAndSendForUser (MorpherBridge.sol 469-502) and claimStagedToken
 
 - Whose is the 0.0177 ETH ($32) the bridge holds? It came in one plain transfer from an exchange's wallet in July 2022, and the contract credits it to nobody.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.

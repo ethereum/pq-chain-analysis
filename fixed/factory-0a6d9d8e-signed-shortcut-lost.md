@@ -4,7 +4,7 @@ format: 2
 title: Relayed wallet creation stops for owners whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Fails only for an owner whose account takes real code; that owner can still create the wallet directly.
+justification: "Breaks only if the signer moves to real code; the relay's side earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -21,7 +21,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Ask owners to create their wallet before their account takes real code, or to call deployWallet() from it
   themselves.
 evidence_level: source
@@ -55,6 +54,8 @@ checks:
   line: 224
   for:
   - what
+  - justification
+
 - id: signed-pay
   source: '0x0a6d9d8e98146d5c36ef97c752df215854573536'
   file: .sol
@@ -93,6 +94,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: relay-gate
   source: '0x0a6d9d8e98146d5c36ef97c752df215854573536'
   file: .sol
@@ -273,12 +276,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. A wallet factory with relayed creation: the future owner signs, and only a registered relay can send the call that recovers the signature. An owner who"
   claims: "79d8ee277265b0bccf4a28438ae8e96ce2176829e224a4a130ca60d16b762bcc"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the relay sends the signed creation and is paid the token fee, so it can call the owner's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the relay's side earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "a327a5b3c95cbcb55b384897e8ed619e26197398b765674402c72aa2907ce597"
+
 related: []
 ---
 
 ## What happens
 
-This factory creates a token wallet for whoever signed a relayed request. If that owner's account takes real code, the request stops working; a relay sends it, so the owner cannot vouch for it first. A direct call still works. The signed path is open; the last wallet dates from January 2020.
+This factory creates a token wallet for whoever signed a relayed request. The relay earns the fee and can call the signer's wallet first. A direct call still works. The signed path is open; the last wallet dates from January 2020.
 
 ## Evidence
 
@@ -290,7 +305,7 @@ This factory creates a token wallet for whoever signed a relayed request. If tha
 
 ### Mechanism
 
-Both signed deployWallet functions (lines 220-236) are onlyRelay: the sender must be listed in the relay registry. They recover an address with ecrecover, use it as the CREATE2 salt and store it as the new wallet's owner; the wallet pays the relay a token fee. The signed message names the relay, so another sender cannot use it. Under the change the recovery of an owner with real code comes back empty, so the call does not create that owner's wallet. An EIP-7702 delegation keeps recovering. The signer loses and only a relay sends the checking call, hence no-vouch. deployWallet() (lines 239-246) creates the same wallet for the caller at the same address, without the token fee and with the caller paying the gas. The wallets are separate addresses: their signed pay and upgrade are also relay-only and compare the recovered address with the stored owner, and the owner has direct pay and upgrade beside them.
+Both signed deployWallet functions (lines 220-236) are onlyRelay: the sender must be listed in the relay registry. They recover an address with ecrecover, use it as the CREATE2 salt and store it as the new wallet's owner; the wallet pays the relay a token fee. The signed message names the relay, so another sender cannot use it. Under the change the recovery of an owner with real code comes back empty, so the call does not create that owner's wallet. An EIP-7702 delegation keeps recovering. The relay sends the call and its side earns the token fee the new wallet pays it (the new wallet pays the relay a token fee (check owner-set)); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151. deployWallet() (lines 239-246) creates the same wallet for the caller at the same address, without the token fee and with the caller paying the gas. The wallets are separate addresses: their signed pay and upgrade are also relay-only and compare the recovered address with the stored owner, and the owner has direct pay and upgrade beside them.
 
 ### Checks
 
@@ -301,7 +316,9 @@ Both signed deployWallet functions (lines 220-236) are onlyRelay: the sender mus
 - Ruled out: a failure with nobody migrating: not settled here. The last creation used all of its gas limit (428,816 of 428,816), so a dearer recovery could exhaust such a limit; the dossier has no replay, and the relay chooses the limit. That would be a separate gas-limit finding.
 - Ruled out: an ERC-1271 path for owners with real code: recover (lines 274-278) has none.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.

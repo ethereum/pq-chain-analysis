@@ -4,7 +4,7 @@ format: 2
 title: Gelato's relay refuses sponsors whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only when a sponsor moves its account to real code; it can still call open targets directly.
+justification: "Breaks only if the signer moves to real code; Gelato's side earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -24,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell sponsors to call targets themselves once their accounts take real code, or upgrade the relay to ask
   them through ERC-1271.
 evidence_level: source
@@ -101,6 +100,8 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
+
 - id: gate-rule
   source: '0xc9c71ad5b81d09d7574e8235c01a4aef2354d687'
   file: contracts/GelatoRelayForwarder.sol
@@ -119,6 +120,8 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
+
 - id: sponsor-refused
   call: '0x5ca448e53e77499222741dcb6b3c959fa829daf2'
   data: '0xadd78af10000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000022000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000016aaa06ce56cc6251a8b813c0c9208223fd460e00000000000000000000000000000000000000000000000000000000000000180000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000b676560ed69010e86805ca738783dab45143e36a000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
@@ -309,6 +312,15 @@ checks:
   for:
   - action
   - what
+- id: gelato-fee
+  source: '0xc9c71ad5b81d09d7574e8235c01a4aef2354d687'
+  file: contracts/GelatoRelayForwarder.sol
+  line: 143
+  has: require(_gelatoFee <= _req.maxFee, "Gelato executor over-charged");
+  says: the signed request charges Gelato's relay fee up to the sponsor maxFee
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -338,12 +350,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. moved to PQ-19 (signed-shortcut-lost): GelatoRelayForwarder (proxy, implementation 0xc9c71ad5) checks the paying sponsor's ECDSA signature, and only Ge"
   claims: "7f44acadbf7bb344b301c314349825ae50dbd7611d18d0852a95bf4ef38503c8"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: Gelato's contract sends the request and earns the relay fee, so it can call the sponsor's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; Gelato's side earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "5780847aded23c0a07a28e615fbe1046b6013ec9aff9e0b700f1b1cb701b4cc9"
+
 related: []
 ---
 
 ## What happens
 
-Gelato's relay calls a target once the paying sponsor's ECDSA signature matches. Sponsors with real code are refused; EIP-7702 delegations still work. Only Gelato's contract can send the request, so a sponsor cannot vouch first. That contract has no signers now, so relaying is dormant.
+Gelato's relay calls a target once the paying sponsor's ECDSA signature matches. Sponsors with real code are refused; EIP-7702 delegations still work. Gelato's contract earns the fee and can call the signer's wallet first. That contract has no signers now, so relaying is dormant.
 
 ## Evidence
 
@@ -355,7 +379,7 @@ Gelato's relay calls a target once the paying sponsor's ECDSA signature matches.
 
 ### Mechanism
 
-The address is an EIP-173 proxy whose implementation is GelatoRelayForwarder. forwardRequestGasTankFee (130-209) is onlyGelato (58-61; immutable gelato, Gelato's diamond 0x3caca7b4). All three branches call _verifyForwardRequestSignature with _req.sponsor as the expected signer; it uses ECDSA.tryRecover and reverts unless the result equals the sponsor (base 51-58). The relay then calls the target with the data unchanged and logs the fee for the sponsor. A sponsor with real code recovers nothing and is refused. The vouch needs the sponsor's code to run earlier in the transaction, but Gelato's side sends it and the path from the diamond to this check never calls the sponsor. The sponsor can call the target itself and pay the gas. The path is dormant at the block: every execution function of the diamond needs a registered checker signer and the list is empty. The diamond's owner can add one, so the path is not closed. forwardCallSyncFee (102-127), also onlyGelato, relays without any signature when the target pays the fee.
+The address is an EIP-173 proxy whose implementation is GelatoRelayForwarder. forwardRequestGasTankFee (130-209) is onlyGelato (58-61; immutable gelato, Gelato's diamond 0x3caca7b4). All three branches call _verifyForwardRequestSignature with _req.sponsor as the expected signer; it uses ECDSA.tryRecover and reverts unless the result equals the sponsor (base 51-58). The relay then calls the target with the data unchanged and logs the fee for the sponsor. A sponsor with real code recovers nothing and is refused. Gelato's contract sends the call and its side earns the relay fee it charges (the signed request charges _gelatoFee up to the sponsor maxFee (check gelato-fee)); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151. The sponsor can call the target itself and pay the gas. The path is dormant at the block: every execution function of the diamond needs a registered checker signer and the list is empty. The diamond's owner can add one, so the path is not closed. forwardCallSyncFee (102-127), also onlyGelato, relays without any signature when the target pays the fee.
 
 ### Checks
 
@@ -367,7 +391,9 @@ The address is an EIP-173 proxy whose implementation is GelatoRelayForwarder. fo
 - Ruled out: Unsigned execution through the diamond's simulate functions: in one facet the source reverts for any real sender, and the other facet's simulateExecWithSig reverts when called by one.
 - Ruled out: A rated issue: the recovery has no fixed gas amount, and the signature is checked in the call that uses it.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.

@@ -4,8 +4,7 @@ format: 2
 title: Gas tank relays refuse fee signers whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only when a signer moves its account to real code; nothing is locked and the Safe stays usable
-  directly.
+justification: "Breaks only if the signer moves to real code; Gelato's side earns the fee, so it calls the wallet first."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -25,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell owners and delegates to send Safe transactions themselves once their accounts take real code; a 7702
   delegation still works.
 evidence_level: source
@@ -79,6 +77,8 @@ checks:
   for:
   - what
   - whose
+  - justification
+
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -97,6 +97,8 @@ checks:
   for:
   - evidence-2
   - what
+  - justification
+
 - id: relay-addrs
   source: '0xd156a09704171afe371572d4aece2f75112b9677'
   file: lib/relay-context-contracts/contracts/base/GelatoRelayERC2771Base.sol
@@ -159,6 +161,15 @@ checks:
   says: the second relay also answers only to Gelato's contract
   for:
   - evidence-2
+- id: gelato-fee
+  source: '0xd156a09704171afe371572d4aece2f75112b9677'
+  file: lib/relay-context-contracts/contracts/GelatoRelayContextERC2771.sol
+  line: 77
+  has: _getFeeToken().transfer(_getFeeCollector(), _getFee());
+  says: the relay fee goes to Gelato's fee collector
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -191,12 +202,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at the block, the header facts match the tool and no other card covers this address and pattern. GasTankModule (Safe module): Gelato relays execTransaction for a Safe owner or delegate who signs the gas-tank fee with ECDSA only (lines 362-372); the signed action registers nothing, and owners can still send Safe transactions themselves, so the author moved it from PQ-21 to PQ-19 signed-shortcut-lost, INFORMATIONAL, unfixed: no-vouch under the lead's interim rule (15:00 UTC on #209): the signer loses and Gelato's relay sends the checking call. Correction by the reader on the refuter's objection: evidence-2 now names Gelato's two ERC-2771 relays (both allowed callers, both answering only to Gelato's contract), with the refuter's two-relays and gelato-concurrent checks added. Refuter otherwise agreed."
   claims: "0e54c779e9f01d6fd08c91c160d9ce09949bf7c154184aef2f9df5a450fc6ad6"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: Gelato's relay sends the call and earns the relay fee paid to its fee collector, so it can call the signer's wallet first and the wallet vouches."
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; Gelato's side earns the fee, so it calls the wallet first.; checks re-ran on the node at the block"
+  claims: "d116854d3266514c499df245a6a0af8e7832ee5892457a0715c9c602f670f8e4"
+
 related: []
 ---
 
 ## What happens
 
-Owners and delegates of a gas tank Safe pay Gelato relay fees from it by signing the fee with ECDSA. Signers whose accounts take real code are refused; EIP-7702 delegations still work. Only Gelato sends the call, so the signer cannot vouch; it can still send its Safe transaction itself.
+Owners and delegates of a gas tank Safe pay Gelato relay fees from it by signing the fee with ECDSA. Signers whose accounts take real code are refused; EIP-7702 delegations still work. Gelato's relay earns the fee and can call the signer's wallet first.
 
 ## Evidence
 
@@ -207,18 +230,20 @@ Owners and delegates of a gas tank Safe pay Gelato relay fees from it by signing
 
 ### Mechanism
 
-execTransaction (GasTankModule.sol, lines 181-199) is onlyGelatoRelayERC2771: msg.sender must be GelatoRelayERC2771 (0xb539...ae49) or GelatoRelayConcurrentERC2771 (0x8598...d73b), and both revert 'Only callable by gelato' for any caller other than Gelato's contract 0x3cac...83b6. _payFees (lines 351-391) takes the user from the ERC-2771 suffix (_getMsgSender), recovers the EIP-712 AllowedFee signature with ECDSA.tryRecover, reverts unless the recovered address equals that user, requires it to be an owner of the gas tank Safe or a delegate allowed for the fee token, then pulls the fee from the gas tank with execTransactionFromModule and pays Gelato. Under EIP-8151 a user whose account has real code recovers nothing, so the call reverts with payFees_invalidSigner. The amended text's vouch needs the signer's own code to run earlier in the same transaction; Gelato's executor sends it and the path from Gelato to this module never calls the signer, so no vouch can be set. The Safe transaction itself stays open: Safe 1.4.1 checkNSignatures counts an owner that sends the transaction (line 321), so the owner pays gas itself instead. Owner() is an account with nonce 9,933 and no code; it can only set the admin fee and withdraw fees this module holds (0 ETH, fee percentage 0 at the block).
+execTransaction (GasTankModule.sol, lines 181-199) is onlyGelatoRelayERC2771: msg.sender must be GelatoRelayERC2771 (0xb539...ae49) or GelatoRelayConcurrentERC2771 (0x8598...d73b), and both revert 'Only callable by gelato' for a caller other than Gelato's contract 0x3cac...83b6. _payFees (lines 351-391) takes the user from the ERC-2771 suffix (_getMsgSender), recovers the EIP-712 AllowedFee signature with ECDSA.tryRecover, reverts unless the recovered address equals that user, requires it to be an owner of the gas tank Safe or a delegate allowed for the fee token, then pulls the fee from the gas tank with execTransactionFromModule and pays Gelato. Under EIP-8151 a user whose account has real code recovers nothing, so the call reverts with payFees_invalidSigner. Gelato's relay sends the call and its side earns the relay fee paid to Gelato's fee collector (the module pulls the fee from the Safe and transfers it to Gelato's fee collector (check gelato-fee)); under the owner's sender ruling it can call the signer's wallet first, whose code vouches: covered by the amended EIP-8151. The Safe transaction itself stays open: Safe 1.4.1 checkNSignatures counts an owner that sends the transaction (line 321), so the owner pays gas itself instead. Owner() is an account with nonce 9,933 and no code; it can only set the admin fee and withdraw fees this module holds (0 ETH, fee percentage 0 at the block).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: _payFees uses ECDSA.tryRecover only and compares with the sender (lines 370-372).
-- Ruled out: a direct call to execTransaction: onlyGelatoRelayERC2771 refuses any sender but Gelato's two relay contracts (line 189, base lines 27-28).
+- Ruled out: a direct call to execTransaction: onlyGelatoRelayERC2771 refuses a sender other than Gelato's two relay contracts (line 189, base lines 27-28).
 - Ruled out: a rated issue: no gas amount is fixed for the recovery and no signature is kept and checked later; the signature is checked in the same call that uses it.
 - Ruled out: entry or registration (the row's earlier root issue): the signature authorises one relayed call and its fee, not joining; the act stays open through the Safe directly, so it is a signed shortcut.
 - Ruled out: Gelato's relay contracts also check the user's ECDSA signature on their own path; that is their own contract's issue, not this card's.
+
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender loses or earns by the call, so it can call the signer's wallet first; covered by the amended text, moves to fixed/.
