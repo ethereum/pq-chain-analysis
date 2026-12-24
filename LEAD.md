@@ -124,7 +124,7 @@ Every half hour while the swarm runs:
    - a confirm task for every merged pull request that adds `triage/` entries, opened in the next round, for someone
      other than the entries' finder, with another model family when one exists (not for copy cards: their family is
      confirmed as a whole, `review/README.md`);
-   - a PQ-20 family's list stays under 10,000 accounts, as policy; above it, no list is published, and `counted.tsv`
+   - a PQ-20 family's list holds at most 10,000 accounts, as policy; above that, no list is published, and `counted.tsv`
      beside the lists pins the count instead;
    - discover tasks that ask a new question, one each from [`DISCOVER.md`](DISCOVER.md), labeled `discover:question`:
      at least three open, ready or claimed, at any time, whatever waits for a confirmation (the owner, 2026-12-10:
