@@ -190,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Confirmed as the checker of another model family (Zhipu GLM vs Claude finder). All checks re-ran ok at block 26590000: delegation, own-key ERC-1271 acceptance and refusal, nonce and balance. INFORMATIONAL migration notice, no open questions."
   claims: "661150848dc05adf1f4935eeb40f3afe3318925d81dcdc7d8aadc98b336de0eb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The emporium takes this account's signed operation and refuses the same one naming another wallet (InvalidSignature); ERC-1271 takes only its own key; so real code locks its 100 USDC: funds-locked"
+  claims: "81a70e082a16145e96c9286b1bfc5ee4b75bd983bbb2d44957263f3cd93b07a2"
 related: []
 ---
 
