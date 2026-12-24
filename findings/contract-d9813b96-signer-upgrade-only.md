@@ -232,6 +232,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner stored, no direct call: execute and upgrade refuse the owner; v0.9 refuses a caller with code; a signed delegation reaches no adapter (0xf6269b1b), transferToken included."
   claims: "8418a32651e174670a51420608313fbe95fbfdf84d2f7f461924fbb4588717b0"
+- who: "skylenet:T-01a2a6f0-05e7-71fa-81ca-a0f92f2499c8, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner stored, no direct call: execute and upgrade refuse the owner; v0.9 refuses a caller with code; a signed delegation reaches no adapter (0xf6269b1b), transferToken included."
+  claims: "b165677edc0327301ce7063f404836718b3abfc92ce45011f7f8cda3fded935d"
 related: []
 ---
 
@@ -248,7 +254,7 @@ This sub-account holds WETH and WBTC and acts only on operations its owner signs
 
 ### Mechanism
 
-An ERC-1967 proxy of unverified 0x5c115e6d266d8fea57aabad5d945f395eca38f0d, which names itself SubAccountDeleGator 0.4.0. validateUserOp recovers the signer over the typed hash of the operation (getPackedUserOperationTypedDataHash) and compares it with the owner in storage. execute admits only the EntryPoint, and upgrades, deposits and setGuardian only the account itself or the EntryPoint; the guardian is unset. The second way in is the delegation manager 0xa7dcf2b1af64501ae73d1ff8aed3ef1f44b0b585: a delegation signed by the owner passes its signature check, in a transaction the owner's wallet could send after vouching, but executeFromExecutor refuses calls outside approved adapters with 0xf6269b1b, a plain transfer included. The owner's account holds an EIP-7702 delegation today and still recovers.
+An ERC-1967 proxy of unverified 0x5c115e6d266d8fea57aabad5d945f395eca38f0d, which names itself SubAccountDeleGator 0.4.0. validateUserOp recovers the signer over the typed hash of the operation (getPackedUserOperationTypedDataHash) and compares it with the owner in storage. execute admits only the EntryPoint, and upgrades, deposits and setGuardian only the account itself or the EntryPoint. The second way in is the delegation manager 0xa7dcf2b1af64501ae73d1ff8aed3ef1f44b0b585: a delegation signed by the owner passes its signature check, in a transaction the owner's wallet could send after vouching, but executeFromExecutor refuses calls outside approved adapters with 0xf6269b1b, a plain transfer included. The owner's account holds an EIP-7702 delegation today and still recovers.
 
 ### Checks
 
