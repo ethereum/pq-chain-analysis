@@ -2,7 +2,7 @@
 id: sphincsaccountv3-4c385ac2-fixed-signer
 format: 2
 title: Post-quantum wallet locks if its ECDSA owner's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner's account takes real code; nothing can replace that key, and no other path moves
   the ETH.
@@ -19,8 +19,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x4c385ac2956f040b23e734aa49d39332b34a8f21#code
   proxy_of: '0xc982e8f0d5160a8d7f6c1b43731e31eb5e4baa52'
-  copies: 1
-  family:
+  copies: 4
+  family: '0xdec2a34bf76190c5aa5a0d20df1aa9732594bc6174bfece0ea681aa9954bec6b'
   upgradeable: 'no'
   admin: none
 value:
@@ -204,7 +204,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a6f0-05e7-71fa-81ca-a0f92f2499c8, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _isValidHybrid requires ECDSA to recover the owner (SphincsAccountV3.sol); owner set only by initialize, beacon owner zero; execute only from v0.9, which refuses a caller with code."
+  claims: "a17abe306239a8924e0da733133d8a7100b1996ada0d95474a24199dda795a03"
 related: []
 ---
 
@@ -234,12 +240,10 @@ A 291-byte beacon proxy runs SphincsAccountV3 (0xc982e8f0d5160a8d7f6c1b43731e31e
 - value at block 26,690,000: 0.00 ETH + 1 priced token = $7
 - Ruled out: an ERC-1271 path for the owner: _isValidHybrid never asks the owner's account.
 - A side door for some tokens: a token whose permit asks the account by ERC-1271 can be moved by a permit the owner's wallet sends after vouching. ETH and tokens without such a permit have none.
-- Three more accounts on v0.9 run this code, each with its own owner: 0x880c1fc42c2e00026ccb7dee5318986f972abc50, 0x12abddb57fd22d7b67446423f3b7aedc019c2fed, 0xd94d3570f0d7c33e1c471da442a6706e360cfe74. They hold 0.0035 ETH together.
-
-### Questions
-
-- Is Qrypto, the name in the storage slot, the team to contact? The source names no author or site.
+- Copies: XATU lists four accounts with this beacon proxy code up to block 26,690,000, all from factory 0x8fc835c0; at the block each names beacon 0x7ceb7e49: this one, 0x880c1fc42c2e00026ccb7dee5318986f972abc50, 0x12abddb57fd22d7b67446423f3b7aedc019c2fed and 0xd94d3570f0d7c33e1c471da442a6706e360cfe74, each with its own owner.
+- The team stays not established: the source names no author or site, and qrypto in the storage name is a lead for outreach only. The finding does not rest on it.
 
 ### History
 
 - 2026-12-24: found in the list of accounts on EntryPoint v0.9 (#5022).
+- 2026-12-24: confirmed (#5054); copies 1 to 4; the team question closed.

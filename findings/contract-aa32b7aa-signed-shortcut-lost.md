@@ -2,7 +2,7 @@
 id: contract-aa32b7aa-signed-shortcut-lost
 format: 2
 title: Account owner loses signed operations once its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner's account takes real code; it can still call execute directly.
 category: migration-notice
@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0xaa32b7aaa0de16e0bddc7b59020e74cdf310e0ea#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0x4ccc550118788a08d90dec7733aa0f70df064a2a8d6eb76e0d37f0318d1097e9'
   upgradeable: 'no'
   admin: '0xb451d93eb2d08c08cf75fc7add154d2e4347d78d'
 value:
@@ -146,7 +146,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a6f0-05e7-71fa-81ca-a0f92f2499c8, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner is a constant of the code; v0.9 handleOps reverts Reentrancy() for a caller with code, so the owner cannot self-bundle; execute takes the owner's direct call (owner-direct)."
+  claims: "942551bc7781cc85a4ac19b995e775f04861483ab029d9e1b374ec5e8ee7c929"
 related: []
 ---
 
@@ -173,12 +179,10 @@ Unverified, 2,724 bytes, five functions: validateUserOp, owner, entryPoint, ep a
 - owner() at block 26,690,000: 0xb451d93eb2d08c08cf75fc7add154d2e4347d78d
 - Sourcify and Etherscan for 0xaa32b7aaa0de16e0bddc7b59020e74cdf310e0ea: not verified
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
-- One more account on v0.9 runs this code with the same owner: 0x541c7d4f3eb786655b7c0f0ac6e367947010cd11.
-
-### Questions
-
-- Who holds the owner key? Nothing on chain names it.
+- Copies: XATU lists two accounts with this code up to block 26,690,000, this one and 0x541c7d4f3eb786655b7c0f0ac6e367947010cd11; both have code at the block, and the owner is a constant of the code, so they share it.
+- Who holds the owner key stays not established: the owner deployed both accounts, and nothing on chain names it. The finding does not rest on it.
 
 ### History
 
 - 2026-12-24: found in the list of accounts on EntryPoint v0.9 (#5022).
+- 2026-12-24: confirmed (#5054); copies 1 to 2; the owner-key question closed.

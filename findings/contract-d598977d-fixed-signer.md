@@ -2,7 +2,7 @@
 id: contract-d598977d-fixed-signer
 format: 2
 title: "Stakers' MUMUBIT tokens are locked if the signer takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A staker leaves only with a signature from one fixed key, and even the team's withdrawal can't touch the stakes."
 category: migration-notice
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-locked
 unfixed: third-party
-action: "Sign every open withdrawal before the signer's account takes real code, and pay those stakes out."
+action: "Keep the signer's account free of code until every stake has been withdrawn: a withdrawal is checked when it runs."
 evidence_level: bytecode
 checks:
 - id: "real"
@@ -45,6 +45,7 @@ checks:
   - what
   - evidence-1
   - justification
+  - action
 - id: "altered"
   call: "0xd598977d477593f29531225dd16e132b90b04724"
   data: "0xadeccf3c000000000000000000000000000000000000000000000000000001a1549fb7d4306644030a7fbb38f8dd4249ec29597e6bd2f509215b83bee8fd7e11df60ed8200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000098509e66fbf5a68d18ebb01dc4a52ce020fc8d1f00000000000000000000000000000000000000000000021e19e0c9bab2400000000000000000000000000000000000000000000000000000000000000000016d00000000000000000000000000000000000000000000000000000000000000412963c0659a12f2f0630400e4854496b3cb37b2fde7a0620fab3a10ab7eba523055ce0eefef60cf2747cdfc46c48bc148f422e7169a1fb7c9d83ec9b70571e9d31c00000000000000000000000000000000000000000000000000000000000000"
@@ -56,6 +57,7 @@ checks:
   - what
   - evidence-1
   - justification
+  - action
 - id: "other-key"
   call: "0xd598977d477593f29531225dd16e132b90b04724"
   data: "0xadeccf3c000000000000000000000000000000000000000000000000000001a1549fb7d4306644030a7fbb38f8dd4249ec29597e6bd2f509215b83bee8fd7e11df60ed8200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000098509e66fbf5a68d18ebb01dc4a52ce020fc8d1f00000000000000000000000000000000000000000000021e19e0c9bab2400000000000000000000000000000000000000000000000000000000000000000016d0000000000000000000000000000000000000000000000000000000000000041604bd79f93a16bb043b288f2b470ce3050804ffa97f9dbd8c2012df169e57f7d256e0f15e40812ee464d2ec3b37d0de00f7fb27a14c8fdef0a85ae9b5847a06d1b00000000000000000000000000000000000000000000000000000000000000"
@@ -121,6 +123,14 @@ checks:
   - what
   - project
   - notes
+- id: "symbol"
+  call: "0x98509e66fbf5a68d18ebb01dc4a52ce020fc8d1f"
+  fn: "symbol()(string)"
+  is: "MCTP"
+  says: "the staked token's symbol"
+  for:
+  - what
+  - evidence-3
 - id: "withdrawer"
   call: "0xd598977d477593f29531225dd16e132b90b04724"
   fn: "withdrawAddress()(address)"
@@ -172,13 +182,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a6f0-05e7-71fa-81ca-a0f92f2499c8, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: slot 0x13 decides the signer (key-slot) and is only loaded in the code; withdrawFunds refuses the stakes (no-rescue); the replayed withdrawal fails with one digit changed."
+  claims: "90c8f10adb8a1950c81bececbed4e5d093478578724c456dc67cde1bd813216a"
 related: []
 ---
 
 ## What happens
 
-Holders stake MUMUBIT tokens here for a year. To leave, a staker sends a withdrawal that one fixed account has signed. No function changes that account. If it takes real code, no withdrawal passes, and the remaining stakes are locked: the team's own withdrawal cannot reach them.
+Holders stake MUMUBIT (MCTP) tokens here. To leave, a staker sends a withdrawal that one fixed account has signed. No function changes that account. If it takes real code, no withdrawal passes, and the remaining stakes are locked: the team's own withdrawal cannot reach them.
 
 ## Evidence
 
@@ -208,3 +224,4 @@ adeccf3c(uint256,uint256,bytes,address,uint256,uint256), sent by the staker, rec
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: confirmed (#5054); the stake period dropped from What happens (no check reads it); the token's symbol checked. The signer's slot 0x13 is only loaded in the runtime code (two SLOADs), never stored.
