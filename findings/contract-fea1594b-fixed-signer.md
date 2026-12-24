@@ -2,7 +2,7 @@
 id: contract-fea1594b-fixed-signer
 format: 2
 title: "Hyperlane module stops if three of six fixed validators take real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Its six validators are fixed in its code; if three take real code, none passes; recipients can't make them vouch."
 category: migration-notice
@@ -181,12 +181,85 @@ checks:
   for:
   - what
   - justification
+- id: route-scan
+  ref: https://github.com/skylenet/pq-chain-analysis/blob/8ce174bbdb7ee78ae7527d79de1295b720f4abfa/routes-4983.json
+  says: the recipients of this module's verified messages in blocks 26,046,000-26,696,000 and which of their ISM trees name
+    it at block 26,690,000
+  for:
+  - notes
+- id: route-ism
+  call: '0x0720747cfc571579f4d182c394dea62fc16914b6'
+  fn: interchainSecurityModule()(address)
+  is: '0x1adc1a2e95342a6d5ce16cc6da42a9681edeb686'
+  says: the route names its own security module
+  for:
+  - notes
+- id: route-step-1
+  call: '0x1adc1a2e95342a6d5ce16cc6da42a9681edeb686'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x030000107c0000009200000000000000000000000072659380a4e247fd14a0694f4144d099831e499e000000010000000000000000000000000720747cfc571579f4d182c394dea62fc16914b60000000000000000000000000458bc3d88ba8c8bb82c9bbdc69d2d77500fdef10000000000000000000000000000000000000000000000a79dc88f7fb0de7479'
+  is:
+  - - '0xb1a9acc818d937a01eefaf9568bb8c71b9f6a007'
+    - '0xde43714400a92f6d9895f6aee5fa24b6de7b9a05'
+  - 1
+  says: the module's tree includes 0xde43714400a92f6d9895f6aee5fa24b6de7b9a05 for this origin
+  for:
+  - notes
+- id: route-step-2
+  call: '0xde43714400a92f6d9895f6aee5fa24b6de7b9a05'
+  fn: route(bytes)(address)
+  args:
+  - '0x030000107c0000009200000000000000000000000072659380a4e247fd14a0694f4144d099831e499e000000010000000000000000000000000720747cfc571579f4d182c394dea62fc16914b60000000000000000000000000458bc3d88ba8c8bb82c9bbdc69d2d77500fdef10000000000000000000000000000000000000000000000a79dc88f7fb0de7479'
+  is: '0x9890de74337228ffbef0a4d512ea1e77d8e97d61'
+  says: the routing module sends this origin to 0x9890de74337228ffbef0a4d512ea1e77d8e97d61
+  for:
+  - notes
+- id: route-step-3
+  call: '0x9890de74337228ffbef0a4d512ea1e77d8e97d61'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x030000107c0000009200000000000000000000000072659380a4e247fd14a0694f4144d099831e499e000000010000000000000000000000000720747cfc571579f4d182c394dea62fc16914b60000000000000000000000000458bc3d88ba8c8bb82c9bbdc69d2d77500fdef10000000000000000000000000000000000000000000000a79dc88f7fb0de7479'
+  is:
+  - - '0x123039db6c480f8383e2c6bc6e164233aac94f88'
+    - '0x5777ee08c03e71a7381166d263bd67319a323adf'
+  - 2
+  says: the module's tree includes 0x5777ee08c03e71a7381166d263bd67319a323adf for this origin
+  for:
+  - notes
+- id: route-step-4
+  call: '0x5777ee08c03e71a7381166d263bd67319a323adf'
+  fn: route(bytes)(address)
+  args:
+  - '0x030000107c0000009200000000000000000000000072659380a4e247fd14a0694f4144d099831e499e000000010000000000000000000000000720747cfc571579f4d182c394dea62fc16914b60000000000000000000000000458bc3d88ba8c8bb82c9bbdc69d2d77500fdef10000000000000000000000000000000000000000000000a79dc88f7fb0de7479'
+  is: '0xfd9ec80e89fbaaa1a7c6821e87da88161e7545be'
+  says: the routing module sends this origin to 0xfd9ec80e89fbaaa1a7c6821e87da88161e7545be
+  for:
+  - notes
+- id: route-step-5
+  call: '0xfd9ec80e89fbaaa1a7c6821e87da88161e7545be'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x030000107c0000009200000000000000000000000072659380a4e247fd14a0694f4144d099831e499e000000010000000000000000000000000720747cfc571579f4d182c394dea62fc16914b60000000000000000000000000458bc3d88ba8c8bb82c9bbdc69d2d77500fdef10000000000000000000000000000000000000000000000a79dc88f7fb0de7479'
+  is:
+  - - '0x1c8a2768a58e9761a6b45b7f771502588557301e'
+    - '0xfea1594bca6a3a73f1721bb33276ae2707d04ee1'
+  - 1
+  says: the module's tree includes 0xfea1594bca6a3a73f1721bb33276ae2707d04ee1 for this origin
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 6 validators and threshold 4 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block."
+  claims: "6642292f0fe9a1be5d9fda4b53d4964470fc95ac8a062c146980109ea7494d29"
 related: []
 ---
 
@@ -218,10 +291,9 @@ The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,382,360.
 
-### Questions
-
-- Which routes name this module now, and which team runs them? The recipient of the re-run message is only one of them.
+- Route check: Routes naming it at the block: 0x0720747cfc571579f4d182c394dea62fc16914b6. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: second reading: routes named at block 26,690,000; confirmed.

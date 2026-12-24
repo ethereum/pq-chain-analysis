@@ -2,7 +2,7 @@
 id: contract-fd2fa988-fixed-signer
 format: 2
 title: "Hyperlane module refuses messages if the one fixed validator takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Its one validator is fixed in its code; if it takes real code, no message passes and recipients can't make it vouch."
 category: migration-notice
@@ -151,12 +151,44 @@ checks:
   for:
   - what
   - justification
+- id: route-scan
+  ref: https://github.com/skylenet/pq-chain-analysis/blob/8ce174bbdb7ee78ae7527d79de1295b720f4abfa/routes-4983.json
+  says: the recipients of this module's verified messages in blocks 26,046,000-26,696,000 and which of their ISM trees name
+    it at block 26,690,000
+  for:
+  - notes
+- id: route-ism
+  call: '0xf8aaed754cc3d55b8fe2d87aaf9768ef20f9b099'
+  fn: interchainSecurityModule()(address)
+  is: '0x57e3822e6066b7e004c7585dbeae9ff931c0292c'
+  says: the route names its own security module
+  for:
+  - notes
+- id: route-step-1
+  call: '0x57e3822e6066b7e004c7585dbeae9ff931c0292c'
+  fn: modulesAndThreshold(bytes)(address[],uint8)
+  args:
+  - '0x03000000150000f16b0000000000000000000000000ba5c0bfd034639330d2cf9dbad354d8dbc2d33500000001000000000000000000000000f8aaed754cc3d55b8fe2d87aaf9768ef20f9b099000000000000000000000000366a137132e8105f9ce49a707eb5f69534a617330000000000000000000000000000000000000000000000000000000012c684c0'
+  is:
+  - - '0xd607b58d15405fcf5bc8557e9bde52736c1158c3'
+    - '0xfa7a4719503f74974fdefddcf2d4febdbcbc403b'
+    - '0xfd2fa988d7a364fdc1b9b8f9a0c45583ab905168'
+  - 3
+  says: the module's tree includes 0xfd2fa988d7a364fdc1b9b8f9a0c45583ab905168 for this origin
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 1 validators and threshold 1 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block."
+  claims: "4865bcf20fcdd47e0dc2e9f98f85c79de7775f843aa73bdf51ec2edefb1863b1"
 related: []
 ---
 
@@ -188,10 +220,9 @@ The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,597,808.
 
-### Questions
-
-- Which routes name this module now, and which team runs them? The recipient of the re-run message is only one of them.
+- Route check: Routes naming it at the block: 0xf8aaed754cc3d55b8fe2d87aaf9768ef20f9b099. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
