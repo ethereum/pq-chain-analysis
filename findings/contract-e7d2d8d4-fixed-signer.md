@@ -2,7 +2,7 @@
 id: contract-e7d2d8d4-fixed-signer
 format: 2
 title: Wallets lose this gas sponsor once its fixed signing key has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each sponsored operation needs one fixed key's signature; with real code there, none passes until the owner upgrades
   it.
@@ -38,7 +38,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5eb-6b98-75ee-910a-d1f197cedabd, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Key fixed (constant; only an owner upgrade changes it); checks re-run at the block show the signature decides validation, and it runs only in ERC-4337 validation, so no-vouch holds."
+  claims: "289db105a1975d603eaefa32f789e1a68597194cc4c66955c92a7926d8d53516"
 related: []
 unfixed: no-vouch
 checks:
@@ -214,3 +220,4 @@ validatePaymasterUserOp (0xf465c77e) takes calls only from EntryPoint v0.6 (0x5f
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-23: read for #4919: the decompiled code, and calls at the block. Filed as no-vouch, the label the lead chose on #4919.
+- 2026-12-24: confirmed for #4991 by a reader outside the finder's sessions: facts and checks re-read at the block, the decompiled or verified code read for any function that writes the key, and the path read as ERC-4337 validation only.
