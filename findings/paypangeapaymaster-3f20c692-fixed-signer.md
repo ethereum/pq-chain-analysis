@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Key fixed (immutable set only in the constructor); checks re-run at the block show the signature decides validation, and it runs only in ERC-4337 validation, so no-vouch holds."
   claims: "5e0e93e7ab60a53d42e541cc534eabf3349841d87f7aeb4fc4744f389d2f6837"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only family and copies changed: the address runs one of the six codes of study family c24b5a05c34850eed31fc7c31f4a893f, and the family's list has 27 addresses in use at the card's block, this one among them. Every other claim is as confirmed in #5016, and all checks re-ran ok at the block."
+  claims: "d72e4e5107bc9385437e21ad2a8b72f9f4060d670ceb071f746135bfb9ce457d"
 related: []
 unfixed: no-vouch
 checks:

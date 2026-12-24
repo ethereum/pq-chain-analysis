@@ -2,7 +2,7 @@
 id: contract-a91f07f8-fixed-signer
 format: 2
 title: Paymaster stops sponsoring gas if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Validation needs the fixed signer's signature; if that account takes real code, the paymaster stops
   sponsoring gas.
@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm fixed signer 0xec825984, validatePaymasterUserOp with ecrecover, EntryPoint deposit, no setter/upgrade/ERC-1271; PQ-17 no-vouch fits."
   claims: "9ad303cad3cf9fc0c6f9897248f68d217a317d8b31538efb649d489ff9cbb409"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The paymaster recovers the operation's paymaster signature with ecrecover in validatePaymasterUserOp and requires the fixed signer 0xec825984, an account without code; signer() is pure and no setter, upgrade or ERC-1271 path exists. Validation runs inside a bundler's handleOps on EntryPoint v0.8, so the signer isn't the sender: by the owner's ruling of 2026-12-23 a paymaster's verifier is no-vouch. The owner withdraws the 0.0725 ETH deposit by a direct call, so nothing is locked: liveness, INFORMATIONAL. family 0xbd3365a0 and copies 2 match its list with contract-494ca978."
+  claims: "318d2cb8eede8aa11bf4d3ff49ae4b36b790f81d068ee29ba12255e1b64b9bf5"
 related: []
 ---
 
@@ -176,3 +182,4 @@ The 4,377-byte paymaster returns signer() 0xEC825984 and owner() 0x8c5EE3f9 (EOA
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: copies set to 2 with family 0xbd3365a0db2d3d37a1c50a77f04b071f4bb51a84f760fa7641c2e4b042f304cd, the published list for #4991: contract-494ca978 runs the same code at the block.
+- 2026-12-24: confirmed by the lead (#5035): its list with contract-494ca978 names it (family `0xbd3365a0…`, copies 2); a paymaster's verifier is `no-vouch` (the owner's ruling of 2026-12-23).
