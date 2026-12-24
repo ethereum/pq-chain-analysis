@@ -4,8 +4,7 @@ format: 2
 title: Swivel makers lose order fills if their account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The taker sends initiate, so a maker whose account takes real code cannot vouch; its funds stay in
-  its wallet.
+justification: 'Breaks only for makers with real code; the taker sends and loses the fill, so it calls the maker''s wallet first.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -24,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell makers to fill or cancel their orders before their account takes real code; a taker sends initiate
   and exit.
 evidence_level: source
@@ -90,6 +88,12 @@ checks:
   says: cancel is the maker's own call and only cancels
   for:
   - notes
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -127,12 +131,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validOrderHash requires ecrecover to equal o.maker; the taker sends initiate/exit; cancel is the maker's own call; checks pass."
   claims: "d7c5fbeae35948e9d060df45e3f48cfb1ba1ded4aa30543c43c0dce046ac3e72"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the taker sends initiate or exit and loses the fill when the maker's signature fails, so it calls the maker's wallet first."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. initiate has no caller gate; the taker sends and loses the fill if the maker's signature fails, so it can call the maker's wallet first: covered."
+  claims: "23c27a9fdc321e0901fcaa67d958f766000fe751cbb3e379427bbf8c9089ead4"
 related: []
 ---
 
 ## What happens
 
-Makers sign orders that a taker fills through initiate or exit. validOrderHash recovers the maker with ecrecover and requires the recovered address to equal the order's maker. The taker sends, so a maker whose account takes real code cannot vouch and its orders stop filling.
+Makers sign orders that a taker fills through initiate or exit. validOrderHash requires the recovered address to equal the order's maker. The taker sends and loses the fill if that check fails, so it can call the maker's wallet first, which vouches.
 
 ## Evidence
 
@@ -144,7 +159,7 @@ Makers sign orders that a taker fills through initiate or exit. validOrderHash r
 
 ### Mechanism
 
-initiate and exit loop the supplied orders and route each to an internal initiate or exit function, which first calls validOrderHash. validOrderHash requires the order not cancelled, its expiry at or after the block timestamp, and o.maker == Sig.recover(Hash.message(domain, hash), c). Sig.recover returns ecrecover(h, v, r, s). The taker is msg.sender and the order moves tokens between msg.sender and o.maker through transferFrom on their own wallets. A maker whose account has real code cannot run its code in the taker's transaction to vouch; ecrecover returns no address and the fill reverts, so its signed orders stop filling while its assets stay in its wallet. cancel requires msg.sender == o.maker and only cancels.
+initiate and exit loop the supplied orders and route each to an internal initiate or exit function, which first calls validOrderHash. validOrderHash requires the order not cancelled, its expiry at or after the block timestamp, and o.maker == Sig.recover(Hash.message(domain, hash), c). Sig.recover returns ecrecover(h, v, r, s). The taker is msg.sender and the order moves tokens between msg.sender and o.maker through transferFrom on their own wallets. A maker with real code recovers as no address and the fill reverts while its assets stay in its wallet. The taker loses that fill, so it can call the maker's wallet first, whose code vouches. cancel requires msg.sender == o.maker and only cancels.
 
 ### Checks
 
@@ -158,3 +173,4 @@ initiate and exit loop the supplied orders and route each to an internal initiat
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5000: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/: the taker sends initiate or exit and loses the fill when the maker's signature fails, so it calls the maker's wallet first.

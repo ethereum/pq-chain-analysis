@@ -4,8 +4,7 @@ format: 2
 title: A resource-lock session key stops validating once its account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only when a session key's account takes real code; the wallet can enable a new key
-  first.
+justification: 'Breaks only for a session key with real code; the wallet enables another, or its holder bundles its own operation.'
 category: migration-notice
 pattern: PQ-17
 study:
@@ -51,8 +50,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: own-key, other-key and no-recovery show validateUserOp accepts only the wallet's stored key by plain ecrecover; enable-key passes from the wallet; no vouch can run before validation."
   claims: "a7ed53b3b686f26670007595ce4cb74c0a904936d2c1c2a3f3dc5cf092c9013d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the wallet enables another session key by its own call, and the key's holder can bundle its own operation, so its wallet vouches first."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The wallet enables another session key by its own call (enable-key), and the key's holder can send handleOps itself on EntryPoint v0.7: covered."
+  claims: "03aa81a1a5621c8fb2584ec48b58534383dafada77ad39bfe812be020f043bdd"
 related: []
-unfixed: no-vouch
 checks:
 - id: installed
   call: "0x19635c3d0e42b9c968966e9f17135ea1cfa151a7"
@@ -132,10 +141,39 @@ checks:
   for:
   - what
   - notes
+- id: "account-code"
+  storage: "0x19635c3d0e42b9c968966e9f17135ea1cfa151a7"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x00000000000000000000000062fdd1382b0182f2cc40badea6e5de0ccb2d6488"
+  says: "that account runs the code at 0x62fdd138"
+  for:
+  - notes
+- id: "entrypoint"
+  bytecode: "0x62fdd1382b0182f2cc40badea6e5de0ccb2d6488"
+  has: "71727de22e5e9d8baf0edac6f37da032"
+  says: "the account's code names EntryPoint v0.7"
+  for:
+  - what
+  - justification
+- id: "handleops-open"
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "EntryPoint v0.7 takes handleOps from a caller with code"
+  for:
+  - what
+  - justification
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
 ---
 ## What happens
 
-Resource-lock wallets install this module to let a session key act within a scoped policy. Validation recovers the operation's signature with plain ECDSA and accepts only the session key stored for the calling wallet. Once that key's account takes real code, the wallet's session-key operations stop.
+Resource-lock wallets install this module to let a session key act within a policy. Validation accepts only an ECDSA signature of a key stored for the wallet. If that key's account takes real code, the wallet can enable another, or its holder sends the operation itself and vouches first.
 
 ## Evidence
 
@@ -151,8 +189,7 @@ console2 logging compiled in). Its validateUserOp recovers `toEthSignedMessageHa
 `ECDSA.recover` (the precompile, no ERC-1271 branch) and requires the recovered address to equal the stored session
 key (lines 422–429). The wallet enables a new session key by its own call (line 189), up to 10 keys per wallet (line 227); removing a key is
 gated until the lock's tokens are claimed or the key expires (lines 259–275), but adding a fresh key first is
-enough, and the old key lapses at its `validUntil`. The check runs where the key's code cannot have run first, so
-no vouch helps (`unfixed: no-vouch`). Related cards cover other deployed builds of this module
+enough, and the old key lapses at its `validUntil`. The holder of a key with real code can send handleOps itself on EntryPoint v0.7, so its wallet runs first and vouches. Related cards cover other deployed builds of this module
 (credibleaccountmodule-566f9d69, credibleaccountmodule-c34d2e2d); this address runs its own estimation build, so it
 is carded on its own.
 
@@ -170,3 +207,4 @@ is carded on its own.
   XATU logs).
 - 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0x19635c3d0e42b9c968966e9f17135ea1cfa151a7 (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.
 - 2026-12-22: #3908: the source checks are replaced by calls and bytecode reads, because CI has no key for Etherscan, the only site with the mainnet source. What the card claims is the same.
+- 2026-12-24: #5000: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/: the wallet enables another session key by its own call, and the key's holder can bundle its own operation, so its wallet vouches first.

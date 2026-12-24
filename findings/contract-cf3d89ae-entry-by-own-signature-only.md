@@ -4,8 +4,7 @@ format: 2
 title: Gasless deposits stop when a user's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: A relayer holding the relayer role sends the deposit; a user whose account takes real code cannot
-  vouch.
+justification: 'A relayer role sends the deposit and takes no fee from it, so a user whose account has real code cannot vouch.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -101,6 +100,28 @@ checks:
   - evidence-3
   - justification
   - what
+- id: "dai-in"
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000034857510783b56d714f45e19c4def608f5397471", "0x000000000000000000000000cf3d89aedd07ee94e5c45037581744e2d9f0b9fc"]
+  from: 25106058
+  to: 25106058
+  count: 1
+  says: "a deposit takes 150 DAI from the user"
+  for:
+  - what
+  - justification
+- id: "dai-out"
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000cf3d89aedd07ee94e5c45037581744e2d9f0b9fc", "0x000000000000000000000000aa7a195d69327a894eeb969d3bcb89116fc78a14"]
+  from: 25106058
+  to: 25106058
+  count: 1
+  says: "the same 150 DAI goes on to the deposit contract"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -135,12 +156,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deposit requires the relayer role (sender-role, role) and recovers the user via ecrecover (ecrecover); a non-relayer caller reverts with AccessControlUnauthorizedAccount, so the signer need not and cannot send it: no-vouch holds, no other card covers this address"
   claims: "8c876d6d4fd7bc9eb12bc718a7a178b1bc6f298845e7e88ab5e19c3ceb067fb2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. Only a relayer role sends the deposit and the user's whole amount is passed on (dai-in, dai-out), so the sender's side earns nothing: no-vouch stays."
+  claims: "f19f01c6ce73e3fad4cdea8fbd9cb81905ae34d104600dbfe67d462fed66a235"
 related: []
 ---
 
 ## What happens
 
-The deposit function 0x3d25a0fb requires the relayer role and recovers the user's signature with ecrecover; a 7702 delegation still works. The relayer sends the call and takes the user's DAI by permit and transferFrom, so the signer cannot vouch.
+The deposit function 0x3d25a0fb requires the relayer role and recovers the user's signature with ecrecover. The relayer sends the call, which takes the user's DAI and passes the whole amount on, so it earns nothing and the user's wallet cannot vouch first. A 7702 delegation still works.
 
 ## Evidence
 
@@ -162,9 +189,11 @@ Unverified code at 0xcf3d89ae (8,460 bytes). It is an AccessControl contract (se
 - Ruled out: Re-checked signature (PQ-15): the signature is checked in the same call that takes the tokens.
 - Ruled out: Fixed gas (PQ-14): the ecrecover call forwards all remaining gas (ecrecover).
 - Ruled out: An admin fix: the role admin can change roles but not the signature check; the action names the fix.
+- Fees (XATU): in all 102 deposits the DAI passed on equals the DAI taken, from 29 users to one contract, 0xaa7a195d. Its event carries the number 369, PulseChain's chain id, so it looks like a bridge deposit; that contract is unverified.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: unfixed third-party -> no-vouch, after parithosh's second reading on #4221 (the lead's interim rule, #209 15:00)
+- 2026-12-24: #5000: re-judged by the owner's sender ruling: the relayer that sends the deposit earns nothing, so no-vouch stays.

@@ -4,8 +4,7 @@ format: 2
 title: Fanverse sellers lose sales if their account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The buyer sends primaryBuy, so a seller whose account takes real code cannot vouch; the seller loses
-  only the sale.
+justification: 'Breaks only for sellers with real code; the buyer sends and loses the NFT, so it calls the seller''s wallet first.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -25,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell sellers to finish their sales before their account takes real code; the buyer sends each purchase.
 evidence_level: source
 checks:
@@ -163,6 +161,12 @@ checks:
   says: detailsNFT[0] is unset
   for:
   - notes
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -193,12 +197,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Proxy slot holds Fanverse; primaryBuy recovers minter and lister with ecrecover and requires nftOwner; the buyer sends and pays, so the seller cannot vouch; checks pass."
   claims: "48ea3cc563d578d19b4d928ad6f2323ec0de1ccf1af428e49780c57bf7170384"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the buyer sends the purchase and loses the NFT when the seller's signature fails, so it calls the seller's wallet first."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The buyer sends and pays for primaryBuy and loses the NFT if the seller's signature fails, so it can call the seller's wallet first: covered."
+  claims: "9f853d51cbabddd1ac5855db6b02352fea833dbf7be8d6168c1f4ebf211d8844"
 related: []
 ---
 
 ## What happens
 
-Sellers sign vouchers that let a buyer mint and buy their NFTs here. primaryBuy recovers the minter and lister signatures with ECDSA and requires each to equal the voucher's nftOwner. The buyer sends the purchase, so a seller whose account takes real code cannot vouch and loses only the sale.
+Sellers sign vouchers that let a buyer mint and buy their NFTs here. primaryBuy recovers the minter and lister signatures with ECDSA and requires each to equal the voucher's nftOwner. The buyer sends the purchase and loses it if that fails, so it can call the seller's wallet first.
 
 ## Evidence
 
@@ -210,7 +225,7 @@ Sellers sign vouchers that let a buyer mint and buy their NFTs here. primaryBuy 
 
 ### Mechanism
 
-The proxy 0x09732ea4 reads its implementation from the slot keccak256("com.heftyverse.proxy.implementation"), which holds 0x0ddadcc6 (Fanverse). primaryBuy calls fixBuyFlow, which checks that the token id is unminted and the counter unused, then verifyMinter and verifyLister: each calls ECDSAUpgradeable.recover, an ecrecover call, and requires the result to equal the voucher's nftOwner. The caller is the buyer and pays msg.value to the lister (the seller). A seller whose account has real code recovers no address, so primaryBuy reverts; the buyer's transaction cannot run the seller's code first to vouch. primaryAuctionWinner has the same seller check (signer == seller.owner) and requires the buyer signature to equal msg.sender. No function lists or sells an item for a seller without a voucher signature. Token id 0 and counter 0 are unused at the block, so a seller can sign a voucher for that pair.
+The proxy 0x09732ea4 reads its implementation from the slot keccak256("com.heftyverse.proxy.implementation"), which holds 0x0ddadcc6 (Fanverse). primaryBuy calls fixBuyFlow, which checks that the token id is unminted and the counter unused, then verifyMinter and verifyLister: each calls ECDSAUpgradeable.recover, an ecrecover call, and requires the result to equal the voucher's nftOwner. The caller is the buyer and pays msg.value to the lister (the seller). A seller whose account has real code recovers no address, so primaryBuy reverts; the buyer loses the purchase, so it can call the seller's wallet first, whose code vouches. primaryAuctionWinner has the same seller check (signer == seller.owner) and requires the buyer signature to equal msg.sender. No function lists or sells an item for a seller without a voucher signature. Token id 0 and counter 0 are unused at the block, so a seller can sign a voucher for that pair.
 
 ### Checks
 
@@ -224,3 +239,4 @@ The proxy 0x09732ea4 reads its implementation from the slot keccak256("com.hefty
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5000: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/: the buyer sends the purchase and loses the NFT when the seller's signature fails, so it calls the seller's wallet first.

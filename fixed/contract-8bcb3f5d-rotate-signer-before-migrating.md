@@ -4,8 +4,7 @@ format: 2
 title: A policy session key stops validating once that key's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only when the session key's account takes real code; the account can set a new key
-  first.
+justification: 'Breaks only for a session key with real code; the account replaces it, or its holder bundles its own operation.'
 category: migration-notice
 pattern: PQ-17
 study:
@@ -45,8 +44,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: module installed as a validator on a live account (isModuleInstalled true at the block); the key is recovered with plain ECDSA inside validateUserOp, where no vouch can be set (unfixed: no-vouch); every check re-ran ok on the node; INFORMATIONAL migration notice per the protocol-change rubric; no duplicate card for this address and pattern"
   claims: "10980187c03b3d4ea6fd4289920db79eb748dcf9fb236f45eecd8f1b7e8b567d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the account replaces the session key by its own call, and the key's holder can bundle its own operation, so its wallet vouches first."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The account stores and replaces the session key by its own call (set-selector), and the key's holder can send handleOps itself on EntryPoint v0.7: covered."
+  claims: "9f0a2c1f3e50684b7dcf4aac30c099c52e0dd11cf94ce971c63ac3852613fdaf"
 related: []
-unfixed: no-vouch
 checks:
 - id: installed
   call: "0xe4cd29455d6a684658e5e5471a9a98950e2b8d3c"
@@ -79,10 +88,39 @@ checks:
   for:
   - what
   - notes
+- id: "account-code"
+  storage: "0xe4cd29455d6a684658e5e5471a9a98950e2b8d3c"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000bac849bb641841b44e965fb01a4bf5f074f84b4d"
+  says: "that account runs the code at 0xbac849bb"
+  for:
+  - notes
+- id: "entrypoint"
+  bytecode: "0xbac849bb641841b44e965fb01a4bf5f074f84b4d"
+  has: "71727de22e5e9d8baf0edac6f37da032"
+  says: "the account's code names EntryPoint v0.7"
+  for:
+  - what
+  - justification
+- id: "handleops-open"
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  data: "0x765e827f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "EntryPoint v0.7 takes handleOps from a caller with code"
+  for:
+  - what
+  - justification
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
 ---
 ## What happens
 
-Accounts install this validator to let a session key act within a spending policy. Validation recovers the operation's signature with plain ECDSA and accepts only the session key stored for the calling account. Once that key's account takes real code, the account's session-key operations stop.
+Accounts install this validator to let a session key act within a spending policy. Validation accepts only an ECDSA signature of the key stored for the account. If that key's account takes real code, the account can store another, or the key's holder sends the operation itself and vouches first.
 
 ## Evidence
 
@@ -96,7 +134,7 @@ validateUserOp (selector 0x97003203) requires the signature to carry a policy he
 signature, checks the policy hash stored for the calling account, recovers with the ecrecover precompile (the one
 staticcall) and requires the recovered address to equal the stored session key. The key and its policy are stored
 keyed by `msg.sender` (the account) with a session-id event, so the account sets and rotates the key by its own
-call. The check runs where the key's code cannot have run first, so no vouch helps (`unfixed: no-vouch`). The
+call. The holder of a key with real code can send handleOps itself on EntryPoint v0.7, so its wallet runs first and vouches. The
 module's error strings carry a KSV prefix (a session-key validator with policies); no verified source for this
 address is on the public sites, so the name is not established.
 
@@ -118,3 +156,4 @@ address is on the public sites, so the name is not established.
 - 2026-12-20: found by the ERC-7579 validator scan of #3845, read in #3855 (installed on 4 accounts by the block,
   XATU logs).
 - 2026-12-20: confirmed by a second reader (#3908): every fact and check re-run at block 26,660,000; the module is installed as a validator on account 0xe4cd29455d6a684658e5e5471a9a98950e2b8d3c (isModuleInstalled); its recovery runs in validateUserOp, where no vouch can be set.
+- 2026-12-24: #5000: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/: the account replaces the session key by its own call, and the key's holder can bundle its own operation, so its wallet vouches first.
