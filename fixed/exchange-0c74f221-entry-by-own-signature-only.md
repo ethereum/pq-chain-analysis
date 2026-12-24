@@ -4,8 +4,7 @@ format: 2
 title: DMEX futures traders whose accounts take real code can no longer trade
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only for traders with real code; the owner or an admin sends the trade, so their wallets cannot
-  vouch.
+justification: 'Breaks only for traders with real code; the exchange earns fees on trades it sends, so it calls their wallets first.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -25,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell traders to trade out or close before moving to real code; closeFuturesPosition works once settled,
   forceReleaseReserve after expiry.
 evidence_level: source
@@ -139,6 +137,47 @@ checks:
   says: the verified source names this contract as DMEX's
   for:
   - project
+- id: "fee-paid"
+  source: "0x0c74f22130c985fa02e7105d6095fb782e9eb08c"
+  file: "Exchange.sol"
+  line: 1332
+  has: "// send fee to feeAccount"
+  says: "each trade's fee is credited to feeAccount in the base exchange"
+  for:
+  - what
+  - justification
+- id: "fee-account"
+  call: "0x0c74f22130c985fa02e7105d6095fb782e9eb08c"
+  fn: "feeAccount()(address)"
+  is: "0x95445852148540acb6fcb9e39856d15f1c416381"
+  says: "feeAccount is the owner"
+  for:
+  - what
+  - justification
+- id: "fee-maker"
+  call: "0x0c74f22130c985fa02e7105d6095fb782e9eb08c"
+  fn: "makerFee()(uint256)"
+  is: "9999999999999990"
+  says: "the maker fee rate at the block is 1%"
+  for:
+  - what
+  - justification
+- id: "fee-taker"
+  call: "0x0c74f22130c985fa02e7105d6095fb782e9eb08c"
+  fn: "takerFee()(uint256)"
+  is: "9999999999999990"
+  says: "the taker fee rate at the block is 1%"
+  for:
+  - what
+  - justification
+- id: "fee-cap"
+  source: "0x0c74f22130c985fa02e7105d6095fb782e9eb08c"
+  file: "Exchange.sol"
+  lines: [545, 546]
+  has: "min(makerFee, tradeValues[9])"
+  says: "a trade is charged the fee the admin passes, capped at the contract rate"
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -177,12 +216,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: futuresTrade is onlyAdmin and checks ecrecover of maker and taker; the losing trader cannot vouch; closeFuturesPosition and forceReleaseReserve give signatureless exits, so PQ-21 and no-vouch."
   claims: "0f0551fdb1867d7c1318e0e519518d36681800a2a870fa1c8d3379ab76a1dde5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owner or an admin sends each trade and the owner's account is paid its fees, so that side loses by a failure and calls the trader's wallet first."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The admin side sends futuresTrade and the owner's fee account is paid up to 1% per side, so by the sender ruling the trader's wallet can vouch first: covered."
+  claims: "f00f3e58606e96187572cdf7aef638d19a3b07bc79fad4905a7c726a8f18cd62"
 related: []
 ---
 
 ## What happens
 
-Futures trades need both traders' ECDSA signatures and move balances in the base exchange. A trader whose account takes real code cannot trade; an EIP-7702 delegation works, but an owner or admin sends the call, so it cannot vouch. The last signature check is at block 8,988,766; its owner is live.
+Futures trades need both traders' ECDSA signatures and move balances in the base exchange. The owner or an admin sends them, and the fees go to the owner's account. That side loses if a signature fails, so it can call the trader's wallet first. The last signature check is at block 8,988,766.
 
 ## Evidence
 
@@ -194,7 +244,7 @@ Futures trades need both traders' ECDSA signatures and move balances in the base
 
 ### Mechanism
 
-futuresTrade (lines 426-1106) is onlyAdmin (lines 324-327: the caller is the owner or an admin). It builds the maker and taker order hashes (lines 468-469), recovers each eth-signed hash with ecrecover (lines 507, 514) and compares it with the maker and taker named in tradeAddresses; a mismatch logs INVALID_SIGNATURE and returns 0. After both pass, updateBalances (lines 1234-1335) opens, increases or reduces each trader's position and moves balances in the base exchange through its helpers (lines 1441-1468). No ERC-1271 check exists; the recovered address is compared directly. Under EIP-8151 an account with real code returns empty output from ecrecover (Solidity 0.4.25 clears the output slot, so it compares as address(0)); an EIP-7702 delegation still recovers. The owner or an admin sends futuresTrade and it calls neither trader, so the trader's code does not run first to vouch. Without a signature, closeFuturesPosition (lines 1501-1513) closes the caller's own position once the market is settled, and forceReleaseReserve (lines 1411-1435) releases a user's reserve after expiry and the inactivity period. State at the block: census 400 recoveries, last at block 8,988,766; owner 0x9544...6381 has no code and nonce 921; this address holds nothing (value $0); whether a market or position is open needs event logs and was not read.
+futuresTrade (lines 426-1106) is onlyAdmin (lines 324-327: the caller is the owner or an admin). It builds the maker and taker order hashes (lines 468-469), recovers each eth-signed hash with ecrecover (lines 507, 514) and compares it with the maker and taker named in tradeAddresses; a mismatch logs INVALID_SIGNATURE and returns 0. After both pass, updateBalances (lines 1234-1335) opens, increases or reduces each trader's position and moves balances in the base exchange through its helpers (lines 1441-1468). No ERC-1271 check exists; the recovered address is compared directly. Under EIP-8151 an account with real code returns empty output from ecrecover ; an EIP-7702 delegation still recovers. The owner or an admin sends futuresTrade; the fee, up to the rates at the block (1% a side), is credited to feeAccount, the owner (1332). The admin passes the fee in. Without a signature, closeFuturesPosition (lines 1501-1513) closes the caller's own position once the market is settled, and forceReleaseReserve (lines 1411-1435) releases a user's reserve after expiry and the inactivity period. State at the block: census 400 recoveries, last at block 8,988,766; owner 0x9544...6381 has no code and nonce 921; this address holds nothing (value $0).
 
 ### Checks
 
@@ -203,12 +253,12 @@ futuresTrade (lines 426-1106) is onlyAdmin (lines 324-327: the caller is the own
 - Ruled out: direct-path: closeFuturesPosition and forceReleaseReserve act on a position with no signature, so the signed trade is not the only exit; this is entry-by-own-signature-only (PQ-21), not own-signature-only-exit (PQ-16).
 - Ruled out: rechecked-later: both order signatures are checked in the same call that makes the trade; no later check.
 - Ruled out: breaks-by-itself: the ecrecover call forwards the remaining gas; no fixed gas amount is written in the source, and the dossier lists no replays.
-- Ruled out: path-closed: dormant, not closed: the census last recovery is block 8,988,766, the owner is an account without code with nonce 921, and onlyAdmin admits the owner.
 - Ruled out: funds held here: the address holds no ETH and no priced tokens at the block; traders' balances are in the base exchange (exchangeContract), whose own withdrawal paths are not this card.
-- Ruled out: third-party as the reason: the trader who signs is the one who loses, and the owner or an admin sends the checking call, so no-vouch applies under the 2026-12-21 interim.
+- Fees (XATU): 193 of the 198 trades in 153 batchFuturesTrade calls passed a fee; the five without one are one pair of accounts, blocks 8,955,535 to 8,955,539.
 - Ruled out: batchFuturesTrade (lines 1178-1232) is also onlyAdmin and loops over futuresTrade, so it checks the same trader signatures.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5000: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/: the owner or an admin sends each trade and the owner's account is paid its fees, so that side loses by a failure and calls the trader's wallet first.

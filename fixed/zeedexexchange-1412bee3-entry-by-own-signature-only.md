@@ -4,7 +4,7 @@ format: 2
 title: Zeedex traders can't trade through a relayer once their accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The relayer sends the match, so a trader can't vouch in it; naming itself as relayer matches only orders that do too.
+justification: 'Breaks only for traders with real code; the relayer sends each match and earns its fees, so calls their wallets first.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -23,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell traders to trade from an account without real code; one with an EIP-7702 delegation can still sign orders here.
 evidence_level: source
 checks:
@@ -200,6 +199,26 @@ checks:
   for:
   - action
   - what
+- id: "fee-line"
+  source: "0x1412bee3eb1b39d9f2b4e67d801b09f19cd91233"
+  file: "ZeedexExchange.sol"
+  line: 1241
+  has: "orderAddressSet.relayer,"
+  says: "the taker pays the match's total fee to the relayer"
+  for:
+  - what
+  - justification
+- id: "fee-paid"
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000093ff4adcbee0ec342261d5ccdc0a0b8e7f110c36", "0x000000000000000000000000d6ccbf26b837a71da7bfc40dedfbc7945ff4a146"]
+  from: 11796376
+  to: 11796376
+  count: 1
+  says: "the last match paid its fee in USDT to the relayer that sent it"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -248,12 +267,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lines 780-795, 868 and 894 and the four test matches show relayer-sent orders need the trader's ecrecover, self-relay needs both orders to name it, and the proxy lists the exchange."
   claims: "f143ee5441cf749c31b859b43bc1f683ead77fde2f4855e3684031633b267637"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the relayer sends each match and is paid its fees, so it loses by a failure and calls the trader's wallet first."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. Only the orders' relayer or its delegate sends a match, and the taker pays it the fees (fee-line, fee-paid), so by the sender ruling the trader's wallet can vouch first."
+  claims: "b7661a8a6e86fbca1b5cceda473d95293439aced2070b9acd2859101160d6cf0"
 related: []
 ---
 
 ## What happens
 
-Zeedex matches orders that traders sign, and only the relayer named in both orders, or its delegate, sends the match. A trader whose account takes real code can't vouch in the relayer's call, so its orders fail there. As its own relayer it can trade only if the other side names it too.
+Zeedex matches orders that traders sign, and only the relayer named in the orders, or its delegate, sends the match. The relayer is paid the trading fees, so it loses if a trader's signature fails and can call that trader's wallet first, which vouches.
 
 ## Evidence
 
@@ -265,9 +295,9 @@ Zeedex matches orders that traders sign, and only the relayer named in both orde
 
 ### Mechanism
 
-matchOrders requires canMatchOrdersFrom(orderAddressSet.relayer) (line 780): the caller is that relayer or a delegate it approved (424). It checks the taker's order (785) and every maker's order (795) with the same orderAddressSet; getOrderFromOrderParam copies its relayer into each order (894), hashOrder hashes it (326), and isValidSignature requires ecrecover to return the order's trader (156, 161, 868). A trader with real code recovers as nothing, and in the relayer's transaction its own code has not run first, so it can't vouch: `unfixed: no-vouch`.
+matchOrders requires canMatchOrdersFrom(orderAddressSet.relayer) (line 780): the caller is that relayer or a delegate it approved (424). It checks the taker's order (785) and every maker's order (795) with the same orderAddressSet; getOrderFromOrderParam copies its relayer into each order (894), hashOrder hashes it (326), and isValidSignature requires ecrecover to return the order's trader (156, 161, 868). A trader with real code recovers as nothing. The relayer is paid the match's fees (1238-1243), so it loses when that happens and can call the trader's wallet first, whose code vouches.
 
-A trader could name itself as relayer, send the match and vouch, but only against an order whose trader also signed it as relayer; an order that names the usual relayer fails with INVALID_ORDER_SIGNATURE. That depends on the other side, so it is not the signer sending the check itself (the interim ruling of 2026-12-21 on #209, and the lead's reading of ShakaDeal on #4196). cancelOrder is the trader's own call and only cancels.
+A trader could name itself as relayer, send the match and vouch, but only against an order whose trader also signed it as relayer; an order that names the usual relayer fails with INVALID_ORDER_SIGNATURE. cancelOrder is the trader's own call and only cancels.
 
 ### Checks
 
@@ -276,9 +306,11 @@ A trader could name itself as relayer, send the match and vouch, but only agains
 - Ruled out: an ERC-1271 path: isValidSignature calls ecrecover directly.
 - Ruled out: a direct call that trades without a signature: none; orders are signed off-chain.
 - Ruled out: a closed path: the token proxy 0xa6780e55 still lists this exchange, a fresh order with a future expiry is fillable, and getOrderInfo rejects only filled, expired and cancelled orders.
+- Fees (XATU): the relayer 0xd6ccbf26 ended with more of the quote token in all 65 successful matchOrders calls.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: #4470: corrected after two readings on #4330 (casparschwa, parithosh). The card said a trader can always vouch as its own relayer; the other order has to name it too. Now `unfixed: no-vouch`.
+- 2026-12-24: #5000: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/: the relayer sends each match and is paid its fees, so it loses by a failure and calls the trader's wallet first.

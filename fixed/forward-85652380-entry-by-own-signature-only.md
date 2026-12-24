@@ -4,8 +4,7 @@ format: 2
 title: Bid makers whose accounts take real code can no longer have new bids filled here
 status: candidate
 severity: INFORMATIONAL
-justification: Maker accounts with real code cannot sign bids; the seller sends each fill, so the maker cannot vouch
-  first.
+justification: 'Breaks only for bidders with real code; the seller sends and loses the sale, so it calls the bidder''s wallet first.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -25,8 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
-action: Tell bid makers that once their account has real code, new bids they sign cannot be filled here.
+action: 'Tell bid makers that once their account has real code, their bids fill here only after their wallet vouches.'
 evidence_level: source
 checks:
 - id: ecdsa
@@ -137,6 +135,12 @@ checks:
   says: 'Forward created four contracts: the Vault implementation and three vault clones'
   for:
   - notes
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -173,12 +177,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Each claim rests on a passing check: ECDSA recover of the order's maker, no ERC-1271, open fillBid paying the caller from the maker, validated only after a fill."
   claims: "ac7032020fc4fafc92c682080b94b31d908c2d8e39d68e7456c6213ca1c02a64"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the seller sends each fill and loses the sale when the maker's signature fails, so it calls the maker's wallet first."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. fillBid is open to any seller, who is paid the WETH and loses the sale if the maker's signature fails, so it can call the maker's wallet first: covered."
+  claims: "d57f3b2cc863fd576da0a3c5f289e4a192f4f459067fbe9038608641a09f3c9e"
 related: []
 ---
 
 ## What happens
 
-Forward fills a WETH bid only if ECDSA recovers its maker; the WETH leaves the maker's own wallet. The seller sends each fill, so the maker's code cannot run first to vouch. A maker whose account takes real code cannot place bids (an EIP-7702 delegation still works), but can cancel.
+Forward fills a WETH bid only if ECDSA recovers its maker; the WETH leaves the maker's own wallet. The seller sends each fill and loses the sale if that check fails, so it can call the maker's wallet first, which vouches. A maker can cancel without a signature.
 
 ## Evidence
 
@@ -189,14 +204,13 @@ Forward fills a WETH bid only if ECDSA recovers its maker; the WETH leaves the m
 
 ### Mechanism
 
-fillBid (Forward.sol 312-319) and fillBidWithCriteria (321-342) have no caller gate and call _fillBid (404-488). _fillBid takes the maker from the order in the call (408), requires that the maker has a vault (413-416) and an unexpired order, and, unless the order was already validated by an earlier fill, requires OpenZeppelin ECDSA.recover(eip712Hash, signature) == maker (429-434). It then pulls unitPrice * fillAmount WETH from the maker to msg.sender (446) and the ERC-721 or ERC-1155 token from msg.sender into the maker's vault (454-471), and only then marks the order validated (475). There is no ERC-1271 branch and no function that validates a bid without a signature. cancel (344-364) and incrementCounter (366-376) need only msg.sender, no signature. Under EIP-8151 a maker whose account has real code recovers nothing, so a bid it signs cannot be filled the first time; a partly filled ERC-1155 bid keeps filling, since the check is skipped once validated. The caller of fillBid is the seller, so the maker's own code does not run first to vouch. The maker's WETH stays in its own wallet, so nothing is locked. Its nonce of 5 shows the Vault implementation and three vault clones were created, so makers with vaults exist.
+fillBid (Forward.sol 312-319) and fillBidWithCriteria (321-342) have no caller gate and call _fillBid (404-488). _fillBid takes the maker from the order in the call (408), requires that the maker has a vault (413-416) and an unexpired order, and, unless the order was already validated by an earlier fill, requires OpenZeppelin ECDSA.recover(eip712Hash, signature) == maker (429-434). It then pulls unitPrice * fillAmount WETH from the maker to msg.sender (446) and the ERC-721 or ERC-1155 token from msg.sender into the maker's vault (454-471), and only then marks the order validated (475). There is no ERC-1271 branch and no function that validates a bid without a signature. cancel (344-364) and incrementCounter (366-376) need only msg.sender, no signature. Under EIP-8151 a maker whose account has real code recovers nothing, so a bid it signs cannot be filled the first time; a partly filled ERC-1155 bid keeps filling, since the check is skipped once validated. The caller of fillBid is the seller, who loses the sale when the check fails, so it can call the maker's wallet first, whose code vouches. The maker's WETH stays in its own wallet, so nothing is locked. Its nonce of 5 shows the Vault implementation and three vault clones were created, so makers with vaults exist.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for makers with real code: _fillBid has none (lines 429-434), and the runtime code has neither the 0x1626ba7e nor the 0x20c13b0b selector.
 - Ruled out: a direct way for a maker to place a bid: orderStatus.validated is set only inside _fillBid after a passing check (line 475); a maker filling its own bid would pay itself and send its own token into its vault, which is not a bid.
-- Ruled out: the row's old root issue (a fixed signer): the recovered address is compared with order.maker, named in the call (line 408), not with a stored, immutable or constant key.
 - Ruled out: the Vault's fixed-owner check (Vault.sol line 570): it runs in the vault clones, not at this address; the implementation 0xf811d9374b50afc1348ccad3885159215ff73196 was never initialized (forward() is zero). Each clone in use is its own row.
 - Ruled out: a failure with nobody migrating: ECDSA.recover calls ecrecover with no fixed gas amount (ECDSA.sol line 152), and the dossier lists no transactions or replays.
 - Ruled out: funds held here: the bid's WETH moves straight from the maker to the seller (line 446); Forward never takes custody of it.
@@ -209,3 +223,4 @@ fillBid (Forward.sol 312-319) and fillBidWithCriteria (321-342) have no caller g
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5000: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/: the seller sends each fill and loses the sale when the maker's signature fails, so it calls the maker's wallet first.

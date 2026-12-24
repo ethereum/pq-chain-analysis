@@ -4,8 +4,7 @@ format: 2
 title: Listings and bids stall if the signer's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The buyer or seller submits the other party's ECDSA signature; a signer with real code cannot vouch
-  there.
+justification: 'Breaks only for signers with real code; the buyer or bidder sends and loses the item, so it calls their wallet first.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -25,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell users to finish listings and bids before moving accounts to code, or accept ERC-1271 in the validator.
 evidence_level: source
 checks:
@@ -102,6 +100,39 @@ checks:
   - evidence-3
   - justification
   - what
+- id: "market"
+  call: "0xb072f015c1211e02204ddc0d8502fd8d4948c5ce"
+  fn: "marketplace()(address)"
+  is: "0xd5a46b999e5731f683d41883f237af5269db545b"
+  says: "the validator serves the marketplace 0xd5a46b99"
+  for:
+  - what
+  - justification
+- id: "market-code"
+  storage: "0xd5a46b999e5731f683d41883f237af5269db545b"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000001b3afc80a452ca0f570b1336a24878ac7051d493"
+  says: "the marketplace runs ClubrareMarketplace 0x1b3afc80"
+  for:
+  - notes
+- id: "bidder-pays"
+  source: "0x1b3afc80a452ca0f570b1336a24878ac7051d493"
+  file: "contracts/ClubrareMarketplace/ClubrareMarketplace.sol"
+  line: 199
+  has: "erc20Token.safeTransferFrom(msg.sender, address(this), amt);"
+  says: "the bidder sends its own bid on a signed listing"
+  for:
+  - what
+  - justification
+- id: "claimer"
+  source: "0x1b3afc80a452ca0f570b1336a24878ac7051d493"
+  file: "contracts/ClubrareMarketplace/ClubrareMarketplace.sol"
+  line: 276
+  has: "msg.sender == auction.highestBidder"
+  says: "only the seller or the winning bidder claims"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -136,12 +167,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateOrder/validateBid recover the seller/bidder and compare to the named party (order-sig, order-check, bid-sig, bid-check), never to msg.sender, so the counterparty submits and the signer cannot vouch: no-vouch holds, no other card covers this address"
   claims: "9a82eb810d4d53c03e19117b435cb8f129b87fd617bf3674e56977fdb6b131b5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the buyer or bidder who sends the call loses the item when the other side's signature fails, so it calls the signer's wallet first."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The validator serves the Clubrare marketplace, where the buyer, bidder or winner sends and loses the item if the listing signature fails: covered."
+  claims: "3507aa31d6cbf1249e9543c48c0fb04f96ba3c8406cd977759ae0fdbb7cd5d45"
 related: []
 ---
 
 ## What happens
 
-MarketplaceValidator recovers the seller from a listing signature or the bidder from a bid signature and checks it against the named party. The buyer or seller submits the other party's signature, so a signer with real code cannot vouch and the listing or bid fails. A 7702 delegation still works.
+MarketplaceValidator recovers the seller from a listing signature or the bidder from a bid signature and checks it against the named party. The trader on the other side sends the call and loses the trade if the check fails, so it can call the signer's wallet first, which vouches.
 
 ## Evidence
 
@@ -153,7 +195,7 @@ MarketplaceValidator recovers the seller from a listing signature or the bidder 
 
 ### Mechanism
 
-The proxy 0xb072f015 runs the verified MarketplaceValidator 0x92a3bce6 at the block. validateOrder (MarketplaceValidator.sol 249-262) calls _verifyOrderSig (201-205), which hashes the order and calls ECDSAUpgradeable.recover (203; ECDSAUpgradeable.sol 157 ecrecover); line 259 accepts when admins[signer] ? marketplace == order.seller : signer == order.seller. validateBid (230-243) recovers _buyer with _verifyBidSig (207-211, 209) and requires _buyer == buyer (236). The validator is a view contract the marketplace calls; the buyer (for a listing) or the seller (for a bid) sends the transaction, so the signer does not send and cannot vouch. Neither ERC-1271 selector is in the implementation code. Under EIP-8151 ecrecover returns nothing for an account with real code (a 7702 delegation still recovers), so the check returns false.
+The proxy 0xb072f015 runs the verified MarketplaceValidator 0x92a3bce6 at the block. validateOrder (MarketplaceValidator.sol 249-262) calls _verifyOrderSig (201-205), which hashes the order and calls ECDSAUpgradeable.recover (203; ECDSAUpgradeable.sol 157 ecrecover); line 259 accepts when admins[signer] ? marketplace == order.seller : signer == order.seller. validateBid (230-243) recovers _buyer with _verifyBidSig (207-211, 209) and requires _buyer == buyer (236). The validator is a view contract the marketplace calls; the buyer or bidder (for a listing) or the seller (for a bid) sends the transaction and loses the trade when the signature fails, so it can call the signer's wallet first. That marketplace is Clubrare's, 0xd5a46b99: buy (141) and bidding (172) act for msg.sender, and claim (273) takes the seller or the winning bidder. Neither ERC-1271 selector is in the implementation code. Under EIP-8151 ecrecover returns nothing for an account with real code (a 7702 delegation still recovers), so the check returns false.
 
 ### Checks
 
@@ -170,3 +212,4 @@ The proxy 0xb072f015 runs the verified MarketplaceValidator 0x92a3bce6 at the bl
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: unfixed third-party -> no-vouch, after parithosh's second reading on #4221 (the lead's interim rule, #209 15:00)
+- 2026-12-24: #5000: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/: the buyer or bidder who sends the call loses the item when the other side's signature fails, so it calls the signer's wallet first.

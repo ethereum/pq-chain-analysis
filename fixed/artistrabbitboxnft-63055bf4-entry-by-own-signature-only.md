@@ -4,8 +4,7 @@ format: 2
 title: Artist quote signatures stop working once the artist's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The signing artist is the seller paid in the same call;
-  the buyer sends it, so the artist's account cannot vouch first.
+justification: 'Breaks only for artists with real code; the buyer sends and loses the bet, so it calls the artist''s wallet first.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -24,7 +23,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell artists to keep signing accounts free of real code, or deploy a new contract that checks quotes through
   ERC-1271.
 evidence_level: source
@@ -212,6 +210,12 @@ checks:
   says: the address holds no ETH at the block
   for:
   - notes
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -259,12 +263,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: no-vouch holds: the signer must be the artist (212), an ETH price is paid to it in the same call (217) and the buyer sends submitBet (227), so the artist's code cannot run first"
   claims: "76cd203c076674b5b22768ad926d96b4b22d0e691da3ad84ae902aa91f40cf4a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the buyer sends submitBet and loses the bet when the artist's signature fails, so it calls the artist's wallet first."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. Any buyer sends submitBet and loses the bet it wants if the artist's signature fails, so it can call the artist's wallet first: covered."
+  claims: "d5b47aa6e01e6ce5a67d04af411f510a19567e968463010b08a734c582637e32"
 related: []
 ---
 
 ## What happens
 
-Buyers place bets with an artist-signed quote; submitBet requires the recovered signer to be the artist and pays it an ETH price. If the artist's account takes real code, recovery returns nothing and the artist loses the sale. The buyer sends the call, so the artist's account cannot vouch first.
+Buyers place bets with an artist-signed quote; submitBet requires the recovered signer to be the artist and pays it an ETH price. The buyer sends the call and loses the bet if that check fails, so it can call the artist's wallet first, which vouches.
 
 ## Evidence
 
@@ -275,7 +290,7 @@ Buyers place bets with an artist-signed quote; submitBet requires the recovered 
 
 ### Mechanism
 
-submitBet (ArtistRabbitBoxNft.sol lines 176-241) takes the quote fields, the artist address and the bet count as arguments, hashes the quote under the Ethereum signed-message prefix (lines 197-211), recovers the signer with the ecrecover precompile and requires it to equal the artist (line 212). The caller is the buyer: it checks the buyer's per-artist limit (lines 189-195), records the bet to _msgSender() (line 227), and pays the artist after the check (line 217) or pulls the buyer's ERC-20 (lines 219-223). The artist is a call argument, not a stored key; the contract has no ERC-1271 path and no artist-key setter. Under EIP-8151 a recovered account with real code returns nothing, so require(signer == artist) reverts for that artist's quotes; an EIP-7702 delegation still recovers. The artist is the seller, paid an ETH price in the same call (217), so it loses the sale. The buyer sends submitBet (227) and the artist is called only after the check, so the artist's account cannot run first to vouch: unfixed no-vouch (the lead's interim on #209).
+submitBet (ArtistRabbitBoxNft.sol lines 176-241) takes the quote fields, the artist address and the bet count as arguments, hashes the quote under the Ethereum signed-message prefix (lines 197-211), recovers the signer with the ecrecover precompile and requires it to equal the artist (line 212). The caller is the buyer: it checks the buyer's per-artist limit (lines 189-195), records the bet to _msgSender() (line 227), and pays the artist after the check (line 217) or pulls the buyer's ERC-20 (lines 219-223). The artist is a call argument, not a stored key; the contract has no ERC-1271 path and no artist-key setter. Under EIP-8151 a recovered account with real code returns nothing, so require(signer == artist) reverts for that artist's quotes; an EIP-7702 delegation still recovers. The artist is the seller, paid an ETH price in the same call (217), so it loses the sale. The buyer sends submitBet (227) and loses the bet when the check fails, so it can call the artist's wallet first.
 
 ### Checks
 
@@ -284,7 +299,6 @@ submitBet (ArtistRabbitBoxNft.sol lines 176-241) takes the quote fields, the art
 - Ruled out: a replaceable artist key in the contract: the artist is a parameter (line 179), not stored; the code has no upgrade function and is not a proxy. The artist can quote from another account (a new key off chain).
 - Ruled out: a direct path for a buyer: submitBet is the only function that records a bet and it requires the artist's signature; setNftLimit sets only the caller's own limit, and setRabbitLimit writes rabbitLimit, which submitBet never reads.
 - Ruled out: redeemBulk's signer: it compares with the stored authAddress (line 268), which setAuthAddress replaces (lines 274-278, onlyOwner); the owner is a live account (nonce 136, no code), so that path is a rotation, not this fixed signer.
-- Ruled out: breaks by itself: submitBet calls the ecrecover built-in, which forwards all gas; nothing fails without an artist migrating.
 - Ruled out: a closed path: submitBet is external payable with no modifier and no pause or cap check; totalBets() is 3280 at the block against 3276 at deployment (line 169), so four bets were recorded.
 - Ruled out: funds: the address holds no ETH at the block, and submitBet reverts at the check before any payment or transfer, so a failed call moves nothing.
 
@@ -293,3 +307,4 @@ submitBet (ArtistRabbitBoxNft.sol lines 176-241) takes the quote fields, the art
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: `unfixed` corrected from third-party to no-vouch (still INFORMATIONAL, migration notice): the signing artist is the seller paid in the same call, so the signer loses and the buyer sends (second reading #4883).
+- 2026-12-24: #5000: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/: the buyer sends submitBet and loses the bet when the artist's signature fails, so it calls the artist's wallet first.

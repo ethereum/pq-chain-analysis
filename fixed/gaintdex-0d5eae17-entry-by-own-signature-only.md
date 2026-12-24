@@ -4,8 +4,7 @@ format: 2
 title: GaintDex makers lose order fills if their account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The taker sends trade, so a maker whose account takes real code cannot vouch; its balance stays withdrawable
-  directly.
+justification: 'Breaks only for makers with real code; the taker sends and loses the fill, so it calls the maker''s wallet first.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -25,7 +24,6 @@ value:
   basis: held
 activity: {}
 impact: liveness
-unfixed: no-vouch
 action: Tell makers to have their orders filled or withdraw their balances before their account takes real code;
   a taker sends trade.
 evidence_level: source
@@ -119,6 +117,12 @@ checks:
   says: the fee account holds 0.000338 ETH of the contract's balance
   for:
   - whose
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 recovers an account with real code when its own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -157,12 +161,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trade requires ecrecover == user; withdraw releases the caller's own balance directly; the taker sends trade, so a maker with real code cannot vouch (unfixed no-vouch)."
   claims: "ba397000fefbddc60d61b398c0eb36ee69f055c10c23ef7f7879048bf906d227"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the taker sends trade and loses the fill when the maker's signature fails, so it calls the maker's wallet first."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. Anyone may take an order; the taker sends trade and loses the fill if the maker's signature fails, so it can call the maker's wallet first: covered."
+  claims: "65e5377dfc5835603bd2712585cafb50a5d3c383102082535bcf8fa106587556"
 related: []
 ---
 
 ## What happens
 
-Makers sign orders that a taker fills through trade, which requires the recovered address to equal the named user. The taker sends it, so a maker whose account takes real code cannot vouch and its orders stop filling. Its balance stays here and withdraw releases it by the maker's own call.
+Makers sign orders that a taker fills through trade, which requires the recovered address to equal the named user. The taker sends it and loses the fill if that check fails, so it can call the maker's wallet first, which vouches. withdraw releases a maker's balance by its own call.
 
 ## Evidence
 
@@ -174,7 +189,7 @@ Makers sign orders that a taker fills through trade, which requires the recovere
 
 ### Mechanism
 
-GaintDex keeps each user's balance in tokens[token][user]: deposit and depositToken credit msg.sender, and withdraw and withdrawToken pay msg.sender its own stored balance without a signature. trade builds the order hash from the arguments and requires ecrecover(eth-signed hash) == user, the maker named in the call; tradeBalances then moves the maker's tokenGive balance to msg.sender and the taker's tokenGet balance to the maker. The taker sends trade, so a maker whose account has real code cannot run first to vouch: ecrecover returns no address and the require fails, so its signed orders stop filling. The contract holds 0.031 ETH at the block: users' balances plus 0.000338 ETH credited to feeAccount (also admin) from fees; the admin setters change only the admin, fee account and fee rates.
+GaintDex keeps each user's balance in tokens[token][user]: deposit and depositToken credit msg.sender, and withdraw and withdrawToken pay msg.sender its own stored balance without a signature. trade builds the order hash from the arguments and requires ecrecover(eth-signed hash) == user, the maker named in the call; tradeBalances then moves the maker's tokenGive balance to msg.sender and the taker's tokenGet balance to the maker. The taker sends trade and loses the fill when the maker's signature fails, so it can call the maker's wallet first, whose code vouches. The contract holds 0.031 ETH at the block: users' balances plus 0.000338 ETH credited to feeAccount (also admin) from fees; the admin setters change only the admin, fee account and fee rates.
 
 ### Checks
 
@@ -189,3 +204,4 @@ GaintDex keeps each user's balance in tokens[token][user]: deposit and depositTo
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5000: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/: the taker sends trade and loses the fill when the maker's signature fails, so it calls the maker's wallet first.
