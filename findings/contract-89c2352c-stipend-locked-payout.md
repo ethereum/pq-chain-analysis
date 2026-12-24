@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x89c2352cb600df56fe4bfb5882caadef3e96213f"
-  name: twoandahalfponzi
+  name: TwoAndAHalfPonzi
   project:
   label:
   code: verified

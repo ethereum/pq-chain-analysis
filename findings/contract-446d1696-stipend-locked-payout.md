@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x446d1696a5527018453cda3d67aa4c2cd189b9f6"
-  name: greedpit
+  name: GreedPit
   project:
   label:
   code: verified

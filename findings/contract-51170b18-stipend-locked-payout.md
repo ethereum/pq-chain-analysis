@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x51170b18bca7896b49c52dcc18e66e5c921e100f"
-  name: crystaldoubler
+  name: CrystalDoubler
   project:
   label:
   code: verified

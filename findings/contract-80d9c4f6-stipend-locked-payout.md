@@ -12,7 +12,7 @@ as_of: 2026-12-18
 block: 26660000
 contract:
   address: "0x80d9c4f6209044de069c545f68644419b520a02f"
-  name: the10ethpyramid
+  name: The10ETHPyramid
   project:
   label:
   code: verified
