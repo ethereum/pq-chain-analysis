@@ -98,6 +98,7 @@ jobs:
           ETH_RPC_URL: http://127.0.0.1:8545
           NODE_SSH: bot_pq-ci:gas-repricing-rpc@eu.gate.ethdevops.io
           NODE_SSH_KEY_FILE: ${{ runner.temp }}/node_key
+          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}  # Etherscan alone marks a Similar Match (a twin's source), #2688
           COMMENT: ${{ github.event.comment.body }}
           COMMENT_BY: ${{ github.event.comment.user.login }}
           COMMENT_ID: ${{ github.event.comment.id }}
