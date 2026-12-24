@@ -139,3 +139,4 @@ The fallback calls init and addPayout (lines 34-69): each entry of 1 ETH or more
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
 - 2026-12-22: copies 1 -> 2, the in-use accounts, with their list (#4356, skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43).
+- 2026-12-24: #5097: at 26,690,000, 85 accounts are owed or hold value; no refused account is established at 26,699,774.

@@ -207,3 +207,4 @@ At the block, 154 accounts have a stake, 59.04 trillion FEAST in all; 6 of them 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 154 accounts; at 26,699,774, 6 have EIP-7702 delegations: 0x75d076f0a9d560654fcadcf6a78c212c38e60bf5, 0xbadd8aae03978b6d4771382bea523296fa72cc16, 0x483ca9370064ba03200fade3b37603eb8cf464c6, 0xcc739acdaca742ba8f1a67fcae2aa528137e1662, 0xdc4fd106500e9c2f2e6c56c0d1c61d0c31c3dbfa, 0x132db8234171cc9d8a65853cf03d5c0f46c8867e.

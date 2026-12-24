@@ -322,3 +322,4 @@ At the block, 43 accounts have a stake, 3.505 trillion Opepe in all; 7 of them h
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 43 accounts; at 26,699,774, 7 have EIP-7702 delegations: 0x3c26d82cdc6576c0af1e2b40ca86cff352e85153, 0x41fe0a638e233429981b7ef60aed7da64b7ba49a, 0x449b9ac3271f9e8370da93645344e1ccdf193464, 0x52270c7c87073cef04a8fdb38765394a29969ae8, 0xb7012d498346216ee9df4d45a995542963e212f3, 0xbef244b96f861a3b15b498d03631423ed80991a7, 0xe437f9ab338a670186d256ff0c32b552b0c9b20c.

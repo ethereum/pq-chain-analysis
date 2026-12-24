@@ -184,3 +184,4 @@ At the block: 2.36 ETH, paid to registrants by points. NFT 4 was picked as an ex
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
 - 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.
+- 2026-12-24: #5097: at 26,690,000, 1 account holds the position, 0xdc5998461a204a0bdca371e2051d6dc613a2b2f0; none has code at 26,699,774.

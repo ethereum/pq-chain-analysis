@@ -336,7 +336,4 @@ This is a proxy; it runs the code at 0xe7499c93. getReward() and getReward(addre
 - With the pool's allowance set to 10,000 MATTER in a call, 0xa1667439's claim passes, and with code on the account it reverts with No allowContract.
 
 ### History
-
-- 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: filed from #4793, a search for copies in use of the entries filed since #4771: this proxy runs the same code as stakingpool-67f6740f-claim-needs-no-code and holds stakes and owed rewards.
-- 2026-12-23: checked for #4823 by a second reader: the owed accounts counted from the pool's state, the claim run with a raised allowance; confirmed.
+- 2026-12-24: #5097: at 26,690,000, 3 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x790a6c3c8f66bf7b10ef183eb587842c12b3af7c.

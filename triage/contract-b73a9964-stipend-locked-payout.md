@@ -177,3 +177,4 @@ At the block: balance 0.001504 ETH; the operator called the payout twice in the 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4675: filed as a candidate under PQ-40 from the scan of contracts that made 2,300-gas pushes; the operator's payout reverts once the payee refuses the stipend.
 - 2026-12-23: read for task #4723. Whose ETH it is, is answered: payees such as 0x74a07611 and 0x77adb5f9 put ETH in by plain transfers and were paid out later. Not confirmed: the payee is named by the contract's proposer, who can name another account. The lead is asked.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

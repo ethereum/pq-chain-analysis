@@ -125,3 +125,4 @@ The same code family as 0xc1824278b767d9efb304c63128b1a92babc3fa4b (the same cod
 ### History
 
 - 2026-12-22: Written by script from the reviewed card of the same code (doubler-c1824278-stipend-locked-payout), by tools/copies.py; no reader has read this address.
+- 2026-12-24: #5097: at 26,690,000, the number of accounts owed is not established; at 26,699,774, the number refused is not established.

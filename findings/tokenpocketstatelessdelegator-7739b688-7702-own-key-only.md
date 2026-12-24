@@ -17,8 +17,8 @@ contract:
   project: tokenpocket
   code: verified
   code_url: https://etherscan.io/address/0x6c35fbcf24e57e5aa2e3aa2ca82e052499d02cf8#code
-  copies: 13991
-  family: e973798e4b3c7d34458acbb5ae889b96
+  copies: 13990
+  family: '0xf6b9c8ace3cfd05d76a8788fc0d7ecab560236ea6e1338ce503404df9b805e63'
 value:
   usd: 7554696
   whose: users
@@ -194,6 +194,12 @@ reviews:
     logic with another key before taking real code. Refuter agreed on every part but facts.label; reader''s correction:
     dropped the explorer label ''deployed by TokenPocket: Deployer 2'', which describes other code (this address
     is a key-held account that deployed nothing), resubmitted ACCEPTED.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (13,991 to 13,990) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "5e6c1a78125e2e28098b1df9082008469bd72d7f8e0d491d72f19c6894dec326"
 related: []
 ---
 
@@ -215,7 +221,7 @@ The address is an EOA (nonce 8) whose code is the EIP-7702 indicator to TokenPoc
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 13,991 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 13,990 accounts delegate to this code.
 - Ruled out: a stored key or an ERC-1271 fallback in the logic: _checkSignature (line 40) compares only with address(this), and the logic keeps no owner or signer.
 - Ruled out: the DelegationManager as a second key: it validates delegations by the account's own signature (ERC-1271 when the account has code, lines 164-180); its owner can only pause or unpause redemptions (lines 74-83).
 - Ruled out: unused-implementation: this address is a live account (nonce 8, 1,196.3 ETH, 5.40 million USDT), not the logic; the other 13,990 accounts delegating to this logic are their own rows and are not described here.
@@ -227,3 +233,4 @@ The address is an EOA (nonce 8) whose code is the EIP-7702 indicator to TokenPoc
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 13,991 -> 13,990, every account on the delegate at block 26,438,999 (#3670).

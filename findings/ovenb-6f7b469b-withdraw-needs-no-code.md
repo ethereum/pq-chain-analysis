@@ -199,3 +199,4 @@ At the block, 1 account has a stake, 0.14738 fUSD in all; it has no code. Code a
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-24: #5097: at 26,690,000, 1 account; none has code at 26,699,774.
