@@ -4,7 +4,7 @@ format: 2
 title: Cent wallets lock if all linked keys take real code and no admin calls them
 status: confirmed
 severity: INFORMATIONAL
-justification: Only an admin sends withdraw and link, each checked against a linked key's signature; the holder cannot force a vouch.
+justification: "Breaks only if the signer moves to real code; an admin sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-16
 study: eip-8151-impact
@@ -137,6 +137,15 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: admin-pay
+  source: '0x2b78a837c37549539c62ab54a235a8e19fea812f'
+  file: CentWallet.sol
+  line: 197
+  has: recipient.send(value)
+  says: withdraw pays only the signed recipient and pays the admin nothing
+  for:
+  - what
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -165,12 +174,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw and link are onlyAdmin (lines 21, 87, 170); withdraw needs a linked signer (196), link a linked or root signer (107), by ecrecover (246); node reads pass"
   claims: "38214779d7808614fb08c4d8046aed1853087e43a7aca27fe0b4f248cf2e7b0c"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: an admin sends withdraw and link; withdraw pays only the signed recipient and pays the admin nothing, so the admin is a set party that earns nothing and no-vouch stays"
+  claims: "bd3123e025b8c195e6d24edfd0b7bc2ef1e43b5ca9faa4f5bae3ee9ae093b65b"
 related: []
 ---
 
 ## What happens
 
-It holds 38.82 ETH in user wallets. An admin pays out, or links a new key, only on the ECDSA signature of a linked key or the root key. If all of a wallet's keys have real code, they can vouch only if the admin's transaction calls them first, and nothing forces that. Warming does not help.
+It holds 38.82 ETH in user wallets. An admin pays out, or links a new key, only on the ECDSA signature of a linked key or the root key; the admin is a set party and earns nothing. If all of a wallet's keys have real code, they cannot vouch in the admin's call; warming does not help.
 
 ## Evidence
 
@@ -180,7 +195,7 @@ It holds 38.82 ETH in user wallets. An admin pays out, or links a new key, only 
 
 ### Mechanism
 
-deposit credits msg.value to a wallet (line 74). withdraw is onlyAdmin (line 170): it recovers the signer with ecrecover over the withdraw digest (lines 187-189, 246) and pays only if wallet.linked[signer] (line 196). link is onlyAdmin (line 87) and adds a key only on a signature from a key already linked or from the root key (line 107). The admins' escrow is 0 at the block. Under the amended text the sender of withdraw and link is always an admin (onlyAdmin, line 21; lines 170 and 87), never the holder: a linked key's wallet can vouch only if the admin's transaction calls it before the recovery (line 246), which nothing in the contract makes it do. Warming does not help: the recovery fails on the missing vouch, not on its cost.
+deposit credits msg.value to a wallet (line 74). withdraw is onlyAdmin (line 170): it recovers the signer with ecrecover over the withdraw digest (lines 187-189, 246) and pays only if wallet.linked[signer] (line 196). link is onlyAdmin (line 87) and adds a key only on a signature from a key already linked or from the root key (line 107). The admins' escrow is 0 at the block. Under the amended text the sender of withdraw and link is always an admin (onlyAdmin, line 21; lines 170 and 87), never the holder. The admin is a set party that earns nothing: withdraw pays only the signed recipient (check admin-pay), and link adds a key only. The admin loses nothing if the check fails, so the holder cannot count on a vouch and no-vouch stays under the owner's sender ruling; warming does not help because the recovery fails on the missing vouch.
 
 ### Checks
 
@@ -193,3 +208,4 @@ deposit credits msg.value to a wallet (line 74). withdraw is onlyAdmin (line 170
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: #3673: kept with unfixed: no-vouch under the lead's ruling: only an admin sends withdraw and link, so the holder's linked keys cannot be made to vouch.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: an admin sends and earns nothing; stays no-vouch.

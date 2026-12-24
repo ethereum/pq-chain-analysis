@@ -4,8 +4,7 @@ format: 2
 title: Rtistiq holders whose accounts take real code lose the operator's signed calls
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder moves to real code; transfers and approvals by the holder's own call stay
-  open.
+justification: "Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -84,6 +83,8 @@ checks:
   for:
   - evidence-1
   - what
+  - justification
+
 - id: gate-approve
   source: '0x386ee3ec211659a01042c47eaa2cc5b91ca05fa4'
   file: RtistiqCore.sol
@@ -298,6 +299,15 @@ checks:
   says: the verified source names the collection Rtistiq
   for:
   - project
+- id: owner-pay
+  source: '0x386ee3ec211659a01042c47eaa2cc5b91ca05fa4'
+  file: RtistiqCore.sol
+  line: 2129
+  has: _transfer(_from, _to, _tokenId);
+  says: transferArtworkOwnership moves the token to the recipient and pays the owner nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -330,12 +340,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. RtistiqCore, an ERC-721 whose signed transfer, approve, clear, burn and metadata calls are onlyOwner: the holder (or an account approved for the token)"
   claims: "bf4a500aadd041659fb326dc5185ea17b99f280f091a3d3c04769133a6e2e2de"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Breaks only if the signer moves to real code; the owner sends and earns nothing, so no-vouch stays.; checks re-ran on the node at the block"
+  claims: "699abf0798b69ed1cfc31e184538115104af80cc305f456b26af67530f8c9f01"
 related: []
 ---
 
 ## What happens
 
-Rtistiq's operator moves, approves or burns a token on its holder's or an approved account's signature; only the operator can send those calls. They are open now. A holder with real code cannot vouch in them, so they fail. The holder can still transfer or approve by its own call.
+Rtistiq's operator moves, approves or burns a token on its holder's or an approved account's signature; only the operator can send those calls. They are open now. The owner is a set party that earns nothing; no-vouch stays. The holder can still transfer or approve by its own call.
 
 ## Evidence
 
@@ -346,12 +362,12 @@ Rtistiq's operator moves, approves or burns a token on its holder's or an approv
 
 ### Mechanism
 
-transferArtworkOwnership (2106-2130) recovers the signer and requires it to equal _from, who must own the token or be approved for it. artworkApprove, artworkClearApproval, burnArtworkToken and updateArtworkMetadata (2132-2177) do the same through verifySignature (2056-2076). All are onlyOwner and whenNotPaused; the owner is one account, 0xbadb357c. With real code at the signer the recovery is empty and ECDSA.recover reverts (2020-2021). The holder does not send the call and cannot make the operator run its code first: no-vouch under the lead's interim rule (#209). Direct paths: transferFrom, safeTransferFrom and approve check msg.sender (approve to the zero address clears an approval). Burning and metadata updates have no direct call, but they accept the approved account's signature, so a holder with real code can approve a plain account that then signs; the operator still has to send that call. Tokens are stored in the base contract 0xe3fe7965, which takes changes from this address; its owner, the same account, can point it at a new token contract. State: open, but quiet. The counter stands at 1,356 since before block 13,500,000, and the owner has sent one transaction since that block.
+transferArtworkOwnership (2106-2130) recovers the signer and requires it to equal _from, who must own the token or be approved for it. artworkApprove, artworkClearApproval, burnArtworkToken and updateArtworkMetadata (2132-2177) do the same through verifySignature (2056-2076). All are onlyOwner and whenNotPaused; the owner is one account, 0xbadb357c. With real code at the signer the recovery is empty and ECDSA.recover reverts (2020-2021). The owner sends the call and earns nothing (the owner is paid nothing; transferArtworkOwnership moves the token from the holder to the recipient (check owner-pay)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays. Direct paths: transferFrom, safeTransferFrom and approve check msg.sender (approve to the zero address clears an approval). Burning and metadata updates have no direct call, but they accept the approved account's signature, so a holder with real code can approve a plain account that then signs; the operator still has to send that call. Tokens are stored in the base contract 0xe3fe7965, which takes changes from this address; its owner, the same account, can point it at a new token contract. State: open, but quiet. The counter stands at 1,356 since before block 13,500,000, and the owner has sent one transaction since that block.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: covered by a vouch: the holder's own attempt to send the signed transfer reverts at the owner check.
+- Stays no-vouch: the owner sends the call and earns nothing (the owner is paid nothing; transferArtworkOwnership moves the token from the holder to the recipient (check owner-pay)); under the owner's sender ruling it is a set party that loses nothing if the check fails, so no-vouch stays.
 - Ruled out: a closed or retired path: neither contract is paused, the base contract still trusts this address, and a signed call sent by the operator passes at the block.
 - Ruled out: one's own signature as the only way out: transfers and approvals succeed by the holder's direct call, simulated for token 9.
 - Ruled out: an entry that needs the holder's signature: createArtworkToken checks the signer the operator names, and the recipient is a separate argument, so a recipient with real code can still be given a token.
@@ -359,7 +375,9 @@ transferArtworkOwnership (2106-2130) recovers the signer and requires it to equa
 - Ruled out: a fixed gas amount: the source calls ecrecover directly, which forwards all gas.
 - Ruled out: a signature relied on before it is checked: each signature is checked in the call that uses it.
 
+
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.

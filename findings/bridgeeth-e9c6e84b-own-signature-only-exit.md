@@ -4,8 +4,7 @@ format: 2
 title: Crazy Rich Coin bridge cannot credit users whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: The admin sends the call that checks the user's signature, so a user with real code cannot vouch
-  for it.
+justification: "Breaks only if the signer moves to real code; the admin sends mint and earns nothing, so no-vouch stays."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -288,6 +287,15 @@ checks:
   says: at the block, that user's withdraw reverts
   for:
   - evidence-3
+- id: mint-pay
+  source: '0xe9c6e84b791d262f2d517d99a8697b9f1d970ecc'
+  file: BridgeEth.sol
+  line: 150
+  has: accounts[to] += amount;
+  says: mint credits only the user's account and pays the admin nothing
+  for:
+  - what
+  - justification
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -320,12 +328,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. BridgeEth for Crazy Rich Coin: the user signs, only the admin sends mint, which recovers the signature and credits the user. A user whose account takes"
   claims: "703cc1919691db62bc962a501adc6222dd93547919a90dce5a55e52d424050ed"
+- who: "skylenet:T-01a2a52c-a1bd-7563-8811-43806ff936e6, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the admin sends mint; mint credits only the user and pays the admin nothing, so the admin is a set party that earns nothing and no-vouch stays under the owner's 12-23 sender ruling"
+  claims: "1e25fa2524173b523d87d3a8e2d6b94a61d94e3e9e08e58d048291cd0a79e665"
 related: []
 ---
 
 ## What happens
 
-This bridge credits Crazy Rich Coin to a user through mint, which the admin sends with that user's signature. A user whose account takes real code cannot vouch in the admin's call, so mint reverts. The path is open, though the admin has sent nothing since 2023. An EIP-7702 delegation keeps working.
+This bridge credits Crazy Rich Coin to a user through mint, which the admin sends with that user's signature. A user whose account takes real code cannot vouch in the admin's call, so mint reverts. The admin is a set party who earns nothing by mint; the path is open, though idle since 2023.
 
 ## Evidence
 
@@ -337,7 +351,7 @@ This bridge credits Crazy Rich Coin to a user through mint, which the admin send
 
 ### Mechanism
 
-mint (138-160) requires msg.sender == admin (144), hashes (to, amount, nonce), recovers the signer with ecrecover (180) and requires it to equal `to` (146). It then adds the amount to accounts[to] (150), the one place a credit is written; withdraw (120-136) pays the caller's credit and needs no signature. The user signs, the admin sends, and the user goes without the credit when the check fails. The user cannot make its account's code run first in the admin's transaction.
+mint (138-160) requires msg.sender == admin (144), hashes (to, amount, nonce), recovers the signer with ecrecover (180) and requires it to equal `to` (146). It then adds the amount to accounts[to] (150), the one place a credit is written; withdraw (120-136) pays the caller's credit and needs no signature. The user signs, the admin sends, and the user goes without the credit when the check fails. The admin is a set party that earns nothing by mint (check mint-pay): mint credits only the user and pays the admin nothing, so the admin loses nothing if the check fails and no-vouch stays under the owner's sender ruling.
 
 State: the admin is an account without code, and a mint signed by a fresh test key passes at the block when the admin sends it, so nothing closes the path. The admin's last transaction is in block 18,668,880 (2023-11-28).
 
@@ -359,3 +373,4 @@ Impact is liveness: the admin can take the tokens out with emergencyWithdrawToke
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4936: re-judged under the owner's sender ruling: the admin sends mint and earns nothing; stays no-vouch.

@@ -4,7 +4,8 @@ format: 2
 title: Verify tool rejects headers from a signer whose account has real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a header signer's account takes real code; the signer can vouch by sending verifyHeader.
+justification: "Header signer with real code: users lose proofs; they cannot make it vouch and a new tool is no direct
+  replacement."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -22,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Have the light node's admin switch it to a verify tool that handles signers with code before a signer's
   account takes real code.
 evidence_level: source
@@ -33,10 +35,11 @@ checks:
   - 160
   - 163
   has: ret = verifySign(_seal, headerHash, _coinbase);
-  says: verifyHeader is public and pure, hashes the header and calls verifySign with the coinbase; its body has
-    no sender check
+  says: verifyHeader is public and pure, hashes the header and calls verifySign with the coinbase; the submitter sends it
   for:
   - evidence-1
+  - justification
+  - notes
   - what
 - id: header-hash
   source: '0xd05b5cc792ee33e18e5cd620ae177b233bf4f36a'
@@ -51,10 +54,11 @@ checks:
   file: contracts/VerifyTool.sol
   line: 209
   has: return coinbase == ECDSA.recover(hash, v, r, s);
-  says: the seal's signer is recovered with ECDSA and compared with the coinbase argument
+  says: the seal's signer is recovered with ECDSA and compared with the coinbase; no direct call replaces the signer key
   for:
   - evidence-1
   - justification
+  - notes
   - what
 - id: ecdsa-ecrecover
   source: '0xd05b5cc792ee33e18e5cd620ae177b233bf4f36a'
@@ -169,10 +173,12 @@ checks:
   - 96
   - 99
   has: function setVerifyTool(address _verifyTool) external onlyOwner {
-  says: the light node's admin can replace the verify tool
+  says: the light node's admin can replace the verify tool with a new contract; it does not replace the signer key
   for:
   - action
   - justification
+  - notes
+  - what
 - id: only-owner
   source: '0x92649181ccf7775be3b212ff2e02f8f57366bff3'
   file: contracts/LightNode.sol
@@ -228,14 +234,18 @@ checks:
   absent: true
   says: the verify tool has no upgrade function
   for:
+  - justification
   - notes
+  - what
 - id: no-owner-tool
   selector: '0xd05b5cc792ee33e18e5cd620ae177b233bf4f36a'
   fn: owner()
   absent: true
   says: the verify tool has no owner function
   for:
+  - justification
   - notes
+  - what
 - id: admin-code
   code: '0x117f6135206af7e23e33c1eefad69750c75a6888'
   is: contract
@@ -327,12 +337,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checks pass: verifyHeader compares ecrecover to the header coinbase, is public pure with no sender in the hash so the signer can send it and vouch; little used but live"
   claims: "32e52edc3536f45faa4393dd58cdddc7353a1781395005a768754185b63211c5"
+- who: "skylenet:T-01a2a52c-8788-7331-be3f-c8a36973e07e, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: VerifyTool.sol:209 compares the seal's ECDSA recovery with the coinbase, and LightNode.sol:334 passes the header's coinbase; the submitter loses, the signer does not, and no direct call replaces the key."
+  claims: "43a31a1afa21c1d39a53f0e1e94f319476335978d28518c38d6e52d6d0f0d315"
 related: []
 ---
 
 ## What happens
 
-VerifyTool checks a header's ECDSA seal against its coinbase. If the signer's account has real code, EIP-8151 returns nothing unless it vouches; the signer can send verifyHeader and vouch. A 7702 delegation works. The light node is little used: the MAP bridge reads another; last use was 2024.
+VerifyTool checks a header's ECDSA seal against the coinbase. If the signer takes real code, a proof or header submitter loses the check; the signer loses nothing, the caller cannot make it vouch, and no direct call replaces its key. A new verify tool is a new contract, not a direct replacement.
 
 ## Evidence
 
@@ -344,21 +360,20 @@ VerifyTool checks a header's ECDSA seal against its coinbase. If the signer's ac
 
 ### Mechanism
 
-VerifyTool.verifyHeader (lines 156-163) hashes the header without its seals (line 161) and calls verifySign(_seal, headerHash, _coinbase) (line 162). verifySign (lines 204-210) splits the 65-byte seal and returns coinbase == ECDSA.recover(hash, v, r, s) (line 209). OpenZeppelin ECDSA calls ecrecover (line 139); a zero result returns InvalidSignature (140-142) and recover throws it (26-27, 151-154), so verifyHeader reverts. The light node proxy 0x0001805c runs 0x92649181 and names this address as its verifyTool; _verifyHeaderSig (317-338) calls verifyTool.verifyHeader(_bh.coinbase, ist.seal, ...) at line 334 and returns false if it fails (335). Proofs reach it via verifyProofData and verifyProofDataWithCache (132-145, 153-159, 309-312); updateBlockHeader via line 124. The light node has no pause; its proof functions are public, and updateBlockHeader only requires the next epoch header (106-107). The light node's admin (EIP-1967 slot, a Safe) can call setVerifyTool (96-99, onlyOwner 53-56) or upgrade (402-404). Under the amended EIP-8151 a signer with real code counts only where its own code vouches; verifyHeader is public pure and the header hash names no sender, so the signer can send verifyHeader itself and vouch. The light node is little used: the MAP bridge reads another light node 0x0066d7c5 (set in block 20,523,782), no UpdateBlockHeader event is in the last 2,000 blocks, and the last traced use is block 20,126,637.
+VerifyTool.verifyHeader (156-163) hashes the header without its seals (161) and calls verifySign(_seal, headerHash, _coinbase) (162). verifySign (204-210) splits the 65-byte seal and returns coinbase == ECDSA.recover(hash, v, r, s) (209). OpenZeppelin ECDSA calls ecrecover (139); a zero result reverts (140-142, 26-27, 151-154). The light node proxy 0x0001805c runs 0x92649181 and names this address as its verifyTool; _verifyHeaderSig (317-338) calls verifyTool.verifyHeader(_bh.coinbase, ist.seal, ...) at 334 and returns false if it fails (335). Proofs reach it via verifyProofData and verifyProofDataWithCache (132-145, 153-159, 309-312); updateBlockHeader via 124. The light node has no pause; its proof functions are public, and updateBlockHeader only requires the next epoch header (106-107). The light node's admin (EIP-1967 slot, a Safe) can call setVerifyTool (96-99, onlyOwner 53-56) or upgrade (402-404). Under the amended EIP-8151 a signer with real code counts only where its own code vouches; verifyHeader is public pure and the header hash names no sender, so the signer could send it and vouch, but the proof or header submitter who loses cannot make it do so. The signer key is the header's coinbase, not a stored key, and no direct call replaces it; the light node's admin can switch to a new verify tool, but that is a new contract, not a direct replacement of the key: unfixed third-party. The light node is little used: the MAP bridge reads another light node 0x0066d7c5, no UpdateBlockHeader event in the last 2,000 blocks, last traced use block 20,126,637.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: neither ERC-1271 selector (0x1626ba7e, 0x20c13b0b) is in the runtime code.
-- Ruled out: a key fixed in VerifyTool's code: it stores none and compares with the header's _coinbase argument (LightNode.sol 334); the light node stores this tool and setVerifyTool replaces it, so the root issue is rotate-signer-before-migrating.
-- Ruled out: a signature checked again later (PQ-15): the seal is checked in the same call that accepts the header or proof (lines 309, 334).
+- Ruled out: a stored key in VerifyTool or a direct call replacing the signer key: it stores none and compares with the header's _coinbase argument (LightNode.sol 334); setVerifyTool replaces the tool with a new contract, not the signer key.
+- Ruled out: a signature checked again later (PQ-15): the seal is checked in the same call that accepts the header or proof (309, 334).
 - Ruled out: a fixed gas amount: ECDSA calls ecrecover with all gas (ECDSA.sol 139); VerifyTool caps none.
 - Ruled out: a direct path without the signature: the light node accepts a header only after verifyHeader succeeds (334-335).
-- Ruled out: a sender-gas-limits issue: the dossier lists no replays for this address.
-- Ruled out: unfixed third-party or no-vouch: the signer is the header's coinbase; verifyHeader is public and its hash names no sender (160-162), so the signer can send it and vouch; covered.
-- Ruled out: a closed path: verifyHeader is public pure, the light node has no pause and its proof functions are public; the path is live by its guards though little used (bridge reads another light node; last traced use block 20,126,637).
+- Ruled out: a closed path: verifyHeader is public pure, the light node has no pause and its proof functions are public; little used (last traced use block 20,126,637).
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4942: unfixed third-party: the proof or header submitter loses and cannot make the signer vouch; no direct call replaces the key and a new verify tool is not a direct replacement.
