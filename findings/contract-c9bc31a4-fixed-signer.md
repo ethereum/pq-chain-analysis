@@ -1,10 +1,10 @@
 ---
 id: contract-c9bc31a4-fixed-signer
 format: 2
-title: Hyperlane ISM fails once 3 of its fixed validators take real code
+title: 'Hyperlane module stops if two of four fixed validators take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only once 3 of 4 validators take real code; the set is fixed, so users must switch ISM first.
+justification: 'If two of its four fixed validators take real code, no message passes; recipients can''t make a validator vouch.'
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: third-party
 action: Route the messages this ISM secures to a new ISM before its validators move their accounts to real code.
 evidence_level: source
 checks:
@@ -89,6 +90,22 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: "anyone-delivers"
+  source: "0x7b4d881c122a5e61adcffb56a2e3ce9927d53455"
+  file: "Mailbox.sol"
+  lines: [13115, 13119]
+  has: "function process(bytes calldata _metadata, bytes calldata _message)"
+  says: "any account can deliver a message through the Mailbox; no validator sends it"
+  for:
+  - what
+  - justification
+  - notes
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 returns empty output for an account with real code unless its own code vouches, and still recovers an EIP-7702 delegation"
+  for:
+  - what
+  - justification
 sources:
 - who: "skylenet:T-01a26094-2b55-72d6-9ba9-a70cb9b2cd6b"
   date: 2026-12-10
@@ -111,14 +128,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Reread: a clone passes a message only on threshold ECDSA signatures of validators fixed in its code, no owner or setter; it breaks only when validators migrate and users switch ISM; matches the migration notice."
   claims: "b7cae4b387a1afe12c5250829baa7a58081a461bb545943a2faea569b3d95698"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run: verify recovers validators fixed in the module's code; a relayer sends, the recipient loses, and nobody but the validator can make its account vouch; no setter: third-party."
+  claims: "0db9dea48f9e7d9df1bb13b33a21be9ceba0cb175b59dfffa82201a7223d4053"
 related: []
 ---
 
 ## What happens
 
-This Hyperlane interchain security module passes a message when 3 of its 4 fixed validators sign; each signature is recovered by ECDSA and
-the set is fixed in its code. Once that many validators' accounts take real code, it rejects every message, and its
-users must switch to a new module.
+This Hyperlane module passes a message only with signatures from three of its four validators, fixed in its code. Once two of those accounts take real code, it refuses every message. The recipient cannot make a validator vouch, and the routes that use it must move to a new module.
 
 ## Evidence
 
@@ -132,7 +153,7 @@ users must switch to a new module.
 The clone is a meta-proxy of StaticMessageIdMultisigIsm 0x5371942d; validatorsAndThreshold decodes the validators and
 threshold from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers
 threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. Under
-EIP-8151 a validator with real code is not recovered, so once fewer than the threshold remain, nothing verifies.
+EIP-8151 a validator with real code is not recovered, so once fewer than the threshold remain, nothing verifies. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17). It is still not established which routes use this module.
 
 ### Checks
 
@@ -150,3 +171,4 @@ EIP-8151 a validator with real code is not recovered, so once fewer than the thr
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the verified implementation, as the registry's card for the Base ISM 0x5bdfda33 (task #561).
+- 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).

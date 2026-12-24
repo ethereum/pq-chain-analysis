@@ -1,11 +1,10 @@
 ---
 id: staticmessageidmultisigism-a9eee5de-fixed-signer
 format: 2
-title: Hyperlane ISM validators are fixed; replace the ISM before they take real code
+title: 'Hyperlane module stops if two of three fixed validators take real code'
 status: confirmed
 severity: INFORMATIONAL
-justification: Works today; a validator that moves its account to real code stops counting, and no function here
-  can replace it.
+justification: 'If two of its three fixed validators take real code, no message passes; recipients can''t make a validator vouch.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,6 +22,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Deploy a new ISM without that validator and repoint whatever uses this one before a validator's account
   takes real code.
 evidence_level: source
@@ -216,6 +216,22 @@ checks:
   for:
   - justification
   - what
+- id: "anyone-delivers"
+  source: "0x7b4d881c122a5e61adcffb56a2e3ce9927d53455"
+  file: "Mailbox.sol"
+  lines: [13115, 13119]
+  has: "function process(bytes calldata _metadata, bytes calldata _message)"
+  says: "any account can deliver a message through the Mailbox; no validator sends it"
+  for:
+  - what
+  - justification
+  - notes
+- id: "amended"
+  ref: "https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md"
+  says: "the amended EIP-8151 returns empty output for an account with real code unless its own code vouches, and still recovers an EIP-7702 delegation"
+  for:
+  - what
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -242,12 +258,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the 278-byte clone decodes three validators at threshold 2 from its own code, all three have no code, verification recovers ECDSA signatures only, and no owner, setter or upgrade can replace one, so two migrations stop message verification."
   claims: "4c4832376b08effdfdb655918a28f0d4114c24522fcf125d3b78a963d65090ea"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run: verify recovers validators fixed in the module's code; a relayer sends, the recipient loses, and nobody but the validator can make its account vouch; no setter: third-party."
+  claims: "3c3d7f978801d0f21c506b69a33a5eca6531ec40779c6d40336158589fd35235"
 related: []
 ---
 
 ## What happens
 
-This ISM passes a Hyperlane message only when ECDSA signatures recover to 2 of its 3 validators, fixed in its code. None has real code today; a 7702 delegation would still sign. A validator that takes real code stops counting; with two gone no message passes. Replacing one needs a new ISM.
+This Hyperlane module passes a message only with signatures from two of its three validators, fixed in its code. Once two of those accounts take real code, it refuses every message. The recipient cannot make a validator vouch, and the routes that use it must move to a new module.
 
 ## Evidence
 
@@ -259,7 +281,7 @@ This ISM passes a Hyperlane message only when ECDSA signatures recover to 2 of i
 
 ### Mechanism
 
-The 278 bytes at this address are Hyperlane's MetaProxy: 54 bytes that copy the calldata and then the code tail into one buffer and delegatecall a fixed implementation, and a 224-byte tail that is abi.encode(address[] validators, uint8 threshold) followed by its own length. The tail is the set: three validators and threshold 2, appended to every call. The implementation, 0xbf25d8d83dfc1fdd094c58b177e8d3ff37cb833b (3,804 bytes, StaticMessageIdMultisigIsm), reports module type 5, the message-id multisig type. Its verify(metadata, message) builds the checkpoint digest from the metadata (merkle tree hook, root, index) and the message id, then for each of the threshold signatures calls ECDSA.recover(digest, signatureAt(metadata, i)) and walks the validator list until the recovered address matches, reverting with !threshold otherwise. validatorsAndThreshold is pure: it decodes MetaProxy.metadata(), the calldata tail, so the set is in code, not storage, and no function writes it. The implementation holds only moduleType, PACKAGE_VERSION, verify, signatureCount and validatorsAndThreshold, all pure or view, and no owner, setter, upgrade or ERC-1271 selector. ECDSA.recover reverts with ECDSA: invalid signature when ecrecover answers nothing, which EIP-8151 makes it do for a signer with real code. A replacement needs a new MetaProxy (a different tail is a different Create2 address) and a repoint by whoever uses this one.
+The 278 bytes at this address are Hyperlane's MetaProxy: 54 bytes that copy the calldata and then the code tail into one buffer and delegatecall a fixed implementation, and a 224-byte tail that is abi.encode(address[] validators, uint8 threshold) followed by its own length. The tail is the set: three validators and threshold 2, appended to every call. The implementation, 0xbf25d8d83dfc1fdd094c58b177e8d3ff37cb833b (3,804 bytes, StaticMessageIdMultisigIsm), reports module type 5, the message-id multisig type. Its verify(metadata, message) builds the checkpoint digest from the metadata (merkle tree hook, root, index) and the message id, then for each of the threshold signatures calls ECDSA.recover(digest, signatureAt(metadata, i)) and walks the validator list until the recovered address matches, reverting with !threshold otherwise. validatorsAndThreshold is pure: it decodes MetaProxy.metadata(), the calldata tail, so the set is in code, not storage, and no function writes it. The implementation holds only moduleType, PACKAGE_VERSION, verify, signatureCount and validatorsAndThreshold, all pure or view. ECDSA.recover reverts with ECDSA: invalid signature when ecrecover answers nothing, which EIP-8151 makes it do for a signer with real code. A replacement needs a new MetaProxy (a different tail is a different Create2 address) and a repoint by whoever uses this one. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17). It is still not established which routes use this module.
 
 ### Checks
 
@@ -268,11 +290,10 @@ The 278 bytes at this address are Hyperlane's MetaProxy: 54 bytes that copy the 
 - Ruled out: a setter, owner or upgrade that could replace a validator: the code holds no owner(), setValidators or upgradeTo selector, and validatorsAndThreshold is pure, reading only the calldata tail.
 - Ruled out: the set unset, empty or already a contract: threshold 2 with three validators, and each of the three has no code at the block.
 - Ruled out: a signature another party acts on before the check, which would make this a rated finding rather than a notice: the signatures are checked in the same call that delivers the message, so nothing is used before it is checked.
-- Ruled out: a delivery that fails under the change with nobody migrating: the dossier holds no replay of a delivery through this ISM, and ECDSA.recover forwards all gas, so the code holds no fixed gas amount.
-- Ruled out: the accept side by a validator's own signature: I hold no validator key; the refusal of a valid signature from another key shows that the recovery and the match run, and the accept path rests on the source.
-- Ruled out: which Mailbox or route points at this ISM at the block: that shows only in logs, which this row cannot read, so the card claims nothing about callers.
+- Ruled out: a delivery that fails under the change with nobody migrating: ECDSA.recover forwards all gas.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
