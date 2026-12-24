@@ -14,8 +14,8 @@ contract:
   address: '0x88b9408678d66cc7045918b1f294569d242cf483'
   code: verified
   code_url: https://etherscan.io/address/0x000000004f43c49e93c970e84001853a70923b03#code
-  copies: 44187
-  family: 4eea404f9f4884a4e1ff006dad6ccaf4
+  copies: 30610
+  family: '0x68555d36d7ec1d00519431b93e2278a542687964346f06386c596829e46f4b48'
 value:
   usd: 722
   whose: users
@@ -261,6 +261,12 @@ reviews:
     in plain ECDSA against it, no ERC-1271; no modules installed; execute is EntryPoint-only. As real code the account
     could neither sign nor send: INFORMATIONAL PQ-20, funds-locked (re-rated from LOW). Accounts with a stored owner
     are a different answer (PQ-17), as nexus-86567c5c. Refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (44,187 to 30,610) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "804af98e2a9a4a4a3d56c2d15453e6e619b74bb1598752c9b17c641cf221eecc"
 related: []
 ---
 
@@ -282,16 +288,17 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to Nexus 0x
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 44,187 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 30,610 accounts delegate to this code.
 - Ruled out: breaks-by-itself: Solady tryRecover forwards all gas to the precompile; the dossier lists no replay for this code.
 - Ruled out: erc1271: K1MeeValidator compares ECDSA recoveries only (EcdsaLib lines 19-20) and asks no owner through ERC-1271.
 - Ruled out: PREP mode: the bundle's user operation ran in validation mode with the default validator, and the account is not initialized (isInitialized false), so no owner was set at initialisation.
 - Ruled out: a stored key (rotate-signer notice): smartAccountOwners is zero for this account at the block; Nexus 7702 accounts that stored an owner are a different answer.
 - Ruled out: the old LOW card nexus-88b94086-7702-own-key-only described this address; this card replaces it at INFORMATIONAL. Card nexus-86567c5c-rotate-signer-before-migrating is a Nexus 1.3.1 proxy account with a stored owner, a different answer.
 - Ruled out: Card k1meevalidator-00000000-ecdsa-validator covers this validator under quantum exposure, not this account's EIP-8151 notice.
-- Ruled out: Copies: 44,187 accounts delegate to this code; the dossier's richest is 0xba5fffb2392148be68ad3ba8277c017e2aea812f (about $3,984), not judged here; EIP-7702 accounts get no copy rows.
+- Ruled out: Copies: 30,610 accounts delegate to this code; the dossier's richest is 0xba5fffb2392148be68ad3ba8277c017e2aea812f (about $3,984), not judged here; EIP-7702 accounts get no copy rows.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 44,187 -> 30,610, every account on the delegate at block 26,438,999 (#3670).

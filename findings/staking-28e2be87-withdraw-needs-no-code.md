@@ -324,3 +324,4 @@ At the block, 12 accounts have a stake, 7,925 RAID in all; 2 of them have code, 
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4614: every claim checked against the chain at the block; owner, total, fee, lock, owner rescue and every coded staker added.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 12 accounts; at 26,699,774, 2 have EIP-7702 delegations: 0x80040a54188e9744412d3f4a13ca98790116d996, 0x878b996ddce8d74f55a487e378d05a3a64fa5d02.

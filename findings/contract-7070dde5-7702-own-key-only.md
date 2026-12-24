@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x0000000035a740e62ca1cb8558028942e7d61a7e#code
   proxy_of: null
-  copies: 1
-  family: '0x5e91042e35bd3a2411a52b10d5c1b2d054629c543710571d2821cec8c5bab539'
+  copies: 7
+  family: '0x372f4a427089ae65dfaef11c6ef7d5bb85fcb008282628ce37b7eaa2109544eb'
   upgradeable: null
   admin: null
 value:
@@ -197,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute self-only, executeFromExecutor only the manager, which refuses a forged delegation; 1271 and balances confirmed on node"
   claims: "e4a52a40079ebf016ef3fb32211bfbb79494d695b49f4f8bbe5f30256e6172ed"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 7) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "f7dbc3e2d2fce5e41427a1d0b76ff1b9ee682a375d27363352126259a8fffb7e"
 related: []
 ---
 
@@ -218,7 +224,7 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x0000000035a740e6
 
 ### Checks
 
-- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0x0000000035a740e62ca1cb8558028942e7d61a7e; type-4 authorizations since 2026-10-20 show 4 accounts delegating to it at the block, and this one holds the most.
+- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0x0000000035a740e62ca1cb8558028942e7d61a7e; XATU's code changes show 7 accounts on it at the block, and this one holds the most ETH.
 - The own-key call uses the account's authorization in transaction 0x89fcd676601061df651d54ee5de7073082cd678ec7082a5dcf6d1e46f7b2c526: the hash keccak256(0x05 || rlp([1, delegate, 0])) and its (r, s, 27 + y_parity), which recover to the account.
 - Ruled out: breaks-by-itself: the precompile call passes all remaining gas (GAS before STATICCALL).
 - Second reading (#722): every selector of the delegate read from its bytecode; no entry point accepts another key. Calls from another address to execute and executeFromExecutor revert.
@@ -230,3 +236,4 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x0000000035a740e6
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the bytecode and calls on the account (task #557, row 23 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): the delegation manager redeems a delegation only when the account's isValidSignature accepts it, and every other entry point answers only the account.
+- 2026-12-24: copies 1 -> 7 (#3670).

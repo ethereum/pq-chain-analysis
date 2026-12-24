@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x2a31ef110e4cdb9c332aa1d8633510214299c48b#code
   proxy_of: null
-  copies: 1
-  family: '0xdfd88b36262bf96b94e4782dbb2e20c744388f84cc1e13edf5377b9ec2728a65'
+  copies: 2
+  family: '0x73832c6465f71bba70fed9adf536371630bc918f185246593e75c1894f4fd647'
   upgradeable: null
   admin: null
 value:
@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every signed and session path runs _requireSelf, recovery == address(this) (TKGasDelegate.sol:341-357); unsigned burns need self-call; balances match node"
   claims: "d07a146526ca33bfb2c125dc1685fcf865ff23957f86eeb7c780962edba0245d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 2) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "a4b460d9d3948cd28f3fffd963d144147c8ba75e6ab2464674f5ef3a0a81819c"
 related: []
 ---
 
@@ -201,7 +207,7 @@ The address is an EOA whose code is the EIP-7702 indicator to TKGasDelegate 0x2a
 
 ### Checks
 
-- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0x2a31ef110e4cdb9c332aa1d8633510214299c48b; type-4 authorizations since 2026-10-20 show 1 accounts delegating to it at the block, and this one holds the most.
+- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 1 new accounts delegating to 0x2a31ef110e4cdb9c332aa1d8633510214299c48b; XATU's code changes show 2 accounts on it at the block, and this one holds the most ETH.
 - Ruled out: another key, owner or module: every signed path compares the recovered address with address(this) only; the fallback dispatches each of execute, executeBatch, executeSession, executeBatchSession, executeSessionArbitrary, executeBatchSessionArbitrary and approveThenExecute (and their returning variants) to internal helpers that all call _requireSelf; the only unsigned paths are burnNonce() and burnSessionCounter(uint128), gated on msg.sender == address(this).
 - Ruled out: breaks-by-itself: Solady's ECDSA.recoverCalldata forwards all gas to the precompile.
 
@@ -210,3 +216,4 @@ The address is an EOA whose code is the EIP-7702 indicator to TKGasDelegate 0x2a
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 74 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): every one of the fallback's execution modes and the two unsigned burn functions validates with the own key or self-call only.
+- 2026-12-24: copies 1 -> 2, every account on the delegate at block 26,590,000 (#3670).

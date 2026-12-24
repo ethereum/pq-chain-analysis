@@ -17,8 +17,8 @@ contract:
   project: dfns
   code: verified
   code_url: https://etherscan.io/address/0xa34e1e389097409aa65ff374af50b402e4a8f5c3#code
-  copies: 12439
-  family: d410e6074f6057ab5f0ec743bb6e1470
+  copies: 12435
+  family: '0x7d6e9699865e663707386c3d872cdb75648438ed0f48af2f4709caf7296d7951'
 value:
   usd: 2089690
   whose: users
@@ -150,6 +150,12 @@ reviews:
     and foreign-key calls revert). Re-rated LOW -> INFORMATIONAL PQ-20 migration notice, impact funds-locked. Action:
     keep the delegation or move to logic with another key first. Refuter agreed with no objection; reader read the
     sheet.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (12,439 to 12,435) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "a3ae2ebee304624877198de8ed77e74f4076504fb8c393bd300859109f2c045b"
 related: []
 ---
 
@@ -171,7 +177,7 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to DfnsSmar
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 12,439 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 12,435 accounts delegate to this code.
 - Ruled out: a second signer or an ERC-1271 route: handleOps (line 48) and isValidSignature (line 97) compare the recovered address only with address(this); the logic keeps no owner, signer or guardian, only a nonce (lines 17-19).
 - Ruled out: unnamed call of the recovery's shape (scan target_unknown 1): the only other call is the batch executor's call(gas(), to, ...) at line 78, which runs the signed operations.
 - Ruled out: unused-implementation: this address is a live account (1,292 signed batches, 535.8 ETH, 463,070 USDC; 140 own-key recoveries by it in the two-week trace window, 1,518 transactions calling it in 90 days), not the logic; the other 12,438 accounts delegating to this logic are their own rows and are not described here.
@@ -182,3 +188,4 @@ The address is an EOA (nonce 1) whose code is the EIP-7702 indicator to DfnsSmar
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 12,439 -> 12,435, every account on the delegate at block 26,438,999 (#3670).

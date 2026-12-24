@@ -14,7 +14,8 @@ contract:
   address: '0xb5dd43633a191364cfc270b81f222a6cea94f68b'
   code: bytecode
   code_url: https://etherscan.io/address/0xb5dd43633a191364cfc270b81f222a6cea94f68b#code
-  copies: 1
+  copies: 2
+  family: '0x360a752a01f696b81f6995c0f0e65c7c46a3166a143d14206ac13e4d67fe69b3'
 value:
   usd: 0
   basis: held
@@ -170,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: run, cancel and isValidSignature revert unless recovery equals ADDRESS (override: own key accepted, other refused), gateway use shown by tx and USDC log."
   claims: "3c597a48139c3f49f2979228191d3d966baf0d8d64cd6d28d3a049fee9bc144a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 2) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "5060ce015d6b9590e08d15c5d30138f0136f804b79547db80c9ca3b30159a7de"
 related: []
 ---
 
@@ -200,3 +207,4 @@ The account holds an EIP-7702 delegation to unverified code at 0x019b7fc2. Its t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1 -> 2, every account on the delegate at block 26,438,999 (#3670).

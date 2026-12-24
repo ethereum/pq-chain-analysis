@@ -166,3 +166,4 @@ At the block: balance 2.2497 ETH against 3.3437 ETH recorded in _system.balance;
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed; only the operator refunds, by transfer; the foundation's withdraw and the owner's upgrade don't take it out (#4338 ruling 1).
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

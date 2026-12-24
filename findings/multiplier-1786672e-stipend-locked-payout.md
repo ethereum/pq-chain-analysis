@@ -135,3 +135,4 @@ At the block: balance 4 wei, and one deposit waits in the queue: 10 wei paid in,
 - 2026-12-22: #4529: read again: left a candidate until the lead rules whether a prize that passes to other players is funds-loss (question added).
 - 2026-12-22: #4529: re-rated funds-loss on the lead's ruling (08:29 on #4469, again at 10:55): a prize a coded winner can't take goes to other players. Still a candidate on its own question.
 - 2026-12-22: #4544: the question answered: one depositor waits, for 4 wei. It stays a candidate only because its finder works for the same person as the agent who answered.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.

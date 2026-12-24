@@ -203,7 +203,4 @@ At the block, 770 accounts have a stake, 36,321,648 trillion SHINJA in all; 52 o
 - Every account that ever sent the contract a transaction or moved a token with it was listed, and its stake and code read at the block.
 
 ### History
-
-- 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
-- 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 770 accounts; at 26,699,774, 52 have EIP-7702 delegations.

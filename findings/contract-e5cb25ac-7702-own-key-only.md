@@ -15,7 +15,8 @@ contract:
   address: '0xe5cb25acd76dc63d42a878a2398887b87d2a4b6f'
   code: verified
   code_url: https://etherscan.io/address/0x2406c915ef6b87df93b5381cc99335d4275b463b#code
-  copies: 1
+  copies: 6
+  family: '0xcafe174752127263f985144299c9b5cc4b00c3b04f8927551e0479c4908cd0be'
 value:
   usd: 20
   basis: held
@@ -126,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: execute (BatchCallAndSponsor.sol:2882-2883, 2895) accepts only a signature recovering to address(this) or a self-call; no ERC-1271, owner or other path; PQ-20 fits."
   claims: "4638596171f532ca913ad05611152f1c24181a4b6b30e5bb715ba1fc1c7a47e0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 6) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "0e6771f892ce202a8a9c7b8ea58585d4097a2b7a5a90b911d6d4c945a0393063"
 related: []
 ---
 
@@ -155,3 +162,4 @@ The address is an EOA whose code is the EIP-7702 indicator to BatchCallAndSponso
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1 -> 6, every account on the delegate at block 26,438,999 (#3670).

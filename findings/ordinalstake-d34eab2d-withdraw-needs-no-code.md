@@ -320,3 +320,4 @@ At the block, 36 accounts have a stake, 8.221 trillion oDoge in all; 4 of them h
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4615: checked; gate, exits, holders and guards re-read at the block; 36 stakers, 4 with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 36 accounts; at 26,699,774, 4 have EIP-7702 delegations: 0x6b5cf1eefbf4e919690cc06f6daa25cd0c925130, 0x3c26d82cdc6576c0af1e2b40ca86cff352e85153, 0xbef244b96f861a3b15b498d03631423ed80991a7, 0x3aef8c8c3bcfb75708a69aa9219917030e302cce.

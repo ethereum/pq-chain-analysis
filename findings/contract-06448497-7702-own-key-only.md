@@ -15,7 +15,8 @@ contract:
   address: '0x0644849739ffe5e30d1b3731d211bb11285dd411'
   code: bytecode
   code_url: https://etherscan.io/address/0x0644849739ffe5e30d1b3731d211bb11285dd411#code
-  copies: 1
+  copies: 2
+  family: '0x3dadd06da91b046d8228635485053f0dcae6ea957614315770195acec8335976'
 value:
   usd: 0
   basis: held
@@ -236,3 +237,4 @@ The account's code is the 23-byte EIP-7702 indicator for router 0x8830b461 (unve
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1 -> 2 (#3670).
