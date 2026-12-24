@@ -14,8 +14,8 @@ contract:
   address: '0x80b71de669db5c578dec47831af517dcdec2788f'
   code: decompiled
   code_url: code/0x41c8c381022d3779801adea7858dc8948ad7a32f788f4717af8f0ba9281234c1.sol
-  copies: 17890
-  family: 9419bd4535d631d28fc219e660ffd180
+  copies: 17889
+  family: '0x3a5572df30f2eec4f23826091925baaebf8ba13949bcca4d7ef93dc3bfa3eaf3'
 value:
   usd: 786
   whose: users
@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: second reading from the checks: The logic reverts a signed batch unless the recovered signer is the account; anyone may submit it. All 15 checks re-ran ok on the node at block 26,438,999."
   claims: "93b3493fd229577f8e87ba7a5b1487b808eb65d3bf1341033d13c99cb9fd345c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (17,890 to 17,889) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "184195aa63d136b241a8af20793578f4fa1d861c2d2eee1597616b58818daff2"
 related: []
 ---
 
@@ -200,16 +206,17 @@ The address is an EOA (nonce 56) whose code is the EIP-7702 indicator to 0x34fff
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 17,890 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 17,889 accounts delegate to this code.
 - Ruled out: breaks-by-itself: the recovery forwards all remaining gas; the family's replays 0xaa8a...5a02 and 0x4b74...4e48 succeed under EIP-8151 alone (other accounts of the same code); 0x4b74...4e48 reverts only with real code at that account, so it is not cited for this address.
 - Ruled out: erc1271: the selectors isValidSignature(bytes32,bytes) and both validateUserOp forms are absent from the logic's code.
 - Ruled out: a relayer gate or stored key: the signed batch has no caller check (a call from 0x1111111111111111111111111111111111111111 reaches the signature check) and the only storage read is the nonce in slot 0.
 - Ruled out: whose: the relayer's batch sends USDC and USDT from several accounts of this code to one address, 0xbca3039a18c0d2f2f84ba8a028c67290bc045afa; no check shows whether the keys belong to end users or to one service, so whose is left empty.
 - Ruled out: the old LOW card 80b71de6-7702-own-key-only described this address; this card replaces it at INFORMATIONAL.
-- Ruled out: Copies: 17,890 accounts delegate to this code; the dossier's richest is 0x705f7ec551b80ed226eefb35f4af1078134afcb9 (about $21,545), not judged here; EIP-7702 accounts get no copy rows.
+- Ruled out: Copies: 17,889 accounts delegate to this code; the dossier's richest is 0x705f7ec551b80ed226eefb35f4af1078134afcb9 (about $21,545), not judged here; EIP-7702 accounts get no copy rows.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: confirmed by a reader of another model family (DeepSeek).
+- 2026-12-24: copies 17,890 -> 17,889, every account on the delegate at block 26,438,999 (#3670).

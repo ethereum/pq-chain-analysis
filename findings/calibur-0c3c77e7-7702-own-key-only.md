@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x612373d7003d694220f7800eeaf8e3924c0951d3#code
   proxy_of: null
-  copies: 700
-  family: '0xff0357b543bbb94845b6791a8becac5e87d467814f86538a62649c877227d631'
+  copies: 14660
+  family: '0xb12aa4bc4e1b15c9f45948affce3805fa4cb9d06f3847f942a96b2d20f1f9473'
   upgradeable: null
   admin: null
 value:
@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: keyCount 0, so only the root key address(this) (KeyLib.sol:46) verifies; register/update/revoke and approveNative are onlyThis; uops via EntryPoint v0.8 checked against it"
   claims: "8952a0db08f64cb16a7e8e1ced90ba0efdd813e4970500780151c0a52ae4f893"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (700 to 14,660) and family (now keyed by the delegate) changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "b5566c35d0e27172ec8a81a7405df6d6039aef094298ac4747d31f73f398166e"
 related: []
 ---
 
@@ -188,7 +194,7 @@ The address is an EOA whose code is the EIP-7702 indicator to Calibur 0x612373d7
 
 ### Checks
 
-- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 700 new accounts delegating to 0x612373d7003d694220f7800eeaf8e3924c0951d3; type-4 authorizations since 2026-10-20 show 1,957 accounts delegating to it at the block, and this one holds the most.
+- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 700 new accounts delegating to 0x612373d7003d694220f7800eeaf8e3924c0951d3; XATU's code changes show 14,660 accounts on it at the block.
 - Ruled out: another key, owner or module: every signed path compares the recovered address with address(this) only.
 - Ruled out: a registered key (P-256, WebAuthn or another secp256k1): keyCount() is 0 at the block.
 - Ruled out (#722): another entry point or native spender: the entry point is EntryPoint v0.8 at the block, and updateEntryPoint, approveNative and register run only for the account itself.
@@ -198,3 +204,4 @@ The address is an EOA whose code is the EIP-7702 indicator to Calibur 0x612373d7
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 87 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading (#722): keyCount is 0 and the entry point is EntryPoint v0.8, so only the root key acts; the account holds ETH, USDT and USDC.
+- 2026-12-24: copies 700 -> 14,660, every account on the delegate at block 26,590,000 (#3670).

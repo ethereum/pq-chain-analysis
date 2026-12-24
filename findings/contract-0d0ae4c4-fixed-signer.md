@@ -2,7 +2,7 @@
 id: contract-0d0ae4c4-fixed-signer
 format: 2
 title: Holder reward claims wait on the operator's fixed signer key vouching
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Holders' rewards leave only on the fixed signer's signature; holders cannot make that account
   vouch.
@@ -21,6 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -145,6 +146,48 @@ checks:
   says: the collection whose holders the clone pays is named Divit Test Collection
   for:
   - what
+- id: open
+  call: '0x0d0ae4c4904ae97623e6b9ad56d59282aa911180'
+  data: '0xcecd96be000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000415c4938abee69a96455f23669de53360855056bd24fd2eb4c32b3c043b6c51c892fa0436d1f691371fdbcd9e5cbaa64150ea0bae092b78e64809559087e9569131c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  override:
+    '0x0d0ae4c4904ae97623e6b9ad56d59282aa911180':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000009': '0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
+  is: '0x'
+  says: "with a test key stored as the signer, a claim it signed passes"
+  for: [what, evidence-1, justification]
+- id: wrong-signer
+  call: '0x0d0ae4c4904ae97623e6b9ad56d59282aa911180'
+  data: '0xcecd96be000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000415c4938abee69a96455f23669de53360855056bd24fd2eb4c32b3c043b6c51c892fa0436d1f691371fdbcd9e5cbaa64150ea0bae092b78e64809559087e9569131c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: 'Invalid proof'
+  says: "the same claim is refused with the real signer stored"
+  for: [what, evidence-1, justification]
+- id: protocol-zero
+  call: '0x0d0ae4c4904ae97623e6b9ad56d59282aa911180'
+  fn: protocolPending()(uint256)
+  is: 0
+  says: "nothing is owed to the protocol at the block"
+  for: [whose, notes]
+- id: creator-zero
+  call: '0x0d0ae4c4904ae97623e6b9ad56d59282aa911180'
+  fn: creatorPending()(uint256)
+  is: 0
+  says: "nothing is owed to the creator, so the ETH held is the holders' rewards"
+  for: [whose, notes]
+- id: no-wait
+  call: '0x0d0ae4c4904ae97623e6b9ad56d59282aa911180'
+  fn: claimPeriod()(uint256)
+  is: 0
+  says: "no waiting time applies between claims"
+  for: [notes]
+- id: pool
+  call: '0x0d0ae4c4904ae97623e6b9ad56d59282aa911180'
+  fn: poolBalance()(uint256)
+  is: 300000000000000
+  says: 'the clone holds 0.0003 ETH'
+  for: [whose, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -182,12 +225,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checked the claims against the node re-runs in brief.md, all ok: the implementation code recovers with an all-gas ecrecover call, compares against slot 9 and jumps to the Invalid proof revert, claim() re-runs reverting with ProofRequired so the signed claim is the only exit, authorizedSigner() and slot 9 both read 0x240acf16b5401e2edb543b798aca6bc3041b948d, initialize (the only slot-9 writer) re-runs reverting Already initialized, the clone is initialized with its own signer and collection so the code is in use here, and neither ERC-1271 selector is in the code. The unfixed: third-party reading holds: holders lose their rewards, cannot make the signer's account vouch, and with the one writer closed and no upgrade path no user can revive the check; the signer currently holds only an EIP-7702 delegation, which the card correctly treats as still recovering."
   claims: "de6d917d5f624dfe3857e340e7bc27abd7812935f07e43fc9cc8e9cb46ccda34"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Decompiled; slot 9 is written only in the closed initializer. With a test signer stored a claim passes, with the real one it is refused; no other guard is shut. Holders send and lose. 0.0003 ETH owed to holders."
+  claims: "53d2ceea6706257e576088bd22a8caf4fceea73440d532fdd521cd11afe68ff2"
 related: []
 ---
 
 ## What happens
 
-This clone pays holders of an NFT collection their rewards only on a claim signed by one stored signer, recovered with ECDSA. The signer was set once, at initialization, and nothing replaces it; holders cannot make its account vouch once it takes code that does not.
+This clone pays holders of an NFT collection their rewards only on a claim signed by one stored signer, set once at initialization. If that signer's account takes real code, claims fail and the rewards stay locked: nothing replaces the signer, and holders cannot make it vouch.
 
 ## Evidence
 
@@ -209,8 +258,11 @@ The address is a minimal clone of unverified code at 0xe79f98f0. Selector 0xcecd
 - Ruled out: a fix the holders can run: with that writer closed, holders cannot revive the check and this stays unfixed: third-party.
 - Ruled out: the signer already unable to sign: 0x240a…948d holds only an EIP-7702 delegation, which still recovers under the change.
 - Ruled out: an unused implementation: this clone is initialized itself and stores its own signer and collection.
+- Path: open. The guards are the lock, initialized (true), a deadline the caller passes, the caller's nonce, the signature and claimPeriod (0, off). With a test key in slot 9 a claim passes at the block; with the real signer stored it reverts with Invalid proof.
+- Whose: protocolPending and creatorPending are 0, so the 0.0003 ETH is owed to holders.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: confirmed by an outside reader (#5158), who decompiled the code, read each guard of the claim and ran it with a test key; whose set to users.

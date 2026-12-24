@@ -14,7 +14,8 @@ contract:
   address: '0x21503ba117e20b35f869a2303e88f3cbf4e8afc8'
   code: verified
   code_url: https://etherscan.io/address/0x10f9d7e161f6eb528412d51571716f74000e4190#code
-  copies: 1
+  copies: 16
+  family: '0x64441ee675b1300c5324e51e0a544996a46a412f5a4bbd02f239974be88172bb'
   admin: '0x21503ba117e20b35f869a2303e88f3cbf4e8afc8'
 value:
   usd: 1
@@ -337,3 +338,4 @@ The account's code is the EIP-7702 delegation 0xef0100||0x10f9d7e1 (EIP7702Proxy
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 1 -> 16, every account on the delegate at block 26,438,999 (#3670).

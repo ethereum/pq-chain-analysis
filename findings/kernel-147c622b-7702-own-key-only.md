@@ -16,8 +16,8 @@ contract:
   name: Kernel
   code: verified
   code_url: https://etherscan.io/address/0xd6cedde84be40893d153be9d467cd6ad37875b28#code
-  copies: 119406
-  family: 36e61aedcb87898f3cec2244a4d36ad8
+  copies: 91633
+  family: '0x4542cbf1da24ba964614e4f5585736e22884e23e97c0f0915de4f602585d2dd4'
 value:
   usd: 285388
   whose: users
@@ -395,6 +395,12 @@ reviews:
     and make it root, backed by the refuter''s batched installModule+changeRootValidator call from the account (changeRootValidator
     alone reverts InvalidNonce). Removed the author''s logs question: answered from logs (no module installed).
     Resubmitted ACCEPTED.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (119,406 to 91,633) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "349dce5ccfdc9860a4620534bfe1b526dabfd17260896b89e1d4c78b1fe0223f"
 related: [kernel-d27ea857-rotate-signer-before-migrating]
 ---
 
@@ -416,7 +422,7 @@ EOA (nonce 1) delegated by EIP-7702 to Kernel 0.3.3 since block 25,884,916. Unde
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 119,406 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 91,633 accounts delegate to this code.
 - Ruled out: an installed validator or permission: currentNonce() is 0 and rootValidator() zero; any install raises currentNonce.
 - Ruled out: a plain caller: execute reverts and executeFromExecutor reverts InvalidExecutor from a plain address.
 - Ruled out: funds-locked: as real code initialize is no longer closed by the delegation prefix, so the account opens to the first caller; today initialize reverts AlreadyInitialized here.
@@ -429,5 +435,6 @@ EOA (nonce 1) delegated by EIP-7702 to Kernel 0.3.3 since block 25,884,916. Unde
 
 ### History
 
-- 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-11-19: reported.
+- 2026-12-01: reviewed again, rewritten.
+- 2026-12-24: copies 119,406 -> 91,633 (#3670).

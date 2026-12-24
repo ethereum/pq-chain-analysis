@@ -16,7 +16,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x7785a22facd31db653ba4928f1d5b81d093f0b2f#code
   copies: 19637
-  family: e965a1ccbf4182eac5d8957eb981af67
+  family: '0x9ad0972f8c0c10033de62351e6b7c57140e8b36400bbd608abc59ccb80575549'
 value:
   usd: 8338454
   whose: users
@@ -213,6 +213,12 @@ reviews:
     only a nonce, has no ERC-1271, no user-operation entry and no unsigned batch. Re-rated LOW -> INFORMATIONAL
     PQ-20 migration notice, impact funds-locked. Action: keep the delegation or move to logic with another key first.
     Refuter agreed with no objection; reader read the sheet.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "1dd6192f5271bf3f0565d73554096af45049a0984d6cb60bcba9ea7a254c4507"
 related: []
 ---
 
@@ -234,7 +240,7 @@ The address is an EOA (nonce 1,863) whose code is the EIP-7702 indicator to Basi
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 19,637 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 19,637 accounts delegate to this code.
 - Ruled out: fixed-gas-recovery: the Solidity ecrecover builtin forwards the remaining gas; the family's replay 0x11c3...fb47 succeeds under EIP-8151 alone (another account of the same code).
 - Ruled out: breaks-by-itself: the only replay listed is another account's transaction (0x5751...dcf8); it succeeds under EIP-8151 and reverts only with real code at that account; not cited for this address.
 - Ruled out: an ERC-1271 or user-operation route: isValidSignature and both validateUserOp selectors are absent from the logic's code.
@@ -246,3 +252,4 @@ The address is an EOA (nonce 1,863) whose code is the EIP-7702 indicator to Basi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: family keyed by the delegate (#3670).
