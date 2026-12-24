@@ -13,7 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xe8fe2cd99c6b5e1aff8cae1c43238cb4527f46c0'
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xe8fe2cd99c6b5e1aff8cae1c43238cb4527f46c0#code
   copies: 3
   family: '0xda0d3a5e5bf553d56ad81bd446509e3d867ee5c8b125fb6287a6b1188ba92e86'
@@ -273,7 +273,7 @@ related: []
 
 ## What happens
 
-This account runs unverified account logic through an EIP-7702 delegation that keeps working. Its user-signed path requires the account's own ECDSA key; it has no ERC-1271 path. As real code its key recovers nothing and EIP-3607 stops sending; the delegate also has a session-key path.
+This account runs account logic through an EIP-7702 delegation that keeps working. Its user-signed path requires the account's own ECDSA key; it has no ERC-1271 path. As real code its key recovers nothing and EIP-3607 stops sending; the delegate also has a session-key path.
 
 ## Evidence
 
@@ -285,7 +285,7 @@ This account runs unverified account logic through an EIP-7702 delegation that k
 
 ### Mechanism
 
-The account's code is the 23-byte EIP-7702 delegation 0xef0100 || 0x4f412153555552962841a5f48342ba0a02bb8e70, unverified. Disassembly: executeWithUserSig (0x2f00c31c) checks isSponsor[msg.sender] (slot 0) and a deadline, then a 65-byte signature over an EIP-712 digest (typehash 0x5a660c6f..., domain 0x8b73c3c6..., chainId, address(this)); it calls ecrecover with GAS (60015afa) and reverts 0x0c619f1c unless the recovered address equals ADDRESS (cmp 306001600160a01b0390911603). No ERC-1271 selector 0x1626ba7e is present. setSponsorWithSig, enableSessionWithSig and disableSessionWithSig also compare with ADDRESS. executeWithSessionSig (0x23775288) reads sessions[sessionKey] (mapping slot 2), checks enabled flag, window, target, selector and limit, and requires the call digest signer (typehash 0x9f9ae803...) to be the session key; enableSessionWithSig (0x85be3f7f) writes it after recovering the account's own signature. Owner slot 4 is 0, so owner-only setExecutor and setFeeCollector cannot be called; nonce is 1. As a delegation ecrecover still returns the account; as real code it returns nothing and EIP-3607 stops sending. The amended vouch does not help: the logic as deployed never writes the vouch slot.
+The account's code is the 23-byte EIP-7702 delegation 0xef0100 || 0x4f412153555552962841a5f48342ba0a02bb8e70, which Etherscan shows verified since. Disassembly: executeWithUserSig (0x2f00c31c) checks isSponsor[msg.sender] (slot 0) and a deadline, then a 65-byte signature over an EIP-712 digest (typehash 0x5a660c6f..., domain 0x8b73c3c6..., chainId, address(this)); it calls ecrecover with GAS (60015afa) and reverts 0x0c619f1c unless the recovered address equals ADDRESS (cmp 306001600160a01b0390911603). No ERC-1271 selector 0x1626ba7e is present. setSponsorWithSig, enableSessionWithSig and disableSessionWithSig also compare with ADDRESS. executeWithSessionSig (0x23775288) reads sessions[sessionKey] (mapping slot 2), checks enabled flag, window, target, selector and limit, and requires the call digest signer (typehash 0x9f9ae803...) to be the session key; enableSessionWithSig (0x85be3f7f) writes it after recovering the account's own signature. Owner slot 4 is 0, so owner-only setExecutor and setFeeCollector cannot be called; nonce is 1. As a delegation ecrecover still returns the account; as real code it returns nothing and EIP-3607 stops sending. The amended vouch does not help: the logic as deployed never writes the vouch slot.
 
 ### Checks
 

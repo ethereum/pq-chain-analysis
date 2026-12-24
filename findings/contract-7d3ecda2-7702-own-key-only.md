@@ -15,8 +15,8 @@ contract:
   address: '0x7d3ecda2850c5709b7bfbdbc2a1579dbb8981d5d'
   code: verified
   code_url: https://etherscan.io/address/0x63c0c19a282a1b52b07dd5a65b58948a07dae32b#code
-  copies: 341287
-  family: 51dfccec0e9ce7b13786b6898dc14964
+  copies: 341289
+  family: '0xb09ef517c48d2bf6eed05457ff56871b2596e3fc904fc6e9795882a870c2e993'
 value:
   usd: 6467158
   whose: users
@@ -138,6 +138,12 @@ reviews:
     working under EIP-8151, but if the account takes this logic as real code its key stops counting and EIP-3607
     stops it from sending, locking what it holds. Refuter agrees; Claude read the sheet. Its sender-gas-limits row
     is separate (a question: the cited replay is USDC''s own recovery).'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (341,287 to 341,289) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "7e9fee17b324aaaefb4d9dca2b9b9916d01d2111bbc5fa1a26c7f72eb7a95b81"
 related: []
 ---
 
@@ -158,7 +164,7 @@ The account's code is a 7702 delegation to EIP7702StatelessDeleGator. Every sign
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 341,287 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 341,289 accounts delegate to this code.
 - Ruled out: erc1271: this logic is itself the account's ERC-1271 answer, and it accepts only the account's own ECDSA key; no stored key, no code-size branch (StatelessDeleGator line 55).
 - Ruled out: direct-path: the self path (line 125) needs a transaction from the account, which EIP-3607 forbids once it has real code; the DelegationManager's empty-context self execution also needs the account or the EntryPoint as caller.
 - Ruled out: unused-implementation / wrong-code: this address is a user account with 2,298 transactions and 2,435 ETH, delegated to the verified logic at 0x63c0c19a…; the card is about this account alone. The other 341,286 accounts that delegate to the same logic are copies, not described here.
@@ -169,3 +175,4 @@ The account's code is a 7702 delegation to EIP7702StatelessDeleGator. Every sign
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 341,287 -> 341,289, every account on the delegate at block 26,438,999 (#3670).

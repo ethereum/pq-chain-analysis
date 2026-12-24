@@ -15,8 +15,8 @@ contract:
   address: '0x5ca1ed2406c79c2bb8c466dd13d54e14ad22c72b'
   code: verified
   code_url: https://etherscan.io/address/0x0000fb7702036ff9f76044a501ac1aa74cbab16b#code
-  copies: 299854
-  family: d9ec0f2ed1bbb6286d942e2197fa8630
+  copies: 299853
+  family: '0xae84c77e5908e1e4cf980fe535cf1a94f5da5377c5260d9d92e32d303930948b'
 value:
   usd: 9715475
   basis: held
@@ -134,6 +134,12 @@ reviews:
     UniversalGaslessDelegate, whose every path requires the recovered signer to be the account itself; the delegation
     keeps working under EIP-8151, but taking that logic as real code would lock it (a real transaction passes under
     eip8151 and reverts under eip8151_self_real_code). Refuter agrees; Claude read the sheet.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (299,854 to 299,853) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "e21fdfdeb5a2840cd878989509b1b15c6fe0cbe66cbbc65c4856e2e40b9a7a2d"
 related: []
 ---
 
@@ -155,7 +161,7 @@ The account 0x5ca1ed24 is an EOA with an EIP-7702 delegation to UniversalGasless
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 299,854 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 299,853 accounts delegate to this code.
 - Ruled out: an ERC-1271 or second-key path: isValidSignature uses the same own-key check (line 674); no stored signer or owner exists in the source.
 - Ruled out: a break under EIP-8151 alone: both family replays (0x7ebeee3f single-call, 0xf670bcb1) pass under eip8151; the second also passes the tight-gas run, and the precompile gets all gas through ECDSA.recover.
 - Ruled out: an unused or paused address: the account has nonce 245 and is delegated to this logic at the block; isPaused() returns false.
@@ -165,3 +171,4 @@ The account 0x5ca1ed24 is an EOA with an EIP-7702 delegation to UniversalGasless
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: copies 299,854 -> 299,853, every account on the delegate at block 26,438,999 (#3670).
