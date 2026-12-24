@@ -150,3 +150,4 @@ At the block: payoutIdx 4, pool counter 0.1 ETH, 1.81 ETH of fees for the owner,
 - 2026-12-22: #4338: filed as a candidate under PQ-40: it runs the code of contract-fd2487cc.
 - 2026-12-22: #4410: confirmed by a second reader: the payout path and its guards read again, every check re-run on the node at the block.
 - 2026-12-22: copies 1 -> 2, the in-use accounts, with their list (#4478, skylenet:T-01a29927-80e9-73f3-b219-9289c9a0691b).
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; at 26,699,774, 1 has an EIP-7702 delegation: 0xbc3cddc867a4e0bd357ceaebfb272620b1777070.

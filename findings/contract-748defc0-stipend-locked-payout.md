@@ -150,3 +150,4 @@ At the block: no ticket; the balance is the reserve and no player's.
 - 2026-12-22: #4338: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold 1 to 10 ETH.
 - 2026-12-22: #4422 (second reader): confirmed; rebased on the runtime code (entry, draw, the 5 ETH stipend-only send at 0x2f5, the clear), replacing Etherscan line numbers.
 - 2026-12-23: #4478: `copies` is 2: 0xd76e0e16 runs the same code, and the family has a list.
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

@@ -176,3 +176,4 @@ Dormant: the pool holds nothing. What opens the next payout is ETH arriving, fro
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4478: filed as a candidate under PQ-40: an empty copy of a carded code that can still be used, which gets a card by the lead's rulings of that day.
 - 2026-12-23: wording corrected.
+- 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.
