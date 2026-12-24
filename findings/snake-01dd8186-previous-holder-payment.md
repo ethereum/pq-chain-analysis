@@ -1,10 +1,10 @@
 ---
 id: snake-01dd8186-previous-holder-payment
 format: 2
-title: 'Buying a segment pays its owner, so a coded owner keeps it for good'
-status: candidate
+title: "Nobody can buy a segment once the operator's account refuses ETH transfers"
+status: confirmed
 severity: INFORMATIONAL
-justification: 'A purchase pays the segment''s owner by transfer; once that account refuses it, nobody can buy that segment.'
+justification: "Each purchase pays the segment's owner and the operator by transfer; once either refuses it, the purchase reverts."
 category: migration-notice
 pattern: PQ-42
 study:
@@ -133,18 +133,49 @@ checks:
   is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
   says: 'the same takeover with code at the previous holder that needs more than 2,300 gas fails'
   for: [evidence-2, notes]
+- id: src-operator
+  source: '0x01dd8186b8f38dfa01ea2c044355ea95206a4481'
+  file: Snake.sol
+  line: 37
+  has: 'ownerAddress.transfer(this.balance);'
+  says: 'every purchase ends by sending the rest to the operator with transfer'
+  for: [what, justification]
+- id: length
+  call: '0x01dd8186b8f38dfa01ea2c044355ea95206a4481'
+  fn: length()(uint256)
+  is: 2
+  says: 'the snake has segments 0 to 2'
+  for: [what, notes]
+- id: seg0
+  call: '0x01dd8186b8f38dfa01ea2c044355ea95206a4481'
+  data: '0xe4b50cb80000000000000000000000000000000000000000000000000000000000000000'
+  is: '0x0000000000000000000000000000000000000000000000000077e772392b6000000000000000000000000000000000000000000000000000000000005a709359000000000000000000000000c6a6b6eed43f120077736e0d6d394156de5fbba1'
+  says: 'the operator owns segment 0'
+  for: [what]
+- id: seg1
+  call: '0x01dd8186b8f38dfa01ea2c044355ea95206a4481'
+  data: '0xe4b50cb80000000000000000000000000000000000000000000000000000000000000001'
+  is: '0x0000000000000000000000000000000000000000000000000077e772392b6000000000000000000000000000000000000000000000000000000000005a7097be000000000000000000000000c6a6b6eed43f120077736e0d6d394156de5fbba1'
+  says: 'the operator owns segment 1'
+  for: [what]
 sources:
 - who: "skylenet:T-01a2a502-fdf1-75b6-903a-d02b474e4f69, Anthropic Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every purchase pays the operator last (src-operator), who owns all three segments, so its code can stop each of them; re-sent for all three at the block"
+  claims: "ca482164025c2c9ac143cf705ff64d3077def7de68136b1165087ca984c952e3"
 related: []
 ---
 
 ## What happens
 
-Snake sells segments of a snake, each at half again its last price. Buying one pays its owner 125% of that price with transfer. Once that owner's account has code that can't take the 2,300-gas stipend, every purchase of the segment reverts and it stays with that owner.
+Snake sells segments of a snake. Buying one pays its owner and then the operator with transfer. The operator owns all three segments today. Once its account has code that can't take the 2,300-gas stipend, every purchase of any segment reverts until that code changes.
 
 ## Evidence
 
@@ -169,3 +200,4 @@ At the block: the owner of segment 2, 0xc6a6b6ee, is also the operator and has n
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
+- 2026-12-24: confirmed by a second reader (#5053): the operator owns all three segments, so its account blocks every purchase, not one segment.

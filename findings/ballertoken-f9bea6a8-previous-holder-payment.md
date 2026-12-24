@@ -1,8 +1,8 @@
 ---
 id: ballertoken-f9bea6a8-previous-holder-payment
 format: 2
-title: 'Buying a team pays its owner, so a coded owner keeps the team for good'
-status: candidate
+title: "Nobody can buy a team once its owner's account refuses ETH transfers"
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A purchase pays the team''s owner by transfer; once that account refuses it, nobody can buy that team.'
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin: "0xc1ad79ab00b3f63577ca653cdfda344e9847d4d0"
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -58,7 +58,7 @@ checks:
   line: 198
   has: 'function payout(address _to) public onlyOwner {'
   says: 'management withdraws what the contract holds'
-  for: [notes]
+  for: [whose, notes]
 - id: holder
   call: '0xf9bea6a897f842bbe90562b06a0a13b1890b688c'
   fn: ownerOf(uint256)(address)
@@ -139,7 +139,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I sent the takeover again from a plain account: it passes at the block and reverts with code at the holder that needs over 2,300 gas; the source lines show who is paid and stored"
+  claims: "d2b40d1cf06d7dbf89f215c9aa0f44724d791919e19ae09633071d4f50922d00"
 related: []
 ---
 
@@ -164,9 +170,11 @@ At the block: the owner of team 21, 0xa2381223, has no code; the team costs 0.16
 
 - Header facts: this address alone, at block 26,660,000.
 - Executed as read-only calls through a stand-in contract that sends the takeover with its price and reports whether it succeeded and what the previous holder gained: at the block, and the real takeover of block 5,328,033 on the state before it. Each succeeds and pays the previous holder, and fails once that account has code that writes storage (over 2,300 gas).
+- Ruled out: a hand-over: the code has no transfer function, and only purchase calls _transfer.
 - Ruled out: a credit the holder withdraws later: the payment is a direct transfer.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
+- 2026-12-24: confirmed by a second reader (#5053), who sent the takeover again from a plain account at the block, with and without code at the holder.

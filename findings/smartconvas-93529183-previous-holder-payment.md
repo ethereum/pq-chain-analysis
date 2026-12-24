@@ -1,8 +1,8 @@
 ---
 id: smartconvas-93529183-previous-holder-payment
 format: 2
-title: 'Repainting a pixel pays its owner, so a coded owner keeps the pixel'
-status: candidate
+title: "Nobody can repaint a pixel once its owner's account refuses ETH transfers"
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Each repaint pays the pixel''s owner by transfer; once that account refuses it, nobody can repaint that pixel.'
 category: migration-notice
@@ -145,7 +145,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I sent the takeover again from a plain account: it passes at the block and reverts with code at the holder that needs over 2,300 gas; the source lines show who is paid and stored"
+  claims: "3d21708e6b12a4c9695cac1af881cc3c5dfddf8c8b2ebf122e82529d2e1aab93"
 related: []
 ---
 
@@ -176,3 +182,4 @@ At the block: the owner of pixel (515, 503), 0xf1a1602c, is the contract's owner
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
+- 2026-12-24: confirmed by a second reader (#5053), who sent the takeover again from a plain account at the block, with and without code at the holder.

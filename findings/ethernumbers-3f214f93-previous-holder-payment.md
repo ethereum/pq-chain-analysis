@@ -1,8 +1,8 @@
 ---
 id: ethernumbers-3f214f93-previous-holder-payment
 format: 2
-title: 'Buying a token pays its owner, so a coded owner keeps the token for good'
-status: candidate
+title: "Nobody can buy a token once its owner's account refuses ETH transfers"
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A purchase pays the token''s owner by transfer; once that account refuses it, nobody can buy that token.'
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -58,7 +58,7 @@ checks:
   line: 192
   has: 'function payout(address _to) public onlyCLevel {'
   says: 'management withdraws what the contract holds'
-  for: [notes]
+  for: [whose, notes]
 - id: holder
   call: '0x3f214f938e4e02c3823b852ab0f275f6c7352ec8'
   fn: ownerOf(uint256)(address)
@@ -84,7 +84,7 @@ checks:
   selector: '0x3f214f938e4e02c3823b852ab0f275f6c7352ec8'
   fn: transfer(address,uint256)
   says: 'the code has transfer(address,uint256), so the owner can hand the token over'
-  for: [notes]
+  for: [what, notes]
 - id: real-tx
   tx: '0x2c8a324b0b96c998ec2567e5087941258a09351a59860abf1a6a7f4f7b40ef4e'
   to: '0x3f214f938e4e02c3823b852ab0f275f6c7352ec8'
@@ -142,13 +142,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I sent the takeover again from a plain account: it passes at the block and reverts with code at the holder that needs over 2,300 gas; the source lines show who is paid and stored"
+  claims: "b31fc57cd856b2a96142b22cf4034f421217ce7ebb0a9c13193dd2ef8604dcda"
 related: []
 ---
 
 ## What happens
 
-EtherNumbers sells number tokens whose price rises with each sale. Buying one sends its owner 92% of the price with transfer. Once that owner's account has code that can't take the 2,300-gas stipend, every purchase of that token reverts and it stays with that owner.
+EtherNumbers sells number tokens whose price rises with each sale. Buying one sends its owner 92% of the price with transfer. Once that owner's account has code that can't take the 2,300-gas stipend, every purchase of that token reverts unless the owner hands it over first.
 
 ## Evidence
 
@@ -173,3 +179,4 @@ At the block: the owner of token 56, 0x3565b5c7, has no code; the token costs 0.
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
+- 2026-12-24: confirmed by a second reader (#5053), who sent the takeover again from a plain account at the block, with and without code at the holder.

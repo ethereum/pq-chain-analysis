@@ -1,8 +1,8 @@
 ---
 id: itemtoken-ad56273c-previous-holder-payment
 format: 2
-title: 'Buying an item pays its owner, so a coded owner keeps the item for good'
-status: candidate
+title: "Nobody can buy an item once its owner's account refuses ETH transfers"
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A purchase pays the item''s owner by transfer; once that account refuses it, nobody can buy that item.'
 category: migration-notice
@@ -87,7 +87,7 @@ checks:
   fn: implementsERC721()(bool)
   is: true
   says: 'transfers are enabled, so the owner can hand the item over'
-  for: [notes]
+  for: [what, notes]
 - id: holder-code
   code: '0x029ac28e51b64437a0b4d84b3f35c6ee708a9bfb'
   is: delegation
@@ -151,13 +151,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I sent the takeover again from a plain account: it passes at the block and reverts with code at the holder that needs over 2,300 gas; the source lines show who is paid and stored"
+  claims: "42dafef8a17bf882b996e70da05e8531d94cd2755093a80f796d14daaaa0bdf2"
 related: []
 ---
 
 ## What happens
 
-ItemToken sells items whose price rises with each sale. Buying one pays its owner the price less a developer's cut, with transfer. Once that owner's account has code that can't take the 2,300-gas stipend, every purchase of that item reverts and it stays with that owner.
+ItemToken sells items whose price rises with each sale. Buying one pays its owner the price less a developer's cut, with transfer. Once that owner's account has code that can't take the 2,300-gas stipend, every purchase of that item reverts unless the owner hands it over first.
 
 ## Evidence
 
@@ -182,3 +188,4 @@ At the block: the owner of item 1, 0x029ac28e, already delegates its account to 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
+- 2026-12-24: confirmed by a second reader (#5053), who sent the takeover again from a plain account at the block, with and without code at the holder.

@@ -1,8 +1,8 @@
 ---
 id: etherwaifus-e43f953a-previous-holder-payment
 format: 2
-title: 'Buying a token pays its owner, so a coded owner keeps the token for good'
-status: candidate
+title: "Nobody can buy a token once its owner's account refuses ETH transfers"
+status: confirmed
 severity: INFORMATIONAL
 justification: 'A purchase pays the token''s owner by transfer; once that account refuses it, nobody can buy that token.'
 category: migration-notice
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -58,7 +58,7 @@ checks:
   line: 171
   has: 'function payout(address _to) public onlyCLevel {'
   says: 'management withdraws what the contract holds'
-  for: [notes]
+  for: [whose, notes]
 - id: holder
   call: '0xe43f953a39a4681ac36f72977ec6998adc3d9f6a'
   fn: ownerOf(uint256)(address)
@@ -84,7 +84,7 @@ checks:
   selector: '0xe43f953a39a4681ac36f72977ec6998adc3d9f6a'
   fn: transfer(address,uint256)
   says: 'the code has transfer(address,uint256), so the owner can hand the token over'
-  for: [notes]
+  for: [what, notes]
 - id: real-tx
   tx: '0xfa671cc26fc71c8f451126fe9022de79b74839efb7deefa84cfa2bf33c1f6fe6'
   to: '0xe43f953a39a4681ac36f72977ec6998adc3d9f6a'
@@ -142,13 +142,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: I sent the takeover again from a plain account: it passes at the block and reverts with code at the holder that needs over 2,300 gas; the source lines show who is paid and stored"
+  claims: "caae6375bf0a8031cfe5bbbede2965c4e9556457eef16c0ef440a59225368111"
 related: []
 ---
 
 ## What happens
 
-EtherWaifus sells waifu tokens whose price rises with each sale. Buying one sends its owner 92% of the price with transfer. Once that owner's account has code that can't take the 2,300-gas stipend, every purchase of that token reverts and it stays with that owner.
+EtherWaifus sells waifu tokens whose price rises with each sale. Buying one sends its owner 92% of the price with transfer. Once that owner's account has code that can't take the 2,300-gas stipend, every purchase of that token reverts unless the owner hands it over first.
 
 ## Evidence
 
@@ -173,3 +179,4 @@ At the block: the owner of token 31, 0x305ce3ca, has no code; the token costs 0.
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
+- 2026-12-24: confirmed by a second reader (#5053), who sent the takeover again from a plain account at the block, with and without code at the holder.

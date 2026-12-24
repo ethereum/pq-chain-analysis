@@ -237,6 +237,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 15 signers, threshold 3, eight selectors none writing slot 1, no ERC-1271; three test keys in the list pay out the whole ETH balance, two or the real list refuse"
   claims: "c593c3329b923ff349d28d80bcee380ed48c7d31e033ea5893dea0042081e40a"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: eight SSTOREs, none on the signer array; two CALLs, both after three signatures; test keys pay out everything; who holds the 15 keys is a question, so it stays a candidate"
+  claims: "5af5386f5cea3a31de4e6b5dc12cd6b0b910b7fa41f9b92bf1eb79bee85fe432"
 related:
 - contract-0892eca8-fixed-signer
 ---
@@ -255,9 +261,9 @@ This wallet pays ETH or tokens to any recipient once three of its 15 signers sig
 
 ### Mechanism
 
-Unverified, read from bytecode and calls; the same eight-selector code as 0xd871c03d, with 15 signers and an immutable threshold of three. The payment 0x92e2d31b recovers each signature with the ecrecover precompile, wants exactly three, each a different entry of the signer array at slot 1, and sends ETH (token zero) or calls the token. ETH payments sign a text message without the token field. Its SSTOREs write the nonce flags and the authority array at slot 3; none writes slot 1. No DELEGATECALL or SELFDESTRUCT opcode. Whoever forges three signer keys from public keys exposed on chain moves every asset in one payment.
+Unverified, read from bytecode and calls; the same eight-selector code as 0xd871c03d, with 15 signers and an immutable threshold of three. The payment 0x92e2d31b recovers each signature with the ecrecover precompile, wants exactly three, each a different entry of the signer array at slot 1, and sends ETH (token zero) or calls the token. ETH payments sign a text message without the token field. Whoever forges three signer keys from public keys exposed on chain moves every asset in one payment.
 
-Rating, step 2: one party runs the keys and sends every payment (the PQ-17 card's reading), and it can move the funds to a new wallet with one payment of three signatures before a quantum computer exists: a new deployment the owner moves to, MEDIUM, as for 0xd871c03d. Not LOW: the wallet has no setting or other path that replaces a signer.
+Rating, step 2: any three of the 15 signers can move the funds to a new wallet with one payment, before a quantum computer exists, and signers do act: 14 payments, three signatures each, since October 2026, the last under 48 hours before the block: a new deployment to move to, MEDIUM, as for 0xd871c03d. Not LOW: no setting replaces a signer. Who holds the 15 keys is not shown on chain: see Questions.
 
 Whose money: deposits a custodian holds for customers who take them back through 0x0b0f7ebf, as the PQ-17 card reads its funding and payments: `users`.
 
@@ -267,10 +273,16 @@ Whose money: deposits a custodian holds for customers who take them back through
 - Test keys: three entries of slot 1's array set to test keys by stateDiff, no other override, 30M gas: a payment of the whole ETH balance to 0xbb signed by the three passes; against the real list it reverts at signature 0; with two signatures it reverts on the threshold.
 - Selectors: the dispatcher matches 0xd871c03d's byte for byte; neither ERC-1271 selector, no owner() and no upgrade selector.
 - Copies: Xatu's contract table, by init code hash and by code hash, to block 26,690,000: this address only; 0xd871c03d has its own (eight signers, threshold four).
-- Ruled out: a signer change or upgrade (no write to slot 1, no DELEGATECALL); nonce blocking as protection (an authority burns single nonces and a forger picks another).
+- Ruled out: a signer change or upgrade: the code's eight SSTOREs write the nonce flags (slot 2, three) and the authority array (slot 3, five), never slot 1, and it has no DELEGATECALL, CALLCODE, CREATE or SELFDESTRUCT.
+- Ruled out: another way out for the funds: its two CALLs are the payment's ETH send and a token transfer(address,uint256), both after three signatures; it can't approve a spender.
+- Ruled out: nonce blocking as protection (an authority burns single nonces and a forger picks another).
 - Ruled out: the EIP-8151 effect: the PQ-17 card on this address carries it; this card is the quantum exposure alone.
+
+### Questions
+
+- Does one party hold the 15 signer keys? One account deployed the wallet and sent all 14 payments, which went only to 0x0b0f7ebf and 0xd871c03d, and no signer has sent or received a transaction. That shows one operation, not one key holder. If the signers are independent, moving the funds still takes any three of them.
 
 ### History
 
-- 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: filed as PQ-12 for #5013, modelled on 0xd871c03d's card; whose from the PQ-17 card's funding and payment checks.
+- 2026-12-24: read by a second reader (#5053): the signer list and the ways out hold; who holds the keys is now a question.
