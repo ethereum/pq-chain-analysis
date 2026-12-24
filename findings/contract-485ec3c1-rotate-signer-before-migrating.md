@@ -182,6 +182,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The one real recovery passes one block earlier and is refused with a digit of the guardian's signature changed; no ERC-1271 path, no guardian setter, one guardian that can send it itself."
   claims: "b1e839e9a6201051b31edec9f1213f789e3d151ab22a1f81cd9c9c231db22e76"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The recovery is completed by any caller with the guardian's ECDSA signature: the real recovery passes at the block before it, and is refused with one digit changed. The code holds no ERC-1271 selector and no function that adds or replaces a guardian, so a guardian with real code is never counted and nothing replaces it by a direct call. The new owner who completes the recovery loses it, and the guardian loses nothing, which is the owner's ruling of 2026-12-23 on refused acts: third-party."
+  claims: "338ae3891fba0db81e85b02c17acf56e0ea8251e00aeb72bec221ecdde4267a9"
 related: [contract-9c8a18b5-rotate-signer-before-migrating]
 ---
 
