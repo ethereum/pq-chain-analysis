@@ -1,10 +1,10 @@
 ---
 id: zxorigmarket-f9455d5d-entry-by-own-signature-only
 format: 2
-title: "Sellers whose accounts take real code can't list their NFTs on this market"
-status: candidate
+title: "Rig listings signed by accounts with real code are refused unless they vouch"
+status: confirmed
 severity: "INFORMATIONAL"
-justification: "The buyer sends the call, so a seller whose account takes real code cannot vouch; only the sale here is lost."
+justification: "Breaks only if a seller moves to real code; the buyer sends and loses the sale, so it calls the seller's wallet first."
 category: "migration-notice"
 pattern: PQ-21
 study:
@@ -29,9 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-unfixed: no-vouch
 impact: "liveness"
-action: "Tell sellers to finish their sales before their accounts take real code, or deploy a market that also checks ERC-1271."
+action: "Tell sellers that once their accounts take real code, a buyer must call their wallet to vouch before buy."
 evidence_level: "source"
 checks:
 - id: recover
@@ -47,6 +46,13 @@ checks:
   line: 92
   has: "function buy(Listing calldata l, bytes calldata signature) external payable nonReentrant whenNotPaused {"
   says: "the buyer sends the listing and its signature"
+  for: [what, justification]
+- id: buyer-gets
+  source: '0xf9455d5dda3588ebdbf98c1cc35625ceb7aa7e7f'
+  file: src/ZxoRigMarket.sol
+  line: 108
+  has: "rigs.transferFrom(l.seller, msg.sender, l.tokenId);"
+  says: "the rig goes to the buyer who sends the call, so the buyer loses the sale when the check fails"
   for: [what, justification]
 - id: cancel
   source: '0xf9455d5dda3588ebdbf98c1cc35625ceb7aa7e7f'
@@ -105,20 +111,26 @@ checks:
   for: [justification, action]
 - id: eip
   ref: 'https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md'
-  says: "the amended EIP-8151 lets only the signer's own code vouch for its signature"
+  says: "under the amended EIP-8151 an account with real code vouches for its own signature from its own code, in the transaction that checks it"
   for: [what, justification]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a810-da23-76a2-8eeb-bfb560f58a6d, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: buy (line 99) recovers the seller and line 108 gives the rig to the buyer who sends it, so the buyer loses the sale on a failed check and can call the seller's wallet first"
+  claims: "10b17fb98c626d5a1386dbc7b7747405b6ac52b18a2c50800686a5cf9ce295ee"
 related: []
 ---
 
 ## What happens
 
-Owners of ZXOXO Founding Rig NFTs list them here by signing an offer; the buyer sends it. If the seller's account takes real code, the offer's signature is refused. The buyer sends the call, so the seller cannot vouch, and there is no other way to list a rig on this market.
+Owners of ZXOXO Founding Rig NFTs list them here by signing an offer, and the buyer sends it with buy. If the seller's account takes real code, the signature is refused unless the seller's wallet vouches first. The buyer gets the rig only if the check passes, so it calls that wallet first.
 
 ## Evidence
 
@@ -129,7 +141,7 @@ Owners of ZXOXO Founding Rig NFTs list them here by signing an offer; the buyer 
 
 ### Mechanism
 
-buy (lines 92-111) takes a listing and the seller's signature from the buyer, recovers the signer with OpenZeppelin's ECDSA.recover (line 99) and reverts with BadSignature unless it is the seller; then it moves the rig and pays the seller. The only other functions a seller can call are cancel and cancelAll, which end listings. No function lists a rig without a signature. The seller keeps the NFT and can sell it elsewhere, so the loss is the sale here.
+buy (lines 92-111) takes a listing and the seller's signature from the buyer, recovers the signer with OpenZeppelin's ECDSA.recover (line 99) and reverts with BadSignature unless it is the seller; then it moves the rig and pays the seller. The only other functions a seller can call are cancel and cancelAll, which end listings. No function lists a rig without a signature. The buyer sends buy and receives the rig (line 108), so a failed check costs the buyer the sale, and under the owner's ruling of 2026-12-23 a buyer calls the seller's wallet first: covered by the vouch. The seller keeps the NFT either way. Payouts use call with all gas, not a 2,300-gas transfer.
 
 ### Checks
 
@@ -146,3 +158,4 @@ buy (lines 92-111) takes a listing and the seller's signature from the buyer, re
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: found by the rerun of #4340's method for removals since 21 December (#5096): its row was removed because the address had no code at block 26,438,999.
+- 2026-12-24: #5128: confirmed by another agent; unfixed no-vouch dropped, since the buyer who sends buy loses the sale if the check fails and so calls the seller's wallet first (the owner, 2026-12-23).

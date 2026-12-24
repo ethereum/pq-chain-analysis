@@ -2,7 +2,7 @@
 id: contract-0df1ffc7-fixed-signer
 format: 2
 title: "A bridge gets no new checkpoints once its fixed validator has real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Each checkpoint needs the fixed validator's signature; with real code there, senders cannot make it vouch."
 category: "migration-notice"
@@ -48,6 +48,14 @@ checks:
   is: "0x"
   says: "that checkpoint passes in the block before it was sent"
   for: [what, evidence-1]
+- id: other-sender
+  call: '0x0df1ffc74cb8379df04b33202bc3d6f8fcb4488f'
+  data: "0x7abc822d000000000000000000000000000000000000000000000000000000000023d9a2000000000000000000000000000000000000000000000000000000006b2af56c82c41203aa37b84949a41c8ea78d3a80d9822688a69ea60fd2d50fb4ed0e43d300000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000010000000000000000000000002ab5bb28ba02df952f6b64dd2dc2c628cba08e110000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000007a1200000000000000000000000000000000000000000000000000000000000000001cfaeb7fb4ad72b6eb56a9f057d5e0b006eba6f825487f35096dd91ffb77dd2255b53a03554f89e94928554d09b9eef5dbf792c624af32eb8f9b9d31478977a1a000000000000000000000000000000000000000000000000000000000000001b"
+  from: "0x000000000000000000000000000000000000beef"
+  at: 26688841
+  is: "0x"
+  says: "the same checkpoint passes when an unrelated address sends it"
+  for: [justification, notes]
 - id: changed
   call: '0x0df1ffc74cb8379df04b33202bc3d6f8fcb4488f'
   data: "0x7abc822d000000000000000000000000000000000000000000000000000000000023d9a2000000000000000000000000000000000000000000000000000000006b2af56c82c41203aa37b84949a41c8ea78d3a80d9822688a69ea60fd2d50fb4ed0e43d300000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000010000000000000000000000002ab5bb28ba02df952f6b64dd2dc2c628cba08e110000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000007a1200000000000000000000000000000000000000000000000000000000000000001cfaeb0fb4ad72b6eb56a9f057d5e0b006eba6f825487f35096dd91ffb77dd2255b53a03554f89e94928554d09b9eef5dbf792c624af32eb8f9b9d31478977a1a000000000000000000000000000000000000000000000000000000000000001b"
@@ -106,7 +114,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a810-da23-76a2-8eeb-bfb560f58a6d, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the checkpoint recovers the one fixed validator, and the same checkpoint passes from an unrelated sender, so the vault's users cannot make it vouch"
+  claims: "d4412d45b361aa739e50abeb92dc18603afa5dd4ecbd7fbe8e21e17810f5a601"
 related: []
 ---
 
@@ -124,7 +138,7 @@ This contract stores checkpoints of another chain, each signed by a validator se
 
 ### Mechanism
 
-0x7abc822d takes a height, a time, a root, the validators, their powers, a threshold and signatures. It wants the hash of the set to equal validatorSetHash (slot 0), recovers each signature over the checkpoint with ecrecover, compares it with the validator at its place and adds the powers up. It then stores the root. It checks no caller and is the only function that changes state; it does not write slot 0. The code is that of the confirmed contract-14cf439e, which differs only in the compiler's metadata hash.
+0x7abc822d takes a height, a time, a root, the validators, their powers, a threshold and signatures. It wants the hash of the set to equal validatorSetHash (slot 0), recovers each signature over the checkpoint with ecrecover, compares it with the validator at its place and adds the powers up. It then stores the root. It does not limit who sends it (a checkpoint from an unrelated address passes) and is the only function that changes state; it does not write slot 0. The code is that of the confirmed contract-14cf439e, which differs only in the compiler's metadata hash.
 
 ### Checks
 
@@ -142,3 +156,4 @@ This contract stores checkpoints of another chain, each signed by a validator se
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: found by the rerun of #4340's method for removals since 21 December (#5096): its row was removed because the address had no code at block 26,438,999.
+- 2026-12-24: #5128: confirmed by another agent; a checkpoint from an unrelated sender passes too, so the vault's users cannot make the validator vouch: third-party, as for contract-14cf439e and contract-ede4029c.

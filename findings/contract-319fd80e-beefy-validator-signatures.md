@@ -2,7 +2,7 @@
 id: contract-319fd80e-beefy-validator-signatures
 format: 2
 title: "The Vara bridge trusts validator votes a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Forged votes release the vault's tokens; the fix is an upgrade of the message queue, sent from Vara's governance."
 category: "quantum-exposure"
@@ -91,12 +91,33 @@ checks:
   is: "2861919874"
   says: "the token vault holds 2,861.92 USDT"
   for: [evidence-3]
+- id: vault-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x53654aec4171a888d131b5acab06881cb8f04b9d"]
+  is: "1010000"
+  says: "the token vault also holds 1.01 USDC"
+  for: [notes]
+- id: vault-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x53654aec4171a888d131b5acab06881cb8f04b9d"]
+  is: "45020000000000000"
+  says: "and 0.04502 WETH"
+  for: [notes]
 - id: admin
   call: '0xae4211017688cb681cb04796a47a528509bd29ec'
   fn: "governanceAdmin()(address)"
   is: "0xf24ade2a32d4e64a13ad88a7d1296fc56cbbf51c"
   says: "the queue's admin is the governance contract 0xf24ade2a"
   for: [action, justification, notes]
+- id: gov-queue-only
+  source: '0xf24ade2a32d4e64a13ad88a7d1296fc56cbbf51c'
+  file: src/GovernanceAdmin.sol
+  line: 67
+  has: "if (msg.sender != address(messageQueue)) {"
+  says: "the governance contract takes orders only from the message queue"
+  for: [notes, action]
 - id: upgrade
   call: '0xae4211017688cb681cb04796a47a528509bd29ec'
   data: "0x4f1ef286000000000000000000000000aa465449aef9e424442062ff88eff07c4592f35100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
@@ -128,7 +149,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a810-da23-76a2-8eeb-bfb560f58a6d, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a real 28-vote submission passes and one changed vote is refused; the queue reads this client through its verifier, and only Vara's governance, via the queue, can upgrade it"
+  claims: "57f315ae1dff77b7de9d31f014f40f059fd9b7e53d92f6dce7e1548fe27916ca"
 related: []
 ---
 
@@ -158,6 +185,7 @@ submitFiatShamir takes a commitment, a bitfield of the 41 validators, the votes 
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
 - Votes are over Vara's BEEFY keys, which are not Ethereum accounts: EIP-8151 changes nothing here, this is about a quantum computer only.
 - The same code at 0xe6d4eab6 was the client before this one; its last submission is in block 26,562,686 and nothing points to it now.
+- The vault also holds 1.01 USDC and 0.04502 WETH, and no ETH, at the block.
 - The older proof-based verifiers of the Vara bridge have cards of their own (verifiermainnet).
 - Selector names are from a public signature list; the code is not verified.
 
@@ -165,3 +193,4 @@ submitFiatShamir takes a commitment, a bitfield of the 41 validators, the votes 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: found by the rerun of #4340's method for removals since 21 December (#5096): its row was removed because the address had no code at block 26,438,999.
+- 2026-12-24: #5128: confirmed by another agent; the governance contract's verified source shows it acts only on messages the queue delivers, so the fix is an upgrade sent from Vara's governance: MEDIUM stands.

@@ -2,7 +2,7 @@
 id: contract-3f7e538e-7702-own-key-only
 format: 2
 title: "This account's signed rescue calls stop counting if it takes real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if the account's key holder gives it this logic as real code; its EIP-7702 delegation keeps working."
 category: "migration-notice"
@@ -84,7 +84,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a810-da23-76a2-8eeb-bfb560f58a6d, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the delegated code runs the account's signed call only for the rescue contract and only with the account's own signature; the account still delegates there"
+  claims: "8435b707af403f311d604c1e3c31afd8d52641bcb7608d776560a993b937804e"
 related: []
 ---
 
@@ -118,3 +124,4 @@ recoverMulticallSigned, sent by a listed rescuer, takes signed calls and runs ex
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: found by the rerun of #4340's method for removals since 21 December (#5096): the row of its delegate was removed because it had no code at block 26,438,999.
+- 2026-12-24: #5128: confirmed by another agent; of the ten accounts that ever delegated to 0xdc1feee6 (both in the two rescue transactions), only this one still does at the block.

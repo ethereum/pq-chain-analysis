@@ -2,7 +2,7 @@
 id: contract-03a06851-signed-shortcut-lost
 format: 2
 title: "Signed USDC deposits stop for depositors whose accounts take real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Breaks only if a depositor's account takes real code; that depositor can still deposit with a direct call."
 category: "migration-notice"
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin:
 value:
   usd: 0
@@ -62,11 +62,29 @@ checks:
   reverts_with: "transfer amount exceeds"
   says: "the direct deposit takes no signature and stops only at the caller's USDC allowance"
   for: [evidence-2, justification, action, what]
+- id: not-frozen
+  call: '0x03a068513bfd50fc05c955c52481a2dc3bb5bee9'
+  data: "0x364e18bb"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the vault's frozenAt() reads zero at the block"
+  for: [notes]
 - id: no-permit
   bytecode: '0x03a068513bfd50fc05c955c52481a2dc3bb5bee9'
   has: "a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   says: "the code names USDC"
   for: [what]
+- id: no-upgrade
+  selector: '0x03a068513bfd50fc05c955c52481a2dc3bb5bee9'
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the code has no upgradeToAndCall function"
+  for: [upgradeable]
+- id: no-upgrade-to
+  selector: '0x03a068513bfd50fc05c955c52481a2dc3bb5bee9'
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "nor upgradeTo"
+  for: [upgradeable]
 - id: eip
   ref: 'https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md'
   says: "ecrecover returns nothing for an account with real code unless its own code vouches"
@@ -76,7 +94,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a810-da23-76a2-8eeb-bfb560f58a6d, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a real relayed deposit passes and a changed signature fails, while the direct deposit takes no signature and reaches the USDC transfer"
+  claims: "4b51191c75a9db9c0fda9e1a3096a4b96efae09cb4dc21209dddc83488afdc03"
 related: []
 ---
 
@@ -93,16 +117,18 @@ This USDC vault takes signed deposits: a relayer submits the depositor's signatu
 
 ### Mechanism
 
-0x4a890dfe takes a depositor, a tag, an amount, a deadline, a USDC permit and the depositor's signature over the deposit. It recovers the depositor and pulls the USDC; anyone may relay it. 0x363c37da (amount, tag) pulls USDC from the caller and needs no signature. The vault pays out against checkpoints of the contract 0xede4029c, whose fixed validator is another card. The isValidSignature it answers is for its own CoW orders. It shares 61 selectors with the carded vault contract-7a7ff3b3, an earlier version.
+0x4a890dfe takes a depositor, a tag, an amount, a deadline, a USDC permit and the depositor's signature over the deposit. It recovers the depositor and pulls the USDC; the relayer need not be the depositor. 0x363c37da (amount, tag) pulls USDC from the caller and needs no signature. The vault pays out against checkpoints of the contract 0xede4029c, whose fixed validator is another card. The isValidSignature it answers is for its own CoW orders: its selector appears only in the vault's own dispatcher, so the vault never asks a depositor's wallet. It shares 61 selectors with the carded vault contract-7a7ff3b3, an earlier version.
 
 ### Checks
 
 - eth_getCode at block 26,690,000: 21,999 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
+- The one DELEGATECALL byte lies in the compiler metadata after the code, and the code has no upgrade selector: not upgradeable.
 - owner() and admin() at block 26,690,000: no answer
 - Sourcify and Etherscan for 0x03a068513bfd50fc05c955c52481a2dc3bb5bee9: not verified
 - value at block 26,690,000: 0.00 ETH + 1 priced token = $0
+- frozenAt() reads zero at the block, and the direct deposit gets as far as the USDC transfer there.
 - The vault took 1 signed deposit, the last in block 26,537,160; the relayer was its deployer 0xbb5954f0 each time.
 - The code is not verified; names come from public signature lists.
 
@@ -110,3 +136,4 @@ This USDC vault takes signed deposits: a relayer submits the depositor's signatu
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: found beside the checkpoint contract it reads, in the rerun of #4340's method for removals since 21 December (#5096).
+- 2026-12-24: #5128: confirmed by another agent; the direct deposit stays open to a depositor whose account has real code, so nothing is lost for good: covered, no unfixed.
