@@ -222,3 +222,4 @@ At the block, 43 accounts have a deposit, 28,374,832.91 vault shares in all; 1 o
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4582: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
 - 2026-12-23: #4773: code read at the head (block 26,691,755): the refused accounts are EIP-7702 delegations.
+- 2026-12-24: #5097: at 26,690,000, 43 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x6895cf0c00e416dcb7e2e78254015118a4c8f84e.
