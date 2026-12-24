@@ -2,7 +2,7 @@
 id: contract-93c14683-fixed-signer
 format: 2
 title: "Hyperlane module stops if three of five fixed validators take real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Its five validators are fixed in its code; if three take real code, none passes; recipients can't make them vouch."
 category: migration-notice
@@ -180,7 +180,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-139a-74a1-97d4-4b4f0916af8e, Ergo"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it."
+  claims: "011f08288da14ff0f2a2509b411d47788237304cc97ae42f21359f97cba02a34"
 related: []
 ---
 
@@ -211,11 +217,9 @@ The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3
 - Ruled out: ERC-1271: verify only calls ecrecover.
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,693,082.
-
-### Questions
-
-- Which routes name this module now, and which team runs them? The recipient of the re-run message is only one of them.
+- Routes at block 26,690,000: 0x261a172eb72d8d32837d123e8acc4d2e44117195 name it for the origin of the re-run message (XATU's calls in blocks 26,046,000–26,690,000 show these recipients; each route's ISM at the block reaches the module for that origin).
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
