@@ -4,7 +4,7 @@ format: 2
 title: Exchange users with real code cannot trade, but can still withdraw themselves
 status: confirmed
 severity: INFORMATIONAL
-justification: 'Breaks only for a user with real code: an operator sends the signed calls, so it cannot vouch; its own exit still pays.'
+justification: 'Breaks only for a user with real code; the operator sends and is paid the signed fee, so it calls that wallet first.'
 category: migration-notice
 pattern: PQ-19
 study: eip-8151-impact
@@ -45,9 +45,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Trade passes only from the operator and fails with a changed signature; both depositors lack the trade and withdraw roles, and the direct exit pays after the capped delay."
   claims: "3ce1b703fc60bc977e563b5aabf8a7c8658f63234a2efefd4dc5217b46c48f24"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the operator sends the call and is paid the signed fee, so it calls the user's wallet first."
+- who: "skylenet:T-01a2a6e3-b5bb-74c1-a7b3-179be2882520, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The operator is feeAccount and holds the trade and withdraw roles; the twin's source credits the signed fee to feeAccount, and the direct exit pays after a day without a signature."
+  claims: "0890f0e45e1b6b09e8ac747e1a39cd5d06465d5f8d66117144dc31b32d93b88d"
 related:
 - exchange-01330204-signed-shortcut-lost
-unfixed: no-vouch
 checks:
 - id: trade
   call: '0x4e28bb3f33b62499edee844f02953b87098beed9'
@@ -356,11 +366,28 @@ checks:
   for:
   - what
   - justification
+- id: "fee-line"
+  source: "0x013302040c3bc03b68fbde41d10b93ccf5f561b2"
+  file: "Exchange.sol"
+  line: 813
+  has: "balanceOf[token][feeAccount] = balanceOf[token][feeAccount].add(fee);"
+  says: "in the verified twin of this code the signed fee is credited to feeAccount"
+  for:
+  - what
+  - justification
+- id: "rate"
+  call: "0x4e28bb3f33b62499edee844f02953b87098beed9"
+  fn: "feeAccount()(address)"
+  is: "0x71a98512f026a1c2e217e436a6875b7977b0a540"
+  says: "feeAccount is the operator, which sends the calls"
+  for:
+  - what
+  - justification
 ---
 
 ## What happens
 
-An operator settles trades and quick withdrawals on users' signatures. A user with real code cannot vouch in the operator's call, so both refuse it. It keeps its money: withdrawRequest, then withdrawUser, pay the caller without a signature after a wait of 1 day now, under 2 weeks at most.
+An operator settles trades and quick withdrawals on users' signatures, and the fee each user signs is credited to the operator's own account. The operator loses it if a signature fails, so it can call the user's wallet first, which vouches. Without a signature, a user withdraws after a delay.
 
 ## Evidence
 
@@ -371,15 +398,7 @@ An operator settles trades and quick withdrawals on users' signatures. A user wi
 
 ### Mechanism
 
-The code of 0x013302040c3bc03b68fbde41d10b93ccf5f561b2 (verified, `related`), byte for byte except the address of a linked library (0x1bfe712f here, 0xf38dfbbb there; both 1,386 bytes and the same apart from their own address and metadata) and the metadata hash. So the parent's source describes this contract: trade, withdrawAdmin and transferTokens can be sent only by an account with the matching role and require ecrecover to give each user or order maker. With real code at a user's account the recovery is empty and the call reverts. The user does not send these calls, so it cannot run its code first: no-vouch.
-
-The direct exit: withdrawRequest records a withdrawal for msg.sender and withdrawUser pays it once the delay has passed. ETH leaves by a 2,300-gas transfer that the holder sends itself, so it is not a lock (#3455).
-
-Roles at the block: 0x71a98512f026a1c2e217e436a6875b7977b0a540 (the operator, also feeAccount) has trade, withdraw and change delay (the cap checks); the deployer 0xc513038a8fe8f29319def30c0de6d89c0277baba has trade and withdraw. The two other depositors have neither role.
-
-Depositors at the block: the operator 0.01 ETH, 0x24ab4dc49c33ed41f6dd8166fcc52103e7433a11 0.005 ETH, 0x0d8f221b427706e2794fa8fa85410b35762a0d44 0.0011 ETH; together they are the whole 0.0161 ETH credited. All three accounts have no code.
-
-Use: three signed trades, the last in block 7,113,688 (January 2019); the last deposit is in block 7,841,615. The operator still has its roles, so trading can go on; there is no switch that stops it.
+The code of 0x013302040c3bc03b68fbde41d10b93ccf5f561b2 (verified, `related`), byte for byte except the address of a linked library (0x1bfe712f here, 0xf38dfbbb there; both 1,386 bytes and the same apart from their own address and metadata) and the metadata hash. So the parent's source describes this contract: trade, withdrawAdmin and transferTokens can be sent only by an account with the matching role and require ecrecover to give each user or order maker. With real code at a user's account the recovery is empty and the call reverts. The operator sends the call and is paid the signed fee, so it loses by a failure and can call the user's wallet first, whose code vouches. The user signs the fee, so it could sign 0. The direct exit: withdrawRequest records a withdrawal for msg.sender and withdrawUser pays it once the delay has passed. ETH leaves by a 2,300-gas transfer that the holder sends itself, so it is not a lock (#3455). Roles at the block: 0x71a98512f026a1c2e217e436a6875b7977b0a540 (the operator, also feeAccount) has trade, withdraw and change delay (the cap checks); the deployer 0xc513038a8fe8f29319def30c0de6d89c0277baba has trade and withdraw. The two other depositors have neither role. Depositors at the block: the operator 0.01 ETH, 0x24ab4dc49c33ed41f6dd8166fcc52103e7433a11 0.005 ETH, 0x0d8f221b427706e2794fa8fa85410b35762a0d44 0.0011 ETH; together they are the whole 0.0161 ETH credited. All three accounts have no code. Use: three signed trades, the last in block 7,113,688 (January 2019); the last deposit is in block 7,841,615. The operator still has its roles, so trading can go on; there is no switch that stops it.
 
 ### Checks
 
@@ -399,3 +418,4 @@ Use: three signed trades, the last in block 7,113,688 (January 2019); the last d
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-23: read for #4744, a follow-up of #4711: a copy of the parent's code with no verified source, so read on its own.
+- 2026-12-24: #5008: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/.

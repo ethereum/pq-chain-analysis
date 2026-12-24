@@ -4,7 +4,7 @@ format: 2
 title: Signed withdrawals and transfers stop for users whose accounts take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only when a user's account takes real code; the delayed direct withdrawal remains available.
+justification: 'Breaks only for a user with real code; the role holder sends and is paid the signed fee, so it calls that wallet first.'
 category: migration-notice
 pattern: PQ-19
 study: null
@@ -30,7 +30,6 @@ activity:
   txs_90d: null
   last: null
 impact: liveness
-unfixed: no-vouch
 action: Tell users to finish any signed transfer before moving their accounts to real code; direct withdrawals stay
   open.
 evidence_level: bytecode
@@ -364,6 +363,14 @@ checks:
   for:
   - evidence-2
   - notes
+- id: "rate"
+  call: "0x1aa2613d2476d3dbb29d626fbe6c61a2b815f4a2"
+  fn: "feeAccount()(address)"
+  is: "0xc513038a8fe8f29319def30c0de6d89c0277baba"
+  says: "feeAccount is the deployer, which holds both roles"
+  for:
+  - what
+  - justification
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-23
@@ -376,13 +383,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed withdrawAdmin and transferTokens calls pass for a test key and revert on empty recovery at this address, while the unsigned request and delayed withdrawal stay open; the deployer's roles keep the copy usable."
   claims: "77221708f8627e164b40b2a7aa7872532a148c42ebe59e1cee2a1d0bd9f11436"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the role holder sends the call and is paid the signed fee, so it calls the user's wallet first."
+- who: "skylenet:T-01a2a6e3-b5bb-74c1-a7b3-179be2882520, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The deployer holds both signed roles and is feeAccount; the signed calls pass for a test key and the direct withdrawal stays open; the role holder earns the fee and can call the user's wallet first."
+  claims: "a914d8140e7cdb45389734e002da870c23de607f9ea9ce56f6bd255facaf7927"
 related:
 - contract-05beaa27-signed-shortcut-lost
 ---
 
 ## What happens
 
-This unused exchange lets a role holder relay users' signed withdrawals and transfers. ECDSA must recover the named user; real code stops recovery. The role holder sends, so the user cannot vouch; an EIP-7702 delegation still recovers. Users can still request and collect a withdrawal after a delay.
+This unused exchange lets a role holder relay users' signed withdrawals and transfers. The fee each user signs is credited to the role holder's own account, so it loses if a signature fails and can call the user's wallet first, which vouches. Users can also collect a withdrawal after a delay.
 
 ## Evidence
 
@@ -394,9 +412,7 @@ This unused exchange lets a role holder relay users' signed withdrawals and tran
 
 ### Mechanism
 
-Not a proxy. Deposits credit balance[token][msg.sender] and tokensTotal[token].  withdrawRequest pushes a request; withdrawUser(id) pays the owner after delay (slot 8 = 86,400 s), debiting balance[token][user] by amount + fee and paying ETH with a 2,300-gas CALL or an ERC20 transfer. The signed paths withdrawAdmin and transferTokens require a role ("withdraw" / "transfer tokens"), hash the 32-byte-prefixed arguments, call ecrecover with gasleft() - 0x646e, require the result to equal the named user, and mark the hash used. withdrawAdmin calls the payout helper; transferTokens moves balance[token][from] to to and the fee account internally. Under EIP-8151 ecrecover returns nothing for real code (a delegation still recovers), so both signed calls revert for a user whose account takes real code; the direct request and delayed withdrawal have no signature and remain. The role holder sends the transaction and nothing calls the user's account first, so the user's code cannot vouch; the direct path was never lost.
-
-At the block this copy is dormant: no ETH, no tracked ETH deposit and no withdrawal request. Its deployer, 0xc513038a, holds the withdraw and transfer tokens roles and has sent it no transaction. It can still list a token, so users could deposit again.
+Not a proxy. Deposits credit balance[token][msg.sender] and tokensTotal[token]. withdrawRequest pushes a request; withdrawUser(id) pays the owner after delay (slot 8 = 86,400 s), debiting balance[token][user] by amount + fee and paying ETH with a 2,300-gas CALL or an ERC20 transfer. The signed paths withdrawAdmin and transferTokens require a role ("withdraw" / "transfer tokens"), hash the 32-byte-prefixed arguments, call ecrecover with gasleft() - 0x646e, require the result to equal the named user, and mark the hash used. withdrawAdmin calls the payout helper; transferTokens moves balance[token][from] to to and the fee account internally. Under EIP-8151 ecrecover returns nothing for real code (a delegation still recovers), so both signed calls revert for a user whose account takes real code; the direct request and delayed withdrawal have no signature and remain. The role holder sends the call and is paid the signed fee, so it loses by a failure and can call the user's wallet first, whose code vouches. No signed call was ever sent here. At the block this copy is dormant: no ETH, no tracked ETH deposit and no withdrawal request. Its deployer, 0xc513038a, holds the withdraw and transfer tokens roles and has sent it no transaction. It can still list a token, so users could deposit again.
 
 ### Checks
 
@@ -410,9 +426,9 @@ At the block this copy is dormant: no ETH, no tracked ETH deposit and no withdra
 - Ruled out: Other ecrecover callers: two ecrecover CALLs (withdrawAdmin, transferTokens); trade's DELEGATECALLs go to fixed slice library 0x1bfe712f14ecaf891e0919172192e56e621bce9a with no ecrecover call.
 - Ruled out: Role holders: the deployer holds both roles (role-w, role-t); a full list was not read.
 - Ruled out: Replay or sender gas limit: the dossier has no replay or failing transaction.
-- Ruled out: A vouch: the role holder sends the transaction and nothing calls the user's account first, so the user's account cannot vouch in it (unfixed: no-vouch).
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: #4279: filed as a dormant copy of contract-05beaa27-signed-shortcut-lost, whose card gives the path; its state and its roles were read here.
+- 2026-12-24: #5008: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/.

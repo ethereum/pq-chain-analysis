@@ -4,7 +4,7 @@ format: 2
 title: Sellers whose account takes real code can no longer list on this NFT market
 status: confirmed
 severity: INFORMATIONAL
-justification: A listing is only a signature by the seller; with real code its listings fail and it cannot vouch in the buyer's call.
+justification: 'Breaks only for a seller with real code; the buyer sends and loses the item, so it calls that wallet first.'
 category: migration-notice
 pattern: PQ-21
 study: ecrecover-caller-census
@@ -45,8 +45,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The real listing's signature passes one block before the sale and fails with one digit changed; the market is online, no direct listing exists, and the owner can take the ETH."
   claims: "ae038eee40630a4ecfd05dc404183a735c9a56c1f48344497205596145f65759"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the buyer sends the call and loses the item when the seller's signature fails, so it calls the seller's wallet first."
+- who: "skylenet:T-01a2a6e3-b5bb-74c1-a7b3-179be2882520, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A buyer's signed purchase passes and a changed signature is refused; the buyer sends and loses the item, so it calls the seller's wallet first; the market is online with no direct listing."
+  claims: "dd29869e7595dfcfc0db94cc1087a7b6e44bd06232f5852b5e7fc51aea95ba5d"
 related: []
-unfixed: no-vouch
 checks:
 - id: sold
   tx: '0x1fc45e2b10f50a49b2115282730aeb6b1d764c20c54097ae1e5978c56106271f'
@@ -145,7 +155,7 @@ checks:
 
 ## What happens
 
-On this NFT market a seller signs a listing and the buyer sends it. If the seller's account takes real code, its listings are refused, and it cannot vouch in the buyer's transaction. The market has no other way to offer an NFT. The path is open.
+On this NFT market a seller signs a listing and the buyer sends it. The buyer loses the item if the seller's signature fails, so it can call the seller's wallet first, which vouches. The market has no other way to offer an NFT. The path is open.
 
 ## Evidence
 
@@ -157,7 +167,7 @@ On this NFT market a seller signs a listing and the buyer sends it. If the selle
 
 ### Mechanism
 
-0x87acbd47 (payable: seller, price, expiry, token, NFT contract, signature) rebuilds the EIP-712 hash of the seller's Listing, recovers its signer with ecrecover and compares it with the seller, checks that the seller still owns the token and has approved the market, then moves the NFT to the caller and the payment, less fee and royalty, to the seller. 0x3c71ff51 does the same for a buyer named in the call. It never checks the caller, but the sender pays. The owner sets the fee, the switch and helper contracts and takes the fees.
+0x87acbd47 (payable: seller, price, expiry, token, NFT contract, signature) rebuilds the EIP-712 hash of the seller's Listing, recovers its signer with ecrecover and compares it with the seller, checks that the seller still owns the token and has approved the market, then moves the NFT to the caller and the payment, less fee and royalty, to the seller. 0x3c71ff51 does the same for a buyer named in the call. It never checks the caller, but the sender pays. The owner sets the fee, the switch and helper contracts and takes the fees. The buyer sends the call and loses the item when the seller's signature fails, so it can call the seller's wallet first, whose code vouches.
 
 ### Checks
 
@@ -177,3 +187,4 @@ On this NFT market a seller signs a listing and the buyer sends it. If the selle
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed as #4702's contract-b4601ad7: the seller signs, the buyer sends.
+- 2026-12-24: #5008: re-judged by the owner's rulings of 2026-12-23 and moved to fixed/.
