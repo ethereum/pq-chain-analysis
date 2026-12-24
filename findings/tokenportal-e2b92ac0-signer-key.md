@@ -2,7 +2,7 @@
 id: tokenportal-e2b92ac0-signer-key
 format: 2
 title: "Aztec token portal gates deposits on two forgeable ECDSA attesters"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Forged attestations only open deposits; withdrawals don't use the check."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x1df665c97655b3d35a903788661b9144930258af"
 value:
   usd: 740
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -162,12 +162,47 @@ checks:
   says: "withdrawals pay users out of the portal's balance"
   for:
   - notes
+- id: "deposits-on"
+  call: "0xe2b92ac0bd9fb204b29fd367a59a8de9748daff3"
+  fn: "depositsActive()(bool)"
+  is: true
+  says: "deposits are open at the block"
+  for:
+  - notes
+- id: "not-paused"
+  call: "0xe2b92ac0bd9fb204b29fd367a59a8de9748daff3"
+  fn: "paused()(bool)"
+  is: false
+  says: "the portal is not paused"
+  for:
+  - notes
+- id: "held"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe2b92ac0bd9fb204b29fd367a59a8de9748daff3"]
+  is: 739823769
+  says: "the portal holds 739.82 USDC"
+  for:
+  - whose
+- id: "fees"
+  call: "0xe2b92ac0bd9fb204b29fd367a59a8de9748daff3"
+  fn: "collectedFees()(uint256)"
+  is: 5477463
+  says: "5.48 USDC of it are collected fees, the operator's"
+  for:
+  - whose
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _validateAttestations recovers the attester or passport signer with ECDSA (TokenPortal.sol); deposits are open, withdraw uses the outbox only; owner replaces keys"
+  claims: "bd1506a9a5302364128a806d42375c967acce61fd78c862c27d123d3bb643859"
 related:
 - tokenportal-e2b92ac0-rotate-signer-before-migrating
 ---
@@ -197,7 +232,9 @@ The four deposit functions call _validateAttestations; either signature passes. 
 - value at block 26,700,000: 0.00 ETH + 1 priced token = $740
 - Ruled out: a payout on these signatures: none.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards at the block: depositsActive true and not paused, so the deposit path is live. whose: of 739.82 USDC, 5.48 are collected fees (under 1%), the rest users' bridged deposits.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-24: second reading: guards and whose checked; LOW kept (exposure rubric: nothing can be taken through the check).

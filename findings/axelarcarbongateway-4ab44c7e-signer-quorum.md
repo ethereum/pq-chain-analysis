@@ -2,7 +2,7 @@
 id: axelarcarbongateway-4ab44c7e-signer-quorum
 format: 2
 title: "Carbon bridge gateway pays withdrawals on Axelar's forgeable operator keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged operator keys release the locked assets; the gateway's admin Safe can upgrade it."
 category: quantum-exposure
@@ -164,12 +164,26 @@ checks:
   says: "the gateway is not paused, so the path is live"
   for:
   - notes
+- id: "withdraw-paused-gate"
+  source: "0x6165353fc873328316d5299b86e855b74fd83389"
+  file: "src/AxelarCarbonGateway.sol"
+  line: 375
+  has: "function _withdraw(bytes memory data_) internal whenNotPaused {"
+  says: "a withdrawal stops only while the gateway is paused"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Withdraw runs after Axelar's validateContractCall, whose auth module ECDSA-recovers weighted operators; _transferOut pays the named receiver; not paused; the Safe can upgrade"
+  claims: "bf97fa5c7267090b08845400a6d3292036d4f4c3b072ec0f4289c69e43458710"
 related:
 - axelarcarbongateway-4ab44c7e-rotate-signer-before-migrating
 ---
@@ -200,11 +214,9 @@ execute (AxelarCarbonExecutable) calls gateway.validateContractCall; a Withdraw 
 - value at block 26,700,000: 0.00 ETH + 12 priced tokens = $626
 - Ruled out: a pause in force: paused() is false.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Guards on a withdrawal at the block: Axelar's validation, the source chain and address the payload names, a new nonce, and whenNotPaused (paused is false). The path is live.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-
-### Questions
-
-- Is the implementation 0x6165353fc873328316d5299b86e855b74fd83389 upgradeable? The tool did not follow its upgrade path (cannot tell which _authorizeUpgrade is the most derived); upgradeable says yes until a person reads it.
+- 2026-12-24: second reading: AxelarCarbonGateway is the most derived contract; its _authorizeUpgrade requires DEFAULT_ADMIN_ROLE, which the Safe holds and passes, so upgradeable stands. MEDIUM kept (step 3: an upgrade by the 3-signature Safe, or at Axelar).

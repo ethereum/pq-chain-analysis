@@ -1,0 +1,115 @@
+---
+id: somaresolver-10adccea-signer-key
+format: 2
+title: "ENS resolver of somatech.eth trusts answers signed with one ECDSA key"
+status: candidate
+severity: LOW
+justification: "A forged answer misdirects names it serves; the owner can replace the signer or the resolver."
+category: quantum-exposure
+pattern: PQ-4
+study:
+as_of: 2026-12-24
+block: 26700000
+contract:
+  address: "0x10adcceac26546aa44d0d9912abf554b51b6a1c9"
+  name: "SomaResolver"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x10adcceac26546aa44d0d9912abf554b51b6a1c9#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x7fa70944eb2e093ce8199ae617d68cd910e0854b"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: liveness
+action: "Move the names to a resolver that keeps records on chain or checks a post-quantum signature."
+evidence_level: source
+checks:
+- id: "ecdsa"
+  source: "0x10adcceac26546aa44d0d9912abf554b51b6a1c9"
+  file: "src/SomaResolver.sol"
+  line: 152
+  has: "address recovered = ECDSA.recover(digest, sig);"
+  says: "the gateway's answer is recovered with ECDSA"
+  for:
+  - evidence-1
+  - what
+- id: "cmp"
+  source: "0x10adcceac26546aa44d0d9912abf554b51b6a1c9"
+  file: "src/SomaResolver.sol"
+  line: 153
+  has: "if (!signers[recovered]) revert InvalidSigner();"
+  says: "resolveWithProof reverts with InvalidSigner unless the recovered address is in the stored signer set"
+  for:
+  - evidence-1
+  - what
+- id: "sim-lookup"
+  call: "0x10adcceac26546aa44d0d9912abf554b51b6a1c9"
+  data: "0x9061b92300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000e08736f6d6174656368036574680000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000243b3b57dec2cb2567fd4db813870861e1b329177430a2ec3f42c9b3b61e54db80c24ca05b00000000000000000000000000000000000000000000000000000000"
+  reverts_with: "0x556f183000000000000000000000000010adcceac26546aa44d0d9912abf554b51b6a1c9"
+  says: "resolve for somatech.eth reverts with OffchainLookup, sending the client to the gateway"
+  for:
+  - what
+- id: "ens-owner"
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: "owner(bytes32)(address)"
+  args: ["0xc2cb2567fd4db813870861e1b329177430a2ec3f42c9b3b61e54db80c24ca05b"]
+  is: "0x7fa70944eb2e093ce8199ae617d68cd910e0854b"
+  says: "the resolver's owner also owns somatech.eth in the ENS registry"
+  for:
+  - justification
+  - action
+- id: "owner-now"
+  call: "0x10adcceac26546aa44d0d9912abf554b51b6a1c9"
+  fn: "owner()(address)"
+  is: "0x7fa70944eb2e093ce8199ae617d68cd910e0854b"
+  says: "the owner at the block, one account"
+  for:
+  - justification
+  - notes
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- somaresolver-10adccea-rotate-signer-before-migrating
+---
+
+## What happens
+
+This contract answers ENS name lookups from an outside server and accepts an answer when a listed key has signed it with ECDSA. A quantum attacker who derives that key can make those names point to its own address. The contract holds no funds.
+
+## Evidence
+
+- [resolveWithProof](https://etherscan.io/address/0x10adcceac26546aa44d0d9912abf554b51b6a1c9#code) recovers the gateway's signature with ECDSA and reverts unless it is a stored signer.
+
+## Reviewer notes
+
+### Mechanism
+
+resolve (SomaResolver.sol, lines 113-131) always reverts with OffchainLookup, sending the client to the stored gateway URL (https://ccip.somatechnology.com.br/{sender}/{data}.json). The client then calls resolveWithProof (lines 141-156): it checks expiry, hashes 0x1900, this address, expires and the request and result (lines 159-174), recovers the signer with OpenZeppelin 5.6 ECDSA.recover, which calls ecrecover with all remaining gas, and reverts with InvalidSigner unless the signers mapping marks that address. addSigner and removeSigner (lines 79-88, onlyOwner) change the set; renounceOwnership is disabled (lines 71-73). The ENS registry names this address the resolver of somatech.eth, whose registration runs past the block. Rated LOW (exposure rubric): the check guards only name lookups, nothing can be taken from the contract, and a name's owner can set another resolver at any time.
+
+### Checks
+
+- eth_getCode at block 26,700,000: 4,572 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,700,000: 0x7fa70944eb2e093ce8199ae617d68cd910e0854b
+- Sourcify for 0x10adcceac26546aa44d0d9912abf554b51b6a1c9: verified, name SomaResolver
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: a way to pass the check without the key: each path above compares the recovered address.
+- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+
+### History
+
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
