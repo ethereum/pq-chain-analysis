@@ -348,16 +348,16 @@ The contract's owner or a trustee can move a token on its holder's signature. On
 
 ### Mechanism
 
-authorizedTransfer (lines 2542-2549) is onlyAuthorized: the caller must be owner() or in the trustees mapping, which the owner alone fills with addTrustee (lines 726-737). For each request, _authorizedTransfer (lines 2551-2595) checks that the token exists, that `from` is its owner or approved, and that the request has not expired. isValidRequest then recovers the signer with ECDSA.recover and compares it with `from` (lines 2524-2538). _safeTransfer then requires `from` to own the token. When ecrecover returns nothing, ECDSA.recover reverts with 'ECDSA: invalid signature', and the whole batch reverts with it. The signer is the holder, who loses the relayed transfer. A holder who is neither owner nor trustee does not send the call, so its account's code does not run first to vouch. A holder who is a trustee can send its own request: one trustee holds 44 of the 55 tokens at the block. transferFrom and safeTransferFrom remain: they accept the holder as caller, and the operator filter is skipped when the caller is the holder.
+authorizedTransfer (lines 2542-2549) is onlyAuthorized: the caller must be owner() or in the trustees mapping, which the owner alone fills with addTrustee (lines 726-737). For each request, _authorizedTransfer (lines 2551-2595) checks that the token exists, that `from` is its owner or approved, and that the request has not expired. isValidRequest then recovers the signer with ECDSA.recover and compares it with `from` (lines 2524-2538). _safeTransfer then requires `from` to own the token. When ecrecover returns nothing, ECDSA.recover reverts with 'ECDSA: invalid signature' and the batch with it. The signer is the holder, who loses the relayed transfer; a holder who is neither owner nor trustee does not send the call, so its code does not run first to vouch. A holder who is a trustee can send its own request: one trustee holds 44 of the 55 tokens at the block. transferFrom and safeTransferFrom remain, and the operator filter is skipped when the caller is the holder.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,660,000; 2 addresses run this code.
 - Ruled out: an ERC-1271 path for holders with code: isValidRequest compares the ECDSA result with the holder and has no other branch (lines 2524-2538).
-- Ruled out: a holder sending the signed call: a current holder's call reverts at the block, and so does a real signed request sent by its own signer one block before a trustee used it. The exception is a holder who is a trustee or the contract's owner; the trustee checked here holds 44 tokens.
+- Ruled out: a holder sending the signed call: a current holder's call reverts at the block, and so does a real signed request sent by its signer one block before a trustee used it. The exception is a holder who is a trustee or the owner; the trustee checked holds 44 tokens.
 - Ruled out: a closed path: 55 tokens exist, a trustee passes the caller check at the block, and the function has no pause or end date.
 - Ruled out: funds locked: the holder's direct transferFrom passes at the block, and the operator filter does not apply to it (lines 776-784).
-- Ruled out: a signature relied on earlier and checked later: the request is checked in the same call that moves the token.
+- Ruled out: a signature relied on earlier: the request is checked in the same call that moves the token.
 - Ruled out: a fixed gas amount: the recovery uses Solidity's ecrecover, which forwards the remaining gas (line 2150).
 - Ruled out: a full list of trustees is not known: addTrustee emits no event. One trustee is confirmed by a read.
 - Ruled out: a signature only the real holder can make: a test key made the token's owner by a storage override signs a request a trustee sends.
@@ -367,6 +367,6 @@ authorizedTransfer (lines 2542-2549) is onlyAuthorized: the caller must be owner
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: #4594: filed on the lead's ruling as another exhibition that runs the code of feralfileexhibitionv3-2-c4f0ee96-signed-shortcut-lost, whose card gives the path; its state was read here.
+- 2026-12-23: #4594: filed on the lead's ruling as another exhibition running the code of feralfileexhibitionv3-2-c4f0ee96-signed-shortcut-lost, whose card gives the path; its state was read here.
 - 2026-12-23: #4872: confirmed; added the test-key signed request and the direct transfer with code at the holder.
-- 2026-12-24: #5007: family and copies set from the published list; 2 addresses run this code at the block.
+- 2026-12-24: #5007: family and copies set from the published list; 2 addresses run this code.
