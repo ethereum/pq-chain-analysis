@@ -1,8 +1,8 @@
 ---
 id: contract-c0385863-fixed-signer
 format: 2
-title: "Bridge withdrawals stop for good if three of seven signers take real code"
-status: candidate
+title: "Bridge withdrawals stop if three of its seven council keys take real code"
+status: confirmed
 severity: INFORMATIONAL
 justification: "Five of seven stored signers must sign; users can't make one vouch, and only the signers' signatures replace one."
 category: migration-notice
@@ -291,12 +291,29 @@ checks:
   for:
   - what
   - justification
+- id: "deposit"
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000006f3d8492ec481cbec05820c4c43ce336b664d648", "0x000000000000000000000000c03858631a160fa1baf6054d4ad734e386952d0e"]
+  from: 26491965
+  to: 26491965
+  count: 1
+  says: "a user's deposit of 167.96 USDC moved into the vault"
+  for:
+  - what
+  - whose
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c2-fb3d-764f-b11f-9652b1492d93, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: seven council keys, threshold five, no owner; the withdrawal's altered signature and all 12 council operations without signatures revert; a user sent the cited withdrawal"
+  claims: "b38d4c30a137b8ba40be68cb0ace9a19308cb0f9bf390861a9cada0ede32c4ea"
 related: []
 ---
 
@@ -328,7 +345,10 @@ Unverified code, read from bytecode, a decompilation and calls. The withdrawal 0
 - Ruled out: ERC-1271: the verifier compares the recovered address with the council list and makes no other call.
 - Ruled out: a paused or closed path: the vault is not paused; 24 withdrawals by 13 accounts succeeded, the last in block 26,509,897.
 - Ruled out: other copies: Xatu's contract table has one address with this code and one with its creation code.
+- Deposits (Xatu): 46 calls of deposit(address,uint256) and 0xf6326fb3 from 17 accounts.
+- Ruled out: a lock for good: the council can still replace keys by an operation it sends itself, its migrated members' wallets vouching, so the title says only that withdrawals stop.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: title no longer says for good; a deposit check added; confirmed by a second reader.

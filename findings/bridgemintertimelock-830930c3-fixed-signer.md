@@ -2,7 +2,7 @@
 id: bridgemintertimelock-830930c3-fixed-signer
 format: 2
 title: "ELEVATE bridge mints stop if either fixed signing key takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If either key takes real code, bridge users get no tokens; they can't make it vouch, and nothing replaces it."
 category: migration-notice
@@ -268,7 +268,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c2-fb3d-764f-b11f-9652b1492d93, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: approver and notary are immutables set in the constructor (lines 14-15, 49-50), bridge() checks both before it mints (118-123); the cited call recovered both keys"
+  claims: "41a3e7411c40d621bcab226f88f7046ae363a13bb0e733526a76bed818183792"
 related: []
 ---
 
@@ -304,3 +310,4 @@ bridge() (lines 109-126) rebuilds the signed hash from the nonce, the recipient 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: confirmed by a second reader.
