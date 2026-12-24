@@ -64,12 +64,13 @@ family	address	why
 0x1767d1a1b6ff193f2beb95d1bb7e09c2b9cbd957db69cf6c34c1e2572ca9be74	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x17bcc576c71c343f199a2e68c437bf57478a54c37816c351382a7b0a67e824b1	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x19b861ccb8aa92a3ef951ed7cbb124abb80804b54f355831703a5d51dc7878c6	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0x19be69a404ce76cab56594d8be840b1c6eac031175e388c0b8df29d1d484ece5	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x19be69a404ce76cab56594d8be840b1c6eac031175e388c0b8df29d1d484ece5	0x79ad924cffbf2df9e8434a97600c81a183d28eff	check activated gives FAIL: False here, and the card's what rest on it
 0x1aeda84cd641886f0679db16538a339be62ea2d2118caa49a07ca55cfbba0f7a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1cc791e92cb17204626b662f1f0149364b0163f8d8ae8d55ae005ddd09294a8a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1d3fc349539d9049411bb8381ded509f53423dcbafb7d7670afc14fa5693b1f3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x1e05c97df7bd1863e6a031f111a4136304940994102626b8c000ab2e402dfdfc	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0x1eb5ddd26de2faaa43d41b177e701e95032fbc34569ed00df3ab0a21d2506cc4	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x1eb5ddd26de2faaa43d41b177e701e95032fbc34569ed00df3ab0a21d2506cc4	0x2021144e6d0ead0f33d311aa86cb6bd93bee4a44	check activated gives FAIL: False here, and the card's what rest on it
+0x1eb5ddd26de2faaa43d41b177e701e95032fbc34569ed00df3ab0a21d2506cc4	0xe29b387b1342beb44a14f3f25f1429734d596467	check activated gives FAIL: False here, and the card's what rest on it
 0x20235e72352d404dfad5344a049f0d91a23b76ce902bed33f68b9ce3292e6730	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x20a9fc8683997b4b20101ce58cce437ea74f68f63cf3bfc7207598f0e8df94ff	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x21285156c5501016d879d1216e4f8ce6551a2900ebca51f243d161250832b8cc	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -103,7 +104,6 @@ family	address	why
 0x35f63968e17aac03c6228c155b20eb973c960c91fca4944e5c6a2817980bd9e0	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x390bac013b2793a06988847690c1fec8b885d163d9f891cf4be9fdb1c8a8a0e4	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x39eed8165d80df5132c6129a554d8e59d20cd71ca4c19cb9aa52586df60d407a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0x3c7d889cdf27dab97f8991c96bc7f4072bf2b455ab1c0a0cf9a777731888194c	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x3e2a98bfbbf26e93652cd46e492845063897bbe4deb8bb8da5daa9bbd4436bc5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x3e3ac8936998f1d0b98b523b3c6af8bd60472feab182d6e0dca6f9a51d08c2ed	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x3ff200e5ae2821671243a381114d3e3a60d7ad289d36ed8ecc3c4b4dcc971cac	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -154,11 +154,10 @@ family	address	why
 0x658222615ce4a7f39d9c5f13c5ba3e78f5eaa95480af22af7018e9aab19bf623	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x671e4e4f5e960863e1cd89504ad88d74bfa401da90dc1d9fb43d69002c762375	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x67278ffe6aa216941c6e6d0ae95c5b6c8ad866601d6e638f45e25106f44303be	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0x673697e90d072aa075dafc1fb79d65d5275c951c4b3a58e1c2b093350b4cd19f	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x673697e90d072aa075dafc1fb79d65d5275c951c4b3a58e1c2b093350b4cd19f	0x5b79c4037f2d75adf78c956b44539b35f811ec99	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's justification rest on it
 0x67dc9b21dfac2efcfc9e260686928d49a0a9548fde16502382b29eb3d8c2c403	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x6839ac381f11e064f7522f36e91300ba243368d15f9d4631d31d939a615addd5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x68606dd6d1b7f27bee61c89b6db6cb2d9f49b42d8fc1b300d21b8bc5bbe14415	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0x686e8830663ff6cced2525936016ad9b00f766729c6053b5b1faf36565fbcf62	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x68baddb22924334ab6fdcc4770bd7c998189a356a5010edf4bf9416df01ede37	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x6b0d8eaadac1bf459cf62586b2c1aa9434772a79777dd1c22f4e4895030e65a8	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x6b6cfca518e75750052d002a9c3f92a2279ac12a1932c5045be830e5ec78f598	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -171,7 +170,6 @@ family	address	why
 0x74359810858bf1bed6df9ea582e81d2eb117511cc3e8ee36d9db420986341d76	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x749146a2b6ed1ded54cf1fe86a6e1da845bd22c8bd2403a351d813b938dedb4a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x74bad5c8cfdf41ac197291a26e5e2edbafe4e72c1d18c9bf8b069a1dac1487ad	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0x76f6e3bb635c1e03d1e37bba257be28c10ae2e09d017a1a3839865a49b66da41	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x7a0f40ce8e7f28dc9a09b709907cf17804885f3fe6221e0ca9cdb945ee14507b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7aebd22a3d6e702259c56a56e42fcb588867390ba249867c11d71e5cada5687a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7b701e432908a127a4725da2d9d6ee43aaa74db193e2bf0797e18a9c9b23b887	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -189,7 +187,6 @@ family	address	why
 0x84d3dc7e2ecd38a133d655924103f3fcc963dde072cc04dc35a712d23a38cfc5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x850ca37f7aded8d33da84702a5afbe8924db3c22cc9d0e444764fb34a5f205da	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x87535f24735f4779b21d90feb93b05686114c177f2011acc47307131294e3803	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0x87dd3df41228e8165e1365cfc50ed52d0dc9cc39743a4051fef45a043eb7a56b	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x8810d4261d66978ae3df873ec259489dec1eef464b84ecd28ff79bee5ef6373c	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x8999a14029c737e684c8ce76a9e573842ad8c85b8e6dd99cfe027183b82c68fa	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x89b7d619d78500d0610484da0ed0da116db53754c48b37e5cc259051abbe534d	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -222,7 +219,6 @@ family	address	why
 0x9b627fdf13ad9c5f584f9ba050e19e251eb452360ab80987b8b045b435f5fc3b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x9b72862477a1c4cf93f6400d4ace95baee7532592e1ab4e4cf95e4a1d219686a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x9c371216928511230bc3700f2b34966ffe897f5504ee570882a25fdc6805d91e	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0x9c650e075ce6059c015fe1d66c10c628d63eeb48dc10fb80b0d53ad62bd1688e	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x9ce667c5b0871f65e00286c04574abe9e3707b924c12b4593683a10d9b566ffd	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x9f05b530b338eed4a34483a9a2224423de98c5fd693ed041c04baca8733641ed	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x9f3a04b27a560cfe7d3b2185cd587c3cb399045eb4692a590c31a4166de06154	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -242,7 +238,6 @@ family	address	why
 0xa7f30ad180555c2c49b2bfab4a41eba41d0871fc10347de3fa7611eeb632bafe	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xa8738ea70a77e71c899ab8d0478e81fd587b896bfb6b93d0bfc8040204b0c130	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xa90a36ef739a6fe7392b7daa9344cb2ef62ecf744eadc2f933b538d88b54ae70	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0xa9f350e92c60f5f71be3ff200fd61806bed0512ef2a244a55f3acf793b5ac310	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0xaa82ac61891de0485d90843d9c734538eab1ce9f9ac641720e023d17854b425e	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xabc819d277f82e2e5174c9fcdcbc1445ebe40daaeb90c8f059e01a7e89c4dc91	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xabfd2dfbb9f1b63da008db9f3d405ec3c11d9cf641d23724b472062fd1753584	*	not yet asked: tools/copies.py has not asked this family's other addresses
@@ -253,7 +248,8 @@ family	address	why
 0xb1e45485fa7e19060abaf68e12c5ff768a5b9510850d0841303ae09939c40c00	0xf59e71e57a5c9edf6491e80ef4b6ffcbee17a273	check activated gives FAIL: False here, and the card's what rest on it
 0xb25542a2cc7212c0d6c90fc2401db4e59bd3a88006fa79be7a94f9dbffa1f6f8	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xb2e9075ba7e0af130b6f8fb1ed59aa2aa38b20ae8615c5dd587d2731e23d36b4	0xedfd2e59cd5e5a683d14fc5cbd939a3602203e2f	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
-0xb37da55f438bfe3455f879565c8fc8341930d4d4d0bdf2c32da296bdb0d88cfc	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0xb37da55f438bfe3455f879565c8fc8341930d4d4d0bdf2c32da296bdb0d88cfc	0x094970376e18725ceadeb0e00a1ff9d46f2f3112	check balance gives FAIL: reverted (eth_call: {'message': 'execution reverted',  here, and the card's what rest on it
+0xb37da55f438bfe3455f879565c8fc8341930d4d4d0bdf2c32da296bdb0d88cfc	0x7971ec518c7fc18ef02f23f8fb656f5658a03265	check balance gives FAIL: 356487801014 here, and the card's what rest on it
 0xb4fea8fa704eee742e7192f3451a24e1b8ed5df7a3719689c441c199d0174390	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xb51105411a098e9ff103cb5162fcdf2dc9064fcc238a58d91c949936119af4fc	0xad97c0270a243270136e40278155c12ce7c7f87b	check proposer-self gives FAIL: False here, and the card's what rest on it
 0xb6b6c5f4e846d0db045da3869e0d7d41217b130c1a5753b2208898001cb85646	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -269,11 +265,13 @@ family	address	why
 0xbd118ff46091ada744a8d1b9e48e8e10836fa23624998ed84276c49c802980dd	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xbd4a997789ec9d8995311b63a8104491fcfbba8b3b08ec221b21b5f0618efc54	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xbdc3449b8d9f7fc7f271c7ebeac311e4d8146d721ffb0a91a6ff720a32c5b066	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0xbe0565201bd61f85001887cc821f90e152850342abfdfdd5d09c755702bf7464	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0xbe0565201bd61f85001887cc821f90e152850342abfdfdd5d09c755702bf7464	0x2ec54760d346cee0951eaabcc85cbeb664830795	its code is verified, the card's decompiled
+0xbe0565201bd61f85001887cc821f90e152850342abfdfdd5d09c755702bf7464	0xbd549aca7ef43ae8d2872292adb52cf045707412	its code is verified, the card's decompiled
+0xbe0565201bd61f85001887cc821f90e152850342abfdfdd5d09c755702bf7464	0xe5782d79ea0b778bf3e3a374cb67f09f76483055	its code is verified, the card's decompiled
 0xbf1cff1d182a56f43f18338b50ae0e8601d489495b635cd6442ffa4e91cf6f1b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xbf48cc867146acf4d521d3b8d5bdf59649d700861a1cd8fb43a6b4dd4e666fd1	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xc0383e3b121a35b848d6a1625c666c882f042da5cee86b5523c5833dc424fa70	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0xc225dc8f2750995133533b7aa281d281d932ca7ba980745d099b574ffc5e198b	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0xc225dc8f2750995133533b7aa281d281d932ca7ba980745d099b574ffc5e198b	0x068cf337da6bb8a8edf00b2151d309452e411fdd	check activated gives FAIL: False here, and the card's what rest on it
 0xc4406669e5ec67ab7c9dd3eecbb68bad43fb06ef50a92e3d075d53419f8ebc35	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xc48adedac66615ad4d2ed0ddb62790437ed4a6a47e581bd28be7f4ef05c15403	0x827ce5d8943d69c8538cd5662daf72be52176ed6	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 0xc6171c6c3508f0b4830869a000de5a0c4ce40c066cc368080ba4864d5ecaff87	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -324,7 +322,6 @@ family	address	why
 0xe85e611d780592443654092ef82a15b9961f936247fed7fe253c4848b44b38d2	0xfe3013f6e19cab86075d5b63e66e94f9c0db7321	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 0xe8bb7fbd2b32a47b7a0bda8c94739be511bc31ce15de64d1f04469d760ff20b2	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe913e06e56682657b55e92d753f0da020cf824f55a3f189915c532aaa9239285	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0xe9c479af661bdaf6e5cc02bef0c246582eada33c23937b6d03995f888eda70bc	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0xeaa04171a63fb041040f5f0e713fd8fec1eaadf513e78f73e45a50eb7741315b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xeadc54d776b3a81850d2819c6f36dc02eb57b0f80c3e61b36691270b8b72d24b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xeaf34629d2044ef771388d5a1b7367f8b0d00cf38ba471d68308e6bdd38b77fa	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
