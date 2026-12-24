@@ -17,8 +17,8 @@ contract:
   project: bron
   code: verified
   code_url: https://etherscan.io/address/0x14f01bbaa1dcff8f12bfe1cd54b58a7ebe211b29#code
-  copies: 591
-  family: b2dab712f0fbf35c5b9779df4f3d4ed4
+  copies: 577
+  family: '0xb03c886633b0f2a066c08fea551f3f0e2a67e51dd5dbc68bffbceb38003c62c4'
 value:
   usd: 7526866
   whose: users
@@ -210,6 +210,12 @@ reviews:
     EntryPoint v0.9 or the account itself; EntryPoint deposit 0. Re-rated LOW -> INFORMATIONAL PQ-20 migration notice,
     impact funds-locked. Project bron from the verified @title. Action: keep the delegation or move to logic with
     another key first. Refuter agreed with no objection; reader read the sheet.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: family is the hash of the account's delegation code (to 0x14f01bba); 577 accounts hold that code there, all read on the node and in the list. Judgment unchanged."
+  claims: "06878b7f7e2c8b463cbee68e4e1d10b490af1bad95d2b6c0cedebdb0daffbfc4"
 related: []
 ---
 
@@ -231,10 +237,10 @@ The address is an EOA (nonce 68) whose code is the EIP-7702 indicator to BronAcc
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 591 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 577 accounts delegate to its logic, 0x14f01bba.
 - Ruled out: a stored key or ERC-1271 path: the logic keeps no owner or signer (SignerEIP7702 compares only with address(this), lines 22-23) and its runtime has no isValidSignature selector.
 - Ruled out: a direct path for others: execute from a plain address reverts with AccountUnauthorized; only the account itself or EntryPoint v0.9 after validation may call it.
-- Ruled out: unused-implementation: this address is a live account (nonce 68, 1,916.9 ETH, 2.34M USDC, 1.59M USDT), not the logic; the other 590 accounts delegating to this logic are their own rows and are not described here.
+- Ruled out: unused-implementation: this address is a live account (nonce 68, 1,916.9 ETH, 2.34M USDC, 1.59M USDT), not the logic; the other 576 accounts delegating to this logic are their own rows and are not described here.
 - Ruled out: breaks-by-itself, gas: the recovery is OpenZeppelin ECDSA.tryRecoverCalldata, Solidity's ecrecover, which forwards all gas; no fixed amount.
 - Ruled out: breaks-by-itself, replay 0x0d31b1fc...a724 (account 0x9919...22f8 of this logic): succeeds under EIP-8151 alone and reverts with the logic as real code at that account; not cited because it is another account's transaction whose inner calls were not read.
 - Ruled out: the window recovery in transaction 0xf50cc9e1...81e0 (handleOps on EntryPoint v0.9, block 26,414,254, succeeded) recovered this account itself, consistent with the own-key check; not cited on the card.
@@ -243,3 +249,4 @@ The address is an EOA (nonce 68) whose code is the EIP-7702 indicator to BronAcc
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: keyed by the delegate, and `copies` 591 -> 577, the accounts on it at the block (#4933, #4188).

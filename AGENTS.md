@@ -188,7 +188,7 @@ result it must give, a line on what it shows (`says`), and the parts of the card
 | `bytecode: "0x…"` | `has` (hex), `absent` | A byte sequence in the runtime code |
 | `selector: "0x…"` | `fn`, `absent` | A function's selector in the runtime code |
 | `storage: "0x…"` | `slot`, `is` | A storage slot |
-| `call: "0x…"` | `fn` as `name(types)(return types)` with `args`, or raw `data` (0x calldata, for a function known only by its selector); `is`, `reverts` or `reverts_with` (text of the revert reason or its hex data); `from`; `override` (address → `code` as 0x hex, and `state` for the whole storage or `stateDiff` for the listed slots, slot and value 32-byte 0x hex) | A read-only call. With `data`, `is` is the raw returned hex. With `override`, it runs against that replaced code or storage (a hypothetical such as a stubbed feed), sent as `eth_call`'s third parameter |
+| `call: "0x…"` | `fn` as `name(types)(return types)` with `args`, or raw `data` (0x calldata, for a function known only by its selector); `is`, `reverts` or `reverts_with` (text of the revert reason or its hex data); `from`; `value` (the wei it sends; `from` needs that balance at the block); `override` (address → `code` as 0x hex, and `state` for the whole storage or `stateDiff` for the listed slots, slot and value 32-byte 0x hex) | A read-only call. With `data`, `is` is the raw returned hex. With `override`, it runs against that replaced code or storage (a hypothetical such as a stubbed feed), sent as `eth_call`'s third parameter |
 | `source: "0x…"` | `file`, `line` or `lines: [first, last]`, `has` | Text at those lines of the verified source |
 | `tx: "0x…"` | `to`, `ok` | A transaction and its outcome |
 | `nonce: "0x…"` | `is` or `min` | An account's transaction count |

@@ -15,8 +15,8 @@ contract:
   address: '0xbb61d1f644903b259f5f93dba167b09eceded139'
   code: decompiled
   code_url: code/0x26ba78e0c147c5b208ab91be8af26df4a3e61a2de1c42a19af526d961f5aeaf3.sol
-  copies: 229
-  family: 1b8730a9325e4deb21298edde89fef66
+  copies: 228
+  family: '0xacf43a11f8a8992431bcc91b598e358e1a75a9c515b0f6550c3d1be3ce83c6e2'
 value:
   usd: 0
   whose: users
@@ -161,12 +161,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks ok at the block: MaxGuard ERC-1271 accepts only recovery to the account, the cited rescue's digest recovers the account itself and the NFT transfer succeeded; no other finding filed."
   claims: "5fd5969ed0c1501d8ee2f766f4ebc03315b467ce609b212a409841c836bcc8c5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-20
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature accepts the rescue signature that recovers to the account and refuses another; decompiled execute functions answer only 0x0000fe19, and owner functions run only there"
+  claims: "b2f9b1930bff8fc81308c05aac4f67971c282b5f7b2d4499e2ea148f0c56ccc7"
 - who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
   date: 2026-12-21
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok on the node (10 ok, 2 written records); the only change is impact: value.usd is 0 and no check shows an unpriced asset, so the lead's #3785 ruling makes it liveness. Cited transactions are not traced (traces are not available); no claim rests on a trace."
   claims: "109bfe1649e5add9605d3e3f780640e67f3e8d1a82870e976f098e35a8908451"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: family is the hash of the delegation code this account holds; copies 226 equals its list, all on that delegate; the rest of the claims are as on main or checked before"
+  claims: "e3f3b7cab8a4a68cdb7c960e9d992f3eda196716b8d0771cdd16a5c8c4f789be"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-run at the block: copies is now every account on the delegate there, 228, each read on the node and in the list, the card's own included. Judgment unchanged."
+  claims: "1e12d8945686507b1e2ae1666f061e2efc69e08c8c9fda5436536f10e12cc325"
 related: []
 ---
 
@@ -193,9 +211,13 @@ The address is an EOA whose code is the EIP-7702 indicator to 0x0000fe19cc85d172
 - Ruled out: Another key that moves the account's assets: the service's signed entry points compare the recovered signer with the account, the account's execute functions answer only the service's address, and the owner functions (block list, pause, auto-forward recipient, ownership) run only at the service's own address. The owner at the block is 0xfc2ad131183fd86bbf1177a86c93811435f0251e; the service is not paused and does not block this account.
 - Ruled out: The rescue service itself: it refuses any account whose code is not the delegation to it, so an account with real code loses the rescue path whatever EIP-8151 does; that is a property of the service, not of the change.
 - Ruled out: Other copies: the study counts 229 accounts delegating to this logic; this card covers this account only.
+- Copies (#3670): 228 accounts delegate to this code at the card's block; the copies list names them all.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-20: impact set to liveness (was funds-locked): value.usd is 0 and no check shows an unpriced asset; the lead's ruling on #3785 (#3895).
+- 2026-12-10: reviewed again, rewritten from re-run checks.
+- 2026-12-19: copies 229 -> 226, in use (#3670).
+- 2026-12-20: impact liveness (was funds-locked): it holds nothing; #3785 (#3895).
+- 2026-12-23: family keyed by the delegate (#4933, #3670).
+- 2026-12-24: copies 226 -> 228, every account on the delegate at the block (#4188).

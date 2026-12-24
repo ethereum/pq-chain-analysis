@@ -4,7 +4,7 @@ format: 2
 title: Feral File token holders with real code lose signed transfers
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a holder's account takes real code; that holder can still transfer directly.
+justification: Breaks only if the signer moves to real code; the owner or trustee sends and earns nothing, so no-vouch stays.
 category: migration-notice
 pattern: PQ-19
 study: ecrecover-caller-census
@@ -38,6 +38,7 @@ checks:
   says: the caller must be a trustee or the contract's owner
   for:
   - evidence-1
+  - justification
   - what
 - id: gate
   source: '0xa29a5824e2a52d15836f1780277d7218b0ca244b'
@@ -49,6 +50,7 @@ checks:
   says: authorizedTransfer carries that caller check
   for:
   - evidence-1
+  - justification
   - what
 - id: trustee-set
   source: '0xa29a5824e2a52d15836f1780277d7218b0ca244b'
@@ -102,8 +104,9 @@ checks:
   - 1971
   - 1976
   has: _safeTransfer(
-  says: an accepted request moves the token to the recipient
+  says: an accepted request moves the token from the signer to the recipient and pays the sender nothing
   for:
+  - justification
   - what
 - id: holds
   source: '0xa29a5824e2a52d15836f1780277d7218b0ca244b'
@@ -308,12 +311,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. A Feral File exhibition (named a test on chain): the holder signs a transfer, only the owner or a trustee sends it, and transferFrom does the same dire"
   claims: "feac68d9eb9479ea33799107b4f43e3682fab6d225880a017f245954eb7c862a"
+- who: "skylenet:T-01a2a622-2f92-7672-9f07-5663d8ed09a0, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all claims hold: the owner or a trustee sends authorizedTransfer and earns nothing, so no-vouch stays; direct transfers stay open; checks ok on node"
+  claims: "1c460f302bcb0bfc2806af278bdda4bc495bbe63d25204b961ff31499d6e33b3"
 related: []
 ---
 
 ## What happens
 
-The contract's owner or a trustee can move a token when its holder signs. Once the holder's account takes real code, that signature is refused. Other holders cannot send the call, so their wallets cannot vouch in it. The path is open; direct transfers still work.
+The contract's owner or a trustee can move a token when its holder signs. The sender is a set party that earns nothing, so a holder whose account takes real code cannot vouch and that signature is refused. The path is open; direct transfers still work.
 
 ## Evidence
 
@@ -324,13 +333,14 @@ The contract's owner or a trustee can move a token when its holder signs. Once t
 
 ### Mechanism
 
-authorizedTransfer (lines 1924-1931) is onlyAuthorized: a trustee or owner() (lines 124-127); the owner adds trustees. For each request _authorizedTransfer (lines 1933-1977) requires that the token exists, that `from` is its holder or approved, and that the request has not expired. isValidRequest then requires ECDSA.recover to return `from` (lines 1906-1920), and _safeTransfer requires `from` to hold the token (line 1097). A `from` with real code recovers to nothing and the call reverts with 'ECDSA: invalid signature'. The holder signs and loses the signed path; a trustee or the owner sends, so the holder's code has not run when the signature is checked. transferFrom and safeTransferFrom stay open to the holder (lines 912-945). An EIP-7702 delegation still recovers. At the block 31 tokens exist, a trustee without code is set, and its call reaches the signature check. The exception: that trustee holds 15 of the 31 tokens; for those it can send the signed call itself and vouch in it. The collection's name on chain is 'FFV3 - Test 1'.
+authorizedTransfer (lines 1924-1931) is onlyAuthorized: a trustee or owner() (lines 124-127); the owner adds trustees. For each request _authorizedTransfer (lines 1933-1977) requires that the token exists, that `from` is its holder or approved, and that the request has not expired. isValidRequest then requires ECDSA.recover to return `from` (lines 1906-1920), and _safeTransfer requires `from` to hold the token (line 1097). A `from` with real code recovers to nothing and the call reverts with 'ECDSA: invalid signature'. The holder signs and loses the signed path; a trustee or the owner sends and earns nothing (an accepted request moves the token from the signer to the recipient and pays the sender nothing (checks move, auth)), so under the owner's sender ruling it is a set party that loses nothing if the check fails and no-vouch stays; the holder's code has not run when the signature is checked. transferFrom and safeTransferFrom stay open to the holder (lines 912-945). An EIP-7702 delegation still recovers. At the block 31 tokens exist, a trustee without code is set, and its call reaches the signature check. The exception: that trustee holds 15 of the 31 tokens; for those it can send the signed call itself and vouch in it. The collection's name on chain is 'FFV3 - Test 1'.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for holders with code: isValidRequest compares the ECDSA result and has no other branch (lines 1906-1920).
 - Ruled out: a holder sending the signed call itself: the call from a current holder who is not a trustee reverts, while the same call from the trustee reaches the signature check. The owner would have to make that holder a trustee.
+- Stays no-vouch: the owner or a trustee sends authorizedTransfer and earns nothing (checks auth, gate, move).
 - Ruled out: a closed path: the trustee's call stops only at the made-up signature; the function has no pause, sale window or cap.
 - Ruled out: an address not in use: 31 tokens exist, and a transaction sent by the trustee on 2024-08-30 called authorizedTransfer here and succeeded. The name on chain says it is a test; the tokens are held by ten accounts at the block.
 - Ruled out: a locked token: the simulated transferFrom by a current holder succeeds without a signature.
@@ -341,3 +351,4 @@ authorizedTransfer (lines 1924-1931) is onlyAuthorized: a trustee or owner() (li
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5009: re-judged under the owner's sender ruling: the owner or a trustee sends and earns nothing; stays no-vouch.
