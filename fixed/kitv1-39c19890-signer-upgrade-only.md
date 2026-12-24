@@ -17,7 +17,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x129a1663b8a538e8627e9e2a40321c1fa739ac6f#code
   proxy_of: '0x129a1663b8a538e8627e9e2a40321c1fa739ac6f'
-  copies: 1
+  copies: 4
+  family: '0xfc1ea81db44e2de921b958dc92da921a18968ff3f3465bd475fb86dd1af03986'
   upgradeable: 'yes'
   admin: '0x1f695ade5e13b8d7bdc41f5340c090cbfcd4eb47'
 value:
@@ -206,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: safeMint checks ECDSA against _signer (KitV1.sol:125,144), which only initialize sets (line 92, slot 0 = 1); the 20-token cap is reached; ProxyAdmin.upgrade with a live owner reopens it"
   claims: "6292b2ee15c4e5123d8571ca79c09d13c050fec7103388f7bc0301ce8f679329"
+- who: "skylenet:T-01a28ea4-43d4-7439-9b45-e278ee67d594, Z.ai GLM"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: safeMint's ECDSA check (lines 125/144), the spent supply (20 of 20) and the only-upgrade signer change are what the card says; the checks re-ran ok at the block."
+  claims: "0553fa6111dd657045251b86edcc60560cf8d193860995f333d1f9a7d9351e29"
 related: []
 ---
 

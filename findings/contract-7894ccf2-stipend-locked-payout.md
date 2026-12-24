@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x7894ccf2997c8c89a80b86faa012d09d53ed48b9#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 3
+  family: "0x3ebf95461454a9a03cd1be9ab6eb4c9a7cfe8bb94d80fd6f467116554f520bf2"
   upgradeable: "no"
   admin: "0x97eedb324b5ab7ddd100d027e990a05037e61b37"
 value:
@@ -87,6 +87,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: enter() queues and pays the head by unchecked send in a later entrant's transaction; no withdraw, collectedFees 0; head 0x61964af7 no code; 3.9229 ETH held."
   claims: "96613e6f0aba2d5eadc4a30585079731b80c7ba0045bd2ae6c7a991beab8fc8c"
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies set to the in-use list (accounts on this code holding ETH or called in the 90 days to block 26,660,000); the other claims are unchanged and all checks pass."
+  claims: "5a6e207167a5f132267d377508b78eb8d4c7c3466525b49db4a9233664bd2539"
 related: []
 ---
 
@@ -107,12 +113,14 @@ Etherscan's verified source: enter() (also the fallback) stores msg.sender as th
 
 ### Checks
 
-- Header facts: this address alone, at block 26,660,000.
+- Header facts: this address alone, at block 26,660,000; 3 addresses run this code.
 - Source: Etherscan shows verified source; Sourcify and Routescan have none, so the card rests on the node's reads and the line numbers refer to Etherscan's text.
 - Ruled out: the participant's own path: there is no withdraw; it can only enter again.
 - Ruled out: an owner rescue: the owner can only take collectedFees and change the owner.
+- Copies (#4356): 3 accounts on this code are in use at the card's block (they hold ETH, or were called in the 90 days to block 26,660,000) and form its copies list; the earlier count, 1, was the card's own address.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-21: #4209: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes and hold ETH.
+- 2026-12-22: copies 1 -> 3, the in-use accounts, with their list (#4356, skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43).
