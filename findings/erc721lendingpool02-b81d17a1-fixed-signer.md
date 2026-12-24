@@ -4,8 +4,8 @@ format: 2
 title: Rich Baby loans stop if the pool's fixed valuation signer takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until the valuation signer's account takes real code; no function replaces it, so the owner's
-  lending then stops.
+justification: If the fixed valuation key's account takes real code, borrowing stops; borrower and lender cannot make
+  it vouch.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -26,6 +26,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Open a new pool with a replaceable valuation signer before the signer's account takes real code; this pool
   cannot replace it.
 evidence_level: source
@@ -198,11 +199,12 @@ checks:
   selector: '0xbc7ebb061235994f360ad3e3ca9de0264443ed6a'
   fn: setValuationSigner(address)
   absent: true
-  says: the implementation has no valuation signer setter
+  says: the implementation has no valuation signer setter; no direct call replaces the key
   for:
   - action
   - evidence-2
   - justification
+  - notes
   - what
 - id: no-1271
   selector: '0xbc7ebb061235994f360ad3e3ca9de0264443ed6a'
@@ -354,6 +356,18 @@ checks:
   says: borrow refuses a call whose signature does not recover to the signer
   for:
   - what
+- id: who-sends
+  source: '0xbc7ebb061235994f360ad3e3ca9de0264443ed6a'
+  file: ERC721LendingPool02.sol
+  lines:
+  - 1549
+  - 1554
+  has: ') external nonReentrant whenNotPaused returns (bool) {'
+  says: borrow is external; the borrower sends it with the valuation signature
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -390,12 +404,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card holds: borrow needs the fixed valuation signer's ECDSA signature, set only in initialize; the pool lends its owner's own WETH, so the owner's own-money case covers it."
   claims: "fa1e5feceaa2190635fe05541f6772c66861b10400682bccd29c271ce7eee7d4"
+- who: "skylenet:T-01a2a52c-8788-7331-be3f-c8a36973e07e, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: borrow (ERC721LendingPool02.sol:1560-1570) requires the fixed _valuationSigner's ecrecover signature, set only in initialize; the clone has no upgrade or setter, so borrower and owner lose."
+  claims: "db2728e1cacb370a3f1ddd122bd6c1a908f5f16acf6b1743ef4d6ff8bf486b6b"
 related: []
 ---
 
 ## What happens
 
-This pool lends its owner's WETH against a Rich Baby NFT only on a valuation signature from one fixed signer. No function replaces it; if its account takes real code, borrowing fails and the owner loses the lending. An EIP-7702 delegation works; the owner holds no WETH, so no loan passes now.
+This pool lends its owner's WETH against a Rich Baby NFT only when a fixed valuation key has signed the NFT's price. If the key's account takes real code, borrowers lose the loan and the owner the lending; neither can make the key vouch or replace it. The owner holds no WETH now, so no loan passes.
 
 ## Evidence
 
@@ -407,23 +427,23 @@ This pool lends its owner's WETH against a Rich Baby NFT only on a valuation sig
 
 ### Mechanism
 
-This 45-byte EIP-1167 clone delegates to 0xbc7ebb061235994f360ad3e3ca9de0264443ed6a. borrow (lines 1549-1665) calls VerifySignaturePool02.verify with the collection, x[1], x[0], x[3], _valuationSigner and signature (lines 1560-1570); verify (lines 1329-1341) hashes abi.encodePacked(nft, tokenID, valuation, expireAtBlock) with the EIP-191 prefix and requires recoverSigner(...) == _signer (line 1340); recoverSigner calls ecrecover directly (line 1350). _valuationSigner is written only in initialize at line 1460, which already ran (init-reverts). No function writes _valuationSigner again; the implementation has no setter or upgrade selector and the clone's target is fixed in its code. borrow requires msg.sender == tx.origin or a whitelisted intermediary (lines 1571-1576); the caller is the borrower (line 1577) and must own the NFT (lines 1589-1593). It transfers WETH from _fundSource, the owner, to msg.sender (lines 1622-1626) and takes the NFT as collateral (lines 1644-1656). At the block _valuationSigner is 0x6c42f568a9d8a42f0672c6b01021c8aec8981c5f (no code, nonce 0); owner and _fundSource are 0xe1ea82ef81a6d7db87a8eb1108dc1754997c5a99 (no code, nonce 221); its WETH balance is 0, paused is false, the pool holds 0 BABY, and a 14-day 30% LTV duration is configured.
+This 45-byte EIP-1167 clone delegates to 0xbc7ebb061235994f360ad3e3ca9de0264443ed6a. borrow (1549-1665) calls VerifySignaturePool02.verify with the collection, x[1], x[0], x[3], _valuationSigner and signature (1560-1570); verify (1329-1341) hashes abi.encodePacked(nft, tokenID, valuation, expireAtBlock) and requires recoverSigner(...) == _signer (1340); recoverSigner calls ecrecover directly (1350). _valuationSigner is written only in initialize at line 1460, which already ran (init-reverts). No function writes it again; the implementation has no setter or upgrade selector and the clone's target is fixed in its code. borrow requires msg.sender == tx.origin or a whitelisted intermediary (1571-1576); the caller is the borrower (1577) and must own the NFT (1589-1593). It transfers WETH from _fundSource (the owner) to msg.sender (1622-1626) and takes the NFT as collateral (1644-1656). At the block _valuationSigner is 0x6c42f568a9d8a42f0672c6b01021c8aec8981c5f (no code, nonce 0); owner and _fundSource are 0xe1ea82ef81a6d7db87a8eb1108dc1754997c5a99 (no code, nonce 221); its WETH balance is 0, paused is false, the pool holds 0 BABY, and 14-day 30% LTV is configured. Amended text: the borrower sends borrow with the key's signature; the pool's owner lends its own WETH, but the key is another account and nothing shows one party holds both, so neither borrower nor owner is shown able to make it vouch: unfixed third-party.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path: verify calls only ecrecover (line 1350); neither ERC-1271 selector is in the code.
-- Ruled out: a setter or upgrade: _valuationSigner is written only at line 1460 in initialize, which already ran; no setter or upgrade selector is in the code.
-- Ruled out: the signer being the zero address or a contract: it is 0x6c42f568a9d8a42f0672c6b01021c8aec8981c5f, an account with no code and nonce 0, so presumed live.
-- Ruled out: a closed path: the pool is not paused, the owner is live (nonce 221) and can fund WETH again; today the fund source holds no WETH.
+- Ruled out: an ERC-1271 path: verify calls only ecrecover (1350); neither ERC-1271 selector is in the code.
+- Ruled out: a setter, upgrade or direct call replacing the key: _valuationSigner is written only at line 1460 in initialize (already run); no setter or upgrade selector.
+- Ruled out: the signer being zero or a contract: it is 0x6c42f568a9d8a42f0672c6b01021c8aec8981c5f, no code and nonce 0, presumed live.
+- Ruled out: a closed path: the pool is not paused, the owner is live (nonce 221) and can fund it; today the fund source holds no WETH.
 - Ruled out: a direct path without a signature: only borrow uses the signer; repay, flashLoan and the withdraw functions check no signature.
 - Ruled out: an EIP-7702 delegation at the signer: it still recovers; only an account that takes real code breaks the check.
-- Ruled out: a fixed gas amount or a sender's gas limit: ecrecover is a Solidity call (line 1350) with all remaining gas, and the dossier has no replay.
-- Ruled out: a signature another party checked later: the check runs in the same call that lends; the dossier lists no dependents.
-- Ruled out: a copy or unused implementation: the dossier lists one address and no copies or dependents; the row address is the initialized clone, not the implementation alone.
-- Ruled out: the library: VerifySignaturePool02 is in this implementation's verified source (lines 1285-1370) and borrow calls it.
+- Ruled out: fixed gas: ecrecover is a Solidity call (1350) with all remaining gas; the dossier has no replay.
+- Ruled out: a signature checked later: the check runs in the same call that lends; no dependents.
+- Ruled out: a copy or unused implementation: one address, no copies; the row address is the initialized clone.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4942: unfixed third-party: the borrower sends borrow and loses the loan; the fixed valuation key is set only in initialize and no direct call replaces it.

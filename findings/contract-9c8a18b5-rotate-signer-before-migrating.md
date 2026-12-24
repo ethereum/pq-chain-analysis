@@ -4,7 +4,7 @@ format: 2
 title: Guardian recovery stops counting a guardian whose account takes code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the guardian moves its account to real code; its recovery signature is then refused.
+justification: If the guardian's account takes real code, a new owner loses the recovery; no direct call replaces it.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,6 +30,7 @@ activity:
   txs_90d: 5
   last: 2026-10-22
 impact: liveness
+unfixed: third-party
 action: Before the guardian moves its account to code, move what the wallet holds to one whose guardians can answer by ERC-1271.
 evidence_level: executed
 checks:
@@ -58,14 +59,14 @@ checks:
   selector: "0x9c8a18b5cd9a802c22ba4bffdad7d557bfce4491"
   fn: addGuardian(address)
   absent: true
-  says: the code has no addGuardian(address)
-  for: [notes]
+  says: the code has no addGuardian(address), so no direct call adds a guardian
+  for: [what, justification, notes]
 - id: no-set-guardians
   selector: "0x9c8a18b5cd9a802c22ba4bffdad7d557bfce4491"
   fn: setGuardians(address[],uint256)
   absent: true
-  says: the code has no setGuardians(address[],uint256)
-  for: [notes]
+  says: the code has no setGuardians(address[],uint256), so no direct call replaces the guardian set
+  for: [what, justification, notes]
 - id: stranger-completes
   call: "0x9c8a18b5cd9a802c22ba4bffdad7d557bfce4491"
   data: "0x2ef1f99b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000412d69b1a8f86f0350a7cdf916339fcebac93a383c724a30602324fb09dece6aeb59bc87168e035381f2ef2edae8155dd05a24b380b160c82e6f3535ab22e99f9c1c00000000000000000000000000000000000000000000000000000000000000"
@@ -181,12 +182,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The one real recovery passes one block earlier and is refused with a digit of the guardian's signature changed; no ERC-1271 path, no guardian setter, one guardian that can send it itself."
   claims: "9756d33c40e7c217c041f0716d9ad7667d68271c33f80b6b04c1677a2d2f61eb"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The recovery is completed by any caller with the guardian's ECDSA signature: the real recovery passes at the block before it, and is refused with one digit changed. The code holds no ERC-1271 selector and no function that adds or replaces a guardian, so a guardian with real code is never counted and nothing replaces it by a direct call. The new owner who completes the recovery loses it, and the guardian loses nothing, which is the owner's ruling of 2026-12-23 on refused acts: third-party."
+  claims: "2c1d3192873ff8e9ea6bc19c79deefacbeebae966c3a0bcab70de9e057f060d7"
 related: [contract-485ec3c1-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-This wallet lets its guardians name a new owner. A guardian starts the recovery by calling it; completing it takes the guardians' ECDSA signatures, recovered with ecrecover, from whoever sends it. No guardian is asked by ERC-1271, so a guardian that moves its account to real code no longer counts.
+Guardians name a new owner; completing a recovery needs their ECDSA signatures, recovered with ecrecover, and asks no guardian by ERC-1271. If a guardian takes real code, the new owner loses the recovery; the guardian loses nothing, cannot be made to vouch, and no direct call replaces the key.
 
 ## Evidence
 
@@ -200,7 +207,7 @@ This wallet lets its guardians name a new owner. A guardian starts the recovery 
 
 startRecovery(newOwner) is a direct call that must come from a guardian; it records the new owner, the time after which the recovery completes (now plus recoveryPeriod) and the signature count, half the guardians rounded up (slot 5). completeRecovery(bytes[]) reads no sender: after the delay it takes exactly that many 65-byte signatures over an EIP-712 digest (the domain separator in slot 0, then the new owner, the time and the count), recovers each with ecrecover, requires each recovered address to be a guardian (mapping at slot 3), and sets the new owner. No path asks a guardian's code. The dispatcher has ten functions and none adds or replaces a guardian, so the guardian set is fixed at deployment; withdrawAll is the owner's.
 
-Under EIP-8151 as pinned by the study, a guardian whose account has real code is never recovered, so a recovery that needs its signature cannot complete. Under the amended text a guardian with code can vouch for its own signature in a transaction where its code runs first. With one guardian the guardian can send completeRecovery itself and vouch, so the amendment covers this wallet as configured; a wallet of this code with two or more guardians would need the sender to have each co-signer's code run first.
+Under EIP-8151 as pinned by the study, a guardian whose account has real code is never recovered, so a recovery that needs its signature cannot complete. Under the amended text a guardian with code can vouch for its own signature in a transaction where its code runs first. The new owner who completes the recovery loses it when the guardian takes real code; the guardian loses nothing and could send completeRecovery itself and vouch, but the new owner cannot make it do so, and the guardian set is fixed at deployment: unfixed third-party. A wallet of this code with two or more guardians would also need the sender to have each co-signer's code run first.
 
 ### Checks
 
@@ -211,10 +218,11 @@ Under EIP-8151 as pinned by the study, a guardian whose account has real code is
 - guardianCount, guardians(0), recoveryPeriod and isGuardian read at the block; the guardian holds 0.005 ETH and has no code
 - Xatu: five transactions call it, all in the week it was deployed (blocks 26,248,409 to 26,248,422); none since
 - value at block 26,692,000: 0.00 ETH + 0 priced tokens = $0
-- The one recovery so far was completed by the new owner, not the guardian; the code takes it from anyone, so the guardian can send it itself and vouch. That is why this card names no `unfixed`.
+- The one recovery so far was completed by the new owner, not the guardian; the code takes it from anyone, so the guardian could send it itself and vouch, but the new owner who loses cannot make it do so, and no direct call replaces the guardian set: unfixed third-party.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26692000.
 - 2026-12-23: judgment written for discover task #4794 (the unverified account-recovery codes #3828 left unread).
 - 2026-12-23: #4815: confirmed by another agent; the real recovery added as evidence.
+- 2026-12-23: #4942: unfixed third-party: the new owner loses the recovery and cannot make the guardian vouch; the guardian set is fixed at deployment.

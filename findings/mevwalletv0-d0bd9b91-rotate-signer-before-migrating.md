@@ -4,7 +4,8 @@ format: 2
 title: MevWalletV0 owner must replace its key before its account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the owner moves its account to real code; the owner can replace the stored key directly.
+justification: Breaks only if the owner takes real code; the owner can replace the stored key by a direct call to
+  transferOwnership.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -93,6 +94,7 @@ checks:
   - action
   - evidence-2
   - justification
+  - notes
   - what
 - id: transfer
   source: '0x00000000008eabbe9a46fa87f0d1e41e62a96d50'
@@ -101,11 +103,12 @@ checks:
   - 72
   - 80
   has: function transferOwnership(address newOwner) public onlyOwner {
-  says: transferOwnership is onlyOwner and replaces the stored owner
+  says: transferOwnership is onlyOwner and replaces the stored owner; a direct call from the owner replaces the key
   for:
   - action
   - evidence-2
   - justification
+  - notes
   - what
 - id: transfer-set
   source: '0x00000000008eabbe9a46fa87f0d1e41e62a96d50'
@@ -116,8 +119,10 @@ checks:
   has: owner = newOwner;
   says: transferOwnership writes the new owner into storage
   for:
+  - action
   - evidence-2
   - justification
+  - notes
   - what
 - id: transfer-nocontract
   source: '0x00000000008eabbe9a46fa87f0d1e41e62a96d50'
@@ -136,7 +141,18 @@ checks:
   says: mevTx checks the owner's signature first through check712
   for:
   - evidence-1
+  - notes
   - what
+- id: mevtx-external
+  source: '0x00000000008eabbe9a46fa87f0d1e41e62a96d50'
+  file: contracts/MevWalletV0.sol
+  lines:
+  - 182
+  - 194
+  has: ') external payable subsidize(tip + value) {'
+  says: mevTx is external payable and the source fixes no sender for it
+  for:
+  - notes
 - id: hash
   source: '0x00000000008eabbe9a46fa87f0d1e41e62a96d50'
   file: contracts/MevWalletV0.sol
@@ -278,6 +294,7 @@ checks:
   - action
   - evidence-2
   - justification
+  - notes
   - what
 - id: rotate-denied
   call: '0xd0bd9b91a8bf8016fbe0ed7b8f98f049c411be48'
@@ -286,7 +303,9 @@ checks:
   reverts: true
   says: a call to transferOwnership from another account reverts
   for:
+  - justification
   - notes
+  - what
 - id: init-denied
   call: '0xd0bd9b91a8bf8016fbe0ed7b8f98f049c411be48'
   data: '0xc4d66de80000000000000000000000000000000000000000000000000000000000001234'
@@ -356,12 +375,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: the minimal proxy runs MevWalletV0, which recovers the meta-transaction signer with ecrecover and requires it to equal the stored owner; the owner without code can call transferOwnership directly to set a new owner (and the new owner must have no code), so the amended text covers it (no unfixed); candidate at bytecode evidence for the clone; no other card covers this contract."
   claims: "fb7f1eeea79c3e99ab58c318a3e3061719b824e8eea89c11ef441b460e009fcd"
+- who: "skylenet:T-01a2a52c-8788-7331-be3f-c8a36973e07e, DeepSeek"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: transferOwnership (MevWalletV0.sol:72-80) is onlyOwner and rotate-owner succeeds from the stored owner, so the owner replaces the stored key by a direct call and the amended text covers it; no unfixed."
+  claims: "307d5f456c774fe84923d026396dcde1eccf0f17ee31f572cc1e74bb5dc4b546"
 related: []
 ---
 
 ## What happens
 
-This 40-byte proxy runs MevWalletV0 code that executes a call its stored owner signs with ECDSA. If the owner's account takes real code, mevTx reverts; an EIP-7702 delegation still works. The owner can call transferOwnership directly to replace the key; the wallet holds 0.01 ETH and its nonce is 0.
+This proxy runs MevWalletV0, which executes a call its stored owner signs with ECDSA. If the owner's account takes real code, the signature fails unless it vouches; the owner can call transferOwnership directly to replace the key before taking code. The wallet holds 0.01 ETH and its nonce is 0.
 
 ## Evidence
 
@@ -373,22 +398,24 @@ This 40-byte proxy runs MevWalletV0 code that executes a call its stored owner s
 
 ### Mechanism
 
-This address is a 40-byte minimal proxy whose code pushes the 15 low bytes of 0x00000000008eabbe9a46fa87f0d1e41e62a96d50 and delegatecalls it on every call. The verified implementation is MevWalletV0; the proxy keeps its own storage: owner() is 0xe2cc777d59b4d354ff1d55add7579726d04430c0 here and 0x...ff in the implementation (line 33). mevTx (lines 182-214) calls check712 (line 196), which hashes the EIP-712 payload (lines 99-101), recovers the signer with ecrecover (line 102), reverts PermanentlyInvalid when it is zero (line 104) and WrongSigner unless it equals owner (line 106). It sets nonce to max (line 206), runs to.call{value: msg.value}(data) or to.delegatecall(data) (lines 161-177) and sets nonce = n + 1 (line 212). The owner has no code and nonce 587; the wallet's nonce is 0 and it holds 0.01 ETH. transferOwnership (lines 72-80) is onlyOwner (line 65: msg.sender == owner or address(this)), so the owner can call it directly to set a new owner with no code (line 79). initialize (lines 39-57) requires owner == 0 (line 40) and is closed. No ERC-1271 selector, no upgrade function, no other function moves ETH.
+This 40-byte minimal proxy pushes 0x00000000008eabbe9a46fa87f0d1e41e62a96d50 and delegatecalls it. The verified implementation is MevWalletV0; the proxy keeps its own storage: owner() is 0xe2cc777d59b4d354ff1d55add7579726d04430c0 here and 0x...ff in the implementation (33). mevTx (182-214) calls check712 (196), which hashes the EIP-712 payload (99-101), recovers the signer with ecrecover (102), reverts PermanentlyInvalid when zero (104) and WrongSigner unless it equals owner (106). It sets nonce to max (206), runs to.call{value: msg.value}(data) or to.delegatecall(data) (161-177) and sets nonce = n + 1 (212). The owner has no code and nonce 587; the wallet's nonce is 0 and it holds 0.01 ETH. transferOwnership (72-80) is onlyOwner (65: msg.sender == owner or address(this)), so the owner can call it directly to set a new owner with no code (79). initialize (39-57) requires owner == 0 (40) and is closed. No ERC-1271 selector, no upgrade function, no other function moves ETH. The verified source does not fix a sender for mevTx (mevtx-external), and the wallet's nonce is 0, so no mevTx has succeeded and the card makes no claim about who sends it. The owner can replace the stored owner key by a direct call to transferOwnership behind the owner check (rotate-owner succeeds, rotate-denied reverts), so the key is replaceable by a direct call and the amended text covers it (no unfixed).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: ERC-1271: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the implementation's code; check712 only ecrecovers and compares with owner (lines 102-106).
-- Ruled out: A fixed key: transferOwnership sits behind msg.sender == owner (line 65); an owner call succeeds and another account's reverts, so the owner can rotate before or after migrating; the amended text covers it, so unfixed is left out.
-- Ruled out: A direct path without the signature: only execute inside mevTx calls out (lines 161-177, 196); transferOwnership changes only the owner; initialize is closed (line 40); fallback and receive only accept ETH (lines 29-30).
-- Ruled out: Fixed gas: the recovery is a plain Solidity ecrecover call (line 102); this is the rotation notice, not a gas finding.
-- Ruled out: The implementation row: its own owner() is 0x...ff (constructor, line 33), so that address alone is not in use; this clone has its own storage and an EOA owner.
-- Ruled out: Other copies: the study counts one (this address); other clones have their own state and are not read here.
-- Ruled out: Replay: the dossier lists none for this address; the card rests on verified source and calls at the block.
-- Ruled out: Owner state: no code and nonce 587 at the block, so an ECDSA key controls it; an EIP-7702 delegation would still recover.
-- Ruled out: Wallet state: nonce() is 0, so no meta-transaction has succeeded; it holds 0.01 ETH and its owner can still sign one.
+- Ruled out: ERC-1271: neither isValidSignature selector is in the implementation; check712 only ecrecovers and compares with owner (102-106).
+- Ruled out: a fixed key: transferOwnership sits behind msg.sender == owner (65); an owner call succeeds and another account's reverts, so the owner replaces the key by a direct call; covered.
+- Ruled out: a sender shown for mevTx: the source fixes none and the wallet's nonce is 0, so none has succeeded; the card rests on the owner's direct key replacement, not on who sends mevTx.
+- Ruled out: a direct path without the signature: only execute inside mevTx calls out (161-177, 196); transferOwnership changes only the owner; initialize is closed (40); fallback and receive only accept ETH (29-30).
+- Ruled out: fixed gas: plain ecrecover (102); this is a rotation notice.
+- Ruled out: the implementation row: its owner() is 0x...ff (33); this clone has its own storage.
+- Ruled out: other copies: none.
+- Ruled out: replay: none listed.
+- Ruled out: owner state: no code and nonce 587 at the block; a 7702 delegation would still recover.
+- Ruled out: wallet state: nonce() is 0 and it holds 0.01 ETH.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-23: #4942: settled covered: the owner replaces the stored owner by a direct call to transferOwnership; who sends mevTx is not fixed and none has succeeded.
