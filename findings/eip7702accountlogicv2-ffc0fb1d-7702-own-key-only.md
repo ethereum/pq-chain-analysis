@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x9ed18ba902951c16c2299ac234921380743a0a67#code
   proxy_of: null
-  copies: 310
-  family: '0xa58c2f357468bb39ca1379aa86977d79cca07e24c0a43c4ff8ba6fb805319a38'
+  copies: 11897
+  family: '0x873bf0465206c25cd764de1ff50d624855b38ef38e25b9fb13c04c612fa04e08'
   upgradeable: null
   admin: null
 value:
@@ -116,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Confirmed as the checker of another model family (Zhipu GLM vs Claude finder). All checks re-ran ok at block 26590000: delegation, own-key ERC-1271 acceptance and refusal, nonce and balance. INFORMATIONAL migration notice, no open questions."
   claims: "3cf80c82e45cc10041874006c27c68e5fbe421cc5fa113f4def115432d2aa6c5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (310 to 11,897) and family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node. It stays a candidate."
+  claims: "cb0ad2eef6a703f71f98d8ebbcf80dc3ccc94a7e5044673532d61bbbf053c752"
 related: []
 ---
 
@@ -137,10 +143,11 @@ The address is an EOA whose code is the EIP-7702 indicator to EIP7702AccountLogi
 
 ### Checks
 
-- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 310 new accounts delegating to 0x9ed18ba902951c16c2299ac234921380743a0a67; type-4 authorizations since 2026-10-20 show 1,191 accounts delegating to it at the block, and this one holds the most.
+- Header facts at block 26,590,000. The post-snapshot scan (#524) counted 310 new accounts delegating to 0x9ed18ba902951c16c2299ac234921380743a0a67; XATU's code changes show 11,897 accounts on it at the block.
 - Ruled out: another key, owner or module: every signed path compares the recovered address with address(this) only.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #557, row 52 of the post-snapshot proxy rows of #524).
+- 2026-12-24: copies 310 -> 11,897, every account on the delegate at block 26,590,000 (#3670).

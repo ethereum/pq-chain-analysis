@@ -230,3 +230,4 @@ At the block: balance 0.0187125 ETH; 0x623ca132 can take 0.00013125 ETH now. Of 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4545: filed as a PQ-26 candidate from a scan of every mainnet contract's code for exits that refuse a caller with code.
+- 2026-12-24: #5097: at 26,690,000, 3 accounts; none has code at 26,699,774.

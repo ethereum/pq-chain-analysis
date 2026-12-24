@@ -18,8 +18,8 @@ contract:
   code: decompiled
   code_url: code/7c2b5b9fdddbc445cecfbfce3931056dd4bba8a0c23927922a0ad8e454dcbe72.sol
   proxy_of:
-  copies: 1
-  family:
+  copies: 8
+  family: '0x0b2f097dd40aac072a745ce5e47a097dd342c4b09e191cb1b04576598f45746a'
   upgradeable:
   admin:
 value:
@@ -46,6 +46,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: A real signed call sent by another account passes, and with a signature that recovers another address it reverts with Unauthorized; no other signer or ERC-1271 path in the delegate."
   claims: "c6e729873312bdb008db0da4d8126613dbc5229474a69db6e222b11e6a08e29c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only copies (1 to 8) and family changed: every account on the delegate at the card's block by XATU's code changes, each read on the node; the note naming the old count follows it."
+  claims: "8cc75d96e7fa557699cbce93ebb9ad51d77b4ff9490aac1bc1d353d394de1ff2"
 related: []
 checks:
 - id: deleg
@@ -199,3 +205,4 @@ The account's code is an EIP-7702 delegation to unverified logic with two signed
 
 - 2026-12-23: set aside earlier as the account's own delegate; read again on the census rows of #4709: both signed calls accept only the account's own key; scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: #4797: confirmed by another agent; a real signed call was run again, as signed and with its signature changed.
+- 2026-12-24: copies 1 -> 8, every account on the delegate at block 26,680,000 (#3670).

@@ -18,7 +18,7 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x5a7fc11397e9a8ad41bf10bf13f22b0a63f96f6d#code
   copies: 172117
-  family: f5967d8dcd9e2017576d3f8379176e12
+  family: '0xd8ef78646344da0ceb69cbcdb306939b3ba0514174fa28b6c6fa189953ff226d'
 value:
   usd: 538938
   whose: users
@@ -276,6 +276,12 @@ reviews:
     only on the account bullet omitting 139,090 USDC; added it with a balanceOf check and resubmitted ACCEPTED.
     The pre-review card findings/ambire-5a7fc113-fixed-signer.md (the delegate''s own row, todo) names a fixed relayer
     key the code does not contain; listed for the owner.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only family changed: the accounts on the delegate at the card's block by XATU's code changes, 300 at random read on the node."
+  claims: "7f8e9cfbf040e4d75b338a5f046c67f39131ae2c84dc24ab65f7d08d1d936646"
 related: []
 ---
 
@@ -297,7 +303,7 @@ The address is an EOA (nonce 5) whose code is the EIP-7702 indicator to AmbireAc
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 172,117 addresses run this code.
+- Header facts: this address alone, at block 26,438,999; 172,117 accounts delegate to this code.
 - Ruled out: another key: other privileges come from storage (line 22) only the account writes (lines 97-101); it added none: no LogPrivilegeChanged since it delegated at block 25,137,359 (reader's log read). Signed-execute counter: 7.
 - Ruled out: the EntryPoint: it holds only the marker (line 20); validateUserOp needs a privileged signer (lines 347-352), and sponsored executeMultiple still checks signatures in execute (line 179).
 - Ruled out: ERC-1271: SmartWallet mode asks a privileged contract key (SignatureValidator 149-159); the account's own reply recovers its own key (254-261).
@@ -311,3 +317,4 @@ The address is an EOA (nonce 5) whose code is the EIP-7702 indicator to AmbireAc
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: family keyed by the delegate (#3670).

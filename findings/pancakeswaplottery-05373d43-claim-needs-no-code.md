@@ -362,3 +362,4 @@ notContract (lines 690-694) refuses a caller with code (_isContract reads extcod
 - 2026-12-21: checked on task #4252: no prize is unclaimed at the block (all six winners claimed); the balance is the next lottery's seed; `whose` emptied with the question.
 - 2026-12-21: on task #4329: `whose` set to mixed from each lottery's collected amount, its tickets and whose they are (state reads).
 - 2026-12-24: copies list published (#3670).
+- 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.

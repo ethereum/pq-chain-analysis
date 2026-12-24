@@ -183,3 +183,4 @@ At the block: the owner of pixel (515, 503), 0xf1a1602c, is the contract's owner
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-24: #4929: filed as a candidate under PQ-42 from a scan of 2,300-gas pushes to the sender of a contract's previous pushing transaction.
 - 2026-12-24: confirmed by a second reader (#5053), who sent the takeover again from a plain account at the block, with and without code at the holder.
+- 2026-12-24: #5097: at 26,690,000, 1 account holds the position, 0xf1a1602c90d8e510bc583eabb53667e3afae4b52; none has code at 26,699,774.

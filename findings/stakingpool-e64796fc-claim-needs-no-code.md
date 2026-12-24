@@ -338,3 +338,4 @@ At the block, 2 accounts have 0.00181746 onETH of rewards that a claim would pay
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-22: #4605: filed as a PQ-26 candidate: the proxy runs a code whose exit refuses a caller with code; found by listing the delegate calls to those codes.
 - 2026-12-22: #4659: every guard on the claim path and the stake exit read; holder counts, coded holders and claims re-derived at the block; confirmed.
+- 2026-12-24: #5097: at 26,690,000, 2 accounts; none has code at 26,699,774.
