@@ -1,0 +1,166 @@
+---
+id: messenger-203e8785-signer-quorum
+format: 2
+title: "Allbridge messenger confirms messages on two ECDSA keys"
+status: candidate
+severity: MEDIUM
+justification: "Two forged validator keys fake a message that releases the bridge's tokens; the owner can replace keys only."
+category: quantum-exposure
+pattern: PQ-5
+study:
+as_of: 2026-12-24
+block: 26700000
+contract:
+  address: "0x203e8785b4d4312c4152d0c42ba3fa8bd79086da"
+  name: "Messenger"
+  project:
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x203e8785b4d4312c4152d0c42ba3fa8bd79086da#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: "0x01a494079dcb715f622340301463ce50cd69a4d0"
+value:
+  usd: 0
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Point the bridge to a messenger that checks post-quantum signatures before restarting swaps."
+evidence_level: source
+checks:
+- id: "primary"
+  source: "0x203e8785b4d4312c4152d0c42ba3fa8bd79086da"
+  file: "contracts/Messenger.sol"
+  line: 106
+  has: "require(ecrecover(hashedMessage, uint8(v1v2 >> 8), r1, s1) == primaryValidator, \"Messenger: invalid primary\");"
+  says: "the first signature must recover to the stored primary validator"
+  for:
+  - evidence-1
+  - what
+- id: "secondary"
+  source: "0x203e8785b4d4312c4152d0c42ba3fa8bd79086da"
+  file: "contracts/Messenger.sol"
+  line: 107
+  has: "require(secondaryValidators[ecrecover(hashedMessage, uint8(v1v2), r2, s2)], \"Messenger: invalid secondary\");"
+  says: "the second signature must recover to a listed secondary validator"
+  for:
+  - evidence-1
+  - what
+- id: "setprim"
+  source: "0x203e8785b4d4312c4152d0c42ba3fa8bd79086da"
+  file: "contracts/Messenger.sol"
+  lines: [126, 128]
+  has: "primaryValidator = value;"
+  says: "the owner can replace the primary validator"
+  for:
+  - evidence-1
+  - justification
+  - action
+- id: "setsec"
+  source: "0x203e8785b4d4312c4152d0c42ba3fa8bd79086da"
+  file: "contracts/Messenger.sol"
+  lines: [133, 151]
+  has: "secondaryValidators[newValidators[index]] = true;"
+  says: "the owner can remove and add secondary validators"
+  for:
+  - evidence-1
+- id: "slot"
+  storage: "0x609c690e8f7d68a59885c9132e812eebdaaf0c9e"
+  slot: 8
+  is: "0x000000000000000000000000203e8785b4d4312c4152d0c42ba3fa8bd79086da"
+  says: "the bridge's Allbridge messenger is this address"
+  for:
+  - evidence-2
+- id: "hasmsg"
+  source: "0x609c690e8f7d68a59885c9132e812eebdaaf0c9e"
+  file: "contracts/MessengerGateway.sol"
+  line: 77
+  has: "return allbridgeMessenger.receivedMessages(message) != 0;"
+  says: "the bridge asks this messenger whether a message was received"
+  for:
+  - evidence-2
+  - what
+- id: "canswap"
+  call: "0x609c690e8f7d68a59885c9132e812eebdaaf0c9e"
+  fn: "canSwap()(uint8)"
+  is: 0
+  says: "swaps on the bridge are stopped at the block"
+  for:
+  - evidence-2
+  - what
+- id: "start"
+  source: "0x609c690e8f7d68a59885c9132e812eebdaaf0c9e"
+  file: "contracts/Router.sol"
+  line: 112
+  has: "function startSwap() external onlyOwner {"
+  says: "the bridge's owner can start swaps again"
+  for:
+  - evidence-2
+- id: "recorded"
+  source: "0x203e8785b4d4312c4152d0c42ba3fa8bd79086da"
+  file: "contracts/Messenger.sol"
+  line: 111
+  has: "receivedMessages[message] = 1;"
+  says: "the message is then recorded as received"
+  for:
+  - what
+- id: "owner"
+  call: "0x203e8785b4d4312c4152d0c42ba3fa8bd79086da"
+  fn: "owner()(address)"
+  is: "0x01a494079dcb715f622340301463ce50cd69a4d0"
+  says: "the messenger's owner at the block"
+  for:
+  - justification
+  - action
+- id: "team"
+  source: "0x203e8785b4d4312c4152d0c42ba3fa8bd79086da"
+  file: "contracts/Messenger.sol"
+  line: 11
+  has: "This contract implements the Allbridge messenger cross-chain communication protocol."
+  says: "the verified source names Allbridge"
+  for:
+  - notes
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related:
+- messenger-203e8785-rotate-signer-before-migrating
+---
+
+## What happens
+
+Allbridge's bridge pays out on messages that this contract marks as received. It needs the primary validator's ECDSA signature and one secondary validator's. A quantum attacker who derives both keys can fake a message once swaps are on again.
+
+## Evidence
+
+- [receiveMessage](https://etherscan.io/address/0x203e8785b4d4312c4152d0c42ba3fa8bd79086da#code) recovers both signatures with ecrecover; the owner can replace either validator.
+- The [Allbridge bridge](https://etherscan.io/address/0x609c690e8f7d68a59885c9132e812eebdaaf0c9e#code) reads this messenger and has swaps stopped; its owner can start them again.
+
+## Reviewer notes
+
+### Mechanism
+
+Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is a new messenger.
+
+### Checks
+
+- eth_getCode at block 26,700,000: 3,977 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() at block 26,700,000: 0x01a494079dcb715f622340301463ce50cd69a4d0
+- Sourcify for 0x203e8785b4d4312c4152d0c42ba3fa8bd79086da: verified, name Messenger
+- value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
+- Ruled out: a way to pass the check without the key: each path above compares the recovered address.
+- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+
+### History
+
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
