@@ -2,7 +2,7 @@
 id: erctoken314-08275503-fee-transfer-blocks-sales
 format: 2
 title: "Holders can't sell if the fee wallet takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Users lose their way out when the operator's wallet takes code; no function names another."
 category: migration-notice
@@ -44,6 +44,52 @@ checks:
   - evidence-1
   - justification
   - action
+- id: "percent"
+  source: "0x0827550307d636c5d6229c1a0a922efb34000314"
+  file: "ERCTOKEN314.sol"
+  lines:
+  - 244
+  - 245
+  has: "uint256 feeValue = ethAmount * sellFee / 10000;"
+  says: "the fee is 450 of 10,000, 4.5% of the sale"
+  for:
+  - what
+  - justification
+- id: "buy-fee"
+  source: "0x0827550307d636c5d6229c1a0a922efb34000314"
+  file: "ERCTOKEN314.sol"
+  line: 209
+  has: "feeReceiver.transfer(feeValue);"
+  says: "purchases pay the same wallet by transfer"
+  for:
+  - notes
+- id: "lp"
+  call: "0x0827550307d636c5d6229c1a0a922efb34000314"
+  fn: "liquidityProvider()(address)"
+  is: "0x9c6f4ddb50e67ad009fddee00d9f1544e886da88"
+  says: "the liquidity provider is 0x9c6f4ddb at the block"
+  for:
+  - notes
+  - whose
+- id: "unlock"
+  call: "0x0827550307d636c5d6229c1a0a922efb34000314"
+  fn: "blockToUnlockLiquidity()(uint32)"
+  is: 46308234
+  says: "the liquidity provider's withdrawal unlocks at block 46,308,234"
+  for:
+  - notes
+  - whose
+- id: "remove"
+  source: "0x0827550307d636c5d6229c1a0a922efb34000314"
+  file: "ERCTOKEN314.sol"
+  lines:
+  - 162
+  - 169
+  has: "require(block.number > blockToUnlockLiquidity, 'Liquidity locked');"
+  says: "the liquidity provider can take the balance only after the unlock block"
+  for:
+  - notes
+  - whose
 - id: "wallet"
   source: "0x0827550307d636c5d6229c1a0a922efb34000314"
   file: "ERCTOKEN314.sol"
@@ -130,7 +176,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-0b2d-7505-9b5f-022c5dd17d81, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sell sends 4.5% to feeReceiver by transfer (line 245); a sale succeeds with it plain and reverts with code; feeReceiver set once in constructor, owner is zero"
+  claims: "bb781a4b42d97eeaeedbb5266af5991dece466079949e57c592cbca9ce157a8e"
 related: []
 ---
 
@@ -160,6 +212,7 @@ At the block: 1.11 ETH; fee wallet 0x00f639ea67d2d57e8a188e8f1caac26289e5435d, w
 - owner() and admin() at block 26,690,000: no answer
 - Sourcify for 0x0827550307d636c5d6229c1a0a922efb34000314: verified, name ERCTOKEN314
 - value at block 26,690,000: 1.11 ETH + 1 priced token = $1,686
+- liquidityProvider() at block 26,690,000: 0x9c6f4ddb; blockToUnlockLiquidity(): 46,308,234; sellFee 450 of 10,000.
 - Ruled out: a fixed gas amount that fails for everyone at activation: the sale succeeds while the wallet is plain.
 - Ruled out: a fee the call can do without: it is a transfer, so its failure reverts the call.
 
@@ -167,3 +220,4 @@ At the block: 1.11 ETH; fee wallet 0x00f639ea67d2d57e8a188e8f1caac26289e5435d, w
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
+- 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.

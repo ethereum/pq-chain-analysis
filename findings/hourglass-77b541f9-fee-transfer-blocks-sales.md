@@ -2,7 +2,7 @@
 id: hourglass-77b541f9-fee-transfer-blocks-sales
 format: 2
 title: "Holders can't sell if the administrator's fee wallet takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Users lose their way out when the operator's wallet takes code; the administrator can name another."
 category: migration-notice
@@ -44,6 +44,56 @@ checks:
   - evidence-1
   - justification
   - action
+- id: "percent"
+  source: "0x77b541f90ecfa09f854209eefeca24c295050e2e"
+  file: "Hourglass.sol"
+  lines:
+  - 218
+  - 220
+  has: "uint256 _adminFees = SafeMath.div(SafeMath.mul(_dividends,3),100);"
+  says: "the admin's fee is 3% of the 10% dividend, 0.3% of the sale"
+  for:
+  - what
+  - justification
+- id: "admin-gate"
+  source: "0x77b541f90ecfa09f854209eefeca24c295050e2e"
+  file: "Hourglass.sol"
+  line: 31
+  has: "require(admin_ == _customerAddress);"
+  says: "only the present administrator can call changeAdmin"
+  for:
+  - what
+  - notes
+- id: "withdraw"
+  source: "0x77b541f90ecfa09f854209eefeca24c295050e2e"
+  file: "Hourglass.sol"
+  line: 199
+  has: "_customerAddress.transfer(_dividends);"
+  says: "withdraw pays credited dividends without the fee"
+  for:
+  - notes
+- id: "copy-code"
+  code: "0x622277d4dcc7b9b01f35e029557d0b4c1eb936fe"
+  is: "contract"
+  bytes: 11305
+  says: "the one other address with this code runs the same code"
+  for:
+  - notes
+- id: "copy-balance"
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x622277d4dcc7b9b01f35e029557d0b4c1eb936fe"]
+  is: 0
+  says: "that copy holds no ETH at the block"
+  for:
+  - notes
+- id: "copy-supply"
+  call: "0x622277d4dcc7b9b01f35e029557d0b4c1eb936fe"
+  fn: "totalSupply()(uint256)"
+  is: 0
+  says: "that copy has no tokens in issue at the block"
+  for:
+  - notes
 - id: "wallet"
   source: "0x77b541f90ecfa09f854209eefeca24c295050e2e"
   file: "Hourglass.sol"
@@ -114,7 +164,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-0b2d-7505-9b5f-022c5dd17d81, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sell sends 0.3% to admin_ by transfer (line 228); a sale succeeds with it plain and reverts with code; changeAdmin lets the present admin name another wallet"
+  claims: "4fbc7daf32814fd86230e021c06a0c5b83c86cb5965074154b6296b15ee90acc"
 related: []
 ---
 
@@ -144,6 +200,7 @@ At the block: 2.81 ETH; fee wallet 0x7077b53978d570a1ca3b9d3f54741813c6d30600, w
 - owner() and admin() at block 26,690,000: no answer
 - Sourcify for 0x77b541f90ecfa09f854209eefeca24c295050e2e: verified, name Hourglass
 - value at block 26,690,000: 2.81 ETH + 1 priced token = $4,262
+- Copies: Xatu canonical_execution_contracts on init_code_hash at the block names 0x622277d4 only: 11,305 bytes, 0 ETH, totalSupply 0.
 - Ruled out: a fixed gas amount that fails for everyone at activation: the sale succeeds while the wallet is plain.
 - Ruled out: a fee the call can do without: it is a transfer, so its failure reverts the call.
 - Ruled out: the one other address with this code, 0x622277d4: it holds no ETH and has no tokens in issue.
@@ -152,3 +209,4 @@ At the block: 2.81 ETH; fee wallet 0x7077b53978d570a1ca3b9d3f54741813c6d30600, w
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
+- 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.

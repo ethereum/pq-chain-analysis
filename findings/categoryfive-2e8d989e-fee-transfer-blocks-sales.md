@@ -2,7 +2,7 @@
 id: categoryfive-2e8d989e-fee-transfer-blocks-sales
 format: 2
 title: "Stakers can't withdraw from the ETH pool if the treasury takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Users lose their way out when the operator's wallet takes code; no function names another."
 category: migration-notice
@@ -44,6 +44,32 @@ checks:
   - evidence-1
   - justification
   - action
+- id: "percent"
+  source: "0x2e8d989e2b2b2c55ba330b3f672d872256ad12e2"
+  file: "/Users/mwilliams/Library/Mobile Documents/com~apple~CloudDocs/Projects/Qubicles/Technology/Hurricane/testing/contracts/CategoryFive.sol"
+  line: 90
+  has: "uint256 public katrinaExitFeePercent = 4;"
+  says: "the ETH pool's exit fee is 4%"
+  for:
+  - what
+  - justification
+- id: "claim"
+  source: "0x2e8d989e2b2b2c55ba330b3f672d872256ad12e2"
+  file: "/Users/mwilliams/Library/Mobile Documents/com~apple~CloudDocs/Projects/Qubicles/Technology/Hurricane/testing/contracts/CategoryFive.sol"
+  line: 529
+  has: "msg.sender.transfer(account.lpEthReward);"
+  says: "claimLP pays a staker's earned ETH without the fee"
+  for:
+  - notes
+  - whose
+- id: "stakers"
+  call: "0x2e8d989e2b2b2c55ba330b3f672d872256ad12e2"
+  fn: "accountInfosLength(uint256)(uint256)"
+  args: [1]
+  is: 114
+  says: "the ETH pool records 114 stakers at the block"
+  for:
+  - notes
 - id: "wallet"
   source: "0x2e8d989e2b2b2c55ba330b3f672d872256ad12e2"
   file: "/Users/mwilliams/Library/Mobile Documents/com~apple~CloudDocs/Projects/Qubicles/Technology/Hurricane/testing/contracts/CategoryFive.sol"
@@ -122,7 +148,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-0b2d-7505-9b5f-022c5dd17d81, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw on the ETH pool sends 4% to treasury by transfer (line 370); a stake's withdrawal succeeds with treasury plain and reverts with code; no setter changes treasury"
+  claims: "484756a73b0cd6e72f5223909780709f7269198d167d270c4f4bef1680a4e775"
 related: []
 ---
 
@@ -142,7 +174,7 @@ Withdrawing a stake from this farm's ETH pool also sends 4% of the ETH to the tr
 
 withdraw for the ETH pool (pool 1) removes the stake's share of the Uniswap pool, then sends the treasury 1/25 of the ETH with treasury.transfer (line 370 of CategoryFive.sol) and pays the staker the rest. The other pool pays its fee in a token and is not affected. claimLP pays a staker's earned ETH without a fee, so those rewards still come out. What stays is the staked Uniswap shares, which value.usd does not count. Read for all 114 stakers at the block: 75 can withdraw now; the other 39 are refused already, 33 by a subtraction in the contract and 6 because their share is too small.
 
-At the block: 1.98 ETH; fee wallet 0x1b5ed7c13eb64819f7b0c7b2d810daba93dfc2e0, without code. The ETH is mostly the stakers' earned fees (1.68 ETH by their own records). The operator acts first here, so nothing fails until it moves the wallet to real code. A user who warms the wallet with an access list gets through when its receive then fits the stipend; code that refuses the transfer even warm stops everyone.
+At the block: 1.98 ETH; fee wallet 0x1b5ed7c13eb64819f7b0c7b2d810daba93dfc2e0, without code. The ETH is mostly the stakers' earned fees (1.675 ETH summed over the 114 stakers). The operator acts first here, so nothing fails until it moves the wallet to real code. A user who warms the wallet with an access list gets through when its receive then fits the stipend; code that refuses the transfer even warm stops everyone.
 
 ### Checks
 
@@ -152,6 +184,7 @@ At the block: 1.98 ETH; fee wallet 0x1b5ed7c13eb64819f7b0c7b2d810daba93dfc2e0, w
 - owner() at block 26,690,000: 0x5d2eba498031ec93a7b7e3b05d16a3c454210469
 - Sourcify for 0x2e8d989e2b2b2c55ba330b3f672d872256ad12e2: verified, name CategoryFive
 - value at block 26,690,000: 1.98 ETH + 1 priced token = $3,004
+- accountInfosLength(1) at block 26,690,000: 114 stakers; summed lpEthReward 1.675 ETH; withdraw(1) simulated for each: 75 succeed, 39 revert.
 - Ruled out: a fixed gas amount that fails for everyone at activation: the withdrawal succeeds while the wallet is plain.
 - Ruled out: a fee the call can do without: it is a transfer, so its failure reverts the call.
 
@@ -159,3 +192,4 @@ At the block: 1.98 ETH; fee wallet 0x1b5ed7c13eb64819f7b0c7b2d810daba93dfc2e0, w
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
+- 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.

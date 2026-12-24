@@ -2,7 +2,7 @@
 id: cypherbank-629836d9-fee-transfer-blocks-sales
 format: 2
 title: "Depositors can't sell if the operator's fee wallet takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Users lose their way out when the operator's wallet takes code; no function names another."
 category: migration-notice
@@ -44,6 +44,25 @@ checks:
   - evidence-1
   - justification
   - action
+- id: "percent"
+  source: "0x629836d92e13a7728dcfb9fba40b2377e528dfb0"
+  file: "CypherBank.sol"
+  lines:
+  - 168
+  - 169
+  has: "_devexitindividual_final = SafeMath.div(_devexitindividual, 10);"
+  says: "the operator's fee is a tenth of 25% of the sale, 2.5%"
+  for:
+  - what
+  - justification
+- id: "withdraw"
+  source: "0x629836d92e13a7728dcfb9fba40b2377e528dfb0"
+  file: "CypherBank.sol"
+  line: 155
+  has: "_customerAddress.transfer(_dividends);"
+  says: "withdraw pays credited dividends without the fee"
+  for:
+  - notes
 - id: "wallet"
   source: "0x629836d92e13a7728dcfb9fba40b2377e528dfb0"
   file: "CypherBank.sol"
@@ -113,7 +132,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-0b2d-7505-9b5f-022c5dd17d81, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sell sends 2.5% to dev by transfer (line 175); a sale succeeds with dev plain and reverts with code; dev is written once (line 94) with no setter"
+  claims: "3e2838f944b9146853a72162b458c859e541459c495f9aa4884c4577d34818c5"
 related: []
 ---
 
@@ -143,6 +168,7 @@ At the block: 2.13 ETH; fee wallet 0xbd4da497c4f4b035935adb72c65302e6b9b19fd7, w
 - owner() at block 26,690,000: 0x849121aec664f6c08f2c91d305ed72c5bfcc913a
 - Sourcify for 0x629836d92e13a7728dcfb9fba40b2377e528dfb0: verified, name CypherBank
 - value at block 26,690,000: 2.13 ETH + 1 priced token = $3,230
+- dev is set once at line 94; withdraw (line 155) pays credited dividends without the fee.
 - Ruled out: a fixed gas amount that fails for everyone at activation: the sale succeeds while the wallet is plain.
 - Ruled out: a fee the call can do without: it is a transfer, so its failure reverts the call.
 
@@ -150,3 +176,4 @@ At the block: 2.13 ETH; fee wallet 0xbd4da497c4f4b035935adb72c65302e6b9b19fd7, w
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
+- 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.

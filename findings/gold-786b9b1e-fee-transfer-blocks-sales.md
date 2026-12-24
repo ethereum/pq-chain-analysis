@@ -2,7 +2,7 @@
 id: gold-786b9b1e-fee-transfer-blocks-sales
 format: 2
 title: "Holders can't sell if either operator fee wallet takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Users lose their way out when the operator's wallets take code; the contract's owner can name another."
 category: migration-notice
@@ -64,6 +64,15 @@ checks:
   - justification
   - action
   - notes
+- id: "wallet-2"
+  source: "0x786b9b1e08689defb60bfc63f9c3c1c4f964d0cf"
+  file: "Gold.sol"
+  line: 102
+  has: "address dev1 = 0x329De1aFe6e87e4C0c4716A22067A852c42898A7;"
+  says: "the second fee wallet as deployed"
+  for:
+  - what
+  - notes
 - id: "handover"
   source: "0x786b9b1e08689defb60bfc63f9c3c1c4f964d0cf"
   file: "Gold.sol"
@@ -74,6 +83,30 @@ checks:
   - what
   - justification
   - action
+- id: "handover-2"
+  source: "0x786b9b1e08689defb60bfc63f9c3c1c4f964d0cf"
+  file: "Gold.sol"
+  line: 426
+  has: "function updateDev1(address _address)"
+  says: "the owner can name another second wallet"
+  for:
+  - what
+  - justification
+  - action
+- id: "owner-code"
+  code: "0x87c64ad5a88c72f8a597cbc33d1d4f24d9e6d4d4"
+  is: "empty"
+  says: "the owner has no code at the block"
+  for:
+  - notes
+- id: "withdraw"
+  source: "0x786b9b1e08689defb60bfc63f9c3c1c4f964d0cf"
+  file: "Gold.sol"
+  line: 162
+  has: "_customerAddress.transfer(_dividends);"
+  says: "withdraw pays credited dividends without the fee"
+  for:
+  - notes
 - id: "owner"
   call: "0x786b9b1e08689defb60bfc63f9c3c1c4f964d0cf"
   fn: "owner()(address)"
@@ -150,7 +183,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2a5c3-0b2d-7505-9b5f-022c5dd17d81, DeepSeek"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sell sends fees to both wallets by transfer (lines 180-181); a sale succeeds plain and reverts with code on either; updateDev/updateDev1 let the owner rename them"
+  claims: "31ab31fbaf798a596a2f8c5d0784d2e17d792d0df21bdb9f875b3138c29f6840"
 related: []
 ---
 
@@ -180,6 +219,7 @@ At the block: 1.24 ETH; fee wallets 0xb0b2fdde021b5a7d1397aeceb89ebdcf17cd76e2, 
 - owner() at block 26,690,000: 0x87c64ad5a88c72f8a597cbc33d1d4f24d9e6d4d4
 - Sourcify for 0x786b9b1e08689defb60bfc63f9c3c1c4f964d0cf: verified, name Gold
 - value at block 26,690,000: 1.24 ETH + 1 priced token = $1,878
+- dev1 is 0x329de1af at line 102; updateDev1 (line 426) is onlyOwner; owner 0x87c64ad5 has no code.
 - Ruled out: a fixed gas amount that fails for everyone at activation: the sale succeeds while the wallet is plain.
 - Ruled out: a fee the call can do without: it is a transfer, so its failure reverts the call.
 
@@ -187,3 +227,4 @@ At the block: 1.24 ETH; fee wallets 0xb0b2fdde021b5a7d1397aeceb89ebdcf17cd76e2, 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
+- 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.
